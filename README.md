@@ -165,9 +165,12 @@ rekenspel.** Wat daaruit volgt:
 - De dieren en meubels komen uit het rekenspel (`../rkn`, `Art.zet_stijl("pixel")`),
   gebakken tot losse PNG's met `docs/richtingen/bron/bak.gd`. Een nieuwe plek is
   vooral bestaande modellen neerzetten.
-- Techniek (keuze van de agent, nog niet door de eigenaar bevestigd): een gewone
-  webpagina met de gebakken platen, geen Godot op de telefoon. Dat laat het
-  geheugen aan het spraakmodel en de herkenning draait toch al in JavaScript.
+- **Techniek (keuze van de eigenaar, 2026-12-20): Godot, zoals het rekenspel.**
+  De dieren, poses, kleding en meubels werken daar al, met lopen en animatie.
+  De spraakherkenning draait in JavaScript in de pagina eromheen en praat met
+  Godot via een brug. Geheugen is geen bezwaar: de webexport van het rekenspel
+  is ongeveer 41 MB (13 MB over de lijn), het spraakmodel 650 tot 1300 MB. Hoeveel
+  geheugen beide samen op de S23 gebruiken is niet gemeten.
 - Nog op te lossen in deze stijl: de dieren hebben geen pratende mond en weinig
   uitdrukking. Praten moet dus anders te zien zijn (wippen, een ballon die
   meekleurt, een groter portret van het dier naast de ballon).
@@ -214,7 +217,5 @@ platen in een map `platen/` ernaast).
 
 - Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
   zegt of WebGPU er is en hoeveel geheugen er is.
-- Godot of een gewone webpagina: de agent koos de webpagina met gebakken
-  platen (zie de visuele richtingen); de eigenaar kan dat nog omgooien.
 - De repository is besloten aangemaakt. Voor gratis GitHub Pages moet hij
   openbaar worden, zoals het rekenspel.
