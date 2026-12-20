@@ -11,10 +11,15 @@ proef/bouw.sh            # bundelt de code, haalt de rekenkern en het Vosk-model
 node proef/server.js     # http://localhost:8791/
 ```
 
-De microfoon en WebGPU werken alleen op `localhost` of op een https-adres. Op
-een telefoon dus via GitHub Pages (`.github/workflows/pages.yml`, met de hand
-te starten) of via het thuisnetwerk met de Chrome-vlag
-`chrome://flags/#unsafely-treat-insecure-origin-as-secure`.
+**Online: https://yacobby.github.io/Leesspel/proef/** (GitHub Pages, tak
+`gh-pages`). Bijwerken na een wijziging: `proef/zet-op-pages.sh`. Dat bouwt de
+pagina en pusht de uitkomst naar die tak; er is geen workflow, omdat de inlog
+op de ontwikkelcomputer geen workflows mag pushen.
+
+De microfoon en WebGPU werken alleen op `localhost` of op een https-adres.
+Pages kan geen koppen zetten; `sw.js` zet daarom de twee koppen waarmee de
+browser met meerdere draden mag rekenen, en de pagina laadt dan één keer
+opnieuw.
 
 ## Wat de pagina doet
 
