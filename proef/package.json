@@ -1,0 +1,20 @@
+{
+  "name": "proef",
+  "version": "1.0.0",
+  "description": "Proefpagina voor de spraakherkenning van het leesspel",
+  "scripts": {
+    "bouw": "esbuild src/proef.js --bundle --format=esm --outfile=app.js --target=es2022 --minify --sourcemap",
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "parakeet.js": "^1.4.4",
+    "vosk-browser": "^0.0.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}
