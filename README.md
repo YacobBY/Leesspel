@@ -93,9 +93,9 @@ Nederlandse opname van een volwassene, dus alleen een teken dat het werkt):
 - **Vosk klein:** werkt, 40 MB, 25 MB geheugen, mist bij een zachte opname
   kleine woorden.
 
-**Nog te doen: de proef op de S23 met een kind.** Daarvoor moet de pagina op
-een https-adres staan (zie "Nog te beslissen"). Daarna kiezen: live
-meekleuren, of per zin.
+**Nog te doen: de proef op de S23 met een kind**, op
+https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
+agent geven. Daarna kiezen: live meekleuren, of per zin.
 
 ## Het apparaat: een Android-telefoon en een tablet, moderne Chrome en Firefox
 
@@ -231,7 +231,3 @@ platen in een map `platen/` ernaast).
 
 - Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
   zegt of WebGPU er is en hoeveel geheugen er is.
-- Hoe de proefpagina op de telefoon komt: GitHub Pages (dan moet de
-  repository openbaar) of het thuisnetwerk met een Chrome-vlag.
-- De repository is besloten aangemaakt. Voor gratis GitHub Pages moet hij
-  openbaar worden, zoals het rekenspel.
