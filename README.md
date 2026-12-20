@@ -1,0 +1,91 @@
+# Leesspel
+
+Een leesspel voor eind groep 4 waarin het kind zelf hardop voorleest en het
+spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
+(Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
+ander soort spel.
+
+**Stand 2026-12-20: er is nog niets gebouwd.** Dit bestand bevat het antwoord
+op de eerste vraag en een eerste idee. Niets hiervan is uitgeprobeerd: alles
+komt uit de documentatie van de modellen en uit onderzoek.
+
+## Kan spraakherkenning offline in de browser, in het Nederlands?
+
+Ja, dat kan. Of het snel genoeg is, hangt af van het apparaat van het kind.
+
+| route | Nederlands | live | wat het kost |
+|---|---|---|---|
+| **Parakeet TDT 0.6b v3** via [parakeet.js](https://github.com/ysdede/parakeet.js) (MIT, onnxruntime-web) | ja, 25 Europese talen | ja, met de streaming-hulpjes van de bibliotheek | 0,6 miljard parameters: een download van ruwweg 0,65 GB (int8, eigen schatting uit het aantal parameters) tot 1,3 GB (fp16). Voor live meelezen is WebGPU nodig. |
+| **Nemotron 3.5 ASR streaming 0.6b** ([modelkaart](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b)) | ja, woordfout 11,5 % bij stukjes van 1,12 s, 14 % bij 0,08 s (FLEURS, volwassenen) | ja, hiervoor gemaakt | Even groot. Er bestaan [kant-en-klare browserbestanden](https://huggingface.co/vyach-g/asr-onnx-web-builds) (WASM en WebGPU, stukjes van 1,12 s), door een derde gemaakt en alleen op Duits getest. |
+| **Parakeet Unified** | het Engelse model niet; de meertalige versie [nemotron-labs-unified-asr-0.6b](https://huggingface.co/nvidia/nemotron-labs-unified-asr-0.6b) wel: woordfout 7,8 % achteraf, 9,1 % bij 1,12 s, 10,1 % bij 0,56 s, 15,2 % bij 0,16 s | ja | Nog geen browserversie. De [aanvraag bij sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/pull/4141) staat open; als gewone app op een Pixel 8 Pro houdt het model het spreken maar net bij (0,59 tot 0,86 van de tijd). In een browser op een telefoon is dat te krap. |
+| **Spraakherkenning van de browser zelf** (Chrome 139+, `processLocally`) | onbekend, niet gevonden | ja | Geen download in het spel, maar werkt niet in Firefox en Safari en het taalpakket bepaalt de browser. |
+
+Wat dit betekent:
+
+- Op een laptop of een recente tablet met WebGPU is live meelezen haalbaar.
+- Op een goedkope Android-telefoon waarschijnlijk niet live. Daar kan het wel
+  per zin: het kind leest de zin, stopt, en na een paar seconden weet het spel
+  wat er gezegd is.
+- De eerste keer is internet nodig voor de download van het model. Daarna
+  staat het in de opslag van de browser en werkt alles offline. Het geluid
+  verlaat het apparaat nooit.
+
+### Kinderstemmen zijn moeilijker
+
+De cijfers hierboven gaan over volwassenen. Onderzoek van de Radboud
+Universiteit naar voorlezende basisschoolkinderen:
+
+- De beste modellen maken 5 tot 10 % woordfouten bij Nederlandse kinderen
+  ([Gao 2024](https://arxiv.org/pdf/2406.07060),
+  [prompts, 2025](https://www.alphaxiv.org/abs/2506.11079)). Dat zijn grote
+  modellen op een server, niet in een browser.
+- Leesfouten aanwijzen lukt slecht: van de woorden die het systeem fout
+  rekende, was ongeveer de helft echt fout gelezen (precisie 0,52).
+
+De gevolgtrekking voor het spel: **het spel mag nooit zeggen dat het kind een
+woord fout las.** De herkenning is goed genoeg om te volgen waar het kind is,
+niet om te beoordelen.
+
+## Idee: het Dierentheater
+
+De dieren spelen een verhaal en het kind is de verteller. Wat het kind
+voorleest, gebeurt.
+
+- **Lezen laat het verhaal lopen.** Op het toneel staan een of twee zinnen op
+  niveau AVI E4. Elk woord dat het spel hoort kleurt mee, en het dier doet wat
+  er staat: bij "De hond springt over de sloot" springt de hond.
+- **Kiezen door te lezen.** Op een keuzemoment staan er twee of drie zinnen.
+  De zin die het kind voorleest bepaalt hoe het verhaal verder gaat. Het spel
+  hoeft dan alleen te horen welke van de drie zinnen het was. Dat lukt ook
+  met een herkenner die woorden mist.
+- **Geen straf en geen rood kruis.** Een woord dat niet herkend wordt blijft
+  gewoon staan. Na een stilte vraagt het dier of het kind de zin nog een keer
+  wil lezen, of het verhaal gaat door.
+- **Hulp op verzoek.** Een tik op een woord en het dier zegt het voor.
+- **Begrip zit erin.** Wie niet begrijpt wat er staat, kiest op goed geluk.
+  Wie het begrijpt, stuurt het verhaal.
+- **Voor ouders.** Woorden per minuut en de woorden waar het kind lang over
+  deed, per verhaal. Geen opnames.
+
+Waarom dit past bij de techniek: het spel kent de tekst al. Het hoeft niet te
+verstaan wat een kind zomaar zegt, alleen te volgen hoe ver het is in een zin
+die het zelf heeft neergezet.
+
+## Eerst een proef, dan pas een spel
+
+De herkenning is het enige onzekere deel. De eerste stap is daarom één
+testpagina, geen spel:
+
+1. Parakeet v3 en Nemotron 3.5 streaming laden op het apparaat dat het kind
+   echt gebruikt.
+2. Meten: hoe groot is de download, houdt het model het voorlezen bij, hoeveel
+   woorden volgt het goed bij twintig zinnen die het kind zelf voorleest.
+3. Daarna kiezen: live meekleuren, of per zin.
+
+## Nog te beslissen
+
+- Op welk apparaat speelt het kind? Dit bepaalt welke route kan.
+- Godot zoals het rekenspel (de dieren zijn daar al gebouwd, de herkenning
+  draait dan in de pagina eromheen) of een gewone webpagina.
+- De repository is besloten aangemaakt. Voor gratis GitHub Pages moet hij
+  openbaar worden, zoals het rekenspel.
