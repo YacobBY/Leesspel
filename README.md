@@ -82,9 +82,41 @@ testpagina, geen spel:
    woorden volgt het goed bij twintig zinnen die het kind zelf voorleest.
 3. Daarna kiezen: live meekleuren, of per zin.
 
+## Het apparaat: een Android-telefoon en een tablet, moderne Chrome en Firefox
+
+Antwoord van de eigenaar op 2026-12-20. Wat dat betekent:
+
+- **Chrome op Android** heeft WebGPU standaard aan sinds Chrome 121, op
+  Android 12 of nieuwer met een Qualcomm- of ARM-grafische chip
+  ([Chrome 121](https://developer.chrome.com/blog/new-in-webgpu-121)). Sommige
+  Samsung-telefoons met een Exynos-chip vallen erbuiten.
+- **Firefox op Android** heeft WebGPU nog niet in de gewone versie, alleen
+  achter een schakelaar in Beta en Nightly (stand november 2026, uit
+  overzichten van derden, geen bron van Mozilla zelf gevonden).
+- Het spel moet dus **ook zonder WebGPU werken**, op de processor alleen. De
+  grote modellen (0,6 miljard parameters) zijn daar op een telefoon te zwaar.
+
+Daarom twee lagen:
+
+1. **De basis, overal.** Een klein model op de processor. Kandidaat: het kleine
+   Nederlandse Vosk-model (39 MB, Apache 2.0,
+   [lijst](https://alphacephei.com/vosk/models)) via
+   [vosk-browser](https://www.npmjs.com/package/vosk-browser). Los verstaat het
+   matig (22 tot 27 % woordfouten bij volwassenen), maar het kan beperkt worden
+   tot een woordenlijst: de woorden van de zin die op het toneel staat. Dat
+   past precies bij een spel dat de tekst al kent. Of het bij een kind goed
+   genoeg volgt, is een verwachting en moet de proef uitwijzen. Risico: de
+   bibliotheek is jaren niet bijgewerkt (er is een afsplitsing van lichess).
+2. **Beter waar het kan.** Parakeet v3 of Nemotron streaming met WebGPU, in
+   Chrome op de tablet. Op de telefoon is het geheugen de vraag bij een model
+   van 0,65 tot 1,3 GB.
+
+De proefpagina vergelijkt beide lagen op beide apparaten in beide browsers.
+
 ## Nog te beslissen
 
-- Op welk apparaat speelt het kind? Dit bepaalt welke route kan.
+- Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
+  zegt of WebGPU er is en hoeveel geheugen er is.
 - Godot zoals het rekenspel (de dieren zijn daar al gebouwd, de herkenning
   draait dan in de pagina eromheen) of een gewone webpagina.
 - De repository is besloten aangemaakt. Voor gratis GitHub Pages moet hij
