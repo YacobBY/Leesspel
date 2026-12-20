@@ -5,7 +5,8 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-20: er is nog niets gebouwd.** De visuele richting is
+**Stand 2026-12-20: er is nog geen spel; de proefpagina voor de
+spraakherkenning staat in `proef/`.** De visuele richting is
 gekozen: pastel pixels (zie onder). Dit bestand bevat verder het antwoord
 op de eerste vraag en een eerste idee. Niets hiervan is uitgeprobeerd: alles
 komt uit de documentatie van de modellen en uit onderzoek.
@@ -75,13 +76,26 @@ die het zelf heeft neergezet.
 ## Eerst een proef, dan pas een spel
 
 De herkenning is het enige onzekere deel. De eerste stap is daarom één
-testpagina, geen spel:
+testpagina, geen spel. **Die pagina staat in `proef/` (2026-12-20); zie
+`proef/README.md`.** Ze laadt een herkenner, laat twintig zinnen en vijf
+keuzerondes voorlezen en geeft een uitslag om te kopiëren.
 
-1. Parakeet v3 en Nemotron 3.5 streaming laden op het apparaat dat het kind
-   echt gebruikt.
-2. Meten: hoe groot is de download, houdt het model het voorlezen bij, hoeveel
-   woorden volgt het goed bij twintig zinnen die het kind zelf voorleest.
-3. Daarna kiezen: live meekleuren, of per zin.
+Wat de pagina op de ontwikkelcomputer liet zien (Chromium zonder scherm, één
+Nederlandse opname van een volwassene, dus alleen een teken dat het werkt):
+
+- **Parakeet v3, int8, op de processor:** werkt en verstaat de zin op één
+  woord na letterlijk. Download 670 MB, 703 MB geheugen na het laden.
+- **Parakeet Ultra, 8 bits, op WebGPU:** werkt ook in het Nederlands, 668 MB.
+- **Parakeet v3, fp16, op WebGPU (1,3 GB):** start niet; het model is te groot
+  voor het geheugen van de pagina (`std::bad_alloc`). De testbrowser had geen
+  f16 op de chip, dus op een telefoon kan het anders uitpakken, maar reken er
+  niet op. De halve versie (Ultra) is daarmee de hoofdkandidaat.
+- **Vosk klein:** werkt, 40 MB, 25 MB geheugen, mist bij een zachte opname
+  kleine woorden.
+
+**Nog te doen: de proef op de S23 met een kind.** Daarvoor moet de pagina op
+een https-adres staan (zie "Nog te beslissen"). Daarna kiezen: live
+meekleuren, of per zin.
 
 ## Het apparaat: een Android-telefoon en een tablet, moderne Chrome en Firefox
 
@@ -217,5 +231,7 @@ platen in een map `platen/` ernaast).
 
 - Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
   zegt of WebGPU er is en hoeveel geheugen er is.
+- Hoe de proefpagina op de telefoon komt: GitHub Pages (dan moet de
+  repository openbaar) of het thuisnetwerk met een Chrome-vlag.
 - De repository is besloten aangemaakt. Voor gratis GitHub Pages moet hij
   openbaar worden, zoals het rekenspel.
