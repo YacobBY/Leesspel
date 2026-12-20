@@ -5,8 +5,8 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-20: er is nog niets gebouwd.** Er liggen zes visuele
-richtingen ter keuze (zie onder). Dit bestand bevat verder het antwoord
+**Stand 2026-12-20: er is nog niets gebouwd.** De visuele richting is
+gekozen: pastel pixels (zie onder). Dit bestand bevat verder het antwoord
 op de eerste vraag en een eerste idee. Niets hiervan is uitgeprobeerd: alles
 komt uit de documentatie van de modellen en uit onderzoek.
 
@@ -157,7 +157,20 @@ Spelregels die uit de techniek volgen:
 - Het dier praat terug met een stem en zijn tekst kleurt mee. De dialoog ligt
   vast, dus de stemmen kunnen vooraf gemaakt worden en zitten dan in het spel.
 
-## Visuele richtingen (2026-12-20, wacht op de keuze van de eigenaar)
+## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
+
+**Keuze van de eigenaar (2026-12-20): richting 5, de pastel pixelstijl van het
+rekenspel.** Wat daaruit volgt:
+
+- De dieren en meubels komen uit het rekenspel (`../rkn`, `Art.zet_stijl("pixel")`),
+  gebakken tot losse PNG's met `docs/richtingen/bron/bak.gd`. Een nieuwe plek is
+  vooral bestaande modellen neerzetten.
+- Techniek (keuze van de agent, nog niet door de eigenaar bevestigd): een gewone
+  webpagina met de gebakken platen, geen Godot op de telefoon. Dat laat het
+  geheugen aan het spraakmodel en de herkenning draait toch al in JavaScript.
+- Nog op te lossen in deze stijl: de dieren hebben geen pratende mond en weinig
+  uitdrukking. Praten moet dus anders te zien zijn (wippen, een ballon die
+  meekleurt, een groter portret van het dier naast de ballon).
 
 Zes proefplaatjes van hetzelfde spelmoment (Vos de bakker mist zijn taart,
 staand, 360×780 punten) staan in `docs/richtingen/`; `overzicht.png` toont ze
@@ -199,10 +212,9 @@ platen in een map `platen/` ernaast).
 
 ## Nog te beslissen
 
-- **Welke visuele richting** (zie hierboven). Daarna pas bouwen.
 - Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
   zegt of WebGPU er is en hoeveel geheugen er is.
-- Godot zoals het rekenspel (de dieren zijn daar al gebouwd, de herkenning
-  draait dan in de pagina eromheen) of een gewone webpagina.
+- Godot of een gewone webpagina: de agent koos de webpagina met gebakken
+  platen (zie de visuele richtingen); de eigenaar kan dat nog omgooien.
 - De repository is besloten aangemaakt. Voor gratis GitHub Pages moet hij
   openbaar worden, zoals het rekenspel.
