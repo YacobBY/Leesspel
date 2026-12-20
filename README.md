@@ -96,7 +96,13 @@ Antwoord van de eigenaar op 2026-12-20. Wat dat betekent:
 - Het spel moet dus **ook zonder WebGPU werken**, op de processor alleen. De
   grote modellen (0,6 miljard parameters) zijn daar op een telefoon te zwaar.
 
-Daarom twee lagen:
+**Keuze van de eigenaar (2026-12-20): ga uit van Chrome. Firefox is een
+bonus, geen eis.** De volgorde is daarmee omgedraaid: het grote model met
+WebGPU in Chrome is de hoofdroute (laag 2 hieronder), het kleine model is de
+terugval voor een apparaat zonder WebGPU of met te weinig geheugen, en
+daarmee ook voor Firefox.
+
+De twee lagen:
 
 1. **De basis, overal.** Een klein model op de processor. Kandidaat: het kleine
    Nederlandse Vosk-model (39 MB, Apache 2.0,
@@ -111,7 +117,8 @@ Daarom twee lagen:
    Chrome op de tablet. Op de telefoon is het geheugen de vraag bij een model
    van 0,65 tot 1,3 GB.
 
-De proefpagina vergelijkt beide lagen op beide apparaten in beide browsers.
+De proefpagina meet eerst de hoofdroute in Chrome op de telefoon en de tablet,
+daarna de terugval.
 
 ## Nog te beslissen
 
