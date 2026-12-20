@@ -120,6 +120,42 @@ De twee lagen:
 De proefpagina meet eerst de hoofdroute in Chrome op de telefoon en de tablet,
 daarna de terugval.
 
+## Doel en richting (eigenaar, 2026-12-20)
+
+- **Doel:** een middenklasse-telefoon met 6 GB geheugen. Minder is een bonus.
+  De Galaxy S23 is het testtoestel, maar het spel moet op elk toestel werken.
+- **Staand scherm:** de telefoon wordt gewoon vastgehouden.
+- **Richting van de eigenaar:** een avonturenspel om in rond te klikken, waarin
+  de speler een deel van de dialoog zelf voorleest en het dier terugpraat.
+  Misschien kan de speler meerdere dialoogopties voorlezen.
+
+Ideeën die daarbij passen (nog niets gekozen):
+
+1. **Speurneus.** Een mysterie per aflevering ("Wie at de taart van de
+   bakker?"). De speler ondervraagt de dieren door een vraag voor te lezen; de
+   antwoorden bevatten aanwijzingen, die in een speurboekje komen. Aan het
+   eind leest de speler voor wie het was. Per keer een andere dader.
+2. **Beeldbellen.** Het staande scherm is een telefoongesprek met een dier:
+   het dier groot bovenin, zijn tekstballon in het midden, de eigen zinnen
+   onderin bij de duim. Ook als vorm voor idee 1 te gebruiken.
+3. **Toverspreuken.** Een rijmende spreuk voorlezen laat iets gebeuren. Geeft
+   een reden om hardop te lezen; bruikbaar als puzzel binnen het avontuur.
+4. **Moppen en raadsels.** Een mop voorlezen aan een dier, dat erom lacht.
+   Korte teksten, te verzamelen in een moppenboek.
+5. **Toneelstuk.** De speler heeft een rol; de andere rollen worden gespeeld.
+
+Spelregels die uit de techniek volgen:
+
+- De speler kiest uit twee of drie zinnen door er een voor te lezen. Het spel
+  hoeft alleen te horen welke het was. De zinnen beginnen daarom met
+  verschillende woorden.
+- Verstaat het spel de zin niet, dan zegt het dier "Wat zei je?". Na twee
+  keer mag de speler de zin ook aantikken. Niemand zit vast.
+- Alle vragen mogen na elkaar gesteld worden; een gestelde vraag wordt grijs.
+  Meer voorlezen levert meer aanwijzingen op.
+- Het dier praat terug met een stem en zijn tekst kleurt mee. De dialoog ligt
+  vast, dus de stemmen kunnen vooraf gemaakt worden en zitten dan in het spel.
+
 ## Nog te beslissen
 
 - Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
