@@ -5,7 +5,8 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-20: er is nog niets gebouwd.** Dit bestand bevat het antwoord
+**Stand 2026-12-20: er is nog niets gebouwd.** Er liggen zes visuele
+richtingen ter keuze (zie onder). Dit bestand bevat verder het antwoord
 op de eerste vraag en een eerste idee. Niets hiervan is uitgeprobeerd: alles
 komt uit de documentatie van de modellen en uit onderzoek.
 
@@ -156,8 +157,49 @@ Spelregels die uit de techniek volgen:
 - Het dier praat terug met een stem en zijn tekst kleurt mee. De dialoog ligt
   vast, dus de stemmen kunnen vooraf gemaakt worden en zitten dan in het spel.
 
+## Visuele richtingen (2026-12-20, wacht op de keuze van de eigenaar)
+
+Zes proefplaatjes van hetzelfde spelmoment (Vos de bakker mist zijn taart,
+staand, 360×780 punten) staan in `docs/richtingen/`; `overzicht.png` toont ze
+naast elkaar. Het zijn schetsen, geen spel.
+
+| nr | richting | hoe het gemaakt wordt | nieuwe plek of nieuw dier | techniek |
+|---|---|---|---|---|
+| 1 | Tekenfilm: dikke lijnen, felle kleuren | vectortekening (SVG) in code | het duurst van de getekende: elke kromme lijn valt op | webpagina |
+| 2 | Kijkdoos van uitgeknipt papier | SVG-vormen met schaduw, papierkorrel als plaatje | goedkoop: eenvoudige vormen, lagen achter elkaar | webpagina |
+| 3 | Prentenboek: waterverf en potlood | SVG met filters, vooraf omgezet naar plaatjes | plek gaat, bewegen is lastig (de verf "zwemt") | webpagina |
+| 4 | Blokjes van het rekenspel | bestaande modellen, kaal gebakken tot PNG | het goedkoopst: zes dieren en ruim 150 meubels bestaan al | Godot, of de platen in een webpagina |
+| 5 | Pastel pixels van het rekenspel | dezelfde modellen, andere bakstijl | als 4 | als 4 |
+| 6 | Vlakke vormen: cirkels en driehoeken | SVG in code | goedkoop, maar het minst eigen | webpagina |
+
+Wat de proef opleverde:
+
+- De platen van het rekenspel zijn zonder export te bakken naar losse PNG's
+  (`docs/richtingen/bron/bak.gd`, draaien met `godot --headless --path
+  ../rkn/godot/dierenhotel --script <pad>/bak.gd`). Richting 4 en 5 kunnen dus
+  ook in een gewone webpagina, zonder Godot op de telefoon.
+- De dieren van het rekenspel lopen op vier poten en hebben een klein gezicht:
+  geen pratende mond, weinig uitdrukking. Voor een spel dat om praten draait is
+  dat het grootste nadeel van 4 en 5.
+- De papierkorrel en de waterverf zijn filters die op een telefoon te zwaar
+  zijn om live te rekenen. Ze moeten één keer naar een plaatje.
+- De lettertypen in de plaatjes zijn wat op de computer stond, geen keuze.
+
+**Aanbeveling: richting 2, de kijkdoos van papier, als gewone webpagina.**
+Uitgeknipte vormen zijn precies wat code goed kan tekenen; een scheve rand
+hoort erbij. De lagen van een kijkdoos passen bij een staand scherm en bij
+rondklikken. De dieren staan rechtop met een groot gezicht, dus praten en
+schrikken is te zien. En een webpagina laat het geheugen aan het spraakmodel.
+Tweede keus: richting 1, die het dichtst bij een getekend avontuur uit de
+jaren negentig zit, maar het meeste tekenwerk vraagt.
+
+De bron van de plaatjes staat in `docs/richtingen/bron/` (`maak.js` bouwt de
+pagina, `foto_alle.js` legt hem vast met Playwright; ze verwachten de gebakken
+platen in een map `platen/` ernaast).
+
 ## Nog te beslissen
 
+- **Welke visuele richting** (zie hierboven). Daarna pas bouwen.
 - Welke telefoon en welke tablet precies (merk, model, Android-versie)? Dat
   zegt of WebGPU er is en hoeveel geheugen er is.
 - Godot zoals het rekenspel (de dieren zijn daar al gebouwd, de herkenning
