@@ -49,7 +49,7 @@ func gegevens() -> Dictionary:
 			{"id": "stam", "ding": "stam", "vlak": [0, 262, 88, 84], "geluid": "ritsel", "zin": "Ik mis nog een sok!",
 				"doet": [{"beeld": "stam#1", "ms": 500}, {"beeld": "stam#2", "ms": 500}, {"beeld": "stam#3", "ms": 700}, {"beeld": "stam#4", "ms": 900}, {"beeld": "stam#3", "ms": 300}, {"beeld": "stam#2", "ms": 250}, {"beeld": "stam#1", "ms": 400}, {"beeld": "stam#0", "ms": 100}]},
 			{"id": "aardbei", "ding": "aardbei", "geluid": "plop", "zin": "Naar links! Nee, naar rechts!",
-				"doet": [{"schud": 1}, {"beeld": "aardbei#1", "ms": 700}] + _loop(3, -1) + [{"beeld": "aardbei#1", "ms": 450}] + _loop(7, 1) + [{"beeld": "aardbei#1", "ms": 450}] + _loop(4, -1)
+				"doet": [{"schud": 1}, {"beeld": "aardbei#1", "ms": 700}] + _loop(4, -1) + [{"beeld": "aardbei#1", "ms": 450}] + _loop(5, 1) + [{"beeld": "aardbei#1", "ms": 450}] + _loop(1, -1)
 					+ [{"beeld": "aardbei#1", "ms": 350}, {"beeld": "aardbei#0", "ms": 60}, {"deeltjes": "stof"}]},
 			{"id": "bootje", "ding": "bootje", "geluid": "fluit",
 				"doet": [{"beeld": "bootje#1", "ms": 500}, {"beeld": "bootje#2", "ms": 160}, {"schud": 2}, {"geluid": "plons"}, {"beeld": "bootje#3", "ms": 240}, {"beeld": "bootje#4", "ms": 900}, {"beeld": "bootje#5", "ms": 800}, {"beeld": "bootje#0", "ms": 100}]},
@@ -117,12 +117,12 @@ func bouw() -> void:
 	ding("kring", "kring", k[0], k[1], 11, {"lus": false, "blok": [int(k[0]) - 17, int(k[1]) - 17, int(k[0]) + 17, int(k[1]) + 17]})
 	# --- rechts: de beek
 	for q in [[226, 223], [241, 214]]: _zet("stapsteen", q[0], q[1], {"y": -3, "p": {"maat": 4.0, "zaad": q[0]}, "blok": false, "los": false})
-	_ding("bootje", "notendop", 246, 274, 6, {"als": "bootje", "lus": false, "y": -4, "deint": 1, "ms": 300, "blok": false})
+	_ding("bootje", "notendop", 243, 266, 6, {"als": "bootje", "lus": false, "y": -4, "deint": 1, "ms": 300, "blok": false})
 	_ding("lichtjes", "dwaallicht", 214, 72, 4, {"als": "lichtjes", "ms": 420, "d": 60, "blok": false})
 	for i in range(4, 8): beeldje("lichtjes#%d" % i, "dwaallicht", {"beeld": i})
 	ding("tinteling", "tinteling", k[0], k[1], 4, {"y": 2, "d": 0.5, "ms": 360, "blok": false})
-	_ding("aardbei", "aardbei", 188, 330, 4, {"lus": false})
-	_ding("hoeden", "hoeden", 240, 330, 6, {"lus": false})
+	_ding("aardbei", "aardbei", 186, 330, 4, {"lus": false})
+	_ding("hoeden", "hoeden", 238, 332, 6, {"lus": false})
 	_zet("holleboom", 273, 184, {"p": {"gloei": avond}, "los": false, "schaduw": false, "blok": [70, -4, 94, 18]})
 	_zet("varen", 170, 140, {"p": {"zaad": 4}})
 	# --- vooraan
