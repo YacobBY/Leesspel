@@ -1,0 +1,50 @@
+{
+ "id":"boomhut",
+ "naam":"De boomhut",
+ "gebied":"bos",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[88,168],
+ "geluid":"bos",
+ "vloer":[[33,36],[33,2],[35,-6],[35,-40],[45,-46],[51,-40],[45,-30],[45,-5],[78,-2],[85,10],[85,44],[76,66],[44,68],[22,64],[16,50],[16,39]],
+ "staan":{"speler":[58,54,1],"maatje":[80,42,3],"gast":[62,12,3]},
+ "uitgangen":[
+  {"id":"ladder","naar":"bosrand","vlak":[4,262,46,90],"loop":[46,64],"richting":"voor"}
+ ],
+ "blok":[[14,42,30,58],[36,-42,47,-32]],
+ "dingen":[
+  {"id":"bloembak","plaat":"bloembak#0","x":13.0,"z":34.0,"y":3,"d":0,"ver":false,"beeld":["bloembak#0"],"ms":120,"lus":false},
+  {"id":"brugtouw","plaat":"brugtouw#0","x":40.0,"z":-9.0,"y":0,"d":6,"ver":false,"beeld":["brugtouw#0"],"ms":120,"lus":false},
+  {"id":"kijker","plaat":"kijker#0","x":42.0,"z":-38.0,"y":0,"d":0,"ver":false,"beeld":["kijker#0"],"ms":120,"lus":false},
+  {"id":"blik","plaat":"blik#0","x":57.0,"z":71.0,"y":3,"d":0,"ver":false,"beeld":["blik#0"],"ms":120,"lus":false},
+  {"id":"vlag","plaat":"vlag_slap#0","x":28.0,"z":-3.0,"y":23,"d":0,"ver":false,"beeld":["vlag_slap#0"],"ms":120,"lus":false},
+  {"id":"pijp","plaat":"pijp#0","x":13.0,"z":32.0,"y":41,"d":10,"ver":false,"beeld":["pijp#0"],"ms":120,"lus":false},
+  {"id":"molentje","plaat":"molentje#0","x":13.0,"z":-8.0,"y":39,"d":40,"ver":false,"beeld":["molentje#0"],"ms":120,"lus":false},
+  {"id":"uil","plaat":"uil#0","x":13.0,"z":21.0,"y":61,"d":-40,"ver":false,"beeld":["uil#0","uil#1"],"ms":1300,"lus":true},
+  {"id":"vlieger","plaat":"vlieger_lach#0","x":36.0,"z":-16.0,"y":75,"d":0,"ver":false,"beeld":["vlieger_lach#0"],"ms":120,"lus":false},
+  {"id":"mand","plaat":"mand#0","x":45.0,"z":-21.0,"y":80,"d":150,"ver":false,"beeld":["mand#0","mand#1","mand#2","mand#3"],"ms":420,"lus":true},
+  {"id":"vlinder","plaat":"vlinder#0","x":100.0,"z":74.0,"y":3,"d":0,"ver":false,"beeld":["vlinder#0","vlinder#1"],"ms":190,"lus":true},
+  {"id":"dwarrel","plaat":"dwarrel#0","x":70.0,"z":20.0,"y":6,"d":200,"ver":false,"beeld":["dwarrel#0","dwarrel#1","dwarrel#2","dwarrel#3","dwarrel#4","dwarrel#5","dwarrel#6","dwarrel#7","dwarrel#8","dwarrel#9","dwarrel#10","dwarrel#11","dwarrel#12","dwarrel#13","dwarrel#14","dwarrel#15"],"ms":300,"lus":true},
+  {"id":"zwerm","plaat":"zwerm#0","x":34.0,"z":-26.0,"y":48,"d":0,"ver":true,"beeld":["zwerm#0","zwerm#1"],"ms":380,"lus":true},
+  {"id":"vast_2","plaat":"nest","x":22.0,"z":50.0,"y":0,"d":0,"ver":false,"beeld":["nest"],"ms":0,"lus":false,"avond":"nest@avond_2"},
+  {"id":"vast_6","plaat":"touwladder~6","x":48.0,"z":74.0,"y":0,"d":0,"ver":false,"beeld":["touwladder~6"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"bloembak","ding":"bloembak","geluid":"ritsel","zin":"Oei, ik groef te ver omhoog!","doet":[{"beeld":"bloembak#1","ms":160},{"beeld":"bloembak#0","ms":120},{"beeld":"bloembak#1","ms":160},{"geluid":"schuif"},{"beeld":"bloembak#2","ms":260},{"deeltjes":"stof"},{"beeld":"bloembak#3","ms":500},{"geluid":"plop"},{"beeld":"bloembak#4","ms":900},{"beeld":"bloembak#5","ms":350},{"beeld":"bloembak#4","ms":300},{"beeld":"bloembak#5","ms":350},{"beeld":"bloembak#4","ms":500},{"beeld":"bloembak#3","ms":250},{"beeld":"bloembak#2","ms":160},{"beeld":"bloembak#0","ms":100}]},
+  {"id":"pijp","ding":"pijp","geluid":"schuiffluit_op","doet":[{"beeld":"pijp#1","ms":260},{"beeld":"pijp#2","ms":800},{"beeld":"pijp#4","ms":130},{"beeld":"pijp#2","ms":450},{"beeld":"pijp#1","ms":160},{"beeld":"pijp#3","ms":900},{"beeld":"pijp#1","ms":160},{"beeld":"pijp#2","ms":300},{"beeld":"pijp#4","ms":400},{"geluid":"schuiffluit_neer"},{"beeld":"pijp#1","ms":200},{"beeld":"pijp#0","ms":100}]},
+  {"id":"uil","ding":"uil","geluid":"uil","zin":"Sst! De zon schijnt nog.","doet":[{"beeld":"uil#2","ms":600},{"beeld":"uil#3","ms":700},{"beeld":"uil#4","ms":300},{"beeld":"uil#5","ms":700},{"beeld":"uil#4","ms":200},{"beeld":"uil#3","ms":600},{"beeld":"uil#2","ms":400},{"beeld":"uil#0","ms":100}]},
+  {"id":"molentje","ding":"molentje","geluid":"ratel","doet":[{"beeld":"molentje#1","ms":150},{"beeld":"molentje#0","ms":130},{"beeld":"molentje#1","ms":110},{"beeld":"molentje#0","ms":90},{"beeld":"molentje#1","ms":70},{"beeld":"molentje#2","ms":80},{"beeld":"molentje#3","ms":80},{"beeld":"molentje#2","ms":80},{"beeld":"molentje#3","ms":80},{"geluid":"zoef"},{"beeld":"molentje#4","ms":90},{"schuif":[6,-30],"ms":700},{"beeld":"molentje#5","ms":90},{"schuif":[26,8],"ms":500},{"beeld":"molentje#4","ms":90},{"schuif":[-32,22],"ms":600},{"beeld":"molentje#2","ms":100},{"beeld":"molentje#1","ms":160},{"beeld":"molentje#0","ms":100}]},
+  {"id":"vlieger","ding":"vlieger","geluid":"giechel","zin":"Hihi, dat kietelt!","doet":[{"beeld":"vlieger_lach#1","ms":160},{"beeld":"vlieger_lach#2","ms":160},{"schud":2},{"beeld":"vlieger_lach#3","ms":260},{"schud":3},{"beeld":"vlieger_lach#2","ms":180},{"beeld":"vlieger_lach#3","ms":260},{"deeltjes":"ster"},{"beeld":"vlieger_lach#1","ms":260},{"beeld":"vlieger_lach#0","ms":100}]},
+  {"id":"blik","ding":"blik","geluid":"tring","zin":"Hallo? Er is niemand thuis!","doet":[{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#0","ms":260},{"geluid":"tring"},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#0","ms":200},{"hop":6},{"deeltjes":"noot"}]},
+  {"id":"mand","ding":"mand","vlak":[198,250,48,62],"geluid":"zwengel","doet":[{"beeld":"mand_leeg#1","ms":130},{"beeld":"mand_leeg#2","ms":130},{"beeld":"mand_leeg#3","ms":130},{"beeld":"mand_leeg#4","ms":130},{"wacht":500},{"geluid":"ketting"},{"beeld":"mand_laars#4","ms":150},{"beeld":"mand_laars#3","ms":150},{"beeld":"mand_laars#2","ms":150},{"beeld":"mand_laars#1","ms":150},{"geluid":"boing"},{"beeld":"mand_laars#0","ms":900},{"geluid":"zwengel"},{"beeld":"mand_laars#1","ms":110},{"beeld":"mand_laars#2","ms":110},{"beeld":"mand_laars#3","ms":110},{"beeld":"mand_laars#4","ms":110},{"beeld":"mand_leeg#4","ms":110},{"beeld":"mand_leeg#3","ms":110},{"beeld":"mand_leeg#2","ms":110},{"beeld":"mand_leeg#1","ms":110},{"beeld":"mand#0","ms":100}],"derde_zin":"Is dit de lift naar boven?","derde":[{"beeld":"mand_leeg#1","ms":130},{"beeld":"mand_leeg#2","ms":130},{"beeld":"mand_leeg#3","ms":130},{"beeld":"mand_leeg#4","ms":130},{"wacht":500},{"geluid":"ketting"},{"beeld":"mand_staart#4","ms":150},{"beeld":"mand_staart#3","ms":150},{"beeld":"mand_staart#2","ms":150},{"beeld":"mand_staart#1","ms":150},{"geluid":"boing"},{"beeld":"mand_staart#0","ms":340},{"beeld":"mand_eekhoorn#0","ms":340},{"beeld":"mand_zwaai#0","ms":340},{"beeld":"mand_eekhoorn#0","ms":340},{"beeld":"mand_zwaai#0","ms":340},{"beeld":"mand_eekhoorn#0","ms":340},{"geluid":"zwengel"},{"beeld":"mand_staart#1","ms":110},{"beeld":"mand_staart#2","ms":110},{"beeld":"mand_staart#3","ms":110},{"beeld":"mand_staart#4","ms":110},{"beeld":"mand_leeg#4","ms":110},{"beeld":"mand_leeg#3","ms":110},{"beeld":"mand_leeg#2","ms":110},{"beeld":"mand_leeg#1","ms":110},{"beeld":"mand#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"nest","x":22,"z":51,"y":2,"achter":""},
+  {"id":"deur","x":34,"z":22,"y":0,"achter":""},
+  {"id":"vlag","x":34,"z":-3,"y":0,"achter":""},
+  {"id":"brug","x":40,"z":-19,"y":0,"achter":""},
+  {"id":"rand","x":77,"z":5,"y":0,"achter":""},
+  {"id":"hoek","x":80,"z":54,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[110,66,34],[236,50,34],[116,186,40],[136,224,62],[44,190,34]]}
+}
