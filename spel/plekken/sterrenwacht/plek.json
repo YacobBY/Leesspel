@@ -1,0 +1,53 @@
+{
+ "id":"sterrenwacht",
+ "naam":"De sterrenwacht",
+ "gebied":"hoog",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,150],
+ "geluid":"nacht",
+ "vloer":[[32,36],[48,34],[60,32],[74,28],[92,40],[98,60],[92,82],[76,96],[56,98],[46,100],[40,108],[32,102],[34,88],[34,78],[34,60],[28,44]],
+ "staan":{"speler":[57,76,0],"maatje":[82,74,3],"gast":[70,45,3]},
+ "uitgangen":[
+  {"id":"ruine","naar":"ruine","vlak":[0,264,44,54],"loop":[38,98],"richting":"links"}
+ ],
+ "blok":[[95,45,114,64],[96,46,113,63]],
+ "dingen":[
+  {"id":"kijker","plaat":"kijker#0","x":35.0,"z":11.0,"y":0,"d":60,"ver":false,"beeld":["kijker#0"],"ms":120,"lus":false},
+  {"id":"deur","plaat":"deur#0","x":35.0,"z":31.0,"y":0,"d":1,"ver":false,"beeld":["deur#0"],"ms":120,"lus":false},
+  {"id":"kaart","plaat":"kaart#0","x":55.0,"z":10.0,"y":4,"d":8,"ver":false,"beeld":["kaart#0"],"ms":120,"lus":false},
+  {"id":"boeken","plaat":"boeken#0","x":114.0,"z":85.0,"y":0,"d":0,"ver":false,"beeld":["boeken#0","boeken#1","boeken#2","boeken#3"],"ms":320,"lus":true},
+  {"id":"planeten","plaat":"planeten#0","x":17.0,"z":57.0,"y":0,"d":1,"ver":false,"beeld":["planeten#0","planeten#1","planeten#2","planeten#3","planeten#4","planeten#5","planeten#6","planeten#7","planeten#8","planeten#9","planeten#10","planeten#11","planeten#12","planeten#13","planeten#14","planeten#15","planeten#16","planeten#17","planeten#18","planeten#19","planeten#20","planeten#21","planeten#22","planeten#23"],"ms":260,"lus":true},
+  {"id":"sterrenbord","plaat":"sterrenbord#0","x":28.0,"z":85.0,"y":0,"d":0,"ver":false,"beeld":["sterrenbord#0"],"ms":120,"lus":false},
+  {"id":"raket","plaat":"raket#0","x":104.0,"z":54.0,"y":2,"d":1,"ver":false,"beeld":["raket#0"],"ms":120,"lus":false},
+  {"id":"struik","plaat":"struik#0","x":76.0,"z":122.0,"y":0,"d":0,"ver":false,"beeld":["struik#0"],"ms":120,"lus":false},
+  {"id":"kip","plaat":"kip#0","x":-104.25,"z":-39.75,"y":0,"d":0,"ver":true,"beeld":["kip#0"],"ms":120,"lus":false},
+  {"id":"maan","plaat":"maan#0","x":-31.25,"z":-78.75,"y":0,"d":0,"ver":true,"beeld":["maan#0"],"ms":120,"lus":false},
+  {"id":"valster","plaat":"valster#0","x":-52.25,"z":-63.75,"y":0,"d":0,"ver":true,"beeld":["valster#2","valster#3","valster#4","valster#5","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#6","valster#0","valster#1"],"ms":90,"lus":true},
+  {"id":"fonkel0","plaat":"fonkel#0","x":-72.25,"z":-63.75,"y":0,"d":0,"ver":true,"beeld":["fonkel#0","fonkel#0","fonkel#1","fonkel#0","fonkel#2","fonkel#0","fonkel#0"],"ms":420,"lus":true},
+  {"id":"fonkel1","plaat":"fonkel#0","x":-54.25,"z":-83.75,"y":0,"d":0,"ver":true,"beeld":["fonkel#0","fonkel#1","fonkel#0","fonkel#2","fonkel#0","fonkel#0"],"ms":510,"lus":true},
+  {"id":"fonkel2","plaat":"fonkel#0","x":2.75,"z":-60.75,"y":0,"d":0,"ver":true,"beeld":["fonkel#0","fonkel#0","fonkel#1","fonkel#0","fonkel#2","fonkel#0","fonkel#0"],"ms":460,"lus":true},
+  {"id":"fonkel3","plaat":"fonkel#0","x":-23.75,"z":-8.25,"y":0,"d":0,"ver":true,"beeld":["fonkel#0","fonkel#1","fonkel#0","fonkel#2","fonkel#0","fonkel#0"],"ms":560,"lus":true},
+  {"id":"vuurtoren","plaat":"baken#0","x":-9.75,"z":5.75,"y":0,"d":0,"ver":true,"beeld":["baken#1","baken#2","baken#2","baken#1","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0","baken#0"],"ms":240,"lus":true},
+  {"id":"vast_5","plaat":"lantaarn_laag","x":62.0,"z":109.0,"y":0,"d":0,"ver":false,"beeld":["lantaarn_laag"],"ms":0,"lus":false},
+  {"id":"vast_6","plaat":"lanceerplank","x":104.0,"z":54.0,"y":0,"d":0,"ver":false,"beeld":["lanceerplank"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"kijker","ding":"kijker","vlak":[92,50,88,80],"geluid":"zwengel","zin":"Hé! Ik zie jou ook!","doet":[{"beeld":"kijker#1","ms":220},{"beeld":"kijker#2","ms":220},{"beeld":"kijker#3","ms":500},{"geluid":"plop"},{"beeld":"kijker#4","ms":700},{"beeld":"kijker#5","ms":350},{"beeld":"kijker#6","ms":350},{"beeld":"kijker#4","ms":250},{"beeld":"kijker#3","ms":130},{"geluid":"giechel"},{"beeld":"kijker#7","ms":800},{"geluid":"zwengel"},{"beeld":"kijker#2","ms":220},{"beeld":"kijker#1","ms":220},{"beeld":"kijker#0","ms":100}]},
+  {"id":"deur","ding":"deur","geluid":"klop","zin":"Boe! Ben je bang?","doet":[{"wacht":300},{"geluid":"knars"},{"beeld":"deur#1","ms":500},{"beeld":"deur#2","ms":300},{"geluid":"hee"},{"beeld":"deur#3","ms":260},{"beeld":"deur#2","ms":180},{"beeld":"deur#3","ms":800},{"geluid":"oei"},{"beeld":"deur#4","ms":700},{"beeld":"deur#5","ms":600},{"geluid":"piep"},{"beeld":"deur#6","ms":200},{"beeld":"deur#5","ms":200},{"beeld":"deur#6","ms":200},{"beeld":"deur#5","ms":500},{"beeld":"deur#1","ms":350},{"geluid":"deur_dicht"},{"beeld":"deur#0","ms":100}]},
+  {"id":"planeten","ding":"planeten","geluid":"ratel","doet":[{"beeld":"planeten#0","ms":90},{"beeld":"planeten#4","ms":90},{"beeld":"planeten#8","ms":80},{"beeld":"planeten#12","ms":80},{"beeld":"planeten#16","ms":80},{"beeld":"planeten#20","ms":90},{"geluid":"tover"},{"beeld":"planeten#24","ms":110},{"beeld":"planeten#25","ms":110},{"beeld":"planeten#26","ms":110},{"beeld":"planeten#27","ms":110},{"beeld":"planeten#24","ms":110},{"beeld":"planeten#25","ms":110},{"beeld":"planeten#26","ms":110},{"beeld":"planeten#27","ms":110},{"beeld":"planeten#24","ms":110},{"beeld":"planeten#25","ms":110},{"beeld":"planeten#26","ms":110},{"beeld":"planeten#27","ms":110},{"beeld":"planeten#24","ms":110},{"beeld":"planeten#25","ms":110},{"beeld":"planeten#26","ms":110},{"beeld":"planeten#27","ms":110},{"deeltjes":"ster"},{"beeld":"planeten#0","ms":100}]},
+  {"id":"kip","ding":"kip","geluid":"ster","doet":[{"beeld":"kip#1","ms":380},{"beeld":"kip#2","ms":700},{"geluid":"kef"},{"beeld":"kip#3","ms":260},{"beeld":"kip#2","ms":160},{"beeld":"kip#3","ms":360},{"beeld":"kip#2","ms":900},{"beeld":"kip#1","ms":200},{"beeld":"kip#0","ms":100}],"derde_zin":"Tok! Tok! Een ei!","derde":[{"beeld":"kip#2","ms":500},{"beeld":"kip#4","ms":500},{"schud":2},{"geluid":"plop"},{"beeld":"kip#5","ms":900},{"geluid":"krak"},{"beeld":"kip#6","ms":700},{"deeltjes":"ster"},{"geluid":"piep"},{"beeld":"kip#7","ms":500},{"beeld":"kip#8","ms":250},{"beeld":"kip#7","ms":200},{"beeld":"kip#8","ms":250},{"beeld":"kip#7","ms":1200},{"beeld":"kip#0","ms":100}]},
+  {"id":"maan","ding":"maan","geluid":"tring","zin":"Ik ga naar bed.","doet":[{"beeld":"maan#1","ms":700},{"geluid":"gaap"},{"beeld":"maan#2","ms":900},{"beeld":"maan#3","ms":350},{"beeld":"maan#4","ms":600},{"geluid":"snurk"},{"beeld":"maan#5","ms":500},{"beeld":"maan#4","ms":300},{"beeld":"maan#5","ms":700},{"beeld":"maan#3","ms":250},{"beeld":"maan#0","ms":100}]},
+  {"id":"kaart","ding":"kaart","geluid":"papier","zin":"Mm! De maan is van kaas.","doet":[{"beeld":"kaart#1","ms":350},{"geluid":"zoef"},{"beeld":"kaart#2","ms":90},{"beeld":"kaart#3","ms":90},{"beeld":"kaart#4","ms":700},{"geluid":"knaag"},{"beeld":"kaart#5","ms":700},{"deeltjes":"kruimel"},{"beeld":"kaart#6","ms":700},{"beeld":"kaart#7","ms":900},{"geluid":"zoef"},{"beeld":"kaart#2","ms":120},{"beeld":"kaart#1","ms":100},{"beeld":"kaart#0","ms":100}]},
+  {"id":"raket","ding":"raket","geluid":"ratel","doet":[{"schud":2},{"beeld":"raket#1","ms":200},{"geluid":"boer"},{"beeld":"raket#2","ms":400},{"hop":3},{"beeld":"raket#1","ms":250},{"beeld":"raket#0","ms":100}],"derde_zin":"Ik was op de maan!","derde":[{"schud":2},{"beeld":"raket#2","ms":250},{"geluid":"stoom"},{"schud":3},{"beeld":"raket#3","ms":120},{"beeld":"raket#4","ms":120},{"geluid":"schuiffluit_op"},{"schuif":[0,-330],"ms":1500},{"wacht":700},{"beeld":"raket#5","ms":100},{"geluid":"schuiffluit_neer"},{"schuif":[0,330],"ms":2600},{"geluid":"plof"},{"deeltjes":"stof"},{"beeld":"raket#6","ms":2200},{"beeld":"raket#0","ms":100}]},
+  {"id":"struik","ding":"struik","geluid":"ritsel","doet":[{"schud":2},{"beeld":"struik#1","ms":800},{"beeld":"struik#2","ms":130},{"beeld":"struik#1","ms":600},{"geluid":"piep"},{"beeld":"struik#3","ms":700},{"beeld":"struik#4","ms":200},{"beeld":"struik#3","ms":300},{"beeld":"struik#5","ms":900},{"geluid":"giechel"},{"beeld":"struik#6","ms":300},{"schud":2},{"beeld":"struik#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_de_deur","x":56,"z":36,"y":0,"achter":""},
+  {"id":"bij_planeten","x":36,"z":72,"y":0,"achter":""},
+  {"id":"onder_kaart","x":76,"z":20,"y":0,"achter":""},
+  {"id":"achter_raket","x":91,"z":50,"y":0,"achter":"raket"},
+  {"id":"bij_boeken","x":98,"z":82,"y":0,"achter":"boeken"},
+  {"id":"bij_struik","x":79,"z":110,"y":0,"achter":"struik"}
+ ]
+}
