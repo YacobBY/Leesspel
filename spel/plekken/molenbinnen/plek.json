@@ -7,14 +7,14 @@
  "oorsprong":[150,126],
  "geluid":"molen",
  "vloer":[[15,17],[19,11],[64,11],[143,87],[81,149],[9,77],[25,75],[34,58],[34,29],[23,21]],
- "staan":{"speler":[73,97,1],"maatje":[104,98,2],"gast":[73,50,3]},
+ "staan":{"speler":[73,97,0],"maatje":[104,98,3],"gast":[73,50,3]},
  "uitgangen":[
   {"id":"deur","naar":"molen","vlak":[134,90,44,70],"loop":[19,14],"richting":"deur"}
  ],
  "blok":[[38,9,52,25],[55,1,67,12],[114,73,125,84],[103,52,114,63],[60,116,73,129]],
  "dingen":[
-  {"id":"steenbak","plaat":"steenbak#0","x":17.0,"z":44.0,"y":0,"d":-0.5,"ver":false,"beeld":["steenbak#0"],"ms":150,"lus":false},
-  {"id":"raderen","plaat":"raderen_stil","x":17.0,"z":44.0,"y":0,"d":0,"ver":false,"beeld":["raderen_stil"],"ms":150,"lus":false},
+  {"id":"steenbak","plaat":"steenbak#0","x":17.0,"z":44.0,"y":0,"d":-0.5,"ver":false,"beeld":["steenbak#0"],"ms":150,"lus":false,"avond":"steenbak@avond"},
+  {"id":"raderen","plaat":"raderen_stil","x":17.0,"z":44.0,"y":0,"d":0,"ver":false,"beeld":["raderen_stil"],"ms":150,"lus":false,"avond":"raderen@avond"},
   {"id":"wiek","plaat":"wiek_stil","x":3.0,"z":0.0,"y":39.5,"d":0,"ver":true,"beeld":["wiek_stil"],"ms":150,"lus":false},
   {"id":"radenbord","plaat":"radenbord#0","x":0.0,"z":54.0,"y":16,"d":0,"ver":true,"beeld":["radenbord#0"],"ms":120,"lus":false,"avond":"radenbord@avond"},
   {"id":"takel","plaat":"takel_hoog","x":41.0,"z":1.0,"y":0,"d":0,"ver":true,"beeld":["takel_hoog"],"ms":150,"lus":false,"avond":"takel@avond"},
@@ -42,5 +42,5 @@
   {"id":"bij_koren","x":56,"z":108,"y":0,"achter":"schoof"},
   {"id":"bij_deur","x":27,"z":17,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[126,104,96],[260,77,84]]}
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[126,104,190],[260,77,84]]}
 }

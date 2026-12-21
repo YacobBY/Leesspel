@@ -24,7 +24,7 @@ func gegevens() -> Dictionary:
 		"naam": "In de molen", "gebied": "heuvels", "binnen": true, "geluid": "molen", "avond": true,
 		# niet achter de maalstenen langs: daar zou een dier verdwijnen
 		"vloer": [[15, 17], [19, 11], [64, 11], [143, 87], [81, 149], [9, 77], [25, 75], [34, 58], [34, 29], [23, 21]],
-		"staan": {"speler": [73, 97, 1], "maatje": [104, 98, 2], "gast": [73, 50, 3]},
+		"staan": {"speler": [73, 97, 0], "maatje": [104, 98, 3], "gast": [73, 50, 3]},
 		"uitgangen": [{"id": "deur", "naar": "molen", "vlak": [134, 90, 44, 70], "loop": [19, 14], "richting": "deur"}],
 		"grapjes": [
 			# er is geen wind: het rad komt een tand vooruit en valt weer terug. De derde tik geeft een muis een rondje in het reuzenrad
@@ -112,10 +112,10 @@ func bouw() -> void:
 	vooraan("schoof", 10, 374, {"zaad": 5, "hoog": 30, "dik": 1.25})
 	ding("stofjes", "stofjes", -96.5, -21.5, 8, {"y": 0, "d": 900, "ms": 420, "blok": false, "schaduw": false, "p": {"breed": 270, "hoog": 258, "baan": [110, 266, 50, 200]}})
 	# --- 's avonds: de lantaarn, en licht door het luik
-	lichtje(7, 19, 24, 96)
+	lichtje(7, 19, 24, 190)         # groot: het lamplicht haalt ook het rad, de klompen en de vloer
 	lichtje(61, 6, 58, 84)
 	if not avond:
-		for id_ in ["takel", "radenbord"]: _ook_avond(id_)      # niet wat beweegt: de andere beeldjes hebben geen avondplaat
+		for id_ in ["takel", "radenbord", "raderen", "steenbak"]: _ook_avond(id_)      # niet wat steeds beweegt: de andere beeldjes hebben geen avondplaat
 
 ## Deze dingen staan in het lamplicht: geef ze een eigen plaat voor 's avonds, dan steken ze niet blauw af.
 func _ook_avond(id_: String) -> void:

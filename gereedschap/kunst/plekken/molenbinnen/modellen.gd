@@ -301,7 +301,8 @@ static func uil(p := {}) -> Array:
 		var open: bool = k in [3, 6, 7] or (k == 2 and rechts)
 		if a in [-1, 0, 1]:
 			if open and dy in [0, 1]: q["k"] = Palet.GEEL[2] if a != 0 else OOG
-			elif not open and dy == 0: q["k"] = OOG
+		# een dicht oog is een boogje; de wand loopt schuin, dus de buitenste blokjes zitten een lager (anders kijkt hij boos)
+		if not open and ((a in [0, 1] and dy == 0) or (a == -1 and dy == -1)): q["k"] = OOG
 	Vorm.bx(v, 3 + scheef, y - 2, 3 - scheef, 1, 2, 1, Palet.GEEL[3])
 	if k in [4, 5]:
 		for i in 11:
@@ -402,9 +403,15 @@ static func zak(p := {}) -> Array:
 	Vorm.ell(v, 0, 5.4 + y, 0, 5.8, 7.6, 5.4, r[1], {"e": 2.7, "ymin": y})
 	Vorm.spikkel(v, n, [r[0], r[2]], 0.10, 2)
 	for i in range(n, v.size()): if v[i]["y"] in [y + 2, y + 3]: v[i]["k"] = Palet.BLAUW[2]
-	Vorm.cil(v, 0, 12 + y, 0, 2.2, 3, Palet.ROOD[2])
-	Vorm.cil(v, 0, 15 + y, 0, 3.4, 2, r[0])
-	Vorm.cil(v, 0, 17 + y, 0, 2.2, 1, r[2])
+	# dichtgebonden: een touwtje, en daarboven waaiert de stof uit in plooien (geen vlak deksel, dan is het een kruik)
+	Vorm.cil(v, 0, 12 + y, 0, 2.6, 2, Palet.ROOD[2])
+	for x in range(-5, 6):
+		for z in range(-5, 6):
+			var ver := Vector2(x, z).length()
+			var plooi := posmod(roundi(atan2(z, x) * 8.0 / TAU), 2)
+			for h in 5:
+				if ver > 1.8 + h * (0.75 if plooi else 0.45) or h > 3 + plooi - (2 if ver < 1.5 else 0): continue
+				v.append({"x": x, "y": 14 + y + h, "z": z, "k": r[0] if plooi else r[2]})
 	if k == 0:
 		# een aar op de voorkant
 		for q in [[5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [7, 1], [7, -1], [9, 1], [9, -1], [8, 2], [8, -2], [10, 2], [10, -2]]: Vorm.oog(v, q[0], q[1], 1, Palet.GEEL[4], n)
