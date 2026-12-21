@@ -15,7 +15,7 @@ const WIT: Array = Palet.WITHOUT
 static func tabel() -> Dictionary:
 	return {"gevel": gevel, "luiken": luiken, "marktput": marktput, "haan": haan, "kraam": kraam, "kazen": kazen, "hoedenkar": hoedenkar,
 		"feestbord": feestbord, "gulzig": gulzig, "duif": duif, "vlag": vlag, "slinger": slinger, "rook": rook, "drup": drup,
-		"vlinder": vlinder, "molentje": molentje}
+		"vlinder": vlinder, "ballonnen": ballonnen, "molentje": molentje}
 
 static func _om(v: Array, p: Dictionary) -> Array:
 	return Vorm.draai(v) if p.get("om", false) else v
@@ -309,7 +309,7 @@ static func haan(p := {}) -> Array:
 	var k: int = p.get("beeld", 0)
 	var v: Array = []
 	var g: Array = Palet.GEEL
-	var kl := {"w": [g[2], -1, 3], "v": [g[3], -2, 5], "r": g[4], "t": g[3], "T": g[2], "o": [g[4], -1, 3], "b": g[4], "p": [g[3], -1, 2]}
+	var kl := {"w": [g[2], -1, 3], "v": [g[3], -2, 5], "r": Palet.ROOD[2], "t": g[3], "T": g[2], "o": [OOG, -1, 3], "b": Palet.HERFST[3], "p": [g[3], -1, 2]}
 	if k >= 4: kl = {"w": [WIT[0], -1, 3], "v": [Palet.HERFST[2], -2, 5], "r": Palet.ROOD[2], "t": Palet.MINT[4], "T": Palet.BLAUW[3], "o": [OOG, -1, 3], "b": g[3], "p": [g[3], -1, 2]}
 	var kop: Array = ["..ttt.....r.r.r", ".tTTTt....rrrr.", "tTt.tTt...wwww.", "tt...tT...wwow.", ".ttt.tTt..wwwwb", "tTTTt.TT..wwwwb", "tt.tTtTT.wwwwr.", "t..tTTTwwwwwr.."]
 	if k == 5: kop = ["..........r.rbb", "..ttt.....rrrwb", ".tTTTt....wwow.", "tTt.tTt...wwwwb", "tt...tT...wwwrb", ".ttt.tTt..wwww.", "tTTTt.TT..wwww.", "tt.tTtTT.wwwww.", "t..tTTTwwwwww.."]
@@ -502,6 +502,30 @@ static func feestbord(p := {}) -> Array:
 	for j in 4:
 		for z in [-3 + j, 4 - j]: Vorm.bx(v, -11, 32 + j, z, 22, 1, 1, Palet.LILA[3 if j % 2 else 4])
 	return _om(v, p)
+
+## Drie ballonnen aan de punt van het feestbord, getekend: van voxels worden de touwtjes te dik. beeld 0 tot 3: ze wiegen een pixel.
+static func ballonnen(p := {}) -> Art.Plaat:
+	var img := Image.create_empty(44, 60, false, Image.FORMAT_RGBA8)
+	var w: int = [0, 1, 0, -1][int(p.get("beeld", 0)) % 4]
+	var rij := [[Vector2(17 + w, 10), Palet.BLAUW], [Vector2(31 + w, 17), Palet.GEEL], [Vector2(14 + w, 25), Palet.ROZE]]
+	for q: Array in rij:
+		var m: Vector2 = q[0]
+		for y in range(-8, 10):
+			for x in range(-7, 8):
+				var d := Vector2(x / 7.0, y / (8.0 if y < 0 else 9.0)).length()
+				if d > 1.0: continue
+				var licht := Vector2(x - 2.5, y + 3.0).length()          # het licht komt van rechtsboven
+				_zet(img, int(m.x) + x, int(m.y) + y, q[1][1] if licht < 3.6 else (q[1][2] if licht < 9.0 else q[1][3]))
+		for z in 2: _zet(img, int(m.x) + 2 + z, int(m.y) - 5 + z, WIT[0])
+		_zet(img, int(m.x), int(m.y) + 10, q[1][3])
+	_omlijn(img)
+	for q: Array in rij:
+		var van: Vector2 = q[0] + Vector2(0, 10)
+		for j in 41:
+			var s := j / 40.0
+			var r := van.lerp(Vector2(22, 58), s) + Vector2(1.5 * sin(s * TAU), 0)
+			if img.get_pixelv(Vector2i(r.round())).a < 0.5: _zet(img, roundi(r.x), roundi(r.y), WIT[4])
+	return Art.Plaat.new(img, -22, -58)
 
 ## Een rode brievenbus die echt van brieven houdt. 0 gewoon, 1 ogen open, 2 bek open, 3 kauwen, 4 dikke wangen, 5 een boer met snippers.
 static func gulzig(p := {}) -> Array:

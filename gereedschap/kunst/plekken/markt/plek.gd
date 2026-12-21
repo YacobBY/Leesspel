@@ -11,9 +11,9 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De markt", "gebied": "dorp", "geluid": "markt", "avond": true,
 		"vloer": [[4, 2], [62, 2], [84, 24], [130, 60], [172, 104], [140, 136], [104, 160], [60, 126], [34, 102], [4, 70]],
-		"staan": {"speler": [101, 92, 2], "maatje": [104, 116, 2], "gast": [60, 86, 0]},
+		"staan": {"speler": [101, 92, 2], "maatje": [97, 117, 0], "gast": [64, 91, 0]},
 		"uitgangen": [
-			{"id": "molen", "naar": "molen", "vlak": [134, 80, 44, 50], "loop": [12, 12], "richting": "achter"},
+			{"id": "molen", "naar": "molen", "vlak": [146, 56, 38, 74], "loop": [12, 12], "richting": "achter"},
 			{"id": "bakkerij", "naar": "bakkerij", "vlak": [82, 86, 36, 56], "loop": [9, 25], "richting": "deur"},
 			{"id": "post", "naar": "post", "vlak": [186, 86, 36, 56], "loop": [26, 9], "richting": "deur"},
 			{"id": "vijver", "naar": "vijver", "vlak": [234, 246, 36, 56], "loop": [112, 62], "richting": "rechts"},
@@ -68,6 +68,7 @@ func bouw() -> void:
 	pad([[118, 66], [128, 52], [150, 36]], 13)
 	strooi(["spriet", "pol", "madelief"], ovaal(136, 50, 30, 30), 24, {"op": ["gras"]})
 	strooi(["confetti_r", "confetti_b", "confetti_y", "confetti_p"], ovaal(50, 112, 17, 17), 26, {"zaad": 4})
+	na_grond(_molenpad)
 	# --- gevels: links kijken ze naar rechtsonder, rechts naar linksonder
 	var n := avond
 	zet("gevel", 0, 63, {"los": false, "p": {"om": true, "breed": 28, "hoog": 38, "top": "tuit", "muur": Palet.LILA, "dak": Palet.DAKPAN, "luik": Palet.MINT, "nacht": n, "zaad": 4}})
@@ -83,9 +84,10 @@ func bouw() -> void:
 	ding("haan", "haan", PUT[0], PUT[1], 12, {"y": TOP + 1, "d": 14, "lus": false, "blok": false, "schaduw": false})
 	zet("kraam", 28, 84, {"p": {"om": true, "waar": "kaas", "rij": Palet.GEEL}})
 	ding("kaas", "kazen", 29, 84, 5, {"als": "kaas", "y": 10, "d": 4, "lus": false, "p": {"om": true}, "blok": false, "schaduw": false})
-	ding("kraam", "kraam", 84, 42, 1, {"p": {"waar": "hoeden", "rij": Palet.MINT}})
+	ding("kraam", "kraam", 88, 46, 1, {"p": {"waar": "hoeden", "rij": Palet.MINT}})
 	ding("kar", "hoedenkar", 134, 96, 6, {"als": "kar", "lus": false})
 	ding("feestbord", "feestbord", 88, 140, 1, {"p": {"om": true}})
+	ding("ballonnen", "ballonnen", 88, 151, 4, {"y": 33, "d": 2, "ms": 480, "blok": false, "schaduw": false})     # hierlangs naar de kermis
 	ding("brievenbus", "gulzig", 40, 6, 6, {"als": "brievenbus", "lus": false})
 	# --- aan de gevels
 	ding("luik", "luiken", 2, 46, 5, {"als": "luik", "y": 29, "ver": true, "lus": false, "p": {"om": true, "luik": Palet.BLAUW}})
@@ -98,18 +100,27 @@ func bouw() -> void:
 	ding("drup", "drup", PUT[0], PUT[1], 6, {"y": 16, "d": 1, "ms": 260})
 	ding("rook", "rook", -8, 57, 4, {"y": 58, "ver": true, "ms": 300})
 	ding("vlinder", "vlinder", 92, 50, 2, {"y": 22, "ms": 170, "d": 10})
-	ding("molentje", "molentje", 5, -3, 1, {"ver": true})
+	ding("molentje", "molentje", 5, -3, 1, {"y": 8, "ver": true})
 	for k in 4: beeldje("molentje_draait#%d" % k, "molentje", {"beeld": k})
 	# --- 's avonds
 	lichtje(PUT[0], PUT[1], 20, 70)
 	lichtje(4, 38, 14, 46)
 	lichtje(30, 3, 12, 46)
 	lichtje(28, 84, 22, 52)
-	lichtje(84, 42, 22, 52)
+	lichtje(88, 46, 22, 52)
 	lichtje(46, 84, 0, 54)
-	lichtje(84, 58, 0, 54)
+	lichtje(88, 62, 0, 54)
 	lichtje(70, 76, 0, 60)
 	if not avond: _avondplaten()
+
+## Het straatje loopt achter de gevels door als paadje de heuvel op, tot aan de deur van de molen.
+func _molenpad() -> void:
+	for y in range(96, 107):
+		var t := (106.0 - y) / 10.0
+		var midden := 160.0 + 6.0 * t + 4.0 * sin(t * PI)
+		var half := lerpf(9.0, 2.5, sqrt(t))
+		for x in range(roundi(midden - half), roundi(midden + half) + 1):
+			punt(x, y, Palet.PLEISTER[3] if absf(x - midden) > half - 1.0 else Palet.PLEISTER[1].lerp(Palet.BAKSTEEN[0], 0.3))
 
 ## De losse dingen die in het licht staan krijgen ook een avondplaat, anders blijft de put blauw naast zijn eigen lampjes.
 func _avondplaten() -> void:
