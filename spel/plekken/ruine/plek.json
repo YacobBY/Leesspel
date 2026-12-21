@@ -1,0 +1,53 @@
+{
+ "id":"ruine",
+ "naam":"Het oude kasteel",
+ "gebied":"hoog",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,110],
+ "geluid":"wind",
+ "vloer":[[46.0,112.5],[51.0,101.5],[50.0,86.5],[50.0,74.5],[56.0,64.5],[55.0,43.5],[62.0,46.5],[85.5,47.0],[86.0,30.5],[83.0,21.5],[89.5,23.0],[124.5,58.0],[123.5,71.0],[131.0,85.5],[143.0,97.5],[102.5,138.0],[86.5,128.0],[65.0,131.5]],
+ "staan":{"speler":[81.5,101.0,0],"maatje":[112.0,108.5,3],"gast":[98.5,76.0,3]},
+ "uitgangen":[
+  {"id":"molen","naar":"molen","vlak":[104,324,70,36],"loop":[118.0,116.5],"richting":"voor"},
+  {"id":"sneeuwtop","naar":"sneeuwtop","vlak":[0,254,36,52],"loop":[59.0,117.5],"richting":"links"},
+  {"id":"sterrenwacht","naar":"sterrenwacht","vlak":[224,204,46,54],"loop":[108.5,48.0],"richting":"rechts"}
+ ],
+ "blok":[[54,15,82,45],[131,83,149,97],[66,120,69,124],[98,42,101,46],[71,134,98,151]],
+ "dingen":[
+  {"id":"troon","plaat":"troon#0","x":38.0,"z":48.0,"y":6,"d":6,"ver":false,"beeld":["troon#0"],"ms":120,"lus":false},
+  {"id":"draak","plaat":"draak#0","x":67.0,"z":28.0,"y":32,"d":14,"ver":false,"beeld":["draak#0","draak#1","draak#2","draak#3"],"ms":420,"lus":true},
+  {"id":"vlag","plaat":"vlag#0","x":56.0,"z":17.0,"y":71,"d":0,"ver":false,"beeld":["vlag#0","vlag#1","vlag#2","vlag#3","vlag#4","vlag#5"],"ms":150,"lus":true},
+  {"id":"rook","plaat":"rook#0","x":81.0,"z":27.0,"y":38,"d":10,"ver":false,"beeld":["rook#0","rook#1","rook#2","rook#3","rook#4","rook#5","rook#6","rook#7"],"ms":300,"lus":true},
+  {"id":"harnas","plaat":"harnas#0","x":139.5,"z":89.0,"y":0,"d":0,"ver":false,"beeld":["harnas#0"],"ms":120,"lus":false},
+  {"id":"deur","plaat":"deur#0","x":67.0,"z":41.0,"y":0,"d":0,"ver":false,"beeld":["deur#0"],"ms":120,"lus":false},
+  {"id":"web","plaat":"web#0","x":42.0,"z":77.0,"y":0,"d":4,"ver":false,"beeld":["web#0"],"ms":120,"lus":false},
+  {"id":"spin","plaat":"spin#0","x":42.0,"z":77.0,"y":14,"d":5,"ver":false,"beeld":["spin#0"],"ms":120,"lus":false},
+  {"id":"kuiken","plaat":"kuiken#0","x":36.0,"z":90.0,"y":18,"d":8,"ver":false,"beeld":["kuiken#0"],"ms":120,"lus":false},
+  {"id":"kauwen","plaat":"kauwen#0","x":-60.0,"z":-16.5,"y":0,"d":0,"ver":true,"beeld":["kauwen#0","kauwen#1","kauwen#2","kauwen#3","kauwen#4","kauwen#5","kauwen#6","kauwen#7","kauwen#8","kauwen#9","kauwen#10","kauwen#11"],"ms":170,"lus":true},
+  {"id":"wolkje_links","plaat":"wolkje_links#0","x":7.0,"z":59.5,"y":0,"d":0,"ver":true,"beeld":["wolkje_links#0","wolkje_links#1","wolkje_links#2","wolkje_links#3","wolkje_links#4","wolkje_links#5","wolkje_links#6","wolkje_links#7"],"ms":700,"lus":true},
+  {"id":"vast_5","plaat":"trap_nergens","x":36.0,"z":98.0,"y":0,"d":-12,"ver":false,"beeld":["trap_nergens"],"ms":0,"lus":false},
+  {"id":"vast_6","plaat":"pijlbord~6","x":67.0,"z":121.5,"y":0,"d":0,"ver":false,"beeld":["pijlbord~6"],"ms":0,"lus":false},
+  {"id":"vast_7","plaat":"pijlbord~7","x":99.0,"z":43.5,"y":0,"d":0,"ver":false,"beeld":["pijlbord~7"],"ms":0,"lus":false,"avond":"pijlbord~7@avond_7"},
+  {"id":"vast_8","plaat":"zuil_om","x":84.5,"z":142.0,"y":0,"d":0,"ver":false,"beeld":["zuil_om"],"ms":0,"lus":false},
+  {"id":"vast_9","plaat":"hei~9","x":108.0,"z":136.5,"y":0,"d":0,"ver":false,"beeld":["hei~9"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"draak","ding":"draak","geluid":"gaap","zin":"Boe! Ik ben een draak.","doet":[{"beeld":"draak_op#0","ms":700},{"beeld":"draak_op#1","ms":500},{"geluid":"snuif"},{"beeld":"draak_op#2","ms":700},{"schud":2},{"geluid":"plop"},{"beeld":"draak_op#3","ms":200},{"deeltjes":"blad"},{"beeld":"draak_op#3","ms":1200},{"beeld":"draak_op#1","ms":300},{"beeld":"draak_op#0","ms":400},{"beeld":"draak#0","ms":100}],"derde_zin":"Zo, mijn brood is warm!","derde":[{"beeld":"draak_op#1","ms":300},{"geluid":"snuif"},{"beeld":"draak_op#2","ms":800},{"schud":3},{"geluid":"stoom"},{"beeld":"draak_op#4","ms":900},{"schud":1},{"geluid":"tring"},{"beeld":"draak_op#5","ms":300},{"deeltjes":"kruimel"},{"beeld":"draak_op#5","ms":1200},{"geluid":"hap"},{"beeld":"draak_op#0","ms":400},{"beeld":"draak#0","ms":100}]},
+  {"id":"vlag","ding":"vlag","geluid":"windvlaag","zin":"Oei! Dat is mijn vlag niet.","doet":[{"beeld":"vlag#1","ms":70},{"beeld":"vlag#3","ms":70},{"beeld":"vlag#5","ms":70},{"beeld":"vlag#6","ms":160},{"schud":2},{"beeld":"vlag#6","ms":160},{"geluid":"vlag"},{"beeld":"vlag#7","ms":200},{"beeld":"vlag#8","ms":200},{"beeld":"vlag#9","ms":200},{"beeld":"vlag#7","ms":200},{"beeld":"vlag#8","ms":200},{"beeld":"vlag#9","ms":200},{"beeld":"vlag#7","ms":200},{"geluid":"zwiep"},{"beeld":"vlag#6","ms":200},{"beeld":"vlag#0","ms":100}]},
+  {"id":"troon","ding":"troon","geluid":"steen","zin":"Ga maar zitten. Ik bijt niet!","doet":[{"schud":1},{"deeltjes":"stof"},{"beeld":"troon#1","ms":500},{"beeld":"troon#2","ms":500},{"beeld":"troon#3","ms":500},{"beeld":"troon#1","ms":250},{"beeld":"troon#4","ms":1100},{"beeld":"troon#0","ms":100}],"derde_zin":"Kijk eens, zo lang is mijn tong!","derde":[{"beeld":"troon#1","ms":300},{"beeld":"troon#4","ms":400},{"geluid":"slurp"},{"beeld":"troon#5","ms":200},{"schud":2},{"beeld":"troon#5","ms":1200},{"geluid":"boer"},{"beeld":"troon#4","ms":700},{"beeld":"troon#0","ms":100}]},
+  {"id":"trap","ding":"kuiken","vlak":[0,126,52,112],"geluid":"tjilp","zin":"Waar gaat deze trap heen?","doet":[{"beeld":"kuiken#1","ms":30},{"schuif":[0,-12],"ms":140},{"schuif":[8,-4],"ms":140},{"beeld":"kuiken#2","ms":30},{"schuif":[0,-12],"ms":140},{"schuif":[8,-4],"ms":140},{"beeld":"kuiken#1","ms":30},{"schuif":[0,-12],"ms":140},{"schuif":[8,-4],"ms":140},{"beeld":"kuiken#2","ms":30},{"schuif":[0,-12],"ms":140},{"schuif":[8,-4],"ms":140},{"beeld":"kuiken#3","ms":700},{"beeld":"kuiken#4","ms":500},{"geluid":"schuiffluit_neer"},{"beeld":"kuiken#5","ms":50},{"schuif":[-32,64],"ms":480},{"deeltjes":"stof"},{"hop":5},{"beeld":"kuiken#0","ms":100}],"derde_zin":"Kijk, ik kan al vliegen!","derde":[{"beeld":"kuiken#1","ms":30},{"schuif":[0,-12],"ms":110},{"schuif":[8,-4],"ms":110},{"beeld":"kuiken#2","ms":30},{"schuif":[0,-12],"ms":110},{"schuif":[8,-4],"ms":110},{"beeld":"kuiken#1","ms":30},{"schuif":[0,-12],"ms":110},{"schuif":[8,-4],"ms":110},{"beeld":"kuiken#2","ms":30},{"schuif":[0,-12],"ms":110},{"schuif":[8,-4],"ms":110},{"beeld":"kuiken#3","ms":400},{"geluid":"plop"},{"beeld":"kuiken_paraplu#0","ms":300},{"hop":8},{"schuif":[14,12],"ms":420},{"beeld":"kuiken_paraplu#1","ms":40},{"schuif":[6,30],"ms":520},{"beeld":"kuiken_paraplu#0","ms":40},{"schuif":[14,28],"ms":520},{"beeld":"kuiken_paraplu#1","ms":40},{"schuif":[4,32],"ms":520},{"beeld":"kuiken_paraplu#0","ms":40},{"schuif":[13,30],"ms":520},{"geluid":"gelukt"},{"deeltjes":"ster"},{"wacht":900},{"weg":true}]},
+  {"id":"harnas","ding":"harnas","geluid":"rinkel","zin":"Kwaak! Ik ben een ridder.","doet":[{"schud":2},{"beeld":"harnas#1","ms":350},{"geluid":"piep"},{"beeld":"harnas#2","ms":700},{"geluid":"kwaak"},{"beeld":"harnas#3","ms":500},{"beeld":"harnas#2","ms":600},{"geluid":"bonk"},{"beeld":"harnas#0","ms":100}],"derde_zin":"Oeps! Mijn hoed zit fout.","derde":[{"schud":3},{"geluid":"boing"},{"beeld":"harnas#4","ms":220},{"beeld":"harnas#5","ms":900},{"geluid":"kwaak"},{"beeld":"harnas#4","ms":160},{"geluid":"bonk"},{"beeld":"harnas#6","ms":1200},{"schud":3},{"geluid":"rinkel"},{"beeld":"harnas#0","ms":100}]},
+  {"id":"spin","ding":"spin","vlak":[52,172,42,50],"geluid":"noot","zin":"Luister! Ik speel op mijn harp.","doet":[{"beeld":"spin#1","ms":200},{"deeltjes":"noot"},{"geluid":"noot"},{"beeld":"spin#2","ms":200},{"geluid":"noot"},{"beeld":"spin#1","ms":160},{"geluid":"noot"},{"beeld":"spin#2","ms":260},{"geluid":"tring"},{"beeld":"spin#0","ms":300},{"beeld":"spin#3","ms":1000},{"beeld":"spin#0","ms":100}]},
+  {"id":"deur","ding":"deur","geluid":"klop","zin":"Nog een deur? En nog een!","doet":[{"schud":1},{"geluid":"deur"},{"beeld":"deur#1","ms":800},{"geluid":"deur"},{"beeld":"deur#2","ms":800},{"geluid":"deur"},{"beeld":"deur#3","ms":500},{"geluid":"piepmuis"},{"beeld":"deur#3","ms":900},{"geluid":"deur_dicht"},{"beeld":"deur#2","ms":160},{"geluid":"deur_dicht"},{"beeld":"deur#1","ms":160},{"geluid":"bonk"},{"beeld":"deur#0","ms":100},{"deeltjes":"stof"}]}
+ ],
+ "verstop":[
+  {"id":"onder_de_boog","x":45.0,"z":75.5,"y":0,"achter":""},
+  {"id":"naast_de_troon","x":48.5,"z":66.0,"y":0,"achter":""},
+  {"id":"bij_de_torendeur","x":68.0,"z":54.5,"y":0,"achter":""},
+  {"id":"bij_het_harnas","x":125.0,"z":87.5,"y":0,"achter":""},
+  {"id":"bij_het_bord","x":71.0,"z":111.5,"y":0,"achter":""},
+  {"id":"bij_de_zuil","x":94.0,"z":122.5,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[213,125,52],[203,196,50]]}
+}
