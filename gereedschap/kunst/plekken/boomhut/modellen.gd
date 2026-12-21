@@ -289,11 +289,17 @@ static func vlag(p := {}) -> Array:
 			if y == h - 1 and z in [2, 3, 8, 9, 14, 15]: continue
 			var c: Color = Palet.WITHOUT[0]
 			if y == 0 or y >= h - 2 or z == 0 or z == b - 1: c = Palet.BLAUW[2]
-			# bovenin een rode vlieger met een staartje, daaronder regels tekst
+			# het teken van de bende: een vlieger in vier kleuren met een staartje (net zo een hangt er in de boom op de bosrand)
 			var d := absi(z - 8)
-			var half: int = [-1, -1, 0, 1, 3, 4, 6, 5, 4, 4, 3, 2, 2, 1, 0][y] if y < 15 else -1
-			if d <= half: c = Palet.GEEL[2] if z == 8 or y == 6 else (Palet.ROOD[2] if z < 8 else Palet.ROOD[1])
-			if y in [17, 20] and z > 1 and z < b - 2 and z % 6 != [2, 4][(y - 17) / 3] and not (y == 20 and z > 10): c = Palet.HOUT[5]
+			var half: int = [-1, -1, 0, 1, 2, 3, 4, 5, 5, 4, 4, 3, 2, 2, 1, 0][y] if y < 16 else -1
+			if d <= half:
+				if y < 8: c = Palet.GEEL[2] if z < 8 else Palet.ROOD[2]          # z loopt hier van rechts naar links
+				else: c = Palet.BLAUW[2] if z < 8 else Palet.GEEL[2]
+				if d == half: c = c.lerp(Palet.HOUT[6], 0.72)
+			if [z, y] in [[8, 16], [8, 18]]: c = Palet.HOUT[5]
+			elif [z, y] in [[7, 17], [8, 17], [9, 17]]: c = Palet.ROZE[3]
+			# daaronder een regel tekst
+			if y == 21 and z > 2 and z < b - 3 and z % 5 != 1: c = Palet.HOUT[5]
 			v.append({"x": golf, "y": -y, "z": -z, "k": c})
 	return v
 

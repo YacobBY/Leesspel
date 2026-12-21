@@ -10,7 +10,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De boomhut", "gebied": "bos", "geluid": "bos", "avond": true,
 		"vloer": [[33, 36], [33, 2], [35, -6], [35, -40], [45, -46], [51, -40], [45, -30], [45, -5], [78, -2], [85, 10], [85, 44], [76, 66], [44, 68], [22, 64], [16, 50], [16, 39]],
-		"staan": {"speler": [58, 54, 1], "maatje": [80, 42, 3], "gast": [62, 12, 3]},
+		"staan": {"speler": [58, 54, 0], "maatje": [80, 42, 3], "gast": [62, 12, 3]},
 		"uitgangen": [{"id": "ladder", "naar": "bosrand", "vlak": [4, 262, 46, 90], "loop": [46, 64], "richting": "voor"}],
 		"grapjes": [
 			{"id": "bloembak", "ding": "bloembak", "geluid": "ritsel", "zin": "Oei, ik groef te ver omhoog!",
