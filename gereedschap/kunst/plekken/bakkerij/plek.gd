@@ -9,7 +9,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De bakkerij", "gebied": "dorp", "binnen": true, "geluid": "binnen", "avond": true,
 		"vloer": [[34, 10], [80, 10], [100, 30], [128, 62], [128, 76], [100, 102], [80, 100], [56, 98], [56, 60], [30, 58], [14, 60], [14, 42], [34, 40]],
-		"staan": {"speler": [74, 80, 1], "maatje": [100, 74, 2], "gast": [60, 34, 3]},
+		"staan": {"speler": [77, 77, 1], "maatje": [101, 78, 3], "gast": [57, 40, 3]},
 		"uitgangen": [{"id": "deur", "naar": "markt", "vlak": [226, 146, 44, 84], "loop": [68, 12], "richting": "deur"}],
 		"grapjes": [
 			{"id": "deeg", "ding": "deeg", "geluid": "boing",
@@ -50,7 +50,7 @@ func bouw() -> void:
 	# --- de ruimte
 	kamer("pleister", "eigen/vloer", {"kleur": WAND, "kleur_z": WAND_Z, "lambri": "eigen/delft", "lambrihoog": 27, "plint": Palet.BLAUW[2]})
 	gat("z", 31, 30, 24, 28, {"ruit": [2, 2], "lijst": Palet.WITHOUT[1]})
-	gat("z", 61, 0, 14, 33, {"vorm": "boog", "lijst": Palet.WITHOUT[1]})
+	gat("z", 61, 0, 14, 33, {"vorm": "boog", "lijst": Palet.ROZE[3]})       # roze, net als de deur op de markt
 	na_grond(_zonvlek)
 	# --- oven, rek en wat aan de muur hangt
 	zet("schoorsteen", 11, 21, {"y": 36, "schaduw": false, "blok": false, "los": false})
@@ -83,6 +83,7 @@ func bouw() -> void:
 	zet("hanglamp", 98, 41, {"y": 116, "schaduw": false, "blok": false, "los": false, "p": {"aan": avond}})
 	ding("stofjes", "stofjes", 42, 28, 8, {"ms": 420, "d": 40, "blok": false})
 	vooraan("pannen", 22, 40)
+	vooraan("appelkist", 250, 368)
 	lichtje(98, 41, 112, 60)
 	lichtje(98, 41, 0, 150)
 	lichtje(30, 21, 20, 84, Palet.VUUR)

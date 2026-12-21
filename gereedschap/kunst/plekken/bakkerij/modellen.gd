@@ -19,7 +19,7 @@ const DEEG := [Color("#FFF7E2"), Color("#FFEDCB"), Color("#F2D9AE"), Color("#DBB
 static func tabel() -> Dictionary:
 	return {"oven": oven, "ovenogen": ovenogen, "schoorsteen": schoorsteen, "ovenpaal": ovenpaal, "broodrek": broodrek, "prijsbord": prijsbord, "koekklok": koekklok,
 		"werktafel": werktafel, "deeg": deeg, "koekplank": koekplank, "toonbank": toonbank, "zak": zak, "broodkoor": broodkoor,
-		"tegelgans": tegelgans, "koeraam": koeraam, "stofjes": stofjes, "oma": oma, "vensterbank": vensterbank, "pannen": pannen}
+		"tegelgans": tegelgans, "koeraam": koeraam, "stofjes": stofjes, "oma": oma, "vensterbank": vensterbank, "pannen": pannen, "appelkist": appelkist}
 
 # ------------------------------------------------------------------ de oven
 
@@ -637,4 +637,21 @@ static func pannen(_p := {}) -> Array:
 				Vorm.bx(v, x + a, y + h, 0, 1, 1, 2 if d < r - 1.0 else 3, k)
 		Vorm.bx(v, x, y + int(r), 0, 1, 9, 2, Palet.HERFST[4])
 		Vorm.bx(v, x, y + int(r) + 9, 0, 1, 26, 1, HOUT[5])
+	return v
+
+## Een houten kist vol appels, voor de appeltaart. Staat helemaal vooraan in de hoek.
+static func appelkist(_p := {}) -> Array:
+	var v: Array = []
+	Vorm.bx(v, -12, 0, -9, 25, 9, 19, HOUT[5])
+	for y in [0, 5]:
+		Vorm.bx(v, -12, y, 10, 25, 4, 1, HOUT[2])
+		Vorm.bx(v, 13, y, -9, 1, 4, 20, HOUT[1])
+	for q in [[-12, 10], [12, 10], [13, -9]]: Vorm.bx(v, q[0], 0, q[1], 1, 10, 1, HOUT[3])
+	var nr := 0
+	for q: Array in [[-8, 8, -4], [1, 9, -5], [9, 8, -4], [-7, 8, 6], [2, 9, 5]]:
+		var rij: Array = Palet.LOOF if nr in [1, 3] else Palet.ROOD
+		Vorm.ell(v, q[0], q[1], q[2], 3.7, 3.9, 3.7, rij[1 if nr in [1, 3] else 2])
+		Vorm.bx(v, q[0], q[1] + 4, q[2], 1, 1, 1, HOUT[5])
+		Vorm.bx(v, q[0] + 1, q[1] + 1, q[2] + 3, 1, 2, 1, rij[0])
+		nr += 1
 	return v
