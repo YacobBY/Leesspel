@@ -1,0 +1,54 @@
+{
+ "id":"bosrand",
+ "naam":"De bosrand",
+ "gebied":"bos",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"bos",
+ "vloer":[[60,126],[66,100],[57,83],[53,65],[48,43],[54,35],[67,44],[84,60],[110,46],[134,70],[127,93],[146,112],[110,148],[77,143]],
+ "staan":{"speler":[102,106,0],"maatje":[99,129,0],"gast":[112,76,3],"ladder":[63,67,2]},
+ "uitgangen":[
+  {"id":"bijenwei","naar":"bijenwei","vlak":[0,264,34,60],"loop":[72,130],"richting":"links"},
+  {"id":"openplek","naar":"openplek","vlak":[140,112,42,60],"loop":[54,42],"richting":"achter"},
+  {"id":"boomhut","naar":"boomhut","vlak":[84,124,40,84],"loop":[57,69],"richting":"achter"},
+  {"id":"vijver","naar":"vijver","vlak":[140,318,62,42],"loop":[131,113],"richting":"voor"}
+ ],
+ "blok":[],
+ "dingen":[
+  {"id":"varen_boom","plaat":"varen_boom#0","x":46.0,"z":76.0,"y":0,"d":0,"ver":false,"beeld":["varen_boom#0"],"ms":120,"lus":false},
+  {"id":"klokjes_roze","plaat":"klokjes_roze#0","x":47.0,"z":49.0,"y":0,"d":0,"ver":false,"beeld":["klokjes_roze#0"],"ms":120,"lus":false},
+  {"id":"ladder","plaat":"ladder_op","x":51.0,"z":66.0,"y":0,"d":0,"ver":false,"beeld":["ladder_op"],"ms":120,"lus":false},
+  {"id":"raam","plaat":"raam#0","x":-4.0,"z":18.0,"y":0,"d":0,"ver":false,"beeld":["raam#0"],"ms":120,"lus":false,"avond":"raam@avond"},
+  {"id":"holen","plaat":"holen#0","x":87.0,"z":49.0,"y":0,"d":0,"ver":false,"beeld":["holen#0"],"ms":120,"lus":false},
+  {"id":"deur","plaat":"deur#0","x":99.0,"z":41.0,"y":0,"d":0,"ver":false,"beeld":["deur#0"],"ms":120,"lus":false,"avond":"deur@avond"},
+  {"id":"wortel","plaat":"wortel#0","x":83.0,"z":35.0,"y":18.5,"d":0,"ver":false,"beeld":["wortel#0"],"ms":120,"lus":false},
+  {"id":"rook","plaat":"rook#0","x":59.0,"z":-4.0,"y":0,"d":0,"ver":false,"beeld":["rook#0","rook#1","rook#2","rook#3","rook#4","rook#5"],"ms":260,"lus":true},
+  {"id":"wegwijzer","plaat":"wegwijzer#0","x":60.0,"z":106.0,"y":0,"d":0,"ver":false,"beeld":["wegwijzer#0"],"ms":120,"lus":false},
+  {"id":"paddo","plaat":"paddo#0","x":145.0,"z":93.0,"y":0,"d":0,"ver":false,"beeld":["paddo#0"],"ms":120,"lus":false,"avond":"paddo@avond"},
+  {"id":"klokjes_paars","plaat":"klokjes_paars#0","x":125.0,"z":65.0,"y":0,"d":0,"ver":false,"beeld":["klokjes_paars#0"],"ms":120,"lus":false},
+  {"id":"specht","plaat":"specht#0","x":-1.0,"z":57.0,"y":0,"d":0,"ver":false,"beeld":["specht#0"],"ms":120,"lus":false},
+  {"id":"eekhoorn","plaat":"eekhoorn#0","x":1.0,"z":-15.0,"y":0,"d":0,"ver":false,"beeld":["eekhoorn#0","eekhoorn#1","eekhoorn#0","eekhoorn#1","eekhoorn#0","eekhoorn#0"],"ms":300,"lus":true},
+  {"id":"stof","plaat":"stof#0","x":38.0,"z":26.0,"y":0,"d":0,"ver":true,"beeld":["stof#0","stof#1","stof#2","stof#3","stof#4","stof#5"],"ms":420,"lus":true},
+  {"id":"bij","plaat":"bij~#0","x":90.0,"z":144.0,"y":0,"d":20,"ver":false,"beeld":["bij~#0","bij~#1","bij~#2","bij~#3","bij~#4","bij~#5"],"ms":80,"lus":true},
+  {"id":"vast_6","plaat":"paddo_klein","x":145.0,"z":109.0,"y":0,"d":0,"ver":false,"beeld":["paddo_klein"],"ms":0,"lus":false,"avond":"paddo_klein@avond_6"}
+ ],
+ "grapjes":[
+  {"id":"deur","ding":"deur","geluid":"klop","zin":"Nee, wij kopen niets!","doet":[{"beeld":"deur#1","ms":550},{"beeld":"deur#2","ms":450},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":260},{"beeld":"deur#2","ms":500},{"geluid":"bons"},{"beeld":"deur#0","ms":60},{"schud":2},{"deeltjes":"stof"}]},
+  {"id":"holen","ding":"holen","geluid":"piep","doet":[{"beeld":"holen#1","ms":260},{"beeld":"holen#2","ms":620},{"beeld":"holen#1","ms":120},{"beeld":"holen#0","ms":260},{"beeld":"holen#3","ms":160},{"geluid":"piep"},{"beeld":"holen#4","ms":700},{"beeld":"holen#3","ms":120},{"beeld":"holen#0","ms":80}],"derde":[{"beeld":"holen#1","ms":300},{"beeld":"holen#5","ms":700},{"beeld":"holen#6","ms":900},{"geluid":"giechel"},{"beeld":"holen#7","ms":220},{"beeld":"holen#6","ms":220},{"beeld":"holen#7","ms":220},{"beeld":"holen#6","ms":700},{"deeltjes":"hart"},{"beeld":"holen#5","ms":200},{"beeld":"holen#0","ms":80}],"derde_zin":"Ik ben ook een konijn. Echt waar!"},
+  {"id":"wortel","ding":"wortel","geluid":"ritsel","doet":[{"beeld":"wortel#1","ms":120},{"beeld":"wortel#0","ms":120},{"beeld":"wortel#1","ms":120},{"beeld":"wortel#2","ms":180},{"geluid":"plop"},{"beeld":"wortel#3","ms":600},{"geluid":"knaag"},{"deeltjes":"kruimel"},{"wacht":700},{"geluid":"plop"},{"beeld":"wortel#4","ms":160},{"beeld":"wortel#5","ms":1100},{"beeld":"wortel#3","ms":500},{"beeld":"wortel#2","ms":150},{"beeld":"wortel#0","ms":80}]},
+  {"id":"specht","ding":"specht","geluid":"tok","zin":"Au! Wat is die boom hard.","doet":[{"beeld":"specht#1","ms":160},{"beeld":"specht#2","ms":80},{"beeld":"specht#1","ms":100},{"beeld":"specht#2","ms":80},{"beeld":"specht#1","ms":100},{"beeld":"specht#2","ms":80},{"beeld":"specht#3","ms":500},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"geluid":"plop"},{"beeld":"specht#6","ms":1500}]},
+  {"id":"eekhoorn","ding":"eekhoorn","geluid":"ritsel","zin":"Oeps. Dat was mijn kast!","doet":[{"beeld":"eekhoorn#2","ms":450},{"beeld":"eekhoorn#3","ms":350},{"beeld":"eekhoorn#2","ms":500},{"geluid":"rommel"},{"schud":2},{"beeld":"eekhoorn#4","ms":170},{"beeld":"eekhoorn#5","ms":170},{"beeld":"eekhoorn#4","ms":150},{"beeld":"eekhoorn#5","ms":150},{"beeld":"eekhoorn#6","ms":260},{"beeld":"eekhoorn#7","ms":1500}]},
+  {"id":"raam","ding":"raam","vlak":[78,92,26,34],"geluid":"piep","zin":"Kijk, deze vliegt heel ver!","doet":[{"beeld":"raam#1","ms":500},{"beeld":"raam#2","ms":700},{"beeld":"raam#3","ms":220},{"beeld":"raam#4","ms":420},{"beeld":"raam#5","ms":160},{"geluid":"bons"},{"beeld":"raam#6","ms":350},{"beeld":"raam#7","ms":1200}]},
+  {"id":"paddo","ding":"paddo","geluid":"klik","doet":[{"beeld":"paddo#1","ms":500},{"beeld":"paddo#2","ms":700},{"beeld":"paddo#1","ms":200},{"beeld":"paddo#3","ms":900},{"beeld":"paddo#1","ms":300},{"geluid":"klik"},{"beeld":"paddo#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_varen","x":47,"z":69,"y":0,"achter":"varen_boom"},
+  {"id":"bij_wijzer","x":66,"z":100,"y":0,"achter":""},
+  {"id":"tussen_bloemen","x":47,"z":45,"y":0,"achter":"klokjes_roze"},
+  {"id":"achter_paddo","x":131,"z":95,"y":0,"achter":"paddo"},
+  {"id":"tussen_klokjes","x":118,"z":66,"y":0,"achter":"klokjes_paars"},
+  {"id":"vooraan","x":99,"z":145,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[92,108,30],[138,88,40],[250,214,40],[238,312,46],[160,146,56]]}
+}
