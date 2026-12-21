@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 ./bouw.sh
 site=$(mktemp -d)
 mkdir -p "$site/proef"
-cp -r index.html app.js sw.js opname-worklet.js lib modellen "$site/proef/"
+cp -r index.html app.js werker.js sw.js opname-worklet.js lib modellen "$site/proef/"
 touch "$site/.nojekyll"
 printf '<!doctype html><html lang="nl"><meta charset="utf-8"><title>Leesspel</title><p><a href="proef/">Leesproef</a></p></html>' > "$site/index.html"
 versie=$(git rev-parse --short HEAD)
