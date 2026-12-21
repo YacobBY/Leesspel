@@ -8,12 +8,6 @@
 // `opTekst(tekst, meting)` komt tussendoor, zodat de pagina woorden kan laten
 // meekleuren.  `meting` = { audioS, rekenMs }: hoeveel geluid er was en hoe lang
 // het rekenen duurde.  rekenMs / (audioS * 1000) onder de 1 = het model houdt het bij.
-import { fromHub, fromUrls, getModelFile } from 'parakeet.js';
-import * as ort from 'onnxruntime-web';
-
-// De rekenkern komt uit de eigen map, niet van een ander adres.
-const ORT = new URL('lib/ort/', location.href).href;
-ort.env.wasm.wasmPaths = ORT;
 const HZ = 16000;
 
 function plak(stukken, lengte) {
@@ -23,22 +17,26 @@ function plak(stukken, lengte) {
   return uit;
 }
 
-/** Parakeet kan niet stromen: de hele opname tot nu toe gaat er steeds opnieuw in. */
-function parakeetSessie(model, { opTekst }) {
+/**
+ * Parakeet kan niet stromen: de hele opname tot nu toe gaat er steeds opnieuw in.
+ * Rekent het model trager dan `liveGrens` keer de lengte van het geluid, dan slaan we
+ * de tussenstanden over en rekenen we één keer, na de zin.
+ */
+function parakeetSessie(reken, live, { opTekst }) {
   const stukken = [];
   let lengte = 0, gedaanTot = 0, bezig = null, gestopt = false;
   const passen = [];
   async function pas() {
     const pcm = plak(stukken, lengte);
     gedaanTot = lengte;
-    const t0 = performance.now();
-    const r = await model.transcribe(pcm, HZ, {});
-    const meting = { audioS: pcm.length / HZ, rekenMs: performance.now() - t0 };
+    const audioS = pcm.length / HZ;
+    const { tekst, rekenMs } = await reken(pcm);
+    const meting = { audioS, rekenMs };
     passen.push(meting);
-    return { tekst: r.utterance_text || '', meting };
+    return { tekst, meting };
   }
   function misschien() {
-    if (bezig || gestopt || lengte - gedaanTot < HZ * 0.6) return;
+    if (!live || bezig || gestopt || lengte - gedaanTot < HZ * 0.6) return;
     bezig = pas().then(({ tekst, meting }) => { bezig = null; if (!gestopt) opTekst(tekst, meting); misschien(); },
       (e) => { bezig = null; console.error(e); });
   }
@@ -54,27 +52,34 @@ function parakeetSessie(model, { opTekst }) {
   };
 }
 
-async function laadParakeet(opties, voortgang) {
-  const per = {};
-  const model = await fromHub('parakeet-tdt-0.6b-v3', {
-    ...opties, decoderQuant: 'int8', wasmPaths: ORT,
-    progress: (p) => { per[p.file] = p; voortgang(per); },
-  });
-  return { begin: (o) => parakeetSessie(model, o) };
-}
+const LIVE_GRENS = 0.5;
 
-/** Parakeet Ultra van een derde: 8 bits en toch op WebGPU, dus half zo groot als fp16. */
-async function laadUltra(map, backend, voortgang) {
-  const repo = 'vyach-g/asr-onnx-web-builds';
-  const per = {};
-  const haal = (f) => getModelFile(repo, f, { subfolder: map, progress: (p) => { per[p.file] = p; voortgang(per); } });
-  const model = await fromUrls({
-    encoderUrl: await haal('encoder-model.int8.onnx'),
-    decoderUrl: await haal('decoder_joint-model.int8.onnx'),
-    tokenizerUrl: await haal('vocab.txt'),
-    backend, preprocessorBackend: 'js', wasmPaths: ORT,
+/** Start de rekendraad, laadt het model erin en meet hoe snel het is. */
+function laadParakeet(manier, opties, voortgang) {
+  const werker = new Worker(new URL('werker.js', location.href), { type: 'module' });
+  const wachtend = new Map();
+  let nr = 0;
+  const reken = (pcm) => new Promise((ok, mis) => {
+    wachtend.set(++nr, { ok, mis });
+    werker.postMessage({ soort: 'reken', nr, pcm }, [pcm.buffer]);
   });
-  return { begin: (o) => parakeetSessie(model, o) };
+  return new Promise((ok, mis) => {
+    werker.onerror = (e) => mis(new Error(e.message || 'de rekendraad start niet'));
+    werker.onmessage = ({ data: m }) => {
+      if (m.soort === 'voortgang') voortgang(m.per);
+      else if (m.soort === 'opwarmen') voortgang(null, 'Opwarmen en snelheid meten…');
+      else if (m.soort === 'geladen') {
+        const factor = m.snelheid.rekenMs / (m.snelheid.audioS * 1000);
+        const live = factor < LIVE_GRENS;
+        ok({ snelheid: { ...m.snelheid, factor: +factor.toFixed(2), live }, begin: (o) => parakeetSessie(reken, live, o) });
+      } else if (m.soort === 'tekst') { wachtend.get(m.nr)?.ok(m); wachtend.delete(m.nr); }
+      else if (m.soort === 'fout') {
+        const w = wachtend.get(m.nr);
+        if (w) { w.mis(new Error(m.fout)); wachtend.delete(m.nr); } else { werker.terminate(); mis(new Error(m.fout)); }
+      }
+    };
+    werker.postMessage({ soort: 'laad', manier, opties });
+  });
 }
 
 /** Vosk stroomt echt, en luistert alleen naar de woorden die op het scherm staan. */
@@ -106,13 +111,13 @@ async function laadVosk(voortgang) {
 export const HERKENNERS = [
   { id: 'parakeet-gpu', naam: 'Parakeet v3 op de grafische chip', maat: '1,3 GB', gpu: true,
     uitleg: 'De hoofdroute. Heeft WebGPU nodig.',
-    laad: (v) => laadParakeet({ backend: 'webgpu', encoderQuant: 'fp16' }, v) },
+    laad: (v) => laadParakeet('hub', { backend: 'webgpu', encoderQuant: 'fp16' }, v) },
   { id: 'ultra-gpu', naam: 'Parakeet Ultra op de grafische chip', maat: '0,67 GB', gpu: true,
     uitleg: 'Half zo groot. Door een derde gemaakt.',
-    laad: (v) => laadUltra('parakeet-ultra-0.6b-int8-gpu', 'webgpu', v) },
+    laad: (v) => laadParakeet('ultra', { map: 'parakeet-ultra-0.6b-int8-gpu', backend: 'webgpu' }, v) },
   { id: 'parakeet-cpu', naam: 'Parakeet v3 op de processor', maat: '0,67 GB', gpu: false,
     uitleg: 'Zonder WebGPU. Waarschijnlijk traag op een telefoon.',
-    laad: (v) => laadParakeet({ backend: 'wasm', encoderQuant: 'int8' }, v) },
+    laad: (v) => laadParakeet('hub', { backend: 'wasm', encoderQuant: 'int8' }, v) },
   { id: 'vosk', naam: 'Vosk klein', maat: '39 MB', gpu: false,
     uitleg: 'De terugval. Luistert alleen naar de woorden van de zin.',
     laad: (v) => laadVosk(v) },
