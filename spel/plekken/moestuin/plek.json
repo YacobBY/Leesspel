@@ -1,0 +1,50 @@
+{
+ "id":"moestuin",
+ "naam":"De moestuin",
+ "gebied":"heuvels",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"weide",
+ "vloer":[[23,89],[51,89],[71,85],[78,70],[86,64],[105,61],[113,47],[137,71],[117,87],[110,98],[124,124],[110,138],[85,119],[64,116],[45,111]],
+ "staan":{"speler":[94,104,1],"gast":[99,73,3],"maatje":[68,98,0]},
+ "uitgangen":[
+  {"id":"molen","naar":"molen","vlak":[0,196,36,60],"loop":[41,97],"richting":"links"},
+  {"id":"bijenwei","naar":"bijenwei","vlak":[234,244,36,60],"loop":[120,64],"richting":"rechts"}
+ ],
+ "blok":[[56,112,85,146],[116,88,154,104],[119,113,121,115],[100,118,115,133]],
+ "dingen":[
+  {"id":"stroman","plaat":"stroman#0","x":25.0,"z":65.0,"y":10.0,"d":0,"ver":false,"beeld":["stroman#0","stroman#1"],"ms":1700,"lus":true},
+  {"id":"kas","plaat":"kas#0","x":38.0,"z":36.0,"y":10.0,"d":0,"ver":false,"beeld":["kas#0"],"ms":120,"lus":false},
+  {"id":"wortels","plaat":"wortelbed#0","x":47.0,"z":66.0,"y":10.0,"d":0,"ver":false,"beeld":["wortelbed#0"],"ms":120,"lus":false},
+  {"id":"vliegers","plaat":"vliegers_slap#0","x":53.0,"z":27.0,"y":10.0,"d":0,"ver":false,"beeld":["vliegers_slap#0"],"ms":120,"lus":false},
+  {"id":"pompoen","plaat":"pompoen#0","x":78.0,"z":41.0,"y":0,"d":0,"ver":false,"beeld":["pompoen#0"],"ms":120,"lus":false},
+  {"id":"ton","plaat":"regenton#0","x":68.0,"z":58.0,"y":0,"d":0,"ver":false,"beeld":["regenton#0"],"ms":120,"lus":false},
+  {"id":"druppel","plaat":"druppel#0","x":69.0,"z":68.0,"y":5,"d":4,"ver":false,"beeld":["druppel#0","druppel#1","druppel#2","druppel#3","druppel#4"],"ms":420,"lus":true},
+  {"id":"sla","plaat":"slabed#0","x":135.0,"z":95.0,"y":0,"d":0,"ver":false,"beeld":["slabed#0"],"ms":120,"lus":false},
+  {"id":"tuinbord","plaat":"bord#0","x":119.0,"z":113.0,"y":0,"d":0,"ver":false,"beeld":["bord#0"],"ms":120,"lus":false},
+  {"id":"molshoop","plaat":"molshoop#0","x":107.0,"z":125.0,"y":0,"d":0,"ver":false,"beeld":["molshoop#0"],"ms":120,"lus":false},
+  {"id":"woeltje","plaat":"woeltje#0","x":39.0,"z":81.0,"y":0,"d":0,"ver":false,"beeld":["woeltje#0","woeltje#1","woeltje#2","woeltje#3"],"ms":380,"lus":true},
+  {"id":"koolwit","plaat":"koolwit#0","x":134.0,"z":90.0,"y":14,"d":20,"ver":false,"beeld":["koolwit#0","koolwit#1"],"ms":170,"lus":true},
+  {"id":"bij","plaat":"bij#0","x":116.0,"z":48.0,"y":16,"d":20,"ver":false,"beeld":["bij#0","bij#1"],"ms":90,"lus":true},
+  {"id":"vast_1","plaat":"lampje","x":52.0,"z":34.0,"y":27,"d":6,"ver":false,"beeld":["lampje"],"ms":0,"lus":false,"avond":"lampje@avond_1"},
+  {"id":"vast_3","plaat":"bonentent","x":72.0,"z":128.0,"y":0,"d":0,"ver":false,"beeld":["bonentent"],"ms":0,"lus":false,"avond":"bonentent@avond_3"}
+ ],
+ "grapjes":[
+  {"id":"pompoen","ding":"pompoen","geluid":"klop","zin":"Burp! O, pardon.","doet":[{"schud":1},{"beeld":"pompoen#1","ms":350},{"geluid":"hap"},{"deeltjes":"kruimel"},{"beeld":"pompoen#2","ms":650},{"beeld":"pompoen#3","ms":900},{"geluid":"toeter"},{"beeld":"pompoen#4","ms":700},{"beeld":"pompoen#3","ms":350},{"beeld":"pompoen#2","ms":250},{"geluid":"plop"},{"beeld":"pompoen#5","ms":1200},{"beeld":"pompoen#0","ms":100}]},
+  {"id":"stroman","ding":"stroman","geluid":"ritsel","doet":[{"schud":1},{"beeld":"stroman#2","ms":260},{"geluid":"piep"},{"beeld":"stroman#3","ms":1100},{"beeld":"stroman#2","ms":160},{"beeld":"stroman#0","ms":100}],"derde_zin":"Boe! Nu schrik jij!","derde":[{"wacht":250},{"geluid":"hee"},{"beeld":"stroman#4","ms":900},{"geluid":"vleugels"},{"deeltjes":"blad"},{"beeld":"stroman#5","ms":350},{"geluid":"lach"},{"hop":4},{"hop":4},{"beeld":"stroman#5","ms":400},{"beeld":"stroman#6","ms":1100},{"beeld":"stroman#0","ms":100}]},
+  {"id":"kas","ding":"kas","geluid":"ritsel","zin":"Ha, ha, hatsjoe!","doet":[{"beeld":"kas#1","ms":550},{"geluid":"schuiffluit_op"},{"beeld":"kas#2","ms":550},{"beeld":"kas#3","ms":1100},{"geluid":"nies"},{"beeld":"kas#4","ms":300},{"deeltjes":"ster"},{"schud":2},{"beeld":"kas#4","ms":200},{"beeld":"kas#3","ms":500},{"beeld":"kas#2","ms":220},{"beeld":"kas#1","ms":220},{"beeld":"kas#0","ms":100}]},
+  {"id":"wortels","ding":"wortels","geluid":"schuif","doet":[{"beeld":"wortelbed#1","ms":600},{"beeld":"wortelbed#2","ms":700},{"geluid":"piep"},{"beeld":"wortelbed#3","ms":900},{"geluid":"plop"},{"beeld":"wortelbed#4","ms":900},{"deeltjes":"stof"},{"wacht":300},{"beeld":"wortelbed#5","ms":700},{"beeld":"wortelbed#0","ms":100}]},
+  {"id":"ton","ding":"ton","geluid":"bubbel","zin":"Kijk weg, ik zit in bad!","doet":[{"beeld":"regenton#1","ms":500},{"beeld":"regenton#2","ms":350},{"geluid":"tjilp"},{"beeld":"regenton#3","ms":1300},{"deeltjes":"druppel"},{"beeld":"regenton#4","ms":800},{"beeld":"regenton#1","ms":400},{"beeld":"regenton#0","ms":100}]},
+  {"id":"sla","ding":"sla","geluid":"hap","zin":"Ja, ja, ik wied al.","doet":[{"beeld":"slabed#1","ms":500},{"beeld":"slabed#2","ms":1000},{"geluid":"zucht"},{"beeld":"slabed#3","ms":350},{"beeld":"slabed#4","ms":350},{"beeld":"slabed#3","ms":350},{"beeld":"slabed#4","ms":350},{"beeld":"slabed#3","ms":350},{"deeltjes":"druppel"},{"beeld":"slabed#1","ms":400},{"beeld":"slabed#0","ms":100}]},
+  {"id":"molshoop","ding":"molshoop","geluid":"schuif","doet":[{"beeld":"molshoop#1","ms":250},{"geluid":"schuiffluit_op"},{"beeld":"molshoop#2","ms":700},{"beeld":"molshoop#3","ms":700},{"beeld":"molshoop#4","ms":900},{"geluid":"plop"},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}],"derde_zin":"Stil toch! Ik drink thee.","derde":[{"schud":2},{"beeld":"molshoop#1","ms":300},{"deeltjes":"stof"},{"beeld":"molshoop#5","ms":1300},{"geluid":"slurp"},{"beeld":"molshoop#6","ms":800},{"beeld":"molshoop#5","ms":700},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_tent","x":93,"z":123,"y":0,"achter":""},
+  {"id":"bij_muur","x":64,"z":82,"y":0,"achter":""},
+  {"id":"bij_pompoen","x":79,"z":67,"y":0,"achter":""},
+  {"id":"bij_sla","x":133,"z":81,"y":0,"achter":"sla"},
+  {"id":"bij_bord","x":118,"z":116,"y":0,"achter":"tuinbord"}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[171,138,50],[45,271,60]]}
+}
