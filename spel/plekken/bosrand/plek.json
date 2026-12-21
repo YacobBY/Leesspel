@@ -7,7 +7,7 @@
  "oorsprong":[135,96],
  "geluid":"bos",
  "vloer":[[60,126],[66,100],[57,83],[53,65],[48,43],[54,35],[67,44],[84,60],[110,46],[134,70],[127,93],[146,112],[110,148],[77,143]],
- "staan":{"speler":[102,106,0],"maatje":[99,129,0],"gast":[112,76,3],"ladder":[63,67,2]},
+ "staan":{"speler":[102,106,0],"maatje":[99,129,0],"gast":[112,76,3],"ladder":[64,73,2]},
  "uitgangen":[
   {"id":"bijenwei","naar":"bijenwei","vlak":[0,264,34,60],"loop":[72,130],"richting":"links"},
   {"id":"openplek","naar":"openplek","vlak":[140,112,42,60],"loop":[54,42],"richting":"achter"},
@@ -17,7 +17,7 @@
  "blok":[],
  "dingen":[
   {"id":"varen_boom","plaat":"varen_boom#0","x":46.0,"z":76.0,"y":0,"d":0,"ver":false,"beeld":["varen_boom#0"],"ms":120,"lus":false},
-  {"id":"klokjes_roze","plaat":"klokjes_roze#0","x":47.0,"z":49.0,"y":0,"d":0,"ver":false,"beeld":["klokjes_roze#0"],"ms":120,"lus":false},
+  {"id":"klokjes_roze","plaat":"klokjes_roze#0","x":46.0,"z":48.0,"y":0,"d":0,"ver":false,"beeld":["klokjes_roze#0"],"ms":120,"lus":false},
   {"id":"ladder","plaat":"ladder_op","x":51.0,"z":66.0,"y":0,"d":0,"ver":false,"beeld":["ladder_op"],"ms":120,"lus":false},
   {"id":"raam","plaat":"raam#0","x":-4.0,"z":18.0,"y":0,"d":0,"ver":false,"beeld":["raam#0"],"ms":120,"lus":false,"avond":"raam@avond"},
   {"id":"holen","plaat":"holen#0","x":87.0,"z":49.0,"y":0,"d":0,"ver":false,"beeld":["holen#0"],"ms":120,"lus":false},

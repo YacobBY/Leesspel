@@ -20,7 +20,7 @@ static func schuil(id_: String, px: float, py: float, achter := "") -> Dictionar
 func gegevens() -> Dictionary:
 	return {"naam": "De bosrand", "gebied": "bos", "geluid": "bos", "avond": true,
 		"vloer": vv([[4, 282], [66, 262], [84, 236], [112, 214], [146, 187], [173, 185], [181, 206], [182, 240], [264, 252], [264, 300], [204, 316], [204, 354], [60, 354], [4, 316]]),
-		"staan": {"speler": v(128, 304) + [0], "maatje": v(76, 324) + [0], "gast": v(206, 284) + [3], "ladder": v(126, 226) + [2]},
+		"staan": {"speler": v(128, 304) + [0], "maatje": v(76, 324) + [0], "gast": v(206, 284) + [3], "ladder": v(116, 233) + [2]},
 		"uitgangen": [
 			{"id": "bijenwei", "naar": "bijenwei", "vlak": [0, 264, 34, 60], "loop": v(20, 298), "richting": "links"},
 			{"id": "openplek", "naar": "openplek", "vlak": [140, 112, 42, 60], "loop": v(159, 192), "richting": "achter"},
@@ -135,7 +135,7 @@ func bouw() -> void:
 	neer("vlieger", 200, 66, {"d": 300, "los": false, "blok": false})
 	neer("varens", 8, 206, {"p": {"zaad": 3, "lang": 24}, "los": false})
 	los("varen_boom", "varens", 74, 218, 1, {"p": {"zaad": 5, "lang": 24}, "blok": false})
-	los("klokjes_roze", "vingerhoed", 130, 192, 1, {"p": {"zaad": 2}, "blok": false})
+	los("klokjes_roze", "vingerhoed", 131, 190, 1, {"p": {"zaad": 2}, "blok": false})
 	# --- wat bij de hut hoort
 	los("ladder", "ladder", 104, 213, 1, {"p": {"neer": false}, "schaduw": false, "blok": false})
 	# de twee standen heten zoals het verhaal ze noemt

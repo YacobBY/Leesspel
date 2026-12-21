@@ -110,7 +110,7 @@ static func reus(p := {}) -> Array:
 		if q["y"] < 7 and Ruis.vlek(q["x"], q["z"] + q["y"], 4.0, zaad) > 0.62: q["k"] = Palet.MOS[3]
 	# het gebladerte; achter en boven de hut
 	for q in [[-22, 60, 6, 13, 10, 0.0], [-16, 72, -4, 15, 11, 0.05], [0, 84, -6, 15, 11, 0.09], [-10, 62, -14, 12, 9, -0.06], [-6, 72, 12, 12, 9, 0.03],
-			[14, 72, -16, 12, 9, 0.02], [10, 62, -22, 11, 8, -0.08], [27, 66, -30, 12, 9, 0.05], [20, 60, -34, 9, 7, -0.06], [36, 58, -40, 9, 7, 0.0],
+			[14, 81, -18, 12, 9, 0.02], [6, 70, -26, 10, 8, -0.08], [27, 66, -30, 12, 9, 0.05], [20, 60, -34, 9, 7, -0.06], [36, 58, -40, 9, 7, 0.0],
 			[-28, 50, 10, 9, 8, -0.05], [12, 86, -26, 12, 9, 0.10]]:
 		Vorm.loof(v, q[0], q[1], q[2], q[3], q[4], q[3], Palet.LOOF, {"zaad": zaad + int(q[0]), "licht": q[5] - 0.10, "ruw": 0.34})
 	_hut(v)
@@ -134,25 +134,7 @@ static func _hut(v: Array) -> void:
 				var s := x if z == 10 else z
 				var hoek := (x == 27 or x == 9) and (z == 10 or z == -10)
 				v.append({"x": x, "y": y, "z": z, "k": Palet.HOUT[3] if hoek else (Palet.HOUT[4] if posmod(s, 4) == 0 else Palet.HOUT[1 + Ruis.heel(s >> 2, 3, 7) % 2])})
-	# de voorgevel loopt door tot onder het dak
-	for i in 12:
-		for z in range(-10 + i, 11 - i): v.append({"x": 27, "y": 57 + i, "z": z, "k": Palet.HOUT[4] if posmod(z, 4) == 0 else Palet.HOUT[1 + Ruis.heel(z >> 2, 3, 7) % 2]})
-	# het dak: rode lappen, en een witte rand langs de gevel
-	for i in 14:
-		for x in range(7, 30):
-			for s: int in [-1, 1]:
-				if s < 0 and x > 28: continue
-				var z := s * (13 - i)
-				var rij := (x + (i / 3) * 3) / 6
-				var k: Color = Palet.DAKPAN[1 + Ruis.heel(rij, i / 3, 5) % 3]
-				if i % 3 == 0: k = Palet.DAKPAN[3]
-				if x > 27: k = Palet.WITHOUT[1]
-				v.append({"x": x, "y": 55 + i, "z": z, "k": k})
-				v.append({"x": x, "y": 54 + i, "z": z, "k": Palet.DAKPAN[4] if x <= 27 else Palet.WITHOUT[2]})
-	for x in range(7, 28): Vorm.bx(v, x, 68, 0, 1, 2, 1, Palet.DAKPAN[1])
-	# een lap op het dak: hier heeft het ooit gelekt
-	for q in v:
-		if q["y"] >= 58 and q["y"] < 63 and q["z"] > 3 and q["x"] in range(13, 19): q["k"] = Palet.BLAUW[1 if q["x"] % 2 else 2]
+	_bootdak(v)
 	# de deur, met een maantje erin
 	Vorm.verf(v, 27, 27, 42, 53, -9, -2, Palet.HOUT[5])
 	Vorm.verf(v, 27, 27, 42, 52, -8, -3, Palet.MINT[3])
@@ -175,6 +157,40 @@ static func _hut(v: Array) -> void:
 	Vorm.bx(v, 32, 54, -14, 3, 1, 3, Palet.DAKPAN[3])
 	Vorm.bx(v, 33, 55, -13, 1, 1, 1, Palet.DAKPAN[2])
 
+## Halve breedte van de boot op plek t (0 = boeg, 1 = spiegel) en hoogte j (0 = boord, 1 = kiel); zie `_romp` van de boomhut.
+static func _romp(t: float, j: float) -> float:
+	return 11.0 * pow(clampf(t / 0.62, 0.0, 1.0), 0.62) * (1.0 - 0.14 * pow(maxf(0.0, t - 0.6) / 0.4, 2.0)) * pow(maxf(0.0, 1.0 - pow(j, 2.3)), 0.5)
+
+## Hetzelfde dak als bij de boomhut van dichtbij, maar kleiner: een rode roeiboot op zijn kop, boeg naar rechtsachter.
+static func _bootdak(v: Array) -> void:
+	var lang := 33
+	for i in lang:
+		var t := (i + 0.5) / lang
+		var h := 10.0 + 2.0 * pow(1.0 - t, 2.0)
+		var y0 := 56 - roundi(2.0 * pow(1.0 - t, 3.0))
+		for j in ceili(h):
+			var w := _romp(t, j / h)
+			var w2 := _romp(t, (j + 1.0) / h) if j + 1 < h else -1.0
+			for x in range(ceili(18 - w), floori(18 + w) + 1):
+				var af := absf(x - 18)
+				if af < w - 1.6 and af < w2 - 0.2 and i > 1 and i < lang - 2: continue
+				var c: Color = Palet.WITHOUT[0]
+				if j > 0:
+					var baan := (j - 1) / 3
+					c = Palet.ROOD[1] if baan % 2 == 0 else Palet.ROOD[2]
+					if (j - 1) % 3 == 0: c = Palet.ROOD[3]
+					if Ruis.punt(i / 7 + baan * 7, baan, 5) < 0.16: c = c.lerp(Palet.ROOD[0], 0.55)
+				if x > 18 and i in range(8, 14) and j in range(4, 8): c = Palet.HOUT[4] if i in [8, 13] else Palet.HOUT[2]      # de lap op het lek
+				if i == lang - 1: c = Palet.HOUT[3] if j % 4 == 0 else Palet.HOUT[2]
+				v.append({"x": x, "y": y0 + j, "z": i - 18, "k": c})
+		Vorm.bx(v, 18, y0 + ceili(h) - 1, i - 18, 1, 2, 1, Palet.WITHOUT[0] if i % 7 else Palet.WITHOUT[2])
+	# het roer, en de schoorsteen met zijn hoed
+	for y in range(57, 73):
+		for z in range(15, 17 + (0 if y < 66 else mini(3, (y - 64) / 2))): v.append({"x": 18, "y": y, "z": z, "k": Palet.WITHOUT[0] if y > 70 else Palet.BLAUW[3]})
+	Vorm.cil(v, 18, 66, 9, 1.6, 6, Palet.STEEN[4])
+	Vorm.cil(v, 18, 72, 9, 2.7, 1, Palet.GEEL[4])
+	Vorm.cil(v, 18, 73, 9, 1.4, 1, Palet.GEEL[2])
+
 ## De touwladder, langs z, hangt aan (0, 40, 0) naar beneden. neer: true hangt hij tot de grond, anders ligt hij opgerold.
 static func ladder(p := {}) -> Array:
 	var v: Array = []
@@ -196,12 +212,26 @@ static func ladder(p := {}) -> Array:
 	return v
 
 ## Een vlieger die in de boom is blijven hangen, met zijn staart.
+## Zij zit vast in het blad: links en rechtsonder steekt er een toefje overheen.
 static func vlieger(_p := {}) -> Art.Plaat:
-	return Teken.vel([
+	var pl := Teken.vel([
 		"..........q..........", ".........qrq.........", "........qrryq........", ".......qrrryyq.......", "......qrrrryyyq......", ".....qrrrrryyyyq.....",
 		"....qrrrrrryyyyyq....", "...qRRRRRRRYYYYYYq...", "....qyyyyyybbbbbq....", ".....qyyyyybbbbq.....", ".....qyyyyybbbbq.....", "......qyyyybbbq......", "......qyyyybbbq......",
 		".......qyyybbq.......", ".......qyyybbq.......", "........qyybq........", "........qyybq........", ".........qyq.........", ".........qyq.........", "..........q..........", "..........U..........", ".........pU..........",
 		"........ppUp.........", ".........pUpp........", "...........Up........", "...........U.........", "..........bUb........", ".........bbUbb.......", "..........U..........", ".........U...........", "........rUr..........", ".......rrUrr........."], K)
+	var img := _doek(31, 40)
+	img.blend_rect(pl.img, Rect2i(Vector2i.ZERO, pl.img.get_size()), Vector2i(5, 2))
+	var toef := _doek(31, 40)
+	for q: Array in [[5, 9, 3.6], [9, 12, 3.0], [3, 13, 3.0], [23, 17, 3.4], [27, 14, 2.8], [20, 20, 2.6]]:
+		for y in 40:
+			for x in 31:
+				var d := Vector2(x - q[0], (y - q[1]) * 1.25)
+				if d.length() > q[2]: continue
+				var t := 2.6 - (d.x - d.y) * 0.22 + (Ruis.punt(x >> 1, y, 7) - 0.5) * 1.6
+				toef.set_pixel(x, y, Palet.LOOF[clampi(roundi(t), 1, 4)])
+	_omlijn(toef)
+	_leg(img, toef, 0, 0)
+	return Art.Plaat.new(img, pl.dx - 5, pl.dy - 2)
 
 # ------------------------------------------------------------------ de wegwijzer
 
@@ -327,7 +357,7 @@ static func deur(p := {}) -> Art.Plaat:
 static func wortels(p := {}) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
 	var img := _doek(44, 30)
-	var wortel := ["H...G...G", ".HG.g.GH.", "..GgGgG..", "...GgG...", "..ooOOO..", ".oyooOOO.", ".oooooOO.", ".OoooOOO.", "..oooOO..", "..OooOO.."]
+	var wortel := ["H..G...G.", ".HG.g.GH.", ".gHGgGHg.", "..GgGgG..", "...GgG...", "..oooOO..", ".oyyoooO.", ".oyooooO.", ".OOoooOO.", ".ooooOOO."]
 	for i in 3:
 		var x: int = [2, 17, 32][i]
 		var voet: int = [23, 27, 22][i]
@@ -337,7 +367,7 @@ static func wortels(p := {}) -> Art.Plaat:
 			_zet(een, x, voet - (5 if k == 4 else 11), ["...H.....", "...Hg.H..", "....gH...", "....g....", "....G....", "...uGu...", "....w....", "....w....", "...www...", "....w....", "...www..."], func(_x: int, yy: int) -> bool: return yy < voet)
 		elif zak < 11: _zet(een, x + (1 if i == 1 and k == 1 else 0), voet - 10 + zak, wortel, func(_x: int, yy: int) -> bool: return yy < voet)
 		_omlijn(een)
-		_zet(img, x - 1, voet - 1, ["..AAAAAAA..", ".AaaaaaaaA.", "...AAAAA..."])
+		_zet(img, x - 1, voet - 1, [".AAAAAAAAA.", "AaaaaaaaaaA", ".AAaaaaaAA."])
 		for y in voet:
 			for xx in 44: if een.get_pixel(xx, y).a > 0.0: img.set_pixel(xx, y, een.get_pixel(xx, y))
 	return Art.Plaat.new(img, -22, -26)
