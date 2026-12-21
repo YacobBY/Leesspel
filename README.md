@@ -255,6 +255,22 @@ Spelregels die uit de techniek volgen:
 - Het dier praat terug met een stem en zijn tekst kleurt mee. De dialoog ligt
   vast, dus de stemmen kunnen vooraf gemaakt worden en zitten dan in het spel.
 
+## Een avonturenspel met een eigen wereld (eigenaar, 2026-12-21)
+
+Het wordt een aanwijs-en-klik-avontuur zoals die in de jaren negentig voor
+kinderen gemaakt werden, met **een eigen wereld, eigen figuren en een eigen
+verhaal**. Niet alleen kamers van het dierenhotel: dorp, haven, strand, bos,
+molen, grot, kermis, sneeuwtop en meer. Een maatje loopt mee, spullen gaan in
+een tas en zijn ergens anders nodig, op elke plek zijn dingen om zomaar aan te
+tikken, en elke keer spelen loopt anders. De dialoog wordt voorgelezen.
+
+- **Vergevend met de spraakherkenning.** Bij twijfel kleurt een woord mee, een
+  zin is af bij ongeveer 60 % van de woorden, en na twee pogingen gaat het
+  verhaal hoe dan ook door. Het kind merkt nooit dat er iets fout ging.
+- **Omgevingen zijn naast elkaar te maken.** Elke plek heeft een eigen map met
+  bron (`gereedschap/kunst/plekken/<id>/`) en uitkomst (`spel/plekken/<id>/`);
+  wie een plek maakt, raakt niets gedeelds aan.
+
 ## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
 
 **Keuze van de eigenaar (2026-12-20): richting 5, de pastel pixelstijl van het
