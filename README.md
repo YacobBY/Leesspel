@@ -135,11 +135,17 @@ wiebelen wel (een woord verandert soms nog), en één keer begon hij met een
 Engels scheldwoord; het spel moet de herkende tekst dus nooit laten zien,
 alleen woorden kleuren. Nog niet gemeten: de S23 en een kinderstem.
 
-**Licentie van tinyasr: GPL-3.0-or-later, ook voor de modellen.** Wie het
-spel verspreidt, moet de broncode van het spel onder de GPL vrijgeven. Dat is
-een keuze van de eigenaar. Vosk is Apache-2.0 en heeft die eis niet.
+**Licentie: de eigenaar koos op 2026-12-21 voor de GPL.** tinyasr en zijn
+modellen zijn GPL-3.0-or-later; daarom staat dit project nu ook onder de
+GPL-3.0-or-later (zie `LICENSE`). De broncode blijft dus openbaar.
 
-**Nog te doen: de proef op de S23 opnieuw, met een kind**, op
+tinyasr staat sindsdien als herkenner op de proefpagina (`proef/tinyasr-werker.js`),
+met de woorden op het scherm als verwachte tekst. Op de ontwikkelcomputer: 14
+van 14 woorden, 0,4 s wachten na de zin, rekentijd ongeveer de helft van de
+geluidsduur. Dat laatste is krap; of de S23 het bijhoudt moet de meting
+uitwijzen.
+
+**Nog te doen: tinyasr en Vosk op de S23 meten, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
 agent geven. Daarna kiezen: live meekleuren, of per zin.
 
