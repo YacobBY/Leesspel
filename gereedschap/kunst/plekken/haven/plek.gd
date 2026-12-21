@@ -9,15 +9,16 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De haven", "gebied": "water", "geluid": "zee", "avond": true,
 		"vloer": [[47, 40], [66, 22], [96, 22], [113, 40], [113, 100], [104, 150], [70, 150], [47, 118]],
-		"staan": {"speler": [88, 94, 1], "maatje": [82, 116, 1], "gast": [66, 54, 0]},
+		"staan": {"speler": [88, 92, 0], "maatje": [88, 117, 0], "gast": [72, 52, 3]},
 		"uitgangen": [
 			{"id": "vijver", "naar": "vijver", "vlak": [0, 262, 34, 86], "loop": [74, 120], "richting": "links"},
 			{"id": "strand", "naar": "strand", "vlak": [236, 186, 34, 72], "loop": [93, 38], "richting": "rechts"}],
 		# "derde" en "derde_zin": bij elke derde tik in plaats van "doet" en "zin"
 		"grapjes": [
-			# een toeter, een schommel, water over de rand
-			{"id": "boot", "ding": "boot", "vlak": [22, 56, 78, 150], "geluid": "toet",
-				"doet": [{"schud": 1}, {"wacht": 200}, {"geluid": "toet"}, {"hop": 5}, {"geluid": "plons"}, {"deeltjes": "druppel"}, {"schud": 2}]},
+			# de raampjes van het hok zijn ogen: de boot wordt wakker, kijkt rond, en toetert
+			{"id": "boot", "ding": "bootogen", "vlak": [22, 56, 78, 150], "geluid": "toet",
+				"doet": [{"beeld": "bootogen#1", "ms": 260}, {"beeld": "bootogen#2", "ms": 700}, {"beeld": "bootogen#1", "ms": 130}, {"beeld": "bootogen#3", "ms": 700}, {"beeld": "bootogen#1", "ms": 130}, {"geluid": "toet"}, {"beeld": "bootogen#4", "ms": 500},
+					{"geluid": "plons"}, {"deeltjes": "druppel"}, {"beeld": "bootogen#1", "ms": 420}, {"beeld": "bootogen#0", "ms": 100}]},
 			# hij schrikt zich een hoedje en maakt een rondje boven zee
 			{"id": "meeuw", "ding": "meeuw", "geluid": "krijs", "zin": "Hé, dit is mijn kraan!",
 				"doet": [{"beeld": "meeuw#2", "ms": 420}, {"hop": 4}, {"beeld": "meeuw#3", "schuif": [-8, -14], "ms": 170}, {"beeld": "meeuw#4", "schuif": [-14, -10], "ms": 170},
@@ -106,7 +107,7 @@ func _kade(g: Gebied) -> void:
 
 func _vast() -> void:
 	zet("kraan", 57, 20)
-	zet("havenbord", 55, 108, {"los": true})
+	zet("havenbord", 57, 107, {"los": true})
 	zet("meerpaal", 45, 42, {"p": {"hoog": 9}})
 	zet("tros", 45, 42, {"p": {"van": [-4, -12], "naar": [-34, -30], "zak": 9.0}, "blok": false, "los": true, "d": 1})
 	zet("loopplank", 46, 64, {"blok": false, "los": true, "p": {"lang": 16, "op": 4}})
@@ -115,6 +116,7 @@ func _vast() -> void:
 
 func _los() -> void:
 	_boot()
+	ding("bootogen", "bootogen", 21, 49, 5, {"lus": false, "y": -7, "d": 1, "blok": false, "schaduw": false})
 	ding("was", "was", 22, 21, 4, {"lus": false, "y": 14, "d": 30, "blok": false})
 	ding("rook", "rook", 18, 61, 6, {"y": 17, "ms": 420, "d": -20, "blok": false})
 	ding("meeuw", "meeuw", 63, 14, 5, {"lus": false, "y": 38, "d": 9, "blok": false, "schaduw": false})
@@ -130,8 +132,8 @@ func _los() -> void:
 	ding("vuurlicht", "vuurlicht", l.x, l.y, 4, {"lus": false, "ver": true})
 	var w := voxel(210, 54)
 	ding("vogel", "vogel", w.x, w.y, 12, {"ver": true, "ms": 260})
-	lichtje(61, 20, 23, 78)
-	lichtje(66, 109, 28, 70)
+	lichtje(61, 20, 23, 44)
+	lichtje(68, 108, 28, 58)
 	lichtjes.append([Vector2i(TOREN, 53), 30, Palet.LICHT_D])
 
 const TOREN := 174

@@ -14,7 +14,7 @@ const HOUT: Array = Palet.HOUT
 const ROEST := [Color("#F2B08A"), Color("#E3936F"), Color("#CD7859"), Color("#AF604E"), Color("#8C4D48")]   # het zeil
 
 static func tabel() -> Dictionary:
-	return {"vissersboot": vissersboot, "rook": rook, "kraan": kraan, "haak": haak, "tonpoot": tonpoot, "laars": laars, "meeuw": meeuw,
+	return {"vissersboot": vissersboot, "bootogen": bootogen, "rook": rook, "kraan": kraan, "haak": haak, "tonpoot": tonpoot, "laars": laars, "meeuw": meeuw,
 		"was": was, "walvis": walvis, "vuurlicht": vuurlicht, "boei": boei, "havenbord": havenbord, "nethoop": nethoop, "meerpaal": meerpaal,
 		"loopplank": loopplank, "tros": tros, "viskrat": viskrat, "vogel": vogel}
 
@@ -75,6 +75,31 @@ static func vissersboot(p := {}) -> Array:
 		if bol: Vorm.bx(v, roundi(sin(i * 0.9 + k * PI / 2.0) * 1.2), 62 - i / 5, -9 - i, 1, maxi(1, 4 - i / 3), 1, Palet.GEEL[2 if i % 4 < 2 else 1])
 		elif i < 8: Vorm.bx(v, 1, 62 - i, -9 - (i % 3) / 2, 1, 1, 2 if i < 6 else 1, Palet.GEEL[2 if i % 4 < 2 else 3])
 	return v
+
+## De twee ronde raampjes van het hok als ogen, over de boot heen. 0 niets, 1 half dicht, 2 kijkt naar de boeg, 3 kijkt naar ons, 4 blij.
+static func bootogen(p := {}) -> Art.Plaat:
+	var k := int(p.get("beeld", 0))
+	var img := Image.create_empty(48, 34, false, Image.FORMAT_RGBA8)
+	var o := Vector2i(12, 34)
+	if k == 0: return Art.Plaat.new(img, -o.x, -o.y)
+	for zz: int in [4, 11]:
+		# het midden van het raam op de zijwand (x = 7): een stap in z is 2 px naar links en 1 omlaag
+		var m := Vector2(14.0 - zz * 2.0 - 1.0, 7.0 + zz - 22.0 - 0.5)
+		for y in 34:
+			for x in 48:
+				var q := Vector2(x + 0.5, y + 0.5) - Vector2(o) - m
+				q.y += q.x * 0.5                                        # terug naar een recht rondje
+				if q.length() > 5.9: continue
+				var c: Color = Palet.WITHOUT[0]
+				if q.length() > 4.9: c = HOUT[5]
+				elif k == 1: c = Palet.ROOD[1] if q.y < 1.0 else c
+				elif k == 4: c = OOG if absf(q.y - absf(q.x) * 0.8 + 1.4) < 1.0 and absf(q.x) < 4.0 else c
+				else:
+					var pu := q - (Vector2(1.6, -0.4) if k == 2 else Vector2(-1.2, 1.0))
+					if pu.length() < 2.7: c = OOG
+					if (pu - Vector2(0.9, -1.1)).length() < 0.9: c = Palet.WITHOUT[0]
+				img.set_pixel(x, y, c)
+	return Art.Plaat.new(img, -o.x, -o.y)
 
 ## Het zeil tussen mast en giek. Slap: het hangt in plooien. Bol: het duwt naar ons toe. Met lapjes en een visje erop.
 static func _zeil(v: Array, bol: bool, k: int) -> void:

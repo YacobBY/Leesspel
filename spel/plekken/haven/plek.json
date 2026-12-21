@@ -7,14 +7,15 @@
  "oorsprong":[135,96],
  "geluid":"zee",
  "vloer":[[47,40],[66,22],[96,22],[113,40],[113,100],[104,150],[70,150],[47,118]],
- "staan":{"speler":[88,94,1],"maatje":[82,116,1],"gast":[66,54,0]},
+ "staan":{"speler":[88,92,0],"maatje":[88,117,0],"gast":[72,52,3]},
  "uitgangen":[
   {"id":"vijver","naar":"vijver","vlak":[0,262,34,86],"loop":[74,120],"richting":"links"},
   {"id":"strand","naar":"strand","vlak":[236,186,34,72],"loop":[93,38],"richting":"rechts"}
  ],
- "blok":[[52,15,63,26],[44,108,68,111],[42,39,49,46],[103,71,120,84],[106,53,119,66],[107,91,120,99]],
+ "blok":[[52,15,63,26],[46,107,70,110],[42,39,49,46],[103,71,120,84],[106,53,119,66],[107,91,120,99]],
  "dingen":[
   {"id":"boot","plaat":"boot_slap#0","x":21.0,"z":49.0,"y":-7,"d":0,"ver":false,"beeld":["boot_slap#0","boot_slap#1","boot_slap#2","boot_slap#3"],"ms":520,"lus":true},
+  {"id":"bootogen","plaat":"bootogen#0","x":21.0,"z":49.0,"y":-7,"d":1,"ver":false,"beeld":["bootogen#0"],"ms":120,"lus":false},
   {"id":"was","plaat":"was#0","x":22.0,"z":21.0,"y":14,"d":30,"ver":false,"beeld":["was#0"],"ms":120,"lus":false},
   {"id":"rook","plaat":"rook#0","x":18.0,"z":61.0,"y":17,"d":-20,"ver":false,"beeld":["rook#0","rook#1","rook#2","rook#3","rook#4","rook#5"],"ms":420,"lus":true},
   {"id":"meeuw","plaat":"meeuw#0","x":63.0,"z":14.0,"y":38,"d":9,"ver":false,"beeld":["meeuw#0","meeuw#0","meeuw#0","meeuw#0","meeuw#1","meeuw#1"],"ms":750,"lus":true},
@@ -27,7 +28,7 @@
   {"id":"vogel","plaat":"vogel#0","x":-2.25,"z":-39.75,"y":0,"d":0,"ver":true,"beeld":["vogel#0","vogel#1","vogel#2","vogel#3","vogel#4","vogel#5","vogel#6","vogel#7","vogel#8","vogel#9","vogel#10","vogel#11"],"ms":260,"lus":true},
   {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":520,"lus":true},
   {"id":"vast_0","plaat":"kraan","x":57.0,"z":20.0,"y":0,"d":0,"ver":false,"beeld":["kraan"],"ms":0,"lus":false,"avond":"kraan@avond_0"},
-  {"id":"havenbord","plaat":"havenbord","x":55.0,"z":108.0,"y":0,"d":0,"ver":false,"beeld":["havenbord"],"ms":0,"lus":false,"avond":"havenbord@avond_1"},
+  {"id":"havenbord","plaat":"havenbord","x":57.0,"z":107.0,"y":0,"d":0,"ver":false,"beeld":["havenbord"],"ms":0,"lus":false,"avond":"havenbord@avond_1"},
   {"id":"vast_2","plaat":"meerpaal~2","x":45.0,"z":42.0,"y":0,"d":0,"ver":false,"beeld":["meerpaal~2"],"ms":0,"lus":false},
   {"id":"vast_3","plaat":"tros~3","x":45.0,"z":42.0,"y":0,"d":1,"ver":false,"beeld":["tros~3"],"ms":0,"lus":false},
   {"id":"vast_4","plaat":"loopplank~4","x":46.0,"z":64.0,"y":0,"d":0,"ver":false,"beeld":["loopplank~4"],"ms":0,"lus":false,"avond":"loopplank~4@avond_4"},
@@ -35,7 +36,7 @@
   {"id":"vast_6","plaat":"viskrat","x":111.0,"z":77.0,"y":0,"d":0,"ver":false,"beeld":["viskrat"],"ms":0,"lus":false}
  ],
  "grapjes":[
-  {"id":"boot","ding":"boot","vlak":[22,56,78,150],"geluid":"toet","doet":[{"schud":1},{"wacht":200},{"geluid":"toet"},{"hop":5},{"geluid":"plons"},{"deeltjes":"druppel"},{"schud":2}]},
+  {"id":"boot","ding":"bootogen","vlak":[22,56,78,150],"geluid":"toet","doet":[{"beeld":"bootogen#1","ms":260},{"beeld":"bootogen#2","ms":700},{"beeld":"bootogen#1","ms":130},{"beeld":"bootogen#3","ms":700},{"beeld":"bootogen#1","ms":130},{"geluid":"toet"},{"beeld":"bootogen#4","ms":500},{"geluid":"plons"},{"deeltjes":"druppel"},{"beeld":"bootogen#1","ms":420},{"beeld":"bootogen#0","ms":100}]},
   {"id":"meeuw","ding":"meeuw","geluid":"krijs","zin":"Hé, dit is mijn kraan!","doet":[{"beeld":"meeuw#2","ms":420},{"hop":4},{"beeld":"meeuw#3","schuif":[-8,-14],"ms":170},{"beeld":"meeuw#4","schuif":[-14,-10],"ms":170},{"beeld":"meeuw#3","schuif":[-18,-6],"ms":190},{"beeld":"meeuw#4","schuif":[-20,0],"ms":190},{"beeld":"meeuw#3","schuif":[-14,8],"ms":190},{"beeld":"meeuw#4","schuif":[4,8],"ms":190},{"beeld":"meeuw#3","schuif":[22,2],"ms":200},{"beeld":"meeuw#4","schuif":[24,-4],"ms":200},{"beeld":"meeuw#3","schuif":[18,2],"ms":180},{"terug":true},{"beeld":"meeuw#0","ms":260},{"beeld":"meeuw#1","ms":500},{"beeld":"meeuw#0","ms":100}]},
   {"id":"kraan","ding":"haak","vlak":[192,104,78,74],"geluid":"kraak","doet":[{"beeld":"haak#1","ms":300},{"geluid":"plons"},{"beeld":"haak#2","ms":800},{"geluid":"kraak"},{"beeld":"haak#3","ms":300},{"deeltjes":"druppel"},{"schud":2},{"wacht":900},{"beeld":"haak#1","ms":250},{"beeld":"haak#0","ms":100}],"derde_zin":"Ho, dat is mijn sok!","derde":[{"beeld":"haak#1","ms":300},{"geluid":"plons"},{"beeld":"haak#2","ms":900},{"geluid":"kraak"},{"beeld":"haak#4","ms":500},{"deeltjes":"druppel"},{"beeld":"haak#5","ms":350},{"beeld":"haak#4","ms":250},{"beeld":"haak#5","ms":350},{"geluid":"giechel"},{"beeld":"haak#4","ms":250},{"beeld":"haak#5","ms":600},{"beeld":"haak#1","ms":200},{"geluid":"plons"},{"beeld":"haak#2","ms":600},{"beeld":"haak#0","ms":100}]},
   {"id":"ton","ding":"ton","geluid":"klop","zin":"Ik ben maar een ton, hoor!","doet":[{"schud":2},{"wacht":200},{"beeld":"ton#1","ms":600},{"geluid":"trippel"},{"beeld":"ton#2","schuif":[-8,-4],"ms":130},{"beeld":"ton#1","schuif":[-8,-4],"ms":130},{"beeld":"ton#2","schuif":[-8,-4],"ms":130},{"beeld":"ton#1","schuif":[-8,-4],"ms":130},{"wacht":500},{"geluid":"trippel"},{"beeld":"ton#2","schuif":[8,4],"ms":130},{"beeld":"ton#1","schuif":[8,4],"ms":130},{"beeld":"ton#2","schuif":[8,4],"ms":130},{"beeld":"ton#1","schuif":[8,4],"ms":130},{"geluid":"klop"},{"beeld":"ton#0","ms":60},{"deeltjes":"stof"}]},
@@ -52,5 +53,5 @@
   {"id":"bij_laars","x":108,"z":110,"y":0,"achter":""},
   {"id":"op_het_pad","x":100,"z":138,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[217,131,78],[49,215,70],[174,53,30]]}
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[217,131,44],[55,216,58],[174,53,30]]}
 }
