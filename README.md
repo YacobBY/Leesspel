@@ -160,6 +160,23 @@ geluidsduur" niets over de marge: tinyasr past zijn werk aan het toestel aan.
 **Keuze van de eigenaar (2026-12-21): voorlopig tinyasr.** Vervangen kan later;
 het spel praat er daarom mee via een vaste aansluiting.
 
+**Proef met echte kinderstemmen (2026-12-21).** 24 voorleesfilmpjes van
+YouTube, van beginnende lezers tot groep 8, in 320 korte zinnen geknipt. De
+maatstaf is Whisper large-v3: de automatische ondertiteling van YouTube zat er
+bij deze oude zaalopnames vaker naast dan tinyasr. Zo doet de herkenner het
+nu, dus zonder dat de zin op het scherm meetelt:
+
+| | woorden gekleurd | goede zin gekozen uit drie | geen keuze | verkeerde zin |
+|---|---|---|---|---|
+| tinyasr | 70 % | 77 % | 23 % | 0 % |
+| Vosk (alleen de woorden van de zin) | 60 % | 58 % | 42 % | 0 % |
+
+Leest een kind een heel andere zin, dan kleurt tinyasr toch 5 % van de
+woorden, en nooit de helft of meer van de zin. Vlotte lezers met een goede
+opname halen 80 tot 100 %, een kind dat net begint 30 tot 50 %. De maatstaf
+heeft zelf ook fouten, dus 100 % is niet haalbaar. De opnames blijven op de
+computer van de eigenaar en komen niet in git.
+
 **Nog te doen: tinyasr en Vosk op de S23 meten, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
 agent geven. Daarna kiezen: live meekleuren, of per zin.
