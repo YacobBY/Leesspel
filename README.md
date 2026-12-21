@@ -103,6 +103,42 @@ kleurt ze alleen live mee als het model sneller is dan de helft van de
 geluidsduur; anders rekent ze één keer na de zin. De andere drie herkenners
 zijn op de S23 nog niet gemeten.
 
+**Tweede meting op de S23 (2026-12-21), na de eigen draad:** er valt geen
+geluid meer weg en Parakeet Ultra verstaat de zin (7 van 7 woorden), maar hij
+rekent 5,2 s over 4 s geluid. Live kan dus niet, en per zin is het 7 s wachten
+na een zin van 3 s. Parakeet van 0,6 miljard gewichten is te zwaar voor deze
+telefoon in de browser.
+
+### Onderzoek naar een lichter model (2026-12-21)
+
+| Kandidaat | Nederlands | Live | Grootte | Oordeel |
+|---|---|---|---|---|
+| **tinyasr** (github.com/dkaraush/tinyasr, november 2026) | ja | ja, echt stromend | 38 MB + 1 MB wasm | hoofdkandidaat |
+| Vosk klein nl | ja | ja | 40 MB | terugval; ouder en minder nauwkeurig |
+| Parakeet v3 / Ultra | ja | nee | 650 MB | te traag op de S23 (gemeten) |
+| Nemotron streaming | ja | ja | even zwaar als Parakeet | zelfde probleem verwacht, niet gemeten |
+| Whisper tiny/base | matig | nee, alleen nagebootst | 75-150 MB | valt af |
+| Moonshine v2 streaming | nee | ja | 30-250 MB | valt af: geen Nederlands |
+| sherpa-onnx streaming Zipformer | geen Nederlands model gevonden | ja | 40+ MB | valt af |
+| Spraak van Chrome zelf op het toestel | onbekend | ja | 0 | valt af: bestaat niet op Android |
+
+tinyasr: een klein Zipformer-model met 4-bits gewichten, in Rust, met een
+WebAssembly-bouw en een demopagina. Eén bestand dekt Nederlands plus de
+Scandinavische talen. Het geeft tijdens het praten tussenstanden, heeft
+ingebouwde stiltedetectie en kan gestuurd worden met tekst die het mag
+verwachten (`tinyasr_session_set_context`), dus met de zinnen op het scherm.
+Opgegeven fouten voor Nederlands: 11,3 % van de woorden op FLEURS, 7,2 % op
+Common Voice. Op de ontwikkelcomputer geprobeerd met de eigen demopagina en
+een Nederlandse opname als nepmicrofoon: de tekst liep ongeveer een halve
+seconde achter de stem aan en de hele zin kwam goed. De tussenstanden
+wiebelen wel (een woord verandert soms nog), en één keer begon hij met een
+Engels scheldwoord; het spel moet de herkende tekst dus nooit laten zien,
+alleen woorden kleuren. Nog niet gemeten: de S23 en een kinderstem.
+
+**Licentie van tinyasr: GPL-3.0-or-later, ook voor de modellen.** Wie het
+spel verspreidt, moet de broncode van het spel onder de GPL vrijgeven. Dat is
+een keuze van de eigenaar. Vosk is Apache-2.0 en heeft die eis niet.
+
 **Nog te doen: de proef op de S23 opnieuw, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
 agent geven. Daarna kiezen: live meekleuren, of per zin.
