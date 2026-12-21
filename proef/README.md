@@ -7,7 +7,7 @@ toestel; alleen getallen worden bewaard (in de browser, tot "Wis alles").
 ## Draaien
 
 ```
-proef/bouw.sh            # bundelt de code, haalt de rekenkern en het Vosk-model op
+proef/bouw.sh            # bundelt de code, haalt de rekenkernen en de modellen van Vosk en tinyasr op
 node proef/server.js     # http://localhost:8791/
 ```
 
@@ -27,6 +27,7 @@ opnieuw.
 2. **Kies een herkenner** (`src/herkenners.js`):
    | herkenner | download | waar het rekent |
    |---|---|---|
+   | tinyasr (`dkaraush/tinyasr`, GPL-3.0-or-later) | 40 MB | processor, stroomt echt, kent de zinnen op het scherm |
    | Parakeet v3, fp16 | 1,3 GB | grafische chip (WebGPU) |
    | Parakeet Ultra, 8 bits (`vyach-g/asr-onnx-web-builds`) | 0,67 GB | grafische chip (WebGPU) |
    | Parakeet v3, int8 | 0,67 GB | processor |
