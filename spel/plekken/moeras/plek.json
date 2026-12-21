@@ -1,0 +1,55 @@
+{
+ "id":"moeras",
+ "naam":"Het moeras",
+ "gebied":"bos",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"nacht",
+ "vloer":[[77,76],[85,73],[98,68],[115,79],[134,96],[145,115],[101,159],[78,136],[69,115],[69,101],[72,84]],
+ "staan":{"speler":[112,118,0],"maatje":[83,113,0],"gast":[104,88,3]},
+ "uitgangen":[
+  {"id":"openplek","naar":"openplek","vlak":[6,318,74,42],"loop":[99.75,146.25],"richting":"voor"}
+ ],
+ "blok":[[140,101,156,109]],
+ "dingen":[
+  {"id":"zakje","plaat":"zakje#0","x":40.25,"z":63.75,"y":0,"d":0,"ver":false,"beeld":["zakje#0"],"ms":120,"lus":false,"avond":"zakje@avond"},
+  {"id":"reiger","plaat":"reiger#0","x":38.75,"z":89.25,"y":0,"d":0,"ver":false,"beeld":["reiger#0"],"ms":120,"lus":false},
+  {"id":"hut","plaat":"hut#0","x":69.0,"z":33.0,"y":0,"d":0,"ver":false,"beeld":["hut#0"],"ms":120,"lus":false,"avond":"hut@avond"},
+  {"id":"kopje","plaat":"kopje~#0","x":52.0,"z":56.0,"y":-5,"d":-6,"ver":false,"beeld":["kopje~#0","kopje~#1","kopje~#2","kopje~#3","kopje~#4","kopje~#5"],"ms":420,"lus":true},
+  {"id":"damp","plaat":"stoom#0","x":14.25,"z":15.75,"y":0,"d":60,"ver":false,"beeld":["stoom#0","stoom#1","stoom#2","stoom#3","stoom#4"],"ms":300,"lus":true},
+  {"id":"pad","plaat":"pad#0","x":73.75,"z":97.25,"y":0,"d":0,"ver":true,"beeld":["pad#0"],"ms":120,"lus":false},
+  {"id":"riet","plaat":"riet#0","x":55.25,"z":118.75,"y":0,"d":0,"ver":false,"beeld":["riet#0","riet#1","riet#2","riet#3"],"ms":380,"lus":true},
+  {"id":"koor","plaat":"koor#0","x":107.75,"z":52.25,"y":-3,"d":0,"ver":false,"beeld":["koor#0"],"ms":120,"lus":false,"avond":"koor@avond"},
+  {"id":"licht","plaat":"licht#0","x":88.25,"z":61.75,"y":9,"d":0,"ver":false,"beeld":["licht#0"],"ms":120,"lus":false,"avond":"licht@avond"},
+  {"id":"lichtje16","plaat":"lichtje7#0","x":44.25,"z":103.75,"y":11,"d":0,"ver":false,"beeld":["lichtje7#0","lichtje7#0","lichtje7#0","lichtje7#0","lichtje7#0","lichtje7#1","lichtje7#2","lichtje7#3"],"ms":300,"lus":true,"avond":"lichtje16@avond"},
+  {"id":"lichtje118","plaat":"lichtje5#0","x":27.75,"z":36.25,"y":5,"d":0,"ver":false,"beeld":["lichtje5#0","lichtje5#0","lichtje5#0","lichtje5#0","lichtje5#0","lichtje5#1","lichtje5#2","lichtje5#3"],"ms":300,"lus":true,"avond":"lichtje118@avond"},
+  {"id":"lichtje262","plaat":"lichtje7#0","x":90.75,"z":27.25,"y":9,"d":0,"ver":false,"beeld":["lichtje7#0","lichtje7#0","lichtje7#0","lichtje7#0","lichtje7#0","lichtje7#1","lichtje7#2","lichtje7#3"],"ms":300,"lus":true,"avond":"lichtje262@avond"},
+  {"id":"lichtje259","plaat":"lichtje5#0","x":53.0,"z":-9.0,"y":7,"d":0,"ver":false,"beeld":["lichtje5#0","lichtje5#0","lichtje5#0","lichtje5#0","lichtje5#0","lichtje5#1","lichtje5#2","lichtje5#3"],"ms":300,"lus":true,"avond":"lichtje259@avond"},
+  {"id":"koord","plaat":"koord#0","x":53.0,"z":51.0,"y":0,"d":900,"ver":false,"beeld":["koord#0"],"ms":120,"lus":false},
+  {"id":"nevel","plaat":"nevel#0","x":-14.75,"z":52.75,"y":0,"d":0,"ver":true,"beeld":["nevel#0","nevel#1","nevel#2","nevel#3","nevel#4","nevel#5"],"ms":520,"lus":true},
+  {"id":"nevel_laag","plaat":"nevel_laag#0","x":10.25,"z":77.75,"y":0,"d":0,"ver":true,"beeld":["nevel_laag#0","nevel_laag#1","nevel_laag#2","nevel_laag#3","nevel_laag#4","nevel_laag#5"],"ms":640,"lus":true},
+  {"id":"wilg_voor","plaat":"wilg_voor#0","x":-29.75,"z":-66.25,"y":0,"d":400,"ver":false,"beeld":["wilg_voor#0"],"ms":120,"lus":false},
+  {"id":"riet_voor","plaat":"riet_voor#0","x":161.75,"z":101.25,"y":0,"d":60,"ver":false,"beeld":["riet_voor#0"],"ms":120,"lus":false},
+  {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":380,"lus":true},
+  {"id":"vast_7","plaat":"suiker","x":140.75,"z":101.25,"y":0,"d":0,"ver":false,"beeld":["suiker"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"hut","ding":"hut","vlak":[150,58,118,166],"geluid":"klop","zin":"Mmm! Het moeras smaakt goed.","doet":[{"wacht":250},{"geluid":"deur"},{"beeld":"hut#1","ms":350},{"beeld":"hut#2","ms":600},{"beeld":"hut#3","ms":600},{"geluid":"slurp"},{"beeld":"hut#4","ms":900},{"beeld":"hut#5","ms":900},{"beeld":"hut#2","ms":400},{"geluid":"deur_dicht"},{"beeld":"hut#1","ms":250},{"beeld":"hut#0","ms":100}],"derde":[{"schud":2},{"geluid":"krak"},{"beeld":"hut#6","ms":450},{"geluid":"gieter"},{"beeld":"hut#7","ms":160},{"beeld":"hut#8","ms":160},{"beeld":"hut#7","ms":160},{"beeld":"hut#8","ms":160},{"beeld":"hut#7","ms":160},{"beeld":"hut#8","ms":160},{"beeld":"hut#7","ms":160},{"beeld":"hut#8","ms":160},{"beeld":"hut#6","ms":350},{"geluid":"bonk"},{"beeld":"hut#0","ms":100},{"schud":2}],"derde_zin":"Wie wil er nog thee?"},
+  {"id":"zakje","ding":"zakje","vlak":[70,100,40,116],"geluid":"touw","doet":[{"beeld":"zakje#1","ms":220},{"beeld":"zakje#2","ms":500},{"geluid":"druppel"},{"beeld":"zakje#1","ms":120},{"geluid":"plons"},{"beeld":"zakje#3","ms":260},{"deeltjes":"druppel"},{"beeld":"zakje#1","ms":260},{"geluid":"plonsje"},{"beeld":"zakje#3","ms":240},{"beeld":"zakje#0","ms":100}],"derde":[{"beeld":"zakje#1","ms":220},{"beeld":"zakje#4","ms":1300},{"geluid":"hee"},{"beeld":"zakje#5","ms":1200},{"beeld":"zakje#1","ms":100},{"geluid":"plons"},{"beeld":"zakje#3","ms":260},{"deeltjes":"druppel"},{"beeld":"zakje#0","ms":100}],"derde_zin":"Hee! Dat is mijn kussen."},
+  {"id":"kopje","ding":"kopje","vlak":[104,176,50,46],"geluid":"piep","zin":"Ga je mee op reis?","doet":[{"beeld":"kopje#1","ms":700},{"geluid":"roeispaan"},{"beeld":"kopje#2","ms":60},{"schuif":[-4,-8],"ms":420},{"geluid":"roeispaan"},{"beeld":"kopje#3","ms":60},{"schuif":[-4,-8],"ms":420},{"geluid":"roeispaan"},{"beeld":"kopje#2","ms":60},{"schuif":[2,-6],"ms":420},{"beeld":"kopje#1","ms":500},{"terug":true},{"beeld":"kopje#1","ms":300},{"beeld":"kopje#0","ms":100}]},
+  {"id":"koor","ding":"koor","geluid":"kwaak","doet":[{"beeld":"koor#1","ms":420},{"beeld":"koor#0","ms":140},{"geluid":"kwak"},{"beeld":"koor#2","ms":420},{"beeld":"koor#0","ms":140},{"geluid":"piep"},{"beeld":"koor#3","ms":420},{"beeld":"koor#0","ms":200},{"geluid":"kwaak"},{"deeltjes":"noot"},{"beeld":"koor#4","ms":800},{"beeld":"koor#0","ms":100}],"derde":[{"beeld":"koor#1","ms":360},{"geluid":"kwak"},{"beeld":"koor#2","ms":360},{"geluid":"schuiffluit_op"},{"beeld":"koor#3","ms":300},{"beeld":"koor#5","ms":300},{"beeld":"koor#6","ms":500},{"beeld":"koor#7","ms":500},{"beeld":"koor#8","ms":900},{"geluid":"toeter"},{"beeld":"koor#9","ms":300},{"beeld":"koor#7","ms":60},{"geluid":"plop"},{"beeld":"koor#10","ms":900},{"geluid":"giechel"},{"beeld":"koor#0","ms":100}]},
+  {"id":"koord","ding":"koord","vlak":[122,60,34,46],"geluid":"touw","zin":"Sst! Wij zijn er niet.","doet":[{"beeld":"koord#1","ms":200},{"geluid":"klik"},{"beeld":"koord#2","ms":600},{"geluid":"plop"},{"beeld":"koord#3","ms":700},{"beeld":"koord#4","ms":700},{"beeld":"koord#5","ms":160},{"beeld":"koord#4","ms":300},{"geluid":"klik"},{"beeld":"koord#1","ms":200},{"beeld":"koord#0","ms":100}]},
+  {"id":"pad","ding":"pad","geluid":"klop","doet":[{"geluid":"noot"},{"beeld":"pad#1","ms":130},{"geluid":"noot"},{"beeld":"pad#2","ms":130},{"geluid":"noot"},{"beeld":"pad#3","ms":130},{"geluid":"noot"},{"beeld":"pad#4","ms":130},{"geluid":"noot"},{"beeld":"pad#5","ms":130},{"geluid":"noot"},{"beeld":"pad#6","ms":130},{"geluid":"noot"},{"beeld":"pad#7","ms":130},{"geluid":"noot"},{"beeld":"pad#8","ms":130},{"geluid":"noot"},{"beeld":"pad#5","ms":130},{"geluid":"noot"},{"beeld":"pad#7","ms":130},{"geluid":"noot"},{"beeld":"pad#8","ms":130},{"beeld":"pad#0","ms":100}]},
+  {"id":"reiger","ding":"reiger","geluid":"zwiep","doet":[{"beeld":"reiger#2","ms":600},{"geluid":"zwiep"},{"beeld":"reiger#0","ms":500},{"geluid":"zwiep"},{"beeld":"reiger#3","ms":900},{"beeld":"reiger#4","ms":700},{"geluid":"plonsje"},{"beeld":"reiger#0","ms":60},{"schud":2},{"deeltjes":"druppel"},{"beeld":"reiger#1","ms":500},{"beeld":"reiger#0","ms":100}],"derde":[{"beeld":"reiger#2","ms":400},{"geluid":"zwiep"},{"beeld":"reiger#0","ms":400},{"geluid":"schuiffluit_op"},{"beeld":"reiger#3","ms":1100},{"beeld":"reiger#4","ms":700},{"geluid":"schuiffluit_neer"},{"schuif":[0,22],"ms":240},{"geluid":"plons"},{"beeld":"reiger#5","ms":10},{"schuif":[0,-22],"ms":10},{"deeltjes":"druppel"},{"wacht":280},{"beeld":"reiger#6","ms":1500},{"beeld":"reiger#0","ms":100}]},
+  {"id":"licht","ding":"licht","geluid":"poef","zin":"Oei! Wie blies mij uit?","doet":[{"beeld":"licht#5","ms":350},{"beeld":"licht#6","ms":1500},{"geluid":"ritsel"},{"beeld":"licht#7","ms":700},{"geluid":"poef"},{"beeld":"licht#8","ms":700},{"deeltjes":"ster"},{"beeld":"licht#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_trap","x":88,"z":74,"y":0,"achter":""},
+  {"id":"bij_suiker","x":137,"z":111,"y":0,"achter":""},
+  {"id":"bij_riet","x":69,"z":123,"y":0,"achter":"riet"},
+  {"id":"bij_kikkers","x":115,"z":81,"y":0,"achter":""},
+  {"id":"langs_pad","x":110,"z":132,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[188,228,46],[16,222,32],[118,150,32],[262,196,32],[259,126,32],[214,178,44],[178,186,26]]}
+}
