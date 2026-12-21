@@ -1,0 +1,665 @@
+{
+ "geluiden": {
+  "tik": [
+   "knop",
+   1
+  ],
+  "terug": [
+   "knop",
+   1
+  ],
+  "kies": [
+   "knop",
+   1
+  ],
+  "woord": [
+   "knop",
+   1
+  ],
+  "goed": [
+   "knop",
+   1
+  ],
+  "hint": [
+   "knop",
+   1
+  ],
+  "blad": [
+   "knop",
+   1
+  ],
+  "papier": [
+   "ding",
+   1
+  ],
+  "kaart": [
+   "ding",
+   1
+  ],
+  "pen": [
+   "ding",
+   1
+  ],
+  "stempel": [
+   "ding",
+   1
+  ],
+  "tas_open": [
+   "ding",
+   1
+  ],
+  "tas_dicht": [
+   "ding",
+   1
+  ],
+  "tas_in": [
+   "ding",
+   1
+  ],
+  "kaartje": [
+   "ding",
+   1
+  ],
+  "molentje": [
+   "ding",
+   1
+  ],
+  "tinkel": [
+   "natuur",
+   1
+  ],
+  "plop": [
+   "grap",
+   1
+  ],
+  "kurk": [
+   "grap",
+   1
+  ],
+  "boing": [
+   "grap",
+   1
+  ],
+  "stuiter": [
+   "grap",
+   1
+  ],
+  "piep": [
+   "grap",
+   1
+  ],
+  "zwiep": [
+   "grap",
+   1
+  ],
+  "zoef": [
+   "grap",
+   1
+  ],
+  "poef": [
+   "grap",
+   1
+  ],
+  "plof": [
+   "grap",
+   1
+  ],
+  "bonk": [
+   "grap",
+   1
+  ],
+  "schuiffluit_op": [
+   "grap",
+   1
+  ],
+  "schuiffluit_neer": [
+   "grap",
+   1
+  ],
+  "toeter": [
+   "grap",
+   1
+  ],
+  "ratel": [
+   "grap",
+   1
+  ],
+  "bubbel": [
+   "grap",
+   1
+  ],
+  "tover": [
+   "grap",
+   1
+  ],
+  "ster": [
+   "grap",
+   1
+  ],
+  "trommel": [
+   "grap",
+   1
+  ],
+  "tring": [
+   "grap",
+   1
+  ],
+  "rinkel": [
+   "grap",
+   1
+  ],
+  "deur": [
+   "ding",
+   1
+  ],
+  "deur_dicht": [
+   "ding",
+   1
+  ],
+  "klop": [
+   "ding",
+   1
+  ],
+  "slot": [
+   "ding",
+   1
+  ],
+  "krak": [
+   "ding",
+   1
+  ],
+  "knap": [
+   "ding",
+   1
+  ],
+  "knars": [
+   "ding",
+   1
+  ],
+  "schuif": [
+   "ding",
+   1
+  ],
+  "hamer": [
+   "ding",
+   1
+  ],
+  "zaag": [
+   "ding",
+   1
+  ],
+  "veeg": [
+   "ding",
+   1
+  ],
+  "zwengel": [
+   "ding",
+   1
+  ],
+  "raderen": [
+   "ding",
+   1
+  ],
+  "wieken": [
+   "ding",
+   1
+  ],
+  "ketting": [
+   "ding",
+   1
+  ],
+  "emmer": [
+   "ding",
+   1
+  ],
+  "pot": [
+   "ding",
+   1
+  ],
+  "glas": [
+   "ding",
+   1
+  ],
+  "munt": [
+   "ding",
+   1
+  ],
+  "touw": [
+   "ding",
+   1
+  ],
+  "vlag": [
+   "ding",
+   1
+  ],
+  "ladder": [
+   "ding",
+   1
+  ],
+  "ovenbel": [
+   "ding",
+   1
+  ],
+  "hap": [
+   "ding",
+   1
+  ],
+  "slurp": [
+   "ding",
+   1
+  ],
+  "gieter": [
+   "ding",
+   1
+  ],
+  "stoom": [
+   "ding",
+   1
+  ],
+  "vlieger": [
+   "ding",
+   1
+  ],
+  "klik": [
+   "ding",
+   1
+  ],
+  "noot": [
+   "ding",
+   3
+  ],
+  "graaf": [
+   "ding",
+   1
+  ],
+  "pruttel": [
+   "ding",
+   1
+  ],
+  "bel": [
+   "ding",
+   1
+  ],
+  "winkelbel": [
+   "ding",
+   1
+  ],
+  "klok": [
+   "ding",
+   1
+  ],
+  "tiktak": [
+   "ding",
+   1
+  ],
+  "scheepshoorn": [
+   "ding",
+   1
+  ],
+  "treinfluit": [
+   "ding",
+   1
+  ],
+  "tsjoek": [
+   "ding",
+   1
+  ],
+  "karretje": [
+   "ding",
+   1
+  ],
+  "draaiorgel": [
+   "ding",
+   1
+  ],
+  "lamp": [
+   "ding",
+   1
+  ],
+  "kwak": [
+   "dier",
+   2
+  ],
+  "kwaak": [
+   "dier",
+   2
+  ],
+  "piepmuis": [
+   "dier",
+   2
+  ],
+  "woef": [
+   "dier",
+   2
+  ],
+  "miauw": [
+   "dier",
+   1
+  ],
+  "spin": [
+   "dier",
+   1
+  ],
+  "knor": [
+   "dier",
+   2
+  ],
+  "gak": [
+   "dier",
+   2
+  ],
+  "snuif": [
+   "dier",
+   1
+  ],
+  "kef": [
+   "dier",
+   1
+  ],
+  "tjilp": [
+   "dier",
+   2
+  ],
+  "vogel": [
+   "ver",
+   3
+  ],
+  "koekoek": [
+   "ver",
+   1
+  ],
+  "uil": [
+   "ver",
+   1
+  ],
+  "meeuw": [
+   "ver",
+   2
+  ],
+  "bij": [
+   "dier",
+   1
+  ],
+  "krekel": [
+   "ver",
+   2
+  ],
+  "giechel": [
+   "dier",
+   2
+  ],
+  "lach": [
+   "dier",
+   1
+  ],
+  "gaap": [
+   "dier",
+   1
+  ],
+  "snurk": [
+   "dier",
+   1
+  ],
+  "nies": [
+   "dier",
+   1
+  ],
+  "hik": [
+   "dier",
+   1
+  ],
+  "zucht": [
+   "dier",
+   1
+  ],
+  "oei": [
+   "dier",
+   1
+  ],
+  "hee": [
+   "dier",
+   1
+  ],
+  "vleugels": [
+   "dier",
+   1
+  ],
+  "hoeven": [
+   "dier",
+   1
+  ],
+  "kukeleku": [
+   "dier",
+   1
+  ],
+  "bee": [
+   "dier",
+   1
+  ],
+  "ia": [
+   "dier",
+   1
+  ],
+  "specht": [
+   "dier",
+   1
+  ],
+  "knaag": [
+   "dier",
+   1
+  ],
+  "boer": [
+   "dier",
+   1
+  ],
+  "zingt": [
+   "dier",
+   1
+  ],
+  "brabbel": [
+   "dier",
+   3
+  ],
+  "plons": [
+   "natuur",
+   1
+  ],
+  "plonsje": [
+   "natuur",
+   2
+  ],
+  "druppel": [
+   "natuur",
+   2
+  ],
+  "golf": [
+   "natuur",
+   1
+  ],
+  "spetter": [
+   "natuur",
+   2
+  ],
+  "roeispaan": [
+   "natuur",
+   1
+  ],
+  "ritsel": [
+   "natuur",
+   2
+  ],
+  "blaadjes": [
+   "natuur",
+   1
+  ],
+  "windvlaag": [
+   "natuur",
+   1
+  ],
+  "rommel": [
+   "natuur",
+   1
+  ],
+  "steen": [
+   "natuur",
+   1
+  ],
+  "grind": [
+   "natuur",
+   1
+  ],
+  "knisper": [
+   "ver",
+   2
+  ],
+  "kristal": [
+   "natuur",
+   1
+  ],
+  "sneeuwbal": [
+   "natuur",
+   1
+  ],
+  "stap_gras": [
+   "stap",
+   2
+  ],
+  "stap_hout": [
+   "stap",
+   2
+  ],
+  "stap_steen": [
+   "stap",
+   2
+  ],
+  "stap_zand": [
+   "stap",
+   2
+  ],
+  "stap_sneeuw": [
+   "stap",
+   2
+  ],
+  "stap_water": [
+   "stap",
+   2
+  ],
+  "stap_blad": [
+   "stap",
+   2
+  ],
+  "vondst": [
+   "deun",
+   1
+  ],
+  "gelukt": [
+   "deun",
+   1
+  ],
+  "lint": [
+   "deun",
+   1
+  ],
+  "spoor": [
+   "deun",
+   1
+  ],
+  "wind_terug": [
+   "deun",
+   1
+  ],
+  "einde": [
+   "deun",
+   1
+  ]
+ },
+ "sfeer": {
+  "ronde": 9.0,
+  "namen": [
+   "bos",
+   "water",
+   "zee",
+   "wind",
+   "weide",
+   "binnen",
+   "markt",
+   "grot",
+   "nacht",
+   "kermis",
+   "regen",
+   "molen",
+   "trein"
+  ]
+ },
+ "muziek": {
+  "titel": {
+   "duur": 16.0,
+   "delen": [
+    "a",
+    "b"
+   ]
+  },
+  "dorp": {
+   "duur": 10.91,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "water": {
+   "duur": 11.61,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "bos": {
+   "duur": 14.55,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "heuvels": {
+   "duur": 14.55,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "onder": {
+   "duur": 14.4,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "reis": {
+   "duur": 13.91,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "speur": {
+   "duur": 14.55,
+   "delen": [
+    "a",
+    "b"
+   ]
+  },
+  "feest": {
+   "duur": 13.33,
+   "delen": [
+    "a",
+    "b"
+   ]
+  }
+ }
+}

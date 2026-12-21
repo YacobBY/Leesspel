@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luisteren naar het geluid van het Leesspel</title>
+<!-- GPL-3.0-or-later. Dubbelklikken is genoeg; er is geen server nodig. De lijst komt uit lijst.js (maak.py). -->
+<style>
+body { margin: 0 auto; max-width: 860px; padding: 16px 14px 90px; font: 17px/1.45 system-ui, sans-serif; color: #4b3f52; background: #fff7ec; }
+h1 { font-size: 24px; margin: 4px 0 8px; } h2 { font-size: 19px; margin: 28px 0 8px; } p, li { max-width: 70ch; } ul { padding-left: 20px; }
+.rij { display: grid; grid-template-columns: minmax(150px, 1fr) auto; gap: 4px 10px; align-items: center; padding: 7px 0; border-top: 1px solid #e6d9ea; }
+.oordeel, #samen { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 520px) { .rij { grid-template-columns: 1fr; } }
+.rij small { display: block; color: #6b5876; font-size: 14px; }
+button { font: inherit; color: inherit; border: 2px solid #6b5876; background: #fffaf0; min-height: 44px; padding: 4px 12px; cursor: pointer; }
+button.speel { text-align: left; background: #cbb9e6; } button.speel.aan { background: #f5d76e; }
+.oordeel button { min-width: 44px; padding: 4px 9px; } .oordeel button.aan { background: #a9d9b0; } .oordeel button.aan.weg { background: #f2b3b3; }
+.rij input { grid-column: 1 / -1; font: inherit; font-size: 16px; padding: 6px 8px; border: 1px solid #b9a6c6; background: #fff; color: inherit; }
+#balk { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; background: #fff7ec; border-top: 2px solid #6b5876; }
+#balk span { flex: 1 1 120px; font-size: 15px; } textarea { width: 100%; height: 160px; box-sizing: border-box; font: 14px/1.4 monospace; }
+</style>
+</head>
+<body>
+<h1>Luisteren naar het geluid</h1>
+<p>Alles is door de computer uitgerekend en nagemeten: geen klikken, geen gaten, even hard. Of het <b>mooi</b> is, kon niemand nog horen. Luister het liefst op de telefoon zelf, via de luidspreker, op gewone sterkte.</p>
+<ul>
+<li>Hoor je wat het moet zijn? Een kikker, een deur, een munt?</li>
+<li>Is iets te scherp, te hard of eng voor een kind van acht?</li>
+<li>Muziek: laat hem een paar minuten lopen terwijl je iets anders doet. Gaat hij vervelen?</li>
+<li>Staat de muziek zacht genoeg achter een stem?</li>
+</ul>
+<h2>Zoals in het spel: sfeer en muziek samen</h2>
+<div id="samen"></div>
+<div id="alles"></div>
+<h2>Jouw oordeel</h2>
+<p>Alles wat je aantikt blijft op dit toestel staan. Kopieer het en geef het aan de maker.</p>
+<textarea id="tekst" readonly aria-label="Jouw oordeel als tekst"></textarea>
+<div id="balk"><span id="nu">Niets speelt.</span><button id="stop">Stil</button><button id="kopie">Kopieer oordeel</button></div>
+<script src="lijst.js"></script>
+<script>
+const MAP = '../../spel/geluid/', KAS = 'leesspel-luister', MUZIEK = 10 ** (-8 / 20), SFEER = 10 ** (-6 / 20);   // even hard als in geluid.gd
+const KOPPEN = { muziek: 'Muziek (wisselt zelf van deel, zoals in het spel)', sfeer: 'Sfeer (loopt rond)', deun: 'Deuntjes', dier: 'Dieren', grap: 'Klikgrapjes', ding: 'Dingen en handelingen', natuur: 'Water, wind en steen', stap: 'Voetstappen', ver: 'In de verte', knop: 'Knoppen' };
+const PAREN = [['markt', 'dorp'], ['binnen', 'dorp'], ['water', 'water'], ['zee', 'water'], ['bos', 'bos'], ['nacht', 'bos'], ['weide', 'heuvels'], ['wind', 'heuvels'], ['grot', 'onder'], ['kermis', 'reis'], ['trein', 'reis']];
+let oordeel = {}; try { oordeel = JSON.parse(localStorage.getItem(KAS)) || {}; } catch { /* dan niet */ }
+let bezig = [], klokken = [], knop = null;
+const el = (soort, tekst, klas) => { const e = document.createElement(soort); if (tekst) e.textContent = tekst; if (klas) e.className = klas; return e; };
+function stil() { bezig.forEach((a) => a.pause()); klokken.forEach(clearTimeout); bezig = []; klokken = []; knop?.classList.remove('aan'); knop = null; document.getElementById('nu').textContent = 'Niets speelt.'; }
+function klink(pad, hard = 1) { const a = new Audio(MAP + pad + '.ogg'); a.volume = hard; bezig = bezig.filter((b) => !b.ended); bezig.push(a); a.play().catch((e) => { document.getElementById('nu').textContent = 'Lukt niet: ' + e.message; }); return a; }
+function rond(paden, s, hard, vorige = -1) {        // het volgende deel begint terwijl het vorige nog uitklinkt
+  let i = vorige < 0 ? 0 : paden.length > 1 ? (vorige + 1 + Math.floor(Math.random() * (paden.length - 1))) % paden.length : 0;
+  klink(paden[i], hard); klokken.push(setTimeout(() => rond(paden, s, hard, i), s * 1000));
+}
+function speelknop(tekst, uitleg, doe) {
+  const b = el('button', tekst, 'speel'); if (uitleg) b.append(el('small', uitleg));
+  b.onclick = () => { const was = knop === b; stil(); if (was) return; knop = b; b.classList.add('aan'); document.getElementById('nu').textContent = tekst; doe(b); };
+  return b;
+}
+function toon() {
+  const regels = Object.entries(oordeel).filter(([, o]) => o.v || o.n).map(([k, o]) => `${k}: ${o.v || '-'}${o.n ? ' | ' + o.n : ''}`);
+  document.getElementById('tekst').value = regels.join('\n'); try { localStorage.setItem(KAS, JSON.stringify(oordeel)); } catch { /* dan niet */ }
+}
+for (const [s, m] of PAREN) document.getElementById('samen').append(speelknop(`${s} met muziek ${m}`, '', () => { rond(['sfeer/' + s], LIJST.ronde, SFEER); rond(LIJST.geluid['muziek/' + m][2], LIJST.duur[m], MUZIEK); }), ' ');
+for (const [soort, kop] of Object.entries(KOPPEN)) {
+  const vak = document.getElementById('alles'); vak.append(el('h2', kop));
+  for (const [naam, [k, uitleg, paden]] of Object.entries(LIJST.geluid)) {
+    if (k !== soort) continue;
+    const rij = el('div', '', 'rij'), kort = naam.split('/').pop(); let beurt = 0;
+    rij.append(speelknop(kort, uitleg + (paden.length > 1 && soort !== 'muziek' ? ` (${paden.length} soorten, tik vaker)` : ''), (b) => {
+      if (soort === 'muziek') rond(paden, LIJST.duur[kort], 0.8); else if (soort === 'sfeer') rond(paden, LIJST.ronde, 0.8);
+      else klink(paden[beurt++ % paden.length]).onended = () => { if (knop === b) stil(); };
+    }));
+    const vakje = el('div', '', 'oordeel'), keuzes = ['goed', 'twijfel', 'weg'].map((w) => { const b = el('button', w, w === 'weg' ? 'weg' : ''); b.setAttribute('aria-label', `${kort}: ${w}`);
+      b.onclick = () => { const o = oordeel[naam] ??= {}; o.v = o.v === w ? '' : w; kleur(); toon(); }; return b; });
+    const kleur = () => keuzes.forEach((b) => b.classList.toggle('aan', b.textContent === oordeel[naam]?.v)); kleur(); vakje.append(...keuzes); rij.append(vakje);
+    const n = el('input'); n.placeholder = 'wat is er mee?'; n.setAttribute('aria-label', 'Opmerking bij ' + kort); n.value = oordeel[naam]?.n || ''; n.oninput = () => { (oordeel[naam] ??= {}).n = n.value; toon(); }; rij.append(n); vak.append(rij);
+  }
+}
+document.getElementById('stop').onclick = stil;
+document.getElementById('kopie').onclick = async () => { const t = document.getElementById('tekst'); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); } document.getElementById('nu').textContent = 'Gekopieerd.'; };
+toon();
+</script>
+</body>
+</html>
