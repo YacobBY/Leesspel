@@ -1,0 +1,51 @@
+{
+ "id":"zolder",
+ "naam":"De rommelzolder",
+ "gebied":"dorp",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[96,172],
+ "geluid":"binnen",
+ "vloer":[[50,40],[64,30],[82,28],[100,34],[124,56],[84,106],[66,92],[66,71],[43,71],[43,60]],
+ "staan":{"speler":[89,71,1],"maatje":[77,87,0],"gast":[86,35,3]},
+ "uitgangen":[
+  {"id":"trap","naar":"post","vlak":[0,268,72,70],"loop":[52,69],"richting":"links"}
+ ],
+ "blok":[],
+ "dingen":[
+  {"id":"muizen","plaat":"muizen#0","x":0.0,"z":7.0,"y":0,"d":0,"ver":false,"beeld":["muizen#0"],"ms":120,"lus":false,"avond":"muizen@avond"},
+  {"id":"sokjes","plaat":"sokkenlijn#0","x":0.0,"z":17.0,"y":0,"d":0,"ver":false,"beeld":["sokkenlijn#0","sokkenlijn#1","sokkenlijn#2","sokkenlijn#3"],"ms":420,"lus":true},
+  {"id":"paard","plaat":"paard#0","x":31.0,"z":42.0,"y":0,"d":0,"ver":false,"beeld":["paard#0"],"ms":120,"lus":false},
+  {"id":"zolderbrief","plaat":"zolderbrief#0","x":29.0,"z":60.0,"y":22,"d":6,"ver":false,"beeld":["zolderbrief#0"],"ms":120,"lus":false},
+  {"id":"spiegel","plaat":"spiegel#0","x":23.0,"z":9.0,"y":0,"d":0,"ver":false,"beeld":["spiegel#0"],"ms":120,"lus":false},
+  {"id":"kist","plaat":"kist#0","x":55.0,"z":12.0,"y":0,"d":0,"ver":false,"beeld":["kist#0"],"ms":120,"lus":false},
+  {"id":"paspop","plaat":"paspop#0","x":85.0,"z":13.0,"y":0,"d":0,"ver":false,"beeld":["paspop#0"],"ms":120,"lus":false},
+  {"id":"duif","plaat":"duif#0","x":54.0,"z":0.0,"y":47.0,"d":0,"ver":true,"beeld":["duif#0"],"ms":120,"lus":false},
+  {"id":"spin","plaat":"spin#0","x":56.0,"z":62.0,"y":147,"d":0,"ver":false,"beeld":["spin#0","spin#1","spin#2","spin#3"],"ms":300,"lus":true},
+  {"id":"stof0","plaat":"stof1#0","x":52.0,"z":18.0,"y":30,"d":905,"ver":false,"beeld":["stof1#0","stof1#1","stof1#2","stof1#3","stof1#4","stof1#5","stof1#6","stof1#7"],"ms":260,"lus":true},
+  {"id":"stof1","plaat":"stof2#0","x":56.0,"z":36.0,"y":14,"d":905,"ver":false,"beeld":["stof2#0","stof2#1","stof2#2","stof2#3","stof2#4","stof2#5","stof2#6","stof2#7"],"ms":310,"lus":true},
+  {"id":"stof2","plaat":"stof3#0","x":50.0,"z":50.0,"y":8,"d":905,"ver":false,"beeld":["stof3#0","stof3#1","stof3#2","stof3#3","stof3#4","stof3#5","stof3#6","stof3#7"],"ms":290,"lus":true},
+  {"id":"stof3","plaat":"stof4#0","x":58.0,"z":26.0,"y":8,"d":905,"ver":false,"beeld":["stof4#0","stof4#1","stof4#2","stof4#3","stof4#4","stof4#5","stof4#6","stof4#7"],"ms":340,"lus":true},
+  {"id":"bundel","plaat":"bundel","x":0,"z":0,"y":0,"d":900,"ver":false,"beeld":["bundel"],"ms":0,"lus":false},
+  {"id":"vast_2","plaat":"balk~2","x":24.0,"z":62.0,"y":0,"d":0,"ver":false,"beeld":["balk~2"],"ms":0,"lus":false,"avond":"balk~2@avond_2"},
+  {"id":"vast_6","plaat":"trapleuning~6","x":40.0,"z":77.0,"y":0,"d":0,"ver":false,"beeld":["trapleuning~6"],"ms":0,"lus":false,"avond":"trapleuning~6@avond_6"}
+ ],
+ "grapjes":[
+  {"id":"kist","ding":"kist","geluid":"klop","doet":[{"schud":2},{"beeld":"kist#1","ms":700},{"beeld":"kist#2","ms":160},{"beeld":"kist#1","ms":500},{"geluid":"bonk"},{"beeld":"kist#0","ms":100},{"deeltjes":"stof"}],"derde_zin":"Boe! Ik ben maar een sok.","derde":[{"schud":3},{"geluid":"boing"},{"beeld":"kist#3","ms":260},{"deeltjes":"ster"},{"beeld":"kist#4","ms":200},{"beeld":"kist#5","ms":200},{"beeld":"kist#4","ms":180},{"beeld":"kist#5","ms":180},{"beeld":"kist#3","ms":1200},{"beeld":"kist#6","ms":200},{"geluid":"bonk"},{"beeld":"kist#0","ms":100}]},
+  {"id":"spiegel","ding":"spiegel","vlak":[100,130,52,80],"geluid":"zucht","doet":[{"beeld":"spiegel#1","ms":350},{"beeld":"spiegel#2","ms":450},{"beeld":"spiegel#3","ms":700},{"geluid":"giechel"},{"beeld":"spiegel#4","ms":800},{"beeld":"spiegel#3","ms":300},{"geluid":"veeg"},{"beeld":"spiegel#5","ms":260},{"beeld":"spiegel#0","ms":100}]},
+  {"id":"paspop","ding":"paspop","geluid":"zwiep","doet":[{"beeld":"paspop#1","ms":130},{"beeld":"paspop#2","ms":130},{"beeld":"paspop#3","ms":130},{"beeld":"paspop#0","ms":130},{"beeld":"paspop#1","ms":130},{"beeld":"paspop#2","ms":130},{"beeld":"paspop#3","ms":130},{"beeld":"paspop#0","ms":250},{"beeld":"paspop#4","ms":700},{"deeltjes":"noot"},{"beeld":"paspop#0","ms":100}],"derde_zin":"Piep! Doe die hoed weer dicht!","derde":[{"geluid":"tjilp"},{"schud":1},{"beeld":"paspop#5","ms":600},{"geluid":"tjilp"},{"beeld":"paspop#6","ms":260},{"beeld":"paspop#7","ms":200},{"beeld":"paspop#6","ms":260},{"beeld":"paspop#7","ms":200},{"beeld":"paspop#6","ms":500},{"beeld":"paspop#5","ms":300},{"geluid":"plop"},{"beeld":"paspop#0","ms":100}]},
+  {"id":"paard","ding":"paard","geluid":"hoeven","doet":[{"beeld":"paard#1","ms":170},{"beeld":"paard#0","ms":110},{"beeld":"paard#2","ms":170},{"beeld":"paard#0","ms":110},{"beeld":"paard#4","ms":190},{"beeld":"paard#0","ms":110},{"geluid":"hee"},{"beeld":"paard#3","ms":900},{"beeld":"paard#0","ms":110},{"beeld":"paard#1","ms":170},{"beeld":"paard#0","ms":100}]},
+  {"id":"spin","ding":"spin","vlak":[64,98,42,38],"geluid":"touw","zin":"Dag! Ik brei acht sokken.","doet":[{"beeld":"spin#4","ms":300},{"beeld":"spin#5","ms":160},{"beeld":"spin#6","ms":380},{"beeld":"spin#7","ms":380},{"beeld":"spin#6","ms":380},{"beeld":"spin#7","ms":500},{"beeld":"spin#5","ms":180},{"beeld":"spin#4","ms":160},{"beeld":"spin#0","ms":100}]},
+  {"id":"muizen","ding":"muizen","geluid":"klop","zin":"Sst! Mijn kind slaapt net.","doet":[{"wacht":200},{"beeld":"muizen#1","ms":350},{"beeld":"muizen#2","ms":600},{"beeld":"muizen#3","ms":1300},{"beeld":"muizen#2","ms":250},{"beeld":"muizen#1","ms":160},{"geluid":"deur_dicht"},{"beeld":"muizen#0","ms":100}]},
+  {"id":"raam","ding":"duif","vlak":[162,92,84,92],"geluid":"vleugels","doet":[{"beeld":"duif#1","ms":150},{"beeld":"duif#2","ms":150},{"beeld":"duif#3","ms":800},{"geluid":"bonk"},{"beeld":"duif#4","ms":900},{"geluid":"schuiffluit_neer"},{"beeld":"duif#5","ms":500},{"beeld":"duif#6","ms":1100},{"beeld":"duif#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"onder_paard","x":44,"z":50,"y":0,"achter":""},
+  {"id":"bij_spiegel","x":41,"z":29,"y":0,"achter":""},
+  {"id":"voor_kist","x":62,"z":28,"y":0,"achter":""},
+  {"id":"in_licht","x":58,"z":48,"y":0,"achter":""},
+  {"id":"bij_paspop","x":96,"z":30,"y":0,"achter":""},
+  {"id":"bij_tapijt","x":111,"z":50,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[32,316,74],[86,167,30]]}
+}
