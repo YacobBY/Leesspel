@@ -30,13 +30,13 @@ static func plekje(naam: String, px: float, py: float, achter := "", y := 0) -> 
 func gegevens() -> Dictionary:
 	return {
 		"naam": "De molen", "gebied": "heuvels", "geluid": "molen", "avond": true,
-		"vloer": rij([[2, 252], [46, 250], [84, 256], [128, 238], [150, 240], [168, 214], [172, 184], [180, 178], [206, 178], [200, 214], [204, 244], [268, 258], [268, 292], [232, 306], [232, 342], [22, 342], [2, 300]]),
-		"staan": {"speler": sta(104, 298, 0), "maatje": sta(152, 330, 3), "gast": sta(198, 292, 3)},
+		"vloer": rij([[2, 252], [46, 250], [84, 256], [128, 238], [150, 240], [168, 214], [172, 184], [180, 178], [196, 178], [198, 214], [204, 244], [268, 258], [268, 292], [232, 306], [232, 342], [22, 342], [2, 300]]),
+		"staan": {"speler": sta(106, 314, 0), "maatje": sta(160, 336, 3), "gast": sta(200, 294, 3)},
 		"uitgangen": [
 			{"id": "molenbinnen", "naar": "molenbinnen", "vlak": [94, 190, 36, 56], "loop": g(124, 250), "richting": "deur"},
 			{"id": "markt", "naar": "markt", "vlak": [172, 144, 44, 46], "loop": g(192, 188), "richting": "achter"},
 			{"id": "moestuin", "naar": "moestuin", "vlak": [234, 246, 36, 50], "loop": g(254, 276), "richting": "rechts"},
-			{"id": "ruine", "naar": "ruine", "vlak": [0, 234, 36, 40], "loop": g(20, 264), "richting": "links"}],
+			{"id": "ruine", "naar": "ruine", "vlak": [0, 224, 34, 40], "loop": g(20, 264), "richting": "links"}],
 		"grapjes": [
 			{"id": "hooiwagen", "ding": "hooiwagen", "geluid": "ritsel", "zin": "Ik eet mijn bed op.",
 				"doet": [{"schud": 2}, {"beeld": "hooiwagen#1", "ms": 600}, {"schud": 1}, {"beeld": "hooiwagen#2", "ms": 260}, {"beeld": "hooiwagen#3", "ms": 260}, {"beeld": "hooiwagen#2", "ms": 260}, {"beeld": "hooiwagen#3", "ms": 260}, {"beeld": "hooiwagen#2", "ms": 260}, {"beeld": "hooiwagen#1", "ms": 300}, {"beeld": "hooiwagen#0", "ms": 100}],
