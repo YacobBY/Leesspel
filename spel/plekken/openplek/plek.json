@@ -1,0 +1,47 @@
+{
+ "id":"openplek",
+ "naam":"De open plek",
+ "gebied":"bos",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,92],
+ "geluid":"bos",
+ "vloer":[[59,93],[59,75],[69,61],[67,47],[56,32],[41,17],[30,4],[35,-1],[52,16],[70,34],[79,33],[81,17],[89,23],[91,43],[94,56],[106,72],[122,86],[139,99],[146,118],[118,146],[85,123]],
+ "staan":{"speler":[103,115,0],"maatje":[72,98,0],"gast":[98,82,3]},
+ "uitgangen":[
+  {"id":"bosrand","naar":"bosrand","vlak":[100,324,66,36],"loop":[125.75,128.25],"richting":"voor"},
+  {"id":"moeras","naar":"moeras","vlak":[176,100,40,44],"loop":[36.25,5.75],"richting":"achter"},
+  {"id":"holleboom","naar":"holleboom","vlak":[236,150,34,62],"loop":[85.75,25.25],"richting":"rechts"}
+ ],
+ "blok":[[74,133,118,153],[128,101,138,111],[70,-4,94,18]],
+ "dingen":[
+  {"id":"ogen","plaat":"ogen#0","x":17.25,"z":76.75,"y":38,"d":0,"ver":false,"beeld":["ogen#0","ogen#0","ogen#0","ogen#0","ogen#0","ogen#0","ogen#1"],"ms":420,"lus":true,"avond":"ogen@avond"},
+  {"id":"raadselbord","plaat":"raadselbord#0","x":44.0,"z":98.0,"y":0,"d":0,"ver":false,"beeld":["raadselbord#0"],"ms":120,"lus":false},
+  {"id":"stam","plaat":"stam#0","x":92.5,"z":141.5,"y":0,"d":0,"ver":false,"beeld":["stam#0"],"ms":120,"lus":false,"avond":"stam@avond"},
+  {"id":"kring","plaat":"kring#0","x":41.25,"z":52.75,"y":2.0,"d":0,"ver":false,"beeld":["kring#0"],"ms":120,"lus":false,"avond":"kring@avond"},
+  {"id":"bootje","plaat":"bootje~#0","x":118.75,"z":63.25,"y":-4,"d":0,"ver":false,"beeld":["bootje~#0","bootje~#1","bootje~#2","bootje~#3","bootje~#4","bootje~#5"],"ms":300,"lus":true},
+  {"id":"lichtjes","plaat":"lichtjes#0","x":9.75,"z":-29.75,"y":0,"d":60,"ver":false,"beeld":["lichtjes#0","lichtjes#1","lichtjes#2","lichtjes#3"],"ms":420,"lus":true,"avond":"lichtjes@avond"},
+  {"id":"tinteling","plaat":"tinteling#0","x":41.25,"z":52.75,"y":2,"d":0.5,"ver":false,"beeld":["tinteling#0","tinteling#1","tinteling#2","tinteling#3"],"ms":360,"lus":true},
+  {"id":"aardbei","plaat":"aardbei#0","x":132.25,"z":105.75,"y":0,"d":0,"ver":false,"beeld":["aardbei#0"],"ms":120,"lus":false},
+  {"id":"hoeden","plaat":"hoeden#0","x":145.25,"z":92.75,"y":0,"d":0,"ver":false,"beeld":["hoeden#0"],"ms":120,"lus":false,"avond":"hoeden@avond"},
+  {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":380,"lus":true},
+  {"id":"vast_4","plaat":"varen~4","x":32.75,"z":15.25,"y":0,"d":0,"ver":false,"beeld":["varen~4"],"ms":0,"lus":false,"avond":"varen~4@avond_4"}
+ ],
+ "grapjes":[
+  {"id":"kring","ding":"kring","vlak":[50,88,124,128],"geluid":"plop","doet":[{"beeld":"kring#1","ms":150},{"beeld":"kring#2","ms":150},{"beeld":"kring#3","ms":150},{"deeltjes":"noot"},{"beeld":"kring#1","ms":150},{"beeld":"kring#2","ms":150},{"beeld":"kring#3","ms":150},{"beeld":"kring#0","ms":100}],"derde":[{"beeld":"kring#4","ms":700},{"geluid":"muziek"},{"deeltjes":"noot"},{"beeld":"kring#5","ms":170},{"beeld":"kring#6","ms":170},{"beeld":"kring#7","ms":170},{"beeld":"kring#8","ms":170},{"beeld":"kring#5","ms":170},{"beeld":"kring#6","ms":170},{"deeltjes":"noot"},{"beeld":"kring#7","ms":170},{"beeld":"kring#8","ms":170},{"beeld":"kring#5","ms":170},{"beeld":"kring#6","ms":170},{"beeld":"kring#7","ms":170},{"beeld":"kring#8","ms":170},{"beeld":"kring#9","ms":900},{"beeld":"kring#10","ms":700},{"geluid":"plop"},{"beeld":"kring#0","ms":100}]},
+  {"id":"stam","ding":"stam","vlak":[0,262,88,84],"geluid":"ritsel","zin":"Ik mis nog een sok!","doet":[{"beeld":"stam#1","ms":500},{"beeld":"stam#2","ms":500},{"beeld":"stam#3","ms":700},{"beeld":"stam#4","ms":900},{"beeld":"stam#3","ms":300},{"beeld":"stam#2","ms":250},{"beeld":"stam#1","ms":400},{"beeld":"stam#0","ms":100}]},
+  {"id":"aardbei","ding":"aardbei","geluid":"plop","zin":"Naar links! Nee, naar rechts!","doet":[{"schud":1},{"beeld":"aardbei#1","ms":700},{"beeld":"aardbei#2","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#3","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#2","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#1","ms":450},{"beeld":"aardbei#2","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#3","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#2","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#3","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#2","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#3","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#2","ms":10},{"schuif":[6,3],"ms":130},{"beeld":"aardbei#1","ms":450},{"beeld":"aardbei#2","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#3","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#2","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#3","ms":10},{"schuif":[-6,-3],"ms":130},{"beeld":"aardbei#1","ms":350},{"beeld":"aardbei#0","ms":60},{"deeltjes":"stof"}]},
+  {"id":"bootje","ding":"bootje","geluid":"fluit","doet":[{"beeld":"bootje#1","ms":500},{"beeld":"bootje#2","ms":160},{"schud":2},{"geluid":"plons"},{"beeld":"bootje#3","ms":240},{"beeld":"bootje#4","ms":900},{"beeld":"bootje#5","ms":800},{"beeld":"bootje#0","ms":100}]},
+  {"id":"ogen","ding":"ogen","vlak":[0,94,34,36],"geluid":"klik","zin":"Stil eens, ik lees een boek!","doet":[{"beeld":"ogen#1","ms":250},{"beeld":"ogen#0","ms":350},{"geluid":"klik"},{"beeld":"ogen#2","ms":1100},{"beeld":"ogen#3","ms":1000},{"beeld":"ogen#2","ms":400},{"geluid":"ritsel"},{"beeld":"ogen#4","ms":260},{"beeld":"ogen#2","ms":900},{"geluid":"klik"},{"beeld":"ogen#0","ms":200}]},
+  {"id":"hoeden","ding":"hoeden","geluid":"plop","zin":"Dag! Wat een hoop hoeden.","doet":[{"beeld":"hoeden#1","ms":350},{"geluid":"plop"},{"beeld":"hoeden#2","ms":350},{"geluid":"plop"},{"beeld":"hoeden#3","ms":350},{"beeld":"hoeden#4","ms":500},{"beeld":"hoeden#5","ms":800},{"beeld":"hoeden#4","ms":250},{"beeld":"hoeden#1","ms":120},{"geluid":"plop"},{"beeld":"hoeden#0","ms":100}]},
+  {"id":"lichtjes","ding":"lichtjes","geluid":"glinster","doet":[{"beeld":"lichtjes#4","ms":260},{"beeld":"lichtjes#5","ms":450},{"beeld":"lichtjes#6","ms":900},{"beeld":"lichtjes#7","ms":350},{"beeld":"lichtjes#6","ms":500},{"deeltjes":"ster"},{"beeld":"lichtjes#4","ms":260},{"beeld":"lichtjes#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"onder_bord","x":57,"z":97,"y":0,"achter":""},
+  {"id":"bij_stenen","x":94,"z":58,"y":0,"achter":""},
+  {"id":"achterpad","x":59,"z":29,"y":0,"achter":""},
+  {"id":"bij_deur","x":99,"z":39,"y":0,"achter":""},
+  {"id":"voor_kring","x":62,"z":78,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[112,180,58],[96,128,34],[112,122,30],[150,124,34],[158,158,30],[62,160,26],[150,186,24],[70,190,24],[112,208,24],[256,188,36],[39,326,34]]}
+}
