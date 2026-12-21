@@ -264,6 +264,9 @@ molen, grot, kermis, sneeuwtop en meer. Een maatje loopt mee, spullen gaan in
 een tas en zijn ergens anders nodig, op elke plek zijn dingen om zomaar aan te
 tikken, en elke keer spelen loopt anders. De dialoog wordt voorgelezen.
 
+- **Geen varkens in het spel** (eigenaar, 2026-12-22), ook niet als plaatje,
+  geluid of eten. Het zesde dier is een **kangoeroe**; Bakker Bol heeft een
+  buidel met zijn deegroller erin.
 - **Vergevend met de spraakherkenning.** Bij twijfel kleurt een woord mee, een
   zin is af bij ongeveer 60 % van de woorden, en na twee pogingen gaat het
   verhaal hoe dan ook door. Het kind merkt nooit dat er iets fout ging.
