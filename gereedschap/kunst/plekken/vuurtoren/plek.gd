@@ -20,7 +20,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De vuurtoren", "gebied": "water", "binnen": true, "geluid": "zee", "avond": true,
 		"vloer": [[12, 58], [24, 52], [38, 53], [58, 44], [60, 28], [78, 22], [94, 34], [104, 52], [106, 70], [98, 88], [84, 100], [72, 100], [64, 92], [52, 80], [40, 70], [28, 68], [16, 66]],
-		"staan": {"speler": [68, 83, 1], "maatje": [92, 78, 2], "gast": [76, 45, 3]},
+		"staan": {"speler": [68, 83, 0], "maatje": [92, 78, 3], "gast": [76, 45, 3]},
 		"uitgangen": [{"id": "deur", "naar": "strand", "vlak": [6, 148, 46, 74], "loop": [16, 62], "richting": "deur"}],
 		"grapjes": [
 			# De eerste twee keer lijkt het gewoon een lamp. Elke derde tik (`derde`, met `derde_zin`) zie je wie er in woont.

@@ -55,11 +55,17 @@ static func zuil(_p := {}) -> Array:
 	return v
 
 const LENSHOOG := 25
+const KOPER := [8, 18]
 ## De straal van het glas op hoogte y (voxels boven de voet van de lamp).
 static func _glas(y: float) -> float:
 	return 5.6 + 3.9 * sin(PI * clampf((y - 1.0) / (LENSHOOG + 1.0), 0.0, 1.0))
 
-static func lens(p := {}) -> Array:
+## Een pixel van het peertje midden achter het glas, of null.
+static func _peer(g: Vector2):
+	var d := Vector2(g.x / 9.0, (g.y - 13.0) * 0.72).length()
+	return WIT[0] if d < 1.1 else (Palet.LICHT if d < 2.5 else (Palet.LICHT_D if d < 3.2 else null))
+
+static func lens(p := {}) -> Art.Plaat:
 	var v: Array = []
 	var aan: bool = p.get("aan", false)
 	var rij: Array = [Palet.LICHT, Palet.LICHT_D, Palet.LICHT] if aan else [Palet.WATER[0], Palet.WATER[1], Palet.WATER[2]]
@@ -67,11 +73,17 @@ static func lens(p := {}) -> Array:
 	Vorm.cil(v, 0, 1, 0, 6.8, 1, GEEL[3])
 	for y in range(2, LENSHOOG):
 		var band := absi(y - 13)
-		Vorm.cil(v, 0, y, 0, _glas(y), 1, rij[1] if band < 4 else (rij[0] if band % 3 != 1 else rij[2]))
+		if y in KOPER: Vorm.cil(v, 0, y, 0, _glas(y) + 0.5, 1, GEEL[3])               # drie ringen glas op elkaar, met koper ertussen
+		else: Vorm.cil(v, 0, y, 0, _glas(y), 1, rij[1] if band < 4 else (rij[0] if band % 3 != 1 else rij[2]))
 	Vorm.cil(v, 0, LENSHOOG, 0, 7.6, 1, GEEL[3])
 	for j in 5: Vorm.cil(v, 0, LENSHOOG + 1 + j, 0, 7.4 - j * j * 0.28, 1, ROOD[1 if j else 2])
 	Vorm.cil(v, 0, LENSHOOG + 6, 0, 1.4, 3, GEEL[2])
-	return v
+	var pl := Art.bak(v)
+	var m := _lenskaart()
+	for q: Vector2i in m:
+		var c = _peer(m[q])
+		if c != null: pl.img.set_pixelv(q - Vector2i(pl.dx, pl.dy), c)
+	return pl
 
 ## Welk stukje glas zit er op een pixel? Geeft {Vector2i: Vector2(hoek in graden, hoogte)} voor de voorkant van de lens.
 static var _kaart := {}
@@ -100,7 +112,9 @@ static func schijnsel(p := {}) -> Art.Plaat:
 		for q: Vector2i in m:
 			var g: Vector2 = m[q]
 			var d := fposmod(g.x - k * 8.0, 40.0)                       # negen ruiten rondom, met een glans langs elke rand
-			if d < 3.4 or (d > 7.0 and d < 10.0 and absf(g.y - 14.0) < 4.0): img.set_pixelv(q + o, WIT[0])
+			if _peer(g) != null: continue
+			elif absf(g.y - 8.5) < 1.1 or absf(g.y - 18.5) < 1.1: continue
+			elif d < 3.4 or (d > 7.0 and d < 10.0 and absf(g.y - 14.0) < 4.0): img.set_pixelv(q + o, WIT[0])
 		return Art.Plaat.new(img, -o.x, -o.y)
 	if k == 6 or k == 13:
 		for q: Vector2i in m:
@@ -112,6 +126,7 @@ static func schijnsel(p := {}) -> Art.Plaat:
 		for q: Vector2i in m:
 			var g: Vector2 = m[q]
 			var ring := Vector2((g.x - hk) / 9.0, (g.y - 9.0 - (2.0 if k == 8 else 0.0)) * 0.9).length()
+			if _peer(g) != null: img.set_pixelv(q + o, Palet.WATER[1] if g.x > 0.0 else Palet.WATER[2])       # het peertje is uit: het licht loopt weg
 			if ring < 1.5: img.set_pixelv(q + o, WIT[0])
 			elif ring < 2.6: img.set_pixelv(q + o, Palet.LICHT_D)
 	else:
@@ -186,25 +201,53 @@ static func torenbord(_p := {}) -> Array:
 
 # ------------------------------------------------------------------ spullen van de wachter
 
-## De sterrenkijker op zijn driepoot. 0 gewoon, 1 .. 3 schuift steeds verder uit, 4 zakt door, 5 hangt slap naar beneden.
-static func kijker(p := {}) -> Array:
+## De koperen verrekijker op zijn driepoot, getekend in pixels: een schuine buis is in voxels een maiskolf.
+## 0 gewoon, 1 .. 3 schuift steeds verder uit, 4 zakt door, 5 hangt slap naar beneden.
+static func kijker(p := {}) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
-	var v: Array = []
-	for q in [[-6, 2], [3, -5], [5, 5]]: Vorm.tak(v, Vector3(0, 10, 0), Vector3(q[0], 0, q[1]), 0.0, HOUT[4])
-	Vorm.cil(v, 0, 10, 0, 1.4, 2, HOUT[5])
-	Vorm.tak(v, Vector3(4.5, 7.5, 0), Vector3(3, 9.5, 0), 0.0, HOUT[6])
 	var lang: float = [17.0, 23.0, 29.0, 35.0, 35.0, 35.0][k]
-	var vorig := Vector3(3, 9.5, 0)
-	for i in range(1, int(lang) + 1):
-		var t := float(i)
-		var w := Vector3(3 - t * 0.55, 9.5 + t * 0.84, 0)
-		if k == 4: w = Vector3(3 - t * 0.62, 9.5 + t * 0.95 - t * t * 0.019, 0)
-		elif k == 5: w = Vector3(3 - 15.0 * (1.0 - cos(t / 35.0 * PI)) * 0.55, 9.5 + 17.0 * sin(minf(1.0, t / 27.0) * PI) - maxf(0.0, t - 27.0) * 0.8, 0)
-		var stuk := int(t / 7.0)
-		Vorm.tak(v, vorig, w, 0.6 + minf(stuk * 0.35, 1.0), GEEL[1] if i % 7 == 0 else GEEL[2 if stuk % 2 == 0 else 3])
-		vorig = w
-	Vorm.ell(v, vorig.x, vorig.y, 0, 2.4, 1.4, 2.4, GEEL[4], {"e": 2.6})
-	return v
+	var o := Vector2(64, 96)
+	var d := Doek.new(92, 108)
+	for q in [[-17, -7], [12, 3], [-2, 9]]:                    # de poten, met een lichte kant
+		d.lijn(o + Vector2(0, -20), o + Vector2(q[0], q[1]), HOUT[5], 3)
+		d.lijn(o + Vector2(1, -20), o + Vector2(q[0] + 1, q[1]), HOUT[3], 1)
+	# de baan van de buis, van het oogstuk naar de lens
+	var baan: Array[Vector2] = []
+	for i in int(lang) * 3 + 1:
+		var t := i / 3.0
+		var w := Vector2(3 - t * 0.55, 9.5 + t * 0.84)
+		if k == 4: w = Vector2(3 - t * 0.62, 9.5 + t * 0.95 - t * t * 0.019)
+		elif k == 5: w = Vector2(3 - 15.0 * (1.0 - cos(t / 35.0 * PI)) * 0.55, 9.5 + 17.0 * sin(minf(1.0, t / 27.0) * PI) - maxf(0.0, t - 27.0) * 0.8)
+		baan.append(o + Vector2(w.x * 2.0, w.x - w.y * 2.0))
+	var n := baan.size()
+	for y in d.h:
+		for x in d.b:
+			var hier := Vector2(x, y)
+			var bij := 0
+			var af := 1e9
+			for i in n:
+				var e := hier.distance_squared_to(baan[i])
+				if e < af:
+					af = e
+					bij = i
+			var langs := (baan[mini(bij + 1, n - 1)] - baan[maxi(bij - 1, 0)]).normalized()
+			var ver := hier - baan[bij]
+			if (bij == 0 and ver.dot(langs) < -0.8) or (bij == n - 1 and ver.dot(langs) > 0.8): continue
+			var deel := float(bij) / (n - 1)
+			# drie kokers die in elkaar schuiven, met een ring op elke overgang, en een brede rand om de lens
+			var half := 2.6 if deel < 0.30 else (4.0 if deel < 0.62 else 5.2)
+			var ring := deel < 0.05 or absf(deel - 0.30) < 0.045 or absf(deel - 0.62) < 0.045 or deel > 0.93
+			if ring: half += 1.0
+			var dwars := ver.dot(Vector2(-langs.y, langs.x))      # min = links, plus = rechts (waar het licht vandaan komt)
+			if absf(dwars) > half: continue
+			var u := dwars / half
+			var rij: Array = [HOUT[5], HOUT[4], HOUT[3], HOUT[2]] if ring else [GEEL[5], GEEL[4], GEEL[3], GEEL[2]]
+			var c: Color = rij[0] if u < -0.6 else (rij[1] if u < -0.2 else (rij[2] if u < 0.25 else rij[3]))
+			if u > 0.35 and u < 0.62: c = HOUT[0] if ring else GEEL[0]
+			d.punt(x, y, c)
+	d.ei(o.x, o.y - 20, 3.4, 3.0, HOUT[5])
+	d.ei(o.x + 0.6, o.y - 20.6, 1.6, 1.4, GEEL[2])
+	return d.plaat(int(o.x), int(o.y))
 
 ## De scheepskist van Dommel: de gedeelde schatkist, maar dan blauw geverfd.
 static func zeekist(_p := {}) -> Array:
@@ -214,7 +257,7 @@ static func zeekist(_p := {}) -> Array:
 		if i >= 0: q["k"] = BLAUW[clampi(i, 2, 4)]
 	return v
 
-## Gele regenlaarzen. 0 staan, 1 links omhoog, 2 rechts omhoog, 3 tenen naar buiten, 4 er kijkt een vis uit.
+## Gele regenlaarzen. 0 staan, 1 links omhoog, 2 rechts omhoog, 3 tenen naar buiten, 4 er kijkt een kuiken uit.
 static func laarzen(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -232,15 +275,16 @@ static func laarzen(p := {}) -> Array:
 					var rand := a in [0, 4] or c in [0, 4]
 					if rand or j < 6: v.append({"x": x + a, "y": y + j, "z": z + c, "k": (GEEL[3] if j > 6 else GEEL[2]) if rand else HOUT[6]})
 	if k == 4:
-		Vorm.ell(v, 0, 12, -4, 2.6, 6.4, 3.2, BLAUW[2], {"e": 2.5, "ymin": 7})
-		Vorm.verf(v, 1, 3, 9, 11, -6, -2, WIT[0])
-		for z in [-7, -3]:
-			Vorm.bx(v, 2, 14, z, 1, 3, 3, WIT[0])
-			Vorm.bx(v, 3, 14, z + 1, 1, 2, 1, OOG)
-		Vorm.bx(v, 3, 11, -5, 1, 2, 3, Palet.ROZE[2])
-		Vorm.verf(v, 3, 3, 11, 12, -4, -4, Palet.ROZE[4])
-		for z in [-8, 0]: Vorm.bx(v, -1, 10, z, 2, 3, 1, BLAUW[3])
-		Vorm.bx(v, -1, 18, -5, 2, 2, 3, BLAUW[3])
+		# een kuiken met een zuidwester op, net zo geel als de laars
+		Vorm.ell(v, 0, 12, -4, 3.4, 6.0, 3.8, GEEL[1], {"e": 2.4, "ymin": 7})
+		Vorm.bx(v, 3, 11, -5, 3, 1, 3, Palet.HERFST[2])
+		Vorm.bx(v, 3, 10, -5, 2, 1, 3, Palet.HERFST[3])
+		for z in [-7, -2]:
+			Vorm.bx(v, 3, 12, z, 1, 3, 2, WIT[0])
+			Vorm.bx(v, 4, 12, z, 1, 2, 1, OOG)
+		for z in [-9, 0]: Vorm.bx(v, -1, 8, z, 3, 3, 2, GEEL[2])
+		Vorm.cil(v, -1, 17, -4, 4.0, 1, BLAUW[4])
+		Vorm.ell(v, -1, 18, -4, 2.8, 2.6, 2.8, BLAUW[3], {"e": 2.4, "ymin": 18})
 	return v
 
 const AS := 17.0          ## zo hoog hangen de uiteinden van de hangmat
