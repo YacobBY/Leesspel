@@ -1,0 +1,46 @@
+{
+ "id":"station",
+ "naam":"Het station",
+ "gebied":"feest",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"trein",
+ "vloer":[[56,0],[64,0],[120,57],[150,92],[104,142],[92,126],[89,112],[86,102],[78,94],[70,86],[62,78],[56,70]],
+ "staan":{"speler":[96,103,0],"maatje":[124,107,3],"gast":[88,66,3]},
+ "uitgangen":[
+  {"id":"tunnel","naar":"tunnel","vlak":[200,74,56,66],"loop":[59,6],"richting":"achter"},
+  {"id":"kermis","naar":"kermis","vlak":[208,196,62,100],"loop":[112,58],"richting":"rechts"}
+ ],
+ "blok":[[90,140,114,156],[127,87,159,97]],
+ "dingen":[
+  {"id":"rad","plaat":"reuzenrad#0","x":-4.75,"z":-17.25,"y":0,"d":0,"ver":true,"beeld":["reuzenrad#0","reuzenrad#1","reuzenrad#2","reuzenrad#3","reuzenrad#4","reuzenrad#5","reuzenrad#6","reuzenrad#7","reuzenrad#8","reuzenrad#9","reuzenrad#10","reuzenrad#11","reuzenrad#12","reuzenrad#13","reuzenrad#14","reuzenrad#15"],"ms":420,"lus":true},
+  {"id":"schaap","plaat":"schaap#0","x":25.0,"z":-19.0,"y":30.0,"d":0,"ver":false,"beeld":["schaap#0","schaap#1"],"ms":700,"lus":true},
+  {"id":"klok","plaat":"klok#0","x":12.0,"z":40.0,"y":36,"d":0,"ver":true,"beeld":["klok#0"],"ms":120,"lus":false,"avond":"klok#0@avond"},
+  {"id":"wagon","plaat":"wagon#0","x":40.0,"z":26.0,"y":-2,"d":-14,"ver":false,"beeld":["wagon#0"],"ms":120,"lus":false,"avond":"wagon#0@avond"},
+  {"id":"loco","plaat":"loco#0","x":40.0,"z":61.0,"y":-2,"d":-14,"ver":false,"beeld":["loco#0"],"ms":120,"lus":false,"avond":"loco#0@avond"},
+  {"id":"rook","plaat":"rook#0","x":40.0,"z":73.0,"y":32,"d":-28,"ver":false,"beeld":["rook#0","rook#1","rook#2","rook#3","rook#4","rook#5","rook#6","rook#7"],"ms":230,"lus":true},
+  {"id":"wissel","plaat":"wissel#0","x":74.0,"z":102.0,"y":-3,"d":0,"ver":false,"beeld":["wissel#0"],"ms":120,"lus":false},
+  {"id":"koffers","plaat":"koffers#0","x":102.0,"z":148.0,"y":0,"d":0,"ver":false,"beeld":["koffers#0"],"ms":120,"lus":false},
+  {"id":"tulpen","plaat":"tulpen#0","x":143.0,"z":92.0,"y":0,"d":0,"ver":false,"beeld":["tulpen#0"],"ms":120,"lus":false},
+  {"id":"stationsbord","plaat":"kermisbord#0","x":98.0,"z":47.0,"y":0,"d":0,"ver":false,"beeld":["kermisbord#0"],"ms":120,"lus":false,"avond":"kermisbord#0@avond"},
+  {"id":"ballonnen","plaat":"ballonnen#0","x":98.0,"z":47.0,"y":28,"d":1,"ver":false,"beeld":["ballonnen#0","ballonnen#1","ballonnen#2","ballonnen#3"],"ms":300,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"loco","ding":"loco","geluid":"treinfluit","zin":"Tuut! Wie gaat er mee?","doet":[{"beeld":"loco#1","ms":700},{"beeld":"loco#2","ms":300},{"geluid":"stoom"},{"beeld":"loco#3","ms":160},{"deeltjes":"stof"},{"hop":4},{"beeld":"loco#1","ms":200},{"beeld":"loco#3","ms":200},{"beeld":"loco#1","ms":300},{"beeld":"loco#0","ms":100}],"derde_zin":"Kuch! Hier woon ik, hoor!","derde":[{"beeld":"loco#2","ms":300},{"geluid":"schuiffluit_op"},{"beeld":"loco#4","ms":350},{"schud":1},{"beeld":"loco#5","ms":500},{"schud":2},{"geluid":"poef"},{"beeld":"loco#7","ms":140},{"deeltjes":"stof"},{"beeld":"loco#6","ms":1300},{"geluid":"tjilp"},{"beeld":"loco#7","ms":160},{"beeld":"loco#6","ms":900},{"beeld":"loco#8","ms":260},{"beeld":"loco#0","ms":100}]},
+  {"id":"wagon","ding":"wagon","geluid":"klop","zin":"Zijn we er al?","doet":[{"schud":1},{"geluid":"deur"},{"beeld":"wagon#1","ms":450},{"beeld":"wagon#2","ms":900},{"beeld":"wagon#3","ms":140},{"beeld":"wagon#2","ms":800},{"beeld":"wagon#1","ms":250},{"geluid":"bonk"},{"beeld":"wagon#0","ms":100}],"derde_zin":"Ja! Ik zie de kermis al!","derde":[{"geluid":"deur"},{"beeld":"wagon#1","ms":300},{"beeld":"wagon#2","ms":300},{"geluid":"schuiffluit_op"},{"beeld":"wagon#4","ms":700},{"beeld":"wagon#5","ms":1500},{"deeltjes":"hart"},{"beeld":"wagon#4","ms":500},{"geluid":"schuiffluit_neer"},{"beeld":"wagon#2","ms":200},{"beeld":"wagon#1","ms":200},{"geluid":"bonk"},{"beeld":"wagon#0","ms":100},{"schud":2}]},
+  {"id":"klok","ding":"klok","geluid":"tiktak","zin":"Zo! Nu is het weer vroeg.","doet":[{"beeld":"klok#1","ms":600},{"beeld":"klok#2","ms":450},{"geluid":"schuiffluit_neer"},{"beeld":"klok#3","ms":180},{"beeld":"klok#4","ms":150},{"beeld":"klok#5","ms":320},{"beeld":"klok#6","ms":320},{"beeld":"klok#5","ms":320},{"beeld":"klok#6","ms":900},{"geluid":"piep"},{"beeld":"klok#7","ms":160},{"geluid":"klok"},{"schud":1},{"beeld":"klok#0","ms":100}]},
+  {"id":"wissel","ding":"wissel","geluid":"knars","doet":[{"beeld":"wissel#1","ms":160},{"beeld":"wissel#2","ms":110},{"geluid":"boing"},{"beeld":"wissel#3","ms":260},{"schud":2},{"beeld":"wissel#3","ms":500},{"geluid":"giechel"},{"beeld":"wissel#4","ms":260},{"beeld":"wissel#3","ms":500},{"beeld":"wissel#2","ms":110},{"beeld":"wissel#1","ms":110},{"geluid":"klik"},{"beeld":"wissel#0","ms":100}]},
+  {"id":"koffers","ding":"koffers","geluid":"klik","zin":"Sst! Er is niemand thuis.","doet":[{"schud":1},{"beeld":"koffers#1","ms":900},{"beeld":"koffers#2","ms":1100},{"beeld":"koffers#1","ms":200},{"geluid":"bonk"},{"beeld":"koffers#0","ms":100}],"derde_zin":"Kom, wij gaan vast!","derde":[{"schud":2},{"geluid":"plop"},{"beeld":"koffers#3","ms":500},{"beeld":"koffers#4","ms":60},{"schuif":[8,-4],"ms":160},{"beeld":"koffers#5","ms":60},{"schuif":[8,-4],"ms":160},{"beeld":"koffers#4","ms":60},{"schuif":[8,-4],"ms":160},{"beeld":"koffers#5","ms":60},{"schuif":[8,-4],"ms":160},{"beeld":"koffers#3","ms":500},{"geluid":"oei"},{"beeld":"koffers#4","ms":40},{"schuif":[-10,5],"ms":130},{"beeld":"koffers#5","ms":40},{"schuif":[-11,5],"ms":130},{"beeld":"koffers#4","ms":40},{"schuif":[-11,6],"ms":130},{"geluid":"plof"},{"beeld":"koffers#0","ms":100},{"deeltjes":"stof"}]},
+  {"id":"tulpen","ding":"tulpen","geluid":"snuif","zin":"Ha! Ha! Hatsjoe!","doet":[{"beeld":"tulpen#1","ms":500},{"beeld":"tulpen#0","ms":160},{"beeld":"tulpen#1","ms":260},{"beeld":"tulpen#2","ms":600},{"geluid":"nies"},{"beeld":"tulpen#3","ms":220},{"deeltjes":"blad"},{"deeltjes":"hart"},{"beeld":"tulpen#4","ms":1300},{"geluid":"plop"},{"beeld":"tulpen#5","ms":220},{"beeld":"tulpen#0","ms":100}]},
+  {"id":"schaap","ding":"schaap","geluid":"bee","zin":"Kijk, ik ben een wolk!","doet":[{"beeld":"schaap#2","ms":600},{"geluid":"schuiffluit_op"},{"beeld":"schaap#3","ms":250},{"beeld":"schaap#4","ms":300},{"schuif":[-16,-2],"ms":1100},{"schuif":[-14,-2],"ms":900},{"wacht":400},{"geluid":"poef"},{"beeld":"schaap#2","ms":120},{"deeltjes":"stof"},{"schuif":[0,4],"ms":160},{"geluid":"boing"},{"hop":7},{"wacht":500},{"schuif":[15,0],"ms":300},{"hop":4},{"schuif":[15,0],"ms":300},{"beeld":"schaap#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_tunnel","x":64,"z":20,"y":0,"achter":""},
+  {"id":"perronrand","x":60,"z":62,"y":0,"achter":""},
+  {"id":"onder_bord","x":103,"z":54,"y":0,"achter":"stationsbord"},
+  {"id":"bij_koffers","x":114,"z":134,"y":0,"achter":"koffers"},
+  {"id":"bij_tulpen","x":146,"z":104,"y":0,"achter":"tulpen"}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[81,77,46],[121,115,34],[51,150,34],[37,201,44],[225,165,30],[197,179,30],[169,193,30],[237,229,74]]}
+}
