@@ -374,15 +374,19 @@ static func kast(p := {}) -> Art.Plaat:
 	# de deurtjes
 	var dy := o.y + 46
 	_vak(img, o.x + 4, dy, 52, 32, gat)
-	if k >= 2:
+	if k in [2, 3, 4, 5]:
 		for r in 5: _eikels(img, o.x + 5 + r % 2 * 3, dy + 1 + r * 6, 7 - r % 2, 7, 20 + r)
-	if k == 1:
-		for x in [35, 41]: _vak(img, o.x + x, dy + 12, 3, 3, Palet.WITHOUT[0])
-		for x in [36, 42]: _vak(img, o.x + x, dy + 13, 2, 2, OOG)
+	# 1 kijkt je aan, 6 kijkt opzij, 7 knippert
+	if k in [1, 6]:
+		for x in [34, 41]: _vak(img, o.x + x, dy + 11, 4, 4, Palet.WITHOUT[0])
+		for x in [35, 42]: _vak(img, o.x + x + (1 if k == 1 else -1), dy + 12, 2, 3, OOG)
+	if k == 7:
+		for x in [34, 41]: _vak(img, o.x + x, dy + 13, 4, 1, Palet.WITHOUT[3])
 	if k == 5: _hamster(img, o.x + 30, dy + 31)
-	if k < 2: _deur(img, o.x + 4, dy, 26, false)
+	var kier := k in [1, 6, 7]
+	if k == 0 or kier: _deur(img, o.x + 4, dy, 26, false)
 	if k == 0: _deur(img, o.x + 30, dy, 26, true)
-	elif k == 1: _deur(img, o.x + 48, dy, 10, true)
+	elif kier: _deur(img, o.x + 48, dy, 10, true)
 	else:
 		_deur(img, o.x - 4, dy, 8, false)
 		_deur(img, o.x + 56, dy, 8, true)
@@ -390,7 +394,7 @@ static func kast(p := {}) -> Art.Plaat:
 	_vak(img, o.x, o.y + 78, 60, 1, Palet.HOUT[0])
 	_vak(img, o.x, o.y + 81, 60, 1, don)
 	# rollende eikels
-	if k >= 3:
+	if k in [3, 4, 5]:
 		var n: int = [6, 9, 8][k - 3]
 		for i in n:
 			var q := Vector2i(4 + (i * 23 + Ruis.heel(i, 3, 5) % 5) % 58, dy + 22 + Ruis.heel(i, 4 + (k if k < 5 else 4), 5) % 18)

@@ -16,12 +16,12 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De holle boom", "gebied": "bos", "binnen": true, "geluid": "binnen", "avond": true,
 		"vloer": _vloer(),
-		"staan": {"speler": [55, 77, 1], "maatje": [86, 90, 1], "gast": [81, 63, 3]},
+		"staan": {"speler": [55, 77, 0], "maatje": [86, 90, 3], "gast": [81, 63, 3]},
 		"uitgangen": [{"id": "deur", "naar": "openplek", "vlak": [38, 130, 46, 74], "loop": [28, 58], "richting": "deur"}],
 		"grapjes": [
 			# "derde" en "derde_zin": bij elke derde tik in plaats van "doet" en "zin"; dan barst de kast open
 			{"id": "kast", "ding": "kast", "geluid": "kraak", "zin": "Er zit hier niemand!", "derde_zin": "Die zijn allemaal van mij!",
-				"doet": [{"schud": 1}, {"beeld": "kast#1", "ms": 900}, {"beeld": "kast#0", "ms": 100}],
+				"doet": [{"schud": 1}, {"beeld": "kast#1", "ms": 600}, {"beeld": "kast#6", "ms": 450}, {"beeld": "kast#1", "ms": 350}, {"beeld": "kast#7", "ms": 160}, {"beeld": "kast#1", "ms": 500}, {"beeld": "kast#7", "ms": 200}, {"geluid": "klik"}, {"beeld": "kast#0", "ms": 100}, {"schud": 1}],
 				"derde": [{"schud": 3}, {"beeld": "kast#2", "ms": 250}, {"geluid": "rommel"}, {"beeld": "kast#3", "ms": 220}, {"beeld": "kast#4", "ms": 420}, {"deeltjes": "kruimel"},
 					{"geluid": "plop"}, {"beeld": "kast#5", "ms": 1800}, {"beeld": "kast#2", "ms": 300}, {"beeld": "kast#0", "ms": 100}]},
 			{"id": "lamp", "ding": "vuurvlieg", "vlak": [127, 50, 44, 54], "geluid": "zoem", "zin": "Hup, even een rondje!",
@@ -82,17 +82,17 @@ func bouw() -> void:
 	q = _aan_wand(-50.0, R - 1.0)
 	ding("boombordje", "boombordje", q.x, q.y, 1, {"ver": true, "y": 19})
 	q = _aan_wand(-6.5, R - 4.0)
-	ding("kast", "kast", q.x, q.y, 6, {"ver": true, "lus": false})
+	ding("kast", "kast", q.x, q.y, 8, {"ver": true, "lus": false})
 	q = _aan_wand(GAT.g + 3.0, R)
 	ding("specht", "specht", q.x, q.y, 4, {"ver": true, "lus": false, "y": GAT.y + 4})
 	q = Mijn.rond(Mijn.trede_graad(Mijn.SLAK_TREE), R - 6.0)
 	ding("slak", "slak", M + q.x, M + q.y, 12, {"ver": true, "lus": false, "y": Mijn.trede_hoog(Mijn.SLAK_TREE) + 1})
 	# --- op de vloer
-	ding("mat", "mat", 26, 54, 4, {"lus": false, "blok": false, "d": -12})
+	ding("mat", "mat", 28, 53, 4, {"lus": false, "blok": false, "d": -12})
 	ding("bed", "bed", 71, 31, 4, {"lus": false})
 	ding("snurkblad", "snurkblad", 74, 30, 6, {"y": 17, "d": 6, "ms": 300, "blok": false, "schaduw": false})
-	zet("tafel_stam", 52, 102)
-	ding("damp", "damp", 50, 100, 4, {"y": 19, "d": 3, "ms": 320, "blok": false})
+	zet("tafel_stam", 55, 101)
+	ding("damp", "damp", 53, 99, 4, {"y": 19, "d": 3, "ms": 320, "blok": false})
 	ding("kruk", "kruk", 24, 79, 3, {"lus": false})
 	zet("eikelmand", 104, 57)
 	# --- de lantaarn
