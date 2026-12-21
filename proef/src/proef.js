@@ -98,7 +98,8 @@ async function laad(h, stand) {
   const t0 = performance.now();
   let bytes = 0;
   try {
-    const geladen = await h.laad((per) => {
+    const geladen = await h.laad((per, tekst) => {
+      if (tekst) { stand.textContent = tekst; return; }
       const v = Object.values(per);
       const binnen = v.reduce((s, p) => s + p.loaded, 0), totaal = v.reduce((s, p) => s + p.total, 0);
       bytes = Math.max(bytes, totaal);
@@ -107,10 +108,14 @@ async function laad(h, stand) {
     blok.downloadMB = Math.round(bytes / 1e6);
     blok.laadS = +((performance.now() - t0) / 1000).toFixed(1);
     blok.geheugenMB = await meetGeheugen();
+    if (geladen.snelheid) blok.snelheid = geladen.snelheid;
     herkenner = geladen; huidig = blok;
     uitslag.herkenners[h.id] = blok; bewaar();
     bezig = false; tekenHerkenners();
-    $('#stand-' + h.id).textContent = `Geladen in ${sec(blok.laadS * 1000)} (${mb(bytes)}).`;
+    const sn = blok.snelheid;
+    $('#stand-' + h.id).textContent = `Geladen in ${sec(blok.laadS * 1000)} (${mb(bytes)}).` + (sn
+      ? ` Rekent ${sec(sn.rekenMs)} over ${sn.audioS} s geluid: ${sn.live ? 'snel genoeg om mee te kleuren.' : 'te traag om mee te kleuren, dus pas na de zin.'}`
+      : '');
     $('#lezen').hidden = false;
     zinNr = 0; rondeNr = 0; toonZin(); toonRonde(); tekenUitslag();
     $('#lezen').scrollIntoView({ behavior: 'smooth' });
@@ -160,6 +165,7 @@ async function luister(zinnen, opTussen, stopKnop) {
   return {
     gehoord: tekst, live: laatste, tussenstanden, reden,
     geluidS: +(monsters / 16000).toFixed(2),
+    luisterS: +((tStop - t0) / 1000).toFixed(2),   // hoort gelijk te zijn aan geluidS; anders viel er geluid weg
     wachtS: +((tKlaar - tStop) / 1000).toFixed(2),
     totaalS: +((tKlaar - t0) / 1000).toFixed(2),
     // rekentijd gedeeld door de lengte van het geluid; onder de 1 houdt het model het bij
@@ -270,6 +276,7 @@ function samenvatting(b) {
     woorden: z.length ? `${z.reduce((s, r) => s + r.aantal, 0)} van ${z.reduce((s, r) => s + r.totaal, 0)}` : '-',
     heleZinnen: z.length ? `${z.filter((r) => r.aantal === r.totaal).length} van ${z.length}` : '-',
     liveWoorden: z.length ? `${z.reduce((s, r) => s + r.liveAantal, 0)} van ${z.reduce((s, r) => s + r.totaal, 0)}` : '-',
+    snelheid: b.snelheid ? `${sec(b.snelheid.rekenMs)} voor ${b.snelheid.audioS} s` : '-',
     wachten: z.length ? sec(gem(z.map((r) => r.wachtS)) * 1000) : '-',
     bijhouden: bij.length ? gem(bij).toFixed(2).replace('.', ',') : '-',
     keuzes: k.length ? `${k.filter((r) => r.goed).length} van ${k.length}` : '-',
@@ -280,7 +287,7 @@ function tekenUitslag() {
   const blokken = Object.values(uitslag.herkenners);
   $('#uitslag-blok').hidden = !blokken.length;
   const regels = [
-    ['download', 'Download'], ['laden', 'Laden'], ['geheugen', 'Geheugen na laden'], ['zinnen', 'Zinnen gelezen'],
+    ['download', 'Download'], ['laden', 'Laden'], ['geheugen', 'Geheugen na laden'], ['snelheid', 'Rekensnelheid'], ['zinnen', 'Zinnen gelezen'],
     ['woorden', 'Woorden gevolgd'], ['heleZinnen', 'Hele zinnen gevolgd'], ['liveWoorden', 'Woorden al tijdens het lezen'],
     ['wachten', 'Wachten na de zin'], ['bijhouden', 'Rekentijd per seconde geluid'], ['keuzes', 'Keuzes goed'],
   ];
