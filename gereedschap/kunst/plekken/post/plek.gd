@@ -48,7 +48,7 @@ func bouw() -> void:
 	kamer("eigen/muur", "eigen/vloer", {"plint": Palet.HOUT[4]})
 	gat("x", 27, 51, 17, 17, {"vorm": "rond", "ruit": [2, 2], "lijst": Palet.HOUT[1]})
 	gat("x", 2, 40, 13, 25, {"vorm": "boog", "lijst": Palet.HOUT[2], "achter": Color("#7D6878") if not avond else Palet.LICHT_D})
-	gat("z", 39, 0, 15, 32, {"vorm": "boog", "lijst": Palet.ROOD[2]})
+	gat("z", 39, 0, 15, 32, {"vorm": "boog", "lijst": Palet.BLAUW[3]})       # blauw, net als de deur op de markt
 	na_grond(_licht_op_de_vloer)
 	na_grond(_zolderdeur)
 	# --- achterin
@@ -77,7 +77,7 @@ func bouw() -> void:
 	ding("stok", "stok", 116, 74, 5, {"d": 1, "lus": false, "blok": false})
 	# --- vooraan
 	zet("brievenkar", 73, 120)
-	ding("bootje", "papierboot", 73, 120, 6, {"als": "bootje", "d": 12, "lus": false, "schaduw": false, "blok": false})
+	ding("bootje", "papierboot", 76, 117, 6, {"als": "bootje", "d": 12, "lus": false, "schaduw": false, "blok": false})
 	vooraan("doos", 262, 374, {"maat": [22, 16, 18], "band": "blauw", "strik": true})
 	# --- 's avonds
 	lichtje(114, 40, 22, 100, Palet.VUUR)

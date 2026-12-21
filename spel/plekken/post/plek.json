@@ -22,7 +22,7 @@
   {"id":"torentop","plaat":"torentop#0","x":78.0,"z":8.0,"y":0,"d":2,"ver":false,"beeld":["torentop#0","torentop#1","torentop#0","torentop#2"],"ms":640,"lus":true},
   {"id":"stempel","plaat":"stempel#0","x":80.0,"z":36.0,"y":14,"d":14,"ver":false,"beeld":["stempel#0"],"ms":120,"lus":false},
   {"id":"stok","plaat":"stok#0","x":116.0,"z":74.0,"y":0,"d":1,"ver":false,"beeld":["stok#0"],"ms":120,"lus":false},
-  {"id":"bootje","plaat":"bootje#0","x":73.0,"z":120.0,"y":0,"d":12,"ver":false,"beeld":["bootje#0"],"ms":120,"lus":false},
+  {"id":"bootje","plaat":"bootje#0","x":76.0,"z":117.0,"y":0,"d":12,"ver":false,"beeld":["bootje#0"],"ms":120,"lus":false},
   {"id":"vast_2","plaat":"toren","x":78.0,"z":8.0,"y":0,"d":0,"ver":false,"beeld":["toren"],"ms":0,"lus":false,"avond":"toren@avond_2"},
   {"id":"vast_3","plaat":"loket","x":78.0,"z":34.0,"y":0,"d":0,"ver":false,"beeld":["loket"],"ms":0,"lus":false,"avond":"loket@avond_3"},
   {"id":"vast_4","plaat":"loketlamp~4","x":114.0,"z":40.0,"y":14,"d":12,"ver":false,"beeld":["loketlamp~4"],"ms":0,"lus":false,"avond":"loketlamp~4@avond_4"},
