@@ -1,0 +1,48 @@
+{
+ "id":"grot",
+ "naam":"De glinstergrot",
+ "gebied":"diep",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"grot",
+ "vloer":[[17,71],[19,49],[41,69],[54,74],[69,67],[77,51],[70,30],[57,9],[73,9],[99,35],[103,51],[119,85],[143,107],[107,143],[75,113],[52,88],[33,83]],
+ "staan":{"speler":[88,100,1],"maatje":[115,107,2],"gast":[89,61,3]},
+ "uitgangen":[
+  {"id":"strand","naar":"strand","vlak":[18,88,58,92],"loop":[24,68],"richting":"links"},
+  {"id":"tunnel","naar":"tunnel","vlak":[226,98,44,76],"loop":[68,16],"richting":"achter"}
+ ],
+ "blok":[[13,43,21,51],[89,117,98,125],[111,58,141,92]],
+ "dingen":[
+  {"id":"tekening","plaat":"tekening#0","x":16.75,"z":27.25,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false},
+  {"id":"wormen","plaat":"wormen#0","x":-42.75,"z":2.75,"y":0,"d":0,"ver":true,"beeld":["wormen#0"],"ms":120,"lus":false,"avond":"wormen#0"},
+  {"id":"vleermuis","plaat":"vleermuis#0","x":-48.0,"z":-27.0,"y":0,"d":0,"ver":true,"beeld":["vleermuis#0","vleermuis#1"],"ms":900,"lus":true},
+  {"id":"kleintje","plaat":"kleintje#0","x":-30.5,"z":-44.5,"y":0,"d":0,"ver":true,"beeld":["kleintje#0","kleintje#1"],"ms":700,"lus":true},
+  {"id":"kristal","plaat":"kristal#0","x":46.0,"z":24.0,"y":0,"d":0,"ver":false,"beeld":["kristal#0"],"ms":120,"lus":false,"avond":"kristal#0"},
+  {"id":"glim","plaat":"glim#0","x":46.0,"z":24.0,"y":0,"d":0.4,"ver":false,"beeld":["glim#0","glim#1","glim#2","glim#3","glim#4","glim#5","glim#6","glim#7"],"ms":260,"lus":true},
+  {"id":"druppel","plaat":"druppel#8","x":-23.25,"z":6.25,"y":0,"d":81.5,"ver":false,"beeld":["druppel#8","druppel#8","druppel#8","druppel#0","druppel#0","druppel#1","druppel#2","druppel#3","druppel#4","druppel#5","druppel#6","druppel#7"],"ms":150,"lus":true},
+  {"id":"olm","plaat":"olm#0","x":45.0,"z":51.0,"y":-3,"d":0,"ver":false,"beeld":["olm#0"],"ms":120,"lus":false},
+  {"id":"grotwand","plaat":"steenplaat#0","x":54.0,"z":112.0,"y":0,"d":0,"ver":false,"beeld":["steenplaat#0"],"ms":120,"lus":false},
+  {"id":"kopje","plaat":"kopje#0","x":93.0,"z":121.0,"y":0,"d":0,"ver":false,"beeld":["kopje#0"],"ms":120,"lus":false},
+  {"id":"gat","plaat":"gat#0","x":127.0,"z":74.0,"y":0,"d":0,"ver":false,"beeld":["gat#0"],"ms":120,"lus":false},
+  {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":380,"lus":true},
+  {"id":"vast_5","plaat":"kei~5","x":30.0,"z":59.0,"y":0,"d":0,"ver":false,"beeld":["kei~5"],"ms":0,"lus":false,"avond":"kei~5@avond_5"}
+ ],
+ "grapjes":[
+  {"id":"kristal","ding":"kristal","geluid":"kristal","doet":[{"beeld":"kristal#1","ms":380},{"geluid":"kristal"},{"beeld":"kristal#2","ms":380},{"geluid":"kristal"},{"beeld":"kristal#3","ms":380},{"geluid":"tover"},{"deeltjes":"noot"},{"beeld":"kristal#4","ms":750},{"beeld":"kristal#0","ms":100}]},
+  {"id":"vleermuis","ding":"vleermuis","vlak":[78,20,98,44],"geluid":"vleugels","zin":"Hee, jij staat op je kop!","doet":[{"beeld":"vleermuis#2","ms":450},{"beeld":"vleermuis#3","ms":600},{"geluid":"giechel"},{"beeld":"vleermuis#5","ms":220},{"beeld":"vleermuis#3","ms":220},{"beeld":"vleermuis#5","ms":600},{"beeld":"vleermuis#4","ms":280},{"beeld":"vleermuis#2","ms":500},{"beeld":"vleermuis#0","ms":100}]},
+  {"id":"tekening","ding":"tekening","geluid":"vlieger","doet":[{"beeld":"tekening#1","ms":260},{"beeld":"tekening#2","ms":220},{"beeld":"tekening#3","ms":220},{"beeld":"tekening#4","ms":240},{"beeld":"tekening#5","ms":480},{"beeld":"tekening#4","ms":240},{"beeld":"tekening#2","ms":200},{"geluid":"plof"},{"deeltjes":"stof"},{"beeld":"tekening#0","ms":100}]},
+  {"id":"olm","ding":"olm","vlak":[104,174,40,36],"geluid":"bubbel","doet":[{"beeld":"olm#1","ms":350},{"schuif":[10,2],"ms":600},{"beeld":"olm#2","ms":260},{"beeld":"olm#3","ms":800},{"geluid":"spetter"},{"beeld":"olm#4","ms":450},{"deeltjes":"druppel"},{"geluid":"giechel"},{"beeld":"olm#5","ms":1000},{"beeld":"olm#2","ms":160},{"geluid":"plonsje"},{"beeld":"olm#1","ms":160},{"beeld":"olm#0","ms":100}]},
+  {"id":"kopje","ding":"kopje","geluid":"pot","doet":[{"schud":1},{"beeld":"kopje#1","ms":500},{"beeld":"kopje#2","ms":300},{"schuif":[6,0],"ms":450},{"beeld":"kopje#3","ms":250},{"schuif":[6,0],"ms":450},{"beeld":"kopje#4","ms":700},{"geluid":"oei"},{"beeld":"kopje#5","ms":350},{"geluid":"pot"},{"beeld":"kopje#0","ms":600},{"beeld":"kopje#1","ms":100},{"schuif":[-12,0],"ms":900},{"beeld":"kopje#0","ms":100}]},
+  {"id":"gat","ding":"gat","geluid":"hee","zin":"Hallo, hallo, hallo!","doet":[{"wacht":420},{"geluid":"hee"},{"wacht":420},{"geluid":"hee"},{"wacht":500},{"beeld":"gat#1","ms":260},{"beeld":"gat#0","ms":100}],"derde":[{"beeld":"gat#1","ms":600},{"geluid":"gaap"},{"beeld":"gat#2","ms":700},{"beeld":"gat#3","ms":1700},{"beeld":"gat#2","ms":300},{"beeld":"gat#1","ms":500},{"beeld":"gat#0","ms":100}],"derde_zin":"Stil toch! Ik wil slapen."},
+  {"id":"wormen","ding":"wormen","geluid":"ster","doet":[{"beeld":"wormen#1","ms":220},{"beeld":"wormen#2","ms":220},{"beeld":"wormen#3","ms":700},{"geluid":"giechel"},{"beeld":"wormen#4","ms":350},{"beeld":"wormen#3","ms":600},{"beeld":"wormen#2","ms":220},{"beeld":"wormen#1","ms":220},{"beeld":"wormen#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_steen","x":61,"z":95,"y":0,"achter":"grotwand"},
+  {"id":"oever","x":72,"z":64,"y":0,"achter":""},
+  {"id":"bij_de_mol","x":120,"z":90,"y":0,"achter":"gat"},
+  {"id":"bij_de_gang","x":66,"z":22,"y":0,"achter":""},
+  {"id":"bij_kopje","x":108,"z":126,"y":0,"achter":"kopje"}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[179,114,150],[179,166,96],[245,125,34],[113,56,22]]}
+}
