@@ -17,7 +17,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De rommelzolder", "gebied": "dorp", "binnen": true, "geluid": "binnen", "avond": true,
 		"vloer": [[50, 40], [64, 30], [82, 28], [100, 34], [124, 56], [84, 106], [66, 92], [66, 71], [43, 71], [43, 60]],
-		"staan": {"speler": [89, 71, 1], "maatje": [77, 87, 0], "gast": [86, 35, 3]},
+		"staan": {"speler": [80, 79, 1], "maatje": [105, 68, 3], "gast": [87, 41, 3]},
 		"uitgangen": [{"id": "trap", "naar": "post", "vlak": [0, 268, 72, 70], "loop": [52, 69], "richting": "links"}],
 		"grapjes": [
 			{"id": "kist", "ding": "kist", "geluid": "klop",
