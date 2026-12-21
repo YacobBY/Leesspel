@@ -1,0 +1,50 @@
+{
+ "id":"bakkerij",
+ "naam":"De bakkerij",
+ "gebied":"dorp",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[110,150],
+ "geluid":"binnen",
+ "vloer":[[34,10],[80,10],[100,30],[128,62],[128,76],[100,102],[80,100],[56,98],[56,60],[30,58],[14,60],[14,42],[34,40]],
+ "staan":{"speler":[74,80,1],"maatje":[100,74,2],"gast":[60,34,3]},
+ "uitgangen":[
+  {"id":"deur","naar":"markt","vlak":[226,146,44,84],"loop":[68,12],"richting":"deur"}
+ ],
+ "blok":[[92,44,118,58],[45,1,62,18],[64,96,77,109]],
+ "dingen":[
+  {"id":"oven","plaat":"oven_uit","x":14.0,"z":21.0,"y":0,"d":0,"ver":false,"beeld":["oven_uit"],"ms":120,"lus":false,"avond":"oven_aan@avond"},
+  {"id":"ovenogen","plaat":"ovenogen#0","x":14.0,"z":21.0,"y":0,"d":0.5,"ver":false,"beeld":["ovenogen#0"],"ms":120,"lus":false},
+  {"id":"prijsbord","plaat":"prijsbord#0","x":1.0,"z":45.0,"y":46,"d":0,"ver":true,"beeld":["prijsbord#0"],"ms":120,"lus":false},
+  {"id":"klok","plaat":"klok#0","x":17.0,"z":1.0,"y":50,"d":0,"ver":true,"beeld":["klok#0","klok#1"],"ms":620,"lus":true},
+  {"id":"raam","plaat":"raam#0","x":31.0,"z":0.0,"y":30,"d":0,"ver":true,"beeld":["raam#0"],"ms":120,"lus":false},
+  {"id":"tegel","plaat":"tegel#0","x":24.0,"z":0.0,"y":15,"d":0,"ver":true,"beeld":["tegel#0"],"ms":120,"lus":false},
+  {"id":"deeg","plaat":"deeg#0","x":45.0,"z":70.0,"y":13,"d":20,"ver":false,"beeld":["deeg#0","deeg#1"],"ms":1100,"lus":true},
+  {"id":"koekplank","plaat":"koekplank#0","x":45.0,"z":87.0,"y":13,"d":20,"ver":false,"beeld":["koekplank#0"],"ms":120,"lus":false},
+  {"id":"toonbank","plaat":"toonbank#0","x":105.0,"z":51.0,"y":0,"d":0,"ver":false,"beeld":["toonbank#0"],"ms":120,"lus":false,"avond":"toonbank#0@avond"},
+  {"id":"broden","plaat":"broden#0","x":53.0,"z":9.0,"y":0,"d":0,"ver":false,"beeld":["broden#0"],"ms":120,"lus":false,"avond":"broden#0@avond"},
+  {"id":"zak","plaat":"zak#0","x":70.0,"z":102.0,"y":0,"d":0,"ver":false,"beeld":["zak#0"],"ms":120,"lus":false},
+  {"id":"stofjes","plaat":"stofjes#0","x":42.0,"z":28.0,"y":0,"d":40,"ver":false,"beeld":["stofjes#0","stofjes#1","stofjes#2","stofjes#3","stofjes#4","stofjes#5","stofjes#6","stofjes#7"],"ms":420,"lus":true},
+  {"id":"vast_5","plaat":"werktafel","x":45.0,"z":77.0,"y":0,"d":0,"ver":false,"beeld":["werktafel"],"ms":0,"lus":false,"avond":"werktafel@avond_5"},
+  {"id":"vast_6","plaat":"zak~6","x":62.0,"z":110.0,"y":0,"d":0,"ver":false,"beeld":["zak~6"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"deeg","ding":"deeg","geluid":"boing","doet":[{"beeld":"deeg#2","ms":260},{"beeld":"deeg#3","ms":180},{"beeld":"deeg#1","ms":160},{"beeld":"deeg#0","ms":100}],"derde":[{"geluid":"schuiffluit_op"},{"beeld":"deeg#3","ms":200},{"beeld":"deeg#4","ms":420},{"beeld":"deeg#5","ms":500},{"geluid":"gaap"},{"beeld":"deeg#6","ms":900},{"beeld":"deeg#5","ms":300},{"geluid":"plof"},{"beeld":"deeg#7","ms":500},{"deeltjes":"stof"},{"beeld":"deeg#2","ms":200},{"beeld":"deeg#0","ms":100}],"derde_zin":"Niet prikken! Ik rijs nog."},
+  {"id":"klok","ding":"klok","geluid":"tiktak","zin":"Koek! Koek!","doet":[{"beeld":"klok#2","ms":220},{"geluid":"koekoek"},{"beeld":"klok#3","ms":160},{"beeld":"klok#4","ms":420},{"beeld":"klok#3","ms":200},{"beeld":"klok#4","ms":420},{"deeltjes":"kruimel"},{"beeld":"klok#3","ms":160},{"beeld":"klok#2","ms":260},{"beeld":"klok#0","ms":100}]},
+  {"id":"tegel","ding":"tegel","vlak":[160,128,46,40],"geluid":"gak","doet":[{"beeld":"tegel#1","ms":420},{"beeld":"tegel#2","ms":320},{"geluid":"hap"},{"beeld":"tegel#3","ms":620},{"beeld":"tegel#4","ms":700},{"geluid":"hik"},{"hop":3},{"beeld":"tegel#5","ms":420},{"beeld":"tegel#6","ms":1100},{"beeld":"tegel#0","ms":100}]},
+  {"id":"raam","ding":"raam","vlak":[170,66,54,72],"geluid":"klop","doet":[{"beeld":"raam#1","ms":500},{"beeld":"raam#2","ms":800},{"beeld":"raam#3","ms":260},{"geluid":"slurp"},{"beeld":"raam#4","ms":520},{"beeld":"raam#5","ms":380},{"beeld":"raam#6","ms":900},{"beeld":"raam#0","ms":100}]},
+  {"id":"taart","ding":"toonbank","geluid":"giechel","zin":"Ik ben geen taart, hoor!","doet":[{"beeld":"toonbank#1","ms":700},{"geluid":"hoeven"},{"beeld":"toonbank#2","ms":180},{"beeld":"toonbank#3","ms":180},{"beeld":"toonbank#4","ms":180},{"geluid":"glas"},{"beeld":"toonbank#5","ms":200},{"schud":1},{"beeld":"toonbank#6","ms":500},{"beeld":"toonbank#3","ms":180},{"beeld":"toonbank#2","ms":180},{"beeld":"toonbank#1","ms":500},{"beeld":"toonbank#0","ms":100}]},
+  {"id":"zak","ding":"zak","geluid":"schuiffluit_neer","doet":[{"beeld":"zak#1","ms":200},{"beeld":"zak#2","ms":260},{"beeld":"zak#3","ms":260},{"geluid":"poef"},{"beeld":"zak#4","ms":300},{"deeltjes":"stof"},{"wacht":900},{"geluid":"schuiffluit_op"},{"beeld":"zak#3","ms":220},{"beeld":"zak#2","ms":220},{"beeld":"zak#1","ms":240},{"beeld":"zak#0","ms":100}]},
+  {"id":"broden","ding":"broden","vlak":[174,156,50,70],"geluid":"hee","doet":[{"beeld":"broden#1","ms":380},{"geluid":"hee"},{"beeld":"broden#2","ms":380},{"geluid":"hee"},{"beeld":"broden#3","ms":380},{"beeld":"broden#0","ms":160},{"geluid":"draaiorgel"},{"beeld":"broden#4","ms":500},{"deeltjes":"noot"},{"beeld":"broden#0","ms":180},{"beeld":"broden#4","ms":700},{"deeltjes":"noot"},{"beeld":"broden#0","ms":100}]},
+  {"id":"oven","ding":"ovenogen","vlak":[62,112,88,92],"geluid":"rommel","doet":[{"wacht":350},{"beeld":"ovenogen#1","ms":500},{"beeld":"ovenogen#2","ms":450},{"beeld":"ovenogen#3","ms":450},{"beeld":"ovenogen#1","ms":300},{"geluid":"gaap"},{"deeltjes":"stof"},{"beeld":"ovenogen#0","ms":200}]}
+ ],
+ "verstop":[
+  {"id":"rek","x":7,"z":50,"y":15,"achter":""},
+  {"id":"bij_zakken","x":80,"z":104,"y":0,"achter":""},
+  {"id":"naast_oven","x":37,"z":15,"y":0,"achter":""},
+  {"id":"bij_tafel","x":61,"z":62,"y":0,"achter":""},
+  {"id":"vensterbank","x":38,"z":3,"y":30,"achter":""},
+  {"id":"bij_toonbank","x":84,"z":59,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[224,65,60],[224,289,150],[128,161,84],[142,218,74]]}
+}
