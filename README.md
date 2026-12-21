@@ -145,6 +145,11 @@ van 14 woorden, 0,4 s wachten na de zin, rekentijd ongeveer de helft van de
 geluidsduur. Dat laatste is krap; of de S23 het bijhoudt moet de meting
 uitwijzen.
 
+**Eerste meting van tinyasr op de S23 (2026-12-21), één zin:** laadt in
+9,4 s, kleurt live mee (8 tussenstanden), 0,5 s wachten na de zin, rekentijd
+de helft van de geluidsduur. De telefoon houdt het dus bij. 6 van 7 woorden:
+"rent" werd "rijt". Eén zin is te weinig voor een oordeel over de kwaliteit.
+
 **Nog te doen: tinyasr en Vosk op de S23 meten, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
 agent geven. Daarna kiezen: live meekleuren, of per zin.
