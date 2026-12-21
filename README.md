@@ -93,7 +93,17 @@ Nederlandse opname van een volwassene, dus alleen een teken dat het werkt):
 - **Vosk klein:** werkt, 40 MB, 25 MB geheugen, mist bij een zachte opname
   kleine woorden.
 
-**Nog te doen: de proef op de S23 met een kind**, op
+**Eerste meting op de S23 (2026-12-21), Parakeet Ultra op WebGPU:** laadt in
+4,4 s uit de cache, maar rekent 3 tot 4,5 keer trager dan het geluid duurt.
+Het rekenen zat toen nog in de pagina zelf: de knoppen bleven hangen en er
+viel geluid weg (1,2 s gehoord in 9 s luisteren), dus de herkende tekst van
+die meting zegt niets. Sindsdien rekent Parakeet in een eigen draad
+(`proef/src/werker.js`), meet de pagina na het laden de rekensnelheid, en
+kleurt ze alleen live mee als het model sneller is dan de helft van de
+geluidsduur; anders rekent ze één keer na de zin. De andere drie herkenners
+zijn op de S23 nog niet gemeten.
+
+**Nog te doen: de proef op de S23 opnieuw, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
 agent geven. Daarna kiezen: live meekleuren, of per zin.
 
