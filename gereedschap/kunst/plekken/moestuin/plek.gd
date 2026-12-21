@@ -23,7 +23,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De moestuin", "gebied": "heuvels", "geluid": "weide", "avond": true,
 		"vloer": vloer,
-		"staan": {"speler": _vx(114, 294) + [1], "gast": _vx(186, 268) + [3], "maatje": _vx(76, 262) + [0]},
+		"staan": {"speler": _vx(100, 294) + [0], "gast": _vx(208, 270) + [3], "maatje": _vx(150, 260) + [3]},
 		"uitgangen": [
 			{"id": "molen", "naar": "molen", "vlak": [0, 196, 36, 60], "loop": _vx(22, 234), "richting": "links"},
 			{"id": "bijenwei", "naar": "bijenwei", "vlak": [234, 244, 36, 60], "loop": _vx(248, 280), "richting": "rechts"}],
@@ -77,7 +77,7 @@ func bouw() -> void:
 	ding("kas", "kas", 38, 36, 5, {"lus": false})
 	ding("wortels", "wortelbed", 47, 66, 6, {"lus": false})
 	zet("lampje", 52, 34, {"y": 27, "schaduw": false, "blok": false, "d": 6})
-	zet("appelboom", 50, -6, {"p": {"zaad": 3, "maat": 0.95}})
+	zet("appelboom", 50, -6, {"p": {"zaad": 3, "maat": 0.95, "vrucht": Palet.LILA[4]}})       # pruimen: de appels hangen in de bijenwei
 	ding("vliegers", "vliegers", 53, 27, 1, {"als": "vliegers_slap", "schaduw": false, "blok": false})
 	for k in 4: beeldje("vliegers_waait#%d" % k, "vliegers", {"waait": true, "beeld": k})
 	# --- het erf
@@ -86,9 +86,8 @@ func bouw() -> void:
 	ding("druppel", "druppel", 69, 68, 5, {"y": 5, "ms": 420, "d": 4, "schaduw": false})
 	zet("bonentent", 72, 128)
 	ding("sla", "slabed", 135, 95, 5, {"lus": false})
-	ding("tuinbord", "bord", 119, 113, 1)
+	ding("tuinbord", "bord", 120, 112, 1)
 	ding("molshoop", "molshoop", 107, 125, 7, {"lus": false})
-	ding("woeltje", "woeltje", 39, 81, 4, {"ms": 380, "blok": false})
 	ding("koolwit", "koolwit", 134, 90, 2, {"y": 14, "ms": 170, "d": 20})
 	ding("bij", "bij", 116, 48, 2, {"y": 16, "ms": 90, "d": 20})
 	# --- helemaal vooraan
@@ -96,4 +95,12 @@ func bouw() -> void:
 	vooraan("gras_voor", 222, 370, {"zaad": 6, "breed": 18, "bloem": Palet.HERFST[1]})
 	# --- 's avonds: het lampje in de tent en dat bij de deur van het kasje
 	lichtje(54, 36, 24, 50)
+	if not avond: _licht_in_de_kas()
 	lichtje(83, 128, 18, 60)
+
+## 's Avonds brandt er licht in het kasje (alleen als het stilstaat; tijdens het grapje is het donker).
+func _licht_in_de_kas() -> void:
+	for d in dingen:
+		if d.id != "kas": continue
+		platen["kas@avond"] = uitsnede(_plaat("kas", {"licht": true}), pixel(d.x, d.z, d.y))
+		d["avond"] = "kas@avond"

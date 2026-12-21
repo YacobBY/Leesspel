@@ -17,7 +17,7 @@ const BONT := [Color("#D9B391"), Color("#BC9072"), Color("#94705E")]
 
 static func tabel() -> Dictionary:
 	return {"pompoen": pompoen, "lampje": lampje, "kas": kas, "stroman": stroman, "bonentent": bonentent, "regenton": regenton,
-		"druppel": druppel, "wortelbed": wortelbed, "slabed": slabed, "molshoop": molshoop, "woeltje": woeltje, "vliegers": vliegers,
+		"druppel": druppel, "wortelbed": wortelbed, "slabed": slabed, "molshoop": molshoop, "vliegers": vliegers,
 		"molentje": molentje, "koolwit": koolwit, "bij": bij}
 
 # ------------------------------------------------------------------ de reuzenpompoen
@@ -123,6 +123,7 @@ static func kas(p := {}) -> Array:
 	var lz := 19
 	var h := 14
 	var groei: float = [9.0, 14.0, 20.0, 22.0, 22.0][k]
+	var aan: bool = p.get("licht", false)      # het lampje binnen brandt
 	var lijst: Color = Palet.MINT[4]
 	var licht: Color = Palet.MINT[3]
 	var kleur := func(a: int, y: int, zijde: int, rand: bool) -> Color:
@@ -134,6 +135,7 @@ static func kas(p := {}) -> Array:
 			var r := Ruis.punt(a, y, 7 + zijde)
 			if r < 0.09 and y > 4: return Palet.ROOD[1].lerp(Palet.WATER[0], 0.15)
 			return [Palet.LOOF[1], Palet.LOOF[2], Palet.LOOF[3]][int(r * 3.0)].lerp(Palet.WATER[1], 0.32 if y < top - 2 else 0.6)
+		if aan: return Palet.LICHT if glans < 14 else Palet.LICHT_D
 		if glans in [0, 1, 2, 6]: return Color("#FFFFFF")
 		return Palet.WATER[0] if glans < 14 else Palet.WATER[1].lerp(Palet.WATER[0], 0.5)
 	# stenen voet
@@ -651,15 +653,6 @@ static func _hoop(v: Array, r: float, h: float, zaad: int) -> void:
 		var a := TAU * i / 7.0 + zaad
 		Vorm.ell(w, cos(a) * (r + 0.4), 0.6, sin(a) * (r + 0.4), 1.2, 1.3, 1.2, Palet.AARDE[2 + i % 2], {"e": 2.0})
 	for q in w: if q["y"] >= 0: v.append(q)
-
-## Een klein hoopje waar iets onder woelt: 4 beeldjes.
-static func woeltje(p := {}) -> Array:
-	var k := int(p.get("beeld", 0))
-	var v: Array = []
-	_hoop(v, 4.3, [3.8, 4.4, 5.4, 4.4][k], 5 + k % 2)
-	if k == 2:
-		for q in [[-3, 5, 2], [2, 7, -1]]: Vorm.bx(v, q[0], q[1], q[2], 1, 1, 1, Palet.AARDE[2])
-	return v
 
 # ------------------------------------------------------------------ van Knol
 
