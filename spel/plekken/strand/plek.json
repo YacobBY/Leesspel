@@ -1,0 +1,51 @@
+{
+ "id":"strand",
+ "naam":"Het strand",
+ "gebied":"water",
+ "binnen":false,
+ "maat":[405,360],
+ "oorsprong":[200,96],
+ "geluid":"zee",
+ "vloer":[[50,24],[64,24],[72,36],[104,36],[110,74],[142,78],[148,104],[120,134],[103,150],[82,171],[72,165],[56,148],[52,108],[56,84],[54,50]],
+ "staan":{"speler":[109,103,0],"maatje":[96,121,0],"gast":[84,48,3],"feest":[94,76,0],"feest_dons":[66,84,0],"feest_bol":[58,54,0],"feest_knol":[128,82,3],"feest_dommel":[54,25,0],"feest_roest":[135,111,2],"feest_flap":[116,132,1],"feest_tjilp":[82,106,0]},
+ "uitgangen":[
+  {"id":"haven","naar":"haven","vlak":[0,288,34,66],"loop":[79,164],"richting":"links"},
+  {"id":"grot","naar":"grot","vlak":[262,96,48,64],"loop":[54,28],"richting":"achter"},
+  {"id":"vuurtoren","naar":"vuurtoren","vlak":[310,60,58,150],"loop":[87,40],"richting":"deur"}
+ ],
+ "blok":[[42,41,60,44],[93,38,128,72],[60,128,91,145]],
+ "dingen":[
+  {"id":"strandbord","plaat":"krabbord#0","x":50.0,"z":42.0,"y":0,"d":0,"ver":false,"beeld":["krabbord#0"],"ms":120,"lus":false},
+  {"id":"wrakhout","plaat":"wrak#0","x":28.0,"z":73.0,"y":0,"d":-14,"ver":false,"beeld":["wrak#0"],"ms":120,"lus":false},
+  {"id":"poel","plaat":"poel_leeg","x":110.0,"z":54.0,"y":0,"d":0,"ver":false,"beeld":["poel_leeg"],"ms":120,"lus":false},
+  {"id":"krab","plaat":"krab#0","x":106.0,"z":50.0,"y":4,"d":9,"ver":false,"beeld":["krab#0","krab#0","krab#0","krab#0","krab#0","krab#0","krab#1"],"ms":300,"lus":true},
+  {"id":"inktvis","plaat":"inktvis#0","x":37.6877307891846,"z":68.5199999809265,"y":-0.353672504425049,"d":10,"ver":false,"beeld":["inktvis#0","inktvis#0","inktvis#0","inktvis#0","inktvis#0","inktvis#1"],"ms":420,"lus":true},
+  {"id":"meeuw","plaat":"meeuw#0","x":26.3876802921295,"z":76.0,"y":56.1445045471191,"d":12,"ver":false,"beeld":["meeuw#0"],"ms":120,"lus":false},
+  {"id":"kasteel","plaat":"kasteel#0","x":156.0,"z":80.0,"y":0,"d":0,"ver":false,"beeld":["kasteel#0"],"ms":120,"lus":false},
+  {"id":"parasol","plaat":"parasol#0","x":74.0,"z":134.0,"y":0,"d":0,"ver":false,"beeld":["parasol#0","parasol#1"],"ms":900,"lus":true},
+  {"id":"bal","plaat":"bal~#0","x":-24.0,"z":58.0,"y":-2,"d":0,"ver":false,"beeld":["bal~#0","bal~#1","bal~#2","bal~#3","bal~#4","bal~#5"],"ms":300,"lus":true},
+  {"id":"vliegers","plaat":"leeg#0","x":-28.0,"z":-28.0,"y":0,"d":0,"ver":true,"beeld":["leeg#0"],"ms":120,"lus":false},
+  {"id":"poelglans","plaat":"poel_glans#0","x":114.0,"z":58.0,"y":2,"d":6,"ver":false,"beeld":["poel_glans#0","poel_glans#1","poel_glans#2","poel_glans#3"],"ms":460,"lus":true},
+  {"id":"grotglans","plaat":"glinster#0","x":50.0,"z":12.0,"y":9,"d":0,"ver":false,"beeld":["glinster#0","glinster#1","glinster#2","glinster#3"],"ms":520,"lus":true},
+  {"id":"branding","plaat":"branding#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["branding#0","branding#1","branding#2","branding#3","branding#4","branding#5","branding#6","branding#7"],"ms":330,"lus":true},
+  {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":420,"lus":true},
+  {"id":"vast_2","plaat":"helm~2","x":128.0,"z":36.0,"y":2.0,"d":0,"ver":false,"beeld":["helm~2"],"ms":0,"lus":false},
+  {"id":"vast_3","plaat":"helm~3","x":140.0,"z":46.0,"y":2.5,"d":0,"ver":false,"beeld":["helm~3"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"poel","ding":"krab","vlak":[260,214,104,74],"geluid":"klik","zin":"Kijken mag. Knijpen doe ik.","doet":[{"beeld":"krab#2","ms":240},{"beeld":"krab#3","ms":130},{"geluid":"klik"},{"beeld":"krab#2","ms":140},{"beeld":"krab#3","ms":130},{"schuif":[10,5],"ms":260},{"beeld":"krab#4","ms":220},{"beeld":"krab#5","ms":120},{"geluid":"klik"},{"beeld":"krab#4","ms":140},{"beeld":"krab#5","ms":120},{"deeltjes":"druppel"},{"beeld":"krab#0","ms":200},{"schuif":[-10,-5],"ms":260}]},
+  {"id":"wrakhout","ding":"inktvis","vlak":[62,104,122,116],"geluid":"klop","zin":"Stap in, wij varen zo weg!","doet":[{"beeld":"inktvis#1","ms":140},{"beeld":"inktvis#0","ms":340},{"geluid":"plop"},{"beeld":"inktvis#2","ms":380},{"hop":4},{"beeld":"inktvis#3","ms":420},{"geluid":"scheepshoorn"},{"beeld":"inktvis#4","ms":260},{"beeld":"inktvis#3","ms":200},{"beeld":"inktvis#4","ms":600},{"beeld":"inktvis#5","ms":600},{"beeld":"inktvis#2","ms":260},{"geluid":"bubbel"},{"beeld":"inktvis#0","ms":100}]},
+  {"id":"kasteel","ding":"kasteel","geluid":"plof","doet":[{"schud":1},{"deeltjes":"stof"},{"beeld":"kasteel#1","ms":700},{"beeld":"kasteel#0","ms":300},{"beeld":"kasteel#2","ms":900},{"geluid":"piep"},{"beeld":"kasteel#0","ms":100}],"derde_zin":"Stil! Ik ben een kasteel.","derde":[{"beeld":"kasteel#2","ms":400},{"geluid":"schuiffluit_op"},{"schud":2},{"beeld":"kasteel#3","ms":300},{"deeltjes":"stof"},{"schuif":[-6,3],"ms":170},{"beeld":"kasteel#4","ms":60},{"schuif":[-6,3],"ms":170},{"beeld":"kasteel#3","ms":60},{"schuif":[-6,3],"ms":170},{"beeld":"kasteel#5","ms":500},{"beeld":"kasteel#4","ms":60},{"schuif":[6,-3],"ms":170},{"beeld":"kasteel#3","ms":60},{"schuif":[6,-3],"ms":170},{"beeld":"kasteel#4","ms":60},{"schuif":[6,-3],"ms":170},{"beeld":"kasteel#5","ms":260},{"geluid":"plof"},{"beeld":"kasteel#0","ms":100},{"deeltjes":"stof"}]},
+  {"id":"parasol","ding":"parasol","geluid":"snurk","zin":"Wie doet daar het licht uit?","doet":[{"schud":1},{"beeld":"parasol#2","ms":160},{"geluid":"plof"},{"beeld":"parasol#3","ms":900},{"beeld":"parasol#4","ms":500},{"beeld":"parasol#5","ms":420},{"beeld":"parasol#4","ms":420},{"geluid":"schuiffluit_op"},{"beeld":"parasol#2","ms":130},{"beeld":"parasol#6","ms":1200},{"geluid":"gaap"},{"beeld":"parasol#0","ms":100}]},
+  {"id":"bal","ding":"bal","geluid":"bubbel","doet":[{"beeld":"bal#1","ms":420},{"beeld":"bal#2","ms":480},{"geluid":"spetter"},{"beeld":"bal#3","ms":170},{"beeld":"bal#4","ms":260},{"deeltjes":"druppel"},{"beeld":"bal#3","ms":170},{"beeld":"bal#4","ms":260},{"beeld":"bal#5","ms":170},{"geluid":"stuiter"},{"beeld":"bal#6","ms":1000},{"beeld":"bal#1","ms":320},{"geluid":"plons"},{"beeld":"bal#0","ms":100}]},
+  {"id":"meeuw","ding":"meeuw","geluid":"meeuw","zin":"Dat is geen vis! Wel lekker.","doet":[{"beeld":"meeuw#1","ms":420},{"geluid":"vleugels"},{"beeld":"meeuw#2","ms":20},{"schuif":[-12,-8],"ms":150},{"beeld":"meeuw#3","ms":20},{"schuif":[-14,-4],"ms":150},{"beeld":"meeuw#2","ms":20},{"schuif":[-14,8],"ms":160},{"beeld":"meeuw#3","ms":20},{"schuif":[-8,32],"ms":260},{"geluid":"plons"},{"deeltjes":"druppel"},{"beeld":"meeuw#4","ms":20},{"schuif":[8,-20],"ms":190},{"beeld":"meeuw#5","ms":20},{"schuif":[14,-14],"ms":170},{"beeld":"meeuw#4","ms":20},{"schuif":[14,-2],"ms":160},{"beeld":"meeuw#5","ms":20},{"schuif":[12,8],"ms":160},{"beeld":"meeuw#6","ms":700},{"hop":5},{"geluid":"plof"},{"beeld":"meeuw#7","ms":1300},{"geluid":"slurp"},{"beeld":"meeuw#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_hout","x":62,"z":70,"y":0,"achter":""},
+  {"id":"bij_poel","x":97,"z":66,"y":0,"achter":""},
+  {"id":"bij_kasteel","x":138,"z":92,"y":0,"achter":""},
+  {"id":"bij_bord","x":57,"z":36,"y":0,"achter":""},
+  {"id":"badlaken","x":92,"z":138,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[342,71,52],[318,177,34],[196,122,22],[232,134,38],[268,134,38],[300,118,30],[206,186,42],[246,206,54],[286,200,36]]}
+}
