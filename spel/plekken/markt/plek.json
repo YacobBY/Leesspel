@@ -1,0 +1,54 @@
+{
+ "id":"markt",
+ "naam":"De markt",
+ "gebied":"dorp",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[150,112],
+ "geluid":"markt",
+ "vloer":[[4,2],[62,2],[84,24],[130,60],[172,104],[140,136],[104,160],[60,126],[34,102],[4,70]],
+ "staan":{"speler":[101,92,2],"maatje":[104,116,2],"gast":[60,86,0]},
+ "uitgangen":[
+  {"id":"molen","naar":"molen","vlak":[134,80,44,50],"loop":[12,12],"richting":"achter"},
+  {"id":"bakkerij","naar":"bakkerij","vlak":[82,86,36,56],"loop":[9,25],"richting":"deur"},
+  {"id":"post","naar":"post","vlak":[186,86,36,56],"loop":[26,9],"richting":"deur"},
+  {"id":"vijver","naar":"vijver","vlak":[234,246,36,56],"loop":[112,62],"richting":"rechts"},
+  {"id":"kermis","naar":"kermis","vlak":[0,222,36,54],"loop":[44,104],"richting":"links"}
+ ],
+ "blok":[[-2,63,5,91],[-2,43,5,63],[-2,16,5,43],[16,-2,46,5],[46,-2,70,5],[44,50,65,71],[21,71,34,97],[71,35,97,48],[126,87,145,105],[87,130,91,151],[39,5,42,8]],
+ "dingen":[
+  {"id":"put","plaat":"put#0","x":54.0,"z":60.0,"y":0,"d":0,"ver":false,"beeld":["put#0"],"ms":120,"lus":false,"avond":"put#0@avond"},
+  {"id":"haan","plaat":"haan#0","x":54.0,"z":60.0,"y":46,"d":14,"ver":false,"beeld":["haan#0"],"ms":120,"lus":false,"avond":"haan#0@avond"},
+  {"id":"kaas","plaat":"kaas#0","x":29.0,"z":84.0,"y":10,"d":4,"ver":false,"beeld":["kaas#0"],"ms":120,"lus":false,"avond":"kaas#0@avond"},
+  {"id":"kraam","plaat":"kraam#0","x":84.0,"z":42.0,"y":0,"d":0,"ver":false,"beeld":["kraam#0"],"ms":120,"lus":false,"avond":"kraam#0@avond"},
+  {"id":"kar","plaat":"kar#0","x":134.0,"z":96.0,"y":0,"d":0,"ver":false,"beeld":["kar#0"],"ms":120,"lus":false,"avond":"kar#0@avond"},
+  {"id":"feestbord","plaat":"feestbord#0","x":88.0,"z":140.0,"y":0,"d":0,"ver":false,"beeld":["feestbord#0"],"ms":120,"lus":false,"avond":"feestbord#0@avond"},
+  {"id":"brievenbus","plaat":"brievenbus#0","x":40.0,"z":6.0,"y":0,"d":0,"ver":false,"beeld":["brievenbus#0"],"ms":120,"lus":false,"avond":"brievenbus#0@avond"},
+  {"id":"luik","plaat":"luik#0","x":2.0,"z":46.0,"y":29,"d":0,"ver":true,"beeld":["luik#0"],"ms":120,"lus":false,"avond":"luik#0@avond"},
+  {"id":"vlag","plaat":"vlag_slap#0","x":1.0,"z":18.0,"y":42,"d":12,"ver":false,"beeld":["vlag_slap#0"],"ms":120,"lus":false},
+  {"id":"duif","plaat":"duif#0","x":21.0,"z":77.0,"y":32,"d":24,"ver":false,"beeld":["duif#0","duif#1","duif#2"],"ms":420,"lus":true},
+  {"id":"drup","plaat":"drup#0","x":54.0,"z":60.0,"y":16,"d":1,"ver":false,"beeld":["drup#0","drup#1","drup#2","drup#3","drup#4","drup#5"],"ms":260,"lus":true},
+  {"id":"rook","plaat":"rook#0","x":-8.0,"z":57.0,"y":58,"d":0,"ver":true,"beeld":["rook#0","rook#1","rook#2","rook#3"],"ms":300,"lus":true},
+  {"id":"vlinder","plaat":"vlinder#0","x":92.0,"z":50.0,"y":22,"d":10,"ver":false,"beeld":["vlinder#0","vlinder#1"],"ms":170,"lus":true},
+  {"id":"molentje","plaat":"molentje#0","x":5.0,"z":-3.0,"y":0,"d":0,"ver":true,"beeld":["molentje#0"],"ms":120,"lus":false},
+  {"id":"vast_7","plaat":"kraam~7","x":28.0,"z":84.0,"y":0,"d":0,"ver":false,"beeld":["kraam~7"],"ms":0,"lus":false,"avond":"kraam~7@avond_7"}
+ ],
+ "grapjes":[
+  {"id":"haan","ding":"haan","geluid":"zwiep","doet":[{"beeld":"haan#1","ms":90},{"beeld":"haan#2","ms":90},{"beeld":"haan#3","ms":90},{"beeld":"haan#0","ms":90},{"beeld":"haan#1","ms":130},{"beeld":"haan#2","ms":170},{"beeld":"haan#3","ms":230},{"beeld":"haan#0","ms":100},{"schud":2},{"deeltjes":"ster"}],"derde_zin":"Nu even niet kijken!","derde":[{"beeld":"haan#1","ms":70},{"beeld":"haan#2","ms":70},{"beeld":"haan#3","ms":70},{"beeld":"haan#4","ms":500},{"geluid":"toeter"},{"beeld":"haan#5","ms":900},{"beeld":"haan#6","ms":300},{"schud":1},{"beeld":"haan#7","ms":500},{"geluid":"plop"},{"beeld":"haan#8","ms":160},{"beeld":"haan#9","ms":120},{"geluid":"krak"},{"beeld":"haan#10","ms":500},{"geluid":"piep"},{"beeld":"haan#11","ms":1600},{"beeld":"haan#0","ms":100}]},
+  {"id":"put","ding":"put","geluid":"ketting","zin":"Dag! Is dit de zee?","doet":[{"beeld":"put#1","ms":260},{"geluid":"plons"},{"beeld":"put#2","ms":220},{"beeld":"put#1","ms":240},{"beeld":"put#3","ms":300},{"geluid":"plop"},{"beeld":"put#4","ms":260},{"beeld":"put#5","ms":260},{"beeld":"put#4","ms":260},{"beeld":"put#5","ms":500},{"beeld":"put#3","ms":200},{"beeld":"put#1","ms":260},{"geluid":"plons"},{"beeld":"put#2","ms":260},{"beeld":"put#0","ms":100}]},
+  {"id":"kaas","ding":"kaas","geluid":"giechel","zin":"Sst! Wij zijn de gaten.","doet":[{"beeld":"kaas#1","ms":500},{"beeld":"kaas#2","ms":500},{"beeld":"kaas#4","ms":600},{"beeld":"kaas#3","ms":160},{"beeld":"kaas#2","ms":700},{"beeld":"kaas#3","ms":160},{"beeld":"kaas#0","ms":100}]},
+  {"id":"kar","ding":"kar","geluid":"rommel","zin":"Staat deze mij goed?","doet":[{"schud":2},{"beeld":"kar#1","ms":350},{"beeld":"kar#2","ms":900},{"geluid":"plop"},{"beeld":"kar#3","ms":900},{"geluid":"plop"},{"beeld":"kar#4","ms":900},{"beeld":"kar#5","ms":500},{"beeld":"kar#1","ms":250},{"beeld":"kar#0","ms":100}]},
+  {"id":"luik","ding":"luik","geluid":"klop","zin":"Het is dag. Dus ik slaap!","doet":[{"beeld":"luik#1","ms":350},{"geluid":"knars"},{"beeld":"luik#2","ms":600},{"beeld":"luik#3","ms":700},{"geluid":"gaap"},{"beeld":"luik#4","ms":600},{"beeld":"luik#2","ms":500},{"geluid":"bonk"},{"beeld":"luik#0","ms":100},{"schud":1}]},
+  {"id":"brievenbus","ding":"brievenbus","geluid":"hap","zin":"Mmm! Die brief was lekker.","doet":[{"beeld":"brievenbus#1","ms":300},{"beeld":"brievenbus#2","ms":400},{"beeld":"brievenbus#3","ms":300},{"beeld":"brievenbus#4","ms":250},{"beeld":"brievenbus#1","ms":200},{"beeld":"brievenbus#4","ms":500},{"geluid":"hik"},{"beeld":"brievenbus#5","ms":700},{"beeld":"brievenbus#0","ms":100}]},
+  {"id":"duif","ding":"duif","geluid":"vleugels","doet":[{"beeld":"duif#3","ms":160},{"beeld":"duif#4","ms":60},{"schuif":[-26,-60],"ms":420},{"weg":true},{"wacht":700},{"beeld":"duif#5","ms":60},{"terug":true},{"wacht":900},{"geluid":"hap"},{"beeld":"duif#6","ms":700},{"geluid":"hik"},{"beeld":"duif#7","ms":180},{"hop":5},{"beeld":"duif#6","ms":500},{"beeld":"duif#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_put","x":70,"z":66,"y":0,"achter":""},
+  {"id":"bij_kaas","x":44,"z":90,"y":0,"achter":""},
+  {"id":"onder_bord","x":98,"z":140,"y":0,"achter":""},
+  {"id":"bij_hoeden","x":78,"z":58,"y":0,"achter":""},
+  {"id":"bij_kar","x":112,"z":100,"y":0,"achter":"kar"},
+  {"id":"stoep_bakker","x":4,"z":34,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[138,186,70],[82,126,46],[204,121,46],[38,180,52],[234,194,52],[74,242,54],[202,254,54],[138,258,60]]}
+}
