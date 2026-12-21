@@ -24,7 +24,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De bijenwei", "gebied": "heuvels", "geluid": "weide", "avond": true,
 		"vloer": vloer,
-		"staan": {"speler": _vx(144, 304) + [1], "maatje": _vx(106, 276) + [1], "gast": _vx(168, 242) + [3]},
+		"staan": {"speler": _vx(140, 298) + [0], "maatje": _vx(174, 338) + [3], "gast": _vx(172, 248) + [3]},
 		"uitgangen": [
 			{"id": "moestuin", "naar": "moestuin", "vlak": [0, 262, 36, 56], "loop": _vx(18, 294), "richting": "links"},
 			{"id": "bosrand", "naar": "bosrand", "vlak": [234, 228, 36, 58], "loop": _vx(252, 262), "richting": "rechts"}],
@@ -111,7 +111,7 @@ func bouw() -> void:
 	zet("oude_boom", BOOM.x, BOOM.y, {"blok": [62, 17, 77, 31]})
 	blok.append([67, 46, 72, 51])
 	ding("schommel", "schommel", BOOM.x, BOOM.y + 15, 13, {"lus": false, "d": 6})
-	ding("appel", "valappel", _vx(209, 226)[0], _vx(209, 226)[1], 8, {"als": "appel", "lus": false, "blok": false, "d": 22, "p": {"hoog": 57}})
+	ding("appel", "valappel", _vx(200, 226)[0], _vx(200, 226)[1], 8, {"als": "appel", "lus": false, "blok": false, "d": 22, "p": {"hoog": 57}})
 	# --- het kraampje
 	zet("kraam", 57, 105)
 	ding("vat", "vat", 61, 86, 8, {"lus": false})
