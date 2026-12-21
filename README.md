@@ -150,6 +150,16 @@ uitwijzen.
 de helft van de geluidsduur. De telefoon houdt het dus bij. 6 van 7 woorden:
 "rent" werd "rijt". Eén zin is te weinig voor een oordeel over de kwaliteit.
 
+**Rechtzetting (2026-12-21): de verwachte tekst deed bij die meting niets.** De
+proefpagina zoekt met `beam` 1 en die stand slaat de meegegeven tekst over. Bij
+een grotere `beam` gooit tinyasr gewone woorden er zelf uit ("die ken ik al").
+Harder zetten helpt dus niet; er komt een eigen bouw van tinyasr waarin de
+zinnen op het scherm wel meetellen. Ook zegt "rekentijd de helft van de
+geluidsduur" niets over de marge: tinyasr past zijn werk aan het toestel aan.
+
+**Keuze van de eigenaar (2026-12-21): voorlopig tinyasr.** Vervangen kan later;
+het spel praat er daarom mee via een vaste aansluiting.
+
 **Nog te doen: tinyasr en Vosk op de S23 meten, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
 agent geven. Daarna kiezen: live meekleuren, of per zin.
