@@ -108,7 +108,53 @@ async function laadVosk(voortgang) {
   };
 }
 
+/**
+ * tinyasr stroomt echt: het geeft tijdens het praten vaste woorden ("commit") en een
+ * voorlopig staartje ("partial").  De woorden op het scherm gaan mee als verwachte tekst.
+ */
+function laadTinyasr(voortgang) {
+  const werker = new Worker(new URL('tinyasr-werker.js', location.href));
+  let sessie = null, nr = 0;
+  return new Promise((ok, mis) => {
+    werker.onerror = (e) => mis(new Error(e.message || 'de rekendraad start niet'));
+    werker.onmessage = ({ data: m }) => {
+      if (m.soort === 'voortgang') voortgang(m.per);
+      else if (m.soort === 'fout') { if (sessie?.mis) sessie.mis(new Error(m.fout)); else mis(new Error(m.fout)); }
+      else if (m.soort === 'geladen') ok({ draden: m.draden, begin });
+      else if (sessie && m.nr === sessie.nr) sessie.op(m);
+    };
+    werker.postMessage({ soort: 'laad', lib: new URL('lib/tinyasr/', location.href).href,
+      modellen: new URL('modellen/', location.href).href, model: 'nl-sv-no-da-is-af.tzf' });
+  });
+  function begin({ woorden, opTekst }) {
+    const vast = [];
+    let los = [], klaar = null;
+    const tekst = () => [...vast, ...los].map((w) => w.text ?? w).join(' ').replace(/\s+/g, ' ').trim();
+    const verwerk = (gebeurd) => {
+      for (const g of gebeurd) {
+        if (g.type === 'commit') { vast.push(...g.words); los = []; }
+        else if (g.type === 'replace') { vast.splice(0, vast.length, ...g.words); los = []; }
+        else if (g.type === 'partial') los = [...(g.open || []), ...(g.tail || [])];
+      }
+    };
+    const s = { nr: ++nr, mis: null, op(m) {
+      verwerk(m.gebeurd);
+      if (m.soort === 'klaar') klaar?.({ tekst: tekst(), passen: m.audioS > 0 ? [{ audioS: m.audioS, rekenMs: m.rekenMs }] : [] });
+      else opTekst(tekst(), {});
+    } };
+    sessie = s;
+    werker.postMessage({ soort: 'begin', taal: 'nl', verwacht: [...new Set(woorden)].join(' ') });
+    return {
+      voed(stuk) { werker.postMessage({ soort: 'geluid', nr: s.nr, pcm: stuk }); },
+      einde() { return new Promise((ok, mis) => { klaar = ok; s.mis = mis; werker.postMessage({ soort: 'einde', nr: s.nr }); }); },
+    };
+  }
+}
+
 export const HERKENNERS = [
+  { id: 'tinyasr', naam: 'tinyasr', maat: '40 MB', gpu: false,
+    uitleg: 'Nieuw en klein. Loopt live mee en kent de zinnen op het scherm.',
+    laad: (v) => laadTinyasr(v) },
   { id: 'parakeet-gpu', naam: 'Parakeet v3 op de grafische chip', maat: '1,3 GB', gpu: true,
     uitleg: 'De hoofdroute. Heeft WebGPU nodig.',
     laad: (v) => laadParakeet('hub', { backend: 'webgpu', encoderQuant: 'fp16' }, v) },
