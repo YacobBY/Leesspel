@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm ci --ignore-scripts
 npx esbuild src/proef.js --bundle --format=esm --outfile=app.js --target=es2022 --minify --sourcemap
+npx esbuild src/werker.js --bundle --format=esm --outfile=werker.js --target=es2022 --minify --sourcemap
 mkdir -p lib/ort modellen
 cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.{mjs,wasm} lib/ort/
 cp node_modules/vosk-browser/dist/vosk.js lib/
