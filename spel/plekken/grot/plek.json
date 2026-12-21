@@ -7,14 +7,14 @@
  "oorsprong":[135,96],
  "geluid":"grot",
  "vloer":[[17,71],[19,49],[41,69],[54,74],[69,67],[77,51],[70,30],[57,9],[73,9],[99,35],[103,51],[119,85],[143,107],[107,143],[75,113],[52,88],[33,83]],
- "staan":{"speler":[88,100,1],"maatje":[115,107,2],"gast":[89,61,3]},
+ "staan":{"speler":[80,94,0],"maatje":[113,107,3],"gast":[92,68,3]},
  "uitgangen":[
   {"id":"strand","naar":"strand","vlak":[18,88,58,92],"loop":[24,68],"richting":"links"},
   {"id":"tunnel","naar":"tunnel","vlak":[226,98,44,76],"loop":[68,16],"richting":"achter"}
  ],
  "blok":[[13,43,21,51],[89,117,98,125],[111,58,141,92]],
  "dingen":[
-  {"id":"tekening","plaat":"tekening#0","x":16.75,"z":27.25,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false},
+  {"id":"tekening","plaat":"tekening#0","x":16.75,"z":27.25,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false,"avond":"tekening#0"},
   {"id":"wormen","plaat":"wormen#0","x":-42.75,"z":2.75,"y":0,"d":0,"ver":true,"beeld":["wormen#0"],"ms":120,"lus":false,"avond":"wormen#0"},
   {"id":"vleermuis","plaat":"vleermuis#0","x":-48.0,"z":-27.0,"y":0,"d":0,"ver":true,"beeld":["vleermuis#0","vleermuis#1"],"ms":900,"lus":true},
   {"id":"kleintje","plaat":"kleintje#0","x":-30.5,"z":-44.5,"y":0,"d":0,"ver":true,"beeld":["kleintje#0","kleintje#1"],"ms":700,"lus":true},
@@ -44,5 +44,5 @@
   {"id":"bij_de_gang","x":66,"z":22,"y":0,"achter":""},
   {"id":"bij_kopje","x":108,"z":126,"y":0,"achter":"kopje"}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[179,114,150],[179,166,96],[245,125,34],[113,56,22]]}
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[179,114,210],[179,166,96],[245,125,34],[113,56,22]]}
 }

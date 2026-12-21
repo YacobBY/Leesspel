@@ -12,7 +12,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De glinstergrot", "gebied": "diep", "binnen": true, "geluid": "grot", "avond": true,
 		"vloer": _vox([[26, 184], [74, 164], [80, 206], [96, 224], [140, 232], [186, 224], [216, 196], [232, 162], [262, 178], [262, 230], [240, 250], [204, 300], [206, 346], [64, 346], [60, 284], [62, 236], [36, 212]]),
-		"staan": {"speler": _sta(112, 284, 1), "maatje": _sta(152, 318, 2), "gast": _sta(190, 246, 3)},
+		"staan": {"speler": _sta(106, 270, 0), "maatje": _sta(148, 316, 3), "gast": _sta(182, 256, 3)},
 		"uitgangen": [
 			{"id": "strand", "naar": "strand", "vlak": [18, 88, 58, 92], "loop": _sta(48, 188), "richting": "links"},
 			{"id": "tunnel", "naar": "tunnel", "vlak": [226, 98, 44, 76], "loop": _sta(238, 180), "richting": "achter"}],
@@ -80,18 +80,20 @@ func bouw() -> void:
 	grond("eigen/vloer", 100, {"zij": "rots/grot"})
 	var meer := samen(ovaal(48, 42, 24, 24), ovaal(46, 22, 14, 15)).ruw(3.0, 14.0, 3)
 	water(meer, {"soort": "eigen/meer", "diep": 6, "oever": "", "zij": "rots/grot"})
-	pad([[66, 14], [74, 30], [84, 52], [90, 74], [92, 98]], 16, "eigen/pad", {"rafel": 0.8})
-	vlak(zonder(_pix([[14, 176], [76, 144], [82, 168], [94, 210], [120, 246], [150, 268], [128, 276], [92, 262], [58, 240], [30, 212]]).ruw(3.0, 9.0), meer), "eigen/zand", {"rafel": 0.5})
+	pad([[66, 14], [74, 30], [84, 52], [91, 74], [92, 92]], 16, "eigen/pad", {"rafel": 0.8})
+	vlak(zonder(_pix([[14, 176], [76, 144], [82, 168], [92, 206], [108, 232], [122, 250], [120, 266], [102, 270], [80, 258], [56, 238], [30, 212]]).ruw(3.0, 9.0), meer), "eigen/zand", {"rafel": 0.5})
 	_knip(_pix([[-20, 196], [20, 176], [80, 146], [110, 141], [150, 137], [200, 137], [226, 146], [300, 183], [300, 500], [-20, 500]]).ruw(1.6, 8.0))
 	var zwak: WeakRef = weakref(self)                 # niet vasthouden, anders ruimt Godot de plek nooit op
 	na_grond(func() -> void:
 		var hier = zwak.get_ref()
 		Wand.voet(hier)
+		Wand.spoor(hier)
 		Wand.spiegel(hier, hier._plaat("kristal", {}), hier.pixel(46, 24)))
 	Water.beweeg(self, {"soort": "grot"})
 	# --- achteraan
 	_wand_vast("hert", 112, 107)
 	_wand_ding("tekening", "tekening", 114, 140, 6)
+	dingen[-1]["avond"] = "tekening#0"
 	_wand_ding("wormen", "wormen", 44, 56, 5)
 	dingen[-1]["avond"] = "wormen#0"
 	Licht.schijn(self, voxel(112, 58).x, voxel(112, 58).y, 30, {"y": 0.01, "sterk": 0.22, "kleur": Color("#F7B3B0")})
@@ -121,7 +123,7 @@ func bouw() -> void:
 	zet("kei", 30, 59, {"p": {"zaad": 3, "maat": 0.6}, "blok": false})
 	vooraan("voorrand", 0, 0)
 	# --- in de avond: de steen, de kaars en de lampen
-	lichtje(46, 24, 26, 150, Palet.MINT[1])
+	lichtje(46, 24, 26, 210, Palet.MINT[1])
 	lichtje(46, 24, 0, 96, Palet.MINT[1])
 	lichtje(63, 8, 21, 34)
 	lichtje(voxel(113, 56).x, voxel(113, 56).y, 0, 22)
@@ -158,7 +160,7 @@ func _verre_kust() -> void:
 	for x in range(-3, 13): _buiten(41 + x, 106 - int(x * 0.2), ho[2])
 	for y in range(107, 125):
 		var w := 11 - int(absf(y - 112.0) * 0.55) - (y / 3) % 2
-		for x in range(0, w): _buiten(38 + int((131 - y) * 0.12) + x, y - int(x * 0.2), Palet.WITHOUT[0 if x % 5 > 1 else 2])
+		for x in range(0, w): _buiten(38 + int((131 - y) * 0.12) + x, y - int(x * 0.2), Palet.MINT[2] if x > 2 and x < 7 and y > 110 and y < 116 else Palet.WITHOUT[0 if x % 5 > 1 else 2])   # met de groene lap van het echte wrak
 
 func _wand_vast(naam: String, px: int, py: int) -> void:
 	var v := voxel(px, py)

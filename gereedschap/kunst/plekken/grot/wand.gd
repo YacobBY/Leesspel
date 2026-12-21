@@ -222,6 +222,47 @@ static func voet(plek) -> void:
 				plek._kl[i + d * plek.b] = Art._donker(plek._kl[i + d * plek.b], Vector3(f, f, minf(1.0, f + 0.05)))
 			break
 
+# ------------------------------------------------------------------ het spoor uit de tunnel: het komt door de poort, buigt om het meer heen en houdt dan op
+
+const SPOOR := [Vector2(61, -4), Vector2(61, 3), Vector2(62.5, 7), Vector2(66, 12), Vector2(71, 17.5), Vector2(77, 23.5), Vector2(83, 29.5)]
+
+## [opzij van het midden, hoe ver langs het spoor]; x en z in voxels.
+static func _langs(q: Vector2) -> Vector2:
+	var af := 0.0
+	var beste := Vector2(99, 0)
+	for i in SPOOR.size() - 1:
+		var a: Vector2 = SPOOR[i]
+		var r: Vector2 = SPOOR[i + 1] - a
+		var t := clampf((q - a).dot(r) / r.length_squared(), 0.0, 1.0)
+		var d := (q - a - r * t).length()
+		if d < absf(beste.x): beste = Vector2(d * (1.0 if r.cross(q - a) > 0.0 else -1.0), af + r.length() * t)
+		af += r.length()
+	return beste
+
+static func _rail(plek, x: int, y: int) -> bool:
+	var v: Vector2 = plek.voxel(x, y)
+	var s := _langs(v)
+	return absf(absf(s.x) - 5.0) < 0.62 and s.y > 0.2 and s.y < (35.0 if s.x > 0.0 else 38.5)
+
+## Aanroepen met na_grond().
+static func spoor(plek) -> void:
+	for y in range(136, 222):
+		for x in range(170, plek.b):
+			var i: int = y * plek.b + x
+			var gang: bool = plek._laag[i] == plek.MUUR and _gang(x, y).a > 0.0 and voet_rechts(x) - y < 8.0
+			if plek._laag[i] != plek.GROND and not gang: continue
+			var d := 0.62 if gang else (0.82 if y < 172 else 1.0)
+			var k: Color
+			if _rail(plek, x, y): k = Color("#D9D2DC")
+			elif _rail(plek, x, y - 1) or _rail(plek, x + 1, y): k = Color("#6B5F86")
+			else:
+				var s := _langs(plek.voxel(x, y))
+				var om := fposmod(s.y + 1.0, 7.0)
+				if absf(s.x) > 8.0 - Ruis.punt(floori(s.y / 7.0), 1, 3) * 1.5 or om > 3.4 or s.y < 0.2 or s.y > 38.0: continue
+				k = Palet.HOUT[5] if om > 2.7 else (Palet.HOUT[4] if Ruis.vlek(s.x * 0.6, s.y * 3.0, 3.0, 6) > 0.45 else Palet.HOUT[3])
+				k = k.lerp(RAMP[2], 0.25)
+			plek._kl[i] = Art.rgb(Color(k.r * d, k.g * d, minf(1.0, k.b * d * 1.04)))
+
 ## De glinstersteen spiegelt in het meer: `pl` op zijn kop, met een golfje. `m` = de pixel van zijn voet.
 static func spiegel(plek, pl, m: Vector2i) -> void:
 	for y in range(m.y - 20, m.y + 60):
