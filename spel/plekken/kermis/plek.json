@@ -1,0 +1,48 @@
+{
+ "id":"kermis",
+ "naam":"De kermis",
+ "gebied":"feest",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[146,98],
+ "geluid":"kermis",
+ "vloer":[[18,62],[60,62],[62,24],[70,22],[78,44],[104,44],[150,92],[156,100],[116,140],[84,120],[84,108],[50,108],[14,82]],
+ "staan":{"speler":[95,107,0],"maatje":[123,114,3],"gast":[80,73,3]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt","vlak":[234,224,36,44],"loop":[102,50],"richting":"rechts"},
+  {"id":"station","naar":"station","vlak":[0,126,34,58],"loop":[19,79],"richting":"links"}
+ ],
+ "blok":[[17,17,64,64],[72,26,86,46],[20,53,24,74],[136,89,147,100]],
+ "dingen":[
+  {"id":"tentdeur","plaat":"tentdeur#0","x":22.0,"z":-12.0,"y":0,"d":36,"ver":false,"beeld":["tentdeur#0"],"ms":120,"lus":false,"avond":"tentdeur#0@avond"},
+  {"id":"draaimolen","plaat":"draaimolen#0","x":40.0,"z":40.0,"y":0,"d":0,"ver":false,"beeld":["draaimolen#0"],"ms":120,"lus":false,"avond":"draaimolen#0@avond"},
+  {"id":"jut","plaat":"jut#0","x":79.0,"z":30.0,"y":0,"d":8,"ver":false,"beeld":["jut#0"],"ms":120,"lus":false,"avond":"jut#0@avond"},
+  {"id":"kermisbord","plaat":"kermisbord#0","x":21.0,"z":63.0,"y":0,"d":0,"ver":false,"beeld":["kermisbord#0"],"ms":120,"lus":false,"avond":"kermisbord#0@avond"},
+  {"id":"suikerspin","plaat":"suikerspin#0","x":72.0,"z":132.0,"y":32,"d":4,"ver":false,"beeld":["suikerspin#0"],"ms":120,"lus":false,"avond":"suikerspin#0@avond"},
+  {"id":"ballonnen","plaat":"ballonnen#0","x":141.0,"z":94.0,"y":5,"d":2,"ver":false,"beeld":["ballonnen#0","ballonnen#1","ballonnen#2","ballonnen#3"],"ms":420,"lus":true},
+  {"id":"reuzenrad","plaat":"reuzenrad_draait#0","x":-38.5,"z":10.5,"y":0,"d":0,"ver":true,"beeld":["reuzenrad_draait#0"],"ms":120,"lus":false,"avond":"reuzenrad_draait#0@avond"},
+  {"id":"daklampjes","plaat":"daklampjes#0","x":40.0,"z":40.0,"y":28,"d":3,"ver":false,"beeld":["daklampjes#0","daklampjes#1","daklampjes#2"],"ms":420,"lus":true},
+  {"id":"snoer_a","plaat":"snoer_a#0","x":-85.5,"z":-10.5,"y":0,"d":0,"ver":true,"beeld":["snoer_a#0","snoer_a#1","snoer_a#2"],"ms":640,"lus":true},
+  {"id":"snoer_b","plaat":"snoer_b#0","x":-25.0,"z":-59.0,"y":0,"d":0,"ver":true,"beeld":["snoer_b#0","snoer_b#1","snoer_b#2"],"ms":640,"lus":true},
+  {"id":"vast_4","plaat":"molendak~4","x":40.0,"z":40.0,"y":28,"d":2,"ver":false,"beeld":["molendak~4"],"ms":0,"lus":false,"avond":"molendak~4@avond_4"},
+  {"id":"vast_5","plaat":"jut_toren","x":79.0,"z":30.0,"y":0,"d":0,"ver":false,"beeld":["jut_toren"],"ms":0,"lus":false,"avond":"jut_toren@avond_5"},
+  {"id":"vast_6","plaat":"suikerwagen~6","x":73.0,"z":132.0,"y":0,"d":0,"ver":false,"beeld":["suikerwagen~6"],"ms":0,"lus":false,"avond":"suikerwagen~6@avond_6"},
+  {"id":"vast_7","plaat":"kistje","x":141.0,"z":94.0,"y":0,"d":0,"ver":false,"beeld":["kistje"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"draaimolen","ding":"draaimolen","vlak":[86,92,120,116],"geluid":"knars","zin":"Ho! Niet zo snel!","doet":[{"beeld":"draaimolen#1","ms":350},{"beeld":"draaimolen#2","ms":380},{"beeld":"draaimolen#3","ms":700},{"geluid":"piep"},{"beeld":"draaimolen#2","ms":380},{"beeld":"draaimolen#1","ms":900},{"beeld":"draaimolen#0","ms":100}],"derde_zin":"Dan duw ik zelf wel.","derde":[{"beeld":"draaimolen#4","ms":600},{"beeld":"draaimolen#5","ms":400},{"beeld":"draaimolen#4","ms":250},{"beeld":"draaimolen#5","ms":300},{"geluid":"draaiorgel"},{"beeld":"draaimolen_draait#0","ms":130},{"beeld":"draaimolen_draait#1","ms":122},{"beeld":"draaimolen_draait#2","ms":114},{"beeld":"draaimolen_draait#3","ms":106},{"beeld":"draaimolen_draait#4","ms":98},{"beeld":"draaimolen_draait#5","ms":90},{"beeld":"draaimolen_draait#6","ms":82},{"beeld":"draaimolen_draait#7","ms":74},{"beeld":"draaimolen_draait#8","ms":66},{"beeld":"draaimolen_draait#9","ms":58},{"beeld":"draaimolen_draait#10","ms":58},{"beeld":"draaimolen_draait#11","ms":58},{"beeld":"draaimolen_draait#0","ms":58},{"beeld":"draaimolen_draait#1","ms":58},{"beeld":"draaimolen_draait#2","ms":58},{"beeld":"draaimolen_draait#3","ms":58},{"beeld":"draaimolen_draait#4","ms":58},{"beeld":"draaimolen_draait#5","ms":58},{"beeld":"draaimolen_draait#6","ms":58},{"beeld":"draaimolen_draait#7","ms":58},{"beeld":"draaimolen_draait#8","ms":58},{"beeld":"draaimolen_draait#9","ms":58},{"beeld":"draaimolen_draait#10","ms":58},{"beeld":"draaimolen_draait#11","ms":58},{"beeld":"draaimolen_draait#0","ms":58},{"beeld":"draaimolen_draait#1","ms":70},{"beeld":"draaimolen_draait#2","ms":82},{"beeld":"draaimolen_draait#3","ms":94},{"beeld":"draaimolen_draait#4","ms":106},{"beeld":"draaimolen_draait#5","ms":118},{"beeld":"draaimolen_draait#6","ms":130},{"beeld":"draaimolen_draait#7","ms":142},{"beeld":"draaimolen_draait#8","ms":154},{"beeld":"draaimolen_draait#9","ms":166},{"beeld":"draaimolen_draait#10","ms":178},{"beeld":"draaimolen_draait#11","ms":190},{"geluid":"plof"},{"beeld":"draaimolen#6","ms":1500},{"deeltjes":"ster"},{"beeld":"draaimolen#0","ms":100}]},
+  {"id":"tent","ding":"tentdeur","vlak":[176,58,64,92],"geluid":"trommel","zin":"Hier komt de sterke reus!","doet":[{"beeld":"tentdeur#1","ms":700},{"beeld":"tentdeur#2","ms":500},{"beeld":"tentdeur#3","ms":800},{"geluid":"piep"},{"beeld":"tentdeur#4","ms":700},{"geluid":"toeter"},{"beeld":"tentdeur#5","ms":600},{"beeld":"tentdeur#6","ms":260},{"beeld":"tentdeur#5","ms":500},{"deeltjes":"ster"},{"beeld":"tentdeur#7","ms":900},{"beeld":"tentdeur#1","ms":200},{"beeld":"tentdeur#0","ms":100}]},
+  {"id":"suikerspin","ding":"suikerspin","vlak":[2,186,78,130],"geluid":"bee","zin":"Bee! Niet aan mij likken!","doet":[{"beeld":"suikerspin#1","ms":160},{"beeld":"suikerspin#3","ms":700},{"beeld":"suikerspin#4","ms":900},{"geluid":"slurp"},{"beeld":"suikerspin#5","ms":450},{"beeld":"suikerspin#4","ms":200},{"beeld":"suikerspin#5","ms":450},{"deeltjes":"hart"},{"beeld":"suikerspin#2","ms":700},{"beeld":"suikerspin#1","ms":200},{"beeld":"suikerspin#0","ms":100}]},
+  {"id":"ballonnen","ding":"ballonnen","geluid":"plof","zin":"Hee! Wie prikt daar steeds?","doet":[{"beeld":"ballonnen#4","ms":180},{"beeld":"ballonnen#5","ms":1500},{"geluid":"zucht"},{"beeld":"ballonnen#6","ms":500},{"beeld":"ballonnen#7","ms":700},{"geluid":"plop"},{"beeld":"ballonnen#0","ms":100},{"hop":3}]},
+  {"id":"jut","ding":"jut","vlak":[220,88,50,136],"geluid":"zwiep","doet":[{"beeld":"jut#1","ms":260},{"geluid":"bonk"},{"beeld":"jut#2","ms":110},{"geluid":"schuiffluit_op"},{"beeld":"jut#3","ms":160},{"beeld":"jut#4","ms":700},{"geluid":"schuiffluit_neer"},{"beeld":"jut#5","ms":420},{"beeld":"jut#0","ms":100}],"derde_zin":"Wie deed het licht uit?","derde":[{"beeld":"jut#1","ms":260},{"geluid":"bonk"},{"beeld":"jut#2","ms":80},{"beeld":"jut#3","ms":80},{"beeld":"jut#4","ms":80},{"geluid":"tring"},{"beeld":"jut#6","ms":160},{"beeld":"jut#7","ms":380},{"deeltjes":"ster"},{"geluid":"bonk"},{"beeld":"jut#8","ms":1500},{"beeld":"jut#9","ms":900},{"beeld":"jut#8","ms":400},{"beeld":"jut#0","ms":100}]},
+  {"id":"reuzenrad","ding":"reuzenrad","geluid":"krak","doet":[{"schud":2},{"hop":6},{"geluid":"rommel"},{"beeld":"reuzenrad_draait#3","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#2","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#1","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#0","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#3","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#2","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#1","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#0","ms":20},{"schuif":[-9,0],"ms":70},{"beeld":"reuzenrad_draait#3","ms":20},{"schuif":[-9,0],"ms":70},{"wacht":900},{"geluid":"boing"},{"beeld":"reuzenrad_draait#1","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#2","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#3","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#0","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#1","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#2","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#3","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#0","ms":20},{"schuif":[9,0],"ms":70},{"beeld":"reuzenrad_draait#1","ms":20},{"schuif":[9,0],"ms":70},{"hop":4},{"beeld":"reuzenrad_draait#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_molen","x":60,"z":58,"y":0,"achter":""},
+  {"id":"onder_bord","x":32,"z":76,"y":0,"achter":"kermisbord"},
+  {"id":"bij_jut","x":91,"z":49,"y":0,"achter":""},
+  {"id":"bij_wagen","x":86,"z":118,"y":0,"achter":""},
+  {"id":"bij_ballonnen","x":134,"z":104,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[146,150,92],[146,226,96],[214,126,48],[214,48,66],[44,275,66],[28,211,44],[244,111,50],[146,62,40],[244,179,40],[48,70,50]]}
+}
