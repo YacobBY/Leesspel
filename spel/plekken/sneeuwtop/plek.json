@@ -1,0 +1,49 @@
+{
+ "id":"sneeuwtop",
+ "naam":"De sneeuwtop",
+ "gebied":"hoog",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"wind",
+ "vloer":[[52,78],[52,64],[62,64],[81,75],[100,68],[110,50],[145,85],[133,111],[136,122],[121,137],[108,126],[92,124],[59,95]],
+ "staan":{"speler":[91,103,0],"maatje":[120,108,3],"gast":[95,75,3],"deur":[66,78,3]},
+ "uitgangen":[
+  {"id":"ruine","naar":"ruine","vlak":[96,318,76,42],"loop":[122,124],"richting":"voor"}
+ ],
+ "blok":[[66,112,83,129],[103,134,121,141]],
+ "dingen":[
+  {"id":"was","plaat":"was#0","x":42.0,"z":50.0,"y":0,"d":-12,"ver":false,"beeld":["was#0","was#1","was#2","was#3"],"ms":340,"lus":true},
+  {"id":"den","plaat":"den#0","x":73.0,"z":15.0,"y":0,"d":0,"ver":false,"beeld":["den#0","den#1","den#2","den#3"],"ms":300,"lus":true},
+  {"id":"raam","plaat":"raam#0","x":41.0,"z":59.0,"y":25,"d":3,"ver":false,"beeld":["raam#0"],"ms":120,"lus":false},
+  {"id":"muts","plaat":"muts#0","x":21.0,"z":67.0,"y":40,"d":30,"ver":false,"beeld":["muts#0","muts#1","muts#2","muts#3"],"ms":420,"lus":true},
+  {"id":"wolmand","plaat":"wolmand#0","x":50.0,"z":46.0,"y":0,"d":0,"ver":false,"beeld":["wolmand#0"],"ms":120,"lus":false},
+  {"id":"sneeuwpop","plaat":"sneeuwpop#0","x":74.0,"z":120.0,"y":0,"d":0,"ver":false,"beeld":["sneeuwpop#0"],"ms":120,"lus":false},
+  {"id":"slee","plaat":"slee#0","x":122.0,"z":78.0,"y":0,"d":0,"ver":false,"beeld":["slee#0"],"ms":120,"lus":false},
+  {"id":"topbord","plaat":"topbord#0","x":111.0,"z":137.0,"y":0,"d":0,"ver":false,"beeld":["topbord#0"],"ms":120,"lus":false},
+  {"id":"wak","plaat":"wak#0","x":83.0,"z":49.0,"y":0,"d":0,"ver":false,"beeld":["wak#0"],"ms":120,"lus":false},
+  {"id":"berg","plaat":"berg#0","x":15.0,"z":-7.0,"y":0,"d":0,"ver":true,"beeld":["berg#0"],"ms":120,"lus":false},
+  {"id":"vlok0","plaat":"vlokken0#0","x":78.0,"z":126.0,"y":76,"d":300,"ver":false,"beeld":["vlokken0#0","vlokken0#1","vlokken0#2","vlokken0#3","vlokken0#4","vlokken0#5","vlokken0#6","vlokken0#7"],"ms":150,"lus":true},
+  {"id":"vlok1","plaat":"vlokken1#0","x":94.0,"z":110.0,"y":58,"d":300,"ver":false,"beeld":["vlokken1#0","vlokken1#1","vlokken1#2","vlokken1#3","vlokken1#4","vlokken1#5","vlokken1#6","vlokken1#7"],"ms":190,"lus":true},
+  {"id":"vlok2","plaat":"vlokken2#0","x":109.0,"z":95.0,"y":80,"d":300,"ver":false,"beeld":["vlokken2#0","vlokken2#1","vlokken2#2","vlokken2#3","vlokken2#4","vlokken2#5","vlokken2#6","vlokken2#7"],"ms":170,"lus":true},
+  {"id":"vlok3","plaat":"vlokken0#0","x":127.0,"z":77.0,"y":62,"d":300,"ver":false,"beeld":["vlokken0#0","vlokken0#1","vlokken0#2","vlokken0#3","vlokken0#4","vlokken0#5","vlokken0#6","vlokken0#7"],"ms":210,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"muts","ding":"muts","geluid":"stoom","doet":[{"beeld":"muts#4","ms":350},{"beeld":"muts#5","ms":600},{"geluid":"poef"},{"beeld":"muts#6","ms":200},{"beeld":"muts#7","ms":700},{"beeld":"muts#8","ms":260},{"geluid":"plof"},{"deeltjes":"stof"},{"beeld":"muts#9","ms":1000},{"beeld":"muts#0","ms":100}]},
+  {"id":"sneeuwpop","ding":"sneeuwpop","geluid":"snuif","doet":[{"beeld":"sneeuwpop#1","ms":700},{"geluid":"nies"},{"deeltjes":"sneeuw"},{"beeld":"sneeuwpop#2","ms":420},{"beeld":"sneeuwpop#3","ms":900},{"geluid":"plop"},{"beeld":"sneeuwpop#4","ms":800},{"beeld":"sneeuwpop#0","ms":100}],"derde_zin":"Sst! Jij zag niets, toch?","derde":[{"beeld":"sneeuwpop#3","ms":500},{"geluid":"schuiffluit_op"},{"beeld":"sneeuwpop#5","ms":700},{"beeld":"sneeuwpop#6","ms":240},{"beeld":"sneeuwpop#7","ms":240},{"beeld":"sneeuwpop#6","ms":240},{"beeld":"sneeuwpop#7","ms":240},{"beeld":"sneeuwpop#6","ms":240},{"beeld":"sneeuwpop#7","ms":240},{"beeld":"sneeuwpop#5","ms":400},{"geluid":"plof"},{"deeltjes":"sneeuw"},{"beeld":"sneeuwpop#0","ms":100}]},
+  {"id":"slee","ding":"slee","geluid":"zoef","zin":"Nog een keer! Nog een keer!","doet":[{"schuif":[96,48],"ms":700},{"wacht":700},{"geluid":"schuif"},{"beeld":"slee#1","ms":50},{"schuif":[-96,-48],"ms":1500},{"beeld":"slee#1","ms":500},{"schud":2},{"deeltjes":"sneeuw"},{"geluid":"giechel"},{"beeld":"slee#2","ms":260},{"beeld":"slee#3","ms":900},{"geluid":"zoef"},{"schuif":[96,48],"ms":700},{"wacht":500},{"beeld":"slee#0","ms":50},{"terug":true}]},
+  {"id":"wak","ding":"wak","geluid":"bubbel","zin":"Hee! Ik lig in mijn bed!","doet":[{"beeld":"wak#1","ms":200},{"beeld":"wak#0","ms":200},{"beeld":"wak#1","ms":260},{"beeld":"wak#2","ms":500},{"geluid":"plons"},{"deeltjes":"druppel"},{"beeld":"wak#3","ms":700},{"beeld":"wak#4","ms":900},{"beeld":"wak#5","ms":1000},{"beeld":"wak#4","ms":200},{"geluid":"plonsje"},{"beeld":"wak#6","ms":260},{"beeld":"wak#0","ms":100}]},
+  {"id":"was","ding":"was","vlak":[124,126,94,46],"geluid":"kristal","doet":[{"beeld":"was#1","ms":160},{"beeld":"was#3","ms":160},{"beeld":"was#1","ms":160},{"geluid":"noot"},{"deeltjes":"noot"},{"beeld":"was#4","ms":260},{"beeld":"was#5","ms":260},{"beeld":"was#4","ms":260},{"beeld":"was#5","ms":260},{"beeld":"was#6","ms":160},{"beeld":"was#4","ms":260},{"beeld":"was#5","ms":260},{"beeld":"was#6","ms":500},{"beeld":"was#2","ms":200},{"geluid":"kristal"}]},
+  {"id":"raam","ding":"raam","geluid":"piep","doet":[{"beeld":"raam#1","ms":500},{"beeld":"raam#2","ms":450},{"beeld":"raam#3","ms":450},{"beeld":"raam#4","ms":800},{"beeld":"raam#5","ms":260},{"beeld":"raam#4","ms":500},{"geluid":"veeg"},{"beeld":"raam#6","ms":900},{"beeld":"raam#7","ms":200},{"beeld":"raam#6","ms":700},{"beeld":"raam#1","ms":200},{"beeld":"raam#0","ms":100}]},
+  {"id":"berg","ding":"berg","vlak":[146,60,66,58],"geluid":"rommel","zin":"Is het al zomer?","doet":[{"beeld":"berg#1","ms":700},{"beeld":"berg#2","ms":900},{"beeld":"berg#3","ms":700},{"beeld":"berg#2","ms":500},{"geluid":"gaap"},{"beeld":"berg#4","ms":1300},{"beeld":"berg#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"wolmand","x":57,"z":55,"y":0,"achter":""},
+  {"id":"achter_pop","x":59,"z":113,"y":0,"achter":"sneeuwpop"},
+  {"id":"aan_het_ijs","x":69,"z":61,"y":0,"achter":""},
+  {"id":"hoek_van_de_hut","x":50,"z":76,"y":0,"achter":""},
+  {"id":"bij_de_slee","x":116,"z":58,"y":0,"achter":""},
+  {"id":"achter_bord","x":101,"z":133,"y":0,"achter":"topbord"}
+ ],
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[103,172,74],[119,208,66]]}
+}
