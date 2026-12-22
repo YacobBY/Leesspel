@@ -5,11 +5,20 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-20: er is nog geen spel; de proefpagina voor de
-spraakherkenning staat in `proef/`.** De visuele richting is
-gekozen: pastel pixels (zie onder). Dit bestand bevat verder het antwoord
-op de eerste vraag en een eerste idee. Niets hiervan is uitgeprobeerd: alles
-komt uit de documentatie van de modellen en uit onderzoek.
+**Stand 2026-12-22: aflevering 1, "De wind is weg", is van begin tot eind te
+spelen op https://yacobby.github.io/Leesspel/spel/ .** Nog niet op een telefoon
+en niet door een kind geprobeerd. Een deel van de zinnen heeft al een stem; de
+rest wordt ingesproken. Drie keurders lopen het spel nu na.
+
+| map | wat |
+|---|---|
+| `spel/` | het spel (Godot 4.7.2), met het verhaal in `spel/verhaal/aflevering1/` |
+| `gereedschap/spel/` | exporteren, proeven, automatisch uitspelen, online zetten (`zet-online.sh`) |
+| `gereedschap/kunst/` | dieren, voorwerpen en plekken bakken; elke plek en elk dier heeft een eigen bestand |
+| `gereedschap/stemmen/`, `gereedschap/geluid/` | de stemmen en het geluid maken |
+| `proef/` | de losse proefpagina voor de spraakherkenning |
+
+De rest van dit bestand is het verslag van hoe de keuzes tot stand kwamen.
 
 ## Kan spraakherkenning offline in de browser, in het Nederlands?
 
