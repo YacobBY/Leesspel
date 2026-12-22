@@ -5,11 +5,9 @@
 // We lezen geen knopposities uit consoleregels (die verouderen), maar vragen het spel op het moment zelf wat er te zien is:
 // LeesBrug.stand(), gemaakt door `stand()` in spel/hoofd.gd.
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
-const { spawnSync } = require('child_process');
-const { serveer } = require('./serveer.js');
-const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/leesspel/playwright'), path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
-  .find((p) => fs.existsSync(p)) || 'playwright';
+const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const { spawnSync } = require('child_process'), { createHash } = require('crypto');
+const { serveer } = require('./serveer.js'), { PLAYWRIGHT } = require('../instellingen.js');
 
 // breed, hoog, dpr. telefoon = het doel (360x780, dpr 3 zoals de S23); tabblad = dezelfde met de adresbalk van Chrome erbij; smal = het kleinste
 // waar alles op moet passen; krap = kleiner dan we beloven
@@ -98,6 +96,15 @@ async function start(o = {}) {
       const [x, y] = raakpunt(s.knoppen, id);
       await page.touchscreen.tap(x, y);
     },
+    /** Tik, en wacht tot `test(stand)` waar is; gebeurt er vier tellen niets en staat de knop er nog, dan tikt een kind nog eens (op een drukke machine gaat er wel eens een tik verloren). */
+    async tikTot(id, test, ms = 20000, wat = String(test)) {
+      for (const eind = Date.now() + ms; ;) {
+        await spel.tik(id);
+        const s = await spel.tot((q) => test(q), Math.min(4000, Math.max(1, eind - Date.now()))).catch(() => null);
+        if (s) return s;
+        if (Date.now() > eind || !(await spel.stand())?.knoppen?.[id]) return spel.tot(test, Math.max(1, eind - Date.now()), wat);
+      }
+    },
     tikOp: (x, y) => page.touchscreen.tap(x, y),
     /** Een vinger die blijft liggen: op een woord geeft dat hulp. */
     async houd(id, ms = 900) {
@@ -138,6 +145,27 @@ async function start(o = {}) {
     async sluit() { await ctx.close().catch(() => {}); await browser?.close().catch(() => {}); server?.srv.closeAllConnections?.(); server?.srv.close(); },
   };
   return spel;
+}
+
+/** Van de titel naar een verhaal, zoals een kind dat haast heeft: het blad met de verhalen, ophalen, film of "vorige keer" overslaan, een dier, en de naam van
+ *  het verhaal lezen. Geeft de stand zodra het kind in het dal staat; met `tot: 'naam'` al als de naam er ligt.
+ *  wie = iets met stand() en tik(id);  hoe = de knop als het verhaal al loopt;  praat = hoe_lees of hoe_tik;  lees = leest de naam (gewoonlijk een tik op de zin). */
+async function naarVerhaal(wie, id, { hoe = 'verder', praat = 'hoe_tik', tot = 'dal', ms = 120000, lees = () => wie.tik('zin1') } = {}) {
+  let was = '', s;
+  for (const eind = Date.now() + ms; Date.now() < eind; await wacht(150)) {
+    s = await wie.stand();
+    if (!s || s.wisselt) continue;
+    const k = s.knoppen || {}, luistert = s.fase === 'luistert' && s.oor?.nu === 'luistert';
+    if (s.scherm === 'wereld') return s;
+    const naam = s.blad === 'lezen' && (luistert || k.zin1 && s.fase === 'tikken' || k.lees);
+    if (naam && tot === 'naam') return s;
+    const knop = s.scherm === 'titel' && !s.blad ? ['kies', 'speel', 'verder'].find((n) => k[n]) : s.blad === 'kies' ? (s.vakje ? hoe : 'afl_' + id) : s.blad === 'hoe' ? praat : naam ? 'naam'
+      : ['dier_hond', 'overslaan', 'begin', 'nogeens', 'verder'].find((n) => k[n]);
+    const nu = [s.scherm, s.blad, s.vakje, s.tekst, knop].join();
+    if (nu !== was) { was = nu; await wacht(600); continue; }          // de eerste halve seconde van een blad telt een tik niet
+    if (naam) { await lees(s); await wacht(1500); } else if (k[knop]) { await wie.tik(knop).catch(() => {}); was = ''; }
+  }
+  throw new Error(`${id} begint niet binnen ${ms / 1000} s; stand=${JSON.stringify(s && { ...s, knoppen: Object.keys(s.knoppen || {}) }).slice(0, 700)}`);
 }
 
 /** In de pagina: een microfoon waar wij zelf het geluid in stoppen, op het moment dat we willen. Er zit wat kamergeruis in. */
@@ -203,6 +231,19 @@ function uitPakket(map, ook = null) {
   if (ook !== null) return new Map([...uitPakket(map), ...fs.readdirSync(map).filter((n) => n.startsWith(ook) && n.endsWith('.pck.gz')).flatMap((n) => [...leesPakket(zlib.gunzipSync(fs.readFileSync(path.join(map, n))))])]);
   return leesPakket(fs.readFileSync(path.join(map, 'index.pck')));
 }
+/** Dezelfde bestanden (index.pck en de verhaalpakketten p-*) van een site, in een map die weer weggaat als dit script stopt: dan is er geen --map nodig. */
+async function haalMap(url) {
+  const klad = path.join(__dirname, '../../tmp/spel'); fs.mkdirSync(klad, { recursive: true });
+  const map = fs.mkdtempSync(path.join(klad, 'site-')); process.on('exit', () => fs.rmSync(map, { recursive: true, force: true }));
+  const haal = async (n) => { const a = await fetch(new URL(n, url)); if (!a.ok) throw new Error(`${new URL(n, url)} geeft ${a.status}`); return Buffer.from(await a.arrayBuffer()); };
+  const lijst = String(await haal('bestanden.js?x=' + Date.now())), van = (naam) => JSON.parse(lijst.match(new RegExp(`${naam} = (\\{[\\s\\S]*?\\});`))?.[1] || '{}');
+  await Promise.all(Object.entries({ ...van('GROOT'), ...van('LOS') }).filter(([n]) => /^(index\.pck$|p-)/.test(n)).map(async ([n, h]) => {
+    const b = await haal(`${n}?h=${h}`);
+    if (createHash('sha256').update(b).digest('hex').slice(0, 12) !== h) throw new Error(`${n} op ${url} is niet van dezelfde uitgave als bestanden.js`);
+    fs.writeFileSync(path.join(map, n), b);
+  }));
+  return map;
+}
 function leesPakket(b) {
   const uit = new Map();
   let p = 4;
@@ -219,26 +260,28 @@ function leesPakket(b) {
   return uit;
 }
 
-/** Draai een script van deze map op de MacBook (ssh macair; echte grafische kaart, ARM), met dezelfde opties. Alleen wat veranderd is gaat over
+/** Draai een script van deze map op een MacBook (MEET_MACHINE, zie ../instellingen.sh; echte grafische kaart, ARM), met dezelfde opties. Alleen wat veranderd is gaat over
  *  de lijn; paden naar bestanden gaan mee, en wat het script maakt (--uit, --foto) komt terug. Een proef tegelijk: het is de laptop van de eigenaar. */
 function opMac(script, argv) {
-  const daar = 'Documents/leesspel/meet', heen = ['--wav', '--stemmen', '--tegen'], terug = ['--uit', '--foto'], rest = [], haal = [];
+  const mac = process.env.MEET_MACHINE, daar = process.env.MEET_MAP || 'leesspel-meet', heen = ['--wav', '--stemmen', '--tegen'], terug = ['--uit', '--foto'], rest = [], haal = [];
+  if (!mac) { console.error('--mac: zet MEET_MACHINE, zie gereedschap/instellingen.sh'); process.exit(2); }
   const doe = (p, a) => { const r = spawnSync(p, a, { stdio: 'inherit' }); return r.status ?? 1; }, moet = (p, a) => { if (doe(p, a)) process.exit(1); };
   let map = path.join(__dirname, '../../tmp/spel/debug');
-  moet('ssh', ['macair', `rm -rf ${daar}/uit; mkdir -p ${daar}/web ${daar}/gereedschap ${daar}/mee ${daar}/uit; [ -f ${daar}/web/index.wasm ] || cp Documents/leesspel/debug/index.wasm ${daar}/web/ 2>/dev/null; true`]);
+  moet('ssh', [mac, `rm -rf ${daar}/uit; mkdir -p ${daar}/web ${daar}/gereedschap/spel ${daar}/mee ${daar}/uit; true`]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], w = argv[i + 1];
     if (a === '--mac') continue;
     if (a === '--map') { map = w; i++; } else if (heen.includes(a)) {
       const vol = path.resolve(w), m = fs.statSync(vol).isDirectory();
-      moet('rsync', ['-rz', vol + (m ? '/' : ''), `macair:${daar}/mee/${path.basename(vol)}${m ? '/' : ''}`]);
+      moet('rsync', ['-rz', vol + (m ? '/' : ''), `${mac}:${daar}/mee/${path.basename(vol)}${m ? '/' : ''}`]);
       rest.push(a, `mee/${path.basename(vol)}`); i++;
     } else if (terug.includes(a)) { rest.push(a, `uit/${path.basename(w)}`); haal.push([`uit/${path.basename(w)}`, path.resolve(w)]); i++; } else rest.push(a);
   }
-  moet('rsync', ['-rzc', '--delete', '--timeout=120', path.resolve(map) + '/', `macair:${daar}/web/`]);
-  moet('rsync', ['-rz', ...fs.readdirSync(__dirname).filter((f) => /\.m?js$/.test(f)).map((f) => path.join(__dirname, f)), `macair:${daar}/gereedschap/`]);
-  const uit = doe('ssh', ['macair', `cd ${daar} && PATH=$HOME/Documents/leesspel/gereedschap/node/bin:$PATH node gereedschap/${script} --map web ${rest.map((a) => `'${a}'`).join(' ')}`]);
-  for (const [van, naar] of haal) { const m = !path.extname(naar); if (m) fs.mkdirSync(naar, { recursive: true }); doe('rsync', ['-rz', `macair:${daar}/${van}${m ? '/' : ''}`, naar + (m ? '/' : '')]); }
+  moet('rsync', ['-rzc', '--delete', '--timeout=120', path.resolve(map) + '/', `${mac}:${daar}/web/`]);
+  moet('rsync', ['-rz', ...fs.readdirSync(__dirname).filter((f) => /\.m?js$/.test(f)).map((f) => path.join(__dirname, f)), `${mac}:${daar}/gereedschap/spel/`]);
+  moet('rsync', ['-z', path.join(__dirname, '../instellingen.js'), `${mac}:${daar}/gereedschap/`]);
+  const uit = doe('ssh', [mac, `cd ${daar} && ${process.env.MEET_NODE ? `PATH=${process.env.MEET_NODE}:$PATH ` : ''}${process.env.MEET_PLAYWRIGHT ? `PLAYWRIGHT_PAD=${process.env.MEET_PLAYWRIGHT} ` : ''}node gereedschap/spel/${script} --map web ${rest.map((a) => `'${a}'`).join(' ')}`]);
+  for (const [van, naar] of haal) { const m = !path.extname(naar); if (m) fs.mkdirSync(naar, { recursive: true }); doe('rsync', ['-rz', `${mac}:${daar}/${van}${m ? '/' : ''}`, naar + (m ? '/' : '')]); }
   process.exit(uit);
 }
-module.exports = { start, wacht, raakpunt, uitPakket, waarIn, opMac, TOESTELLEN };
+module.exports = { start, wacht, raakpunt, uitPakket, haalMap, naarVerhaal, waarIn, opMac, TOESTELLEN };

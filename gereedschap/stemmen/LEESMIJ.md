@@ -12,7 +12,7 @@ geschiedenis van git; `ankers/`, `figuren.json`, `ritme.py` en `ankers.py` zijn 
     gereedschap/stemmen/maak.sh              # maak precies dat, en zet het in spel/verhaal/aflevering1/stemmen/
     gereedschap/stemmen/maak.sh aflevering4  # hetzelfde voor een andere aflevering; meer mag ook, en `alles` = elke aflevering
     gereedschap/stemmen/maak.sh keur         # luister alles nog eens na zoals het in het spel zit
-    ... --ver                                # hetzelfde, maar rekenen op een andere machine (STEMMEN_MACHINE, een ssh-naam)
+    ... --ver                                # hetzelfde, maar rekenen op een andere machine (STEMMEN_MACHINE, een ssh-naam, in ~/.config/leesspel.env; zie ../instellingen.sh)
     ver.sh start <eenheid> herkans.py lijst.json   # op die machine: meer pogingen voor de paar zinnen die de keuring niet goed vindt
     gereedschap/stemmen/brok.sh              # haal op wat daar al klaar is en zet het vast in het spel, terwijl hij doorwerkt
     ver.sh start <eenheid> taaloor.py <map> <uitkomst.json>     # luistert of er in de dierentaal echt niets te verstaan is

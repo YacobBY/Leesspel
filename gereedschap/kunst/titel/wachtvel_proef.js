@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path');
 const WORTEL = path.join(__dirname, '../../..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; };
-const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/leesspel/playwright'), path.join(require('os').homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')].find((p) => fs.existsSync(p)) || 'playwright';
+const { PLAYWRIGHT } = require('../../instellingen.js');
 const KAAL = 9580;                       // B: de pagina voor het wachtvel bewoog
 const pagina = path.resolve(opt('pagina', path.join(WORTEL, 'spel/web/shell.html'))), uit = path.resolve(opt('uit', path.join(WORTEL, 'tmp/spel/wachtvel')));
 

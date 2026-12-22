@@ -6,7 +6,7 @@ Wat het kind kan verdienen en aantrekken: 71 stukken voor de vier spelersdieren 
 cd gereedschap/kunst/kleren
 ./kleren.sh kijk ../../../tmp/keur/proef.png 0 hond,muis rust/0,rust/1,juichA/0 strohoed,cape+sjaal 3 1   # alleen kijken (paar seconden)
 ./kleren.sh bak strohoed cape                       # deze stukken naar spel/beeld/kleren (rond 20 s)
-./kleren.sh bak                                     # alles; KLEREN_OP=<machine> ./kleren.sh bak = op de AMD-machine, 3 minuten
+./kleren.sh bak                                     # alles; KLEREN_OP=<machine> ./kleren.sh bak = op een machine met veel kernen, 3 minuten
 python3 overzicht.py                                # vellen in tmp/keur/kleren: per dier, portret, kast, kleuren en combinaties
 ```
 

@@ -2,18 +2,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Maakt de stemmen die ontbreken of waarvan de tekst, de uitspraak of het anker veranderde, en zet ze in het spel.
 #   maak.sh [aflevering1]           op deze machine (kaart met 12 GB vrij, eerst inrichten.sh)
-#   maak.sh --ver [aflevering1]     op STEMMEN_MACHINE (gpu4090), hervatbaar; twee naast elkaar
+#   maak.sh --ver [aflevering1]     op STEMMEN_MACHINE (een ssh-naam, zie ../instellingen.sh), hervatbaar; twee naast elkaar
 #   maak.sh keur [--ver] [aflevering1]   keurt de bestanden zoals ze in het spel zitten
 #   maak.sh lijst [aflevering1]     zegt alleen wat er nog moet
 # Meer afleveringen in een keer mag (`maak.sh --ver aflevering2 aflevering5`); `alles` = elke aflevering die er is. Een woord dat in meer afleveringen staat wordt een keer gemaakt.
 set -euo pipefail
-HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"; cd "$HIER"; export PYTHONDONTWRITEBYTECODE=1 TQDM_DISABLE=1 PYTHONWARNINGS=ignore
+HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"; cd "$HIER"; . ../instellingen.sh; export PYTHONDONTWRITEBYTECODE=1 TQDM_DISABLE=1 PYTHONWARNINGS=ignore
 WERK="${STEMMEN_WERK:-$WORTEL/tmp/stemmen/werk}"; mkdir -p "$WERK/uit"
 VER=; WAT=maak; A=()
 for a in "$@"; do case "$a" in --ver) VER=1 ;; keur|lijst) WAT=$a ;; alles) for d in "$WORTEL"/spel/verhaal/aflevering*/; do A+=("$(basename "$d")"); done ;; *) A+=("$a") ;; esac; done; [ ${#A[@]} -gt 0 ] || A=(aflevering1)
-SLOT="${STEMMEN_SLOT:-$HOME/Documents/TB_Stereovision_coil/z_bigfiles/sim/coil_line/gpu.lock}"; [ -e "$SLOT" ] || SLOT="$WERK/slot"
+SLOT="${STEMMEN_SLOT:-}"; [ -e "$SLOT" ] || SLOT="$WERK/slot"
 hier() { flock "$SLOT" "$WERK/venv/bin/python" "$@"; }
-M="${STEMMEN_MACHINE:-gpu4090}"; D="${STEMMEN_VER:-/home/pc/Documents/leesspel/stemmen}"
+M="${STEMMEN_MACHINE:-}"; D="${STEMMEN_VER:-$HOME/leesspel-stemmen}"; [ -z "$VER" ] || [ -n "$M" ] || { echo "--ver: zet STEMMEN_MACHINE, zie gereedschap/instellingen.sh" >&2; exit 2; }
 wacht() { for e in "$@"; do while true; do s="$(ssh -o ConnectTimeout=20 "$M" "systemctl --user is-active $e" 2>/dev/null || true)"; case "$s" in active|activating) sleep 15 ;; inactive|failed) break ;; *) sleep 60 ;; esac; done; done; }
 
 rm -f "$WERK/te_doen.json"; for AFL in "${A[@]}"; do python3 regels.py "$AFL" $([ $WAT = lijst ] && echo --lijst) $([ "$AFL" = "${A[0]}" ] || echo --erbij); done

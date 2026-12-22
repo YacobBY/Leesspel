@@ -7,14 +7,16 @@
 //   2. de lijn is er weer: de nieuwe versie komt, een keer herladen, en de oude bestanden zijn weg; ook die werkt zonder internet
 //      en ook wat een oude versie bewaarde en deze niet meer kent (de ingesproken zinnen per plek) is dan van het toestel; van de kleren komt alleen
 //      het pakket mee van een dier waar dit kind mee speelt
-//   3. pakketten (spel/pakketten.json), met de proefaflevering: de lijn valt halverwege weg en het lukt toch; daarna werkt het verhaal zonder internet;
+//   3. pakketten (spel/pakketten.json), met de proefaflevering, of in een gewone export met het tweede verhaal: de lijn valt halverwege weg en het lukt toch; daarna werkt het verhaal zonder internet;
 //      zonder internet blijft een verhaal dat er niet ligt dicht; staat er op de server al een nieuwer pakket, dan wordt het niet gebruikt
 //   4. de server geeft onder de nieuwe naam nog het oude bestand: dat wordt niet bewaard
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), { createHash } = require('crypto');
-const { start, wacht } = require('./besturing.js');
+const { start, wacht, uitPakket, naarVerhaal } = require('./besturing.js');
 const argv = process.argv.slice(2), i = argv.indexOf('--map');
 const EEN = path.resolve(i < 0 ? path.join(__dirname, '../../tmp/spel/debug') : argv[i + 1]), TWEE = EEN + '-versie2';
+const er = JSON.parse(uitPakket(EEN).get('verhaal/index.json')()).afleveringen, LATER = fs.existsSync(path.join(EEN, 'p-proef2.pck.gz')) ? 'proef2' : er.find((a) => a.af && a.nummer > 1)?.id;
+if (!LATER) { console.log('VERSIE FOUT: in deze export zit geen later verhaal'); process.exit(2); }
 const som = (f) => createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 12);
 
 fs.rmSync(TWEE, { recursive: true, force: true });
@@ -35,7 +37,7 @@ pas('sw.js', oud, nieuw); pas('sw.js', oudPak, nieuwPak);
 let mis = 0, laatste = () => '';
 const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); if (!goed) mis++; };
 (async () => {
-  const spel = await start({ map: EEN, oor: 'geen', vraag: { verhaal: 'proef2' } }), { page, server } = spel; laatste = () => spel.regels.slice(-8).map((r) => r.r).join('\n');
+  const spel = await start({ map: EEN, oor: 'geen', vraag: { proef: 1, verhaal: LATER } }), { page, server } = spel; laatste = () => spel.regels.slice(-8).map((r) => r.r).join('\n');
   const kas = () => page.evaluate(async () => (await (await caches.open('leesspel-bestanden')).keys()).map((k) => k.url.split('/').pop())).then((l) => l.filter((u) => u.startsWith('index.pck')).map((u) => u.split('h=')[1]));
   const welke = () => page.evaluate(() => /versie 2/.test(document.documentElement.outerHTML) ? 2 : 1);
   const open = async (ms = 30000) => { await page.goto(spel.adres, { waitUntil: 'commit' }).catch(() => {}); return spel.begonnen(ms).then(() => true, () => false); };
@@ -53,24 +55,16 @@ const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); 
   zeg((await kas()).includes(oud), 'en staat daarna in de kas');
 
   // ---- een verhaal dat nog opgehaald moet worden
-  const teken = () => spel.tot((s) => s.blad === 'kies' && s.verhalen, 8000, 'het blad kies').then((s) => s.verhalen.proef2), kies = async () => { await spel.tot((s) => s.knoppen.kies, 8000, 'de knop kies'); await wacht(300); await spel.tik('kies'); await wacht(500); };
+  const teken = () => spel.tot((s) => s.blad === 'kies' && s.verhalen, 8000, 'het blad kies').then((s) => s.verhalen[LATER]), kies = async () => { await spel.tot((s) => s.knoppen.kies, 8000, 'de knop kies'); await wacht(300); await spel.tik('kies'); await wacht(500); };
   zonderNet(true); await spel.ctx.setOffline(true);
   await kies();
   zeg(await teken() === 'wolk', 'een verhaal dat hier nog niet ligt heeft een wolkje');
-  await wacht(600); await spel.tik('afl_proef2'); await wacht(300);
+  await wacht(600); await spel.tik('afl_' + LATER); await wacht(300);
   zeg((await spel.stand()).tekst === 'Dit verhaal ligt nog niet klaar.', 'zonder internet blijft het dicht, met een rustige zin');
   await spel.tik('dicht'); zonderNet(false); await spel.ctx.setOffline(false);
   half = 2;
-  await wacht(400); await kies(); await wacht(600); await spel.tik('afl_proef2');
-  const inSpel = await (async () => {                              // vorige keer (overslaan), ophalen, je dier, de naam van het verhaal: tot het kind in het dal staat
-    for (const eind = Date.now() + 90000; Date.now() < eind; await wacht(300)) {
-      const s = await spel.stand(), k = s?.knoppen || {};
-      if (s?.scherm === 'wereld' && !s.wisselt) return true;
-      const knop = ['overslaan', 'dier_hond', 'zin1', 'nogeens', 'verder'].find((n) => k[n]);
-      if (knop) { await wacht(500); await spel.tik(knop).catch(() => {}); }
-    }
-    return false;
-  })();
+  await wacht(400);
+  const inSpel = await naarVerhaal(spel, LATER, { ms: 90000 }).then(() => true, (e) => console.log(e.message));
   zeg(inSpel && half === 0, 'de lijn valt twee keer halverwege weg: het verhaal komt toch binnen, en begint');
   await wacht(2500); zonderNet(true);                              // de opslag van de browser schrijft niet meteen
   zeg(await open(), 'daarna zonder internet: het spel start');
@@ -88,7 +82,7 @@ const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); 
   // en hetzelfde door het spel zelf: het moet het antwoord 409 zien, en dan doet "Nog een keer" de pagina opnieuw open
   const vergeet = () => page.evaluate(async (n) => { const kas = await caches.open('leesspel-bestanden'); for (const k of await kas.keys()) if (k.url.includes(n)) await kas.delete(k); }, PAK);
   await vergeet(); ander = true; await open(); await spel.tik('verder');
-  zeg(await spel.tot((s) => s.knoppen.nogeens, 9000, 'Nog een keer').then(() => true, (e) => console.log(e.message)) && spel.regels.some((r) => r.r.includes(`${PAK.split('.')[0]} niet gelukt (409)`)), 'het spel zelf ziet dat er iets nieuwers staat, en zegt het meteen');
+  zeg(await spel.tot((s) => s.knoppen.nogeens, 9000, 'Nog een keer').then(() => true, (e) => console.log(e.message)) && (!spel.regels.some((r) => /^\[proef\] pakket \S+ (open|niet)/.test(r.r)) || spel.regels.some((r) => r.r.includes(`${PAK.split('.')[0]} niet gelukt (409)`))), 'het spel zelf ziet dat er iets nieuwers staat, en zegt het meteen');
   ander = false; const n0 = spel.regels.length; await spel.tik('nogeens');
   for (let k = 0; k < 60 && !spel.regels.slice(n0).some((r) => /spel staat/.test(r.r)); k++) await wacht(300);
   await wacht(1500); await spel.tik('verder').catch(() => {});
