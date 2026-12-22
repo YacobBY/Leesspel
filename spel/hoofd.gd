@@ -238,11 +238,15 @@ func start(id: String, hoe := "verder") -> void:
 func _haal(id: String, nieuw := false) -> bool:
 	var nodig := Pakket.van(id)
 	if nodig.all(Pakket.open): return true
+	Pakket.hapert = false
 	Pakket.zorg(nodig)
 	if nieuw and bestaat("vorige"):
 		var s := await ga("vorige", {"aflevering": id})
-		if s != null and s.get("af") != true: await s.klaar      # hij kan al klaar zijn voor de overgang om is; dan is `af` waar
-		al_gezien = id
+		if s != null:
+			# hij kan al klaar zijn voor de overgang om is; dan is `af` waar. Lukt het halen niet, dan zegt `ophalen` dat nu, en niet pas na de hele bladzij
+			while is_instance_valid(s) and s.get("af") != true and (nodig.all(Pakket.open) or not Pakket.hapert): await get_tree().process_frame
+			if not is_instance_valid(s): return false
+			if s.get("af") == true: al_gezien = id
 	if nodig.all(Pakket.open): return true
 	return bool((await vraag("ophalen", {"pakketten": nodig})).get("goed", false))
 

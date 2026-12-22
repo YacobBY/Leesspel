@@ -78,10 +78,12 @@ var _zeg := Zegvak.new()
 var _lampje := Lampje.new()
 var _zweef := TextureRect.new()    ## wat er aan je vinger hangt
 var _boven: Array[Button] = []
+var _wijkt := false                ## het boekje en de kaart zijn even weg: er is iets te zien
 var _kast := Button.new()
 var _kast_van := ["speler", "hoofd"]
 var _kast_tot := 0.0
 var _rammelt: Array = []
+var _leeg: Array = []              ## wat op is: het zit nog in de tas, maar er is niets meer van te zien
 
 # ------------------------------------------------------------------ hulpjes, ook voor het boekje en de kaart
 
@@ -223,7 +225,7 @@ func _ready() -> void:
 	resized.connect(_leg)
 	var w := _wereld()
 	if w != null and w.has_signal("gebruikt"): w.connect("gebruikt", func(_v: String, _d: String) -> void: laat_los())
-	_namen.assign(Staat.tas)
+	_namen.assign(Staat.tas.filter(func(q: String) -> bool: return not q in _leeg))
 	_leg()
 	_rust_tekst()
 
@@ -307,8 +309,9 @@ func _max_schuif() -> float:
 
 func _ververs() -> void:
 	var nieuw := ""
-	for id in Staat.tas: if not _namen.has(id): nieuw = id
-	_namen.assign(Staat.tas)
+	var tas := Staat.tas.filter(func(q: String) -> bool: return not q in _leeg)
+	for id: String in tas: if not _namen.has(id): nieuw = id
+	_namen.assign(tas)
 	if hand != "" and not _namen.has(hand): laat_los()
 	if _druk.get("wat", "") == "sleep" and not _namen.has(_druk["id"]): _einde_sleep(false)
 	if nieuw != "": _schuif = _max_schuif()
@@ -446,6 +449,15 @@ func _einde_sleep(mag: bool, p := Vector2.ZERO) -> void:
 
 # ------------------------------------------------------------------ het maatje, de tekst en het molentje
 
+## Speelt het verhaal iets voor in de wereld, dan zijn het boekje en de kaart zolang weg. Ze doen dan toch niets, en er vliegt soms iets achter.
+func wijk(ja: bool) -> bool:
+	if ja == _wijkt or _boven.size() < 3: return false
+	_wijkt = ja
+	for k: Button in [_boven[1], _boven[2]]:
+		if Hoofd.rust: k.modulate.a = 1.0
+		else: create_tween().tween_property(k, "modulate:a", 0.0 if ja else 1.0, 0.25)
+	return true
+
 ## Een ballon van het maatje (`wie` gevuld), of een kaartje met de naam van een ding. "" ruimt op. Het kind leest zelf, dus de tekst blijft staan
 ## tot de volgende tik (maar altijd lang genoeg om hem te lezen) of tot TEKST_S.
 func zet_tekst(tekst: String, wie := "", plaatje := "") -> void:
@@ -481,6 +493,12 @@ func molentje_draait() -> bool:
 ## Het maatje weet iets: hij wipt op en neer met een vraagteken. Een tik op hem zet het uit.
 func wip_maatje(aan: bool) -> void:
 	_wip = aan
+
+## Wat er op is (Aflevering.op): een bundel brieven die allemaal bezorgd zijn heeft geen vakje meer.
+func verberg(ids: Array) -> void:
+	if ids == _leeg: return
+	_leeg = ids
+	_ververs()
 
 ## Wat er nu rammelt (Aflevering.rammelt).
 func rammel(ids: Array) -> void:
@@ -565,8 +583,25 @@ func _teken_tas() -> void:
 ## Een tik op de stof van de tas kietelt het maatje: hij woont erin.
 func _op_tas(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed): return
+	var p: Vector2 = e.position + _tas.position
+	if _max_schuif() > 0.0 and p.y > _strook.position.y and p.y < _strook.position.y + _strook.size.y + 6.0:      # op het pijltje: de rij schuift op
+		for kant: float in [-1.0, 1.0]:
+			var rand := _strook.position.x if kant < 0.0 else _strook.position.x + _strook.size.x
+			if (p.x - rand) * kant > 0.0 and (p.x - rand) * kant < 26.0:
+				_schuif_op(kant * 2.0 * _stap())
+				return
 	_knik = 0.9
 	Geluid.speel("giechel")
+
+func _schuif_op(af: float) -> void:
+	var naar := clampf(_schuif + af, 0.0, _max_schuif())
+	if is_equal_approx(naar, _schuif): return
+	Geluid.speel("zoef")
+	var zet := func(w: float) -> void:
+		_schuif = w
+		_bouw_rij()
+	if Hoofd.rust: zet.call(naar)
+	else: create_tween().tween_method(zet, _schuif, naar, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## De omgeslagen rand van de tas; het maatje zit erachter.
 func _teken_voorkant() -> void:

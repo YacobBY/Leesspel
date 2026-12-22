@@ -57,14 +57,38 @@ static func maak(soort_: String, titel: String, regels: Control, teksten: Array,
 	b._kies()
 	return b
 
+const NAAM_HOOG := 50.0
+
+## Onder de regels heeft iemand zelf zijn naam gezet: elke letter een beetje scheef, met potlood, en zijn teken erachter. Het kind hoeft hem niet te lezen.
+func zet_naam(naam: String) -> void:
+	var c := Control.new()
+	c.custom_minimum_size.y = NAAM_HOOG
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.draw.connect(func() -> void:
+		var x := c.size.x * 0.34
+		for i in naam.length():
+			var maat: int = 34 + [4, -2, 3, 0, -3][i % 5]
+			c.draw_set_transform(Vector2(x, 36.0 + [0.0, 3.0, -2.0, 4.0, 1.0][i % 5]), [-0.12, 0.10, -0.05, 0.16, -0.14][i % 5])
+			c.draw_string(Stijl.LEES, Vector2.ZERO, naam[i], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("5c5570"))
+			c.draw_string(Stijl.LEES, Vector2(1.2, 0.6), naam[i], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color(Color("5c5570"), 0.55))
+			x += Stijl.LEES.get_string_size(naam[i], HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x + 3.0
+		c.draw_set_transform(Vector2.ZERO)
+		teken_poot_hart(c, Vector2(roundf((x + 30.0) / PX), 18.0) * PX, Color("8b8498")))
+	_extra += NAAM_HOOG
+	get_child(0).add_child(c)
+	_kies()
+
 const KRAS_HOOG := 26.0
+
+static func teken_poot_hart(c: Control, m: Vector2, k: Color) -> void:
+	for r: Rect2 in [Rect2(-14, 0, 7, 5), Rect2(-15, -4, 2, 3), Rect2(-12, -6, 2, 3), Rect2(-9, -4, 2, 3),
+			Rect2(4, -4, 4, 4), Rect2(9, -4, 4, 4), Rect2(4, -1, 9, 3), Rect2(5, 2, 7, 1), Rect2(6, 3, 5, 1), Rect2(7, 4, 3, 1), Rect2(8, 5, 1, 1)]: c.draw_rect(Rect2(m + r.position * PX, r.size * PX), k)
 
 ## De regel is eraf gekrast; wie dat deed liet zijn teken achter.
 static func teken_kras(c: Control) -> void:
 	var k := Stijl.RAND.lerp(Color.WHITE, 0.35)
 	var m := Vector2(roundf(c.size.x * 0.5 / PX), 9.0) * PX
-	for r: Rect2 in [Rect2(-14, 0, 7, 5), Rect2(-15, -4, 2, 3), Rect2(-12, -6, 2, 3), Rect2(-9, -4, 2, 3),
-			Rect2(4, -4, 4, 4), Rect2(9, -4, 4, 4), Rect2(4, -1, 9, 3), Rect2(5, 2, 7, 1), Rect2(6, 3, 5, 1), Rect2(7, 4, 3, 1), Rect2(8, 5, 1, 1)]: c.draw_rect(Rect2(m + r.position * PX, r.size * PX), k)
+	teken_poot_hart(c, m, k)
 	for x in range(12, int(c.size.x / PX) - 12, 9):
 		if absf(x * PX - m.x) > 30.0: c.draw_rect(Rect2(x * PX, m.y + (x % 4) * PX, 6.0 * PX, PX), Color(k, 0.5))
 

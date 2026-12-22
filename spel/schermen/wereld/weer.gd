@@ -27,7 +27,8 @@ const LAGEN := {
 }
 const TINT := {"regen": Color(0.89, 0.91, 0.97), "motregen": Color(0.95, 0.96, 0.99), "sneeuw": Color(0.97, 0.98, 1.0), "mist": Color(0.95, 0.96, 0.98), "grijs": Color(0.94, 0.95, 0.98)}
 const TINT_BINNEN := Color(0.91, 0.93, 0.97)
-const DEK := {"regen": 0.80, "motregen": 0.55, "sneeuw": 0.45, "mist": 0.5, "grijs": 0.85, "sneeuw_stil": 0.3}
+const DEK := {"regen": 0.80, "motregen": 0.55, "sneeuw": 0.45, "mist": 0.5, "grijs": 0.85, "sneeuw_stil": 0.62}
+const NACHT := Color(0.76, 0.79, 0.93)        ## een plek die altijd nacht is en dus geen avondplaat heeft (de sterrenwacht): zo ver zakt het licht, tot de zon opkomt
 const DONKER := Color(0.50, 0.56, 0.88)      ## 's avonds, voor plassen, blad en de bui
 const BUIEN := [55.0, 45.0, 80.0]  ## s regen, s zon na regen, s droog
 const NA := 60.0                   ## s dat het nog "na de regen" is
@@ -61,7 +62,8 @@ var _boog_aan := 0.0
 var _bui: Node2D
 var _bui_x := 0.0
 var _kleur := Color.WHITE
-var _dek_donker := false
+var _dek_van := ""
+var _dek_plaat: Texture2D          ## vasthouden zolang hij getekend staat
 var _ruit: Node2D                  ## regen achter het raam, als we binnen zijn
 var _dek := Node2D.new()           ## een grijs wolkendek voor de lucht, waar de zon nog net doorheen komt
 var _t := 0.0
@@ -230,6 +232,7 @@ func _process(delta: float) -> void:
 		_zei = nu()
 		werd.emit(_zei, _duur)
 	if _droog_hier():
+		_grijs_dek()                                       # de lantaarn van de vuurtoren kijkt uit over zee
 		_spat_t += delta
 		if _spat_t < 1.0 / SPAT_HZ: return
 		_achter_glas()
@@ -264,25 +267,33 @@ func _process(delta: float) -> void:
 
 func _verkleur() -> void:
 	var wil: Color = Color.WHITE.lerp(TINT.get(_doet, _kleur if _sterk > 0.0 else Color.WHITE), _sterk) * Color.WHITE.lerp(leven.wereld.GLOED_KLEUR, leven.wereld.gloed)
-	if _doet != "": _grijs = DEK.get(_doet, 0.0)
-	_dek.modulate.a = snappedf(_grijs * _sterk, 0.02) if leven.wereld.licht != "poollicht" else 0.0      # daar wil je de lucht zien
-	_dek.visible = _dek.modulate.a > 0.0
-	if _dek_donker != leven.avond():
-		_dek_donker = leven.avond()
-		_dek.queue_redraw()
+	if leven.wereld.donkerte() == "nacht" and not leven.wereld.avond: wil *= NACHT.lerp(Color.WHITE, leven.wereld.gloed)
+	_grijs_dek()
 	if _doet != "": _kleur = TINT.get(_doet, Color.WHITE)
 	var toneel := leven.get_parent() as Node2D
 	if absf(toneel.modulate.r - wil.r) + absf(toneel.modulate.b - wil.b) > 0.004 or wil == Color.WHITE and toneel.modulate != wil: toneel.modulate = wil
 
-## Drie grijze banen met een golvende onderkant, alleen waar lucht is. Wordt een keer getekend.
+func _grijs_dek() -> void:
+	if _doet != "": _grijs = DEK.get(_doet, 0.0)
+	_dek.modulate.a = snappedf(_grijs * _sterk, 0.02) if leven.wereld.licht != "poollicht" else 0.0      # daar wil je de lucht zien
+	_dek.visible = _dek.modulate.a > 0.0
+	var nu_ := Platen.jaargetijde() + str(leven.avond())
+	if _dek_van != nu_:
+		_dek_van = nu_
+		_dek.queue_redraw()
+
+## Drie grijze banen met een golvende onderkant, precies waar hemel is. Is er van deze plek geen masker (aflevering 1 heeft het niet), dan per kolom zo ver
+## als de lucht van boven doorloopt. Wordt een keer getekend.
 func _teken_dek() -> void:
+	_dek_plaat = dek(leven.plek["id"], Platen.jaargetijde(), leven.avond(), int(leven.plek["maat"][0]))
+	if _dek_plaat != null:
+		_dek.draw_texture(_dek_plaat, Vector2.ZERO)
+		return
 	var lucht: Array = leven.lucht
 	if lucht.is_empty(): return
 	var diep: float = lucht.max()
-	var donker: float = 0.6 if leven.avond() else 1.0
 	for i in 3:
-		var k: Color = [Color("a4b0c6"), Color("b4bfd1"), Color("c6cedb")][i]
-		k = Color(k.r * donker, k.g * donker, k.b * (donker + 0.1 if donker < 1.0 else 1.0))
+		var k := _dekkleur(i, leven.avond())
 		var x := 0
 		while x < lucht.size():
 			var grens := func(q: int) -> Vector2: return Vector2(_golf(q, i - 1) * diep if i > 0 else 0.0, _golf(q, i) * diep if i < 2 else diep).minf(lucht[q]).round()
@@ -292,8 +303,37 @@ func _teken_dek() -> void:
 			if g.y > g.x: _dek.draw_rect(Rect2(x * leven.stap, g.x, n * leven.stap, g.y - g.x), k)
 			x += n
 
-func _golf(q: int, i: int) -> float:
+static func _dekkleur(i: int, donker: bool) -> Color:
+	var k: Color = [Color("a4b0c6"), Color("b4bfd1"), Color("c6cedb")][i]
+	return Color(k.r * 0.6, k.g * 0.6, k.b * 0.7) if donker else k
+
+static func _golf(q: int, i: int) -> float:
 	return [0.30, 0.62][i] + sin(q * 0.11 + i * 2.1) * 0.05 + sin(q * 0.27 + i) * 0.03
+
+static var _maskers := {}
+## Het dek van een plek als plaat, in kunstpixels; null = er is geen masker van. Ook voor wie een plek los tekent (slee/plekbeeld.gd).
+## beeld/dal_dek.json (gereedschap/kunst/onderdelen/dek.gd): per rij [van, tot, ...] waar hemel is; een getal n = dezelfde rij nog n keer.
+static func dek(id: String, jaar_: String, donker: bool, breed: int) -> Texture2D:
+	if _maskers.is_empty(): _maskers = Platen._json("res://beeld/dal_dek.json").get("plekken", {})
+	var hier: Dictionary = _maskers.get(id, {})
+	var rijen: Variant = hier.get(jaar_, hier.get("herfst"))
+	if rijen is String: rijen = hier.get(rijen)
+	if not rijen is Array or rijen.is_empty(): return null
+	var hoog := 0
+	for r: Variant in rijen: hoog += 1 if r is Array else int(r)
+	var banen := Image.create_empty(breed, hoog, false, Image.FORMAT_RGBA8)
+	banen.fill(_dekkleur(2, donker))
+	for q in ceili(breed / 2.0):
+		for i: int in [1, 0]: banen.fill_rect(Rect2i(q * 2, 0, 2, int(_golf(q, i) * hoog)), _dekkleur(i, donker))
+	var uit := Image.create_empty(breed, hoog, false, Image.FORMAT_RGBA8)
+	var y := 0
+	var rij: Array = []
+	for r: Variant in rijen:
+		if r is Array: rij = r
+		var n := 1 if r is Array else int(r)
+		for i in range(0, rij.size() - 1, 2): uit.blit_rect(banen, Rect2i(int(rij[i]), y, int(rij[i + 1]) - int(rij[i]), n), Vector2i(int(rij[i]), y))
+		y += n
+	return ImageTexture.create_from_image(uit)
 
 ## Blaadjes die naar beneden dwarrelen; een deel blijft even liggen waar grond is, en vervaagt dan langzaam.
 func _waai_blaadjes(delta: float, cam: float) -> void:

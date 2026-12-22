@@ -187,7 +187,11 @@ func _draw() -> void:
 	if ijs and get_child_count() > 0:
 		var s: Woord = get_child(-1)
 		var k := _breedte(minf(size.x - s.position.x - s.size.x - 6.0, 90.0) - 14.0)
-		_leg("woordijs#%d" % k, s.position + Vector2(s.size.x + 6.0 + (22.0 + 8.0 * k) * PixelVak.PX, s.size.y * 0.5))
+		var m := s.position + Vector2(s.size.x + 6.0 + (22.0 + 8.0 * k) * PixelVak.PX, s.size.y * 0.5)
+		var maat := s.get_theme_font_size("font_size")
+		_leg("woordijs#%d" % k, m)
+		var af := (s.size.y - Stijl.LEES_VET.get_height(maat)) * 0.5 + Stijl.LEES_VET.get_ascent(maat)      # de eerste letter schemert erdoor: daar heeft het maatje het over
+		draw_string(Stijl.LEES_VET, Vector2(m.x - (22.0 + 8.0 * k) * PixelVak.PX + 12.0, s.position.y + af), "b", HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("3f6f9f", 0.78))
 	if gloei < 0 or gloei >= get_child_count(): return
 	var w: Woord = get_child(gloei)
 	var sterk := roundf((0.5 - 0.5 * cos(_tijd * TAU / 1.6)) * 3.0) / 3.0

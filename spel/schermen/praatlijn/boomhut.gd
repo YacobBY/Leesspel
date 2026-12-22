@@ -51,7 +51,7 @@ func aan() -> void:
 
 func toon(naam: String, merk: Array, zin: Dictionary) -> void:
 	_nu = naam
-	if naam in ["stok", "beneden"]: kijk(Vector2(168, 150), 1.15)
+	if naam in ["stok", "beneden"]: kijk(Vector2(190, 100), 1.6)
 	elif naam == "maan" or "maan" in merk: kijk(Vector2(140, 74), 1.3)
 	else: kijk(Vector2(190, 88), 1.5)
 	match naam:
@@ -103,17 +103,36 @@ func _gooi_stok() -> void:
 	await wacht(0.45)
 	tjilp.doe("juich")
 	Geluid.speel("zwiep")
-	await _val(_ding, KERN + Vector2(150, 340), 3.0)
-	blaadjes(KERN + Vector2(150, 326), 10)
-	Geluid.speel("blaadjes")
-	await wacht(0.2)
+	await _stuitert(_ding, 3.0)
 
 func _gooi(s: Sprite2D) -> void:
 	tjilp.doe("juich")
 	Geluid.speel("zwiep")
-	await _val(s, KERN + Vector2(176, 344), 2.0)
-	blaadjes(KERN + Vector2(176, 330), 8)
+	await _stuitert(s, 2.0)
 	s.hide()
+
+## Naar beneden, en de camera gaat mee: hij stuitert twee keer op de kruinen, en dan pas zakt hij erin.
+func _stuitert(s: Sprite2D, draai: float) -> void:
+	var op_ := KERN + Vector2(212, 204)                 # rechts van de paal, dan zie je hem gaan
+	kijk(Vector2(190, 172), 1.6, 0.8)
+	await _val(s, op_, draai)
+	var hier := op_
+	for h: Array in [[Vector2(18, 16), 44.0, 0.44], [Vector2(14, 12), 20.0, 0.3]]:
+		Geluid.speel("boing")
+		blaadjes(hier + Vector2(0, -6), 9, 14.0)
+		if not Hoofd.rust: s.create_tween().tween_property(s, "rotation", s.rotation - PI, h[2])
+		await _boog(s, hier + h[0], h[1], h[2])
+		hier += h[0]
+	Geluid.speel("blaadjes")
+	blaadjes(hier + Vector2(0, -4), 14, 18.0)
+	if not Hoofd.rust:
+		var t := s.create_tween()
+		t.tween_property(s, "position:y", hier.y + 12.0, 0.4).set_ease(Tween.EASE_IN)
+		t.parallel().tween_property(s, "modulate:a", 0.0, 0.4)
+		await t.finished
+	s.hide()
+	s.modulate.a = 1.0
+	await wacht(0.25)
 
 ## Heel netjes vast, met twee vleugels, en hij doet echt niets.
 func _houdt() -> void:
@@ -226,8 +245,9 @@ func _doet(merk: Array, wat: String) -> void:
 		tjilp.schud(2.0, 4)
 		Geluid.speel("piep")
 		await wacht(0.6)
-	for i in 3 if "meer" in merk else 1:
-		await _klus(wat, naam)
+	var keer := 3 if "meer" in merk else 1
+	for i in keer:
+		await _klus(wat, naam, i == keer - 1)
 	if "lekker" in merk:
 		Geluid.speel("hap")
 		tjilp.doe("blij")
@@ -237,15 +257,18 @@ func _doet(merk: Array, wat: String) -> void:
 		_ding.hide()
 
 ## Een rondje met het ding: gooien, wapperen, draaien, of gewoon een hupje.
-func _klus(wat: String, naam: String) -> void:
+func _klus(wat: String, naam: String, laatste := true) -> void:
 	tjilp.doe("blij")
 	tjilp.hup(7.0)
 	var van := PLEK + HAND + Vector2(-4, -6)
 	if Hoofd.rust: return
 	if wat in ["bal", "veren", "touw"]:
 		Geluid.speel("zwiep")
-		await _val(_ding, KERN + Vector2(160, 342), 2.0)
-		blaadjes(KERN + Vector2(160, 328), 6)
+		if laatste:
+			await _stuitert(_ding, 2.0)
+			kijk(Vector2(190, 88), 1.5)
+			_ding.show()
+		else: await _val(_ding, KERN + Vector2(160, 342), 2.0)
 		_ding.position = van
 		_ding.rotation = 0.0
 		return

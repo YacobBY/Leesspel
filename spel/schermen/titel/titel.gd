@@ -80,7 +80,7 @@ func begin(_gegevens: Dictionary) -> void:
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	o.add_theme_font_size_override("font_size", 16)
 	if not Staat.klaar_met(FEEST).is_empty():
-		var f := _knop(rij, "feest", "Het feest", "Zacht", 48.0, _naar_feest)
+		var f := _knop(rij, "feest", "Het eerste feest", "Zacht", 48.0, _naar_feest)
 		f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		f.add_theme_font_size_override("font_size", 16)
 	var los := _onder.get_node_or_null("kies") as Button

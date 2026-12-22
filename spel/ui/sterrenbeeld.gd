@@ -7,19 +7,25 @@ extends Node2D
 ##   Sterrenbeeld.plaat("pan")             alleen het beeld, om ergens anders te tonen, zoals op een bladzij
 ## Een ding met "ster": [x, y] in plek.json (vanaf zijn voetpunt) krijgt 's avonds het beeld in het klein: het raam van de wagon.
 
-const MAAT := Vector2i(50, 34)
-const LIJN := Color(0.80, 0.87, 1.0, 0.38)
+const MAAT := Vector2i(50, 41)
+const LIJN := Color(0.80, 0.87, 1.0, 0.52)
+const VLEUGEL := Color(1.0, 0.76, 0.84, 0.62)
 const STER := Color("fff6d8")
-const GLOED := Color(1.0, 0.93, 0.72, 0.5)
-## Punten waar de lijn langs loopt; de laatste is weer de eerste als het beeld dicht is.
+const GLOED := Color(1.0, 0.93, 0.72, 0.62)
+## Dezelfde beelden als door de kijker (gereedschap/kunst/onderdelen/kijkrond.gd: verander ze samen), op een veld van 48 x 40. `stippen` zijn de sterren, `lijnen`
+## lopen van ster naar ster, `strepen` en `vleugels` zijn lijnen zonder ster: de hiel en de teen van de sok, zijn veren, haar stok.
 const BEELD := {
-	"sok": [[11, 2], [26, 2], [26, 16], [41, 20], [44, 27], [37, 32], [16, 31], [10, 23], [11, 2]],
-	"pan": [[47, 7], [30, 12], [28, 26], [21, 32], [11, 32], [5, 26], [3, 12], [30, 12]],
-	"oma": [[2, 11], [9, 9], [12, 3], [18, 5], [17, 17], [33, 18], [47, 9], [41, 27], [26, 32], [14, 26], [10, 14], [2, 11]],
+	"sok": {"stippen": [[17, 2], [31, 2], [31, 17], [38, 21], [45, 27], [42, 35], [33, 37], [22, 36], [16, 28], [5, 3], [1, 11], [3, 19], [43, 2], [47, 9], [43, 15]],
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]], "strepen": [[17, 8, 31, 8], [16, 24, 25, 36], [38, 22, 35, 36]],
+		"vleugels": [[16, 13, 5, 3], [5, 3, 7, 9], [7, 9, 1, 11], [1, 11, 7, 15], [7, 15, 3, 19], [3, 19, 16, 20], [32, 12, 43, 2], [43, 2, 41, 7], [41, 7, 47, 9], [47, 9, 41, 12], [41, 12, 43, 15], [43, 15, 32, 17]]},
+	"pan": {"stippen": [[6, 15], [32, 15], [29, 27], [9, 27], [46, 9], [10, 34], [4, 37], [26, 33], [33, 36], [19, 9], [19, 4]],
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]], "strepen": [], "vleugels": []},
+	"oma": {"stippen": [[6, 12], [34, 12], [13, 11], [14, 3], [26, 3], [27, 11], [20, 22], [8, 37], [32, 37], [39, 25], [40, 38], [45, 21]],
+		"lijnen": [[0, 1], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 6], [6, 9], [10, 11]], "strepen": [[13, 13, 13, 18], [13, 18, 20, 22], [20, 22, 27, 18], [27, 18, 27, 13], [45, 21, 42, 19], [42, 19, 39, 22]], "vleugels": []},
 }
-## Linksboven van het beeld: naast de maan, en waar de meeste lucht is. Een plek die hier niet staat zoekt het zelf uit.
-const WAAR := {"bijenwei": [150, 4], "bosrand": [172, 2], "haven": [59, 2], "markt": [4, 2], "moeras": [171, 2], "moestuin": [200, 2], "molen": [94, 2], "ruine": [138, 2],
-	"sneeuwtop": [7, 2], "station": [180, 4], "sterrenwacht": [34, 4], "strand": [118, 3], "vijver": [192, 2]}
+## Linksboven van het beeld: naast de maan, waar genoeg lucht is, en tussen de knoppen (die staan links van 66 en rechts van 187). Een plek die hier niet staat zoekt het zelf uit.
+const WAAR := {"bijenwei": [70, 4], "bosrand": [176, 2], "haven": [70, 4], "markt": [92, 2], "moeras": [134, 2], "moestuin": [112, 3], "molen": [94, 2], "ruine": [122, 4],
+	"sneeuwtop": [104, 3], "station": [96, 3], "sterrenwacht": [138, 6], "strand": [118, 3], "vijver": [130, 3]}
 const KLEIN := 0.32                    ## zo groot is het in een raam
 const GENOEG := 0.7                    ## zoveel van het beeld moet in de lucht passen
 const TWINKEL_HZ := 3.0
@@ -28,13 +34,15 @@ static var _platen := {}
 
 var _lucht: Array = []
 var _stap := 2
+var _beeld := ""
 var _twinkel: Array[Vector2] = []
 var _t := 0.0
 var _r := RandomNumberGenerator.new()
 
-static func plaat(naam: String) -> ImageTexture:
-	if not _platen.has(naam): _platen[naam] = ImageTexture.create_from_image(_teken(naam))
-	return _platen[naam]
+static func plaat(naam: String, helder := false) -> ImageTexture:
+	var sleutel := naam + ("!" if helder else "")
+	if not _platen.has(sleutel): _platen[sleutel] = ImageTexture.create_from_image(_teken(naam, helder))
+	return _platen[sleutel]
 
 static func leg(w: Control) -> Sterrenbeeld:
 	var oud: Node = w._toneel.get_node_or_null("sterren")
@@ -71,19 +79,29 @@ static func _in_ramen(w: Control) -> void:
 		var n := Node2D.new()
 		n.name = "ster"
 		n.position = Vector2(d["g"]["ster"][0], d["g"]["ster"][1])
-		var punten: Array = BEELD[gekozen()]
+		var punten: Array = BEELD[gekozen()]["stippen"]
 		n.draw.connect(func() -> void: for p: Array in punten: n.draw_rect(Rect2((Vector2(p[0], p[1]) * KLEIN).round(), Vector2.ONE), STER))
 		d["s"].add_child(n)
 
-static func _teken(naam: String) -> Image:
+## `helder`: voor een foto. De lijnen heel en licht, de sterren groter.
+static func _teken(naam: String, helder := false) -> Image:
 	var img := Image.create_empty(MAAT.x, MAAT.y, false, Image.FORMAT_RGBA8)
-	var punten: Array = BEELD.get(naam, [])
-	for i in range(1, punten.size()):
-		var a := Vector2(punten[i - 1][0], punten[i - 1][1])
-		var b := Vector2(punten[i][0], punten[i][1])
-		var n := maxi(1, int(maxf(absf(b.x - a.x), absf(b.y - a.y))))
-		for k in n: if k % 4 != 3: img.set_pixelv(Vector2i(a.lerp(b, float(k) / n).round()), LIJN)
-	for p: Array in punten: _stip(img, Vector2i(p[0], p[1]), true)
+	var b: Dictionary = BEELD.get(naam, {"stippen": [], "lijnen": [], "strepen": [], "vleugels": []})
+	var lijnen: Array = b["lijnen"].map(func(l: Array) -> Array: return b["stippen"][l[0]] + b["stippen"][l[1]] + [LIJN])
+	lijnen += b["strepen"].map(func(l: Array) -> Array: return l + [LIJN]) + b["vleugels"].map(func(l: Array) -> Array: return l + [VLEUGEL])
+	for l: Array in lijnen:
+		var van := Vector2(l[0], l[1]) + Vector2.ONE
+		var naar := Vector2(l[2], l[3]) + Vector2.ONE
+		var n := maxi(1, int(maxf(absf(naar.x - van.x), absf(naar.y - van.y))))
+		for k in n: if helder or k % 5 != 4: img.set_pixelv(Vector2i(van.lerp(naar, float(k) / n).round()), Color(l[4], 0.95) if helder else l[4])
+	for p: Array in b["stippen"]:
+		var m := Vector2i(int(p[0]) + 1, int(p[1]) + 1)
+		_stip(img, m, true)
+		if not helder: continue
+		var vak := Rect2i(Vector2i.ZERO, img.get_size())
+		for q: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if vak.has_point(m + q): img.set_pixelv(m + q, STER)
+			if vak.has_point(m + q * 2): img.set_pixelv(m + q * 2, Color(GLOED, 0.95))
 	return img
 
 static func _stip(img: Image, p: Vector2i, groot: bool) -> void:
@@ -106,17 +124,28 @@ func _hang(naam: String, plek: String, breed: int) -> void:
 	if not WAAR.has(plek): for x in range(4, breed - MAAT.x - 4, 4): if _past(Vector2(x, 3)) > _past(p): p = Vector2(x, 3)
 	if _past(p) < GENOEG: return
 	_zet(plaat(naam).get_image(), p)
-	for q: Array in BEELD[naam]: _twinkel.append(p + Vector2(q[0], q[1]))
+	(get_child(-1) as Sprite2D).name = "beeld"
+	_beeld = naam
+	for q: Array in BEELD[naam]["stippen"]: _twinkel.append(p + Vector2(q[0] + 1, q[1] + 1))
+
+## Voor een foto van de lucht: het beeld staat er helderder op, met grotere sterren.
+func helder(ja: bool) -> void:
+	var s := get_node_or_null("beeld") as Sprite2D
+	if s == null: return
+	s.texture = _knip(plaat(_beeld, ja).get_image(), s.position)
 
 ## Een plaatje in de lucht, zonder wat achter een dak valt.
-func _zet(img: Image, p: Vector2) -> void:
+func _knip(img: Image, p: Vector2) -> ImageTexture:
 	img = img.duplicate()
 	for x in img.get_width():
 		for y in range(maxi(0, int(_hoog(p.x + x) - p.y)), img.get_height()): img.set_pixel(x, y, Color.TRANSPARENT)
+	return ImageTexture.create_from_image(img)
+
+func _zet(img: Image, p: Vector2) -> void:
 	var s := Sprite2D.new()
 	s.centered = false
 	s.position = p
-	s.texture = ImageTexture.create_from_image(img)
+	s.texture = _knip(img, p)
 	add_child(s)
 
 func _strooi(breed: int) -> void:

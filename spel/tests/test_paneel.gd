@@ -96,6 +96,25 @@ func _schuif(v: Control, q: Vector2) -> void:
 	e.global_position = q
 	v.gui_input.emit(e)
 
+func test_een_tik_op_het_pijltje_schuift_de_tas() -> void:
+	await _paneel(Vector2i(360, 640), ["gieter", "emmer", "zwengel", "koek", "touw"])
+	p.set("_schuif", 0.0)
+	p.call("_bouw_rij")
+	var strook: Control = p.get("_strook")
+	var tik := func(x: float) -> void:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = true
+		e.position = Vector2(x, strook.position.y + strook.size.y * 0.5) - (p.get("_tas") as Control).position
+		p.call("_op_tas", e)
+	tik.call(strook.position.x + strook.size.x + 8.0)
+	await beelden(40)
+	waar(p.get("_schuif") > 1.0, "naar rechts")
+	tik.call(strook.position.x - 8.0)
+	await beelden(40)
+	waar(p.get("_schuif") < 1.0, "en weer terug")
+	ruim_op()
+
 func test_slepen_naar_een_dier_gebruikt_het() -> void:
 	await _paneel(Vector2i(360, 780), ["emmer"])
 	var op := []

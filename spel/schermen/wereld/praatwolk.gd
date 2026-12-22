@@ -19,6 +19,7 @@ class Ding extends Node2D:
 static var _beeld: Array[Texture2D] = []
 
 var id := ""
+var mijd: Array[Rect2] = []            ## hier hangt hij niet voor: een bord dat het kind nog moet lezen
 var _a: Node2D
 var _b: Node2D
 var _s := Sprite2D.new()
@@ -51,6 +52,7 @@ func _wissel() -> void:
 	var m := _s.texture.get_size()
 	var bij: float = (l.vlak().get_center().x + r.vlak().get_center().x) * 0.5
 	position = Vector2(bij - m.x * 0.5, minf(l.vlak().position.y, r.vlak().position.y) - m.y + 2.0).round()
+	for v in mijd: if minf(v.size.x, v.size.y) > 14.0 and v.grow(-6.0).intersects(Rect2(position, m)): position.y = v.position.y - m.y - 1.0      # erboven
 	position.y = maxf(position.y, 4.0)
 	l.kijk_naar(r.voet())
 	r.kijk_naar(l.voet())

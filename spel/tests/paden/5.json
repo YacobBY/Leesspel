@@ -59,32 +59,32 @@
    "gesprek": ""
   },
   {
-   "zet": "gebruik bloemen op bijenwei/stronk",
+   "zet": "gebruik meel op bakkerij/koekplank",
    "vlaggen": [
-    "bijen_weg",
+    "koek_klaar",
+    "regel1",
     "spoor_afdruk",
     "zak_neer"
    ],
    "tas": [
-    "meel"
+    "bloemen"
    ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik bloemen op bijenwei/stronk",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [],
    "gesprek": ""
   },
   {
    "zet": "tik bijenwei/korf",
-   "vlaggen": [
-    "bijen_weg",
-    "regel3",
-    "spoor_afdruk",
-    "zak_neer"
-   ],
-   "tas": [
-    "meel"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "praat bol@bakkerij",
    "vlaggen": [
     "bijen_weg",
     "koek_klaar",

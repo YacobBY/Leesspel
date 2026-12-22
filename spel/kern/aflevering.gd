@@ -199,7 +199,7 @@ func klopt(v: Variant) -> bool:
 		"was": return _aan("was:" + v[1])
 		"dal": return Dal.waarde(v[1]) == str(v[2]) if v.size() > 2 else Dal.gekozen(v[1])
 		"klaar": return not Staat.klaar_met(v[1]).is_empty()
-		"draagt" when not v[1] in ["speler", "komma"]: return v[2] in _heeft_op(v[1], Staat.plek).split("+")
+		"draagt" when not v[1] in ["speler", "komma"]: return v[2] in heeft_op(v[1], Staat.plek).split("+")
 		"draagt": return Kleren.draagt(v[1]).values().any(func(k: String) -> bool: return k == v[2] or k.get_slice("/", 0) == v[2])
 		"kleed": return Kleren.heeft(v[1])
 		"grapjes": return _gevonden().size() >= int(v[1])
@@ -304,7 +304,7 @@ func dieren(plek: String) -> Array[Dictionary]:
 		var eigen: bool = met != "" and (met == w["figuur"] or formaat() > 1 and not gegevens["wonen"].any(func(q: Dictionary) -> bool: return met in ([q["figuur"]] if q["figuur"] is String else q["figuur"])))
 		uit.append({"id": w["figuur"], "plaat": gegevens["figuren"][w["figuur"]]["plaat"], "staplek": w.get("staplek", ""), "gesprek": w.get("gesprek", ""),
 			"wacht": eigen and _iets_nieuws(w["gesprek"])})
-		for k: String in ["x", "z", "kijkt", "slaapt", "houding"]: if w.has(k): uit[-1][k] = w[k]            # staat waar geen staplek is, zoals boven op de rots; slaapt = waar hij van droomt; houding = hij zit of ligt
+		for k: String in ["x", "z", "kijkt", "slaapt", "houding", "lamp"]: if w.has(k): uit[-1][k] = w[k]            # staat waar geen staplek is, zoals boven op de rots; slaapt = waar hij van droomt; houding = hij zit of ligt
 	return uit
 
 func _bewoners(plek: String) -> Array[Dictionary]:
@@ -314,6 +314,7 @@ func _bewoners(plek: String) -> Array[Dictionary]:
 		if w["figuur"] is Array:                                                           # om de beurt: bij elk bezoek een ander, en nooit wie al ergens staat
 			w = w.duplicate()
 			w["figuur"] = w["figuur"][_bezoek(w["plek"]) % w["figuur"].size()]
+			if gegevens["gesprekken"].has("gast_" + w["figuur"]): w["gesprek"] = "gast_" + w["figuur"]
 		if gehad.has(w["figuur"]) or not klopt(w.get("als")): continue
 		gehad[w["figuur"]] = true
 		if w["plek"] == plek: uit.append(w)
@@ -483,7 +484,7 @@ func leesding(id_: String) -> Dictionary:
 	if l.is_empty(): return {}
 	var uit := {"id": id_, "soort": l["soort"], "titel": Dal.vul(l["titel"]), "regels": l["regels"].map(func(r: Array) -> Dictionary: return {"id": r[0], "tekst": Dal.vul(r[1])}),
 		"voor": zinnen(l.get("voor", [])), "na": zinnen(l.get("na", [])), "dan": plat(l.get("dan", []))}
-	for k: String in ["steen", "ijs", "laag", "leeg", "nadert"]: if l.has(k): uit[k] = l[k]
+	for k: String in ["steen", "ijs", "laag", "leeg", "nadert", "blijft", "naam"]: if l.has(k): uit[k] = l[k]
 	if l.has("per_regel"): uit["per_regel"] = l["per_regel"].map(plat)
 	return uit
 
@@ -623,12 +624,12 @@ func na_lezen(plek: String) -> Array:
 func dracht(plek: String) -> Dictionary:
 	var uit := {}
 	for w in _bewoners(plek):
-		var stuk := _heeft_op(w["figuur"], plek)
+		var stuk := heeft_op(w["figuur"], plek)
 		if stuk != "": uit[w["figuur"]] = stuk
 	return uit
 
 ## De eerste regel van `dracht` die klopt ("*" is elke bewoner), met wat hij ergens overhield (houdt).
-func _heeft_op(figuur: String, plek: String) -> String:
+func heeft_op(figuur: String, plek: String) -> String:
 	var h := _tekst("houdt:" + figuur)                                                    # "kleed tot wakker_gezien"
 	var uit: Array[String] = []
 	if h != "" and not klopt(h.get_slice(" tot ", 1)): uit.append(h.get_slice(" tot ", 0))
@@ -682,6 +683,14 @@ func kleedpraat(figuur: String) -> Array[Dictionary]:
 		_zet("zag:kleed." + figuur)
 		return zinnen(r["zeg"])
 	return zinnen([])
+
+## De voorwerpen in de tas die op zijn: hun `zolang` klopt niet meer.
+func op() -> Array[String]:
+	var uit: Array[String] = []
+	for v: String in Staat.tas:
+		var d: Dictionary = gegevens["voorwerpen"].get(v, {})
+		if d.has("zolang") and not klopt(d["zolang"]): uit.append(v)
+	return uit
 
 ## De voorwerpen in de tas die nu rammelen.
 func rammelt() -> Array[String]:

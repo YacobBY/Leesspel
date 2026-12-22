@@ -78,6 +78,43 @@ func test_kom_maar_langs() -> void:
 		await Verhaal.nu.naar("wagon")
 		await beelden(4)
 		w = h.scherm
-		for f: String in ["flap", "bol", "schaap", "roest", "pinguin", "tjilp"]: if w.dier(f) != null: gezien[f] = true
+		for f: String in ["flap", "bol", "schaap", "roest", "pinguin", "tjilp"]:
+			if w.dier(f) == null: continue
+			gezien[f] = true
+			waar(Verhaal.nu.afl.dieren("wagon").any(func(d: Dictionary) -> bool: return d["id"] == f and Verhaal.nu.afl.begin_knoop(d["gesprek"]) == "een"), "%s heeft iets te zeggen op je stoep" % f)
 		await klaar()
 	gelijk(gezien.size(), 6, "bij elk bezoek een ander: %s" % [gezien.keys()])
+
+func test_wie_het_blad_dichtdoet_mist_het_vertrek_niet() -> void:
+	var a: Aflevering
+	await op("station", KLAAR, ["steen_buiten", "blikje"], {"kleur": "goud"})
+	a = Verhaal.nu.afl
+	a.knoop("slot", "rijden")
+	a.voer_uit(a.knoop("slot", "pet")["dan"])                       # tot het leesblad; en dan loopt het kind weg
+	gelijk(a.begin_knoop("slot"), "pet", "de zin ligt er nog")
+	Staat.zet("gezegd_rijden")
+	gelijk(a.begin_knoop("slot"), "vertrek", "gelezen, en midden in het vertrek weg: dan zie je het nog eens")
+	Staat.zet("trein_weg")
+	gelijk(a.begin_knoop("slot"), "wagon", "en daarna komt de wagon")
+	await klaar()
+
+func test_wat_je_rem_geeft() -> void:
+	await op("station", ["begin_klaar", "ebbe_blij", "lijn_geleerd", "opdracht_gehoord", "rem_gezien"], ["kaartje", "blikje", "stopbord"])
+	gelijk(Verhaal.nu.afl.tik("station", "rem", "blikje"), [["gesprek", "das", "lijn"]], "het blikje is de lijn")
+	gelijk(Verhaal.nu.afl.tik("station", "rem", "stopbord")[0], ["lees", "stopbord"], "en het bord lees je hem voor")
+	await klaar()
+
+func test_de_ballonnen_van_ebbe() -> void:
+	var w: Node = await op("station", KLAAR, ["steen_buiten"], {"baan": "ballon"})
+	waar(w.ding("ballonnen")["s"].visible, "bij opnieuw spelen hangen ze nog aan het bord, wat hij de vorige keer ook deed")
+	await Verhaal.nu.doe([["zet", "ebbe_ballon"]])
+	waar(not w.ding("ballonnen")["s"].visible, "nu niet meer")
+	gelijk(Verhaal.nu.afl.dracht("station").get("olifant"), "ballonnen", "want hij houdt ze vast")
+	await klaar()
+
+func test_ik_wil_door() -> void:
+	await op("vijver", ["begin_klaar", "steen_los"], ["kaartje"])
+	waar(not Verhaal.nu.afl._aankomsten("markt").any(func(r: Dictionary) -> bool: return str(r["dan"]).contains("a2_wil_door")), "wie de steen niet meer heeft wil nergens heen")
+	Staat.pak("steen_door")
+	for p: String in ["markt", "station"]: waar(Verhaal.nu.afl._aankomsten(p).any(func(r: Dictionary) -> bool: return str(r["dan"]).contains("a2_wil_door")), "met de steen wel, ook op %s" % p)
+	await klaar()

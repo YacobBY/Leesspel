@@ -654,7 +654,7 @@ func _doe(w: Wezen, delta: float) -> void:
 ## Staat er een dier bovenop of vlak voor een beestje dat zelf niet wegkomt, dan verdwijnt het zachtjes.
 func _onder_iemand(w: Wezen, delta: float) -> void:
 	if w.hemel != null or w.lucht != Vector2.ZERO or w.z >= 0 or w.regel.get("waar", {}).get("dwars", false): return
-	var op: bool = wereld._dieren.values().any(func(n: Node2D) -> bool: return not n.loopt() and n.vlak().grow_individual(-6.0, -4.0, -6.0, 0.0).intersects(Rect2(w.p - Vector2(w.half * 0.5, w.hoog * 0.7), Vector2(w.half, w.hoog * 0.4)).abs()))
+	var op: bool = wereld._dieren.values().any(func(n: Node2D) -> bool: return not n.loopt() and n.vlak().size.x > 12.0 and n.vlak().size.y > 4.0 and n.vlak().grow_individual(-6.0, -4.0, -6.0, 0.0).intersects(Rect2(w.p - Vector2(w.half * 0.5, w.hoog * 0.7), Vector2(w.half, w.hoog * 0.4)).abs()))
 	w.duldt = w.duldt + delta if op else 0.0
 	if w.duldt < 1.5 or w.nu == ["weg"]: return
 	w.nu = []

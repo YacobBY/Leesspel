@@ -177,6 +177,10 @@ static func vergeet_dieren(houd: Array = []) -> void:
 		for k: String in d.keys():
 			if (k.begins_with("res://beeld/dieren/") or k.begins_with("res://beeld/portretten/")) and not k.get_file().get_basename() in houd: d.erase(k)
 
+## Vergeet elk vel in beeld/ dat zo begint: van een speelvorm die uit is ("lijn").
+static func vergeet_vel(begin: String) -> void:
+	for d: Dictionary in [_atlassen, _texturen]: for k: String in d.keys(): if k.begins_with("res://beeld/" + begin): d.erase(k)
+
 static func namen(atlas: String) -> Array:
 	return _atlas("res://beeld/" + atlas).keys()
 

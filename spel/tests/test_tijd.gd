@@ -114,10 +114,10 @@ func test_nacht_met_lampje_en_sterren() -> void:
 	var w := h.scherm
 	waar(w._achter.material != null, "de avondplaat wordt donkerder")
 	await beelden(2)
-	gelijk(w._materiaal_dier.get_shader_parameter("lampen"), 1, "je eigen dier heeft een lampje")
+	gelijk(w._materiaal_dier.get_shader_parameter("lampen"), 2, "je eigen dier heeft een lampje, en het maatje een kleintje")
 	w.zet_lampje("pinguin")
 	await beelden(2)
-	gelijk(w._materiaal_dier.get_shader_parameter("lampen"), 2, "en nu de slaper ook")
+	gelijk(w._materiaal_dier.get_shader_parameter("lampen"), 3, "en nu de slaper ook")
 	waar(w._toneel.get_node_or_null("sterren") != null, "er staan sterren")
 	await h.ga("wereld", B.merged({"plek": "grot", "tijd": _t("winter", "nacht")}, true))
 	waar(h.scherm._toneel.get_node_or_null("sterren") == null, "in de grot niet")
@@ -131,7 +131,7 @@ func test_het_sterrenbeeld_past_in_de_lucht() -> void:
 		waar(s._past(Vector2(Sterrenbeeld.WAAR[id][0], Sterrenbeeld.WAAR[id][1])) >= Sterrenbeeld.GENOEG, "%s: genoeg lucht (%.2f)" % [id, s._past(Vector2(Sterrenbeeld.WAAR[id][0], Sterrenbeeld.WAAR[id][1]))])
 		s.free()
 	for naam: String in Dal.lijst()["waarden"]["ster"]["uit"]: waar(Sterrenbeeld.BEELD.has(naam), "sterrenbeeld %s is getekend" % naam)
-	for naam: String in Sterrenbeeld.BEELD: for p: Array in Sterrenbeeld.BEELD[naam]: waar(Rect2i(Vector2i.ZERO, Sterrenbeeld.MAAT).has_point(Vector2i(p[0], p[1])), naam)
+	for naam: String in Sterrenbeeld.BEELD: for p: Array in Sterrenbeeld.BEELD[naam]["stippen"]: waar(Rect2i(Vector2i.ZERO, Sterrenbeeld.MAAT).has_point(Vector2i(p[0] + 1, p[1] + 1)), naam)
 
 func test_je_sterrenbeeld_in_de_lucht_en_in_een_raam() -> void:
 	var h := await hoofd()
@@ -157,6 +157,34 @@ func test_elk_weer_kan() -> void:
 	waar(not h.scherm._leven.weer._lagen.is_empty(), "het sneeuwt binnen, als het verhaal dat wil")
 	await h.ga("wereld", {"plek": "bakkerij", "speler": "hond@speler", "maatje": "", "tijd": _t("winter", "dag", "", "sneeuw")})
 	waar(h.scherm._leven.weer._lagen.is_empty(), "en anders niet")
+	_klaar()
+
+## Het wolkendek ligt precies waar hemel is: ook onder een slinger met lampjes door, en nooit over een dak.
+func test_het_wolkendek_volgt_de_hemel() -> void:
+	var g: Dictionary = Platen._json("res://beeld/dal_dek.json")["plekken"]
+	for id: String in ["wagon", "station", "markt", "molen", "ruine", "sneeuwtop", "haven", "kermis", "moestuin", "openplek", "boomhut", "vuurtoren"]:
+		waar(g.has(id), "%s heeft een masker (bak.sh dek)" % id)
+		for j: String in ["herfst", "winter", "lente"]:
+			var t := Weer.dek(id, j, false, int(Platen.plek(id)["maat"][0]))
+			waar(t != null and t.get_height() < 200, "%s in de %s" % [id, j])
+	waar(Weer.dek("bakkerij", "winter", false, 270) == null, "binnen is er geen")
+	var img := Weer.dek("ruine", "herfst", false, 270).get_image()
+	var onder_de_wolk := 0
+	for x in 270: if img.get_pixel(x, 20).a > 0.0: onder_de_wolk += 1
+	waar(onder_de_wolk > 150, "ook achter de sliert wolken: %d van de 270" % onder_de_wolk)
+	waar(Weer.dek("markt", "herfst", true, 270).get_image().get_pixel(134, 4).r < 0.5, "'s avonds is het donker")
+
+func test_een_stoet_komt_voorbij() -> void:
+	var h := await hoofd()
+	await h.ga("wereld", B.merged({"plek": "markt"}, true))
+	Hoofd.rust = false
+	var w := h.scherm
+	var n: int = w._toneel.get_child_count()
+	await w._stoet({"stoet": "hoopje", "aantal": 3, "ms": 60, "wegen": [[[100, 140], [120, 250], [150, 20]]]}, {})
+	await beelden(2)
+	Hoofd.rust = true
+	gelijk(w._toneel.get_child_count(), n, "en daarna is alles weer weg")
+	waar(w._pijlen.values().all(func(p: Node2D) -> bool: return p.visible), "de pijlen zijn er weer")
 	_klaar()
 
 func test_de_kaart_volgt_het_jaar() -> void:

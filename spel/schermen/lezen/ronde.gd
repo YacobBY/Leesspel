@@ -72,6 +72,7 @@ const UITSLAG_S := 5.0           ## het oor geeft geen uitslag: dan doen we het 
 const HOUD_S := 0.6              ## zo lang op een woord houden (als er getikt mag worden): voorzeggen
 const HARD_VAN := 1.5            ## zo hard is zacht: de logaritme van stem / geruis. Met HARD_STAP erbij is het zo hard als het kan. Geschat, niet gemeten
 const HARD_STAP := 2.5
+const WOORD_LOOPT := 0.17        ## s tussen twee woorden die vanzelf lopen
 const GAT := 2                   ## zoveel gemiste woorden tussen twee gehoorde kleuren vanzelf bij
 
 ## Een eigen kop boven de zin: [voorlezen, tikken].
@@ -142,6 +143,9 @@ var samen := false
 var stemmen: Array = []              ## per zin het id: zo klinkt het dier van het kind als de zin getikt is
 var vanzelf := true                  ## mag het luisteren zonder tik beginnen?
 var per_woord := false               ## een tik kleurt het VOLGENDE woord, tot de zin uit is; vegen mag ook
+var loopt_door := false              ## ... of een tik op de zin, en dan komen de woorden vlot achter elkaar vanzelf (nog een tik: meteen allemaal)
+var _loopt := -1                     ## de zin waarvan de woorden nu vanzelf lopen
+var _vlug := false
 var hard := 0.0                      ## na `af`: hoe hard het kind las, 0 tot 1; bij tikken om en om zacht en hard
 var geduld := true                   ## laadt het oor nog, dan even wachten; anders mag de zin meteen getikt
 var kop := ""                        ## een van KOPPEN
@@ -845,6 +849,22 @@ func kaart(i: int) -> LeesKaart: return _kaarten[i] if i >= 0 and i < _kaarten.s
 func tik_zin(i: int) -> void:
 	if fase != "tikken": return
 	var r := _regel() if samen else i
+	if _loopt >= 0:
+		_vlug = true
+		return
+	if per_woord and loopt_door and _geveegd == 0:
+		_loopt = r
+		_vlug = Hoofd.rust
+		var a: Array = _kaarten[r].zin.raak()
+		while a.has(false):
+			a[a.find(false)] = true
+			_kaarten[r].zin.kleur(a)
+			_meld(r, a, true)
+			Geluid.speel("woord")
+			if _vlug: continue
+			await get_tree().create_timer(WOORD_LOOPT).timeout
+			if not is_inside_tree() or fase != "tikken": return
+		_loopt = -1
 	if per_woord:
 		var raak: Array = _kaarten[r].zin.raak()
 		if _geveegd == 0 and raak.has(false):
@@ -972,7 +992,7 @@ func _toon() -> void:
 		"tikken":
 			if waarom == "wijs": _kop.text = "Welke zin las je? Tik erop."
 			elif kop != "": _kop.text = KOPPEN[kop][1]
-			elif per_woord: _kop.text = "Lees en tik. Een tik is een woord." if een else "Kies een zin. Een tik is een woord."
+			elif per_woord and not loopt_door: _kop.text = "Lees en tik. Een tik is een woord." if een else "Kies een zin. Een tik is een woord."
 			elif samen: _kop.text = "Lees een regel en tik erop."
 			else: _kop.text = "Lees de zin en tik erop." if een else "Kies een zin en tik erop."
 		_: _kop.text = ""

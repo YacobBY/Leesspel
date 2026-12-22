@@ -32,13 +32,15 @@ uniform bool heeft_dag = false;
 uniform sampler2D dagplaat : filter_nearest;     // dezelfde plaat overdag, voor waar toch opnieuw gerekend moet worden; is die er niet, dan terugrekenen
 uniform vec3 dieper = vec3(1.0);           // zoveel donkerder dan de avond, behalve bij een lichtje
 uniform int lampen = 0;
-uniform vec4 lampjes[4];                   // x, y, straal; ze lopen met iemand mee
+uniform vec4 lampjes[8];                   // x, y, straal; ze lopen met iemand mee, of horen bij een ding (`lampje` in zijn gegevens)
 uniform float sterk = 1.0;                 // 0 = gewoon de plaat; om zacht te wisselen
+uniform float rol = -1000.0;               // de zon komt op en zijn licht rolt over de plek, van linksboven naar rechtsonder: tot hier is het dag
 
-const vec3 GLOEI[12] = {
+const vec3 GLOEI[14] = {                   // de laatste twee: de maan in de lucht (plekbouw.gd, _zon), die in de nacht niet dof mag worden
 	vec3(255.0, 237.0, 179.0), vec3(247.0, 228.0, 165.0), vec3(209.0, 188.0, 150.0), vec3(255.0, 235.0, 170.0),
 	vec3(255.0, 215.0, 135.0), vec3(247.0, 204.0, 118.0), vec3(209.0, 168.0, 107.0), vec3(255.0, 210.0, 122.0),
-	vec3(255.0, 182.0, 101.0), vec3(247.0, 169.0, 81.0), vec3(209.0, 139.0, 74.0), vec3(255.0, 174.0, 84.0)};
+	vec3(255.0, 182.0, 101.0), vec3(247.0, 169.0, 81.0), vec3(209.0, 139.0, 74.0), vec3(255.0, 174.0, 84.0),
+	vec3(255.0, 243.0, 207.0), vec3(239.0, 224.0, 196.0)};
 
 varying vec2 plaats;                       // in de pixels van de plek
 varying vec2 los;                          // vanaf het voetpunt
@@ -99,7 +101,7 @@ void fragment() {
 	bool donker = dieper.b < 1.0;
 	bool gloei = false;
 	vec3 zelf = klaar ? uit : c;
-	for (int i = 0; i < 12 && gloeit && (!klaar || donker) && !gloei; i++) {
+	for (int i = 0; i < 14 && gloeit && (!klaar || donker) && !gloei; i++) {
 		vec3 af = abs(zelf * 255.0 - GLOEI[i]);
 		if (max(af.r, max(af.g, af.b)) < 2.6) {
 			uit = zelf;
@@ -126,5 +128,12 @@ void fragment() {
 		float t = dicht_bij(p, lampjes[i].xyz);
 		if (t > 0.0) uit = mix(uit, max(uit, verlicht(c, vec3(1.0, 0.82, 0.48))), min(0.9, ceil(t * 6.0 + mod(p.x + p.y, 2.0) * 0.34) / 5.0));
 	}
-	COLOR = vec4(mix(k.rgb, uit, sterk), k.a) * meng;
+	uit = mix(k.rgb, uit, sterk);
+	if (rol > -999.0) {
+		float af = rol - p.x - p.y * 0.5;                    // zo ver is het licht hier al voorbij, in pixels
+		float dag_ = floor(clamp(af / 46.0, 0.0, 1.0) * 5.0 + mod(p.x + p.y, 2.0) * 0.5) / 5.0;
+		vec3 goud = min(vec3(1.0), c * vec3(1.30, 1.10, 0.80) + vec3(0.05, 0.03, 0.0));      // de voorste rand is van goud
+		uit = mix(uit, mix(goud, c, clamp((af - 40.0) / 90.0, 0.0, 1.0)), min(1.0, dag_));
+	}
+	COLOR = vec4(uit, k.a) * meng;
 }

@@ -177,6 +177,9 @@ func doe(naam: String, ms := 900) -> void:
 		for i in maxi(1, ms / 400): _rij.append([_stil(), 400, 1.6])
 		return
 	if houding in ZIT: naam = "zit" + naam
+	if heeft(naam + "M"):                         # eerst A, dan M, en B tot het om is: de draak bolt zijn wangen, en dan bloeit de bloem
+		for q: Array in [["A", 380, 1.0], ["M", 240, 2.0], ["B", maxi(500, ms - 620), 0.0]]: _rij.append([naam + str(q[0]), q[1], q[2]])
+		return
 	var beide := heeft(naam + "A")
 	if not beide and not heeft(naam):
 		_rij.append(["rust", ms, 5.0])          # dan maar een sprongetje
@@ -267,6 +270,9 @@ func _kleed_om() -> void:
 const OPDRACHT := {"spring": ["juich", 34.0, 0.0, 520, 1], "buk": ["sip", 0.0, 5.0, 1100, 1], "buig": ["sip", 0.0, 4.0, 520, 2], "zit": ["zit", 0.0, 1.0, 1300, 1], "val": ["slaapt", 5.0, 0.0, 1500, 1]}
 
 func opdracht(naam: String, klein := false) -> void:
+	if naam == "rol":
+		await rol(klein)
+		return
 	if not OPDRACHT.has(naam):
 		push_warning("wereld: opdracht '%s' ken ik niet; wel %s en om" % [naam, OPDRACHT.keys()])
 		return
@@ -292,6 +298,27 @@ func opdracht(naam: String, klein := false) -> void:
 	await t.finished
 	_druk = false
 	_lijf.position = Vector2.ZERO
+	_toon_houding()
+
+## Hij rolt om, als een bal: een slag opzij en een slag terug, in kwarten (dan blijven de pixels recht).
+func rol(klein := false) -> void:
+	if Hoofd.rust or _druk: return
+	if _loopt: halt()
+	_druk = true
+	_rij.clear()
+	_beeld("juichA" if heeft("juichA") else _stil())
+	var buik := Vector2(0.0, -15.0)
+	var kant := 1.0 if kijkt in [0, 1] else -1.0
+	for i in [1, 2, 3, 4, 3, 2, 1, 0]:
+		var hoek: float = i * TAU / 4.0 * kant
+		_lijf.rotation = hoek
+		_lijf.position = (buik - buik.rotated(hoek) + Vector2(i * 7.0 * kant, -3.0 if i % 2 else 0.0)).round()
+		var t := create_tween()
+		t.tween_interval((0.24 if i == 4 else 0.15) * (0.7 if klein else 1.0))
+		await t.finished
+	_lijf.rotation = 0.0
+	_lijf.position = Vector2.ZERO
+	_druk = false
 	_toon_houding()
 
 ## Hij slaapt: een muts over zijn ogen, belletjes, en een wolkje met waar hij van droomt (een plaat droom_* uit beeld/slaap); "" = wakker. Zonder eigen

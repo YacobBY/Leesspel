@@ -16,13 +16,20 @@ const HOORT := {
 	"sneeuwmuts": ["kop", Vector2(-1, -4), 3], "kroon": ["kop", Vector2(0, -2), 3], "glas": ["bek", Vector2(0, -5), -4], "tak": ["bek", Vector2(3, 1), -4],
 	"pan_maan": ["lijf", Vector2(11, 3), -3], "steen": ["lijf", Vector2(8, 2), -3], "tandwiel": ["lijf", Vector2(9, -1), -3], "eend": ["lijf", Vector2(8, 2), -3],
 	"touw": ["lijf", Vector2(0, 5), 1], "kleed": ["lijf", Vector2(-3, -3), 1], "wol": ["lijf", Vector2(-4, -1), 1], "boter": ["lijf", Vector2(9, 5), 2],
-	"pan": ["hand", Vector2(4, 12), -1], "boek": ["hand", Vector2(4, 12), -1], "brief": ["hand", Vector2(4, 12), -1],
+	"ballonnen": ["hand", Vector2(6, -16), 3], "pan": ["hand", Vector2(4, 12), -1], "boek": ["hand", Vector2(4, 12), -1], "brief": ["hand", Vector2(4, 12), -1],
+	"stoel": ["hand", Vector2(4, -9), -2],
+}
+## Een slaapmuts zit bij de een wat hoger of verder naar achteren dan bij de ander: zijn dichte ogen moeten te zien blijven. "<dier>/<houding>" gaat voor "<dier>".
+const MUTS := {
+	"gans": Vector2(-2, 2), "gans/zit": Vector2(-1, 1), "kangoeroe": Vector2(0, 5), "kangoeroe/zit": Vector2(5, 3), "kangoeroe/slaaptA": Vector2(-1, 5), "kangoeroe/slaaptB": Vector2(-1, 5),
+	"hond": Vector2(-1, 6), "vos": Vector2(-1, 5), "poes": Vector2(0, 7), "leeuw": Vector2(0, 7), "wasbeer": Vector2(0, 6), "wasbeer/slaaptA": Vector2(14, 5), "wasbeer/slaaptB": Vector2(14, 5),
+	"wasbeer/slaapt": Vector2(14, 5), "schaap": Vector2(0, 6),
 }
 ## Het midden van het lijf in rust, naar rechts gekeken; en waar iets tussen de tanden zit.
 const LIJF := {"gans": Vector2(-3, -19), "kangoeroe": Vector2(-1, -20), "konijn": Vector2(-3, -14), "hond": Vector2(-3, -15), "vos": Vector2(-2, -15), "poes": Vector2(-3, -15), "mol": Vector2(0, -13),
 	"beer": Vector2(0, -20), "leeuw": Vector2(-2, -18), "wasbeer": Vector2(0, -16), "olifant": Vector2(-6, -20), "schaap": Vector2(-3, -16), "vogel": Vector2(0, -10)}
 const BEK := {"gans": Vector2(9, -35), "kangoeroe": Vector2(9, -34), "konijn": Vector2(17, -14), "hond": Vector2(17, -17), "vos": Vector2(18, -15), "poes": Vector2(17, -15), "mol": Vector2(10, -20)}
-const MS := {"pan": 260.0}          ## hoe lang een beeldje duurt; de rest 900
+const MS := {"pan": 260.0, "ballonnen": 420.0}          ## hoe lang een beeldje duurt; de rest 900
 
 static var _kop := {}
 
@@ -76,6 +83,7 @@ func volg(n: Node2D, veer := 0.0) -> void:
 	var links: bool = n.kijkt in [2, 3]
 	var h: Array = HOORT.get(stuk, ["kop", Vector2.ZERO, 1])
 	var af: Vector2 = h[1]
+	if stuk == "slaapmuts": af = MUTS.get(n.soort + "/" + n.beeld(), MUTS.get(n.soort, af))
 	var naam := _naam.replace("#0", "#%d" % (int(_t / MS.get(stuk, 900.0)) % _reeks))
 	flip_h = links and _vel != "dal_dracht"                  # die is voor elke kant apart getekend
 	if _vel == "dal_dracht": naam = "%s/%s/%d" % [_naam, "klein" if n.soort in KLEIN and Platen.heeft(_vel, _naam + "/klein/0") else "groot", n.kijkt]

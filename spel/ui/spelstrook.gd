@@ -6,6 +6,7 @@ extends Control
 ##   await strook.zeg([["a2_lijn_b1", "tjilp", "blij", "Ik doe wat ik hoor."]])                       ballonnen; een tik is verder (knop `verder`)
 ##   var u := await strook.vraag([["a2_lijn_bal", "Gooi de bal naar beneden."]], {"per_woord": true})     {"keuze": 0, "hoe": "gelezen", "hard": 0.7}
 ##      o: "samen": een tekst van een paar regels · "per_woord": een tik per woord · "ids": zin-ids bij losse teksten · "gehad": [bool] · "zeg": Z[] erboven
+##         "loopt_door": met per_woord: een tik op de zin is genoeg, de woorden komen dan vlot achter elkaar
 ##   strook.woord.connect(func(zin, nr, gehoord): ...)      elk woord een keer, met de stem en met tikken
 ## Praat er niemand, dan is het vel weg en is die ruimte van de vorm; `vel = true` laat een leeg vel liggen. Heeft de vorm de sprekers zelf in beeld, zet dan
 ## `wijs` (wie -> x): dan komt er geen portret, en wijst de punt van de ballon daarheen.
@@ -28,6 +29,7 @@ var vel := false:                      ## ook een vel als er niemand praat
 		vel = w
 		_grond.visible = w
 var wijs := Callable()
+var groot := false                     ## zonder `wijs`: het portret zo groot als in een gewoon gesprek
 var ronde: LeesRonde:                  ## zolang het kind leest
 	get: return _blad.ronde if _blad != null else null
 var _grond := Panel.new()
@@ -149,7 +151,7 @@ func vraag(zinnen: Array, o := {}) -> Dictionary:
 	for i in zinnen.size():
 		var k := Gesprek.keus(zinnen[i])
 		kies.append({"zin": [ids[i] if i < ids.size() else k["stem"], k["tekst"]], "gehad": i < gehad.size() and bool(gehad[i])})
-	return await _open({"zeg": _uit(o.get("zeg", [])), "kies": kies, "samen": o.get("samen", false), "per_woord": o.get("per_woord", false)})
+	return await _open({"zeg": _uit(o.get("zeg", [])), "kies": kies, "samen": o.get("samen", false), "per_woord": o.get("per_woord", false), "loopt_door": o.get("loopt_door", false)})
 
 ## Een zin van het maatje die niet hoeft te wachten: is het kind aan het lezen, dan komt hij boven de kaartjes te staan.
 func tussendoor(zin: Dictionary) -> void:
@@ -195,6 +197,7 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 	var strook: SpelStrook
 	var _samen := false
 	var _per_woord := false
+	var _loopt_door := false
 
 	func is_beurt() -> bool:
 		return _in_ronde
@@ -202,6 +205,7 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 	func _lees_in(g: Dictionary) -> void:
 		_samen = bool(g.get("samen", false))
 		_per_woord = bool(g.get("per_woord", false))
+		_loopt_door = bool(g.get("loopt_door", false))
 		_licht = true
 		super(g)
 		if _met != "": return
@@ -215,7 +219,12 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 
 	func _maak_kaarten(teksten: Array, gehad: Array) -> void:
 		ronde.per_woord = _per_woord
+		ronde.loopt_door = _loopt_door
 		ronde.maak(teksten, _samen, gehad)
+		if not _samen or _per_woord: return
+		for i in teksten.size():                             # elke regel is een eigen tik: 44 hoog, met de letters in het midden
+			ronde.kaart(i).custom_minimum_size.y = 44.0
+			ronde.kaart(i).zin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 	## Zegt er niemand iets, dan kijkt er ook niemand over de rand.
 	func _portret(wie: String, gevoel: String) -> void:
@@ -232,6 +241,9 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 		_kies_pixel()
 
 	func _kies_pixel() -> void:
+		if strook.groot:
+			super()
+			return
 		_s = maxf(0.01, get_viewport().get_final_transform().get_scale().x)
 		_pixel = ceilf(_s - 0.01) / _s
 

@@ -71,7 +71,7 @@
    "gesprek": ""
   },
   {
-   "zet": "praat bol@bakkerij",
+   "zet": "gebruik meel op bakkerij/koekplank",
    "vlaggen": [
     "koek_klaar",
     "raadsel_gezien",
@@ -97,7 +97,7 @@
    "gesprek": ""
   },
   {
-   "zet": "praat dommel@vuurtoren",
+   "zet": "gebruik vis op vuurtoren/vaas",
    "vlaggen": [
     "fles_gepakt",
     "koek_klaar",

@@ -12,13 +12,15 @@ extends "res://schermen/gesprek/gesprek.gd"
 ## Aflevering 2 en verder (MOTOR.md 10) heeft erbij, allemaal gewoon velden:
 ##   "laag": true          net als het lied: een laag blad, de wereld blijft in beeld
 ##   "soort": "donker"     een donker blad met een snoer lampjes: elk woord doet er een aan (een tik per woord)
+##   "naam": "Stoer"      onder de regels heeft iemand zelf zijn naam gezet, scheef, met potlood; niet om te lezen
 ##   "soort": "rug"        jij zit met je rug naar iemand toe; "nadert": {"figuur", "plaat", "speler", "zin"?, "van"?, "tot"?, "stappen"?}: per regel komt hij
 ##                         dichterbij en wordt het lichter; een tik op hem en hij staat stil. Loopt hij over een paar bladen heen, dan zegt "van" en "tot" welk stuk
 ##                         van de "stappen" hij op dit blad doet
 ##   "soort": "steenrij"   een mat met drie stenen per regel: drie woorden, en een gelezen woord licht op zijn steen op
-##   "soort": "zak"        ligt ook op een laag blad op zijn eigen plaat: de zak
+##   "soort": "zak"        ligt ook op een laag blad op zijn eigen plaat: de zak; "hoorn" net zo
 ##   "steen": "laatste"    het laatste woord staat op een losse steen      "ijs": "laatste"   na het laatste woord staat er nog een, onder het ijs
 ##   "leeg": "eerste"      boven de regels staat een krasje
+##   "blijft": 2000        ms dat het blad met de gelezen regels nog blijft liggen: bij een laag blad ziet het kind dan rustig wat er boven gebeurt
 ##   "per_regel": [G[], ...]   wat er gebeurt als een regel uit is; de regie doet het (Verhaal.regel_af)
 
 const PER_KEER := 4                 ## meer regels passen niet op een bord
@@ -30,6 +32,7 @@ var _teksten: Array = []
 var _lied := false                  ## een laag blad; heet zo naar het eerste
 var _waait := false                 ## het windlied van aflevering 1: elke regel geeft wind
 var _soort := "bord"
+var _blijft := 0.0
 var _per_regel := []
 var _snoer: Snoer
 var _rug: Rug
@@ -61,6 +64,7 @@ func _lees_in(g: Dictionary) -> void:
 	_waait = _soort == "lied" and (Verhaal.nu == null or Verhaal.nu.afl == null or Verhaal.nu.afl.formaat() == 1)
 	_lied = _soort == "lied" or bool(g.get("laag", false))
 	_per_regel = g.get("per_regel", [])
+	_blijft = float(g.get("blijft", 0.0)) / 1000.0
 	ronde.regel.connect(func(nr: int) -> void: if nr < _per_regel.size() and Verhaal.nu != null: Verhaal.nu.regel_af(_per_regel[nr]))
 	var laatste: LeesZin = ronde.kaarten.get_child(-1).zin if not _teksten.is_empty() else null
 	if str(g.get("steen", "")) == "laatste" and laatste != null: laatste.steen = laatste.get_child_count() - 1
@@ -83,10 +87,11 @@ func _lees_in(g: Dictionary) -> void:
 		_rug.zet(_nadert, _teksten.size())
 		ronde.regel.connect(func(nr: int) -> void: _rug.stap(nr + 1))
 	if not _lied: _bord = LeesBord.maak(_soort, str(g.get("titel", "")), _blad, _teksten, Snoer.HOOG if _snoer != null else 0.0, str(g.get("leeg", "")) == "eerste")
+	if _bord != null and g.has("naam"): (_bord as LeesBord).zet_naam(str(g["naam"]))
 	if _bord != null:
 		for r in _regels: _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(r["tekst"], _kolombreed()))
 		_pas_bord()
-	elif _soort == "zak": _blad = LeesBord.maak(_soort, "", _blad, _teksten)
+	elif _soort in ["zak", "hoorn"]: _blad = LeesBord.maak(_soort, "", _blad, _teksten)
 	elif _snoer != null:                 # laag en donker: een donker vlak in het vel
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", PixelVak.maak(Color("4a4468"), Stijl.RAND, Vector2(8, 4), 0))
@@ -161,6 +166,10 @@ func _op_gebeurt(wat: String) -> void:
 
 func _op_af(_keuze: int, hoe: String) -> void:
 	_hoe = ronde.hoe_per_regel(hoe)
+	if _blijft > 0.0 and not Hoofd.rust:
+		_weg.hide()
+		await get_tree().create_timer(_blijft).timeout
+		if not is_inside_tree(): return
 	if _na.is_empty():
 		_sluit({})
 		return
@@ -242,8 +251,11 @@ class Rug extends Control:
 	var _doel := 0.0
 	var _stil := 0.0                     ## s dat hij stilstaat omdat je hem aanraakte
 	var _platen := {}
+	var _kamer: Array = []               ## de plek waar je zit, bij avond en bij dag: van dichtbij, achter jullie
+	const HOEK := Vector2(98, 268)       ## linksonder in het stuk van de plek dat je ziet
 
 	func zet(n: Dictionary, regels: int) -> void:
+		if Staat.plek != "": _kamer = [Platen.beeld(Staat.plek, "avond"), Platen.beeld(Staat.plek)].filter(func(t: Texture2D) -> bool: return t != null)
 		_regels = maxi(1, regels)
 		var stappen := float(n.get("stappen", _regels))
 		_van = float(n.get("van", 0)) / stappen
@@ -281,10 +293,19 @@ class Rug extends Control:
 		var s := clampf(floorf(size.y / 84.0), 1.0, 2.0) * PixelVak.PX       # groter past Stoer er niet meer achter
 		draw_rect(Rect2(Vector2.ZERO, size), Color("2b2547").lerp(Color("a98a6e"), _nu * 0.75))
 		draw_rect(Rect2(0, size.y - 16.0, size.x, 16.0), Color("231d3b").lerp(Color("8a6d54"), _nu * 0.75))
+		for i in _kamer.size():                                               # eerst donker; met elke regel komt het licht erdoorheen
+			var t: Texture2D = _kamer[i]
+			var k := maxf(s, size.x / t.get_width())
+			var stuk := Vector2(size.x / k, minf(size.y / k, HOEK.y))
+			var kleur := Color(0.60, 0.56, 0.74).lerp(Color.WHITE, _nu) if i == 0 else Color(1, 1, 1, _nu * 0.9)
+			draw_texture_rect_region(t, Rect2(0, size.y - stuk.y * k, size.x, stuk.y * k), Rect2(Vector2(minf(HOEK.x, t.get_width() - stuk.x), HOEK.y - stuk.y), stuk), kleur)
 		var licht := Color(0.42, 0.4, 0.6).lerp(Color.WHITE, _nu)
 		if _platen.get("ander") != null: _zet_neer(_platen["ander"], _vak().get_center() + Vector2(0, 36), s, licht)
 		if _platen.get("jij") != null: _zet_neer(_platen["jij"], Vector2(size.x * 0.24, size.y - 6.0), s, licht.lightened(0.15))
 		if _platen.get("maatje") != null: _zet_neer(_platen["maatje"], Vector2(size.x * 0.24 + 32.0 * s, size.y - 6.0), s, licht.lightened(0.15))
 
 	func _zet_neer(q: Platen.Plaat, voet: Vector2, s: float, kleur: Color) -> void:
+		draw_set_transform(voet - Vector2(0, 3.0 * s), 0.0, Vector2(1.0, 0.32))
+		draw_circle(Vector2.ZERO, q.maat().x * 0.36 * s, Color(0.12, 0.08, 0.2, 0.28))
+		draw_set_transform(Vector2.ZERO)
 		draw_texture_rect(q.tex, Rect2(((voet + q.schuif * s) / PixelVak.PX).round() * PixelVak.PX, q.maat() * s), false, kleur)

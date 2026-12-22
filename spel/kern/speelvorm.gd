@@ -41,6 +41,7 @@ var bezig := false                    ## er beweegt iets: zet() telt even niet
 var hints: Array = []
 var hint_nr := 0                      ## zoveel hints gaf het maatje al
 var pogingen := 0
+var donker := false                   ## het toneel eindigde in het donker: het verhaal houdt dat vast tot `ga .. nacht` ergens anders licht maakt
 
 var _stil := 0.0
 var _toont := false
@@ -105,6 +106,7 @@ func terug() -> bool:
 func _meld(u: Dictionary) -> void:
 	if is_queued_for_deletion(): return
 	u["gevonden"] = vondsten()
+	if donker: u["donker"] = true
 	for k: String in ["dal", "draagt", "gevonden"]: if u.has(k) and u[k].is_empty(): u.erase(k)
 	klaar.emit(u)
 

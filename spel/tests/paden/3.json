@@ -71,34 +71,35 @@
    "gesprek": ""
   },
   {
-   "zet": "gebruik bloemen op bijenwei/stronk",
+   "zet": "gebruik meel op bakkerij/koekplank",
    "vlaggen": [
-    "bijen_weg",
+    "koek_klaar",
+    "regel1",
     "spoor_afdruk",
     "zak_neer"
    ],
    "tas": [
-    "emmer",
-    "meel"
+    "bloemen",
+    "emmer"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik bloemen op bijenwei/stronk",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer"
    ],
    "gesprek": ""
   },
   {
    "zet": "tik bijenwei/korf",
-   "vlaggen": [
-    "bijen_weg",
-    "regel3",
-    "spoor_afdruk",
-    "zak_neer"
-   ],
-   "tas": [
-    "emmer",
-    "meel"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "praat bol@bakkerij",
    "vlaggen": [
     "bijen_weg",
     "koek_klaar",
@@ -128,7 +129,7 @@
    "gesprek": ""
   },
   {
-   "zet": "praat dommel@vuurtoren",
+   "zet": "gebruik vis op vuurtoren/vaas",
    "vlaggen": [
     "bijen_weg",
     "fles_gepakt",

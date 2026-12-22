@@ -294,7 +294,7 @@ func test_weg_en_terug() -> void:
 	await _doe({"lees": 1})
 	for t: String in ["kop_flap", "kop_dommel", "stuur"]: await _tik(t)
 	for i in 12: if b.stand()["spel"]["deel"] != "zet": await _tik("verder")
-	gelijk(_standen.size(), 1, "na elke poging een keer bewaren")
+	gelijk(_standen.size(), 4, "bewaren na het lezen, na elk dier op een paal, en na elke poging")
 	var st: Dictionary = JSON.parse_string(JSON.stringify(_standen[-1]))
 	await _tik("weg")
 	gelijk(_uit, {"weg": true}, "weg mag altijd")
@@ -307,6 +307,24 @@ func test_weg_en_terug() -> void:
 	await beelden(3)
 	gelijk(_uit, {"uit": "goed"}, "en dan lukt het")
 	ruim_op()
+
+func test_weg_voor_het_sturen() -> void:
+	var b := await _open("lijn_terug")
+	for i in 2: await _tik("verder")
+	await _doe({"lees": 1})
+	await _tik("kop_flap")
+	var st: Dictionary = JSON.parse_string(JSON.stringify(_standen[-1]))
+	await _tik("weg")
+	ruim_op()
+	b = await _open("lijn_terug", Vector2i(360, 640), st)
+	gelijk([b.stand()["spel"]["deel"], b.stand()["spel"]["palen"]], ["zet", ["flap", ""]], "de zin zit nog in het blikje en Flap staat nog op zijn paal, ook al was er nog niets gestuurd")
+	ruim_op()
+
+func test_kleur_van_de_herfst() -> void:
+	var b := await _open("lijn_terug")
+	waar(b.get("toneel").get("_verf") == null, "zonder gekozen kleur blijft het blad zoals het gebakken is")
+	ruim_op()
+	for vel: String in ["lijn", "lijn.perron", "lijn.boomhut"]: waar(Platen._textuur("res://beeld/%s.blad.png" % vel) != null and Platen._textuur("res://beeld/%s.blad.png" % vel).get_size() == Platen._textuur("res://beeld/%s.png" % vel).get_size(), "het masker van %s past erop" % vel)
 
 func test_maten() -> void:
 	for maat: Vector2i in [Vector2i(360, 640), Vector2i(360, 780), Vector2i(412, 915), Vector2i(480, 640), Vector2i(1138, 640)]:

@@ -8,11 +8,11 @@ const RAAM := Vector2(229, 184)
 const PIJP := Vector2(166, 170)
 const BOOM := Vector2(128, 258)
 const SCHEMER := Color(0.84, 0.79, 0.90)         ## late middag, onder de boom
-const PLEK := KERN + Vector2(242, 142)           ## hier staat Rem
-const HOORN := KERN + Vector2(212, 147)
+const PLEK := KERN + Vector2(247, 126)           ## hier staat Rem
+const HOORN := KERN + Vector2(217, 131)
 
 ## Waar de camera kijkt bij elke grap: midden (vanaf KERN), hoeveel dichterbij.
-const BLIK := {"terug_1": [Vector2(118, 104), 1.2], "lamp_1": [Vector2(92, 110), 1.3], "niets": [Vector2(226, 112), 1.6], "stok_terug": [Vector2(238, 106), 1.4], "stok_vooruit": [Vector2(108, 108), 1.25],
+const BLIK := {"terug_1": [Vector2(140, 96), 1.25], "lamp_1": [Vector2(92, 110), 1.3], "niets": [Vector2(226, 112), 1.6], "stok_terug": [Vector2(238, 106), 1.4], "stok_vooruit": [Vector2(108, 108), 1.25],
 	"bots": [Vector2(100, 104), 1.25], "tunnel": [Vector2(214, 72), 1.35], "stoklamp": [Vector2(222, 104), 1.6], "stok_kaal": [Vector2(226, 112), 1.6], "eraf": [Vector2(100, 104), 1.4],
 	"fel": [Vector2(110, 104), 1.2], "kuiken": [Vector2(196, 92), 1.35]}
 
@@ -137,8 +137,12 @@ func _terug() -> void:
 	for i in 3:                                     # puf, puf, puf: elke keer een stukje, zwaar op gang en zacht tot stilstand
 		Geluid.speel("tsjoek")
 		stoom(PIJP + _trein.position, 2, 2)
-		await _glij(-3.4 * (i + 1), 0.36, Tween.TRANS_QUAD, Tween.EASE_OUT)
+		await _glij(-5.6 * (i + 1), 0.4, Tween.TRANS_QUAD, Tween.EASE_OUT)
 		if i == 0: _boom_wipt(6.0)
+	Geluid.speel("rem_los")                          # en stop: hij veert nog even na
+	beef(2.5)
+	await _glij(-18.0, 0.14, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	await _glij(-16.8, 0.3, Tween.TRANS_BACK, Tween.EASE_OUT)
 	blaadjes(BOOM + Vector2(0, -30), 10)
 	_boom_wipt(9.0)
 	Geluid.speel("gelukt")

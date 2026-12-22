@@ -50,6 +50,7 @@ const Praatwolk := preload("res://schermen/wereld/praatwolk.gd")
 const VOOR := Dier.VOOR            ## z_index van voor.png
 const BREED := 270.0
 const HOOG := 360.0
+const KNOPPEN := 62.0              ## eenheden: zo hoog is de rij knoppen boven in beeld; daar ligt geen ballonnetje overheen
 const TIK := 34.0                  ## kleinste tikvlak in kunstpixels: 45 css-pixels op 360 breed
 const RUIM := 9.0                  ## kunstpixels: zo ver naast iets kleins telt nog als raak, als er verder niets ligt
 const LOKT := [3.0, 5.5]           ## s tussen twee wiebels van een ding met een verrassing
@@ -81,6 +82,12 @@ const GLOED_S := 1.6                ## s van de ene trede van de zonsopgang naar
 const GLOED_KLEUR := Color(1.16, 1.07, 1.0)      ## zo warm is het als de zon er bijna is
 const LAMP := 58.0                 ## kunstpixels: zo groot is het rondje licht van een lampje in de nacht
 const LAMP_SLAAP := 42.0           ## en dat om wie er slaapt
+const LAMP_MAATJE := 34.0          ## het maatje loopt net buiten het licht van je eigen dier: hij heeft er zelf een, een kleintje
+const LAMPEN := 8                  ## meer rondjes licht tegelijk kent avond.gdshader niet: hoogstens vijf dieren, en dan de dingen
+const ROL_S := 2.6                 ## s waarin het eerste zonlicht over de plek rolt
+## Hooi, stro en goud hebben toevallig een kleur van lamplicht (avond.gdshader, GLOEI). In de avond valt dat niet op; in de nacht zouden er losse streepjes blijven branden.
+const DOF: Array[String] = ["hooiwagen", "molenslak", "was", "schoof", "stroman", "bonentent", "vliegers", "bed", "troon", "harnas", "kuiken", "klompen", "windhaan", "vlinder", "raderen"]
+const LAMP_BLOEM := 34.0           ## het licht van een bloem die de draak blaast
 const WAKKER_NA := 2.1             ## s dat je nog ligt te slapen als je op een staplek met een hoogte binnenkomt (het bed)
 const STAP_MS := 270               ## hoogstens zo vaak een voetstap; vaker klinkt als getik
 
@@ -120,6 +127,7 @@ var _kleur_was := ""               ## tijdens een golf: de kleur rechts daarvan
 var _golf: Tween
 var _los_blad: ShaderMaterial      ## voor blaadjes die vallen of opwaaien, in de gekozen kleur; null = zoals ze zijn
 var _lampjes: Array[String] = []   ## wie een lampje bij zich heeft
+var _rol: Tween                    ## het licht rolt nu over de plek
 var _praatwolk: Praatwolk
 var _lees_mij := {}                ## bord dat nog niet gelezen is -> s tot het weer schittert
 var _bezoek := ""                  ## een dier dat hier niet staat maar wel praat (Tjilp onder zijn boom): het komt er even bij
@@ -312,7 +320,7 @@ func _eigen(soort: String) -> String:
 
 ## Het materiaal voor een vel. `gebakken`: het avondlicht zit er al in. null = de plaat zoals ze is.
 func _verf(vel: String, gebakken := false, basis := _materiaal_ding) -> ShaderMaterial:
-	var sleutel := vel + ("@" if gebakken else "")
+	var sleutel := vel + ("@" if gebakken else "") + ("~" if basis != _materiaal_ding else "")
 	if _verfkas.has(sleutel): return _verfkas[sleutel]
 	var masker := _masker(vel)
 	var m := basis
@@ -333,6 +341,7 @@ func _masker(vel: String) -> Texture2D:
 func _licht_van(g: Dictionary) -> ShaderMaterial:
 	var vel := _vel(g, g["beeld"][0])
 	var m := _verf(vel) if vel != "" else _materiaal_ding
+	if avond and donkerte() == "nacht" and vel != "" and DOF.any(func(n: String) -> bool: return str(g["plaat"]).begins_with(n)): m = _verf(vel, false, _materiaal)
 	if not avond or not g.has("avond"): return m
 	if g["avond"] == g["beeld"][0]: return null
 	if not Platen._atlas(vel).has(g["avond"]): return m
@@ -349,8 +358,17 @@ func _zet_lampjes() -> void:
 	var waar := PackedVector4Array()
 	for id in _lampjes:
 		if _dieren.has(id) and waar.size() < 4: waar.append(Vector4(_dieren[id].voet().x, _dieren[id].voet().y - 14.0, (LAMP if not _dieren[id].slaapt() else LAMP_SLAAP) + roundf(sin(_tijd / 260.0)), 0.0))
+		if id == "speler" and _dieren.has("maatje") and _dieren["maatje"].visible: waar.append(Vector4(_dieren["maatje"].voet().x, _dieren["maatje"].voet().y - 14.0, LAMP_MAATJE, 0.0))
+	for id: String in _dieren:                       # de draak blaast een bloem van licht
+		if waar.size() < LAMPEN and str(_dieren[id].beeld()).left(7) in ["blaastM", "blaastB"]: waar.append(Vector4(_dieren[id].voet().x + (18.0 if _dieren[id].kijkt in [0, 1] else -18.0), _dieren[id].voet().y - 18.0, LAMP_BLOEM, 0.0))
+	for d: Dictionary in _dingen.values():           # een ding dat zelf licht geeft: "lampje": straal in zijn gegevens, of in een stap van zijn grapje
+		var straal := maxf(float(d["g"].get("lampje", 0.0)), float(d.get("lampje", 0.0)))
+		var s: Sprite2D = d["s"]
+		if straal <= 0.0 or waar.size() >= LAMPEN or not s.visible or s.texture == null or s.texture.get_width() < 3 or str(d.get("naam", "")).ends_with("_uit"): continue
+		var m := s.position + s.offset + s.texture.get_size() * 0.5
+		waar.append(Vector4(m.x, m.y, straal + roundf(sin(_tijd / 260.0 + m.x)), 0.0))
 	var n := waar.size()
-	waar.resize(4)
+	waar.resize(LAMPEN)
 	for m in _materialen:
 		m.set_shader_parameter("lampen", n)
 		m.set_shader_parameter("lampjes", waar)
@@ -516,6 +534,7 @@ func zet_dier(d: Dictionary) -> Node2D:
 	if d.has("slaapt"):
 		n.zet_droom(str(d["slaapt"]))
 		zet_lampje(id)                                   # in de nacht zie je ook wie er slaapt
+	if d.get("lamp", false): zet_lampje(id)              # of wie zelf een lantaarn meebracht
 	var stuk := str(gegevens.get("dracht", {}).get(id, ""))
 	if stuk != "": n.zet_op(stuk)
 	return n
@@ -577,7 +596,9 @@ func loop(id: String, waarheen: Variant) -> bool:
 		doel = Vector2(s[0], s[1])
 		kijkt = int(s[2])
 	else: doel = waarheen
-	if n == _leider(): _nieuw("loop")
+	if n == _leider():
+		var o := _nieuw("loop")
+		if waarheen is String and waarheen == "speler" and _vorm == null: _volg(Platen.op_plek(plek, doel.x, doel.y), Platen.op_plek(plek, doel.x, doel.y), o)      # naar je eigen plek: dan komt het maatje mee
 	var er: bool = await n.ga(_route(n, doel))
 	if er and waarheen is String:
 		n.draai(kijkt)
@@ -742,8 +763,9 @@ func _process(delta: float) -> void:
 	var l := _leider()
 	if l != null and l.loopt() and _vorm == null: _kijk_camera(l.voet().x)
 	_let_op_zicht(delta)
+	if is_instance_valid(_ballon) and _ballon != _wacht_op_lezen and Hoofd.nu != null and Hoofd.nu.blad() != null: _ballon.queue_free()      # een klikzin half achter een bord leest niemand
 	_zet_lampjes()
-	if gloed != _gloed_doel():
+	if gloed != _gloed_doel() and _rol == null:
 		gloed = move_toward(gloed, _gloed_doel(), delta / GLOED_S * 0.25) if _gloed_doel() > gloed and not Hoofd.rust else _gloed_doel()
 		_zet_gloed()
 	if _zoom.x != _zoom.z or not _beeft.is_empty():
@@ -1017,7 +1039,14 @@ func _tik_ding(id: String) -> void:
 		Geluid.speel("tik")
 		if l != null:
 			var bij := Vector2(r.get_center().x, r.end.y)
-			await l.ga(_route(l, _plek_naast(bij, minf(r.size.x, 90.0) * 0.5 + 24.0, [l, _volger()], l.voet())))
+			var af := minf(r.size.x, 90.0) * 0.5 + 24.0
+			var doel := Vector2.INF
+			if _dingen.has(id) and _dingen[id]["g"].has("loop"):            # hoog, of achter iets: het ding zegt zelf waar je ervoor staat
+				doel = Vector2(_dingen[id]["g"]["loop"][0], _dingen[id]["g"]["loop"][1])
+				bij = Platen.op_plek(plek, doel.x, doel.y)
+				if _bezet(bij, [l, _volger()]): doel = Vector2.INF
+				af = 40.0
+			await l.ga(_route(l, doel if doel != Vector2.INF else _plek_naast(bij, af, [l, _volger()], l.voet())))
 			if o != _opdracht: return
 			l.kijk_naar(r.get_center(), true)
 			_volg(l.voet(), r.get_center(), o)
@@ -1327,7 +1356,16 @@ func _dicht(u: Dictionary) -> bool:
 	if _alle.is_empty(): _alle = Platen.plekken()
 	return u["id"] in gegevens.get("dicht", []) or not _alle.has(u.get("naar", ""))
 
+## Het verhaal speelt iets voor: de pijlen zijn zolang weg, want daar kun je nu toch niet heen.
+func wijk(ja: bool) -> void:
+	if _vorm != null: return
+	for p: Node2D in _pijlen.values(): create_tween().tween_property(p, "self_modulate:a", 0.0 if ja else 1.0, 0.25)
+
 func _ga_weg(u: Dictionary) -> void:
+	if Verhaal.nu != null and Verhaal.nu.bezig():         # er gebeurt net iets: blijven staan, en niet het beeld uit lopen en weer terug
+		_bezig = ""
+		if _leider() != null: _leider().doe("kijk", 900)
+		return
 	if _dicht(u):                                         # blijven staan; het verhaal zegt er iets over
 		_bezig = ""
 		if _leider() != null: _leider().doe("kijk", 900)
@@ -1464,7 +1502,8 @@ func _grapje(g: Dictionary, telt := true) -> void:
 	if not derde or not g["derde"][0].has("geluid"): Geluid.speel(str(g.get("geluid", "")))
 	var veld := "derde_zin" if derde else "zin"
 	var zin := str(gegevens.get("zinnen", {}).get(id, {}).get(veld, g.get(veld, "")))
-	if zin != "": zeg(zin, _vlak_ding(id), "%s_%s%s" % [plek["id"], id, "_derde" if derde else ""])
+	var m: Array = g.get("mond", [])                    # wie er praat zit ergens in iets groots: daar hoort de ballon bij
+	if zin != "": zeg(zin, Rect2(m[0], m[1], m[2], m[3]) if m.size() == 4 else _vlak_ding(id), "%s_%s%s" % [plek["id"], id, "_derde" if derde else ""])
 	for stap: Dictionary in g["derde" if derde else "doet"]: await _stap(stap, d, id)
 	if not d.is_empty():
 		if not d["s"].visible: await _wacht(1200)        # wat weg is, komt vanzelf terug: anders is het maar een keer leuk
@@ -1500,7 +1539,16 @@ func _stap(stap: Dictionary, d: Dictionary, id: String) -> void:
 		_deel.strooi(str(stap["deeltjes"]), r.position + r.size * Vector2(0.5, 0.35), int(stap.get("aantal", 8)), r.size.x * 0.3)
 	if stap.has("geluid"): Geluid.speel(str(stap["geluid"]))
 	if stap.has("wacht"): ms = float(stap["wacht"])
+	for k: String in ["zonder", "met"]: if stap.has(k) and _dieren.has(str(stap[k])):      # hij zit even in het plaatje zelf: dan niet ook nog ernaast
+		_dieren[str(stap[k])].visible = k == "met"
+		_deel.strooi("stof", _dieren[str(stap[k])].voet(), 6, 10.0)
+	if stap.has("stoet"): await _stoet(stap, d)
+	if stap.has("beef"):                                 # alles trilt, en iedereen schrikt
+		beef(Vector2(0, float(stap["beef"])), 1.1)
+		for wie_: String in _dieren: _dieren[wie_].doe("schrik", 1000)
+		_deel.strooi("sneeuw", Vector2(plek["maat"][0] * 0.5, 90.0), 30, 110.0)
 	if not d.is_empty():
+		if stap.has("lampje"): d["lampje"] = float(stap["lampje"])
 		if stap.has("beeld"):
 			var beeld := Dal.vul(str(stap["beeld"])) if str(stap["beeld"]).contains("{") else str(stap["beeld"])
 			var reeks := _reeks(d["g"], beeld) if _vel(d["g"], beeld) == "" else []      # "hoopje_puf": alle beeldjes een keer
@@ -1531,6 +1579,54 @@ func _stap(stap: Dictionary, d: Dictionary, id: String) -> void:
 			_plaats(d)
 			return
 	if ms > 0.0: await _wacht(ms)
+
+## Een rij beesten van een plaat, die achter elkaar aan over de plek rennen en de lucht in gaan: {"stoet": plaat, "aantal": 8, "ms": 2600, "wegen": [[[x, y], ...], ...]}.
+## De punten zijn kunstpixels; na het laagste punt van zijn weg loopt hij door de lucht, voor alles langs. Zolang is er geen pijl en geen wolkje.
+func _stoet(stap: Dictionary, d: Dictionary) -> void:
+	if Hoofd.rust: return
+	var stil: Array = _pijlen.values() + [_praatwolk]
+	for p: Variant in stil: if is_instance_valid(p): p.visible = false
+	var platen: Array = [0, 1].map(func(i: int) -> Platen.Plaat: return Platen.ding(plek["id"], "%s#%d" % [stap["stoet"], i]))
+	var n := int(stap.get("aantal", 8))
+	var duur := float(stap.get("ms", 2600)) / 1000.0
+	var los: Array[Dictionary] = []
+	for i in n:
+		var baan := Curve2D.new()
+		var w: Array = stap["wegen"][i % stap["wegen"].size()]
+		for p: Array in w: baan.add_point(Vector2(p[0], p[1]))
+		var s := _plaat(0)
+		s.material = d.get("licht")
+		s.visible = false
+		los.append({"s": s, "baan": baan, "na": i * duur * 0.085, "diep": w.map(func(p: Array) -> float: return p[1]).max(), "lucht": false, "stof": 0.0, "was": Vector2.ZERO})
+	var t := 0.0
+	while not los.is_empty() and is_inside_tree():
+		await get_tree().process_frame
+		var dt := minf(get_process_delta_time(), 0.05)
+		t += dt
+		for q in los.duplicate():
+			var deel: float = (t - q["na"]) / duur
+			if deel < 0.0: continue
+			var s: Sprite2D = q["s"]
+			if deel >= 1.0:
+				s.queue_free()
+				los.erase(q)
+				continue
+			var p: Vector2 = q["baan"].sample_baked(q["baan"].get_baked_length() * deel, true)
+			if p.y >= q["diep"] - 3.0: q["lucht"] = true
+			var plaat: Platen.Plaat = platen[int((t + q["na"]) * 9.0) % 2]
+			s.visible = true
+			s.texture = plaat.tex
+			s.flip_h = p.x < q["was"].x
+			s.offset = plaat.schuif if not s.flip_h else Vector2(-plaat.schuif.x - plaat.maat().x, plaat.schuif.y)
+			s.position = (p - Vector2(0, absf(sin((t + q["na"]) * 11.0)) * 5.0)).round()
+			s.z_index = Dier.VOOR + 2 if q["lucht"] else laag(p)
+			s.modulate.a = snappedf(minf(1.0, (1.0 - deel) * 7.0), 0.1)
+			q["was"] = p
+			q["stof"] += dt
+			if q["stof"] > 0.10:
+				q["stof"] = 0.0
+				_deel.strooi("sneeuw", p, 2, 7.0)
+	for p: Variant in stil: if is_instance_valid(p): p.visible = true
 
 func _beweeg(d: Dictionary, ms: float, baan: Callable) -> void:
 	var t := create_tween()
@@ -1570,14 +1666,23 @@ func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	b.position = Vector2(clampf(midden - breed * 0.5, 12.0, size.x - 12.0 - breed), 0.0)
 	b.punt = clampf((midden - b.position.x) / breed, 0.08, 0.92)
 	Geluid.stem(stem)
-	if Hoofd.rust: await get_tree().process_frame       # een label met afbreken weet zijn hoogte pas een beeld later
-	else:
-		b.modulate.a = 0.0
-		if not await _wacht(20) or not is_instance_valid(b): return
-	if not is_instance_valid(b): return
-	b.reset_size()
-	b.boven = r.position.y - b.size.y - 12.0 < veilig().position.y + 4.0
-	b.position.y = r.end.y + 12.0 if b.boven else r.position.y - b.size.y - 12.0
+	# Een label met afbreken weet zijn hoogte pas een paar beelden later. Op beelden wachten, niet op tijd: na een traag beeld is 20 ms om voor er iets getekend is,
+	# en dan is de ballon leeg en een half scherm hoog.
+	if not Hoofd.rust: b.modulate.a = 0.0
+	var hoogst := Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, breed - 44.0, Stijl.MAAT_DIER).y + 48.0
+	for i in 12:
+		await get_tree().process_frame
+		if not is_instance_valid(b) or not is_inside_tree(): return
+		b.reset_size()
+		if i > 0 and b.size.y <= hoogst: break
+	var v := veilig()
+	var top := r.position.y - b.size.y - 12.0
+	var knoppen: bool = top < v.position.y + KNOPPEN and (b.position.x < v.position.x + 96.0 or b.position.x + breed > v.end.x - 120.0)      # huis en lampje links, boekje en kaart rechts
+	if knoppen and v.position.y + KNOPPEN + b.size.y - r.position.y < r.size.y * 0.35:      # iets groots: dan ligt de ballon er liever een stukje overheen
+		top = v.position.y + KNOPPEN
+		knoppen = false
+	b.boven = top < v.position.y + 4.0 or knoppen
+	b.position.y = r.end.y + 12.0 if b.boven else top
 	b.modulate.a = 1.0
 	if not await _wacht(1500.0 + 1000.0 * tekst.split(" ").size()) or not is_instance_valid(b): return
 	b.queue_free()
@@ -1643,6 +1748,9 @@ func _tas_punt() -> Vector2:
 ## nieuwe kleur van het blad loopt van links naar rechts.
 func zet_tijd(t: Dictionary, hoe := "") -> void:
 	if plek.is_empty(): return
+	if _rol != null:                                     # het kind of het verhaal is vlugger dan de zon
+		_rol.kill()
+		_rol = null
 	var jaar := str(t.get("jaar", "")).replace("zomer", "")
 	var weer := str(t.get("weer", ""))
 	var nieuw := str(t.get("licht", "dag"))
@@ -1659,6 +1767,7 @@ func zet_tijd(t: Dictionary, hoe := "") -> void:
 		_kleur_was = _kleur if golf else ""
 		_kleur = kleur
 		licht = nieuw
+		if hoe == "": gloed = _gloed_doel()
 		if donkerte() == "nacht" and _lampjes.is_empty(): _lampjes.assign(["speler"])
 		if ander_jaar:
 			Platen.zet_jaar(jaar)
@@ -1669,6 +1778,7 @@ func zet_tijd(t: Dictionary, hoe := "") -> void:
 		Sterrenbeeld.leg(self)
 		Poollicht.leg(self)
 		if gloed > 0.0: _zet_gloed()
+		if hoe == "" and _leven != null: _leven.weer._verkleur()
 	if _leven == null: return
 	if ander_jaar:                                       # andere beestjes, andere sporen
 		_leven.queue_free()
@@ -1677,7 +1787,26 @@ func zet_tijd(t: Dictionary, hoe := "") -> void:
 
 ## Alleen ander licht, tot `tijd` weer iets anders zegt.
 func zet_licht(soort: String) -> void:
-	zet_tijd({"jaar": Platen.jaar, "weer": str(gegevens.get("weer", "")), "licht": soort, "kleur": _kleur}, "zacht")
+	var t := {"jaar": Platen.jaar, "weer": str(gegevens.get("weer", "")), "licht": soort, "kleur": _kleur}
+	if soort == "dag" and gloed > 0.5 and avond and not Hoofd.rust: _rol_binnen(t)
+	else: zet_tijd(t, "zacht")
+
+## De zon is op: zijn licht komt linksboven binnen en rolt over de plek. Dan pas komen de platen van de dag.
+func _rol_binnen(t: Dictionary) -> void:
+	if _rol != null: return
+	var ver: float = plek["maat"][0] + HOOG * 0.5 + 130.0
+	var was := gloed
+	var sterren: Node2D = _toneel.get_node_or_null("sterren")
+	var bleek: float = sterren.modulate.a if sterren != null else 0.0
+	_rol = create_tween()
+	_rol.tween_method(func(q: float) -> void:
+		for m in _materialen: m.set_shader_parameter("rol", lerpf(0.0, ver, q))
+		gloed = was * (1.0 - q)                              # de warme kleur over alles trekt mee weg (weer.gd)
+		if sterren != null and is_instance_valid(sterren): sterren.modulate.a = bleek * maxf(0.0, 1.0 - q * 2.5)
+		if _dingen.has("gloed"): _dingen["gloed"]["s"].self_modulate.a = clampf(1.6 - q * 1.8, 0.0, 1.0), 0.0, 1.0, ROL_S)
+	_rol.tween_callback(func() -> void:
+		_rol = null
+		zet_tijd(t, "zacht"))
 
 func zet_weer(soort: String, in_s := 6.0) -> void:
 	gegevens["weer"] = soort
@@ -1692,8 +1821,9 @@ func zet_lampje(figuur: String, aan := true) -> void:
 ## Alles wat er staat nog een keer, op zijn plaats, en dat verdwijnt langzaam: zo vloeit het nieuwe beeld in.
 func _vervloei() -> void:
 	for s: Sprite2D in [_achter, _voor] + _dingen.values().map(func(d: Dictionary) -> Sprite2D: return d["s"]):
-		if not s.visible or s.texture == null: continue
+		if not s.visible or s.texture == null or s.self_modulate.a < 0.02: continue
 		var k := Sprite2D.new()
+		k.self_modulate = s.self_modulate
 		k.centered = false
 		k.texture = s.texture
 		k.offset = s.offset
@@ -1773,8 +1903,18 @@ func toon(ding: String, stappen: Array) -> void:
 		d["lus"] = [d["naam"]]
 	_beeld_nu(d)
 
-## Een figuur doet wat er gezegd wordt: spring buk buig om zit val; daarna staat hij weer waar hij stond. `klein`: zo zacht las het kind.
+## Een figuur doet wat er gezegd wordt: spring buk buig om zit val rol; daarna staat hij weer waar hij stond. "*" = iedereen die hier staat. `klein`: zo zacht las het kind.
 func opdracht(figuur: String, naam: String, klein := false) -> void:
+	if figuur == "*":                                    # iedereen die hier staat, een tel na elkaar: samen dansen
+		var laatste := ""
+		for id: String in _dieren.keys():
+			if not _dieren.has(id) or not _dieren[id].visible or _dieren[id].slaapt() or _dieren[id].houding in Dier.ZIT: continue
+			if laatste != "":
+				opdracht(laatste, naam, klein)
+				await _wacht(130)
+			laatste = id
+		if laatste != "" and _dieren.has(laatste): await opdracht(laatste, naam, klein)
+		return
 	var n := dier(_wie(figuur))
 	if n == null: return
 	if naam == "om":
@@ -1807,6 +1947,8 @@ func zet_gesprekje(g: Dictionary) -> void:
 	var b := _prater(g["wie"][1])
 	if a == null or b == null: return
 	_praatwolk = Praatwolk.new(g["id"], a, b)
+	for bord: String in gegevens.get("ongelezen", []): _praatwolk.mijd.append(_vlak_ding(bord))
+	_praatwolk._wissel()
 	_toneel.add_child(_praatwolk)
 
 ## Wie er praat: een dier, of een ding waar iemand in zit (portret "haven/laars").
@@ -1853,6 +1995,8 @@ func dieren() -> Dictionary: return _dieren
 func staplek(naam: String) -> Vector2:
 	var s := _staplek(naam)
 	return Vector2(s[0], s[1]) if s.size() > 1 else Vector2.INF
+## Een staplek kan hoger liggen dan de vloer (het brood in de mand): zet hem op die hoogte.
+func til_op(n: Node2D, naam: String) -> void: if _staplek(naam).size() > 3: _til_op(n, _staplek(naam))
 func staplek_kijkt(naam: String, anders := 0) -> int: return int(_staplek(naam)[2]) if _staplek(naam).size() > 2 else anders
 func vrij(voxel: Vector2) -> bool: return _vloer.vrij(voxel)
 func dichtbij(voxel: Vector2) -> Vector2: return _vloer.dichtbij(voxel)

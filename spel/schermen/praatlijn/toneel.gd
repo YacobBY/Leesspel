@@ -9,6 +9,7 @@ extends Node2D
 signal geland(paal: int)
 
 const Pop := preload("res://schermen/praatlijn/pop.gd")
+const Avondlicht := preload("res://schermen/wereld/avondlicht.gd")
 const KERN := Vector2(67, 110)
 const MAAT := Vector2(405, 452)
 const VLOER := 440.0                    ## hier begint het vel, op het kleinste scherm
@@ -41,6 +42,9 @@ class Draad:
 			for i in range(1, N): y[i] += h * v[i]
 
 var p := 4.0 / 3.0                      ## eenheden per kunstpixel
+static var _verf: ShaderMaterial        ## blad en kruinen in de kleur die de herfst in het dal nu heeft; null = zoals gebakken
+
+var op := 0.0                           ## zoveel eenheden schuift het hele toneel omhoog, als het vel onderin hoger is dan anders
 var aantal := 1
 var donker := false                     ## late middag: dan doet een lamp ertoe
 var palen: Array[Node2D] = []
@@ -79,10 +83,13 @@ var _wit := ColorRect.new()
 func bouw(g: Dictionary) -> void:
 	donker = bool(g.get("donker", false))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var kleur := str(g.get("kleur", ""))
+	_verf = _in_kleur("res://beeld/lijn", kleur)
 	aantal = int(g["palen"])
 	var achter := Sprite2D.new()
 	achter.centered = false
 	achter.texture = load("res://beeld/lijn.%s.png" % g["achter"])
+	achter.material = _in_kleur("res://beeld/lijn.%s" % g["achter"], kleur)
 	add_child(achter)
 	bouw_luisteraar()
 	_lijnen.draw.connect(_teken_lijn)
@@ -105,6 +112,7 @@ func bouw(g: Dictionary) -> void:
 	_bobbel.hide()
 	add_child(_bobbel)
 	_stof.draw.connect(_teken_deeltjes)
+	_stof.material = _verf
 	add_child(_stof)
 	_wit.color = Color(1, 0.99, 0.94, 0.0)
 	_wit.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -112,6 +120,11 @@ func bouw(g: Dictionary) -> void:
 	add_child(_wit)
 	for i in aantal + 1: _draden.append(Draad.new())
 	_span()
+
+## `vel`.blad.png is wit waar blad zit (gereedschap/kunst/onderdelen/lijn.gd).
+static func _in_kleur(vel: String, kleur: String) -> ShaderMaterial:
+	var masker := Platen._textuur(vel + ".blad.png") if kleur != "" else null
+	return Avondlicht.met_blad(Avondlicht.materiaal({}, false, 0.0, "dag"), masker, kleur) if masker != null else null
 
 func bouw_luisteraar() -> void: pass
 func mond() -> Vector2: return KERN + Vector2(230, 110)
@@ -154,6 +167,7 @@ static func beeldje(naam: String, waar: Vector2) -> Sprite2D:
 static func wissel(s: Sprite2D, naam: String) -> void:
 	if s.get_meta("naam", "") == naam: return
 	s.set_meta("naam", naam)
+	s.material = _verf if naam.get_slice("/", 0) in ["boom", "kruin", "blaadje"] else null
 	var q := Platen.plaat("lijn", naam)
 	if q == null: return
 	s.texture = q.tex
@@ -184,14 +198,14 @@ func _cam() -> void:
 	var ver := (Vector2(_vlak_maat.x * 0.5 - MAAT.x * 0.5 * p, _vlak_maat.y - VLOER * p) * _fijn).round() / _fijn
 	if _dicht <= 0.0:
 		scale = Vector2.ONE * p
-		_thuis = ver
+		_thuis = ver - Vector2(0.0, roundf(op * _fijn) / _fijn)
 		return
 	var q := maxf(roundf(p * _fijn * _mik[1]) / _fijn, p)
 	var bij: Vector2 = _vlak_maat * 0.5 - _mik[0] * q
 	bij.x = clampf(bij.x, _vlak_maat.x - MAAT.x * q, 0.0) if MAAT.x * q > _vlak_maat.x else (_vlak_maat.x - MAAT.x * q) * 0.5
 	bij.y = clampf(bij.y, _vlak_maat.y - VLOER * q, 0.0)
 	scale = Vector2.ONE * lerpf(p, q, _dicht)
-	_thuis = ver.lerp((bij * _fijn).round() / _fijn, _dicht)
+	_thuis = ver.lerp((bij * _fijn).round() / _fijn, _dicht) - Vector2(0.0, roundf(op * _fijn) / _fijn)
 
 # ------------------------------------------------------------------ de draad
 
@@ -328,14 +342,14 @@ func start() -> void:
 func rijd(i: int) -> void:
 	if Hoofd.rust: return
 	var d := _draden[i]
+	_bobbel.scale = Vector2.ONE
 	_bobbel.show()
 	Geluid.speel("lijn_bobbel")
 	var s := clampf(d.a.distance_to(d.b) / 120.0, 0.5, 0.95)
 	var t := create_tween()
 	t.tween_method(func(q: float) -> void:
 		d.duw(q, 14.0, 1.6)
-		_bobbel.position = d.punt(q) + Vector2(0, -4.0 - absf(sin(q * PI * 3.0)) * 3.0)
-		_bobbel.scale = Vector2(1.0 + 0.16 * sin(q * 31.0), 1.0 - 0.16 * sin(q * 31.0))
+		_bobbel.position = (d.punt(q) + Vector2(0, -9.0 - absf(sin(q * PI * 3.0)) * 5.0)).round()
 	, 0.02, 0.98, s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await t.finished
 

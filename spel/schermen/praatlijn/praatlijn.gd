@@ -47,6 +47,7 @@ func bouw() -> void:
 	toneel = (load(TONELEN[invoer["achter"]]) as GDScript).new()
 	add_child(toneel)
 	toneel.bouw({"palen": invoer["palen"], "achter": invoer["achter"], "speler": speler, "maatje": maatje,
+		"kleur": str(wereld.get("gegevens").get("tijd", {}).get("kleur", "")) if wereld != null else "",
 		"donker": invoer["doet"].any(func(r: Dictionary) -> bool: return r.get("toon") == "lamp_1")})
 	if invoer.has("kies"): toneel.call("zonder_bal")
 	bank = Bank.new()
@@ -63,6 +64,10 @@ func bouw() -> void:
 	resized.connect(_leg)
 	_leg()
 	_hervat()
+
+func _exit_tree() -> void:
+	Toneel._verf = null
+	Platen.vergeet_vel("lijn")                              # vijf vellen, samen 5 MB: buiten de lijn kijkt er niemand naar
 
 func _leg() -> void:
 	bank.leg()
@@ -155,6 +160,7 @@ func _lees() -> void:
 	_zin_nr = nrs[int(u["keuze"])]
 	bank.zet_zin(Regels.zin(invoer["zinnen"][_zin_nr]))
 	bank.toon("reis")
+	bewaar.emit(toestand())                                # de zin zit erin: wie nu wegloopt hoeft hem niet nog eens te lezen
 	toneel.maatje.hup(6.0)
 	await toneel.wacht(0.35)
 
@@ -324,6 +330,7 @@ func _zet_op(i: int, dier: String, van: Vector2) -> void:
 	bank.zet_weg(dier, true)
 	toneel.klim(i, dier, _plaat_van(dier), van)
 	_kijk_vol()
+	bewaar.emit(toestand())
 
 func _haal_af(i: int) -> void:
 	var dier := toneel.dier_op(i)
@@ -332,6 +339,7 @@ func _haal_af(i: int) -> void:
 	bank.zet_weg(dier, false)
 	bank.wip(dier)
 	_kijk_vol()
+	bewaar.emit(toestand())
 
 func _ruim_palen() -> void:
 	for i in toneel.aantal: _haal_af(i)
@@ -498,8 +506,16 @@ func vlakken() -> Dictionary:
 		for n: String in ["stuur", "paal1", "paal2"]: if v.has(n): uit[n] = v[n]
 	return uit
 
+## Drie zinnen om uit te kiezen maken het vel hoog: dan schuift het toneel mee omhoog, tot wie er luistert bijna de bovenrand raakt.
+func _til() -> float:
+	if not strook.leest(): return 0.0
+	var ruim := (toneel.luisteraar().position.y - 52.0) * toneel.p - (Toneel.VLOER * toneel.p - bank.bovenkant() - 4.0) - veilig().position.y
+	return clampf(bank.bovenkant() - strook.bovenkant(), 0.0, maxf(0.0, ruim))
+
 func _process(delta: float) -> void:
 	super(delta)
+	var naar := _til()
+	toneel.op = naar if Hoofd.rust or absf(naar - toneel.op) < 0.4 else lerpf(toneel.op, naar, 1.0 - exp(-10.0 * delta))
 	if _wolk != null: _hang_wolk()
 	toneel.maatje.houding = "praat" if strook.praat() and _is_maatje(strook.wie()) else "rust"
 	var l := toneel.luisteraar()

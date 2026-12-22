@@ -103,7 +103,7 @@ func _rij(waar: Control, a: Dictionary) -> void:
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.position = Vector2(82.0, 4.0)
-	t.size = Vector2(_breed - 82.0 - 56.0, RIJ - 14.0)
+	t.size = Vector2(_breed - 82.0 - 64.0, RIJ - 14.0)         # je dier in het teken steekt een stukje uit: een lange titel gaat naar een tweede regel
 	k.add_child(t)
 	var teken := _Teken.new()
 	teken.name = "teken"

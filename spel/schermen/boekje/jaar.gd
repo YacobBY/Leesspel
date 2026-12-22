@@ -126,26 +126,70 @@ func _verhaal(b: Dictionary) -> void:
 	k.pressed.connect(func() -> void: voorlezen.emit(_bladzij.zinnen))
 	_inhoud.add_child(k)
 
+## De regels die Komma opschreef, met een stiksel eronder; waar nog niets staat wacht een lege lijn. Komma zelf zit onderaan met zijn potlood.
 func _lijst(kop: String, regels: Array) -> void:
 	var y := _label(kop, 0.0, 26, "Kop", true) + 14.0
-	for r: Dictionary in regels: if Dal.is_er(r): y = _label(r["tekst"], y) + 14.0
+	var doek := Control.new()
+	doek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	doek.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	doek.size = size
+	_inhoud.add_child(doek)
+	var lijnen: Array[float] = []
+	for r: Dictionary in regels:
+		if Dal.is_er(r): y = _label(r["tekst"], y)
+		else: y += 27.0
+		lijnen.append(y + 3.0)
+		y += 17.0
+	var voet := size.y - 8.0
+	doek.draw.connect(func() -> void:
+		for l in lijnen: if l < size.y - 6.0: Paneel.stiksel(doek, Vector2(2.0, roundf(l / PX) * PX), size.x - 4.0, Stijl.RAND.lerp(Color("e6d3b8"), 0.6))
+		if y + 76.0 > voet: return
+		var p := Platen.dier("muis", "zit", 0, "komma")
+		if p != null: doek.draw_texture_rect(p.tex, Rect2(((Vector2(size.x - 52.0, voet) + p.schuif * PX * 2.0) / PX).round() * PX, p.maat() * PX * 2.0), false))
 
-## Vijf stenen; het woord zit erin als het kind het terugzette.
+## Vijf stenen; het woord zit erin als het kind het terugzette. De letters zijn zo groot als op de andere bladen, tot er te veel rijm bij komt.
 func _stenen() -> void:
 	var y := _label("De vijf stenen", 0.0, 26, "Kop", true) + 10.0
-	for s: Dictionary in Dal.lijst()["stenen"]:
-		var uit := Dal.is_er(s)
-		var laatste := 0.0                # de steen past achter de laatste regel, zoals op het rijm zelf
-		if uit:
-			for r: String in s["regels"]: y = _label(Dal.vul(r), y, 17) - 1.0
-			laatste = Stijl.LEES.get_string_size(str(s["regels"][-1]), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 5.0
+	var alle: Array = Dal.lijst()["stenen"]
+	var heb: Array = alle.filter(func(s: Dictionary) -> bool: return Dal.is_er(s))
+	var leeg := alle.size() - heb.size()
+	var onder := 84.0 if leeg > 0 else 0.0                          # wat er nog bij komt ligt eronder, op een rij
+	var maat := 20
+	while maat > 14 and y + _rijm_hoog(heb, maat) + onder > size.y: maat -= 1
+	for s: Dictionary in heb:
+		for r: String in s["regels"]: y = _label(Dal.vul(r), y, maat) - 1.0
 		var t := _Steen.new()
-		t.woord = str(s["woord"]) if uit else ""
-		t.size = Vector2(Stijl.LEES_VET.get_string_size(str(s["woord"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 16.0, 28.0)
-		var erachter := uit and laatste + t.size.x <= size.x
-		t.position = Vector2(laatste if erachter else 0.0, y - 27.0 if erachter else y + 2.0)
+		t.woord = str(s["woord"])
+		t.maat = mini(18, maat)
+		t.size = Vector2(_steen_breed(s, maat), maat + 8.0)
+		var x := _na_de_regel(s, maat)                              # de steen past achter de laatste regel, zoals op het rijm zelf
+		t.position = Vector2(x, y - maat - 7.0) if x >= 0.0 else Vector2(0.0, y + 2.0)
 		_inhoud.add_child(t)
-		y += 12.0 if erachter else 44.0
+		y += 12.0 if x >= 0.0 else maat + 24.0
+	if leeg == 0 or y + onder > size.y + 6.0: return
+	y = maxf(y + 6.0, size.y * 0.42)
+	y = _label("Hier komt er nog één bij." if leeg == 1 else "Hier komen er nog %s bij." % ["", "", "twee", "drie", "vier", "vijf"][mini(leeg, 5)], y, mini(20, maat + 2), "Dier", true) + 10.0
+	var stap := size.x / leeg
+	for i in leeg:
+		var t := _Steen.new()
+		t.size = Vector2(minf(56.0, stap - 8.0), 34.0)
+		t.position = Vector2(stap * (i + 0.5) - t.size.x * 0.5, y + (4.0 if i % 2 == 1 else 0.0))
+		_inhoud.add_child(t)
+
+func _steen_breed(s: Dictionary, maat: int) -> float:
+	return Stijl.LEES_VET.get_string_size(str(s["woord"]), HORIZONTAL_ALIGNMENT_LEFT, -1, mini(18, maat)).x + 16.0
+
+## Waar de steen achter de laatste regel komt; -1 = daar is geen plaats, dan komt hij eronder.
+func _na_de_regel(s: Dictionary, maat: int) -> float:
+	var x := Stijl.LEES.get_string_size(str(s["regels"][-1]), HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x + 5.0
+	return x if x + _steen_breed(s, maat) <= size.x else -1.0
+
+func _rijm_hoog(heb: Array, maat: int) -> float:
+	var h := 0.0
+	for s: Dictionary in heb:
+		for r: String in s["regels"]: h += ceilf(Stijl.LEES.get_multiline_string_size(Dal.vul(r), HORIZONTAL_ALIGNMENT_LEFT, size.x, maat).y) - 1.0
+		h += 12.0 if _na_de_regel(s, maat) >= 0.0 else maat + 24.0
+	return h
 
 ## Kwam het kind met de slee ooit bij dit einde uit?
 static func _kwam(einde: String) -> bool: return (Staat.boek.get("gevonden", []) as Array).has("slee/" + einde)
@@ -188,7 +232,7 @@ func _beestjes() -> void:
 		for i in plekken.size():
 			var q := Platen.plaat("plakboek_beestjes", "%s#%d" % [plekken[i], int(gevonden.has(plekken[i]))])
 			var m := q.maat() * PX
-			doek.draw_texture_rect(q.tex, Rect2(((Vector2((i % rij + 0.5) * size.x / rij - m.x * 0.5, floorf(i / float(rij)) * (m.y + 6.0)) / PX).round() * PX), m), false))
+			doek.draw_texture_rect(q.tex, Rect2(((Vector2((i % rij + 0.5) * size.x / rij - m.x * 0.5, floorf(i / float(rij)) * (m.y + 6.0)) / PX).round() * PX), m), false, Color.WHITE if gevonden.has(plekken[i]) else Color("bfa98f")))      # wie je nog niet zag is een donkere schim
 
 ## Vijf losse letters om mee te schuiven, tot ze thuis zijn: dan staat het woord er.
 func _letterblad() -> void:
@@ -244,6 +288,7 @@ func stand() -> Dictionary:
 
 class _Steen extends Control:
 	var woord := ""
+	var maat := 18
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _draw() -> void:
@@ -251,4 +296,4 @@ class _Steen extends Control:
 		var r := Rect2(Vector2.ZERO, size)
 		PixelVak._vorm(ci, r, Stijl.RAND if woord != "" else Color(Stijl.RAND, 0.35), 4)
 		PixelVak._vorm(ci, r.grow(-PX), Color("dcdce6") if woord != "" else Color("f3e9d8"), 3)
-		if woord != "": draw_string(Stijl.LEES_VET, Vector2(0.0, 20.0), woord, HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Stijl.INKT)
+		if woord != "": draw_string(Stijl.LEES_VET, Vector2(0.0, maat + 2.0), woord, HORIZONTAL_ALIGNMENT_CENTER, size.x, maat, Stijl.INKT)

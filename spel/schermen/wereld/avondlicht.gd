@@ -17,10 +17,14 @@ const BIJ := Vector3(10.0, 8.0, 24.0) / 255.0
 const NACHT := Vector3(0.50, 0.56, 0.74)
 ## De kleuren van blad en bloesem, van licht naar donker. Dezelfde rijen als in gereedschap/kunst/erbij/kleur.gd.
 const RIJ := {
-	"dof": ["ebddbf", "d9c5a2", "c5ab89", "ac9176", "917868", "77625d", "604f52"],
+	"dof": ["f0d898", "dfbc78", "c99f60", "b08453", "936b4b", "765347", "5d4443"],
 	"goud": ["fff3b8", "ffe28a", "f9cb62", "ebb04c", "cb8e47", "a47148", "805a46"],
 	"rood": ["ffd2b0", "f9a98a", "eb8069", "d65f57", "b44a50", "8e3f4d", "6f3849"],
 	"roze": ["ffe9ec", "fccfdb", "f4afc6", "e48fb0", "c6739c", "a05f8a", "7d5177"],
+	# In de lente is een boom niet van goud: bloesem waar het licht valt, en jong groen daaronder.
+	"goud_lente": ["fffbd6", "fff2a0", "f5de68", "cfd862", "9dc25b", "6f9f55", "4d7a4c"],
+	"rood_lente": ["ffe6dc", "ffc2b4", "f7938c", "dd7072", "a9b061", "6f9f55", "4d7a4c"],
+	"roze_lente": ["fff0f2", "fdd6e0", "f6b4ca", "e592b2", "b9ad7c", "79a35c", "4d7a4c"],
 }
 
 static func materiaal(plek: Dictionary, gloeit := false, lichter := 0.0, licht := "avond") -> ShaderMaterial:
@@ -63,6 +67,9 @@ static func met_plaat(m: ShaderMaterial, dag: Platen.Plaat, nacht: Platen.Plaat)
 ## Hetzelfde licht, met blad en bloesem in een gekozen kleur. `masker` is even groot als de plaat; "" als kleur = zoals het gebakken is.
 static func met_blad(m: ShaderMaterial, masker: Texture2D, kleur: String, was := "") -> ShaderMaterial:
 	if masker == null or not (RIJ.has(kleur) or RIJ.has(was)): return m
+	if Platen.jaargetijde() == "lente":
+		if RIJ.has(kleur + "_lente"): kleur += "_lente"
+		if RIJ.has(was + "_lente"): was += "_lente"
 	var n := m.duplicate() as ShaderMaterial
 	var rij := PackedVector3Array()
 	for k: String in [kleur, was]:

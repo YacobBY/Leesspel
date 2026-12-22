@@ -36,6 +36,7 @@ func hoofd(maat := Vector2i(360, 780), oor := "klaar") -> Hoofd:
 	Hoofd.rust = true
 	Staat.begin_opnieuw()
 	Brug.verstuurd.clear()
+	for v: Dictionary in Aflevering.lijst(true): if v["id"] != "aflevering1": v.erase("af")      # de proeven gaan uit van een verhaal; meer verhalen zetten ze zelf klaar (Hoofd.dwing)
 	_vp = SubViewport.new()
 	_vp.size = maat
 	boom().root.add_child(_vp)

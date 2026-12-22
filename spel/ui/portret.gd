@@ -12,8 +12,12 @@ const BREED := 88
 const HOOG := 97
 const GEZICHT := 80             ## tot en met deze rij moet het portret vrij blijven; wat eronder zit mag achter de ballon
 
+## Wat iemand nu op heeft en ook op zijn portret te zien is: figuur -> stuk -> waar het hoort, in kunstpixels (plaat "portret/<stuk>" in beeld/slaap).
+const OP := {"dons": {"glas": Vector2(33, 53)}, "leeuw": {"kroon": Vector2(44, 12)}, "olifant": {"kroon": Vector2(48, 9)}, "tjilp": {"kroon": Vector2(44, 24)}}
+
 ## Wie is wie, door het verhaal gezet: id -> {"naam", "portret", "dier", ...} (het blok "figuren" van een aflevering).
 static var figuren := {}
+const ZAKT := {"blij": -1, "sip": 3, "schrik": -2, "boos": 2, "lacht": -2}      ## zo veel kunstpixels gaat een kop omlaag bij een gevoel (STAND in kern/portret.gd)
 
 var wie := ""
 var gevoel := "neutraal"
@@ -25,6 +29,10 @@ var praat := false:
 var luistert := false
 var _rek := 0.0                  ## kunstpixels omhoog, door luisteren
 var _plaat := TextureRect.new()
+var _hoed := TextureRect.new()
+var _hoed_stuk := ""             ## wat hij volgens het verhaal nu op heeft (`dracht`), als daar een plaat van is op zijn eigen portret: <portret>/op/<stuk>
+var _stuk := TextureRect.new()   ## of een los stuk over zijn kop heen (OP)
+var _op_heeft := ""
 var _tijd := 0.0
 var _mond := 0.0
 var _knipper := 2.0
@@ -52,15 +60,20 @@ static func ding(id: String) -> Platen.Plaat:
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_plaat.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_plaat.stretch_mode = TextureRect.STRETCH_SCALE
-	_plaat.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_plaat.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_plaat)
+	for r: TextureRect in [_plaat, _hoed, _stuk]:
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.stretch_mode = TextureRect.STRETCH_SCALE
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(r)
 
 func zet(wie_: String, gevoel_ := "neutraal") -> void:
 	wie = wie_
 	gevoel = gevoel_
+	_hoed_stuk = Verhaal.nu.afl.heeft_op(wie, Staat.plek) if Verhaal.nu != null and Verhaal.nu.afl != null and not wie.begins_with("speler") else ""
+	_op_heeft = ""
+	if OP.has(wie) and Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.formaat() > 1:
+		for s: String in str(Verhaal.nu.afl.dracht(Staat.plek).get(wie, "")).split("+"): if OP[wie].has(s) and Platen.heeft("slaap", "portret/" + s): _op_heeft = s
 	_teken()
 
 func heeft() -> bool:
@@ -89,6 +102,8 @@ func _process(delta: float) -> void:
 func _teken() -> void:
 	var n := plaat_van(wie)
 	_plaat.visible = n != ""
+	_hoed.visible = false
+	_stuk.visible = false
 	if n == "": return
 	if n.contains("/"):
 		_teken_ding(ding(wie))
@@ -104,6 +119,18 @@ func _teken() -> void:
 	_plaat.size = q.maat() * _pixel
 	var adem := 1.0 if (stand is int and stand > 0) or (not praat and fmod(_tijd, 2.4) > 1.5) else 0.0
 	_plaat.position = Vector2(0, -roundf(_op + adem + _rek) * _pixel)
+	if _hoed_stuk != "" and Platen.heeft("portretten", "%s/op/%s" % [n, _hoed_stuk]):
+		var h := Platen.plaat("portretten", "%s/op/%s" % [n, _hoed_stuk])
+		_hoed.visible = true
+		_hoed.texture = h.tex
+		_hoed.size = h.maat() * _pixel
+		_hoed.position = _plaat.position + (h.schuif - q.schuif + Vector2(0, ZAKT.get(g, 0))) * _pixel
+	if _op_heeft == "": return
+	var k := Platen.plaat("slaap", "portret/" + _op_heeft)
+	_stuk.visible = true
+	_stuk.texture = k.tex
+	_stuk.size = k.maat() * _pixel
+	_stuk.position = _plaat.position + (OP[wie][_op_heeft] + k.schuif) * _pixel
 
 ## Een ding heeft geen mond: het hipt en schudt een beetje. Het staat met zijn voet op de rand van de ballon, zo groot als het erop past.
 func _teken_ding(q: Platen.Plaat) -> void:

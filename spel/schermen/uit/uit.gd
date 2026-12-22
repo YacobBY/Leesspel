@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
-## Het slot van aflevering 2 tot en met 5: de bladzij wordt voor je neus in het plakboek geplakt, met je lintjes en wat er aan je vlieger komt.
+## Het slot van aflevering 2 tot en met 5: de foto van Komma over het hele scherm, met iets wat valt (blad in jouw kleur, sneeuw, bloesem), en eronder de bladzij
+## van het plakboek, zin voor zin, met je lintjes en wat er aan je vlieger komt.
 ##   begin({"aflevering": "aflevering2", "tekst": [[id, tekst], ...], "lintjes": 7})
 ## Na het laatste verhaal van het jaar komt er nog een blad achteraan (ui/slotblad.gd): de knop `omslaan`.
 ## Knoppen: lees (de bladzij voorlezen), volgende (het blad met de verhalen), rond (rondlopen in het dal), titel.
@@ -10,10 +11,11 @@ var _onder := VBoxContainer.new()
 var _regel := Control.new()
 var _kop := Label.new()
 var _lintjes := 0
+var _val := _Val.new()
 
 func begin(g: Dictionary) -> void:
 	var f := ColorRect.new()
-	f.color = Stijl.PAARS.lerp(Stijl.ROOM, 0.35)
+	f.color = Stijl.ROOM
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(f)
 	f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -28,19 +30,24 @@ func begin(g: Dictionary) -> void:
 	kop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kop.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	kop.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	kop.position = v.position + Vector2(16.0, 6.0)
-	kop.size = Vector2(size.x - 32.0, 54.0)
-	add_child(kop)
 	var knoppen := 126.0
-	var breed := minf(size.x - 32.0, vel(344.0))
 	var zij := 16.0 if not ruim() else roundf((size.x - vel()) * 0.5)
-	while breed > 200.0 and Bladzij.hoogte(afl, breed) + 60.0 + 40.0 + knoppen > v.size.y: breed -= 12.0       # op een laag scherm een kleinere foto
-	_blad = Bladzij.maak(afl, breed)
+	_blad = Bladzij.schermbreed(afl, size.x, v.end.y - knoppen - 38.0, 48.0)      # de foto loopt door tot boven aan het scherm, ook achter de klok van de telefoon
 	add_child(_blad)
-	var over := maxf(0.0, v.end.y - knoppen - v.position.y - 62.0 - _blad.size.y - 40.0)
-	var naar := Vector2(roundf((size.x - _blad.size.x) * 0.5), v.position.y + 62.0 + roundf(minf(over * 0.4, 60.0)))
-	_blad.position = naar
-	_regel.position = Vector2(16.0, naar.y + _blad.size.y + 4.0)
+	var naar := Vector2.ZERO
+	var onder := _blad.onder_foto()
+	var lijst := ColorRect.new()
+	lijst.color = Stijl.RAND
+	lijst.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lijst.position = Vector2(0.0, onder)
+	lijst.size = Vector2(size.x, 2.0 * PixelVak.PX)
+	add_child(lijst)
+	_val.zet(Vector2(size.x, onder), _blad._pixel)
+	add_child(_val)
+	kop.position = Vector2(16.0, onder + 8.0)
+	kop.size = Vector2(size.x - 32.0, 38.0)
+	add_child(kop)
+	_regel.position = Vector2(16.0, _blad.size.y + (v.end.y - knoppen - _blad.size.y - 36.0) * 0.5)
 	_regel.size = Vector2(size.x - 32.0, 36.0)
 	_regel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_regel.draw.connect(_teken_lintjes)
@@ -71,9 +78,9 @@ func begin(g: Dictionary) -> void:
 	Geluid.muziek("feest")
 	if Hoofd.rust: return
 	_blad.toon(0)
-	_blad.position = naar + Vector2(0.0, size.y)
+	_blad.position = naar - Vector2(0.0, onder)             # de foto zakt van boven het scherm in
 	var t := create_tween()
-	t.tween_property(_blad, "position", naar, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(_blad, "position", naar, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	t.tween_callback(func() -> void: Geluid.speel("papier"))
 	for i in _blad.zinnen.size():
 		t.tween_interval(0.7)
@@ -98,8 +105,10 @@ func _op_knop(wat: String) -> void:
 		"omslaan": _sla_om()
 		"lees":
 			var regels := _blad.zinnen.map(func(z: Dictionary) -> Array: return [z["id"], z["tekst"]])
+			_kop.modulate.a = 0.0                                # de brief ligt hoger dan de bladzij, met de knoppen precies waar deze regel staat
 			for i in range(0, regels.size(), 4):                 # meer past er niet op een brief
-				if (await Hoofd.nu.vraag("leesding", {"soort": "brief", "titel": "", "regels": regels.slice(i, i + 4), "stil": i > 0})).is_empty(): return
+				if (await Hoofd.nu.vraag("leesding", {"soort": "brief", "titel": "", "regels": regels.slice(i, i + 4), "stil": i > 0})).is_empty(): break
+			_kop.modulate.a = 1.0
 		"volgende": Hoofd.nu.kies()
 		"rond": Hoofd.nu.begin_verhaal()
 		"titel":
@@ -114,6 +123,7 @@ func _sla_om() -> void:
 	var naar := Vector2(roundf((size.x - s.size.x) * 0.5), veilig().position.y + maxf(8.0, (_onder.position.y - veilig().position.y - s.size.y) * 0.4))
 	s.position = naar
 	_blad.hide()
+	_val.hide()
 	_regel.hide()
 	_kop.hide()
 	_blad.zinnen = s.zinnen                                 # `Lees voor` leest nu dit blad
@@ -131,3 +141,35 @@ func terug() -> bool:
 
 func stand() -> Dictionary:
 	return {"bladzij": _blad.stand() if _blad != null else {}, "lintjes": _lintjes}
+
+## Wat er voor de foto langs valt: blad in de kleur die het kind koos, sneeuw, of bloesem. In de zomer niets.
+class _Val extends Control:
+	const Avondlicht := preload("res://schermen/wereld/avondlicht.gd")
+	const VORM := {"blad": [[".aab.", "aabbc", ".bcc."], ["..ab", ".abc", "abc.", "c..."], [".a.", "abc", ".c."]], "sneeuw": [["aa", "aa"], ["a"], [".a.", "aba", ".a."]], "bloesem": [[".a", "ab"], ["ab", ".b"], ["aa"]]}
+	var _pixel := 2.0
+	var _wat := ""
+	var _kleur: Array[Color] = []
+	var _t := 0.0
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		clip_contents = true
+	func zet(maat: Vector2, pixel: float) -> void:
+		size = maat
+		_pixel = pixel
+		_wat = {"herfst": "blad", "winter": "sneeuw", "lente": "bloesem"}.get(Platen.jaar, "")
+		var rij: Array = Avondlicht.RIJ.get(Dal.waarde("kleur"), Avondlicht.RIJ["goud"]) if _wat == "blad" else ["ffffff", "e4ecfa", "d3def2"] if _wat == "sneeuw" else Avondlicht.RIJ["roze"]
+		for i in 3: _kleur.append(Color(str(rij[i + (1 if _wat == "blad" else 0)])))
+	func _process(delta: float) -> void:
+		if _wat == "" or Hoofd.rust: return
+		_t += delta
+		queue_redraw()
+	func _draw() -> void:
+		if _wat == "": return
+		for i in 16:
+			var h := fmod(i * 0.618, 1.0)
+			var s := 24.0 + 16.0 * fmod(i * 0.37, 1.0)                 # elk op zijn eigen tempo, heen en weer
+			var y := fposmod(_t * s + h * (size.y + 60.0) * 3.0, size.y + 40.0) - 20.0
+			var x := fposmod(i * 0.73, 1.0) * size.x + sin(_t * 1.1 + i * 2.0) * 16.0
+			var vorm: Array = VORM[_wat][(i + int(_t * 1.6 + h * 3.0)) % 3]
+			var hier := (Vector2(x, y) / _pixel).round()
+			for r in vorm.size(): for k in vorm[r].length(): if vorm[r][k] != ".": draw_rect(Rect2((hier + Vector2(k, r)) * _pixel, Vector2(_pixel, _pixel)), _kleur[{"a": 0, "b": 1, "c": 2}[vorm[r][k]]])

@@ -13,6 +13,7 @@ extends Scherm
 ##
 ## Een regel van `zeg` is [stem-id, wie, gevoel, tekst] of {"id", "wie", "gevoel", "tekst"}, met `plaat` erbij als er iets te zien is (een
 ## spoor): die staat dan groot op een kaartje boven de ballon, in plaats van het dier. `licht`: true = geen schaduw over de wereld (het feest). `slaapt`: true = `met` houdt zijn ogen dicht, wie er ook praat. Een zin van `kies` mag ook gewone tekst zijn.
+## `helder`: dingen op de plek (["kijkrond"]) waar het nu om gaat. Zolang ze te zien zijn blijven ze licht terwijl de rest donker wordt, en staat er geen dier voor.
 ## De ballon ligt boven in het vel onder de wereld; het dier kijkt er met zijn schouders achter vandaan. Komen er kaartjes bij, dan groeit
 ## het vel naar boven zolang dat nodig is.
 ## `wie` is een figuur uit PratendPortret.figuren (door het verhaal gezet) of een naam uit portretten.json. Staan er twee in het gesprek,
@@ -45,6 +46,27 @@ class Vel extends StyleBox:
 					RenderingServer.canvas_item_add_rect(doek, Rect2(m + b * p, Vector2(3, 3) * p), KLAVER)
 				RenderingServer.canvas_item_add_rect(doek, Rect2(m + Vector2(-0.0, 4) * p, Vector2(1, 3) * p), KLAVER)
 
+## Een ding van de wereld dat boven de schaduw uit komt: hetzelfde plaatje op dezelfde plaats, nog een keer.
+class Helder extends Control:
+	var ids: Array = []
+	func _init(ids_: Array) -> void:
+		ids = ids_
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	func _dingen() -> Array:
+		var w: Scherm = Hoofd.nu.scherm if Hoofd.nu != null else null
+		if w == null or not w.has_method("op_scherm"): return []
+		return ids.map(func(id: String) -> Dictionary: return w.call("ding", id)).filter(func(d: Dictionary) -> bool: return not d.is_empty() and d["s"].visible and d["s"].texture != null and d["s"].texture.get_width() > 3)
+	func vlak() -> Rect2:
+		var uit := Rect2()
+		for d: Dictionary in _dingen(): uit = _op(d) if not uit.has_area() else uit.merge(_op(d))
+		return uit
+	func _op(d: Dictionary) -> Rect2:
+		var s: Sprite2D = d["s"]
+		return Rect2(Hoofd.nu.scherm.call("op_scherm", s.position + s.offset), s.texture.get_size() * float(Hoofd.nu.scherm.call("maat")))
+	func _process(_delta: float) -> void: queue_redraw()
+	func _draw() -> void: for d: Dictionary in _dingen(): draw_texture_rect(d["s"].texture, _op(d), false)
+
 static var _vorig_eind := -100000
 static var _laatste: Scherm        ## het gesprek van nu; een vorig blad dat aan het eind van het beeld weggaat laat zijn stem met rust
 
@@ -62,6 +84,7 @@ var _na_spreken := Callable()
 var _met := ""                     ## met wie het gesprek is
 var _licht := false
 var _slaapt := false
+var _opzij := false                ## `opzij`: het dier staat links, want rechts in de wereld is iets te zien (het dier van sneeuw)
 var _plaat := ""                   ## wat er nu op het kaartje staat
 var _kaartje := Control.new()
 var _bord: Control                 ## alleen bij "lezen": waar het van voorgelezen wordt
@@ -73,6 +96,7 @@ var _hou_s := 0.0
 
 var _alles := Control.new()
 var _sluier := ColorRect.new()
+var _helder: Helder                ## null = er is niets dat licht moet blijven
 var _portretten := {}              ## wie -> PratendPortret
 var _kolom := VBoxContainer.new()
 var _ballonrand := MarginContainer.new()
@@ -94,6 +118,8 @@ func begin(g: Dictionary) -> void:
 	_laatste = self
 	_licht = bool(g.get("licht", false))
 	_slaapt = bool(g.get("slaapt", false))
+	if not g.get("helder", []).is_empty(): _helder = Helder.new(g["helder"])
+	_opzij = bool(g.get("opzij", false))
 	_lees_in(g)
 	_bouw()
 	_volgende(0)
@@ -150,6 +176,9 @@ func _bouw() -> void:
 	_sluier.visible = not _licht
 	_alles.add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _helder != null:
+		_alles.add_child(_helder)
+		_helder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _bord != null: _alles.add_child(_bord)
 	if _met != "": _portret(_met, _gewoon(_met))
 	for r in _regels: _portret(r["wie"], r["gevoel"])
@@ -298,7 +327,7 @@ func _boven() -> float:
 ## Het vel vult het lege stuk onder de plaat van de wereld (270 x 360), dan staat het dier in de wereld en verspringt er weinig.
 ## Hieronder dekt dit blad de wereld af. Staat het dier zelf groot in beeld, dan hoeft de wereld niet voor hem op te schuiven.
 func bovenkant() -> float:
-	if _plaat != "": return size.y
+	if _plaat != "" or _helder != null and _helder.vlak().has_area(): return size.y
 	for wie: String in _portretten: if _portretten[wie].visible: return size.y
 	return _anker().global_position.y - global_position.y
 
@@ -350,11 +379,13 @@ func _plaats(deel: float) -> void:
 		p.maat(px)
 		var x := size.x * 0.5
 		if twee: x = size.x * 0.21 if maatje else size.x * 0.62
+		if _opzij: x = size.x * (0.27 if not twee else 0.14 if maatje else 0.40)
 		var hoogte := PratendPortret.HOOG * px
 		var y := maxf(top - hoogte + 8.0 * px, minf(boven, top - PratendPortret.GEZICHT * px))
 		if twee and wie != vooraan: y += 9.0 * px                      # wie luistert zakt een stukje achter de ballon
 		var doel := Vector2(x - PratendPortret.BREED * px * 0.5, y)
 		p.position = ((doel if deel >= 1.0 else p.position.lerp(doel, deel)) * _s).round() / _s
+		if _helder != null and p.visible and Rect2(doel, Vector2(PratendPortret.BREED * px, top - doel.y)).grow(-6.0 * px).intersects(_helder.vlak()): p.visible = false
 		p.modulate = p.modulate.lerp(Color.WHITE if not twee or wie == vooraan or vooraan == "" else Color(0.86, 0.83, 0.9), deel)
 	if _plaat != "":
 		_kaartje.position = Vector2((size.x - _kaartje.size.x) * 0.5, maxf(boven, top - _kaartje.size.y - 40.0)).round()

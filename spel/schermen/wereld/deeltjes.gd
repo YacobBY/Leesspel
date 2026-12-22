@@ -17,6 +17,9 @@ const SOORT := {
 	"sneeuw": [16.0, -16.0, 12.0, 26.0, 4.0, 1.6],
 	"glans": [0.0, 0.0, 0.0, 0.0, 0.0, 0.6],
 	"waai": [0.0, 0.0, 0.0, 4.0, 6.0, 2.4],
+	"woord": [30.0, -26.0, 12.0, 70.0, 4.0, 1.5],        # strookjes papier met een woord: ze dwarrelen van een bord
+	"zwerm": [62.0, -72.0, 30.0, -10.0, 9.0, 4.2],       # alle woorden tegelijk omhoog, een voor een uit de zak, een deel met vleugeltjes
+	"landt": [0.0, 0.0, 0.0, 0.0, 5.0, 1.2],             # woorden die van boven op een punt neerkomen
 }
 const MEEST := 90
 
@@ -33,7 +36,16 @@ func zet_blad(m: Material) -> void:
 func strooi(soort: String, waar: Vector2, aantal := 8, breed := 10.0) -> void:
 	if not SOORT.has(soort) or Hoofd.rust: return
 	var s: Array = SOORT[soort]
+	if soort == "landt":
+		for i in aantal:
+			var van := Vector2(randf_range(-110.0, 60.0), randf_range(-170.0, -110.0))
+			_erbij(soort, waar + van, -van / float(s[5]), i * 0.09)
+		return
 	for i in aantal:
+		if soort == "zwerm":
+			var kant := sin(i * 2.4)                       # links en rechts om en om, de meeste dwars over het plein: de zak staat links vooraan
+			_erbij(soort, waar + Vector2(randf_range(-breed, breed) * 0.4, 0.0), Vector2(s[0] * (0.75 + kant) + randf_range(-14.0, 14.0), s[1] + randf_range(-s[2], s[2])), i * 0.05)
+			continue
 		var deel := (i + 0.5) / aantal * 2.0 - 1.0        # netjes verdeeld, met wat toeval
 		_erbij(soort, waar + Vector2(deel * breed, randf_range(-3.0, 3.0)),
 			Vector2(deel * s[0] + randf_range(-6.0, 6.0), s[1] + randf_range(-s[2], s[2])), randf_range(0.0, 0.1))
@@ -54,10 +66,14 @@ func _erbij(soort: String, p: Vector2, v: Vector2, wacht: float) -> void:
 	if soort == "blad" and jaar == "winter": soort = "sneeuw"          # uit een boom valt nu sneeuw
 	var herfst: bool = soort in ["blad", "waai"] and jaar == "herfst"
 	var beeld: Array[Platen.Plaat] = []
-	for i in (6 if soort == "glans" else 3):
+	for i in (6 if soort == "glans" else 0 if soort in ["zwerm", "landt"] else 3):
 		var q := Platen.plaat("gemeen", "glans#%d" % i if soort == "glans" else "deeltje/%s#%d" % ["blad" if soort == "waai" else soort, i])
 		if herfst: q = Platen.plaat("leven", "herfstblad#%d" % i)
 		if q != null: beeld.append(q)
+	if soort in ["zwerm", "landt"]:                              # elk woord blijft zijn eigen strookje; een op de drie heeft vleugels
+		var nr := randi() % 6
+		for naam: String in (["woord_vliegt#0", "woord_vliegt#1"] if nr < 2 else ["deeltje/woord#%d" % (nr % 3)]):
+			if Platen.heeft("gemeen", naam): beeld.append(Platen.plaat("gemeen", naam))
 	if beeld.is_empty(): return
 	_lijst.append({"p": p, "v": v, "t": -wacht, "s": SOORT[soort], "b": beeld, "f": randf() * TAU, "blad": herfst})
 	set_process(true)
@@ -69,7 +85,7 @@ func _process(delta: float) -> void:
 		d["t"] += delta
 		if d["t"] > 0.0:
 			d["v"].y += d["s"][3] * delta
-			if d["s"] != SOORT["waai"]: d["v"].x *= 1.0 - 1.2 * delta
+			if not d["s"] in [SOORT["waai"], SOORT["zwerm"], SOORT["landt"]]: d["v"].x *= 1.0 - 1.2 * delta
 			d["p"] += d["v"] * delta
 		if d["t"] < d["s"][5]: over.append(d)
 	_lijst = over
@@ -85,7 +101,11 @@ func _teken(blad: bool) -> void:
 	for d in _lijst:
 		if d["t"] < 0.0 or d["blad"] != blad: continue
 		var deel: float = d["t"] / d["s"][5]
-		var nr: int = int(d["t"] * 6.0) % d["b"].size() if d["s"] == SOORT["waai"] else mini(int(deel * d["b"].size()), d["b"].size() - 1)
+		var nr: int = int(d["t"] * 6.0) % d["b"].size() if d["s"] in [SOORT["waai"], SOORT["zwerm"], SOORT["landt"]] else mini(int(deel * d["b"].size()), d["b"].size() - 1)
 		var q: Platen.Plaat = d["b"][nr]
 		var p: Vector2 = d["p"] + Vector2(sin(d["f"] + d["t"] * 5.0) * d["s"][4], 0.0)
+		if d["s"] == SOORT["zwerm"] and d["f"] > 2.2:       # de meeste vliegen vlak voor je langs: twee keer zo groot, met een schaduwrandje
+			op.draw_texture_rect(q.tex, Rect2(p.round() + q.schuif * 2.0 + Vector2(1, 2), q.maat() * 2.0), false, Color(0.25, 0.2, 0.35, 0.35))
+			op.draw_texture_rect(q.tex, Rect2(p.round() + q.schuif * 2.0, q.maat() * 2.0), false)
+			continue
 		op.draw_texture(q.tex, p.round() + q.schuif)

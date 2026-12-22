@@ -23,6 +23,8 @@ static var net := true
 static var verouderd := false
 ## Dit toestel kan een pakket niet bewaren: het moet elke keer opnieuw van het net.
 static var vol := false
+## Iets waar een kind op wacht wil al twee keer niet komen: geen lijn, of een server die niets geeft.
+static var hapert := false
 static var _open := {}
 static var _loopt := {}          ## naam -> Pakket
 static var _deel := {}           ## naam -> 0 tot 1
@@ -93,6 +95,7 @@ func _ready() -> void:
 	for i in WACHT.size() + 1:
 		var code := await _haal()
 		goed = code == 200
+		if goed or not stil and i > 0: hapert = not goed
 		if OS.is_debug_build(): print("[proef] pakket %s %s" % [naam, "open" if goed else "niet gelukt (%d)" % code])
 		if code == 409: verouderd = true
 		if goed or code in [404, 409] or i == WACHT.size(): break
