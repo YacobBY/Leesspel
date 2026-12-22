@@ -35,7 +35,7 @@ func gegevens() -> Dictionary:
 			# er zit iemand in; de derde keer gaan de koffers er zelf vandoor
 			{"id": "koffers", "ding": "koffers", "geluid": "klik", "zin": "Sst! Er is niemand thuis.",
 				"doet": [{"schud": 1}, {"beeld": "koffers#1", "ms": 900}, {"beeld": "koffers#2", "ms": 1100}, {"beeld": "koffers#1", "ms": 200}, {"geluid": "bonk"}, {"beeld": "koffers#0", "ms": 100}],
-				"derde_zin": "Kom, wij gaan vast!",
+				"derde_zin": "Kom, we gaan vast!",
 				"derde": [{"schud": 2}, {"geluid": "plop"}, {"beeld": "koffers#3", "ms": 500}, {"beeld": "koffers#4", "ms": 60}, {"schuif": [8, -4], "ms": 160}, {"beeld": "koffers#5", "ms": 60}, {"schuif": [8, -4], "ms": 160}, {"beeld": "koffers#4", "ms": 60}, {"schuif": [8, -4], "ms": 160}, {"beeld": "koffers#5", "ms": 60}, {"schuif": [8, -4], "ms": 160}, {"beeld": "koffers#3", "ms": 500}, {"geluid": "oei"},
 					{"beeld": "koffers#4", "ms": 40}, {"schuif": [-10, 5], "ms": 130}, {"beeld": "koffers#5", "ms": 40}, {"schuif": [-11, 5], "ms": 130}, {"beeld": "koffers#4", "ms": 40}, {"schuif": [-11, 6], "ms": 130}, {"geluid": "plof"}, {"beeld": "koffers#0", "ms": 100}, {"deeltjes": "stof"}]},
 			# hooikoorts
