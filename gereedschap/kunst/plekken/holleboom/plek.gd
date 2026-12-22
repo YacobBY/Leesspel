@@ -39,6 +39,8 @@ func gegevens() -> Dictionary:
 			{"id": "mat", "ding": "mat", "geluid": "nies", "zin": "Hatsjoe! Veeg je voeten!",
 				"doet": [{"beeld": "mat#3", "ms": 350}, {"deeltjes": "stof"}, {"beeld": "mat#1", "ms": 150}, {"beeld": "mat#2", "ms": 100}, {"schuif": [12, 6], "ms": 350}, {"beeld": "mat#1", "ms": 200}, {"beeld": "mat#2", "ms": 100},
 					{"schuif": [-12, -6], "ms": 350}, {"beeld": "mat#0", "ms": 100}]},
+			{"id": "portret", "ding": "portret", "geluid": "piep",
+				"doet": [{"beeld": "portret#1", "ms": 350}, {"beeld": "portret#0", "ms": 350}, {"geluid": "knaag"}, {"beeld": "portret#2", "ms": 260}, {"beeld": "portret#3", "ms": 260}, {"beeld": "portret#2", "ms": 260}, {"beeld": "portret#3", "ms": 260}, {"deeltjes": "kruimel", "aantal": 5}, {"beeld": "portret#4", "ms": 1200}, {"beeld": "portret#0", "ms": 100}]},
 			{"id": "kruk", "ding": "kruk", "geluid": "boing",
 				"doet": [{"beeld": "kruk#1", "ms": 200}, {"beeld": "kruk#2", "ms": 60}, {"hop": 18}, {"beeld": "kruk#1", "ms": 130}, {"deeltjes": "stof"}, {"beeld": "kruk#2", "ms": 500}, {"beeld": "kruk#0", "ms": 100}]}],
 		"verstop": [
@@ -78,7 +80,7 @@ func bouw() -> void:
 	zet("trap", M, M, {"ver": true})
 	# --- aan de wand
 	var q := _aan_wand(-34.0, R)
-	zet("portret", q.x, q.y, {"ver": true, "y": 48})
+	ding("portret", "portret", q.x, q.y, 5, {"ver": true, "y": 48, "lus": false})
 	q = _aan_wand(-50.0, R - 1.0)
 	ding("boombordje", "boombordje", q.x, q.y, 1, {"ver": true, "y": 19})
 	q = _aan_wand(-6.5, R - 4.0)
@@ -119,7 +121,7 @@ func bouw() -> void:
 	# --- 's avonds
 	lichtje(41, 34, 62, 205)
 	lichtje(56, 56, 0, 165)
-	if not avond: _avondplaten(["kast", "boombordje", "slak", "mat", "kruk", "bed"])
+	if not avond: _avondplaten(["portret", "kast", "boombordje", "slak", "mat", "kruk", "bed"])
 
 ## Losse dingen die stilstaan krijgen ook een plaat met het lamplicht erop; anders zijn ze 's avonds blauw in een warme kamer.
 func _avondplaten(ids: Array) -> void:

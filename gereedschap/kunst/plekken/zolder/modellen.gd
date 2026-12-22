@@ -133,8 +133,11 @@ static func trapleuning(p := {}) -> Array:
 	return v
 
 ## Een oude vlieger die aan een spar hangt, recht van voren getekend, met een staart van strikjes.
-static func dakvlieger(_p := {}) -> Art.Plaat:
+## beeld: 0 rust, 1 en 2 de staart zwaait, 3 hij wordt wakker en lacht, 4 knijpt zijn ogen dicht van plezier.
+static func dakvlieger(p := {}) -> Art.Plaat:
 	const X := 26
+	var beeld := int(p.get("beeld", 0))
+	var zwaai: float = [0.0, 1.6, 3.2, 1.6, 3.2][beeld]
 	var img := _doek(54, 112)
 	for y in range(4, 66):
 		for x in range(-24, 25):
@@ -148,12 +151,19 @@ static func dakvlieger(_p := {}) -> Art.Plaat:
 			elif q < 0.0: k = k.lerp(Palet.GROT[3], 0.14)
 			_px(img, X + x, y, k)
 	for i in 40:
-		var x := X + 4 + roundi(sin(i * 0.22) * 3.0)
+		var x := X + 4 + roundi(sin(i * 0.22 + zwaai * minf(1.0, i / 8.0)) * 3.0)
 		_px(img, x, 66 + i, Palet.WITHOUT[1])
 		if i % 11 == 6:
 			var c: Color = [Palet.ROOD[1], Palet.GEEL[2], Palet.MINT[2], Palet.BLAUW[1]][i / 11]
 			for d in [-1, 1]:
 				_ov(img, x + d * 3, 66 + i, 2.0, 1.6, c)
+	if beeld >= 3:
+		for d in [-7, 5]:
+			if beeld == 3:
+				for y in 4: for x in 2: _px(img, X + d + x, 28 + y, OOG)
+			else: for q in [[-1, 31], [0, 30], [1, 30], [2, 31]]: _px(img, X + d + q[0], q[1], OOG)
+		for q in [[-5, 35], [-4, 36], [-3, 37], [-2, 37], [-1, 37], [0, 37], [1, 37], [2, 37], [3, 36], [4, 35]]: _px(img, X + q[0], q[1], OOG)
+		for d in [-11, 8]: for x in 3: for y in 2: _px(img, X + d + x, 33 + y, Palet.ROZE[2])
 	img = _omlijn(img)
 	# in de schemer onder het dak zijn de kleuren zachter
 	for y in img.get_height():

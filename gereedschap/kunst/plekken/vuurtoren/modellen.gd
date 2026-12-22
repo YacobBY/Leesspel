@@ -337,13 +337,21 @@ static func _graat(v: Array, x: int, y: int, z: int) -> void:
 const GRAAT := ["..........w.....w", ".www..w.w.w..w.ww", "wwkww.w.w.w.w.ww.", "wwwwwwwwwwwwwwww.", "wwwww.w.w.w.w.ww.", ".kww..w.w.w..w.ww", "..........w.....w"]
 
 ## Een leeg bordje, met alleen nog een graat: Dommel is gek op vis.
-static func visbord(_p := {}) -> Art.Plaat:
-	var d := Doek.new(36, 22)
-	d.ei(17.5, 11.5, 15.5, 8.6, BLAUW[3])
-	d.ei(17.5, 10.0, 15.5, 8.4, BLAUW[1])
-	d.ei(17.5, 10.0, 12.6, 6.4, BLAUW[3])
-	d.stempel(GRAAT, 9, 7)
-	return d.plaat(18, 11)
+## beeld: 0 rust, 1 de graat lacht en tilt zijn staart op, 2 springt, 3 hangt op zijn kop in de lucht, 4 valt terug.
+static func visbord(p := {}) -> Art.Plaat:
+	const LACHT := ["...............w.", ".www..w.w.w..w.ww", "wkwkw.w.w.w.w.ww.", "wwwwwwwwwwwwwwww.", "wkkww.w.w.w.w.w..", ".www..w.w.w..w...", "................."]
+	var k := int(p.get("beeld", 0))
+	var op: int = [0, 0, 9, 20, 11][k]                      # zoveel pixels hangt hij boven het bord
+	var d := Doek.new(36, 22 + op)
+	d.ei(17.5, 11.5 + op, 15.5, 8.6, BLAUW[3])
+	d.ei(17.5, 10.0 + op, 15.5, 8.4, BLAUW[1])
+	d.ei(17.5, 10.0 + op, 12.6, 6.4, BLAUW[3])
+	var graat: Array = GRAAT if k == 0 else LACHT.duplicate()
+	if k in [3, 4]: graat.reverse()
+	if op > 0:                                               # los van het bord heeft hij een donkere rand nodig, anders zie je hem niet op het hout
+		for q in [[-1, 0], [1, 0], [0, -1], [0, 1]]: d.stempel(graat.map(func(r: String) -> String: return r.replace("w", "B").replace("k", "B")), 9 + q[0], 7 + q[1])
+	d.stempel(graat, 9, 7)
+	return d.plaat(18, 11 + op)
 
 ## Papieren visjes aan een touwtje, helemaal vooraan boven in beeld.
 static func visjes(_p := {}) -> Art.Plaat:

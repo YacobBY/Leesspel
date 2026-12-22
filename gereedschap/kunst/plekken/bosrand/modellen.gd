@@ -213,7 +213,8 @@ static func ladder(p := {}) -> Array:
 
 ## Een vlieger die in de boom is blijven hangen, met zijn staart.
 ## Zij zit vast in het blad: links en rechtsonder steekt er een toefje overheen.
-static func vlieger(_p := {}) -> Art.Plaat:
+## beeld: 0 rust, 1 een jong vogeltje kijkt over de rand, 2 snavel open, 3 ogen dicht.
+static func vlieger(p := {}) -> Art.Plaat:
 	var pl := Teken.vel([
 		"..........q..........", ".........qrq.........", "........qrryq........", ".......qrrryyq.......", "......qrrrryyyq......", ".....qrrrrryyyyq.....",
 		"....qrrrrrryyyyyq....", "...qRRRRRRRYYYYYYq...", "....qyyyyyybbbbbq....", ".....qyyyyybbbbq.....", ".....qyyyyybbbbq.....", "......qyyyybbbq......", "......qyyyybbbq......",
@@ -231,7 +232,13 @@ static func vlieger(_p := {}) -> Art.Plaat:
 				toef.set_pixel(x, y, Palet.LOOF[clampi(roundi(t), 1, 4)])
 	_omlijn(toef)
 	_leg(img, toef, 0, 0)
-	return Art.Plaat.new(img, pl.dx - 5, pl.dy - 2)
+	var k := int(p.get("beeld", 0))
+	if k == 0: return Art.Plaat.new(img, pl.dx - 5, pl.dy - 2)
+	var groot := _doek(31, 46)
+	groot.blend_rect(img, Rect2i(0, 0, 31, 40), Vector2i(0, 6))
+	_leg(groot, _figuur([
+		"...bb.b..", "..bbbbb..", ".bbbbbbb.", ".bwbbbwb.", ".wxwbwxw." if k != 3 else ".xxxbxxx.", ".wwwywww.", ".wwyyyww." if k != 2 else ".wyRRRyw.", "..wwyww.." if k != 2 else "..wyyyw.."]), 11, 0)
+	return Art.Plaat.new(groot, pl.dx - 5, pl.dy - 8)
 
 # ------------------------------------------------------------------ de wegwijzer
 

@@ -36,6 +36,8 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "spin#4", "ms": 300}, {"beeld": "spin#5", "ms": 160}, {"beeld": "spin#6", "ms": 380}, {"beeld": "spin#7", "ms": 380}, {"beeld": "spin#6", "ms": 380}, {"beeld": "spin#7", "ms": 500}, {"beeld": "spin#5", "ms": 180}, {"beeld": "spin#4", "ms": 160}, {"beeld": "spin#0", "ms": 100}]},
 			{"id": "muizen", "ding": "muizen", "geluid": "klop", "zin": "Sst! Mijn kind slaapt net.",
 				"doet": [{"wacht": 200}, {"beeld": "muizen#1", "ms": 350}, {"beeld": "muizen#2", "ms": 600}, {"beeld": "muizen#3", "ms": 1300}, {"beeld": "muizen#2", "ms": 250}, {"beeld": "muizen#1", "ms": 160}, {"geluid": "deur_dicht"}, {"beeld": "muizen#0", "ms": 100}]},
+			{"id": "vlieger", "ding": "vlieger", "geluid": "vlieger",
+				"doet": [{"beeld": "dakvlieger#1", "ms": 260}, {"beeld": "dakvlieger#2", "ms": 260}, {"geluid": "giechel"}, {"beeld": "dakvlieger#3", "ms": 800}, {"beeld": "dakvlieger#4", "ms": 350}, {"beeld": "dakvlieger#3", "ms": 600}, {"deeltjes": "stof"}, {"beeld": "dakvlieger#1", "ms": 260}, {"beeld": "dakvlieger#0", "ms": 100}]},
 			{"id": "raam", "ding": "duif", "vlak": [162, 92, 84, 92], "geluid": "vleugels",
 				"doet": [{"beeld": "duif#1", "ms": 150}, {"beeld": "duif#2", "ms": 150}, {"beeld": "duif#3", "ms": 800}, {"geluid": "bonk"}, {"beeld": "duif#4", "ms": 900}, {"geluid": "schuiffluit_neer"}, {"beeld": "duif#5", "ms": 500}, {"beeld": "duif#6", "ms": 1100}, {"beeld": "duif#0", "ms": 100}]}],
 		"verstop": [
@@ -78,7 +80,7 @@ func bouw() -> void:
 	ding("paspop", "paspop", 85, 13, 8, {"als": "paspop", "lus": false})
 	ding("duif", "duif", RAAM.x, 0, 7, {"y": RAAM.y, "ver": true, "lus": false, "p": {"straal": R}})
 	# --- wat hangt en zweeft
-	zet("dakvlieger", 60, 90, {"y": 142, "d": -450, "blok": false, "los": false})
+	ding("vlieger", "dakvlieger", 60, 90, 5, {"als": "dakvlieger", "y": 142, "ver": true, "lus": false, "blok": false})
 	ding("spin", "spin", 56, 62, 4, {"y": 147, "ms": 300, "p": {"draad": 108}, "schaduw": false, "blok": false})
 	for i in range(4, 8): beeldje("spin#%d" % i, "spin", {"draad": 108, "beeld": i})
 	for i in 4: ding("stof%d" % i, "stof", [52, 56, 50, 58][i], [18, 36, 50, 26][i], 8, {"y": [30, 14, 8, 8][i], "d": 905, "p": {"zaad": i + 1}, "als": "stof%d" % (i + 1), "ms": [260, 310, 290, 340][i], "schaduw": false, "blok": false})

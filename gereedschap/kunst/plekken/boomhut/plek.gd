@@ -15,6 +15,8 @@ func gegevens() -> Dictionary:
 		"grapjes": [
 			{"id": "bloembak", "ding": "bloembak", "geluid": "ritsel", "zin": "Oei, ik groef te ver omhoog!",
 				"doet": [{"beeld": "bloembak#1", "ms": 160}, {"beeld": "bloembak#0", "ms": 120}, {"beeld": "bloembak#1", "ms": 160}, {"geluid": "schuif"}, {"beeld": "bloembak#2", "ms": 260}, {"deeltjes": "stof"}, {"beeld": "bloembak#3", "ms": 500}, {"geluid": "plop"}, {"beeld": "bloembak#4", "ms": 900}, {"beeld": "bloembak#5", "ms": 350}, {"beeld": "bloembak#4", "ms": 300}, {"beeld": "bloembak#5", "ms": 350}, {"beeld": "bloembak#4", "ms": 500}, {"beeld": "bloembak#3", "ms": 250}, {"beeld": "bloembak#2", "ms": 160}, {"beeld": "bloembak#0", "ms": 100}]},
+			{"id": "huisdeur", "ding": "huisdeur", "vlak": [96, 154, 38, 70], "geluid": "klop",
+				"doet": [{"wacht": 350}, {"geluid": "deur"}, {"beeld": "huisdeur#1", "ms": 500}, {"beeld": "huisdeur#2", "ms": 700}, {"geluid": "tjilp"}, {"beeld": "huisdeur#3", "ms": 350}, {"beeld": "huisdeur#2", "ms": 250}, {"beeld": "huisdeur#3", "ms": 350}, {"beeld": "huisdeur#2", "ms": 600}, {"beeld": "huisdeur#1", "ms": 250}, {"geluid": "deur_dicht"}, {"beeld": "huisdeur#0", "ms": 100}]},
 			{"id": "pijp", "ding": "pijp", "geluid": "schuiffluit_op",
 				"doet": [{"beeld": "pijp#1", "ms": 260}, {"beeld": "pijp#2", "ms": 800}, {"beeld": "pijp#4", "ms": 130}, {"beeld": "pijp#2", "ms": 450}, {"beeld": "pijp#1", "ms": 160}, {"beeld": "pijp#3", "ms": 900}, {"beeld": "pijp#1", "ms": 160}, {"beeld": "pijp#2", "ms": 300}, {"beeld": "pijp#4", "ms": 400}, {"geluid": "schuiffluit_neer"}, {"beeld": "pijp#1", "ms": 200}, {"beeld": "pijp#0", "ms": 100}]},
 			{"id": "uil", "ding": "uil", "geluid": "uil", "zin": "Sst! De zon schijnt nog.",
@@ -72,6 +74,7 @@ func bouw() -> void:
 	# --- het huis en de boom die erdoorheen groeit
 	zet("oude_boom", 6, 14, {"los": false, "blok": false, "d": -60, "schaduw": false})
 	zet("huis_boot", 0, 0, {"los": false, "blok": [0, 0, 29, 35]})
+	ding("huisdeur", "huisdeur", 0, 0, 4, {"lus": false, "d": 28, "blok": false, "schaduw": false})
 	ding("bloembak", "bloembak", 13, 34, 6, {"y": 3, "lus": false, "blok": false, "schaduw": false})
 	zet("nest", 22, 50, {"blok": [14, 42, 30, 58]})
 	# --- de hangbrug naar de uitkijk

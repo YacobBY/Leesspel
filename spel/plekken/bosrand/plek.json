@@ -16,6 +16,7 @@
  ],
  "blok":[],
  "dingen":[
+  {"id":"vlieger","plaat":"vlieger#0","x":1.0,"z":-31.0,"y":0,"d":0,"ver":true,"beeld":["vlieger#0"],"ms":120,"lus":false},
   {"id":"varen_boom","plaat":"varen_boom#0","x":46.0,"z":76.0,"y":0,"d":0,"ver":false,"beeld":["varen_boom#0"],"ms":120,"lus":false},
   {"id":"klokjes_roze","plaat":"klokjes_roze#0","x":46.0,"z":48.0,"y":0,"d":0,"ver":false,"beeld":["klokjes_roze#0"],"ms":120,"lus":false},
   {"id":"ladder","plaat":"ladder_op","x":51.0,"z":66.0,"y":0,"d":0,"ver":false,"beeld":["ladder_op"],"ms":120,"lus":false},
@@ -31,7 +32,7 @@
   {"id":"eekhoorn","plaat":"eekhoorn#0","x":1.0,"z":-15.0,"y":0,"d":0,"ver":false,"beeld":["eekhoorn#0","eekhoorn#1","eekhoorn#0","eekhoorn#1","eekhoorn#0","eekhoorn#0"],"ms":300,"lus":true},
   {"id":"stof","plaat":"stof#0","x":38.0,"z":26.0,"y":0,"d":0,"ver":true,"beeld":["stof#0","stof#1","stof#2","stof#3","stof#4","stof#5"],"ms":420,"lus":true},
   {"id":"bij","plaat":"bij~#0","x":90.0,"z":144.0,"y":0,"d":20,"ver":false,"beeld":["bij~#0","bij~#1","bij~#2","bij~#3","bij~#4","bij~#5"],"ms":80,"lus":true},
-  {"id":"vast_6","plaat":"paddo_klein","x":145.0,"z":109.0,"y":0,"d":0,"ver":false,"beeld":["paddo_klein"],"ms":0,"lus":false,"avond":"paddo_klein@avond_6"}
+  {"id":"vast_5","plaat":"paddo_klein","x":145.0,"z":109.0,"y":0,"d":0,"ver":false,"beeld":["paddo_klein"],"ms":0,"lus":false,"avond":"paddo_klein@avond_5"}
  ],
  "grapjes":[
   {"id":"deur","ding":"deur","geluid":"klop","zin":"Nee, we kopen niets!","doet":[{"beeld":"deur#1","ms":550},{"beeld":"deur#2","ms":450},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":260},{"beeld":"deur#2","ms":500},{"geluid":"bons"},{"beeld":"deur#0","ms":60},{"schud":2},{"deeltjes":"stof"}]},
@@ -39,6 +40,7 @@
   {"id":"wortel","ding":"wortel","geluid":"ritsel","doet":[{"beeld":"wortel#1","ms":120},{"beeld":"wortel#0","ms":120},{"beeld":"wortel#1","ms":120},{"beeld":"wortel#2","ms":180},{"geluid":"plop"},{"beeld":"wortel#3","ms":600},{"geluid":"knaag"},{"deeltjes":"kruimel"},{"wacht":700},{"geluid":"plop"},{"beeld":"wortel#4","ms":160},{"beeld":"wortel#5","ms":1100},{"beeld":"wortel#3","ms":500},{"beeld":"wortel#2","ms":150},{"beeld":"wortel#0","ms":80}]},
   {"id":"specht","ding":"specht","geluid":"tok","zin":"Au! Wat is die boom hard.","doet":[{"beeld":"specht#1","ms":160},{"beeld":"specht#2","ms":80},{"beeld":"specht#1","ms":100},{"beeld":"specht#2","ms":80},{"beeld":"specht#1","ms":100},{"beeld":"specht#2","ms":80},{"beeld":"specht#3","ms":500},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"geluid":"plop"},{"beeld":"specht#6","ms":1500}]},
   {"id":"eekhoorn","ding":"eekhoorn","geluid":"ritsel","zin":"Oeps. Dat was mijn kast!","doet":[{"beeld":"eekhoorn#2","ms":450},{"beeld":"eekhoorn#3","ms":350},{"beeld":"eekhoorn#2","ms":500},{"geluid":"rommel"},{"schud":2},{"beeld":"eekhoorn#4","ms":170},{"beeld":"eekhoorn#5","ms":170},{"beeld":"eekhoorn#4","ms":150},{"beeld":"eekhoorn#5","ms":150},{"beeld":"eekhoorn#6","ms":260},{"beeld":"eekhoorn#7","ms":1500}]},
+  {"id":"vlieger","ding":"vlieger","geluid":"vlieger","doet":[{"schud":2},{"deeltjes":"blad","aantal":5},{"geluid":"ritsel"},{"beeld":"vlieger#1","ms":450},{"geluid":"tjilp"},{"beeld":"vlieger#2","ms":350},{"beeld":"vlieger#1","ms":350},{"beeld":"vlieger#3","ms":700},{"beeld":"vlieger#0","ms":100}]},
   {"id":"raam","ding":"raam","vlak":[78,92,26,34],"geluid":"piep","zin":"Kijk, deze vliegt heel ver!","doet":[{"beeld":"raam#1","ms":500},{"beeld":"raam#2","ms":700},{"beeld":"raam#3","ms":220},{"beeld":"raam#4","ms":420},{"beeld":"raam#5","ms":160},{"geluid":"bons"},{"beeld":"raam#6","ms":350},{"beeld":"raam#7","ms":1200}]},
   {"id":"paddo","ding":"paddo","geluid":"klik","doet":[{"beeld":"paddo#1","ms":500},{"beeld":"paddo#2","ms":700},{"beeld":"paddo#1","ms":200},{"beeld":"paddo#3","ms":900},{"beeld":"paddo#1","ms":300},{"geluid":"klik"},{"beeld":"paddo#0","ms":100}]}
  ],

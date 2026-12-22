@@ -20,6 +20,7 @@
   {"id":"kist","plaat":"zeekist#0","x":54.0,"z":100.0,"y":0,"d":0,"ver":false,"beeld":["zeekist#0"],"ms":120,"lus":false},
   {"id":"hangmat","plaat":"hangmat#0","x":61.0,"z":13.0,"y":0,"d":0,"ver":false,"beeld":["hangmat#0"],"ms":120,"lus":false},
   {"id":"ton","plaat":"ton#0","x":99.0,"z":43.0,"y":0,"d":0,"ver":false,"beeld":["ton#0"],"ms":120,"lus":false},
+  {"id":"visbord","plaat":"visbord#0","x":100.0,"z":60.0,"y":0,"d":0,"ver":false,"beeld":["visbord#0"],"ms":120,"lus":false},
   {"id":"vaas","plaat":"vaas#0","x":99.0,"z":43.0,"y":16,"d":6,"ver":false,"beeld":["vaas#0"],"ms":120,"lus":false},
   {"id":"boot","plaat":"bootje~#0","x":-19.0,"z":-7.0,"y":0,"d":0,"ver":true,"beeld":["bootje~#0","bootje~#1","bootje~#2","bootje~#3","bootje~#4","bootje~#5"],"ms":420,"lus":true},
   {"id":"meeuw","plaat":"meeuw#0","x":-12.5,"z":-41.5,"y":0,"d":0,"ver":true,"beeld":["meeuw#0","meeuw#1","meeuw#2","meeuw#3"],"ms":240,"lus":true},
@@ -36,6 +37,7 @@
   {"id":"boot","ding":"boot","vlak":[94,88,38,44],"geluid":"scheepshoorn","doet":[{"beeld":"walvis#0","ms":450},{"geluid":"bubbel"},{"beeld":"walvis#1","ms":350},{"beeld":"walvis#2","ms":600},{"geluid":"stoom"},{"beeld":"walvis#3","ms":220},{"beeld":"walvis#4","ms":220},{"beeld":"walvis#3","ms":220},{"beeld":"walvis#4","ms":220},{"beeld":"walvis#2","ms":400},{"geluid":"plons"},{"beeld":"walvis#1","ms":250},{"beeld":"walvis#0","ms":300}]},
   {"id":"kijker","ding":"kijker","geluid":"schuiffluit_op","doet":[{"beeld":"kijker#1","ms":260},{"beeld":"kijker#2","ms":260},{"beeld":"kijker#3","ms":700},{"geluid":"schuiffluit_neer"},{"beeld":"kijker#4","ms":350},{"beeld":"kijker#5","ms":900},{"schud":1},{"geluid":"kurk"},{"beeld":"kijker#1","ms":120},{"beeld":"kijker#0","ms":100}]},
   {"id":"laarzen","ding":"laarzen","geluid":"stap_hout","doet":[{"beeld":"laarzen#1","ms":170},{"beeld":"laarzen#0","ms":90},{"beeld":"laarzen#2","ms":170},{"beeld":"laarzen#0","ms":90},{"beeld":"laarzen#1","ms":130},{"beeld":"laarzen#2","ms":130},{"beeld":"laarzen#3","ms":60},{"hop":16},{"geluid":"plop"},{"beeld":"laarzen#4","ms":900},{"deeltjes":"druppel"},{"beeld":"laarzen#0","ms":100}]},
+  {"id":"visbord","ding":"visbord","geluid":"tinkel","doet":[{"beeld":"visbord#1","ms":500},{"beeld":"visbord#0","ms":200},{"beeld":"visbord#1","ms":300},{"geluid":"zwiep"},{"beeld":"visbord#2","ms":160},{"beeld":"visbord#3","ms":260},{"beeld":"visbord#4","ms":160},{"geluid":"bonk"},{"beeld":"visbord#1","ms":700},{"beeld":"visbord#0","ms":100}]},
   {"id":"nest","ding":"nest","geluid":"tjilp","zin":"Sst! Wij slapen al.","doet":[{"beeld":"nest#1","ms":350},{"beeld":"nest#2","ms":350},{"beeld":"nest#3","ms":700},{"beeld":"nest#4","ms":900},{"beeld":"nest#3","ms":250},{"beeld":"nest#1","ms":250},{"beeld":"nest#0","ms":100}]}
  ],
  "verstop":[

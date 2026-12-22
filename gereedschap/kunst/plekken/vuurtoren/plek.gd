@@ -38,6 +38,8 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "kijker#1", "ms": 260}, {"beeld": "kijker#2", "ms": 260}, {"beeld": "kijker#3", "ms": 700}, {"geluid": "schuiffluit_neer"}, {"beeld": "kijker#4", "ms": 350}, {"beeld": "kijker#5", "ms": 900}, {"schud": 1}, {"geluid": "kurk"}, {"beeld": "kijker#1", "ms": 120}, {"beeld": "kijker#0", "ms": 100}]},
 			{"id": "laarzen", "ding": "laarzen", "geluid": "stap_hout",
 				"doet": [{"beeld": "laarzen#1", "ms": 170}, {"beeld": "laarzen#0", "ms": 90}, {"beeld": "laarzen#2", "ms": 170}, {"beeld": "laarzen#0", "ms": 90}, {"beeld": "laarzen#1", "ms": 130}, {"beeld": "laarzen#2", "ms": 130}, {"beeld": "laarzen#3", "ms": 60}, {"hop": 16}, {"geluid": "plop"}, {"beeld": "laarzen#4", "ms": 900}, {"deeltjes": "druppel"}, {"beeld": "laarzen#0", "ms": 100}]},
+			{"id": "visbord", "ding": "visbord", "geluid": "tinkel",
+				"doet": [{"beeld": "visbord#1", "ms": 500}, {"beeld": "visbord#0", "ms": 200}, {"beeld": "visbord#1", "ms": 300}, {"geluid": "zwiep"}, {"beeld": "visbord#2", "ms": 160}, {"beeld": "visbord#3", "ms": 260}, {"beeld": "visbord#4", "ms": 160}, {"geluid": "bonk"}, {"beeld": "visbord#1", "ms": 700}, {"beeld": "visbord#0", "ms": 100}]},
 			{"id": "nest", "ding": "nest", "geluid": "tjilp", "zin": "Sst! Wij slapen al.",
 				"doet": [{"beeld": "nest#1", "ms": 350}, {"beeld": "nest#2", "ms": 350}, {"beeld": "nest#3", "ms": 700}, {"beeld": "nest#4", "ms": 900}, {"beeld": "nest#3", "ms": 250}, {"beeld": "nest#1", "ms": 250}, {"beeld": "nest#0", "ms": 100}]}],
 		"verstop": [
@@ -78,7 +80,7 @@ func bouw() -> void:
 	# --- rechts: hier woont Dommel
 	ding("hangmat", "hangmat", 61, 13, 7, {"lus": false, "blok": false})
 	ding("ton", "ton", 99, 43)
-	zet("visbord", 100, 60, {"los": false})
+	ding("visbord", "visbord", 100, 60, 5, {"lus": false})
 	ding("vaas", "vaas", 99, 43, 1, {"y": 16, "d": 6, "blok": false, "schaduw": false})
 	beeldje("vaas_pot", "vaas", {})
 	beeldje("vaas_fles", "vaas", {"fles": true})

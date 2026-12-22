@@ -95,7 +95,8 @@ if (!j.dingen.some((d) => d.lus)) fout('niets beweegt vanzelf: zet minstens een 
 // --- grapjes
 const DEELTJES = ['ster', 'blad', 'druppel', 'stof', 'hart', 'noot', 'kruimel', 'sneeuw'];
 const STAP = ['beeld', 'hop', 'schud', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug'];
-if (j.grapjes.length < 5 || j.grapjes.length > 8) fout(`${j.grapjes.length} grapjes; het moeten er 5 tot 8 zijn`);
+// 5 tot 8 is het doel. Tot 10 mag: wat eruitziet alsof je erop kunt tikken, moet iets doen (de appels en het schilderij in de bakkerij).
+if (j.grapjes.length < 5 || j.grapjes.length > 10) fout(`${j.grapjes.length} grapjes; het moeten er 5 tot 10 zijn`);
 const gids = new Set();
 for (const g of j.grapjes) {
   if (gids.has(g.id)) fout(`grapje ${g.id} staat er twee keer in`);

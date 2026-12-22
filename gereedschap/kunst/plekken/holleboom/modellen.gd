@@ -546,15 +546,16 @@ static func stofjes(p := {}) -> Art.Plaat:
 		if i % 4 == 0: img.set_pixelv(q + Vector2i(1, 0), Palet.LICHT)
 	return Art.Plaat.new(img, 0, 0)
 
-## Het portret van de bewoner, in een ovale lijst.
-static func portret(_p := {}) -> Art.Plaat:
+## Het portret van de bewoner, in een ovale lijst. beeld: 0 rust, 1 knippert, 2 en 3 knaagt aan zijn eikel, 4 de eikel is op.
+static func portret(p := {}) -> Art.Plaat:
+	var k := int(p.get("beeld", 0))
 	var img := Image.create_empty(30, 36, false, Image.FORMAT_RGBA8)
 	for y in 36:
 		for x in 30:
 			var d := Vector2((x - 14.5) / 13.5, (y - 17.5) / 16.5).length()
 			if d > 1.0: continue
 			img.set_pixel(x, y, (Palet.GEEL[2] if x + (35 - y) > 32 else Palet.GEEL[3]) if d > 0.82 else (Palet.GEEL[5] if d > 0.76 else Palet.MINT[1]))
-	_druk(img, [
+	var tekening := [
 		"...........hh...",
 		"..o...o..hHHHh..",
 		"..Oo.oO.hHHhHHh.",
@@ -569,6 +570,20 @@ static func portret(_p := {}) -> Art.Plaat:
 		".oowwwwoHHh.....",
 		".oDDwwwooHh.....",
 		"..ddwwwoo.......",
-		"..ddwwwoo......."], 7, 13, {"o": Palet.HERFST[3], "O": Palet.HERFST[4], "h": Palet.HERFST[2], "H": Palet.HERFST[3], "w": Palet.PLEISTER[0], "k": OOG, "D": Palet.AARDE[4], "d": Palet.GEEL[2]})
+		"..ddwwwoo......."]
+	if k == 1:
+		tekening[5] = ".oooooooohHhHHh."
+		tekening[6] = ".okkwwkkohHHHh.."
+	if k in [2, 3]:                                          # de eikel gaat naar zijn mond
+		tekening[8] = "..wDDwo..HHHh..." if k == 2 else "..wddwo..HHHh..."
+		tekening[9] = "...ddooohHHh...." if k == 2 else "...oooooohHHh..."
+	if k >= 2:
+		tekening[12] = ".owwwwwooHh....."
+		tekening[13] = "..owwwwoo......."
+		tekening[14] = "..owwwwoo......."
+	if k == 4:                                               # bolle wangen
+		tekening[7] = ".wwwkwwwohHHHh.."
+		tekening[8] = ".wwwwwwwoHHHh..."
+	_druk(img, tekening, 7, 13, {"o": Palet.HERFST[3], "O": Palet.HERFST[4], "h": Palet.HERFST[2], "H": Palet.HERFST[3], "w": Palet.PLEISTER[0], "k": OOG, "D": Palet.AARDE[4], "d": Palet.GEEL[2]})
 	_omlijn(img)
 	return Art.Plaat.new(img, -15, -18)

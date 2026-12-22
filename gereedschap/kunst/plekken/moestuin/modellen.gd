@@ -6,6 +6,7 @@ const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
+const Bomen := preload("res://voorwerpen/bomen.gd")
 
 const OOG := Color("#4A3F47")
 const DONKER := Color("#5E3F48")
@@ -18,7 +19,26 @@ const BONT := [Color("#D9B391"), Color("#BC9072"), Color("#94705E")]
 static func tabel() -> Dictionary:
 	return {"pompoen": pompoen, "lampje": lampje, "kas": kas, "stroman": stroman, "bonentent": bonentent, "regenton": regenton,
 		"druppel": druppel, "wortelbed": wortelbed, "slabed": slabed, "molshoop": molshoop, "vliegers": vliegers,
-		"molentje": molentje, "koolwit": koolwit, "bij": bij}
+		"molentje": molentje, "koolwit": koolwit, "bij": bij, "pruimenboom": pruimenboom}
+
+# ------------------------------------------------------------------ de pruimenboom
+
+## 0 rust, 1 een meesje kijkt uit de blaadjes met een pruim in zijn snavel, 2 oeps: hij valt, 3 de pruim ligt in het gras.
+static func pruimenboom(p := {}) -> Array:
+	var k := int(p.get("beeld", 0))
+	var v: Array = Bomen.appelboom({"zaad": 3, "maat": 0.95, "vrucht": Palet.LILA[4]})
+	if k == 0: return v
+	var y := 27
+	var n := v.size()
+	Vorm.ell(v, 11, y, 9, 3.6, 3.6, 3.4, Palet.BLAUW[2], {"e": 2.4})
+	Vorm.verf(v, 12, 16, y - 4, y - 1, 5, 13, Palet.GEEL[1])
+	Vorm.verf(v, 12, 16, y, y + 1, 5, 13, Palet.WITHOUT[0])
+	for z in [7, 11]: Vorm.oog(v, y, z, 2 if k == 3 else 1, OOG, n)
+	Vorm.bx(v, 15, y - 1, 9, 2, 1, 1, Palet.HERFST[3])
+	var hier: Array = [[17, y - 2, 8], [15, 12, 11], [9, 0, 8]][k - 1]
+	Vorm.bx(v, hier[0], hier[1], hier[2], 3, 3, 3, Palet.LILA[4])
+	Vorm.bx(v, hier[0] + 1, hier[1] + 3, hier[2] + 1, 1, 1, 1, Palet.LOOF[5])
+	return v
 
 # ------------------------------------------------------------------ de reuzenpompoen
 

@@ -12,7 +12,7 @@ const TOUW := [Color("#EBD3A4"), Color("#D3B384"), Color("#B08F68")]
 const BAST := [Color("#C9A184"), Color("#B48A6C"), Color("#9C7459"), Color("#83604F"), Color("#6B4E45")]
 
 static func tabel() -> Dictionary:
-	return {"huis_boot": huis_boot, "oude_boom": oude_boom, "kruin": kruin, "blad_boven": blad_boven, "buurboom": buurboom, "hangbrug": hangbrug,
+	return {"huis_boot": huis_boot, "huisdeur": huisdeur, "oude_boom": oude_boom, "kruin": kruin, "blad_boven": blad_boven, "buurboom": buurboom, "hangbrug": hangbrug,
 		"touwleuning": touwleuning, "touwladder": touwladder, "vlag": vlag, "pijp": pijp, "molentje": molentje, "uil": uil, "vlieger_lach": vlieger_lach,
 		"mand": mand, "bloembak": bloembak, "blik": blik, "katrol": katrol, "kijker": kijker, "nest": nest, "vlinder": vlinder, "zwerm": zwerm, "molen_ver": molen_ver, "potlicht": potlicht, "dwarrel": dwarrel}
 
@@ -118,6 +118,38 @@ static func _deur(v: Array, x: int, z0: int, breed: int, hoog: int) -> void:
 			var d := Vector2(z, y).length()
 			if d < 3.3: v.append({"x": x, "y": hoog - 8 + y, "z": roundi(mid) + z, "k": Palet.LICHT if d < 2.3 else Palet.WITHOUT[0]})
 	Vorm.bx(v, x + 1, 9, z0 + 2, 1, 2, 2, Palet.GEEL[3])
+
+## De deur van het huis, over de geverfde deur heen. 0 dicht (een pixel: de deur zelf zit in het huis), 1 op een kier met twee oogjes, 2 open: het
+## jongste lid van de bende, met zijn sjaaltje, 3 hij piept.
+static func huisdeur(p := {}):
+	var k := int(p.get("beeld", 0))
+	if k == 0:
+		var niets := Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+		niets.set_pixel(0, 0, Palet.MINT[3])
+		return Art.Plaat.new(niets, 27 * 2 - 16 * 2, 27 + 16 - 20)
+	var v: Array = []
+	_deur(v, 27, 9, 14, 22)
+	var donker: Color = Palet.HOUT[6]
+	for q in v:
+		if q["x"] != 27 and q["k"] != Palet.GEEL[3]: continue
+		q["x"] = 27
+		if q["z"] < (11 if k > 1 else 17): q["k"] = Palet.MINT[4] if q["z"] % 4 else Palet.MINT[5]        # de deur draait naar binnen
+		else: q["k"] = donker
+	var kozijn := v.filter(func(q: Dictionary) -> bool: return q["k"] == Palet.WITHOUT[1])
+	if k == 1:
+		for z in [18, 21]: Vorm.bx(v, 27, 8, z, 1, 2, 1, Palet.WITHOUT[0])
+		return v
+	var n := v.size()
+	Vorm.ell(v, 27, 6, 16, 2.2, 6.0, 4.6, Palet.GEEL[1], {"e": 2.4, "ymin": 0})
+	Vorm.ell(v, 28, 12, 16, 2.6, 3.8, 4.2, Palet.GEEL[2], {"e": 2.6})
+	Vorm.verf(v, 28, 32, 7, 8, 10, 22, Palet.ROOD[1])
+	for z in [14, 18]: Vorm.oog(v, 12, z, 2, OOG, n)
+	Vorm.bx(v, 30, 11, 15, 2, 1 if k == 2 else 2, 3, Palet.HERFST[2])
+	if k == 3:
+		Vorm.verf(v, 31, 31, 11, 11, 16, 16, Palet.ROOD[3])
+		for z in [10, 21]: Vorm.bx(v, 28, 8, z, 1, 3, 2, Palet.GEEL[2])
+	v.append_array(kozijn)
+	return v
 
 static func _rondje(v: Array, x: int, z: float, y: float, r: float, rand: Color, glas: Color) -> void:
 	for a in range(floori(z - r - 1), ceili(z + r + 1) + 1):

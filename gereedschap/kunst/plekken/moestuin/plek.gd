@@ -46,7 +46,9 @@ func gegevens() -> Dictionary:
 			{"id": "molshoop", "ding": "molshoop", "geluid": "schuif",
 				"doet": [{"beeld": "molshoop#1", "ms": 250}, {"geluid": "schuiffluit_op"}, {"beeld": "molshoop#2", "ms": 700}, {"beeld": "molshoop#3", "ms": 700}, {"beeld": "molshoop#4", "ms": 900}, {"geluid": "plop"}, {"beeld": "molshoop#1", "ms": 200}, {"beeld": "molshoop#0", "ms": 100}],
 				"derde_zin": "Stil toch! Ik drink thee.",
-				"derde": [{"schud": 2}, {"beeld": "molshoop#1", "ms": 300}, {"deeltjes": "stof"}, {"beeld": "molshoop#5", "ms": 1300}, {"geluid": "slurp"}, {"beeld": "molshoop#6", "ms": 800}, {"beeld": "molshoop#5", "ms": 700}, {"beeld": "molshoop#1", "ms": 200}, {"beeld": "molshoop#0", "ms": 100}]}],
+				"derde": [{"schud": 2}, {"beeld": "molshoop#1", "ms": 300}, {"deeltjes": "stof"}, {"beeld": "molshoop#5", "ms": 1300}, {"geluid": "slurp"}, {"beeld": "molshoop#6", "ms": 800}, {"beeld": "molshoop#5", "ms": 700}, {"beeld": "molshoop#1", "ms": 200}, {"beeld": "molshoop#0", "ms": 100}]},
+			{"id": "pruimenboom", "ding": "pruimenboom", "geluid": "ritsel",
+				"doet": [{"schud": 1}, {"deeltjes": "blad", "aantal": 5}, {"geluid": "tjilp"}, {"beeld": "pruimenboom#1", "ms": 800}, {"beeld": "pruimenboom#2", "ms": 220}, {"geluid": "plop"}, {"beeld": "pruimenboom#3", "ms": 1100}, {"beeld": "pruimenboom#0", "ms": 100}]}],
 		"verstop": [_verstop("bij_tent", 74, 312), _verstop("bij_muur", 98, 242), _verstop("bij_pompoen", 158, 242), _verstop("bij_sla", 238, 310, "sla"), _verstop("bij_pad", 72, 262)],
 	}
 
@@ -77,7 +79,7 @@ func bouw() -> void:
 	ding("kas", "kas", 38, 36, 5, {"lus": false})
 	ding("wortels", "wortelbed", 47, 66, 6, {"lus": false})
 	zet("lampje", 52, 34, {"y": 27, "schaduw": false, "blok": false, "d": 6})
-	zet("appelboom", 50, -6, {"p": {"zaad": 3, "maat": 0.95, "vrucht": Palet.LILA[4]}})       # pruimen: de appels hangen in de bijenwei
+	ding("pruimenboom", "pruimenboom", 50, -6, 4, {"lus": false})       # pruimen: de appels hangen in de bijenwei
 	ding("vliegers", "vliegers", 53, 27, 1, {"als": "vliegers_slap", "schaduw": false, "blok": false})
 	for k in 4: beeldje("vliegers_waait#%d" % k, "vliegers", {"waait": true, "beeld": k})
 	# --- het erf

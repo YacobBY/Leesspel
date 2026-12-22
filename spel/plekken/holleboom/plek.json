@@ -13,6 +13,7 @@
  ],
  "blok":[[56,20,86,42],[49,95,62,108],[21,76,28,83],[98,51,111,64]],
  "dingen":[
+  {"id":"portret","plaat":"portret#0","x":7.9737548828125,"z":49.8871231079102,"y":48,"d":0,"ver":true,"beeld":["portret#0"],"ms":120,"lus":false,"avond":"portret@avond"},
   {"id":"boombordje","plaat":"boombordje#0","x":8.19787216186523,"z":64.532096862793,"y":19,"d":0,"ver":true,"beeld":["boombordje#0"],"ms":120,"lus":false,"avond":"boombordje@avond"},
   {"id":"kast","plaat":"kast#0","x":21.6521987915039,"z":29.4967803955078,"y":0,"d":0,"ver":true,"beeld":["kast#0"],"ms":120,"lus":false,"avond":"kast@avond"},
   {"id":"specht","plaat":"specht#0","x":63.697093963623,"z":7.12910461425781,"y":57.0,"d":0,"ver":true,"beeld":["specht#0"],"ms":120,"lus":false},
@@ -25,8 +26,8 @@
   {"id":"lamp","plaat":"lamp#0","x":41.0,"z":34.0,"y":60,"d":0,"ver":false,"beeld":["lamp#0"],"ms":120,"lus":false,"avond":"lamp@avond"},
   {"id":"vuurvlieg","plaat":"vuurvlieg#0","x":41.0,"z":34.0,"y":60,"d":1,"ver":false,"beeld":["vuurvlieg#0","vuurvlieg#1","vuurvlieg#2","vuurvlieg#3"],"ms":170,"lus":true},
   {"id":"stofjes","plaat":"stofjes#0","x":48,"z":23,"y":52,"d":0,"ver":true,"beeld":["stofjes#0","stofjes#1","stofjes#2","stofjes#3"],"ms":420,"lus":true},
-  {"id":"vast_2","plaat":"tafel_stam","x":55.0,"z":101.0,"y":0,"d":0,"ver":false,"beeld":["tafel_stam"],"ms":0,"lus":false,"avond":"tafel_stam@avond_2"},
-  {"id":"vast_3","plaat":"eikelmand","x":104.0,"z":57.0,"y":0,"d":0,"ver":false,"beeld":["eikelmand"],"ms":0,"lus":false,"avond":"eikelmand@avond_3"}
+  {"id":"vast_1","plaat":"tafel_stam","x":55.0,"z":101.0,"y":0,"d":0,"ver":false,"beeld":["tafel_stam"],"ms":0,"lus":false,"avond":"tafel_stam@avond_1"},
+  {"id":"vast_2","plaat":"eikelmand","x":104.0,"z":57.0,"y":0,"d":0,"ver":false,"beeld":["eikelmand"],"ms":0,"lus":false,"avond":"eikelmand@avond_2"}
  ],
  "grapjes":[
   {"id":"kast","ding":"kast","geluid":"kraak","zin":"Er zit hier niemand!","derde_zin":"Die zijn allemaal van mij!","doet":[{"schud":1},{"beeld":"kast#1","ms":600},{"beeld":"kast#6","ms":450},{"beeld":"kast#1","ms":350},{"beeld":"kast#7","ms":160},{"beeld":"kast#1","ms":500},{"beeld":"kast#7","ms":200},{"geluid":"klik"},{"beeld":"kast#0","ms":100},{"schud":1}],"derde":[{"schud":3},{"beeld":"kast#2","ms":250},{"geluid":"rommel"},{"beeld":"kast#3","ms":220},{"beeld":"kast#4","ms":420},{"deeltjes":"kruimel"},{"geluid":"plop"},{"beeld":"kast#5","ms":1800},{"beeld":"kast#2","ms":300},{"beeld":"kast#0","ms":100}]},
@@ -35,6 +36,7 @@
   {"id":"slak","ding":"slak","geluid":"plop","doet":[{"beeld":"slak#1","ms":350},{"geluid":"noot"},{"beeld":"slak#2","ms":130},{"beeld":"slak#3","ms":130},{"geluid":"noot"},{"beeld":"slak#4","ms":130},{"beeld":"slak#5","ms":130},{"geluid":"noot"},{"beeld":"slak#6","ms":130},{"beeld":"slak#7","ms":130},{"geluid":"plof"},{"beeld":"slak#8","ms":260},{"beeld":"slak#9","ms":900},{"beeld":"slak#10","ms":450},{"beeld":"slak#11","ms":450},{"beeld":"slak#0","ms":100}]},
   {"id":"kijkgat","ding":"specht","vlak":[224,56,46,54],"geluid":"klop","zin":"Klop, klop! Is er nog koek?","doet":[{"beeld":"specht#1","ms":450},{"beeld":"specht#2","ms":140},{"geluid":"klop"},{"beeld":"specht#3","ms":90},{"beeld":"specht#2","ms":140},{"geluid":"klop"},{"beeld":"specht#3","ms":90},{"beeld":"specht#1","ms":900},{"beeld":"specht#0","ms":100}]},
   {"id":"mat","ding":"mat","geluid":"nies","zin":"Hatsjoe! Veeg je voeten!","doet":[{"beeld":"mat#3","ms":350},{"deeltjes":"stof"},{"beeld":"mat#1","ms":150},{"beeld":"mat#2","ms":100},{"schuif":[12,6],"ms":350},{"beeld":"mat#1","ms":200},{"beeld":"mat#2","ms":100},{"schuif":[-12,-6],"ms":350},{"beeld":"mat#0","ms":100}]},
+  {"id":"portret","ding":"portret","geluid":"piep","doet":[{"beeld":"portret#1","ms":350},{"beeld":"portret#0","ms":350},{"geluid":"knaag"},{"beeld":"portret#2","ms":260},{"beeld":"portret#3","ms":260},{"beeld":"portret#2","ms":260},{"beeld":"portret#3","ms":260},{"deeltjes":"kruimel","aantal":5},{"beeld":"portret#4","ms":1200},{"beeld":"portret#0","ms":100}]},
   {"id":"kruk","ding":"kruk","geluid":"boing","doet":[{"beeld":"kruk#1","ms":200},{"beeld":"kruk#2","ms":60},{"hop":18},{"beeld":"kruk#1","ms":130},{"deeltjes":"stof"},{"beeld":"kruk#2","ms":500},{"beeld":"kruk#0","ms":100}]}
  ],
  "verstop":[

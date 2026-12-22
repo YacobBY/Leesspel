@@ -14,9 +14,11 @@ func gegevens() -> Dictionary:
 			{"id": "kust", "naar": "haven", "vlak": [236, 262, 34, 84], "loop": [128, 72], "richting": "rechts"}],
 		"grapjes": [
 			{"id": "eend", "ding": "eend", "geluid": "kwak", "zin": "Kwak! Ik zoek een visje.",
-				"doet": [{"beeld": "eend#1", "ms": 350}, {"geluid": "plons"}, {"beeld": "eend#2", "ms": 700}, {"deeltjes": "druppel"}, {"beeld": "eend#3", "ms": 200}, {"schud": 2}, {"beeld": "eend#0", "ms": 100}]},
+				"doet": [{"beeld": "eend#1", "ms": 350}, {"geluid": "plons"}, {"beeld": "eend#2", "ms": 700}, {"deeltjes": "druppel"}, {"beeld": "eend#3", "ms": 200}, {"schud": 2}, {"beeld": "eend#0", "ms": 100}],
+				"derde": [{"geluid": "plons"}, {"beeld": "eend#2", "ms": 1100}, {"geluid": "plop"}, {"deeltjes": "druppel"}, {"beeld": "eend#4", "ms": 900}, {"geluid": "kwak"}, {"beeld": "eend#5", "ms": 450}, {"beeld": "eend#4", "ms": 900}, {"beeld": "eend#2", "ms": 500}, {"beeld": "eend#0", "ms": 100}]},
 			{"id": "kikker", "ding": "kikker", "geluid": "kwaak",
-				"doet": [{"beeld": "kikker#1", "ms": 160}, {"beeld": "kikker#2", "ms": 420}, {"beeld": "kikker#0", "ms": 120}, {"beeld": "kikker#3", "ms": 200}, {"hop": 14}, {"deeltjes": "druppel"}, {"beeld": "kikker#0", "ms": 100}]},
+				"doet": [{"beeld": "kikker#1", "ms": 160}, {"beeld": "kikker#2", "ms": 420}, {"beeld": "kikker#0", "ms": 120}, {"beeld": "kikker#3", "ms": 200}, {"hop": 14}, {"deeltjes": "druppel"}, {"beeld": "kikker#0", "ms": 100}],
+				"derde": [{"beeld": "kikker#1", "ms": 250}, {"geluid": "tring"}, {"beeld": "kikker#4", "ms": 700}, {"geluid": "kwaak"}, {"beeld": "kikker#5", "ms": 500}, {"deeltjes": "noot", "aantal": 4}, {"beeld": "kikker#4", "ms": 200}, {"geluid": "kwaak"}, {"beeld": "kikker#5", "ms": 500}, {"beeld": "kikker#4", "ms": 700}, {"beeld": "kikker#0", "ms": 100}]},
 			{"id": "vis", "ding": "vis", "vlak": [146, 176, 38, 34], "geluid": "plons",
 				"doet": [{"beeld": "vis#1", "ms": 110}, {"beeld": "vis#2", "ms": 110}, {"beeld": "vis#3", "ms": 130}, {"beeld": "vis#4", "ms": 110}, {"beeld": "vis#5", "ms": 110}, {"geluid": "plons"}, {"beeld": "vis#6", "ms": 260}, {"deeltjes": "druppel"}, {"beeld": "vis#0", "ms": 100}]},
 			{"id": "bootje", "ding": "bootje", "geluid": "gaap", "zin": "Stil, ik slaap hier!",
@@ -98,6 +100,9 @@ func bouw() -> void:
 	ding("bootje", "otterboot", 40, 58, 4, {"als": "bootje", "lus": false, "y": -5, "deint": 1, "ms": 260, "d": -2, "blok": false})
 	ding("eend", "eend", 14, 44, 4, {"lus": false, "y": -3, "blok": false, "schaduw": false, "spiegel": true})
 	ding("kikker", "kikker", 58, 62, 4, {"lus": false, "y": -3, "blok": false, "schaduw": false})
+	for i in [4, 5]:                                                          # alleen voor de verrassing bij elke derde tik
+		beeldje("eend#%d" % i, "eend", {"beeld": i})
+		beeldje("kikker#%d" % i, "kikker", {"beeld": i})
 	ding("vis", "vis", 60, 45, 7, {"lus": false, "y": -3})
 	ding("kei", "schildpad", 90, 128, 4, {"lus": false})
 	ding("libel", "libel", 50, 92, 2, {"y": 15, "ms": 70, "d": 20})

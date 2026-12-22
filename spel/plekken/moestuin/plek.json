@@ -17,6 +17,7 @@
   {"id":"stroman","plaat":"stroman#0","x":25.0,"z":65.0,"y":10.0,"d":0,"ver":false,"beeld":["stroman#0","stroman#1"],"ms":1700,"lus":true},
   {"id":"kas","plaat":"kas#0","x":38.0,"z":36.0,"y":10.0,"d":0,"ver":false,"beeld":["kas#0"],"ms":120,"lus":false,"avond":"kas@avond"},
   {"id":"wortels","plaat":"wortelbed#0","x":47.0,"z":66.0,"y":10.0,"d":0,"ver":false,"beeld":["wortelbed#0"],"ms":120,"lus":false},
+  {"id":"pruimenboom","plaat":"pruimenboom#0","x":50.0,"z":-6.0,"y":10.0,"d":0,"ver":false,"beeld":["pruimenboom#0"],"ms":120,"lus":false},
   {"id":"vliegers","plaat":"vliegers_slap#0","x":53.0,"z":27.0,"y":10.0,"d":0,"ver":false,"beeld":["vliegers_slap#0"],"ms":120,"lus":false},
   {"id":"pompoen","plaat":"pompoen#0","x":78.0,"z":41.0,"y":0,"d":0,"ver":false,"beeld":["pompoen#0"],"ms":120,"lus":false},
   {"id":"ton","plaat":"regenton#0","x":68.0,"z":58.0,"y":0,"d":0,"ver":false,"beeld":["regenton#0"],"ms":120,"lus":false},
@@ -27,7 +28,7 @@
   {"id":"koolwit","plaat":"koolwit#0","x":134.0,"z":90.0,"y":14,"d":20,"ver":false,"beeld":["koolwit#0","koolwit#1"],"ms":170,"lus":true},
   {"id":"bij","plaat":"bij#0","x":116.0,"z":48.0,"y":16,"d":20,"ver":false,"beeld":["bij#0","bij#1"],"ms":90,"lus":true},
   {"id":"vast_1","plaat":"lampje","x":52.0,"z":34.0,"y":27,"d":6,"ver":false,"beeld":["lampje"],"ms":0,"lus":false,"avond":"lampje@avond_1"},
-  {"id":"vast_3","plaat":"bonentent","x":72.0,"z":128.0,"y":0,"d":0,"ver":false,"beeld":["bonentent"],"ms":0,"lus":false,"avond":"bonentent@avond_3"}
+  {"id":"vast_2","plaat":"bonentent","x":72.0,"z":128.0,"y":0,"d":0,"ver":false,"beeld":["bonentent"],"ms":0,"lus":false,"avond":"bonentent@avond_2"}
  ],
  "grapjes":[
   {"id":"pompoen","ding":"pompoen","geluid":"klop","zin":"Burp! O, pardon.","doet":[{"schud":1},{"beeld":"pompoen#1","ms":350},{"geluid":"hap"},{"deeltjes":"kruimel"},{"beeld":"pompoen#2","ms":650},{"beeld":"pompoen#3","ms":900},{"geluid":"toeter"},{"beeld":"pompoen#4","ms":700},{"beeld":"pompoen#3","ms":350},{"beeld":"pompoen#2","ms":250},{"geluid":"plop"},{"beeld":"pompoen#5","ms":1200},{"beeld":"pompoen#0","ms":100}]},
@@ -36,7 +37,8 @@
   {"id":"wortels","ding":"wortels","geluid":"schuif","doet":[{"beeld":"wortelbed#1","ms":600},{"beeld":"wortelbed#2","ms":700},{"geluid":"piep"},{"beeld":"wortelbed#3","ms":900},{"geluid":"plop"},{"beeld":"wortelbed#4","ms":900},{"deeltjes":"stof"},{"wacht":300},{"beeld":"wortelbed#5","ms":700},{"beeld":"wortelbed#0","ms":100}]},
   {"id":"ton","ding":"ton","geluid":"bubbel","zin":"Niet kijken, ik zit in bad!","doet":[{"beeld":"regenton#1","ms":500},{"beeld":"regenton#2","ms":350},{"geluid":"tjilp"},{"beeld":"regenton#3","ms":1300},{"deeltjes":"druppel"},{"beeld":"regenton#4","ms":800},{"beeld":"regenton#1","ms":400},{"beeld":"regenton#0","ms":100}]},
   {"id":"sla","ding":"sla","geluid":"hap","zin":"Ja, ja, ik wied al.","doet":[{"beeld":"slabed#1","ms":500},{"beeld":"slabed#2","ms":1000},{"geluid":"zucht"},{"beeld":"slabed#3","ms":350},{"beeld":"slabed#4","ms":350},{"beeld":"slabed#3","ms":350},{"beeld":"slabed#4","ms":350},{"beeld":"slabed#3","ms":350},{"deeltjes":"druppel"},{"beeld":"slabed#1","ms":400},{"beeld":"slabed#0","ms":100}]},
-  {"id":"molshoop","ding":"molshoop","geluid":"schuif","doet":[{"beeld":"molshoop#1","ms":250},{"geluid":"schuiffluit_op"},{"beeld":"molshoop#2","ms":700},{"beeld":"molshoop#3","ms":700},{"beeld":"molshoop#4","ms":900},{"geluid":"plop"},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}],"derde_zin":"Stil toch! Ik drink thee.","derde":[{"schud":2},{"beeld":"molshoop#1","ms":300},{"deeltjes":"stof"},{"beeld":"molshoop#5","ms":1300},{"geluid":"slurp"},{"beeld":"molshoop#6","ms":800},{"beeld":"molshoop#5","ms":700},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}]}
+  {"id":"molshoop","ding":"molshoop","geluid":"schuif","doet":[{"beeld":"molshoop#1","ms":250},{"geluid":"schuiffluit_op"},{"beeld":"molshoop#2","ms":700},{"beeld":"molshoop#3","ms":700},{"beeld":"molshoop#4","ms":900},{"geluid":"plop"},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}],"derde_zin":"Stil toch! Ik drink thee.","derde":[{"schud":2},{"beeld":"molshoop#1","ms":300},{"deeltjes":"stof"},{"beeld":"molshoop#5","ms":1300},{"geluid":"slurp"},{"beeld":"molshoop#6","ms":800},{"beeld":"molshoop#5","ms":700},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}]},
+  {"id":"pruimenboom","ding":"pruimenboom","geluid":"ritsel","doet":[{"schud":1},{"deeltjes":"blad","aantal":5},{"geluid":"tjilp"},{"beeld":"pruimenboom#1","ms":800},{"beeld":"pruimenboom#2","ms":220},{"geluid":"plop"},{"beeld":"pruimenboom#3","ms":1100},{"beeld":"pruimenboom#0","ms":100}]}
  ],
  "verstop":[
   {"id":"bij_tent","x":93,"z":123,"y":0,"achter":""},

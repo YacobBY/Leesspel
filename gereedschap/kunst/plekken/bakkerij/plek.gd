@@ -28,6 +28,11 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "zak#1", "ms": 200}, {"beeld": "zak#2", "ms": 260}, {"beeld": "zak#3", "ms": 260}, {"geluid": "poef"}, {"beeld": "zak#4", "ms": 300}, {"deeltjes": "stof"}, {"wacht": 900}, {"geluid": "schuiffluit_op"}, {"beeld": "zak#3", "ms": 220}, {"beeld": "zak#2", "ms": 220}, {"beeld": "zak#1", "ms": 240}, {"beeld": "zak#0", "ms": 100}]},
 			{"id": "broden", "ding": "broden", "vlak": [174, 156, 50, 70], "geluid": "hee",
 				"doet": [{"beeld": "broden#1", "ms": 380}, {"geluid": "hee"}, {"beeld": "broden#2", "ms": 380}, {"geluid": "hee"}, {"beeld": "broden#3", "ms": 380}, {"beeld": "broden#0", "ms": 160}, {"geluid": "draaiorgel"}, {"beeld": "broden#4", "ms": 500}, {"deeltjes": "noot"}, {"beeld": "broden#0", "ms": 180}, {"beeld": "broden#4", "ms": 700}, {"deeltjes": "noot"}, {"beeld": "broden#0", "ms": 100}]},
+			{"id": "oma", "ding": "oma", "geluid": "giechel",
+				"doet": [{"beeld": "oma#1", "ms": 450}, {"beeld": "oma#0", "ms": 250}, {"beeld": "oma#2", "ms": 900}, {"beeld": "oma#0", "ms": 100}],
+				"derde": [{"beeld": "oma#1", "ms": 300}, {"geluid": "plop"}, {"beeld": "oma#3", "ms": 700}, {"geluid": "hap"}, {"beeld": "oma#4", "ms": 900}, {"deeltjes": "kruimel"}, {"beeld": "oma#3", "ms": 400}, {"beeld": "oma#0", "ms": 100}]},
+			{"id": "appels", "ding": "appels", "geluid": "knaag",
+				"doet": [{"schud": 1}, {"beeld": "appelkist#1", "ms": 350}, {"geluid": "plop"}, {"beeld": "appelkist#2", "ms": 700}, {"beeld": "appelkist#3", "ms": 700}, {"beeld": "appelkist#4", "ms": 500}, {"beeld": "appelkist#1", "ms": 200}, {"beeld": "appelkist#0", "ms": 100}]},
 			{"id": "oven", "ding": "ovenogen", "vlak": [62, 112, 88, 92], "geluid": "rommel",
 				"doet": [{"wacht": 350}, {"beeld": "ovenogen#1", "ms": 500}, {"beeld": "ovenogen#2", "ms": 450}, {"beeld": "ovenogen#3", "ms": 450}, {"beeld": "ovenogen#1", "ms": 300}, {"geluid": "gaap"}, {"deeltjes": "stof"}, {"beeld": "ovenogen#0", "ms": 200}]}],
 		"verstop": [
@@ -66,7 +71,7 @@ func bouw() -> void:
 	ding("raam", "koeraam", 31, 0, 7, {"y": 30, "ver": true, "als": "raam", "lus": false})
 	ding("tegel", "tegelgans", 24, 0, 7, {"y": 15, "ver": true, "als": "tegel", "lus": false})
 	zet("vensterbank", 29, 1, {"y": 28, "ver": true, "p": {"b": 28, "zonder_rand": true}})
-	zet("oma", 72, 1, {"y": 45, "ver": true})
+	ding("oma", "oma", 72, 1, 5, {"y": 45, "ver": true, "lus": false, "blok": false})
 	# --- werktafel, toonbank, zakken
 	zet("werktafel", 45, 77)
 	ding("deeg", "deeg", 46, 68, 2, {"y": 13, "d": 20, "ms": 1100, "blok": false})
@@ -83,14 +88,15 @@ func bouw() -> void:
 	zet("hanglamp", 98, 41, {"y": 116, "schaduw": false, "blok": false, "los": false, "p": {"aan": avond}})
 	ding("stofjes", "stofjes", 42, 28, 8, {"ms": 420, "d": 40, "blok": false})
 	vooraan("pannen", 22, 40)
-	vooraan("appelkist", 250, 368)
+	var hoek := voxel(250, 368)               # half buiten beeld, dus voor iedereen langs
+	ding("appels", "appelkist", hoek.x, hoek.y, 5, {"y": 0, "d": 60, "lus": false, "blok": false, "schaduw": false})
 	lichtje(98, 41, 112, 60)
 	lichtje(98, 41, 0, 150)
 	lichtje(30, 21, 20, 84, Palet.VUUR)
 	lichtje(42, 26, 0, 74, Palet.VUUR)
 	if not avond:
 		_in_avondlicht("oven", "oven_aan")           # 's avonds brandt de oven
-		for d in ["toonbank", "broden"]: _in_avondlicht(d)
+		for d in ["toonbank", "broden", "oma"]: _in_avondlicht(d)
 		_minder_kleuren()
 
 ## Geef een ding een plaat die al avondkleurig is, met het licht van de lamp of de oven erop.

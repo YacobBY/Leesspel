@@ -22,10 +22,12 @@ static func _klein(v: Array) -> Array:
 		if q["k"] == OOG or q["k"] == Palet.GEEL[3]: q["vast"] = true      # oog en snavel blijven staan
 	return Maat.bouw(v, Maat.om_nul())
 
-## 0 drijft, 1 kop omhoog en snavel open, 2 duikt (staart omhoog), 3 schudt.
+## 0 drijft, 1 kop omhoog en snavel open, 2 duikt (staart omhoog), 3 schudt; 4 en 5 zoals 0 en 1, met een lelie als hoedje.
 static func eend(p := {}) -> Array:
 	var v: Array = []
 	var k := int(p.get("beeld", 0))
+	var hoed := k >= 4
+	if hoed: k -= 4
 	var wit: Array = Palet.WITHOUT
 	if k == 2:
 		Vorm.ell(v, 0, 0.5, 0, 3.4, 4.2, 2.9, wit[1], {"e": 2.4, "ymin": 0})
@@ -44,11 +46,17 @@ static func eend(p := {}) -> Array:
 	Vorm.oog(v, 7 + hy, 1, 1, OOG, n)
 	Vorm.bx(v, 6, 6 + hy, -1, 2, 1, 2, Palet.GEEL[3])
 	if k == 1: Vorm.bx(v, 6, 5, -1, 1, 1, 2, Palet.GEEL[4])
+	if hoed:
+		Vorm.cil(v, 3, 9 + hy, 0, 3.4, 1, Palet.GRAS[3])
+		Vorm.cil(v, 3, 10 + hy, 0, 2.5, 2, Palet.ROZE[1])
+		Vorm.cil(v, 3, 12 + hy, 0, 1.2, 1, Palet.GEEL[1])
 	return v
 
-## Kikker op een lelieblad. 0 zit, 1 knippert, 2 kwaakt met een bolle keel, 3 springt.
+## Kikker op een lelieblad. 0 zit, 1 knippert, 2 kwaakt met een bolle keel, 3 springt; 4 en 5 zoals 0 en 2, met een kroontje.
 static func kikker(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
+	var kroon := k >= 4
+	if kroon: k = [0, 2][k - 4]
 	var v := Natuur.lelie({"maat": 5.0})
 	var d := 8 if k == 3 else 1
 	var g: Array = Palet.GRAS
@@ -63,6 +71,9 @@ static func kikker(p := {}) -> Array:
 	for z in [-2, 2]:
 		Vorm.bx(v, 1, d + 5, z, 2, 2, 1, g[2] if k != 1 else g[3])
 		if k != 1: Vorm.oog(v, d + 5, z, 1, OOG, n)
+	if kroon:
+		Vorm.bx(v, 0, d + 5, -1, 3, 2, 3, Palet.GEEL[3])
+		for q in [[0, -1], [2, -1], [0, 1], [2, 1]]: Vorm.bx(v, q[0], d + 7, q[1], 1, 2, 1, Palet.GEEL[2])
 	return v
 
 ## Een visje dat uit het water springt. 0 kringen, 1 .. 5 de boog, 6 plons.

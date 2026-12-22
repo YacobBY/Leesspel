@@ -603,9 +603,11 @@ static func stofjes(p := {}) -> Art.Plaat:
 # ------------------------------------------------------------------ kleine dingen aan de muur
 
 ## Portret van oma kangoeroe, de eerste bakker, voor de rechter muur. Uit de zak van haar schort kijkt de kleine Bol.
-static func oma(_p := {}) -> Array:
+## beeld: 0 rust, 1 knipoog, 2 tong uit, 3 de kleine Bol komt omhoog met een koek, 4 oma hapt erin.
+static func oma(p := {}) -> Array:
 	var v: Array = []
-	const TEKEN := [
+	var k := int(p.get("beeld", 0))
+	var TEKEN := [
 		"..Q..........Q..",
 		".QuQ..wwww..QuQ.",
 		".QuQ.wwwwww.QuQ.",
@@ -627,6 +629,21 @@ static func oma(_p := {}) -> Array:
 		".vQQvjxTTxjvQQv.",
 		".vqqrrrrrrrrqqv.",
 		".vvvwwrwwwrwvvv."]
+	if k in [1, 4]:
+		TEKEN[7] = "...qqqqqqqkqq..." if k == 1 else "...qqqqqqqqqq..."
+		TEKEN[8] = "...qkkkxxqkqq..." if k == 1 else "...qkkkxxkkkq..."
+	if k == 2:
+		TEKEN[11] = ".....QxrrxQ....."
+		TEKEN[12] = "..vvvvqrrqvvvv.."
+	if k >= 3:
+		TEKEN[11] = ".....QyyyyQ....." if k == 3 else ".....QxyQxQ....."
+		TEKEN[12] = "..vvvjqyyqjvvv.." if k == 3 else "..vvvjqqqqjvvv.."
+		TEKEN[13] = ".vvvvjjwwjjvvvv."
+		TEKEN[14] = ".vvvvjjjjjjvvvv."
+		TEKEN[15] = ".vvvvjkjjkjvvvv."
+		TEKEN[16] = ".vvvvjxTTxjvvvv."
+		TEKEN[17] = ".vvvvjjjjjjvvvv."
+		TEKEN[18] = ".vQQvjjjjjjvQQv."
 	const VACHT := {"q": Color("#CB8461"), "Q": Color("#A5654A"), "u": Color("#F2B3A6"), "x": Color("#FBE7D0"), "T": Color("#7F4B3A"), "j": Color("#E3AC86")}
 	var hoog := TEKEN.size() + 4
 	for r in hoog:
@@ -662,7 +679,8 @@ static func pannen(_p := {}) -> Array:
 	return v
 
 ## Een houten kist vol appels, voor de appeltaart. Staat helemaal vooraan in de hoek.
-static func appelkist(_p := {}) -> Array:
+## beeld: 0 rust, 1 een rupsje steekt zijn kop uit de voorste appel, 2 komt omhoog, 3 kijkt opzij, 4 kauwt.
+static func appelkist(p := {}) -> Array:
 	var v: Array = []
 	Vorm.bx(v, -12, 0, -9, 25, 9, 19, HOUT[5])
 	for y in [0, 5]:
@@ -676,4 +694,17 @@ static func appelkist(_p := {}) -> Array:
 		Vorm.bx(v, q[0], q[1] + 4, q[2], 1, 1, 1, HOUT[5])
 		Vorm.bx(v, q[0] + 1, q[1] + 1, q[2] + 3, 1, 2, 1, rij[0])
 		nr += 1
+	var k := int(p.get("beeld", 0))
+	if k == 0: return v
+	var y: int = 12 + [0, 1, 6, 6, 5][k]
+	Vorm.cil(v, -8, 11, -4, 2.0, y - 11, Palet.GRAS[2])
+	for j in range(12, y, 2): Vorm.verf(v, -11, -5, j, j, -7, -1, Palet.GRAS[3])
+	var n := v.size()
+	Vorm.ell(v, -8, y + 2, -4, 3.0, 2.8, 3.0, Palet.GRAS[1], {"e": 2.6})
+	for x in ([-9, -7] if k != 3 else [-8, -6]):
+		var voor := -99
+		for i in range(n, v.size()): if v[i]["x"] == x and v[i]["y"] == y + 3: voor = maxi(voor, v[i]["z"])
+		Vorm.verf(v, x, x, y + 2, y + 3, voor, voor, OOG)
+	for x in [-10, -6]: Vorm.bx(v, x, y + 5, -4, 1, 2, 1, Palet.GRAS[5])
+	if k == 4: Vorm.bx(v, -9, y + 1, -1, 2, 1, 1, Palet.ROOD[2])
 	return v

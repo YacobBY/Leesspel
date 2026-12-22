@@ -39,6 +39,8 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "specht#1", "ms": 160}, {"beeld": "specht#2", "ms": 80}, {"beeld": "specht#1", "ms": 100}, {"beeld": "specht#2", "ms": 80}, {"beeld": "specht#1", "ms": 100}, {"beeld": "specht#2", "ms": 80}, {"beeld": "specht#3", "ms": 500}, {"beeld": "specht#4", "ms": 110}, {"beeld": "specht#5", "ms": 110}, {"beeld": "specht#4", "ms": 110}, {"beeld": "specht#5", "ms": 110}, {"beeld": "specht#4", "ms": 110}, {"beeld": "specht#5", "ms": 110}, {"geluid": "plop"}, {"beeld": "specht#6", "ms": 1500}]},
 			{"id": "eekhoorn", "ding": "eekhoorn", "geluid": "ritsel", "zin": "Oeps. Dat was mijn kast!",
 				"doet": [{"beeld": "eekhoorn#2", "ms": 450}, {"beeld": "eekhoorn#3", "ms": 350}, {"beeld": "eekhoorn#2", "ms": 500}, {"geluid": "rommel"}, {"schud": 2}, {"beeld": "eekhoorn#4", "ms": 170}, {"beeld": "eekhoorn#5", "ms": 170}, {"beeld": "eekhoorn#4", "ms": 150}, {"beeld": "eekhoorn#5", "ms": 150}, {"beeld": "eekhoorn#6", "ms": 260}, {"beeld": "eekhoorn#7", "ms": 1500}]},
+			{"id": "vlieger", "ding": "vlieger", "geluid": "vlieger",
+				"doet": [{"schud": 2}, {"deeltjes": "blad", "aantal": 5}, {"geluid": "ritsel"}, {"beeld": "vlieger#1", "ms": 450}, {"geluid": "tjilp"}, {"beeld": "vlieger#2", "ms": 350}, {"beeld": "vlieger#1", "ms": 350}, {"beeld": "vlieger#3", "ms": 700}, {"beeld": "vlieger#0", "ms": 100}]},
 			{"id": "raam", "ding": "raam", "vlak": [78, 92, 26, 34], "geluid": "piep", "zin": "Kijk, deze vliegt heel ver!",
 				"doet": [{"beeld": "raam#1", "ms": 500}, {"beeld": "raam#2", "ms": 700}, {"beeld": "raam#3", "ms": 220}, {"beeld": "raam#4", "ms": 420}, {"beeld": "raam#5", "ms": 160}, {"geluid": "bons"}, {"beeld": "raam#6", "ms": 350}, {"beeld": "raam#7", "ms": 1200}]},
 			{"id": "paddo", "ding": "paddo", "geluid": "klik",
@@ -132,7 +134,7 @@ func bouw() -> void:
 	neer("reus", 44, 176, {"los": false, "blok": false})
 	neer("berk", 201, 172, {"p": {"zaad": 2}, "los": false, "blok": false})
 	neer("varens", 201, 179, {"p": {"zaad": 6, "lang": 11, "n": 7}, "y": 0, "d": 9, "los": false})
-	neer("vlieger", 200, 66, {"d": 300, "los": false, "blok": false})
+	los("vlieger", "vlieger", 200, 66, 4, {"ver": true, "lus": false, "blok": false})
 	neer("varens", 8, 206, {"p": {"zaad": 3, "lang": 24}, "los": false})
 	los("varen_boom", "varens", 74, 218, 1, {"p": {"zaad": 5, "lang": 24}, "blok": false})
 	los("klokjes_roze", "vingerhoed", 131, 190, 1, {"p": {"zaad": 2}, "blok": false})

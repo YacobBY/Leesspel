@@ -13,6 +13,7 @@
  ],
  "blok":[[14,42,30,58],[36,-42,47,-32]],
  "dingen":[
+  {"id":"huisdeur","plaat":"huisdeur#0","x":0.0,"z":0.0,"y":0,"d":28,"ver":false,"beeld":["huisdeur#0"],"ms":120,"lus":false},
   {"id":"bloembak","plaat":"bloembak#0","x":13.0,"z":34.0,"y":3,"d":0,"ver":false,"beeld":["bloembak#0"],"ms":120,"lus":false},
   {"id":"brugtouw","plaat":"brugtouw#0","x":40.0,"z":-9.0,"y":0,"d":6,"ver":false,"beeld":["brugtouw#0"],"ms":120,"lus":false},
   {"id":"kijker","plaat":"kijker#0","x":42.0,"z":-38.0,"y":0,"d":0,"ver":false,"beeld":["kijker#0"],"ms":120,"lus":false},
@@ -31,6 +32,7 @@
  ],
  "grapjes":[
   {"id":"bloembak","ding":"bloembak","geluid":"ritsel","zin":"Oei, ik groef te ver omhoog!","doet":[{"beeld":"bloembak#1","ms":160},{"beeld":"bloembak#0","ms":120},{"beeld":"bloembak#1","ms":160},{"geluid":"schuif"},{"beeld":"bloembak#2","ms":260},{"deeltjes":"stof"},{"beeld":"bloembak#3","ms":500},{"geluid":"plop"},{"beeld":"bloembak#4","ms":900},{"beeld":"bloembak#5","ms":350},{"beeld":"bloembak#4","ms":300},{"beeld":"bloembak#5","ms":350},{"beeld":"bloembak#4","ms":500},{"beeld":"bloembak#3","ms":250},{"beeld":"bloembak#2","ms":160},{"beeld":"bloembak#0","ms":100}]},
+  {"id":"huisdeur","ding":"huisdeur","vlak":[96,154,38,70],"geluid":"klop","doet":[{"wacht":350},{"geluid":"deur"},{"beeld":"huisdeur#1","ms":500},{"beeld":"huisdeur#2","ms":700},{"geluid":"tjilp"},{"beeld":"huisdeur#3","ms":350},{"beeld":"huisdeur#2","ms":250},{"beeld":"huisdeur#3","ms":350},{"beeld":"huisdeur#2","ms":600},{"beeld":"huisdeur#1","ms":250},{"geluid":"deur_dicht"},{"beeld":"huisdeur#0","ms":100}]},
   {"id":"pijp","ding":"pijp","geluid":"schuiffluit_op","doet":[{"beeld":"pijp#1","ms":260},{"beeld":"pijp#2","ms":800},{"beeld":"pijp#4","ms":130},{"beeld":"pijp#2","ms":450},{"beeld":"pijp#1","ms":160},{"beeld":"pijp#3","ms":900},{"beeld":"pijp#1","ms":160},{"beeld":"pijp#2","ms":300},{"beeld":"pijp#4","ms":400},{"geluid":"schuiffluit_neer"},{"beeld":"pijp#1","ms":200},{"beeld":"pijp#0","ms":100}]},
   {"id":"uil","ding":"uil","geluid":"uil","zin":"Sst! De zon schijnt nog.","doet":[{"beeld":"uil#2","ms":600},{"beeld":"uil#3","ms":700},{"beeld":"uil#4","ms":300},{"beeld":"uil#5","ms":700},{"beeld":"uil#4","ms":200},{"beeld":"uil#3","ms":600},{"beeld":"uil#2","ms":400},{"beeld":"uil#0","ms":100}]},
   {"id":"molentje","ding":"molentje","geluid":"ratel","doet":[{"beeld":"molentje#1","ms":150},{"beeld":"molentje#0","ms":130},{"beeld":"molentje#1","ms":110},{"beeld":"molentje#0","ms":90},{"beeld":"molentje#1","ms":70},{"beeld":"molentje#2","ms":80},{"beeld":"molentje#3","ms":80},{"beeld":"molentje#2","ms":80},{"beeld":"molentje#3","ms":80},{"geluid":"zoef"},{"beeld":"molentje#4","ms":90},{"schuif":[6,-30],"ms":700},{"beeld":"molentje#5","ms":90},{"schuif":[26,8],"ms":500},{"beeld":"molentje#4","ms":90},{"schuif":[-32,22],"ms":600},{"beeld":"molentje#2","ms":100},{"beeld":"molentje#1","ms":160},{"beeld":"molentje#0","ms":100}]},
