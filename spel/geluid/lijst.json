@@ -340,7 +340,11 @@
    "dier",
    1
   ],
-  "knor": [
+  "kangoeroe": [
+   "dier",
+   2
+  ],
+  "hupplof": [
    "dier",
    2
   ],
@@ -456,10 +460,6 @@
    "dier",
    1
   ],
-  "brabbel": [
-   "dier",
-   3
-  ],
   "plons": [
    "natuur",
    1
@@ -520,6 +520,26 @@
    "natuur",
    1
   ],
+  "buizenpost": [
+   "ver",
+   1
+  ],
+  "knikker": [
+   "ver",
+   1
+  ],
+  "antwoord": [
+   "ver",
+   1
+  ],
+  "verre_hoorn": [
+   "ver",
+   1
+  ],
+  "kikkerpraat": [
+   "ver",
+   1
+  ],
   "stap_gras": [
    "stap",
    2
@@ -573,82 +593,270 @@
    1
   ]
  },
+ "luidheid": {
+  "knop": -30.0,
+  "grap": -23.0,
+  "dier": -23.0,
+  "ding": -24.0,
+  "natuur": -25.0,
+  "stap": -31.0,
+  "deun": -23.0,
+  "ver": -29.0
+ },
+ "in_spel": {
+  "sfeer": -13.0,
+  "muziek": -10.0
+ },
+ "los": [
+  -39.0,
+  -34.0
+ ],
+ "eigen": -33.0,
+ "plekken": {
+  "markt": {
+   "grond": "steen",
+   "sfeer": "markt",
+   "los": [
+    "vogel",
+    "vogel",
+    "vleugels"
+   ]
+  },
+  "bakkerij": {
+   "grond": "steen",
+   "sfeer": "vuur",
+   "los": [
+    "knisper",
+    "knisper",
+    "krak"
+   ],
+   "luw": true
+  },
+  "post": {
+   "grond": "hout",
+   "sfeer": "klok",
+   "los": [
+    "papier",
+    "krak"
+   ],
+   "eigen": "buizenpost",
+   "luw": true
+  },
+  "zolder": {
+   "grond": "hout",
+   "sfeer": "binnen",
+   "los": [
+    "krak",
+    "vogel"
+   ],
+   "eigen": "knikker",
+   "luw": true
+  },
+  "vijver": {
+   "grond": "gras",
+   "sfeer": "water",
+   "los": [
+    "vogel",
+    "kwaak",
+    "plonsje"
+   ]
+  },
+  "haven": {
+   "grond": "hout",
+   "sfeer": "water",
+   "los": [
+    "meeuw",
+    "touw",
+    "plonsje"
+   ]
+  },
+  "strand": {
+   "grond": "zand",
+   "sfeer": "zee",
+   "los": [
+    "meeuw"
+   ]
+  },
+  "vuurtoren": {
+   "grond": "hout",
+   "sfeer": "zee_ver",
+   "los": [
+    "meeuw"
+   ],
+   "eigen": "verre_hoorn",
+   "luw": true
+  },
+  "bosrand": {
+   "grond": "blad",
+   "sfeer": "bos",
+   "los": [
+    "vogel",
+    "vogel",
+    "koekoek",
+    "blaadjes"
+   ]
+  },
+  "openplek": {
+   "grond": "gras",
+   "sfeer": "beek",
+   "los": [
+    "vogel",
+    "vogel",
+    "koekoek"
+   ]
+  },
+  "boomhut": {
+   "grond": "hout",
+   "sfeer": "bos",
+   "los": [
+    "vogel",
+    "tjilp",
+    "krak",
+    "blaadjes"
+   ]
+  },
+  "holleboom": {
+   "grond": "hout",
+   "sfeer": "binnen",
+   "los": [
+    "vogel",
+    "krak",
+    "ritsel"
+   ],
+   "luw": true
+  },
+  "molen": {
+   "grond": "gras",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "wieken"
+   ],
+   "windstil": "weide",
+   "los_stil": [
+    "vogel",
+    "tjilp"
+   ]
+  },
+  "molenbinnen": {
+   "grond": "hout",
+   "sfeer": "molen",
+   "los": [
+    "krak",
+    "vogel"
+   ],
+   "windstil": "binnen",
+   "luw": true
+  },
+  "moestuin": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "tjilp",
+    "blaadjes"
+   ]
+  },
+  "bijenwei": {
+   "grond": "gras",
+   "sfeer": "bijen",
+   "los": [
+    "vogel",
+    "bij"
+   ]
+  },
+  "grot": {
+   "grond": "steen",
+   "sfeer": "grot",
+   "los": [
+    "druppel"
+   ],
+   "eigen": "antwoord",
+   "luw": true
+  },
+  "tunnel": {
+   "grond": "steen",
+   "sfeer": "grot",
+   "los": [
+    "druppel",
+    "steen"
+   ],
+   "luw": true
+  },
+  "ruine": {
+   "grond": "steen",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "steen"
+   ],
+   "windstil": "weide"
+  },
+  "sneeuwtop": {
+   "grond": "sneeuw",
+   "sfeer": "wind",
+   "los": [
+    "poef"
+   ],
+   "windstil": "sneeuw"
+  },
+  "kermis": {
+   "grond": "gras",
+   "sfeer": "kermis",
+   "los": [
+    "vogel",
+    "giechel"
+   ]
+  },
+  "station": {
+   "grond": "steen",
+   "sfeer": "trein",
+   "los": [
+    "vogel",
+    "stoom"
+   ]
+  },
+  "sterrenwacht": {
+   "grond": "hout",
+   "sfeer": "nacht",
+   "los": [
+    "uil"
+   ]
+  },
+  "moeras": {
+   "grond": "water",
+   "sfeer": "moeras",
+   "los": [
+    "plonsje",
+    "bubbel"
+   ],
+   "eigen": "kikkerpraat"
+  }
+ },
  "sfeer": {
-  "ronde": 9.0,
-  "namen": [
-   "bos",
-   "water",
-   "zee",
-   "wind",
-   "weide",
-   "binnen",
-   "markt",
-   "grot",
-   "nacht",
-   "kermis",
-   "regen",
-   "molen",
-   "trein"
-  ]
+  "bos": 13.0,
+  "beek": 13.0,
+  "water": 15.0,
+  "zee": 16.0,
+  "zee_ver": 16.0,
+  "wind": 13.0,
+  "weide": 11.0,
+  "bijen": 15.0,
+  "binnen": 11.0,
+  "vuur": 15.0,
+  "klok": 12.0,
+  "markt": 17.0,
+  "grot": 17.0,
+  "nacht": 14.0,
+  "moeras": 16.0,
+  "kermis": 16.0,
+  "trein": 15.0,
+  "molen": 16.0,
+  "sneeuw": 9.0
  },
  "muziek": {
   "titel": {
    "duur": 16.0,
-   "delen": [
-    "a",
-    "b"
-   ]
-  },
-  "dorp": {
-   "duur": 10.91,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "water": {
-   "duur": 11.61,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "bos": {
-   "duur": 14.55,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "heuvels": {
-   "duur": 14.55,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "onder": {
-   "duur": 14.4,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "reis": {
-   "duur": 13.91,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "speur": {
-   "duur": 14.55,
    "delen": [
     "a",
     "b"

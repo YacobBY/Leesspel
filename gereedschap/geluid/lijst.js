@@ -1,5 +1,876 @@
 // Gemaakt door maak.py, voor luister.html
 window.LIJST = {
+ "geluiden": {
+  "tik": [
+   "knop",
+   1
+  ],
+  "terug": [
+   "knop",
+   1
+  ],
+  "kies": [
+   "knop",
+   1
+  ],
+  "woord": [
+   "knop",
+   1
+  ],
+  "goed": [
+   "knop",
+   1
+  ],
+  "hint": [
+   "knop",
+   1
+  ],
+  "blad": [
+   "knop",
+   1
+  ],
+  "papier": [
+   "ding",
+   1
+  ],
+  "kaart": [
+   "ding",
+   1
+  ],
+  "pen": [
+   "ding",
+   1
+  ],
+  "stempel": [
+   "ding",
+   1
+  ],
+  "tas_open": [
+   "ding",
+   1
+  ],
+  "tas_dicht": [
+   "ding",
+   1
+  ],
+  "tas_in": [
+   "ding",
+   1
+  ],
+  "kaartje": [
+   "ding",
+   1
+  ],
+  "molentje": [
+   "ding",
+   1
+  ],
+  "tinkel": [
+   "natuur",
+   1
+  ],
+  "plop": [
+   "grap",
+   1
+  ],
+  "kurk": [
+   "grap",
+   1
+  ],
+  "boing": [
+   "grap",
+   1
+  ],
+  "stuiter": [
+   "grap",
+   1
+  ],
+  "piep": [
+   "grap",
+   1
+  ],
+  "zwiep": [
+   "grap",
+   1
+  ],
+  "zoef": [
+   "grap",
+   1
+  ],
+  "poef": [
+   "grap",
+   1
+  ],
+  "plof": [
+   "grap",
+   1
+  ],
+  "bonk": [
+   "grap",
+   1
+  ],
+  "schuiffluit_op": [
+   "grap",
+   1
+  ],
+  "schuiffluit_neer": [
+   "grap",
+   1
+  ],
+  "toeter": [
+   "grap",
+   1
+  ],
+  "ratel": [
+   "grap",
+   1
+  ],
+  "bubbel": [
+   "grap",
+   1
+  ],
+  "tover": [
+   "grap",
+   1
+  ],
+  "ster": [
+   "grap",
+   1
+  ],
+  "trommel": [
+   "grap",
+   1
+  ],
+  "tring": [
+   "grap",
+   1
+  ],
+  "rinkel": [
+   "grap",
+   1
+  ],
+  "deur": [
+   "ding",
+   1
+  ],
+  "deur_dicht": [
+   "ding",
+   1
+  ],
+  "klop": [
+   "ding",
+   1
+  ],
+  "slot": [
+   "ding",
+   1
+  ],
+  "krak": [
+   "ding",
+   1
+  ],
+  "knap": [
+   "ding",
+   1
+  ],
+  "knars": [
+   "ding",
+   1
+  ],
+  "schuif": [
+   "ding",
+   1
+  ],
+  "hamer": [
+   "ding",
+   1
+  ],
+  "zaag": [
+   "ding",
+   1
+  ],
+  "veeg": [
+   "ding",
+   1
+  ],
+  "zwengel": [
+   "ding",
+   1
+  ],
+  "raderen": [
+   "ding",
+   1
+  ],
+  "wieken": [
+   "ding",
+   1
+  ],
+  "ketting": [
+   "ding",
+   1
+  ],
+  "emmer": [
+   "ding",
+   1
+  ],
+  "pot": [
+   "ding",
+   1
+  ],
+  "glas": [
+   "ding",
+   1
+  ],
+  "munt": [
+   "ding",
+   1
+  ],
+  "touw": [
+   "ding",
+   1
+  ],
+  "vlag": [
+   "ding",
+   1
+  ],
+  "ladder": [
+   "ding",
+   1
+  ],
+  "ovenbel": [
+   "ding",
+   1
+  ],
+  "hap": [
+   "ding",
+   1
+  ],
+  "slurp": [
+   "ding",
+   1
+  ],
+  "gieter": [
+   "ding",
+   1
+  ],
+  "stoom": [
+   "ding",
+   1
+  ],
+  "vlieger": [
+   "ding",
+   1
+  ],
+  "klik": [
+   "ding",
+   1
+  ],
+  "noot": [
+   "ding",
+   3
+  ],
+  "graaf": [
+   "ding",
+   1
+  ],
+  "pruttel": [
+   "ding",
+   1
+  ],
+  "bel": [
+   "ding",
+   1
+  ],
+  "winkelbel": [
+   "ding",
+   1
+  ],
+  "klok": [
+   "ding",
+   1
+  ],
+  "tiktak": [
+   "ding",
+   1
+  ],
+  "scheepshoorn": [
+   "ding",
+   1
+  ],
+  "treinfluit": [
+   "ding",
+   1
+  ],
+  "tsjoek": [
+   "ding",
+   1
+  ],
+  "karretje": [
+   "ding",
+   1
+  ],
+  "draaiorgel": [
+   "ding",
+   1
+  ],
+  "lamp": [
+   "ding",
+   1
+  ],
+  "kwak": [
+   "dier",
+   2
+  ],
+  "kwaak": [
+   "dier",
+   2
+  ],
+  "piepmuis": [
+   "dier",
+   2
+  ],
+  "woef": [
+   "dier",
+   2
+  ],
+  "miauw": [
+   "dier",
+   1
+  ],
+  "spin": [
+   "dier",
+   1
+  ],
+  "kangoeroe": [
+   "dier",
+   2
+  ],
+  "hupplof": [
+   "dier",
+   2
+  ],
+  "gak": [
+   "dier",
+   2
+  ],
+  "snuif": [
+   "dier",
+   1
+  ],
+  "kef": [
+   "dier",
+   1
+  ],
+  "tjilp": [
+   "dier",
+   2
+  ],
+  "vogel": [
+   "ver",
+   3
+  ],
+  "koekoek": [
+   "ver",
+   1
+  ],
+  "uil": [
+   "ver",
+   1
+  ],
+  "meeuw": [
+   "ver",
+   2
+  ],
+  "bij": [
+   "dier",
+   1
+  ],
+  "krekel": [
+   "ver",
+   2
+  ],
+  "giechel": [
+   "dier",
+   2
+  ],
+  "lach": [
+   "dier",
+   1
+  ],
+  "gaap": [
+   "dier",
+   1
+  ],
+  "snurk": [
+   "dier",
+   1
+  ],
+  "nies": [
+   "dier",
+   1
+  ],
+  "hik": [
+   "dier",
+   1
+  ],
+  "zucht": [
+   "dier",
+   1
+  ],
+  "oei": [
+   "dier",
+   1
+  ],
+  "hee": [
+   "dier",
+   1
+  ],
+  "vleugels": [
+   "dier",
+   1
+  ],
+  "hoeven": [
+   "dier",
+   1
+  ],
+  "kukeleku": [
+   "dier",
+   1
+  ],
+  "bee": [
+   "dier",
+   1
+  ],
+  "ia": [
+   "dier",
+   1
+  ],
+  "specht": [
+   "dier",
+   1
+  ],
+  "knaag": [
+   "dier",
+   1
+  ],
+  "boer": [
+   "dier",
+   1
+  ],
+  "zingt": [
+   "dier",
+   1
+  ],
+  "plons": [
+   "natuur",
+   1
+  ],
+  "plonsje": [
+   "natuur",
+   2
+  ],
+  "druppel": [
+   "natuur",
+   2
+  ],
+  "golf": [
+   "natuur",
+   1
+  ],
+  "spetter": [
+   "natuur",
+   2
+  ],
+  "roeispaan": [
+   "natuur",
+   1
+  ],
+  "ritsel": [
+   "natuur",
+   2
+  ],
+  "blaadjes": [
+   "natuur",
+   1
+  ],
+  "windvlaag": [
+   "natuur",
+   1
+  ],
+  "rommel": [
+   "natuur",
+   1
+  ],
+  "steen": [
+   "natuur",
+   1
+  ],
+  "grind": [
+   "natuur",
+   1
+  ],
+  "knisper": [
+   "ver",
+   2
+  ],
+  "kristal": [
+   "natuur",
+   1
+  ],
+  "sneeuwbal": [
+   "natuur",
+   1
+  ],
+  "buizenpost": [
+   "ver",
+   1
+  ],
+  "knikker": [
+   "ver",
+   1
+  ],
+  "antwoord": [
+   "ver",
+   1
+  ],
+  "verre_hoorn": [
+   "ver",
+   1
+  ],
+  "kikkerpraat": [
+   "ver",
+   1
+  ],
+  "stap_gras": [
+   "stap",
+   2
+  ],
+  "stap_hout": [
+   "stap",
+   2
+  ],
+  "stap_steen": [
+   "stap",
+   2
+  ],
+  "stap_zand": [
+   "stap",
+   2
+  ],
+  "stap_sneeuw": [
+   "stap",
+   2
+  ],
+  "stap_water": [
+   "stap",
+   2
+  ],
+  "stap_blad": [
+   "stap",
+   2
+  ],
+  "vondst": [
+   "deun",
+   1
+  ],
+  "gelukt": [
+   "deun",
+   1
+  ],
+  "lint": [
+   "deun",
+   1
+  ],
+  "spoor": [
+   "deun",
+   1
+  ],
+  "wind_terug": [
+   "deun",
+   1
+  ],
+  "einde": [
+   "deun",
+   1
+  ]
+ },
+ "luidheid": {
+  "knop": -30.0,
+  "grap": -23.0,
+  "dier": -23.0,
+  "ding": -24.0,
+  "natuur": -25.0,
+  "stap": -31.0,
+  "deun": -23.0,
+  "ver": -29.0
+ },
+ "in_spel": {
+  "sfeer": -13.0,
+  "muziek": -10.0
+ },
+ "los": [
+  -39.0,
+  -34.0
+ ],
+ "eigen": -33.0,
+ "plekken": {
+  "markt": {
+   "grond": "steen",
+   "sfeer": "markt",
+   "los": [
+    "vogel",
+    "vogel",
+    "vleugels"
+   ]
+  },
+  "bakkerij": {
+   "grond": "steen",
+   "sfeer": "vuur",
+   "los": [
+    "knisper",
+    "knisper",
+    "krak"
+   ],
+   "luw": true
+  },
+  "post": {
+   "grond": "hout",
+   "sfeer": "klok",
+   "los": [
+    "papier",
+    "krak"
+   ],
+   "eigen": "buizenpost",
+   "luw": true
+  },
+  "zolder": {
+   "grond": "hout",
+   "sfeer": "binnen",
+   "los": [
+    "krak",
+    "vogel"
+   ],
+   "eigen": "knikker",
+   "luw": true
+  },
+  "vijver": {
+   "grond": "gras",
+   "sfeer": "water",
+   "los": [
+    "vogel",
+    "kwaak",
+    "plonsje"
+   ]
+  },
+  "haven": {
+   "grond": "hout",
+   "sfeer": "water",
+   "los": [
+    "meeuw",
+    "touw",
+    "plonsje"
+   ]
+  },
+  "strand": {
+   "grond": "zand",
+   "sfeer": "zee",
+   "los": [
+    "meeuw"
+   ]
+  },
+  "vuurtoren": {
+   "grond": "hout",
+   "sfeer": "zee_ver",
+   "los": [
+    "meeuw"
+   ],
+   "eigen": "verre_hoorn",
+   "luw": true
+  },
+  "bosrand": {
+   "grond": "blad",
+   "sfeer": "bos",
+   "los": [
+    "vogel",
+    "vogel",
+    "koekoek",
+    "blaadjes"
+   ]
+  },
+  "openplek": {
+   "grond": "gras",
+   "sfeer": "beek",
+   "los": [
+    "vogel",
+    "vogel",
+    "koekoek"
+   ]
+  },
+  "boomhut": {
+   "grond": "hout",
+   "sfeer": "bos",
+   "los": [
+    "vogel",
+    "tjilp",
+    "krak",
+    "blaadjes"
+   ]
+  },
+  "holleboom": {
+   "grond": "hout",
+   "sfeer": "binnen",
+   "los": [
+    "vogel",
+    "krak",
+    "ritsel"
+   ],
+   "luw": true
+  },
+  "molen": {
+   "grond": "gras",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "wieken"
+   ],
+   "windstil": "weide",
+   "los_stil": [
+    "vogel",
+    "tjilp"
+   ]
+  },
+  "molenbinnen": {
+   "grond": "hout",
+   "sfeer": "molen",
+   "los": [
+    "krak",
+    "vogel"
+   ],
+   "windstil": "binnen",
+   "luw": true
+  },
+  "moestuin": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "tjilp",
+    "blaadjes"
+   ]
+  },
+  "bijenwei": {
+   "grond": "gras",
+   "sfeer": "bijen",
+   "los": [
+    "vogel",
+    "bij"
+   ]
+  },
+  "grot": {
+   "grond": "steen",
+   "sfeer": "grot",
+   "los": [
+    "druppel"
+   ],
+   "eigen": "antwoord",
+   "luw": true
+  },
+  "tunnel": {
+   "grond": "steen",
+   "sfeer": "grot",
+   "los": [
+    "druppel",
+    "steen"
+   ],
+   "luw": true
+  },
+  "ruine": {
+   "grond": "steen",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "steen"
+   ],
+   "windstil": "weide"
+  },
+  "sneeuwtop": {
+   "grond": "sneeuw",
+   "sfeer": "wind",
+   "los": [
+    "poef"
+   ],
+   "windstil": "sneeuw"
+  },
+  "kermis": {
+   "grond": "gras",
+   "sfeer": "kermis",
+   "los": [
+    "vogel",
+    "giechel"
+   ]
+  },
+  "station": {
+   "grond": "steen",
+   "sfeer": "trein",
+   "los": [
+    "vogel",
+    "stoom"
+   ]
+  },
+  "sterrenwacht": {
+   "grond": "hout",
+   "sfeer": "nacht",
+   "los": [
+    "uil"
+   ]
+  },
+  "moeras": {
+   "grond": "water",
+   "sfeer": "moeras",
+   "los": [
+    "plonsje",
+    "bubbel"
+   ],
+   "eigen": "kikkerpraat"
+  }
+ },
+ "sfeer": {
+  "bos": 13.0,
+  "beek": 13.0,
+  "water": 15.0,
+  "zee": 16.0,
+  "zee_ver": 16.0,
+  "wind": 13.0,
+  "weide": 11.0,
+  "bijen": 15.0,
+  "binnen": 11.0,
+  "vuur": 15.0,
+  "klok": 12.0,
+  "markt": 17.0,
+  "grot": 17.0,
+  "nacht": 14.0,
+  "moeras": 16.0,
+  "kermis": 16.0,
+  "trein": 15.0,
+  "molen": 16.0,
+  "sneeuw": 9.0
+ },
+ "muziek": {
+  "titel": {
+   "duur": 16.0,
+   "delen": [
+    "a",
+    "b"
+   ]
+  },
+  "feest": {
+   "duur": 13.33,
+   "delen": [
+    "a",
+    "b"
+   ]
+  }
+ },
  "geluid": {
   "tik": [
    "knop",
@@ -602,12 +1473,20 @@ window.LIJST = {
     "spin"
    ]
   ],
-  "knor": [
+  "kangoeroe": [
    "dier",
-   "het varken",
+   "de kangoeroe: zacht klakken met de tong, en een warm bromgeluidje",
    [
-    "knor_1",
-    "knor_2"
+    "kangoeroe_1",
+    "kangoeroe_2"
+   ]
+  ],
+  "hupplof": [
+   "dier",
+   "een zwaar dier hupt: een veertje omhoog en dan een zachte plof",
+   [
+    "hupplof_1",
+    "hupplof_2"
    ]
   ],
   "gak": [
@@ -813,15 +1692,6 @@ window.LIJST = {
     "zingt"
    ]
   ],
-  "brabbel": [
-   "dier",
-   "een lettergreep van een dier dat nog geen stem heeft; Geluid.brabbel maakt hem hoger of lager",
-   [
-    "brabbel_1",
-    "brabbel_2",
-    "brabbel_3"
-   ]
-  ],
   "plons": [
    "natuur",
    "iets valt in het water",
@@ -932,6 +1802,41 @@ window.LIJST = {
     "sneeuwbal"
    ]
   ],
+  "buizenpost": [
+   "ver",
+   "postkantoor: ergens in de muur schiet een brief door de buis, en ploft in een bak",
+   [
+    "buizenpost"
+   ]
+  ],
+  "knikker": [
+   "ver",
+   "zolder: een knikker rolt over de planken en komt tot rust",
+   [
+    "knikker"
+   ]
+  ],
+  "antwoord": [
+   "ver",
+   "grot: een druppel valt, diep beneden valt er een terug, en iemand giechelt",
+   [
+    "antwoord"
+   ]
+  ],
+  "verre_hoorn": [
+   "ver",
+   "vuurtoren: een schip in de verte groet, en een ander groet terug",
+   [
+    "verre_hoorn"
+   ]
+  ],
+  "kikkerpraat": [
+   "ver",
+   "moeras: een kikker vraagt iets, een andere denkt na en zegt ja, plons",
+   [
+    "kikkerpraat"
+   ]
+  ],
   "stap_gras": [
    "stap",
    "stap op gras",
@@ -1032,93 +1937,135 @@ window.LIJST = {
   ],
   "sfeer/bos": [
    "sfeer",
-   "wind door de bladeren",
+   "blaadjes die zacht bewegen",
    [
     "sfeer/bos"
    ]
   ],
+  "sfeer/beek": [
+   "sfeer",
+   "een beekje in het bos",
+   [
+    "sfeer/beek"
+   ]
+  ],
   "sfeer/water": [
    "sfeer",
-   "een vijver die kabbelt",
+   "water dat kabbelt",
    [
     "sfeer/water"
    ]
   ],
   "sfeer/zee": [
    "sfeer",
-   "golven op het strand",
+   "de zee, een eind weg",
    [
     "sfeer/zee"
    ]
   ],
+  "sfeer/zee_ver": [
+   "sfeer",
+   "de zee van binnen gehoord, achter glas",
+   [
+    "sfeer/zee_ver"
+   ]
+  ],
   "sfeer/wind": [
    "sfeer",
-   "wind op een open plek",
+   "wind in de verte",
    [
     "sfeer/wind"
    ]
   ],
   "sfeer/weide": [
    "sfeer",
-   "zoemende bloemen en een briesje",
+   "gras en verre velden",
    [
     "sfeer/weide"
    ]
   ],
+  "sfeer/bijen": [
+   "sfeer",
+   "gras, en af en toe een bij van bloem naar bloem",
+   [
+    "sfeer/bijen"
+   ]
+  ],
   "sfeer/binnen": [
    "sfeer",
-   "een haardvuur",
+   "een stille houten kamer; buiten gaat het leven door",
    [
     "sfeer/binnen"
    ]
   ],
+  "sfeer/vuur": [
+   "sfeer",
+   "een vuurtje in de oven",
+   [
+    "sfeer/vuur"
+   ]
+  ],
+  "sfeer/klok": [
+   "sfeer",
+   "een klok aan de muur, zacht en langzaam",
+   [
+    "sfeer/klok"
+   ]
+  ],
   "sfeer/markt": [
    "sfeer",
-   "stemmen en gerommel op het plein",
+   "geroezemoes op het plein, een eind weg",
    [
     "sfeer/markt"
    ]
   ],
   "sfeer/grot": [
    "sfeer",
-   "een holle ruimte met druppels",
+   "een holle ruimte, en hier en daar een druppel",
    [
     "sfeer/grot"
    ]
   ],
   "sfeer/nacht": [
    "sfeer",
-   "krekels",
+   "de nacht, met krekels in de verte",
    [
     "sfeer/nacht"
    ]
   ],
+  "sfeer/moeras": [
+   "sfeer",
+   "stil water, een luchtbel, een krekel heel ver",
+   [
+    "sfeer/moeras"
+   ]
+  ],
   "sfeer/kermis": [
    "sfeer",
-   "de kermis in de verte: stemmen, een rad, een lach",
+   "stemmen op de kermis, een eind weg",
    [
     "sfeer/kermis"
    ]
   ],
-  "sfeer/regen": [
+  "sfeer/trein": [
    "sfeer",
-   "regen op de bladeren",
+   "een klein station: stemmen, en een locomotief die zucht",
    [
-    "sfeer/regen"
+    "sfeer/trein"
    ]
   ],
   "sfeer/molen": [
    "sfeer",
-   "in de molen: hout, wind en een as die draait",
+   "in de molen: de wieken gaan langs, het hout leeft",
    [
     "sfeer/molen"
    ]
   ],
-  "sfeer/trein": [
+  "sfeer/sneeuw": [
    "sfeer",
-   "een stationnetje: stoom en stemmen",
+   "sneeuw dempt alles",
    [
-    "sfeer/trein"
+    "sfeer/sneeuw"
    ]
   ],
   "muziek/titel": [
@@ -1129,68 +2076,6 @@ window.LIJST = {
     "muziek/titel_b"
    ]
   ],
-  "muziek/dorp": [
-   "muziek",
-   "het dorp: een walsje op de accordeon",
-   [
-    "muziek/dorp_a",
-    "muziek/dorp_b",
-    "muziek/dorp_c"
-   ]
-  ],
-  "muziek/water": [
-   "muziek",
-   "vijver, haven en strand: marimba en harp",
-   [
-    "muziek/water_a",
-    "muziek/water_b",
-    "muziek/water_c"
-   ]
-  ],
-  "muziek/bos": [
-   "muziek",
-   "het bos: klarinet en getokkelde strijkers",
-   [
-    "muziek/bos_a",
-    "muziek/bos_b",
-    "muziek/bos_c"
-   ]
-  ],
-  "muziek/heuvels": [
-   "muziek",
-   "molen, moestuin en bijenwei: panfluit en gitaar",
-   [
-    "muziek/heuvels_a",
-    "muziek/heuvels_b",
-    "muziek/heuvels_c"
-   ]
-  ],
-  "muziek/onder": [
-   "muziek",
-   "grot, tunnel en sneeuwtop: vibrafoon, stil en een beetje geheim",
-   [
-    "muziek/onder_a",
-    "muziek/onder_b",
-    "muziek/onder_c"
-   ]
-  ],
-  "muziek/reis": [
-   "muziek",
-   "kermis, station en sterrenwacht: een draaiorgel",
-   [
-    "muziek/reis_a",
-    "muziek/reis_b",
-    "muziek/reis_c"
-   ]
-  ],
-  "muziek/speur": [
-   "muziek",
-   "op zoek naar sporen: sluipen op een lage klarinet",
-   [
-    "muziek/speur_a",
-    "muziek/speur_b"
-   ]
-  ],
   "muziek/feest": [
    "muziek",
    "het vliegerfeest: het titelwijsje met iedereen erbij",
@@ -1199,17 +2084,5 @@ window.LIJST = {
     "muziek/feest_b"
    ]
   ]
- },
- "ronde": 9.0,
- "duur": {
-  "titel": 16.0,
-  "dorp": 10.91,
-  "water": 11.61,
-  "bos": 14.55,
-  "heuvels": 14.55,
-  "onder": 14.4,
-  "reis": 13.91,
-  "speur": 14.55,
-  "feest": 13.33
  }
 };

@@ -4,11 +4,13 @@
     @klank("plop", "grap", "een bel die knapt")          -> spel/geluid/plop.ogg
     @klank("stap_gras", "stap", "een stap", keer=2)      -> stap_gras_1.ogg tot _3; het spel kiest er steeds een andere
 
-Soort bepaalt hoe hard het wordt (LUIDHEID, in LUFS over de luidste 0,12 s).
+Soort bepaalt hoe hard het wordt (LUIDHEID, in LUFS over de luidste 0,12 s). Een dierenstem is -20: alles hier blijft daaronder.
+Niets is schel: in 2,5 tot 6 kHz, waar een oor het gevoeligst is, komt geen geluidje boven SCHERP (`tem`).
 """
 from klank import *
 
-LUIDHEID = {"knop": -27.0, "grap": -21.0, "dier": -21.0, "ding": -22.0, "natuur": -23.0, "stap": -28.0, "deun": -20.0, "ver": -27.0}
+LUIDHEID = {"knop": -30.0, "grap": -23.0, "dier": -23.0, "ding": -24.0, "natuur": -25.0, "stap": -31.0, "deun": -23.0, "ver": -29.0}
+SCHERP = {False: -28.0, True: -30.5}          # LUFS in 2,5 tot 6 kHz; strenger voor een toon (True) dan voor geruis
 LIJST = {}          # naam -> (soort, uitleg, keer, functie)
 
 def klank(naam, soort, uitleg, keer=1):
@@ -26,7 +28,23 @@ def maak(naam, i=0):
     x = x[max(0, stil[0] - n_(0.002)):stil[-1] + n_(0.004)]              # geen stilte ervoor of erna
     m = min(len(x), n_(0.012)); x[-m:] *= np.linspace(1, 0, m)
     m = min(len(x), n_(0.0015)); x[:m] *= np.linspace(0, 1, m)
-    return op_sterkte(x, LUIDHEID[soort])
+    return tem(op_sterkte(x, LUIDHEID[soort], top=0.2 if soort == 'ver' else 0.45))      # een heel kort tikje blijft zo klein
+
+def scherpte(x, toon_als=12):
+    """(LUFS in 2,5 tot 6 kHz, is het daar een toon?)"""
+    b = filter_(x, 'band', [2500, 6000], 4); f, p = signal.welch(b, HZ, nperseg=min(len(b), 4096)); m = (f > 2500) & (f < 6000)
+    return luid_kort(b), bool(p[m].max() > toon_als * p[m].mean())
+
+def te_schel(x):
+    l, toon_ = scherpte(x, 8); return l - SCHERP[toon_] + 0.3             # iets strenger dan keur.py: het inpakken verandert nog wat
+
+def tem(x):
+    """Haalt het schelle deel terug tot SCHERP; is het geluid niets anders dan schel, dan wordt het in zijn geheel zachter."""
+    for _ in range(6):
+        te = te_schel(x)
+        if te <= 0.3: break
+        x = x - (1 - 10 ** (-min(te, 6) / 20)) * signal.sosfiltfilt(signal.butter(1, [2500, 6000], 'band', fs=HZ, output='sos'), x)
+    return x * 10 ** (min(0, -te_schel(x)) / 20)
 
 # kleine hulpjes
 def bel_(hz, d, sterk=1.0): return staven(d, [(hz, sterk, d), (hz * 2.76, 0.35 * sterk, d * 0.45), (hz * 5.4, 0.12 * sterk, d * 0.2)])
@@ -67,7 +85,7 @@ def _(r):
 def _(r):
     uit = np.zeros(n_(0.8)); t = 0.0
     while t < 0.7:
-        d = r.uniform(0.05, 0.11); leg(uit, ruisglij(d, r, glij(d, r.uniform(2300, 3200), r.uniform(3200, 5000)), 0.45) * bol(d, 0.3, 0.4), t, r.uniform(0.5, 1)); t += d + r.uniform(0.005, 0.05)
+        d = r.uniform(0.05, 0.11); leg(uit, ruisglij(d, r, glij(d, r.uniform(1300, 1900), r.uniform(1900, 2900)), 0.6) * bol(d, 0.3, 0.4), t, r.uniform(0.5, 1)); t += d + r.uniform(0.005, 0.05)
     return uit
 @klank("stempel", "ding", "een stempel op papier")
 def _(r): return rij(0.35, (hout_(210, 0.12, r), 0.0, 0.5), (toon(glij(0.14, 150, 70), (1, 0.4)) * omhul(0.14, 0.002), 0.1, 1.3), (ruis(0.07, r, 300, 4000) * omhul(0.07, 0.001), 0.1, 1.2))
@@ -135,11 +153,11 @@ def _(r):
     return uit
 @klank("tover", "grap", "glinsters: iets bijzonders gebeurt")
 def _(r):
-    uit = np.zeros(n_(1.3)); trap = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637, 3136]
+    uit = np.zeros(n_(1.3)); trap = [784, 880, 988, 1175, 1319, 1568, 1760, 1976, 2349]
     for i in range(16): leg(uit, bel_(trap[min(8, max(0, i // 2 + int(r.integers(-1, 2))))], 0.35), 0.05 * i + r.uniform(0, 0.012), 0.35 + 0.65 * r.random())
     return galm(uit, 0.3, 0.9)
 @klank("ster", "grap", "een sterretje twinkelt")
-def _(r): return galm(rij(0.5, (bel_(2093, 0.3), 0), (bel_(2637, 0.4), 0.07), (bel_(3136, 0.3, 0.5), 0.15)), 0.25)
+def _(r): return galm(rij(0.5, (bel_(1568, 0.3), 0), (bel_(1976, 0.4), 0.07), (bel_(2349, 0.3, 0.5), 0.15)), 0.25)
 @klank("trommel", "grap", "een klein roffeltje")
 def _(r):
     uit = np.zeros(n_(0.7))
@@ -150,7 +168,7 @@ def _(r): return staven(0.9, [(2093, 1, 0.9), (2093 * 2.7, 0.45, 0.5), (2093 * 4
 @klank("rinkel", "grap", "sleutels of glaasjes rinkelen")
 def _(r):
     uit = np.zeros(n_(0.7))
-    for i in range(11): h = r.uniform(2300, 5200); leg(uit, staven(0.25, [(h, 1, 0.22), (h * 1.53, 0.5, 0.12)]), r.uniform(0, 0.42), r.uniform(0.25, 1))
+    for i in range(11): h = r.uniform(1500, 2900); leg(uit, staven(0.25, [(h, 1, 0.2), (h * 1.53, 0.35, 0.1)], 0.003), r.uniform(0, 0.42), r.uniform(0.25, 1))
     return uit
 
 # ================================================================== deuren, huis en gereedschap
@@ -214,7 +232,7 @@ def _(r): return staven(0.8, [(1865, 1, 0.8), (4350, 0.4, 0.4), (7600, 0.15, 0.2
 @klank("munt", "ding", "een muntje")
 def _(r):
     uit = np.zeros(n_(0.6)); t, w = 0.0, 0.13
-    for i in range(6): leg(uit, staven(0.3, [(3150, 1, 0.22), (4920, 0.7, 0.16), (7800, 0.25, 0.08)]), t, 0.75 ** i); t += w; w *= 0.68
+    for i in range(6): leg(uit, staven(0.3, [(2050, 1, 0.2), (3200, 0.45, 0.13), (5080, 0.12, 0.06)], 0.002), t, 0.75 ** i); t += w; w *= 0.68
     return uit
 @klank("touw", "ding", "een touw dat rekt")
 def _(r):
@@ -274,7 +292,7 @@ def _(r): return rij(0.95, (staven(0.8, [(1245, 1, 0.8), (1245 * 2.4, 0.6, 0.45)
 @klank("winkelbel", "ding", "het belletje boven een winkeldeur")
 def _(r):
     uit = np.zeros(n_(0.9))
-    for i, h in enumerate((2093, 2637, 2093, 2349, 2637)): leg(uit, bel_(h, 0.4), 0.075 * i + r.uniform(0, 0.015), 0.9 ** i)
+    for i, h in enumerate((1568, 1976, 1568, 1760, 1976)): leg(uit, bel_(h, 0.4), 0.075 * i + r.uniform(0, 0.015), 0.9 ** i)
     return uit
 @klank("klok", "ding", "een torenklok, een slag")
 def _(r): return galm(staven(1.9, [(294, 0.7, 2.4), (588, 1, 1.8), (706, 0.6, 1.3), (882, 0.5, 1.1), (1176, 0.55, 0.9), (1770, 0.2, 0.5)], 0.003), 0.15, 0.8)
@@ -321,7 +339,7 @@ def _(r):
 @klank("piepmuis", "dier", "een muis piept", keer=2)
 def _(r):
     uit = np.zeros(n_(0.5)); t = 0.0
-    for i in range(int(r.integers(2, 4))): d = r.uniform(0.06, 0.1); h = r.uniform(1900, 2500); leg(uit, toon(glij(d, h, h * 1.35, h * 1.1), (1, 0.25, 0.1)) * bol(d, 0.25, 0.4), t); t += d + 0.045
+    for i in range(int(r.integers(2, 4))): d = r.uniform(0.06, 0.1); h = r.uniform(1450, 1800); leg(uit, toon(glij(d, h, h * 1.3, h * 1.1), (1, 0.18, 0.05)) * bol(d, 0.25, 0.4), t); t += d + 0.045
     return uit
 @klank("woef", "dier", "de hond", keer=2)
 def _(r):
@@ -334,11 +352,18 @@ def _(r): d = 0.72; return stem(glij(d, (0, 480), (0.25, 690), (0.6, 640), (1, 4
 def _(r):
     d = 1.5; t = np.arange(n_(d)) / HZ; puls = (0.5 + 0.5 * np.sin(2 * np.pi * 25 * t)) ** 3
     return ruis(d, r, 110, 900, -3) * puls * (0.75 + 0.25 * np.cos(2 * np.pi * t / d * 2)) * bol(d, 0.12, 0.15)
-@klank("knor", "dier", "het varken", keer=2)
+@klank("kangoeroe", "dier", "de kangoeroe: zacht klakken met de tong, en een warm bromgeluidje", keer=2)
 def _(r):
-    def k(d, h): t = np.arange(n_(d)) / HZ; return (stem(glij(d, h, h * 1.3, h), [(0, (420, 1000, 2300)), (0.5, (620, 1250, 2300)), (1, (380, 900, 2200))], schor=0.8, r=r, val=-5) * (0.55 + 0.45 * np.sin(2 * np.pi * 34 * t))) * bol(d, 0.15, 0.3)
-    h = r.uniform(95, 120)
-    return rij(0.6, (k(0.2, h), 0, 0.9), (k(0.26, h * 1.1), 0.27))
+    def klak(h): return rij(0.09, (staven(0.09, [(h, 1, 0.07), (h * 2.3, 0.3, 0.03)], 0.002), 0), (ruisglij(0.05, r, glij(0.05, 2400, 1300), 0.5) * bol(0.05, 0.2, 0.6), 0, 0.5))
+    h = r.uniform(620, 720); g = r.uniform(125, 145); n = int(r.integers(2, 4))
+    brom = stem(glij(0.3, (0, g), (0.4, g * 1.3), (1, g * 0.9)), [(0, U_), (0.4, (480, 950, 2300)), (1, (350, 750, 2300))], schor=0.25, r=r, val=-9) * bol(0.3, 0.25, 0.5)
+    return rij(0.85, *[(klak(h * (1 - 0.06 * i)), 0.12 * i, 0.8 + 0.1 * i) for i in range(n)], (brom, 0.12 * n + 0.04, 0.9))
+@klank("hupplof", "dier", "een zwaar dier hupt: een veertje omhoog en dan een zachte plof", keer=2)
+def _(r):
+    h = r.uniform(0.94, 1.06)
+    op = toon(glij(0.17, (0, 135 * h), (0.8, 270 * h), (1, 285 * h)), (1, 0.35, 0.12)) * bol(0.17, 0.12, 0.6)
+    neer = toon(glij(0.24, 150 * h, 64), (1, 0.35, 0.15)) * omhul(0.24, 0.004, 0.28)
+    return rij(0.62, (op, 0, 0.45), (neer, 0.28, 1.1), (ruis(0.15, r, 200, 1900, -2) * omhul(0.15, 0.003), 0.28, 1.3), (ruis(0.1, r, 300, 1500, -2) * bol(0.1, 0.3, 0.6), 0.42, 0.25))
 @klank("gak", "dier", "de gans", keer=2)
 def _(r):
     def k(d, h): return filter_(stem(np.where(np.linspace(0, 1, n_(d)) < 0.35, 1, 1.45) * glij(d, h, h * 1.05, h * 0.9), [(0, (600, 1250, 2500)), (0.35, (820, 1550, 2600)), (1, (650, 1350, 2500))], schor=0.25, r=r, val=-4), 'high', 350) * bol(d, 0.07, 0.3)
@@ -350,12 +375,12 @@ def _(r): return rij(0.75, *[(ruisglij(0.1, r, glij(0.1, 1300, 2300), 0.5) * bol
 def _(r): return rij(0.5, *[(stem(glij(0.13, 520, 760, 480), [(0, (500, 1500, 2700)), (0.4, (900, 1700, 2900)), (1, (600, 1300, 2600))], schor=0.4, r=r, val=-5) * bol(0.13, 0.1, 0.5), t0, s) for t0, s in ((0, .8), (.17, 1), (.34, .8))])
 @klank("tjilp", "dier", "een jong vogeltje", keer=2)
 def _(r):
-    uit = np.zeros(n_(0.6)); t = 0.0; h = r.uniform(2700, 3500)
+    uit = np.zeros(n_(0.6)); t = 0.0; h = r.uniform(1950, 2350)
     for i in range(int(r.integers(2, 5))): d = r.uniform(0.05, 0.09); leg(uit, toon(glij(d, h * r.uniform(0.85, 1), h * r.uniform(1.15, 1.35), h * r.uniform(0.8, 1)), (1, 0.12)) * bol(d, 0.2, 0.5), t, r.uniform(0.7, 1)); t += d + r.uniform(0.03, 0.06)
     return uit
 @klank("vogel", "ver", "een vogel fluit in de verte", keer=3)
 def _(r):
-    uit = np.zeros(n_(1.2)); t = 0.0; trap = [2093, 2349, 2637, 3136, 3520]
+    uit = np.zeros(n_(1.2)); t = 0.0; trap = [1568, 1760, 1976, 2349, 2637]
     for i in range(int(r.integers(4, 7))):
         d = r.uniform(0.07, 0.2); h = trap[int(r.integers(0, 5))]
         leg(uit, toon(glij(d, h, h * r.uniform(0.94, 1.12), h * r.uniform(0.9, 1.06)) * (1 + 0.02 * np.sin(2 * np.pi * 26 * np.arange(n_(d)) / HZ) * (r.random() < 0.4)), (1, 0.06)) * bol(d, 0.2, 0.4), t, r.uniform(0.6, 1)); t += d + r.uniform(0.02, 0.07)
@@ -375,10 +400,10 @@ def _(r):
     return filter_(toon(f, [1 / k ** 0.8 for k in range(1, 18)]), 'band', [230, 2600]) * bol(d, 0.4, 0.45) * (0.8 + 0.2 * np.sin(2 * np.pi * 17 * t))
 @klank("krekel", "ver", "een krekel", keer=2)
 def _(r):
-    uit = np.zeros(n_(0.6)); h = r.uniform(3700, 4300)
+    uit = np.zeros(n_(0.6)); h = r.uniform(2700, 3000)
     for t0, s in ((0, 1), (0.3, 0.9)):
-        for i in range(3): leg(uit, toon(np.full(n_(0.018), h)) * bol(0.018, 0.3, 0.4), t0 + 0.03 * i, s)
-    return uit
+        for i in range(3): leg(uit, toon(np.full(n_(0.03), h)) * bol(0.03, 0.45, 0.5), t0 + 0.042 * i, s)
+    return filter_(galm(uit, 0.4, 0.7), 'low', 3200, 1)
 @klank("giechel", "dier", "een dier giechelt", keer=2)
 def _(r):
     uit = np.zeros(n_(0.95)); t = 0.0; h = r.uniform(520, 610)
@@ -439,10 +464,6 @@ def _(r):
     for m, l in ((64, .24), (60, .14), (67, .36), (69, .24), (67, .5)): h = 440 * 2 ** ((m - 69) / 12); leg(uit, stem(np.full(n_(l + 0.05), h), [(0, U_), (1, (380, 850, 2400))], tril=0.012, val=-12) * bol(l + 0.05, 0.15, 0.3), t); t += l
     return galm(uit, 0.2, 0.7)
 
-@klank("brabbel", "dier", "een lettergreep van een dier dat nog geen stem heeft; Geluid.brabbel maakt hem hoger of lager", keer=3)
-def _(r):
-    d = 0.115; mond = (A, E_, O)[int(r.integers(0, 3))]
-    return stem(glij(d, 235, 262, 238), [(0, U_), (0.35, mond), (1, (450, 1300, 2500))], schor=0.08, r=r, val=-10) * bol(d, 0.2, 0.4)
 
 # ================================================================== water, wind, bos, steen
 @klank("plons", "natuur", "iets valt in het water")
@@ -493,12 +514,31 @@ def _(r):
 @klank("knisper", "ver", "een blok hout knettert", keer=2)
 def _(r):
     uit = np.zeros(n_(0.35))
-    for i in range(int(r.integers(3, 8))): leg(uit, tikje(r, r.uniform(0.004, 0.014), 900, 7000), 0.3 * r.random() ** 1.5, r.uniform(0.2, 1))
-    return uit
+    for i in range(int(r.integers(3, 8))): leg(uit, tikje(r, r.uniform(0.006, 0.02), 600, 4000), 0.3 * r.random() ** 1.5, r.uniform(0.2, 1))
+    return filter_(uit, 'low', 2200, 1)
 @klank("kristal", "natuur", "een glinstersteen klinkt")
 def _(r): return galm(staven(1.1, [(1319, 1, 1.0), (1319 * 1.5, 0.6, 0.9), (1319 * 2.98, 0.3, 0.5), (1319 * 4.2, 0.12, 0.3)], 0.006), 0.35, 1.0)
 @klank("sneeuwbal", "natuur", "een sneeuwbal: pats")
 def _(r): return rij(0.35, (ruisglij(0.14, r, glij(0.14, 1500, 800), 0.4) * bol(0.14, 0.6, 0.3), 0, 0.4), (ruis(0.14, r, 250, 3800, -2) * omhul(0.14, 0.002, 0.14), 0.14, 1.4), (toon(glij(0.08, 180, 90)) * omhul(0.08), 0.14, 0.6))
+
+# ================================================================== iets eigens van een plek: af en toe, heel zacht (plekken.py)
+@klank("buizenpost", "ver", "postkantoor: ergens in de muur schiet een brief door de buis, en ploft in een bak")
+def _(r): d = 1.7; return galm(rij(2.3, (ruisglij(d, r, glij(d, (0, 420), (0.55, 1050), (1, 620)), 0.35) * bol(d, 0.55, 0.2), 0, 0.8), (toon(glij(0.12, 240, 130), (1, 0.4, 0.2)) * omhul(0.12, 0.004), 1.72, 0.9), (ruis(0.16, r, 400, 2400, -2) * omhul(0.16, 0.004), 1.72, 0.9), (LIJST["ritsel"][3](r), 1.8, 0.25)), 0.25, 0.6)
+@klank("knikker", "ver", "zolder: een knikker rolt over de planken en komt tot rust")
+def _(r):
+    d = 2.6; uit = ruisglij(d, r, glij(d, 950, 760, 480), 0.5) * lijn(d, (0, 0.2), (0.08, 0.8), (0.6, 0.45), (1, 0)) * 0.6; t = 0.05; w = 0.16
+    while t < 2.4: leg(uit, hout_(r.uniform(560, 700), 0.06, r), t, 0.55 * (1 - t / 2.9)); t += w * r.uniform(0.85, 1.15); w *= 1.17
+    return galm(rij(3.0, (uit, 0), (hout_(420, 0.12, r), 2.62, 0.5)), 0.2, 0.5)
+@klank("antwoord", "ver", "grot: een druppel valt, diep beneden valt er een terug, en iemand giechelt")
+def _(r): return galm(rij(4.2, (druppel_(980, 0.09, 1.5), 0, 1.0), (druppel_(610, 0.12, 1.4), 1.15, 0.6), (filter_(LIJST["giechel"][3](r), 'low', 1300), 2.5, 0.13)), 1.1, 1.8, 2400)
+@klank("verre_hoorn", "ver", "vuurtoren: een schip in de verte groet, en een ander groet terug")
+def _(r):
+    def h_(hz, d): return koper(glij(d, (0, hz * 0.96), (0.12, hz), (1, hz * 0.99)), d, 0.2) * bol(d, 0.25, 0.4)
+    return filter_(galm(rij(4.4, (h_(233, 1.3), 0, 0.8), (h_(311, 0.9), 2.6, 0.42)), 0.7, 1.8, 1500), 'low', 1300, 1)
+@klank("kikkerpraat", "ver", "moeras: een kikker vraagt iets, een andere denkt na en zegt ja, plons")
+def _(r):
+    k = LIJST["kwaak"][3]; hoger = signal.resample_poly(k(r), 4, 5)
+    return galm(rij(3.6, (k(r), 0, 0.8), (hoger, 1.7, 0.6), (LIJST["plonsje"][3](r), 2.9, 0.5)), 0.4, 0.9)
 
 # ================================================================== stappen
 def stap_(r, d, laag, hoog, tik=None, korrel=0, helling=0.0, bas=0.4):

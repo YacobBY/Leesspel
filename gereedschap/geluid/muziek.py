@@ -203,9 +203,9 @@ def _speel(tekst, tempo, *stemmen, d):
     return uit
 
 @F.klank('vondst', 'deun', 'iets gevonden!')
-def _(r): return galm(_speel('g4.1 c5.1 e5.1 g5.1 a5.1 g5.1 c5+e5+c6.4', 190, (gitaar, 0, .8), (klokspel, 12, .5), d=2.0) + rij(2.0, (F.LIJST['ster'][3](r), 0.95, 0.12)), 0.2, 0.8)
+def _(r): return galm(_speel('g4.1 c5.1 e5.1 g4+c5+g5.3', 190, (gitaar, 0, .8), (klokspel, 0, .3), d=1.3), 0.15, 0.6)
 @F.klank('gelukt', 'deun', 'een puzzel is opgelost')
-def _(r): return galm(_speel('e5.1 c5.1 g5.2 g4+d5+b5.2 g4+e5+c6.4', 170, (ocarina, 0, .7), (gitaar, 0, .7), (klokspel, 12, .25), d=2.4), 0.2, 0.8)
+def _(r): return galm(_speel('e5.1 c5.1 g4+e5+g5.3', 170, (ocarina, 0, .6), (gitaar, 0, .7), (klokspel, 0, .15), d=1.4), 0.15, 0.6)
 @F.klank('lint', 'deun', 'een lintje voor de verzameling')
 def _(r): return galm(_speel('g5.1 a5.1 e5+c6.3', 200, (klokspel, 0, .8), (harp, 0, .7), d=1.3), 0.25, 0.8)
 @F.klank('spoor', 'deun', 'een spoor voor in het boekje')

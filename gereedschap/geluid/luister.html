@@ -24,12 +24,14 @@ button.speel { text-align: left; background: #cbb9e6; } button.speel.aan { backg
 <h1>Luisteren naar het geluid</h1>
 <p>Alles is door de computer uitgerekend en nagemeten: geen klikken, geen gaten, even hard. Of het <b>mooi</b> is, kon niemand nog horen. Luister het liefst op de telefoon zelf, via de luidspreker, op gewone sterkte.</p>
 <ul>
-<li>Hoor je wat het moet zijn? Een kikker, een deur, een munt?</li>
+<li>Hoor je wat het moet zijn? Water, een vuurtje, stemmen op een plein, een kikker, een deur? Of klinkt het als ruis?</li>
 <li>Is iets te scherp, te hard of eng voor een kind van acht?</li>
-<li>Muziek: laat hem een paar minuten lopen terwijl je iets anders doet. Gaat hij vervelen?</li>
-<li>Staat de muziek zacht genoeg achter een stem?</li>
+<li>Laat een plek een paar minuten aanstaan terwijl je iets anders doet. Vergeet je dat hij aanstaat? Dan is het goed.</li>
+<li>Klinkt een plek zonder muziek kaal, of juist rustig?</li>
 </ul>
-<h2>Zoals in het spel: sfeer en muziek samen</h2>
+<h2>De plekken, zoals in het spel</h2>
+<p>Zo zacht als in het spel, met af en toe een los geluidje. Met een ster: daar klinkt na een kwart minuut iets eigens (in het spel duurt dat langer).
+<button id="lezen">Nu leest het kind</button> laat horen hoe alles wegzakt en terugkomt.</p>
 <div id="samen"></div>
 <div id="alles"></div>
 <h2>Jouw oordeel</h2>
@@ -38,17 +40,27 @@ button.speel { text-align: left; background: #cbb9e6; } button.speel.aan { backg
 <div id="balk"><span id="nu">Niets speelt.</span><button id="stop">Stil</button><button id="kopie">Kopieer oordeel</button></div>
 <script src="lijst.js"></script>
 <script>
-const MAP = '../../spel/geluid/', KAS = 'leesspel-luister', MUZIEK = 10 ** (-8 / 20), SFEER = 10 ** (-6 / 20);   // even hard als in geluid.gd
-const KOPPEN = { muziek: 'Muziek (wisselt zelf van deel, zoals in het spel)', sfeer: 'Sfeer (loopt rond)', deun: 'Deuntjes', dier: 'Dieren', grap: 'Klikgrapjes', ding: 'Dingen en handelingen', natuur: 'Water, wind en steen', stap: 'Voetstappen', ver: 'In de verte', knop: 'Knoppen' };
-const PAREN = [['markt', 'dorp'], ['binnen', 'dorp'], ['water', 'water'], ['zee', 'water'], ['bos', 'bos'], ['nacht', 'bos'], ['weide', 'heuvels'], ['wind', 'heuvels'], ['grot', 'onder'], ['kermis', 'reis'], ['trein', 'reis']];
+const MAP = '../../spel/geluid/', KAS = 'leesspel-luister', L = window.LIJST, keer = (db) => Math.min(1, 10 ** (db / 20));      // sterktes en plekken uit plekken.py
+const KOPPEN = { muziek: 'Muziek (alleen op de titel en bij het slotfeest)', sfeer: 'Sfeer (loopt rond; hier harder dan in het spel)', deun: 'Deuntjes', dier: 'Dieren', grap: 'Klikgrapjes', ding: 'Dingen en handelingen', natuur: 'Water, wind en steen', stap: 'Voetstappen', ver: 'In de verte', knop: 'Knoppen' };
 let oordeel = {}; try { oordeel = JSON.parse(localStorage.getItem(KAS)) || {}; } catch { /* dan niet */ }
-let bezig = [], klokken = [], knop = null;
+let bezig = [], klokken = [], knop = null, kraan = 1;         // kraan: 0 = het kind leest
 const el = (soort, tekst, klas) => { const e = document.createElement(soort); if (tekst) e.textContent = tekst; if (klas) e.className = klas; return e; };
-function stil() { bezig.forEach((a) => a.pause()); klokken.forEach(clearTimeout); bezig = []; klokken = []; knop?.classList.remove('aan'); knop = null; document.getElementById('nu').textContent = 'Niets speelt.'; }
-function klink(pad, hard = 1) { const a = new Audio(MAP + pad + '.ogg'); a.volume = hard; bezig = bezig.filter((b) => !b.ended); bezig.push(a); a.play().catch((e) => { document.getElementById('nu').textContent = 'Lukt niet: ' + e.message; }); return a; }
+function stil() { bezig.forEach((a) => a.pause()); klokken.forEach(clearTimeout); bezig = []; klokken = []; kraan = 1; document.getElementById('lezen').textContent = 'Nu leest het kind'; knop?.classList.remove('aan'); knop = null; document.getElementById('nu').textContent = 'Niets speelt.'; }
+function klink(pad, hard = 1) { const a = new Audio(MAP + pad + '.ogg'); a.hard = hard; a.volume = hard * kraan; bezig = bezig.filter((b) => !b.ended); bezig.push(a); a.play().catch((e) => { document.getElementById('nu').textContent = 'Lukt niet: ' + e.message; }); return a; }
 function rond(paden, s, hard, vorige = -1) {        // het volgende deel begint terwijl het vorige nog uitklinkt
   let i = vorige < 0 ? 0 : paden.length > 1 ? (vorige + 1 + Math.floor(Math.random() * (paden.length - 1))) % paden.length : 0;
   klink(paden[i], hard); klokken.push(setTimeout(() => rond(paden, s, hard, i), s * 1000));
+}
+const uit = (lijst) => lijst[Math.floor(Math.random() * lijst.length)];
+function los(naam, lufs) { const [soort, , paden] = L.geluid[naam]; klink(uit(paden), keer(lufs - L.luidheid[soort])); }
+function plek(p) {
+  rond(['sfeer/' + p.sfeer], L.sfeer[p.sfeer], keer(L.in_spel.sfeer));
+  const straks = (s) => klokken.push(setTimeout(() => { if (kraan === 1) los(uit(p.los), L.los[0] + Math.random() * (L.los[1] - L.los[0])); straks(16 + Math.random() * 29); }, s * 1000));
+  straks(5); if (p.eigen) klokken.push(setTimeout(() => los(p.eigen, L.eigen), 15000));
+}
+function naar(doel, s) {                            // alles samen weg, of alles samen terug
+  const van = kraan, t0 = performance.now(), stap = () => { const d = Math.min(1, (performance.now() - t0) / 1000 / s); kraan = van + (doel - van) * d; bezig.forEach((a) => { a.volume = a.hard * kraan; }); if (d < 1) setTimeout(stap, 15); };
+  stap();
 }
 function speelknop(tekst, uitleg, doe) {
   const b = el('button', tekst, 'speel'); if (uitleg) b.append(el('small', uitleg));
@@ -59,14 +71,15 @@ function toon() {
   const regels = Object.entries(oordeel).filter(([, o]) => o.v || o.n).map(([k, o]) => `${k}: ${o.v || '-'}${o.n ? ' | ' + o.n : ''}`);
   document.getElementById('tekst').value = regels.join('\n'); try { localStorage.setItem(KAS, JSON.stringify(oordeel)); } catch { /* dan niet */ }
 }
-for (const [s, m] of PAREN) document.getElementById('samen').append(speelknop(`${s} met muziek ${m}`, '', () => { rond(['sfeer/' + s], LIJST.ronde, SFEER); rond(LIJST.geluid['muziek/' + m][2], LIJST.duur[m], MUZIEK); }), ' ');
+for (const [id, p] of Object.entries(L.plekken)) document.getElementById('samen').append(speelknop(id + (p.eigen ? ' *' : ''), '', () => plek(p)), ' ');
+document.getElementById('lezen').onclick = (e) => { const leest = kraan > 0; naar(leest ? 0 : 1, leest ? 0.3 : 1); e.target.textContent = leest ? 'Het kind is klaar' : 'Nu leest het kind'; };
 for (const [soort, kop] of Object.entries(KOPPEN)) {
   const vak = document.getElementById('alles'); vak.append(el('h2', kop));
-  for (const [naam, [k, uitleg, paden]] of Object.entries(LIJST.geluid)) {
+  for (const [naam, [k, uitleg, paden]] of Object.entries(L.geluid)) {
     if (k !== soort) continue;
     const rij = el('div', '', 'rij'), kort = naam.split('/').pop(); let beurt = 0;
     rij.append(speelknop(kort, uitleg + (paden.length > 1 && soort !== 'muziek' ? ` (${paden.length} soorten, tik vaker)` : ''), (b) => {
-      if (soort === 'muziek') rond(paden, LIJST.duur[kort], 0.8); else if (soort === 'sfeer') rond(paden, LIJST.ronde, 0.8);
+      if (soort === 'muziek') rond(paden, L.muziek[kort].duur, 0.8); else if (soort === 'sfeer') rond(paden, L.sfeer[kort], 0.8);
       else klink(paden[beurt++ % paden.length]).onended = () => { if (knop === b) stil(); };
     }));
     const vakje = el('div', '', 'oordeel'), keuzes = ['goed', 'twijfel', 'weg'].map((w) => { const b = el('button', w, w === 'weg' ? 'weg' : ''); b.setAttribute('aria-label', `${kort}: ${w}`);

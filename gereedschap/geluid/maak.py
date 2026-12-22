@@ -7,18 +7,22 @@ Daarna: keur.py (meet de gemaakte bestanden na) en luister.html (een mens luiste
 """
 import json, os, sys
 from multiprocessing import Pool
-import effecten, muziek, sfeer
+import effecten, muziek, plekken, sfeer
 from klank import *
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 UIT = os.path.join(HIER, '../../spel/geluid')
+# Wel een recept, niet in het spel: op de plekken klinkt geen muziek (de eigenaar), en regen valt er nog nergens.
+THUIS = {'muziek/' + n for n in muziek.STUKKEN if n not in ('titel', 'feest')} | {'sfeer/regen'}
 
 def werk():
     """(pad onder spel/geluid zonder .ogg, soort, uitleg, naam, deel)"""
     for naam, (soort, uitleg, keer, _) in effecten.LIJST.items():
         for i in range(keer): yield (naam if keer == 1 else '%s_%d' % (naam, i + 1), soort, uitleg, naam, i)
-    for naam, (uitleg, _, _) in sfeer.LIJST.items(): yield ('sfeer/' + naam, 'sfeer', uitleg, naam, 0)
+    for naam, (uitleg, *_) in sfeer.LIJST.items():
+        if 'sfeer/' + naam not in THUIS: yield ('sfeer/' + naam, 'sfeer', uitleg, naam, 0)
     for naam, s in muziek.STUKKEN.items():
+        if 'muziek/' + naam in THUIS: continue
         for deel in s['delen']: yield ('muziek/%s_%s' % (naam, deel), 'muziek', s['uitleg'], naam, deel)
 
 def bak(w):
@@ -27,7 +31,7 @@ def bak(w):
     x = muziek.maak(naam, deel) if soort == 'muziek' else sfeer.maak(naam) if soort == 'sfeer' else effecten.maak(naam, deel)
     boven = lambda f: 10 * np.log10(np.mean(filter_(x, 'high', f, 4) ** 2) / np.mean(x * x) + 1e-12)
     if soort == 'muziek': hz, q = 22050, 0
-    elif soort == 'sfeer': hz, q = (16000, 1) if boven(7500) < -35 else (22050, 0)
+    elif soort == 'sfeer': hz, q = 12000 if boven(4500) < -35 else 16000, 0        # het dak ligt bij 7 kHz
     else: hz, q = 32000 if boven(10500) > -14 else 24000, 0
     if soort != 'sfeer': x = np.pad(x, n_(0.005))      # ruimte voor de inpakker, anders begint of eindigt een tik met een sprong
     schrijf(os.path.join(UIT, pad + '.ogg'), x, hz, q)
@@ -42,13 +46,14 @@ if __name__ == '__main__':
     with Pool() as p: p.map(bak, doen, 1)
     # Wat het spel moet weten. Bestanden die niet meer in de lijst staan gaan weg.
     lijst = {'geluiden': {n: [s, k] for n, (s, _, k, _) in effecten.LIJST.items()},
-        'sfeer': {'ronde': sfeer.RONDE, 'namen': list(sfeer.LIJST)},
-        'muziek': {n: {'duur': muziek.duur(n), 'delen': list(s['delen'])} for n, s in muziek.STUKKEN.items()}}
+        'luidheid': effecten.LUIDHEID, 'in_spel': plekken.IN_SPEL, 'los': plekken.LOS, 'eigen': plekken.EIGEN, 'plekken': plekken.PLEKKEN,
+        'sfeer': {n: ronde for n, (_, ronde, *_) in sfeer.LIJST.items() if 'sfeer/' + n not in THUIS},
+        'muziek': {n: {'duur': muziek.duur(n), 'delen': list(s['delen'])} for n, s in muziek.STUKKEN.items() if 'muziek/' + n not in THUIS}}
     with open(os.path.join(UIT, 'lijst.json'), 'w') as f: json.dump(lijst, f, indent=1, ensure_ascii=False)
     uitleg = {}
     for pad, soort, tekst, naam, _ in alles: uitleg.setdefault(('muziek/' if soort == 'muziek' else 'sfeer/' if soort == 'sfeer' else '') + naam, [soort, tekst, []])[2].append(pad)
     with open(os.path.join(HIER, 'lijst.js'), 'w') as f:
-        f.write('// Gemaakt door maak.py, voor luister.html\nwindow.LIJST = %s;\n' % json.dumps({'geluid': uitleg, 'ronde': sfeer.RONDE, 'duur': {n: muziek.duur(n) for n in muziek.STUKKEN}}, indent=1, ensure_ascii=False))
+        f.write('// Gemaakt door maak.py, voor luister.html\nwindow.LIJST = %s;\n' % json.dumps({**lijst, 'geluid': uitleg}, indent=1, ensure_ascii=False))
     goed = {w[0] + '.ogg' for w in alles}
     for map_, _, bestanden in os.walk(UIT):
         for b in bestanden:

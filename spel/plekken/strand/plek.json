@@ -42,7 +42,7 @@
  ],
  "verstop":[
   {"id":"bij_hout","x":62,"z":70,"y":0,"achter":""},
-  {"id":"bij_poel","x":97,"z":66,"y":0,"achter":""},
+  {"id":"op_zand","x":80,"z":60,"y":0,"achter":""},
   {"id":"bij_kasteel","x":138,"z":92,"y":0,"achter":""},
   {"id":"bij_bord","x":57,"z":36,"y":0,"achter":""},
   {"id":"badlaken","x":92,"z":138,"y":0,"achter":""}

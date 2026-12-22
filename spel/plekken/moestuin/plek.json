@@ -43,7 +43,7 @@
   {"id":"bij_muur","x":64,"z":82,"y":0,"achter":""},
   {"id":"bij_pompoen","x":79,"z":67,"y":0,"achter":""},
   {"id":"bij_sla","x":133,"z":81,"y":0,"achter":"sla"},
-  {"id":"bij_bord","x":118,"z":116,"y":0,"achter":"tuinbord"}
+  {"id":"bij_pad","x":67,"z":99,"y":0,"achter":""}
  ],
  "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[171,138,50],[45,271,60]]}
 }
