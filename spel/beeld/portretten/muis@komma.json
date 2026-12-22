@@ -1,0 +1,32 @@
+{
+ "platen":{
+  "muis@komma/blij/0":{"x":0,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/blij/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/blij/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/blij/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/boos/0":{"x":356,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/boos/1":{"x":445,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/boos/2":{"x":534,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/boos/dicht":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/denkt/0":{"x":89,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/denkt/1":{"x":178,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/denkt/2":{"x":267,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/denkt/dicht":{"x":356,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/lacht/0":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/lacht/1":{"x":534,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/lacht/2":{"x":0,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/lacht/dicht":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/neutraal/0":{"x":89,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/neutraal/1":{"x":178,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/neutraal/2":{"x":267,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/neutraal/dicht":{"x":356,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/schrik/0":{"x":445,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/schrik/1":{"x":534,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/schrik/2":{"x":0,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/schrik/dicht":{"x":89,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/sip/0":{"x":178,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/sip/1":{"x":267,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/sip/2":{"x":356,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "muis@komma/sip/dicht":{"x":445,"y":294,"b":88,"h":97,"dx":-44,"dy":-96}
+ }
+}

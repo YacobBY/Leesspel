@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## Wie er in het spel rondloopt. Elke regel wordt gebakken naar spel/beeld/dieren.png en portretten.png, onder de naam <dier> of
+## Wie er in het spel rondloopt. Elke regel wordt gebakken naar spel/beeld/dieren/ en spel/beeld/portretten/, een vel per <dier> of
 ## <dier>@<pak>. Een bijfiguur erbij: een regel hier, dan `bak.sh dieren` en `bak.sh portretten`.
 ## pak = kostuum (gasten_kostuum.gd, of een oud kostuum uit personeel.gd), vacht = kleuren (personeel.gd VACHT),
 ## trek = eigen gezicht: vlek bles sproet blos wimper wenkbrauw grijs baard snor krulsnor tand tong effen slaperig.

@@ -1,0 +1,32 @@
+{
+ "platen":{
+  "kangoeroe@bakker/blij/0":{"x":0,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/blij/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/blij/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/blij/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/boos/0":{"x":356,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/boos/1":{"x":445,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/boos/2":{"x":534,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/boos/dicht":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/denkt/0":{"x":89,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/denkt/1":{"x":178,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/denkt/2":{"x":267,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/denkt/dicht":{"x":356,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/lacht/0":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/lacht/1":{"x":534,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/lacht/2":{"x":0,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/lacht/dicht":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/neutraal/0":{"x":89,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/neutraal/1":{"x":178,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/neutraal/2":{"x":267,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/neutraal/dicht":{"x":356,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/schrik/0":{"x":445,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/schrik/1":{"x":534,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/schrik/2":{"x":0,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/schrik/dicht":{"x":89,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/sip/0":{"x":178,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/sip/1":{"x":267,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/sip/2":{"x":356,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@bakker/sip/dicht":{"x":445,"y":294,"b":88,"h":97,"dx":-44,"dy":-96}
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "platen":{
+  "poes@molenaar/blij/0":{"x":0,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/blij/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/blij/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/blij/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/boos/0":{"x":356,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/boos/1":{"x":445,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/boos/2":{"x":534,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/boos/dicht":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/denkt/0":{"x":89,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/denkt/1":{"x":178,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/denkt/2":{"x":267,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/denkt/dicht":{"x":356,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/lacht/0":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/lacht/1":{"x":534,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/lacht/2":{"x":0,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/lacht/dicht":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/neutraal/0":{"x":89,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/neutraal/1":{"x":178,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/neutraal/2":{"x":267,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/neutraal/dicht":{"x":356,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/schrik/0":{"x":445,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/schrik/1":{"x":534,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/schrik/2":{"x":0,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/schrik/dicht":{"x":89,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/sip/0":{"x":178,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/sip/1":{"x":267,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/sip/2":{"x":356,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "poes@molenaar/sip/dicht":{"x":445,"y":294,"b":88,"h":97,"dx":-44,"dy":-96}
+ }
+}

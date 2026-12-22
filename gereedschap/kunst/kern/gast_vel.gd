@@ -90,9 +90,10 @@ func _overzicht(naam: String, hs: Array, map: String, beeld: String, uit: String
 	var breed := per * (4 * tb + 8) + 8
 	var ph := 97 * 2 + 8
 	var img := _leeg(breed, 8 + ph + rijen * (th + 4) + 8 + ceili(hs.size() / 5.0) * (VH + 4) + 8)
-	if FileAccess.file_exists(beeld + "/portretten.json"):
-		var pl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(beeld + "/portretten.json")).platen
-		var bl := Image.load_from_file(beeld + "/portretten.png")
+	var vel := "%s/portretten/%s" % [beeld, naam]
+	if FileAccess.file_exists(vel + ".json"):
+		var pl: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(vel + ".json")).platen
+		var bl := Image.load_from_file(vel + ".png")
 		var i := 0
 		for g in ["neutraal/0", "blij/1", "sip/0", "schrik/2", "denkt/0", "boos/0", "lacht/2"]:
 			var q = pl.get("%s/%s" % [naam, g])

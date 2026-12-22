@@ -223,7 +223,7 @@ somt ze op. Laden gaat met `spel/kern/platen.gd`. Naast de afspraken staat er in
 
 Wie er rondloopt staat in `kern/gasten_rollen.gd`. Dieren worden getekend op het raster van `kern/gasten.gd` (hond 66 x 62 px) en daarna door
 `kern/gasten_maat.gd` opnieuw opgebouwd op `MAAT`, dus een pixel van een dier is even groot als een van het decor. Voetpunt, `anker` en
-`loop` in `dieren.json` rekenen mee; portretten niet. Andere maat? Verander `MAAT`, draai `bak.sh dieren`, en kijk naar de ogen: die
+`loop` in de `.json` van het dier rekenen mee; portretten niet. Andere maat? Verander `MAAT`, draai `bak.sh dieren`, en kijk naar de ogen: die
 zijn in pixels getekend in `kern/gasten_oog.gd`. Een eigen beestje even klein maken: `Maat.bouw(voxels, Maat.om_nul())`, zie de eend van de vijver.
 De kangoeroe (`kern/gast/kangoeroe_rond.gd`, gladde vormen; `kern/gasten_kangoeroe.gd` is zijn oude lijf van voxels) staat rechtop en is met zijn oren of koksmuts ongeveer 70 px hoog: laat boven zijn staplek ruimte. Hij draagt
 dingen in zijn voorpootjes (`anker` "bek"), en heeft een eigen grapje: `buidelA buidelM buidelB buidelM` achter elkaar haalt een koekje uit de buidel en stopt

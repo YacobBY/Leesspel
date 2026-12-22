@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## Bakt een nieuw dier (kern/dieren/<id>.gd) naar een eigen vel, en kijkt het na. `bak.sh dier <id>` en `bak.sh portret <id>`.
-##   dieren/<id>.png + .json      platen <id>/<houding>/<richting 0..3>, rollen en anker zoals in dieren.json
+##   dieren/<id>.png + .json      platen <id>/<houding>/<richting 0..3>, rollen en anker van dat dier
 ##   portretten/<id>.png + .json  platen <id>/<gevoel>/<mond 0|1|2|dicht>
-## Het spel vindt ze vanzelf (Platen kijkt eerst in dieren.json en dan hier).
+## Het spel vindt ze vanzelf (Platen zoekt op naam; onderdelen/dieren.gd maakt dezelfde vellen voor de dieren uit gasten_rollen.gd).
 const Dier := preload("res://kern/dier.gd")
 const Portret := preload("res://kern/dier_portret.gd")
 const Atlas := preload("res://kern/gasten_atlas.gd")

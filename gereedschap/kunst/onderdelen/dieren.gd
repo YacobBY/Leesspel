@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## spel/beeld/dieren.png + dieren.json: alle dieren, bijfiguren, maatjes en kleine beestjes in de wereld. `bak.sh dieren`
+## Alle dieren, bijfiguren, maatjes en kleine beestjes in de wereld. `bak.sh dieren`
+##   spel/beeld/dieren/<dier>[@<pak>].png + .json   een vel per dier in een pak: platen, rollen en anker van dat dier
+##   spel/beeld/dieren.png + .json                  de beestjes, en de rollen van iedereen
 ##   platen     <dier>[@<pak>]/<houding>/<richting 0..3>  en  <beest>[@<kleur>]/<houding>/<richting>
 ##   rollen     naam -> {dier, pak, loop: [voxels per tik, stap, wip]}; loop: gang += voxels / (stap * 16), beeld loopA M B M
 ##   beestjes   naam -> {houdingen, ms (hoelang een beeldje duurt)}
@@ -41,4 +43,4 @@ static func bak(uit: String) -> void:
 					var p := Beestjes.plaat(naam, h, d)
 					at.zet("%s/%s/%d" % [naam, h, d], p.img, p.dx, p.dy)
 				for d in 4: at.ook("%s/%s/%d" % [naam, h, d], "%s/%s/%d" % [naam, h, Beestjes.richting(b, d)])
-	at.bewaar(uit, "dieren", 3072, {"rollen": rollen, "beestjes": beestjes, "anker": anker})
+	at.bewaar_los(uit, "dieren", 768, beestjes.keys(), {"rollen": rollen, "beestjes": beestjes, "anker": anker})

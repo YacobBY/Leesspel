@@ -19,6 +19,43 @@ func zet(naam: String, img: Image, dx: int, dy: int) -> void:
 func ook(naam: String, van: String) -> void:
 	if _namen.has(van) and not _namen.has(naam): _namen[naam] = _namen[van]
 
+## Een vel per dier in een pak: <uit>/<atlas>/<dier>[@<pak>].png + .json, zoals kern/dier_bak.gd dat ook doet. Het spel laadt zo alleen wie er
+## in beeld komt; alles op een vel kostte op de telefoon 58 MB. `samen`: deze namen blijven samen op <uit>/<atlas>.png (de beestjes).
+func bewaar_los(uit: String, atlas: String, breed: int, samen: Array = [], erbij := {}) -> void:
+	var groep := {}
+	for n: String in _namen:
+		var wie := n.get_slice("/", 0)
+		if not groep.has(wie): groep[wie] = []
+		groep[wie].append(n)
+	DirAccess.make_dir_recursive_absolute("%s/%s" % [uit, atlas])
+	var rest: Object = new_leeg()
+	for wie: String in groep:
+		var at: Object = rest if wie in samen else new_leeg()
+		for n: String in groep[wie]: at.zet(n, _beeld[_namen[n][0]], _namen[n][1], _namen[n][2])
+		if wie in samen: continue
+		var eigen := {}
+		if erbij.get("rollen", {}).has(wie): eigen["rollen"] = {wie: erbij["rollen"][wie]}
+		if erbij.has("anker") and not wie.contains("@"):
+			eigen["anker"] = {}
+			for k: String in erbij["anker"]: if k.get_slice("/", 0) == wie: eigen["anker"][k] = erbij["anker"][k]
+			if eigen["anker"].is_empty(): eigen.erase("anker")
+		at.bewaar("%s/%s" % [uit, atlas], wie, breed, eigen)
+	var gedeeld := erbij.duplicate()
+	gedeeld.erase("anker")
+	if not samen.is_empty(): rest.bewaar(uit, atlas, breed, gedeeld)
+
+static func new_leeg() -> Object: return (load("res://kern/gasten_atlas.gd") as GDScript).new()
+
+## Een vel dat er al is, om opnieuw in te delen.
+static func lees(pad: String) -> Object:
+	var at := new_leeg()
+	var vel := Image.load_from_file(pad + ".png")
+	var platen: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pad + ".json"))["platen"]
+	for n: String in platen:
+		var p: Dictionary = platen[n]
+		at.zet(n, vel.get_region(Rect2i(p.x, p.y, p.b, p.h)), int(p.dx), int(p.dy))
+	return at
+
 ## Schrijft <uit>/<atlas>.png en .json; `erbij` zijn extra sleutels naast "platen".
 func bewaar(uit: String, atlas: String, breed: int, erbij := {}) -> void:
 	var platen := {}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbpjvght4qwtu"
-path="res://.godot/imported/portretten.png-181cb6ae03a7dda77b8a650d5e8fa259.ctex"
+uid="uid://b83wetpn43jsb"
+path="res://.godot/imported/vos@speler.png-efa4257c20779268e6582df1b030ce64.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://beeld/portretten.png"
-dest_files=["res://.godot/imported/portretten.png-181cb6ae03a7dda77b8a650d5e8fa259.ctex"]
+source_file="res://beeld/dieren/vos@speler.png"
+dest_files=["res://.godot/imported/vos@speler.png-efa4257c20779268e6582df1b030ce64.ctex"]
 
 [params]
 

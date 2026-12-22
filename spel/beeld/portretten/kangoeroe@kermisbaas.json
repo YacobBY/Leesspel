@@ -1,0 +1,32 @@
+{
+ "platen":{
+  "kangoeroe@kermisbaas/blij/0":{"x":0,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/blij/1":{"x":89,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/blij/2":{"x":178,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/blij/dicht":{"x":267,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/boos/0":{"x":356,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/boos/1":{"x":445,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/boos/2":{"x":534,"y":0,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/boos/dicht":{"x":0,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/denkt/0":{"x":89,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/denkt/1":{"x":178,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/denkt/2":{"x":267,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/denkt/dicht":{"x":356,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/lacht/0":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/lacht/1":{"x":534,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/lacht/2":{"x":0,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/lacht/dicht":{"x":445,"y":98,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/neutraal/0":{"x":89,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/neutraal/1":{"x":178,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/neutraal/2":{"x":267,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/neutraal/dicht":{"x":356,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/schrik/0":{"x":445,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/schrik/1":{"x":534,"y":196,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/schrik/2":{"x":0,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/schrik/dicht":{"x":89,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/sip/0":{"x":178,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/sip/1":{"x":267,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/sip/2":{"x":356,"y":294,"b":88,"h":97,"dx":-44,"dy":-96},
+  "kangoeroe@kermisbaas/sip/dicht":{"x":445,"y":294,"b":88,"h":97,"dx":-44,"dy":-96}
+ }
+}
