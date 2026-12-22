@@ -98,14 +98,30 @@ async function klopt(bytes, sha) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return [...h].map((b) => b.toString(16).padStart(2, '0')).join('') === sha;
 }
-async function pakUit(bytes) {
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+// Het model is 40 MB, ingepakt ook. Zulke stukken gaan niet via een Blob of een tweede kopie, en zijn weg zodra ze niet meer nodig zijn:
+// de browser ruimt ze anders pas minuten later op, en dan zit er op een telefoon ruim 100 MB te veel in het geheugen.
+const laatLos = (bytes) => { try { bytes.buffer.transfer?.(0); } catch { /* dan ruimt de browser hem later op */ } };
+/** Een stroom gzip -> de bytes van het uitgepakte bestand `uit`. Is hij korter, langer of kapot, dan is het een fout. */
+async function pakUit(stroom, uit) {
+  const vol = new Uint8Array(uit.bytes), lezer = stroom.pipeThrough(new DecompressionStream('gzip')).getReader();
+  let n = 0;
+  for (;;) {
+    const { done, value } = await lezer.read();
+    if (done) break;
+    vol.set(value, n); n += value.length;
+  }
+  if (n !== uit.bytes) throw new Error(`uitgepakt ${n} van ${uit.bytes} bytes`);
+  return vol;
+}
+function alsStroom(bytes) {
+  let n = 0;
+  return new ReadableStream({ pull(s) { if (n >= bytes.length) s.close(); else { s.enqueue(bytes.slice(n, n + 262144)); n += 262144; } } });
 }
 
 let teGaan = 0, binnen = 0, uitOpslag = true;
 /** Haalt een bestand van het net. Valt de lijn weg, dan gaat hij verder waar hij was. */
-async function download(url, bytes, vers) {
-  const stukken = [];
+async function download(url, bytes, ruimte, vers) {
+  const uit = new Uint8Array(ruimte);
   let n = 0, fout;
   for (let keer = 0; keer < 4; keer++) {
     if (keer) await slaap(500 * 3 ** (keer - 1));
@@ -114,21 +130,19 @@ async function download(url, bytes, vers) {
     try {
       const r = await fetch(url, { signal: af.signal, cache: vers ? 'reload' : 'default', headers: n ? { Range: `bytes=${n}-` } : {} });
       if (!r.ok) { const e = new Error(`${url.split('/').pop()}: ${r.status}`); e.vast = r.status === 404; throw e; }
-      if (n && r.status !== 206) { binnen -= n; n = 0; stukken.length = 0; }
+      if (n && r.status !== 206) { binnen -= n; n = 0; }
       const lezer = r.body.getReader();
       for (;;) {
         const { done, value } = await lezer.read();
         clearTimeout(wekker);
         if (done) break;
         wekker = setTimeout(() => af.abort(), 30000);        // een halve minuut niets: opnieuw proberen
-        stukken.push(value); n += value.length; binnen += value.length;
+        if (n + value.length > ruimte) { af.abort(); return uit.subarray(0, n); }      // een ander bestand; dat ziet de controle van haal()
+        uit.set(value, n); n += value.length; binnen += value.length;
         postMessage({ soort: 'voortgang', binnen: Math.min(binnen, teGaan), totaal: teGaan });
       }
       if (n < bytes) throw new Error(`${url.split('/').pop()}: ${n} van ${bytes} bytes`);
-      const uit = new Uint8Array(n);
-      let o = 0;
-      for (const s of stukken) { uit.set(s, o); o += s.length; }
-      return uit;
+      return uit.subarray(0, n);
     } catch (e) { fout = e; if (e.vast) break; } finally { clearTimeout(wekker); }
   }
   throw fout;
@@ -139,20 +153,26 @@ async function haal(map, b) {
   // Op naam en inhoud, niet op adres: de proefpagina en het spel delen zo een kopie, en een nieuwe versie komt altijd binnen.
   const sleutel = new URL(`/leesspel-oor/${b.naam}?${b.sha}`, location.origin).href;
   const ligt = await kas?.match(sleutel).catch(() => null);
-  if (ligt) {
+  if (ligt && b.uit) {
+    const bytes = await pakUit(ligt.body, b.uit).catch(() => null);       // beschadigd: opnieuw ophalen
+    if (bytes) return bytes;
+  } else if (ligt) {
     const bytes = new Uint8Array(await ligt.arrayBuffer());
-    if (bytes.length === b.bytes) return b.uit ? pakUit(bytes) : bytes;
+    if (bytes.length === b.bytes) return bytes;
   }
   uitOpslag = false;
   teGaan += b.bytes;
   for (const vers of [false, true]) {
-    const bytes = await download(`${map}${b.naam}?${b.sha.slice(0, 12)}`, Math.min(b.bytes, b.uit?.bytes ?? Infinity), vers);
+    const bytes = await download(`${map}${b.naam}?${b.sha.slice(0, 12)}`, Math.min(b.bytes, b.uit?.bytes ?? Infinity), Math.max(b.bytes, b.uit?.bytes ?? 0), vers);
     if (await klopt(bytes, b.sha)) {
       if (kas) {
         await kas.put(sleutel, new Response(bytes)).catch(() => {});       // geen plek: dan de volgende keer opnieuw ophalen
         for (const k of await kas.keys()) if (new URL(k.url).pathname === new URL(sleutel).pathname && k.url !== sleutel) kas.delete(k);
       }
-      return b.uit ? pakUit(bytes) : bytes;
+      if (!b.uit) return bytes;
+      const vol = await pakUit(alsStroom(bytes), b.uit);
+      laatLos(bytes);
+      return vol;
     }
     if (b.uit && await klopt(bytes, b.uit.sha)) return bytes;             // de server pakte het al uit
     binnen -= bytes.length;
@@ -176,7 +196,9 @@ async function laad(m) {
     wasm(draden > 1 ? 'tinyasr-mt' : 'tinyasr'), haal(m.modellen, m.bestanden.vad), haal(m.modellen, m.bestanden.model),
   ]);
   x = (draden > 1 && await metDraden(code, draden)) || await metEenDraad(draden > 1 ? await wasm('tinyasr') : code);
-  const a = put(model), v = put(vad), fout = x.tinyasr_alloc(256);
+  const a = put(model);
+  laatLos(model);
+  const v = put(vad), fout = x.tinyasr_alloc(256);
   M = x.tinyasr_load(a[0], a[1], v[0], v[1], fout, 256);
   vrij(a); vrij(v);
   const e = str(fout); x.tinyasr_dealloc(fout, 256);
