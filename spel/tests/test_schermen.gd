@@ -56,7 +56,7 @@ func test_elk_blad_past() -> void:
 	for maat: Vector2i in TELEFOONS + TABLETS:
 		var h := await hoofd(maat)
 		Staat.plek = "markt"
-		for q: Array in [["hoe", {}], ["hoe", {"eerste": true}], ["kiesdier", {"spelers": spelers}], ["kies", {}], ["naam", {}], ["spellen", {}], ["kleerkast", {"speler": "vos"}], ["rust", {}], ["boekje", {}], ["ophalen", {"vol": true}]]:
+		for q: Array in [["luister", {}], ["luister", {"nee": true}], ["kiesdier", {"spelers": spelers}], ["kies", {}], ["naam", {}], ["spellen", {}], ["kleerkast", {"speler": "vos"}], ["rust", {}], ["boekje", {}], ["ophalen", {"vol": true}]]:
 			var b := h.leg_op(q[0], q[1])
 			await beelden(4)
 			past(h, "%s %s" % [q[0], maat])
