@@ -48,7 +48,7 @@ class Knop extends Button:
 		resized.connect(func() -> void:
 			_rond.position = Vector2(18.0, roundf((size.y - _rond.size.y) * 0.5) - 2.0)
 			kolom.position = Vector2(_rond.position.x + _rond.size.x + 14.0, 8.0)
-			kolom.size = Vector2(BREED - 126.0, size.y - 20.0)
+			kolom.size = Vector2(size.x - 126.0, size.y - 20.0)
 			pivot_offset = size * 0.5)
 		var v := PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2(14, 8), 5, 5)
 		var in_ := PixelVak.maak(Stijl.PAPIER.lerp(Stijl.RAND, 0.1), Stijl.RAND, Vector2(14, 8), 0, 5)
@@ -135,22 +135,23 @@ func _vol(c: Control) -> Control:
 ## Van boven naar beneden: Komma, de ballon waar hij overheen kijkt, de knop, en `verder`.
 func _leg() -> void:
 	var v := veilig()
-	var links := roundf((size.x - BREED) * 0.5)
+	var breed := vel(BREED)                         # op een tablet groeit het mee
+	var links := roundf((size.x - breed) * 0.5)
 	var hoogst := 0.0                               # de hoogste ballon: dan verspringt er niets
-	for t: String in TEKST.values(): hoogst = maxf(hoogst, SpreekBallon.hoogte(t, BREED))
+	for t: String in TEKST.values(): hoogst = maxf(hoogst, SpreekBallon.hoogte(t, breed))
 	var komma := PratendPortret.GEZICHT * KOMMA_PX
 	var y := v.position.y + maxf(8.0, (v.size.y - komma - hoogst - HOOG - 2.0 * TUSSEN - LeesRonde.KNOP_HOOG) * 0.4)
 	_komma.maat(KOMMA_PX)
 	_komma.position = Vector2((size.x - PratendPortret.BREED * KOMMA_PX) * 0.5, y).round()
 	y = roundf(y + komma)
-	_ballon.size = Vector2(BREED, SpreekBallon.hoogte(_ballon.tekst(), BREED))
+	_ballon.size = Vector2(breed, SpreekBallon.hoogte(_ballon.tekst(), breed))
 	_ballon.position = Vector2(links, y)
 	_ballon.punt = 0.5
 	y += hoogst + TUSSEN
 	_knop.position = Vector2(links, y)
-	_knop.size = Vector2(BREED, HOOG)
+	_knop.size = Vector2(breed, HOOG)
 	_verder.position = Vector2(links, y + HOOG + TUSSEN)
-	_verder.size = Vector2(BREED, LeesRonde.KNOP_HOOG)
+	_verder.size = Vector2(breed, LeesRonde.KNOP_HOOG)
 
 func _zeg(soort: String, gevoel: String) -> void:
 	_komma.zet(WIE if PratendPortret.plaat_van(WIE) != "" else "muis@komma", gevoel)

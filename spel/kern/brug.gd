@@ -51,6 +51,12 @@ func uit_adres(naam: String) -> String:
 	var w = JavaScriptBridge.eval("new URLSearchParams(location.search).get(%s) || ''" % JSON.stringify(naam), true)
 	return w if w is String else ""
 
+## Zoveel eenheden is het spel breed: 360 op een telefoon, meer op een tablet (leesSchil.leg in web/shell.html). 0 = er is geen pagina.
+func breed() -> int:
+	if _js == null: return 0
+	var w = JavaScriptBridge.eval("window.leesSchil && window.leesSchil.eenheden || 0", true)
+	return int(w) if w is float or w is int else 0
+
 func _van_js(args: Array) -> void:
 	if args.size() > 0 and args[0] is String: _rij.append(args[0])
 

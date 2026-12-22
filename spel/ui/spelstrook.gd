@@ -84,7 +84,8 @@ func top() -> float:
 
 ## Het vrije deel van het vel.
 func ruimte() -> Rect2:
-	return Rect2(12.0, top() + 12.0, size.x - 24.0, size.y - Hoofd.randen[3] - top() - 24.0)
+	var zij := maxf(12.0, roundf((size.x - Gesprek.BREEDST) * 0.5))
+	return Rect2(zij, top() + 12.0, size.x - 2.0 * zij, size.y - Hoofd.randen[3] - top() - 24.0)
 
 func zet_hint(ja: bool) -> void:
 	_hint.visible = ja
@@ -222,10 +223,11 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 
 	func _plaats(deel_: float) -> void:
 		if strook.wijs.is_valid() and _spreker != "":
-			_ballon.punt = clampf((float(strook.wijs.call(_spreker)) - MARGE) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
+			_ballon.punt = clampf((float(strook.wijs.call(_spreker)) - _zij()) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
 		super(deel_)
 
 	func _op_maat() -> void:
+		super()
 		_vel.custom_minimum_size.y = size.y - strook.top()
 		_kies_pixel()
 

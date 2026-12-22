@@ -28,6 +28,8 @@ extends Scherm
 ## Een Control in de groep "tas_doel" is waar de spullen heen vliegen. Knoppen en panelen over de wereld heen: `hang_op(paneel)`.
 ##
 ## Het toneel is 270 kunstpixels breed en 360 hoog en vult de breedte. `onder()` is de vrije ruimte daaronder.
+## Een staande tablet is zelf 3 bij 4: daar vult het toneel het hele scherm en ligt het paneel over de onderrand. Dan schuift het toneel zoveel omhoog dat
+## alles wat te tikken is, en waar je kunt staan, in beeld is (`_zak`); loop je naar een rand, dan schuift het mee.
 
 signal getikt(ding_id: String)
 signal grapje_klaar(ding_id: String)
@@ -143,6 +145,11 @@ var _wacht_op_lezen: Ballon        ## een klikzin die het verhaal laat zeggen: e
 var _in_hand := ""
 var _spreker := ""                 ## het dier dat boven een blad uit moet komen
 var _til := 0.0                    ## eenheden die het toneel daarvoor omhoog is
+var _vrij_tot := INF               ## tot deze hoogte (eenheden) ligt er niets over het toneel; het paneel zegt het (zet_vrij)
+var _ballon_tot := INF             ## zegt het maatje iets, dan ligt zijn ballon ook nog over het toneel: tot hier (zet_vrij)
+var _zak := 0.0                    ## eenheden die het toneel omhoog is omdat het hoger is dan dat
+var _zak_hand := -1.0              ## zoveel rijen omhoog omdat het kind het toneel zelf verschoof, tot het weer gaat lopen; -1 = niet
+var _zak_rand := Vector3(0, 0, -INF)      ## de hoogste en de laagste rij die in beeld moet blijven, en wanneer dat uitgezocht is (_tijd)
 var _vorm: Speelvorm               ## een speelvorm die hier speelt (dekt = false)
 var _zoom := Vector3(1, 0, 1)      ## hoe groot nu, welke x (kunstpixels) dan midden in beeld komt, en hoe groot het wordt
 var _beeft := []                   ## [hoe ver, s, s geleden]
@@ -194,6 +201,7 @@ func begin(g: Dictionary) -> void:
 	Platen.vergeet_dieren(_dieren.values().map(func(n: Node2D) -> String: return n.plaat))
 	_vlug = false
 	_cam = _cam_doel
+	_zak = _zak_doel()
 	_zet_camera()
 	Geluid.sfeer(str(plek.get("geluid", "")))
 	_leven = Leven.leg(self)
@@ -350,7 +358,7 @@ func _zet_lampjes() -> void:
 func _leg() -> void:
 	if plek.is_empty(): return
 	_f = size.x / BREED
-	if HOOG * _f > size.y:                 # een scherm op zijn kant: hele stappen, en meer van een brede plek te zien
+	if HOOG * _f > size.y and size.x > size.y * 0.9:                 # een scherm op zijn kant: hele stappen, en meer van een brede plek te zien
 		var s := maxf(0.01, get_viewport().get_screen_transform().x.x)
 		_f = maxf(1.0, floorf(size.y * s / HOOG)) / s
 	var breed := minf(plek["maat"][0], size.x / _f)
@@ -358,6 +366,8 @@ func _leg() -> void:
 	_toneel.scale = Vector2(_f, _f)
 	_cam_doel = _klem(_cam_doel)
 	_cam = _klem(_cam)
+	_zak_rand.z = -INF
+	_zak = _zak_doel()
 	for k: String in ["links", "rechts"]:
 		if not _schuif.has(k):
 			var t := TextureRect.new()
@@ -368,7 +378,7 @@ func _leg() -> void:
 			_schuif[k] = t
 		var h: TextureRect = _schuif[k]
 		h.size = h.texture.get_size() * _f
-		h.position = _raam.position + Vector2(5.0 * _f if k == "links" else _raam.size.x - h.size.x - 5.0 * _f, HOOG * 0.40 * _f)
+		h.position = Vector2(_raam.position.x, 0.0) + Vector2(5.0 * _f if k == "links" else _raam.size.x - h.size.x - 5.0 * _f, minf(HOOG * _f, _vrij_tot) * 0.40)
 	_zet_camera()
 
 func _zicht() -> float:
@@ -384,13 +394,56 @@ func _zet_camera() -> void:
 	if not _beeft.is_empty(): _toneel.position += (_beeft[0] * sin(_beeft[2] * TAU * 10.0) * (1.0 - _beeft[2] / _beeft[1])).round() * _f
 	var breed := _raam.size.x * _zoom.x                    # van dichtbij: _zoom.y in het midden, zonder voorbij de rand te kijken
 	_raam.scale = Vector2(_zoom.x, _zoom.x)
-	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf(_til * s) / s)
+	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf(maxf(_til, _zak) * s) / s)
 	_lijst.position = Vector2(0.0, _raam.position.y + HOOG * _f * _zoom.x)
 	_lijst.size = Vector2(size.x, 2.0 * _f)
 	_zet_licht()
 	if _schuif.has("links"):
 		_schuif["links"].visible = _cam > 6.0
 		_schuif["rechts"].visible = _cam < plek["maat"][0] - _zicht() - 6.0
+
+## Tot hier (eenheden van boven) ligt er niets over het toneel. `ballon`: en zolang het maatje iets zegt tot hier; dan maakt het toneel plaats voor wie er staat.
+func zet_vrij(y: float, ballon := INF) -> void:
+	_ballon_tot = ballon
+	if y == _vrij_tot: return
+	_vrij_tot = y
+	if not plek.is_empty(): _leg()
+
+## Hoeveel het toneel omhoog moet als het hoger is dan de vrije ruimte: zo weinig dat het hoogste dat te tikken is in beeld blijft, en zo veel dat je
+## ziet waar je kunt staan. Je eigen dier gaat voor.
+func _zak_doel() -> float:
+	var vrij := minf(size.y, _vrij_tot) / _f
+	if minf(vrij, _ballon_tot / _f) >= HOOG or size.x > size.y * 0.9: return 0.0
+	if _tijd - _zak_rand.z > 700.0: _zak_rand = _zoek_rand()      # de regie zet onderweg andere dingen tikbaar
+	var rij := maxf(_zak_rand.x, _zak_rand.y - vrij)
+	var l := _leider()
+	if l != null and l.loopt(): _zak_hand = -1.0
+	if _zak_hand >= 0.0: rij = _zak_hand
+	elif l != null: rij = minf(maxf(rij, l.voet().y + 8.0 - vrij), l.voet().y - 52.0)
+	rij = clampf(rij, 0.0, maxf(0.0, HOOG - vrij))
+	if _ballon_tot < _vrij_tot and _zak_hand < 0.0:             # je ziet jezelf altijd, desnoods met een strook papier onder het toneel, zoals op een telefoon
+		for n: Node2D in [l, _volger()]: if n != null: rij = maxf(rij, minf(n.voet().y + 6.0, HOOG) - _ballon_tot / _f)
+	return rij * _f
+
+## Past niet alles wat te tikken is tegelijk in beeld (een kleine tablet met de balk van de browser)? Dan mag je het toneel ook omhoog en omlaag schuiven.
+func _zak_schuift() -> bool:
+	var vrij := minf(size.y, _vrij_tot) / _f
+	return vrij < HOOG and size.x <= size.y * 0.9 and _zak_rand.y - _zak_rand.x > vrij + 1.0
+
+func _zoek_rand() -> Vector3:
+	var hoogst := HOOG
+	var laagst := 0.0
+	var ding: Array = plek.get("grapjes", []).map(func(g: Dictionary) -> Rect2: return _vlak_ding(g["id"])) + _tikbaar().map(func(id: String) -> Rect2: return _vlak_ding(id))
+	for r: Rect2 in ding:
+		if not r.has_area(): continue
+		hoogst = minf(hoogst, r.get_center().y - 10.0)
+		laagst = maxf(laagst, r.get_center().y + 10.0)
+	for u: Dictionary in plek.get("uitgangen", []):
+		if not _pijlen.has(u["id"]): continue
+		hoogst = minf(hoogst, _pijlen[u["id"]].get_meta("px").y - 15.0)
+		laagst = maxf(laagst, minf(_pijlen[u["id"]].get_meta("px").y + 13.0, u["vlak"][1] + 16.0))      # een pijl naar voren schuift zelf omhoog
+	for s: Array in plek.get("staan", {}).values(): laagst = maxf(laagst, Platen.op_plek(plek, s[0], s[1]).y + 8.0)
+	return Vector3(hoogst, laagst, _tijd)
 
 func _kijk_camera(px: float) -> void:
 	_cam_doel = _klem(px - _zicht() * 0.5)
@@ -679,6 +732,8 @@ func _process(delta: float) -> void:
 	for id: String in _pijlen:
 		var p: Sprite2D = _pijlen[id]
 		p.position = p.get_meta("px") + p.get_meta("wijst") * hup
+		if _vrij_tot < INF:                                 # de tas ligt over de onderrand: de pijl naar voren blijft erboven, en links ook boven het maatje
+			p.position.y = minf(p.position.y, (_zak + _vrij_tot - (76.0 if (p.position.x - _cam) * _f < 100.0 else 0.0)) / _f - 14.0 + hup)
 	if not _druk.is_empty() and _druk["wat"] == "":
 		_druk["t"] += delta
 		if _druk["t"] > LANG and _druk["doel"] == "":
@@ -699,6 +754,10 @@ func _process(delta: float) -> void:
 	var til := _til_doel()
 	if absf(til - _til) > 0.3:
 		_til = lerpf(_til, til, 1.0 - exp(-9.0 * delta)) if not Hoofd.rust else til
+		_zet_camera()
+	var zak := _zak_doel() if minf(_vrij_tot, _ballon_tot) < HOOG * _f else 0.0
+	if absf(zak - _zak) > 0.3:
+		_zak = lerpf(_zak, zak, 1.0 - exp(-3.5 * delta)) if not Hoofd.rust else zak
 		_zet_camera()
 	if absf(_cam - _cam_doel) > 0.2:
 		_cam = lerpf(_cam, _cam_doel, 1.0 - exp(-5.5 * delta)) if not Hoofd.rust else _cam_doel
@@ -738,7 +797,7 @@ func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		if e.pressed:
 			_laat_los()
-			_druk = {"p": e.position, "doel": _wat(e.position), "t": 0.0, "cam": _cam, "wat": ""}
+			_druk = {"p": e.position, "doel": _wat(e.position), "t": 0.0, "cam": _cam, "zak": _zak / _f, "wat": ""}
 			_licht(_druk["doel"], true)
 		elif not _druk.is_empty():
 			var d := _druk
@@ -746,12 +805,15 @@ func _gui_input(e: InputEvent) -> void:
 			if d["wat"] == "": tik(d["p"])
 	elif e is InputEventMouseMotion and not _druk.is_empty():
 		# slepen schuift een brede plek; op een gewone plek is een vinger die wat glijdt gewoon een tik
-		if _druk["wat"] == "" and plek["maat"][0] > _zicht() + 1.0 and absf(e.position.x - _druk["p"].x) > SLEEP:
+		if _druk["wat"] == "" and (plek["maat"][0] > _zicht() + 1.0 and absf(e.position.x - _druk["p"].x) > SLEEP or absf(e.position.y - _druk["p"].y) > 1.6 * SLEEP and _zak_schuift()):
 			_licht(_druk["doel"], false)
 			_druk["wat"] = "sleep"
 		if _druk["wat"] == "sleep":
 			_cam_doel = _klem(_druk["cam"] - (e.position.x - _druk["p"].x) / _f)
 			_cam = _cam_doel
+			if _zak_schuift():
+				_zak_hand = clampf(_druk["zak"] - (e.position.y - _druk["p"].y) / _f, 0.0, HOOG - minf(size.y, _vrij_tot) / _f)
+				_zak = _zak_doel()
 			_zet_camera()
 
 func _laat_los() -> void:
@@ -1776,7 +1838,7 @@ func maat() -> float: return _f * _zoom.z
 func op_scherm(px: Vector2) -> Vector2: return _raam.get_transform() * _toneel.transform * px
 func van_scherm(p: Vector2) -> Vector2: return _naar_px(p)
 ## Wat er van de plek in beeld is als de camera stilstaat; kijk_op(x) zet hem met x in het midden.
-func zicht() -> Rect2: return Rect2(_cam_doel, 0.0, _zicht(), HOOG)
+func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f, _zicht(), minf(HOOG - _zak / _f, size.y / _f))
 func kijk_op(x: float) -> void: _kijk_camera(x)
 ## Alles `keer` zo groot, met x in het midden. Hele getallen, anders worden de pixels scheef.
 func van_dichtbij(keer: float, x := 0.0) -> void: _zoom = Vector3(_zoom.x, x if keer > 1.0 else _zoom.y, keer)

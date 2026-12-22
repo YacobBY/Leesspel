@@ -156,7 +156,9 @@ static func _als_set(l: Array) -> Dictionary:
 
 func _leg() -> void:
 	var v := veilig()
-	var s := minf(1.0, minf(v.size.x / _vel.size.x, v.size.y / _vel.size.y))
+	var past := minf(v.size.x / _vel.size.x, v.size.y / _vel.size.y)
+	var s := minf(1.0, past)
+	if ruim() and past > 1.0: s = heel(past)
 	_vel.scale = Vector2(s, s)
 	var over := v.size.y - _vel.size.y * s
 	_bord.visible = over > 76.0                 # boven de kaart, als daar plaats is

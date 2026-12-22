@@ -23,25 +23,26 @@ func begin(g: Dictionary) -> void:
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var heen := str(g.get("wat", "heen")) == "heen"
 	var v := veilig()
+	var zij := maxf(16.0, roundf((size.x - 520.0) * 0.5))      # op een tablet een kolom in het midden
 	var kop := Label.new()
 	kop.text = "Naar een bestand" if heen else "Uit een bestand"
 	kop.theme_type_variation = "Kop"
 	kop.add_theme_font_size_override("font_size", 24)
-	kop.position = Vector2(16.0, v.position.y + 14.0)
+	kop.position = Vector2(zij, v.position.y + 14.0)
 	add_child(kop)
 	var dicht := Button.new()
 	dicht.name = "dicht"
 	dicht.text = "Klaar"
 	dicht.theme_type_variation = "Zacht"
 	dicht.size = Vector2(84.0, 48.0)
-	dicht.position = Vector2(size.x - 100.0, v.position.y + 8.0)
+	dicht.position = Vector2(size.x - zij - 84.0, v.position.y + 8.0)
 	dicht.pressed.connect(func() -> void:
 		Geluid.speel("tik")
 		terug())
 	add_child(dicht)
 	var rol := ScrollContainer.new()
-	rol.position = Vector2(16.0, v.position.y + 68.0)
-	rol.size = Vector2(size.x - 32.0, v.end.y - rol.position.y)
+	rol.position = Vector2(zij, v.position.y + 68.0)
+	rol.size = Vector2(size.x - 2.0 * zij, v.end.y - rol.position.y)
 	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	add_child(rol)

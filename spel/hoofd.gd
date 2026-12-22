@@ -44,6 +44,7 @@ var _beelden: Array[float] = []
 
 func _ready() -> void:
 	nu = self
+	_zet_breed(Brug.breed())
 	theme = Stijl.thema()
 	_doek.color = Stijl.ROOM
 	_doek.visible = false
@@ -141,6 +142,7 @@ func leg_op(naam_: String, gegevens := {}) -> Scherm:
 		_meld_scherm()
 		if blad() != null: blad().show()
 	, CONNECT_ONE_SHOT)
+	b.set_meta("gegevens", gegevens)
 	b.begin(gegevens)
 	var stil := bool(gegevens.get("stil", false))
 	if not stil: Geluid.speel("blad")
@@ -295,7 +297,8 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 	match soort:
 		"terug": terug()
 		"randen":                # css-pixels -> eenheden
-			var f := size.x / maxf(1.0, float(b.get("breed", size.x)))
+			_zet_breed(int(b.get("maat", 0)))
+			var f := get_viewport_rect().size.x / maxf(1.0, float(b.get("breed", size.x)))
 			for i in 4: randen[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
 			randen_veranderd.emit()
 		"ga", "open":
@@ -305,6 +308,28 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			else: leg_op(str(b.get("naam")), b.get("gegevens", {}))
 		"doe": if OS.is_debug_build() and verhaal != null: verhaal.call("doe", b.get("gevolgen", []))      # alsof het verhaal dit laat gebeuren
 		"ping": Brug.stuur("pong", {"nr": b.get("nr", 0)})
+
+## Een tablet rechtop is breder dan 360 eenheden; elk scherm volgt daarna vanzelf zijn eigen maat (Scherm.ruim, Scherm.vel).
+func _zet_breed(b: int) -> void:
+	if b <= 0 or get_window().content_scale_size.x == b: return
+	get_window().content_scale_size = Vector2i(b, 640)
+	if scherm != null: _na_draaien.call_deferred()
+
+## De tablet is gedraaid (of het venster werd breder): wat zich niet zelf opnieuw legt komt er opnieuw, op dezelfde plek.
+const LIGT_VAST: Array[String] = ["kies", "kiesdier", "ouder", "bestand"]
+func _na_draaien() -> void:
+	var oud := blad()
+	if oud == null:
+		if naam == "titel" and not _wisselt: ga("titel")
+		return
+	if not oud.get_meta("naam") in LIGT_VAST: return
+	var b := _maak(oud.get_meta("naam"))
+	oud.hide()
+	_hang(_boven, b)
+	b.klaar.connect(func(u: Dictionary) -> void:                 # wie op het oude blad wacht krijgt het antwoord van het nieuwe
+		_weg(b)
+		oud.klaar.emit(u), CONNECT_ONE_SHOT)
+	b.begin(oud.get_meta("gegevens", {}))
 
 ## De terugknop: eerst het blad, dan het scherm, en anders naar de titel. Het spel sluit nooit.
 func terug() -> void:

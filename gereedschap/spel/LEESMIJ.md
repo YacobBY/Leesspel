@@ -17,7 +17,7 @@ Speel na elke wijziging zelf en **bekijk de foto's** (`tmp/spel/fotos/`; `vel.py
 dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. Handig:
 
     --doe 'open lezen {"zinnen":["Ik zie een vis."]}'    een scherm of blad los bekijken, zonder verhaal
-    --toestel tabblad                                    dezelfde telefoon met de adresbalk erbij (360 x 660)
+    --toestel tabblad                                    dezelfde telefoon met de adresbalk erbij (360 x 660); een maat mag ook: 768x1024 of 412x732@2.625
     --oor echt --wav opname.wav   --oor geen   --geenmic   --rem 1100000   --opslag stand.json
     --doe 'begin hond'                                   van de titel tot de eerste zin op de markt: de film overslaan, de naam lezen
     --doe 'beurt; mee 1; lees 2'                         Verder tikken tot het kind aan de beurt is; het leest de ballon hardop mee, en dan zin 2
@@ -29,6 +29,9 @@ dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. 
 
 Op de pagina zelf (ook voor een kind of een telefoon): `?meet=1` toont laadtijden, beeldtijd, rekentijd van het oor en geheugen in een
 hoek, `?scherp=2` tekent met minder pixels, `?oor=geen` is alles met tikken.
+
+**Elk scherm op elke maat**, ook de speelvormen: `maten.js --map tmp/x/web --uit tmp/x/maten --maten telefoons,tablets` (of `390x844,768x1024`, en `--alleen wereld,gesprek`). Heeft deze pc het druk, dan laat de grafische
+kaart los en meldt hij dat; op de andere machine: `ver.sh doe bash -c 'gereedschap/spel/export.sh debug tmp/x/web && node gereedschap/spel/maten.js --map tmp/x/web --uit tmp/terug/maten'`.
 
 **De automatische speler** speelt een hele aflevering uit, met tikken en het nep-oor, en vergelijkt na elke zet de vlaggen en de tas met het
 puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBook (echte grafische kaart), `--gl gpu` op de kaart van deze pc.
@@ -70,7 +73,7 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 | `spel/kern/pakket.gd` | haalt pakketten op en opent ze: `await Pakket.zorg(["p-dal"])`. Ook de losse woorden (als een verhaal begint), de dierentaal (`taal`, na de start) en de kleren van een dier (in een latere aflevering meteen, `Kleren.alvast`: dan krijg je je muts ook zonder internet) |
 | `spel/schermen/kies/`, `ophalen/` | alle verhalen op een blad (`Hoofd.nu.kies()`), en Komma die de tas inpakt zolang een verhaal binnenkomt (na 4 s met de knop `terug`). `Hoofd.start(id, "nieuw" of "verder")` haalt, zet het lopende verhaal aan de kant en begint |
 | `spel/schermen/titel/beeld`, `intro/beeld`, `einde/beeld`, en het plaatje in `spel/web/shell.html` | eigen beeld van titel, film, slotfeest en wachtvel, alles van `gereedschap/kunst/titel/bak.sh` (5 s) |
-| `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op tablet en laptop), `waker.js` en `sw.js` (koppen, offline, versie) |
+| `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op een liggend scherm), `waker.js` en `sw.js` (koppen, offline, versie) |
 | `spel/letters/` | Leesletter (Andika, ingekort met `letters.py`) en Nunito, met hun licenties |
 
 - **Aflevering 2 en verder** hebben `formaat` 2 (`tmp/plan/seizoen/MOTOR.md` 3); schrijf ze in de verhaaltaal (`SCHRIJVEN.md`). `verhaal/proef2/` gebruikt elke mogelijkheid een keer en is te
@@ -98,6 +101,10 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 - **De kleerkast** gaat open met `["blad", "kleerkast"]` (de spiegel), en met de knop `kast` onder de kaart: die staat er even als het kind iets kreeg, of op zijn eigen dier tikt. Een plaat `"kleed/slaapmuts"` bij een zin laat het stuk groot zien; na `["kleed", ...]` gaat dat vanzelf.
 - **Meer verhalen naast elkaar:** `Staat.wissel(id)` zet het lopende verhaal in `Staat.map()` + `verhaal_<id>.json` en haalt het andere terug. Wat over verhalen heen blijft staat in `Staat.boek`.
 - **Maten:** 1 eenheid = 1 css-pixel op 360 breed. Alles moet passen op 360 x 640. Een kunstpixel is 4/3 eenheid (`PixelVak.PX`).
+  Een telefoon is 360 eenheden breed (376 als de balken van de browser erbij staan), een staande tablet 480, 540 of 600, en altijd minstens 640 hoog (`leesSchil.leg` in `web/shell.html`, met een tabel in
+  `tmp/plan/STAAND.md`). Zet dus nooit een vaste 360 neer. In elk scherm: `ruim()` = een tablet, `vel(312.0)` = zo breed wordt iets dat op een telefoon 312 is, `heel(1.5)` = de grootste vergroting waarbij
+  kunstpixels hele schermpixels blijven. Op een tablet vult het toneel van de wereld het scherm en ligt de tas over de onderrand; `op_scherm()`, `zicht()` en `til()` rekenen daar al mee, dus een speelvorm hoeft niets te doen.
+  Bekijk elk nieuw scherm met `maten.js`, op een telefoon en op een tablet.
 - **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()` of zet je in de groep `tikbaar`, eigen toestand in `stand()`.
 - **De weg van een nieuw verhaal** staat in `Verhaal.speel()`: het blad `luister` (alleen als de microfoon nog niet mocht), `kiesdier`, het scherm `intro` (de film), het blad `lezen` met de naam van het
   verhaal, en dan de markt. `Staat.verhaal["intro"]` is pas waar als die naam gelezen is; wie eerder weggaat ziet de film nog eens.

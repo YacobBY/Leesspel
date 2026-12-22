@@ -70,8 +70,10 @@ func _leg_uit() -> void:
 	if size.x < 1.0: return
 	la.bodem = Hoofd.randen[3]
 	la.p = clampf(size.x / 270.0, 0.5, size.y * 0.5 / 200.0)
+	if ruim(): la.p = PixelVak.PX * heel(size.x / 270.0 * 0.8 / PixelVak.PX)      # op een tablet zijn de stenen groot genoeg: dan blijft er meer wereld te zien
 	var hoog := la.hoogte()
 	var y := minf(size.y - hoog, maxf(360.0 * size.x / 270.0 - 14.0, size.y * 0.5))          # is er ruimte onder de wereld, dan begint de la daar
+	if ruim(): y = minf(y, size.y - Hoofd.randen[3] - 196.0 - la.plank_onder())      # een ballon van twee regels met Verder eronder komt niet over de vakjes
 	la.position = Vector2(0.0, y)
 	la.size = Vector2(size.x, size.y - y)
 	la.leg()

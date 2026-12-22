@@ -17,6 +17,8 @@ const Vuurwerk := preload("res://schermen/einde/vuurwerk.gd")
 const AVOND := preload("res://schermen/wereld/avond.gdshader")
 const PLEK := "strand"
 const BREED := 270.0
+const HEEL := 405.0                      ## zo breed is de plek zelf; op een tablet is er meer van te zien, dan past ook iedereen erop
+const RIJEN := 344.0                     ## zoveel rijen moeten er boven het vel te zien zijn
 const LINKS := 96.0                     ## zoveel van de brede plek valt links buiten beeld
 const ONDER := 356.0                    ## tot deze rij van de plek moet je alles kunnen zien
 const TEKST := ["Einde van het eerste verhaal.", "Speel nog eens, dan zit alles anders."]
@@ -89,7 +91,7 @@ func _bouw() -> void:
 	_plek = Platen.plek(PLEK)
 	_toneel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_toneel)
-	_sprite(_hemel()).position = Vector2(LINKS - 1.0, -HEMEL_HOOG)
+	_sprite(_hemel(int(BREED if not ruim() else HEEL) + 2)).position = Vector2(LINKS - 1.0 if not ruim() else -1.0, -HEMEL_HOOG)
 	_sprite(Platen.beeld(PLEK, "avond"))
 	var t: Array = _plek.get("avond", {}).get("tint", [0.5, 0.59, 0.86])
 	_materiaal.shader = AVOND
@@ -193,8 +195,7 @@ func _hand() -> Vector2:
 const HEMEL_HOOG := 240
 
 ## De lucht boven de plek: donkerder naar boven, met sterren. In dezelfde trapjes als de rest.
-func _hemel() -> Texture2D:
-	var b := int(BREED) + 2
+func _hemel(b: int) -> Texture2D:
 	var img := Image.create_empty(b, HEMEL_HOOG, false, Image.FORMAT_RGBA8)
 	var rij: Array[Color] = [Color("333569"), Color("3d4079"), Color("494d8a"), Color("545898"), Color("5e62a6")]
 	for y in HEMEL_HOOG:
@@ -258,11 +259,16 @@ func _leg() -> void:
 	_f = size.x / BREED
 	var v := veilig()
 	var hoog := _paneel.get_combined_minimum_size().y
-	_paneel.size = Vector2(size.x - 32.0, hoog)
-	_paneel.position = Vector2(16.0, v.end.y - hoog - 14.0)
+	var breed := size.x - 32.0 if not ruim() else vel()
+	_paneel.size = Vector2(breed, hoog)
+	_paneel.position = Vector2(roundf((size.x - breed) * 0.5), v.end.y - hoog - 14.0)
+	var links := LINKS
+	if ruim():
+		_f = clampf(PixelVak.PX * heel((_paneel.position.y - 14.0) / RIJEN / PixelVak.PX), size.x / (HEEL - 10.0), _f)
+		links = clampf(LINKS + (BREED - size.x / _f) * 0.5, 0.0, HEEL - size.x / _f)
 	var top := roundf((_paneel.position.y - 14.0) / _f)
 	_toneel.scale = Vector2.ONE * _f
-	_toneel.position = Vector2(-LINKS * _f, (top - ONDER) * _f)
+	_toneel.position = Vector2(-links * _f, (top - ONDER) * _f)
 	_vel.position = Vector2(0.0, top * _f)
 	_vel.size = Vector2(size.x, size.y - top * _f)
 	_streep.position = _vel.position

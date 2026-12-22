@@ -16,6 +16,7 @@ var soort := "bord"
 var kras := false                        ## boven de tekst: waar de eerste regel stond, een krasje: een poot en een hart
 var _teksten: Array = []
 var _kaarten: Array[Node] = []
+var px := PX                             ## eenheden per kunstpixel; op een tablet is het bord groter (groei)
 var _maat := 0                           ## van de letters, als ze kleiner moesten (krimp)
 var _extra := 0.0                        ## hoogte van wat er boven de regels staat (het snoer met lampjes)
 var _nr := 3
@@ -76,24 +77,40 @@ static func _vlak(naam: String) -> Array:
 	return _vlakken[naam]
 
 ## Zo breed is het lichte vlak waar de regels op staan.
-static func tekstbreed(soort_: String) -> float:
-	return _vlak((soort_ if soort_ in SOORTEN else "bord") + "#1")[2] * PX
+static func tekstbreed(soort_: String, px_ := PX) -> float:
+	return _vlak((soort_ if soort_ in SOORTEN else "bord") + "#1")[2] * px_
 
 ## De mat met drie stenen op elke regel: elk woord hoort op zijn steen, dus elke regel is een rij van de plaat hoog.
 func _op_stenen(regels: Control) -> void:
 	_titel.text = ""
 	var v := _vlak("steenrij#%d" % mini(3, regels.get_child_count()))
 	for k: LeesKaart in regels.get_children():
-		k.custom_minimum_size.y = roundf(v[3] * PX / regels.get_child_count()) - TUSSEN
+		k.custom_minimum_size.y = roundf(v[3] * px / regels.get_child_count()) - TUSSEN
 		k.zin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		k.zin.zet_op_stenen(_midden.map(func(x: float) -> float: return (x - v[0]) * PX - LeesKaart.marge(true).x))
+		k.zin.zet_op_stenen(_midden.map(func(x: float) -> float: return (x - v[0]) * px - LeesKaart.marge(true).x))
 		k.vlak = false
 
 func _tekst_hoog() -> float:
-	if soort == "steenrij": return _vlak("steenrij#%d" % mini(3, _teksten.size()))[3] * PX
+	if soort == "steenrij": return _vlak("steenrij#%d" % mini(3, _teksten.size()))[3] * px
 	var h := TUSSEN * (_teksten.size() - 1) + _extra
-	for t: String in _teksten: h += LeesKaart.hoogte(t, tekstbreed(soort), true, _maat)
+	for t: String in _teksten: h += LeesKaart.hoogte(t, tekstbreed(soort, px), true, _maat)
 	return h
+
+## Op een tablet: de plaat zoveel keer zo groot en de letters mee, als er dan onder het bord nog plaats is voor wie er praat.
+func groei(keer: float, ruimte: float) -> void:
+	if keer > 1.0:
+		_zet_px(PX * keer, roundi(Stijl.maat_kind() * minf(keer, 1.17)))
+		if hoogte() <= ruimte: return
+	if px > PX: _zet_px(PX, 0)
+
+func _zet_px(px_: float, maat: int) -> void:
+	px = px_
+	_maat = maat
+	for k: LeesKaart in _kaarten: k.zin.zet_maat(maat if maat > 0 else Stijl.maat_kind())
+	if maat > 0: _titel.add_theme_font_size_override("font_size", 20)
+	else: _titel.remove_theme_font_size_override("font_size")
+	if soort == "steenrij": _op_stenen(_kaarten[0].get_parent())
+	_kies()
 
 ## Vier regels rijm op een laag scherm: kleinere letters, tot er onder het bord nog plaats is voor wie er praat.
 func krimp(ruimte: float) -> void:
@@ -106,36 +123,36 @@ func krimp(ruimte: float) -> void:
 ## De kleinste plaat waar het op past. De titel vervalt als hij alleen maar een hogere plaat zou kosten dan er is.
 func _kies() -> void:
 	var tekst := _tekst_hoog()
-	_titel.visible = _titel.text != "" and tekst + TITEL_HOOG <= _vlak(soort + "#3")[3] * PX
+	_titel.visible = _titel.text != "" and tekst + TITEL_HOOG <= _vlak(soort + "#3")[3] * px
 	if _titel.visible: tekst += TITEL_HOOG
 	_nr = 1
-	while _nr < 3 and _vlak("%s#%d" % [soort, _nr])[3] * PX < tekst: _nr += 1
+	while _nr < 3 and _vlak("%s#%d" % [soort, _nr])[3] * px < tekst: _nr += 1
 	var v: Array = _vlak("%s#%d" % [soort, _nr])
-	_rek = ceilf(maxf(0.0, tekst - v[3] * PX) / PX) * PX
+	_rek = ceilf(maxf(0.0, tekst - v[3] * px) / px) * px
 	var m := _plaat().maat()
 	var leeg := StyleBoxEmpty.new()
-	leeg.content_margin_left = v[0] * PX
-	leeg.content_margin_right = (m.x - v[0] - v[2]) * PX
-	leeg.content_margin_top = v[1] * PX
-	leeg.content_margin_bottom = (m.y - v[1] - v[3]) * PX
+	leeg.content_margin_left = v[0] * px
+	leeg.content_margin_right = (m.x - v[0] - v[2]) * px
+	leeg.content_margin_top = v[1] * px
+	leeg.content_margin_bottom = (m.y - v[1] - v[3]) * px
 	add_theme_stylebox_override("panel", leeg)
-	custom_minimum_size = Vector2(m.x * PX, hoogte())
+	custom_minimum_size = Vector2(m.x * px, hoogte())
 	queue_redraw()
 
 func _plaat() -> Platen.Plaat:
 	return Platen.plaat("leesding", "%s#%d" % [soort, _nr])
 
 func hoogte(_breed := 0.0) -> float:
-	return _plaat().maat().y * PX + _rek
+	return _plaat().maat().y * px + _rek
 
 func _draw() -> void:
 	var q := _plaat()
 	var m := q.maat()
-	var x := roundf((size.x - m.x * PX) * 0.5)
+	var x := roundf((size.x - m.x * px) * 0.5)
 	if _rek <= 0.0:
-		draw_texture_rect(q.tex, Rect2(Vector2(x, 0), m * PX), false)
+		draw_texture_rect(q.tex, Rect2(Vector2(x, 0), m * px), false)
 		return
 	var r := q.tex.region                     # in het midden uitgerekt
 	var half := floorf(m.y * 0.5)
-	for d: Array in [[0.0, half, 0.0, half * PX], [half, 1.0, half * PX, _rek + PX], [half + 1.0, m.y - half - 1.0, (half + 1.0) * PX + _rek, (m.y - half - 1.0) * PX]]:
-		draw_texture_rect_region(q.tex.atlas, Rect2(x, d[2], m.x * PX, d[3]), Rect2(r.position + Vector2(0, d[0]), Vector2(m.x, d[1])))
+	for d: Array in [[0.0, half, 0.0, half * px], [half, 1.0, half * px, _rek + px], [half + 1.0, m.y - half - 1.0, (half + 1.0) * px + _rek, (m.y - half - 1.0) * px]]:
+		draw_texture_rect_region(q.tex.atlas, Rect2(x, d[2], m.x * px, d[3]), Rect2(r.position + Vector2(0, d[0]), Vector2(m.x, d[1])))

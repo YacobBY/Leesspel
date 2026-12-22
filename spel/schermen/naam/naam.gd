@@ -6,7 +6,6 @@ extends Scherm
 
 const Gesprek := preload("res://schermen/gesprek/gesprek.gd")
 const VRAAG := "Hoe heet jij?"
-const BREED := 324.0
 const KOLOM := 7
 const TUSSEN := 5.0
 
@@ -88,9 +87,10 @@ func begin(g: Dictionary) -> void:
 
 func _leg() -> void:
 	var v := veilig()
-	var links := roundf((size.x - BREED) * 0.5)
-	var ruim := clampf((v.size.y - 560.0) / 220.0, 0.0, 1.0)             # 0 op 360 x 640 met een adresbalk, 1 op een lange telefoon
-	var toets := Vector2((BREED - (KOLOM - 1) * TUSSEN) / KOLOM, roundf(lerpf(45.0, 56.0, ruim)))
+	var breed := vel(324.0)
+	var links := roundf((size.x - breed) * 0.5)
+	var hoog := clampf((v.size.y - 560.0) / 220.0, 0.0, 1.0)             # 0 op 360 x 640 met een adresbalk, 1 op een lange telefoon
+	var toets := Vector2((breed - (KOLOM - 1) * TUSSEN) / KOLOM, roundf(lerpf(45.0, 56.0 if not ruim() else 64.0, hoog)))
 	var alles := 100.0 + 62.0 + 12.0 + 4.0 * toets.y + 3.0 * TUSSEN + 14.0 + 58.0 + 10.0 + 48.0
 	var y := v.position.y + maxf(8.0, (v.size.y - alles) * 0.4)
 	_dicht.position = Vector2(size.x - 54.0, v.position.y + 8.0)
@@ -100,16 +100,16 @@ func _leg() -> void:
 	_ballon.size = Vector2(142.0, h)
 	_ballon.position = Vector2(links + 132.0, y - 14.0 - h).round()
 	_strook.position = Vector2(links, y)
-	_strook.size = Vector2(BREED, 58.0)
+	_strook.size = Vector2(breed, 58.0)
 	y += 70.0
 	for i in _toetsen.size():
 		_toetsen[i].size = toets
 		_toetsen[i].position = Vector2(links + (i % KOLOM) * (toets.x + TUSSEN), y + (i / KOLOM) * (toets.y + TUSSEN))
 	y += 4.0 * toets.y + 3.0 * TUSSEN + 14.0
 	_klaar.position = Vector2(links, y)
-	_klaar.size = Vector2(BREED, 58.0)
+	_klaar.size = Vector2(breed, 58.0)
 	_over.position = Vector2(links, y + 68.0)
-	_over.size = Vector2(BREED, 48.0)
+	_over.size = Vector2(breed, 48.0)
 
 func _toets(c: String) -> void:
 	if c == "" and _naam != "": _naam = _naam.left(-1)

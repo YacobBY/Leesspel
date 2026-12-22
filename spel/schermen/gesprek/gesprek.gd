@@ -164,7 +164,6 @@ func _bouw() -> void:
 	_alles.add_child(_kolom)
 	_kolom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_kolom.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	for kant: String in ["margin_left", "margin_right"]: _ballonrand.add_theme_constant_override(kant, int(MARGE) if _bord != null else 0)
 	_ballonrand.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ballonrand.add_child(_ballon)
@@ -178,8 +177,8 @@ func _bouw() -> void:
 	_ballonrand.visible = not _regels.is_empty()
 
 	var v := Vel.new()
-	v.content_margin_left = MARGE
-	v.content_margin_right = MARGE
+	v.content_margin_left = _zij()
+	v.content_margin_right = _zij()
 	v.content_margin_top = MARGE if _bord != null or _regels.is_empty() else BOVEN_VEL
 	v.content_margin_bottom = MARGE + size.y - veilig().end.y
 	_vel.add_theme_stylebox_override("panel", v)
@@ -269,7 +268,7 @@ func _portret(wie: String, gevoel: String) -> void:
 
 ## Het laagste stuk van het scherm dat het gesprek ooit inneemt; daarop kiezen we een keer hoe groot het portret is.
 func _hoogste_ballon() -> float:
-	var breed := size.x - 2.0 * MARGE
+	var breed := _kolombreed()
 	var in_vel := (BOVEN_VEL - MARGE + 2.0 * TUSSEN) if _bord == null and not _regels.is_empty() else 0.0       # de ballon hoort dan bij het vel
 	var laatste := 0.0
 	var hoogst := 0.0
@@ -285,9 +284,16 @@ func _hoogste_ballon() -> float:
 		h = maxf(h, met)
 	return maxf(h, _vel.custom_minimum_size.y)
 
+## Het vel gaat van rand tot rand; wat erop staat is hoogstens BREEDST breed, dan is een regel een letter of 40 lang.
+const BREEDST := 528.0
+## Op een tablet is een bord zo breed dat het onder de knoppen rechtsboven moet hangen.
+func _onder_knoppen() -> float: return 28.0 if _bord != null and ruim() else 0.0
+func _zij() -> float: return maxf(MARGE, roundf((size.x - BREEDST) * 0.5))
+func _kolombreed() -> float: return size.x - 2.0 * _zij()
+
 func _boven() -> float:
-	var y := veilig().position.y + 6.0
-	return y + (_bord as LeesBord).hoogte(size.x - 2.0 * MARGE) + 8.0 if _bord != null else y
+	var y := veilig().position.y + 6.0 + _onder_knoppen()
+	return y + (_bord as LeesBord).hoogte(_kolombreed()) + 8.0 if _bord != null else y
 
 ## Het vel vult het lege stuk onder de plaat van de wereld (270 x 360), dan staat het dier in de wereld en verspringt er weinig.
 ## Hieronder dekt dit blad de wereld af. Staat het dier zelf groot in beeld, dan hoeft de wereld niet voor hem op te schuiven.
@@ -297,6 +303,9 @@ func bovenkant() -> float:
 	return _anker().global_position.y - global_position.y
 
 func _op_maat() -> void:
+	for kant: int in [SIDE_LEFT, SIDE_RIGHT]:
+		for v: StyleBox in [_vel.get_theme_stylebox("panel"), _grond.get_theme_stylebox("panel")]: if v is Vel or v is StyleBoxEmpty: v.set_content_margin(kant, _zij())
+	for kant: String in ["margin_left", "margin_right"]: _ballonrand.add_theme_constant_override(kant, int(_zij()) if _bord != null else 0)
 	_vel.custom_minimum_size.y = maxf(0.0, size.y - size.x * 4.0 / 3.0) if _bord == null else 0.0
 	_kies_pixel()
 
@@ -305,7 +314,7 @@ func _kies_pixel() -> void:
 	var ruimte := size.y - _hoogste_ballon() - _boven()
 	_pixel = 0.0
 	for n in range(1, 40):
-		if n / _s <= 2.7 and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
+		if n / _s <= (2.7 if not ruim() else 3.4) and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
 
 ## Staan er twee, wie staat er dan klein links? Het maatje, ook bij een bord; is dat er niet, dan wie erbij kwam. "" = er is er maar een.
 func _links() -> String:
@@ -323,12 +332,13 @@ func _plaats(deel: float) -> void:
 	_top = top
 	var boven := veilig().position.y + 6.0
 	if _bord != null:
+		boven += _onder_knoppen()
 		_grond.position = Vector2(0, minf(size.x * 4.0 / 3.0, size.y - _vel.size.y))
 		_grond.size = Vector2(size.x, size.y - _grond.position.y)
-		_bord.size = Vector2(size.x - 2.0 * MARGE, 0)
+		_bord.size = Vector2(_bord.custom_minimum_size.x, 0)      # zo breed als zijn plaat: dan staan de letters erop
 		var hoog := _bord.get_combined_minimum_size().y
 		var vrij := size.y - _hoogste_ballon() - boven - hoog - PratendPortret.GEZICHT * _pixel - 8.0       # vast, ook als de ballon verandert
-		_bord.position = Vector2(MARGE, boven + maxf(0.0, vrij * 0.5))
+		_bord.position = Vector2(roundf((size.x - _bord.size.x) * 0.5), boven + maxf(0.0, vrij * 0.5))
 		boven += hoog + 8.0
 	var twee := _portretten.size() > 1
 	var links := _links()
@@ -350,11 +360,11 @@ func _plaats(deel: float) -> void:
 		_kaartje.position = Vector2((size.x - _kaartje.size.x) * 0.5, maxf(boven, top - _kaartje.size.y - 40.0)).round()
 	if _portretten.has(_spreker):
 		var p: PratendPortret = _portretten[_spreker]
-		_ballon.punt = clampf((p.position.x + p.size.x * 0.5 - MARGE) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
+		_ballon.punt = clampf((p.position.x + p.size.x * 0.5 - _zij()) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
 	_naam.visible = _naam_l.text != "" and _ballonrand.visible
 	_naam.reset_size()
 	var by := _ballonrand.global_position.y - (global_position.y if not _alles.top_level else 0.0)
-	_naam.position = Vector2(minf(MARGE + _ballon.punt * _ballon.size.x + 16.0, size.x - MARGE - 6.0 - _naam.size.x), by - _naam.size.y + 6.0)
+	_naam.position = Vector2(minf(_zij() + _ballon.punt * _ballon.size.x + 16.0, size.x - _zij() - 6.0 - _naam.size.x), by - _naam.size.y + 6.0)
 
 ## Een spoor of een ding om goed naar te kijken.
 func _toon_plaat(naam: String) -> void:

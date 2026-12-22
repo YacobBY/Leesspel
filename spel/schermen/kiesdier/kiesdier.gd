@@ -18,6 +18,8 @@ const VLOER := [Color("bde09a"), Color("ffe9a0"), Color("fbcbd5"), Color("b5d8f2
 var _dieren := {}                      ## id -> Dier
 var _knoppen := {}
 var _gekozen := ""
+var _groei := 1.0                      ## op een tablet zijn de vakken groter, met hele pixels
+var _vak := VAK
 var _open_ms := Time.get_ticks_msec()
 
 func begin(g: Dictionary) -> void:
@@ -38,7 +40,10 @@ func begin(g: Dictionary) -> void:
 	var spelers: Array = g.get("spelers", [])
 	var rijen := ceili(spelers.size() / 2.0)
 	var v := veilig()
-	var alles := 64.0 + rijen * VAK.y + (rijen - 1) * TUSSEN
+	if ruim():
+		_groei = heel(minf(vel() / SMAL, (v.size.y - 100.0) / (rijen * (VAK.y + TUSSEN))), PixelVak.PX * GROOT)
+		_vak = (VAK * _groei).round()
+	var alles := 64.0 + rijen * _vak.y + (rijen - 1) * TUSSEN
 	var top := v.position.y + maxf(16.0, (v.size.y - alles) * 0.3)
 	var kop := PanelContainer.new()
 	var tekst := Label.new()
@@ -47,21 +52,21 @@ func begin(g: Dictionary) -> void:
 	tekst.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kop.add_child(tekst)
 	hoog.add_child(kop)
-	kop.position = Vector2(roundf((size.x - 2.0 * VAK.x - TUSSEN) * 0.5), top)
-	kop.size = Vector2(2.0 * VAK.x + TUSSEN, 52.0)
+	kop.position = Vector2(roundf((size.x - 2.0 * _vak.x - TUSSEN) * 0.5), top)
+	kop.size = Vector2(2.0 * _vak.x + TUSSEN, 52.0)
 	for i in spelers.size():
 		var s: Dictionary = spelers[i]
 		var k := Button.new()
 		k.name = "dier_" + str(s["id"])
 		k.theme_type_variation = "Zacht"
-		k.size = VAK
-		k.position = Vector2(kop.position.x + (i % 2) * (VAK.x + TUSSEN), top + 64.0 + (i / 2) * (VAK.y + TUSSEN))
+		k.size = _vak
+		k.position = Vector2(kop.position.x + (i % 2) * (_vak.x + TUSSEN), top + 64.0 + (i / 2) * (_vak.y + TUSSEN))
 		k.pressed.connect(_kies.bind(str(s["id"])))
 		hoog.add_child(k)
 		_knoppen[s["id"]] = k
 		_zet_dier(k, s, i)
 		if not Hoofd.rust:
-			k.pivot_offset = VAK * 0.5
+			k.pivot_offset = _vak * 0.5
 			k.scale = Vector2(0.7, 0.7)
 			k.modulate.a = 0.0
 			var t := k.create_tween()
@@ -87,8 +92,8 @@ func _zet_komma(waar: Control, links: float, voet: float) -> void:
 	b.links = true
 	b.punt = 0.55
 	waar.add_child(b)
-	b.position = Vector2(links + 92.0, voet - 96.0)
-	var breed := size.x - b.position.x - 20.0
+	b.position = Vector2(links + 92.0, voet - (96.0 if not ruim() else 72.0))
+	var breed := minf(size.x - b.position.x - 20.0, 330.0)
 	b.minimum_size_changed.connect(func() -> void: b.size = Vector2(breed, 0.0), CONNECT_DEFERRED)      # de hoogte volgt uit de breedte
 	b.size = Vector2(breed, 0.0)
 
@@ -105,16 +110,17 @@ func _zet_dier(k: Button, s: Dictionary, i: int) -> void:
 	naam.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	naam.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	k.add_child(naam)
-	naam.position = Vector2(0, VAK.y - 46.0)
-	naam.size = Vector2(VAK.x, 32.0)
+	naam.position = Vector2(0, _vak.y - 46.0)
+	naam.size = Vector2(_vak.x, 32.0)
 	var vloer := _Vloer.new()
 	vloer.kleur = VLOER[i % VLOER.size()]
-	vloer.position = Vector2(VAK.x * 0.5, 112.0)
+	vloer.position = Vector2(_vak.x * 0.5, roundf(112.0 * _groei))
+	vloer.scale = Vector2.ONE * _groei
 	k.add_child(vloer)
 	var toneel := Node2D.new()
-	toneel.scale = Vector2.ONE * PixelVak.PX * GROOT
+	toneel.scale = Vector2.ONE * PixelVak.PX * GROOT * _groei
 	toneel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	toneel.position = Vector2(VAK.x * 0.5, 112.0)
+	toneel.position = Vector2(_vak.x * 0.5, roundf(112.0 * _groei))
 	k.add_child(toneel)
 	var d := _los(Dier.maak({"oorsprong": [0, 0]}, str(s["id"]), str(s["plaat"]), Vector2.ZERO, 3 if i % 2 else 0))
 	d.position = Vector2(-1.0 if i % 2 == 0 else 1.0, 0.0)

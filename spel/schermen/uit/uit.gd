@@ -32,7 +32,8 @@ func begin(g: Dictionary) -> void:
 	kop.size = Vector2(size.x - 32.0, 54.0)
 	add_child(kop)
 	var knoppen := 126.0
-	var breed := minf(size.x - 32.0, 344.0)
+	var breed := minf(size.x - 32.0, vel(344.0))
+	var zij := 16.0 if not ruim() else roundf((size.x - vel()) * 0.5)
 	while breed > 200.0 and Bladzij.hoogte(afl, breed) + 60.0 + 40.0 + knoppen > v.size.y: breed -= 12.0       # op een laag scherm een kleinere foto
 	_blad = Bladzij.maak(afl, breed)
 	add_child(_blad)
@@ -45,8 +46,8 @@ func begin(g: Dictionary) -> void:
 	_regel.draw.connect(_teken_lintjes)
 	add_child(_regel)
 	_onder.add_theme_constant_override("separation", 8)
-	_onder.position = Vector2(16.0, v.end.y - knoppen)
-	_onder.size = Vector2(size.x - 32.0, knoppen - 10.0)
+	_onder.position = Vector2(zij, v.end.y - knoppen)
+	_onder.size = Vector2(size.x - 2.0 * zij, knoppen - 10.0)
 	_onder.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_onder)
 	var meer: bool = Dal.lijst().get("laatste", {}).get("afl", "") == afl and not Dal.laatste().is_empty()
@@ -107,7 +108,7 @@ func _op_knop(wat: String) -> void:
 
 ## De laatste bladzij van het boek schuift erover.
 func _sla_om() -> void:
-	var s := Slotblad.maak(minf(size.x - 24.0, 344.0))
+	var s := Slotblad.maak(minf(size.x - 24.0, vel(344.0)))
 	add_child(s)
 	move_child(s, _onder.get_index())
 	var naar := Vector2(roundf((size.x - s.size.x) * 0.5), veilig().position.y + maxf(8.0, (_onder.position.y - veilig().position.y - s.size.y) * 0.4))
