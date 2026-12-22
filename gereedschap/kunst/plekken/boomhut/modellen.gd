@@ -334,7 +334,7 @@ static func nest(_p := {}) -> Array:
 			if d > 8.6: continue
 			var h := 1 if d < 5.4 else (4 if d < 7.6 else 3)
 			for y in h: v.append({"x": x, "y": y, "z": z, "k": [Palet.HOUT[1], Palet.HOUT[3], Palet.HOUT[2], Palet.HOUT[4]][Ruis.heel(x + y * 3, z >> 1, 5) % 4]})
-	Vorm.ell(v, 0, 2, 0, 4.6, 2.0, 4.2, Palet.ROZE[1], {"e": 2.8, "ymin": 1})
+	Vorm.ell(v, 0, 2, 0, 4.6, 2.0, 4.2, Palet.MINT[1], {"e": 2.8, "ymin": 1})
 	for i in 7:
 		var h := i * 0.9
 		Vorm.tak(v, Vector3(cos(h) * 7, 3, sin(h) * 7), Vector3(cos(h + 0.5) * 9.5, 4 + i % 2, sin(h + 0.5) * 9.5), 0.0, Palet.HOUT[3])
