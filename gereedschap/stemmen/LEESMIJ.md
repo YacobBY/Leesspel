@@ -9,6 +9,7 @@ geen tekst en geen geluid naar buiten.
     gereedschap/stemmen/maak.sh              # maak precies dat, en zet het in spel/verhaal/aflevering1/stemmen/
     gereedschap/stemmen/maak.sh keur         # luister alles nog eens na zoals het in het spel zit
     ... --ver                                # hetzelfde, maar rekenen op een andere machine (STEMMEN_MACHINE, een ssh-naam)
+    ver.sh start <eenheid> herkans.py lijst.json   # op die machine: meer pogingen voor de paar zinnen die de keuring niet goed vindt
     gereedschap/stemmen/brok.sh              # haal op wat daar al klaar is en zet het vast in het spel, terwijl hij doorwerkt
 
 Nodig: een NVIDIA-kaart met 12 GB vrij, `uv`, `ffmpeg`, `node`. Tekst veranderd? Draai `maak.sh`: elke regel heeft een kenmerk (tekst,
@@ -87,6 +88,9 @@ haalt die op als het verhaal begint: eerst `begin` (het begin, de eerste plek, d
 `onderweg` (hints, dingen, borden). Zo blijft het eerste bezoek klein. Bij een volgend bezoek komt de rest er rustig achteraan, en dan werkt alles ook zonder internet.
 Welke zin bij welke plek hoort leest `pakket.gd` uit `wonen` in `aflevering.json`; een nieuwe aflevering vraagt dus geen code. Is een deel er nog niet, of lukt het
 ophalen niet, dan is er alleen tekst.
+
+Aflevering 1 (22 december, 1314 bestanden): 13,2 MB aan losse `.ogg`, 9,6 MB aan pakketten; `begin` is 1,8 MB. Hogere Vorbis-kwaliteit is gemeten en gaf geen
+beter verstaanbare zinnen, wel grotere bestanden.
 
 ## Valkuilen
 
