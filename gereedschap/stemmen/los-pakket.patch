@@ -1,0 +1,89 @@
+diff -urN a/gereedschap/spel/export.sh b/gereedschap/spel/export.sh
+--- a/gereedschap/spel/export.sh	2026-12-22 02:11:42.316068745 +0100
++++ b/gereedschap/spel/export.sh	2026-12-22 02:11:42.322824261 +0100
+@@ -25,6 +25,10 @@
+ poort "$WERK/import.log"
+ timeout 300 "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
+ poort "$WERK/export.log"
++for m in "$PROJ"/verhaal/*/stemmen; do          # de stemmen zijn per aflevering een los pakket, dat het spel na de start ophaalt
++  [ -d "$m" ] || continue; n="$(basename "$(dirname "$m")")"
++  timeout 300 "$GODOT" --headless --path "$PROJ" --script "$WORTEL/gereedschap/stemmen/pakket.gd" -- "$n" "$UIT/stemmen-$n.pck.gz" | grep PAKKET
++done
+ exec 9>&-
+ grep -q 'leesspel-schil' "$UIT/index.html" || { echo "EXPORT FOUT: index.html is niet de eigen schil"; exit 1; }
+ rm -f "$UIT"/index.{png,apple-touch-icon.png,icon.png}
+@@ -50,7 +54,7 @@
+ import hashlib, json, os, sys
+ uit, sw, oor, tiny = sys.argv[1:]
+ def h(n): return hashlib.sha256(open(os.path.join(uit, n), 'rb').read()).hexdigest()[:12]
+-groot = {n: h(n) for n in ('index.wasm', 'index.pck')}
++groot = {n: h(n) for n in ['index.wasm', 'index.pck'] + sorted(n for n in os.listdir(uit) if n.startswith('stemmen-'))}
+ open(os.path.join(uit, 'bestanden.js'), 'w').write(
+     '// Gemaakt door gereedschap/spel/export.sh\nexport const GROOT = %s;\nexport const OOR = %s;\nexport const TINYASR = %s;\n' % (json.dumps(groot), json.dumps(oor), json.dumps(tiny)))
+ klein = {}
+diff -urN a/spel/export_presets.cfg b/spel/export_presets.cfg
+--- a/spel/export_presets.cfg	2026-12-22 02:11:42.314661510 +0100
++++ b/spel/export_presets.cfg	2026-12-22 02:11:42.322446628 +0100
+@@ -8,7 +8,7 @@
+ custom_features=""
+ export_filter="all_resources"
+ include_filter="*.json"
+-exclude_filter="tests/*,web/*,*.md"
++exclude_filter="tests/*,web/*,*.md,verhaal/*/stemmen/*"
+ export_path="../tmp/spel/web/index.html"
+ patches=PackedStringArray()
+ encryption_include_filters=""
+diff -urN a/spel/kern/stemmen.gd b/spel/kern/stemmen.gd
+--- a/spel/kern/stemmen.gd	1970-01-01 01:00:00.000000000 +0100
++++ b/spel/kern/stemmen.gd	2026-12-22 02:11:42.319953409 +0100
+@@ -0,0 +1,39 @@
++# SPDX-License-Identifier: GPL-3.0-or-later
++class_name Stemmen
++extends HTTPRequest
++## Haalt de stemmen van een aflevering na de start op, als pakket naast het spel (gereedschap/stemmen/pakket.gd maakt het).
++##   Stemmen.haal("aflevering1")
++## Tot het er is praat iedereen zonder stem; mislukt het ophalen, dan blijft dat zo en gaat het spel gewoon door. Staat het pakket in GROOT
++## (gereedschap/spel/export.sh), dan bewaart waker.js het vanzelf, met een hash, en is het er ook zonder internet.
++
++static var klaar := {}            ## aflevering -> true als de stemmen er zijn
++static var _bezig := {}
++
++static func haal(afl: String) -> void:
++	if klaar.has(afl) or _bezig.has(afl): return
++	if not OS.has_feature("web") or DirAccess.dir_exists_absolute("res://verhaal/%s/stemmen" % afl):   # in de editor en in de proeven staan ze er gewoon
++		klaar[afl] = true
++		return
++	_bezig[afl] = true
++	var s := Stemmen.new()
++	s.name = "Stemmen"
++	(Engine.get_main_loop() as SceneTree).root.add_child(s)
++	s._haal(afl)
++
++func _haal(afl: String) -> void:
++	var adres := str(JavaScriptBridge.eval("new URL('stemmen-%s.pck.gz', location.href).href" % afl, true))
++	accept_gzip = false                                      # anders pakt Godot een antwoord dat de browser al uitpakte nog eens uit
++	if request(adres) == OK:
++		var u: Array = await request_completed
++		# In het geheugen en niet in user://, anders schrijft Godot het ook nog in de opslag van de browser. (`download_file` schrijft in de browser niets.)
++		var doel := "/tmp/stemmen-%s.pck" % afl
++		var heel: PackedByteArray = u[3] if u[0] == RESULT_SUCCESS and u[1] == 200 else PackedByteArray()
++		if heel.slice(0, 4) != "GDPC".to_ascii_buffer() and not heel.is_empty(): heel = heel.decompress_dynamic(64 << 20, FileAccess.COMPRESSION_GZIP)      # sommige servers pakken het zelf al uit
++		var f := FileAccess.open(doel, FileAccess.WRITE) if not heel.is_empty() else null
++		if f != null:
++			f.store_buffer(heel)
++			f.close()
++			if ProjectSettings.load_resource_pack(doel, false): klaar[afl] = true
++	_bezig.erase(afl)
++	if OS.is_debug_build(): print("[proef] stemmen %s %s" % [afl, "klaar" if klaar.has(afl) else "niet gelukt"])
++	queue_free()
+diff -urN a/spel/kern/verhaal.gd b/spel/kern/verhaal.gd
+--- a/spel/kern/verhaal.gd	2026-12-22 02:11:42.313530130 +0100
++++ b/spel/kern/verhaal.gd	2026-12-22 02:11:42.321168088 +0100
+@@ -95,6 +95,7 @@
+ 	PratendPortret.figuren = afl.gegevens["figuren"]
+ 	LeesRonde.vast = afl.gegevens["vast"]
+ 	Geluid.stemmap = "res://verhaal/%s/stemmen/" % afl.id
++	Stemmen.haal(afl.id)
+ 	for f: String in afl.gegevens["figuren"]: if afl.gegevens["figuren"][f].get("volgt", false): _maatje = f
+ 	if _gestart: return
+ 	_gestart = true

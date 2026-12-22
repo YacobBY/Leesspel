@@ -1,0 +1,316 @@
+{
+ "komma": {
+  "toonhoogte": [
+   190,
+   330
+  ],
+  "tempo": [
+   3.4,
+   4.9
+  ],
+  "snel": [
+   4.3,
+   5.4
+  ],
+  "anker": "Goed, ik heb een plan. Het heet Plan Kaas, want dan weet ik aan het eind wat ik krijg. Eerst lopen we naar de molen, en daarna schrijf ik alles op.",
+  "stijlen": [
+   "A small dapper gentleman mouse in a children's audiobook, light high tenor voice, crisp and precise articulation, self-assured, a little posh, warm and friendly, clear recording",
+   "A bright ten-year-old boy who talks like a professor, clear light voice, calm, confident, precise, friendly, clear recording",
+   "A young woman voicing a small dignified mouse in a children's audiobook, light clear voice, crisp, confident, dry humour, warm, unhurried",
+   "Light youthful male voice, high pitched but soft, polite and very sure of himself, neat articulation, smiling, natural, clear recording",
+   "A witty young narrator with a light, clear, slightly high voice, dignified, precise, warm, unhurried, clear recording"
+  ]
+ },
+ "dons": {
+  "toonhoogte": [
+   150,
+   235
+  ],
+  "tempo": [
+   2.9,
+   4.4
+  ],
+  "snel": [
+   4.1,
+   5.1
+  ],
+  "anker": "Dag lieverd, kom er lekker bij zitten. Ik wou je iets vertellen, maar nu ben ik het alweer kwijt. O ja, het ging over vroeger, toen ik zelf nog klein was.",
+  "stijlen": [
+   "A sweet old grandmother, warm soft slightly trembling voice, kind, slow, telling a story to a small child, clear recording",
+   "Elderly woman of seventy-five, cosy warm voice, gentle and a little forgetful, smiling, clear recording",
+   "Old lady narrator of a children's audiobook, warm, mellow, loving, unhurried, natural",
+   "Kind grandmother, lower soft voice with age in it, tender, chatty, calm, clear recording"
+  ]
+ },
+ "bol": {
+  "toonhoogte": [
+   75,
+   125
+  ],
+  "tempo": [
+   2.8,
+   4.3
+  ],
+  "snel": [
+   4.0,
+   5.0
+  ],
+  "anker": "Ach en wee, wat een dag. De oven is koud en de plank is leeg. Maar kom binnen, vriend, dan zoek ik een warm broodje voor je. Met dikke boter erop.",
+  "stijlen": [
+   "A big round friendly baker, very deep warm bass voice, slow, sighing but good-natured, clear recording",
+   "Deep-voiced warm man in his fifties, cosy, soft-hearted, a little dramatic, slow, children's audiobook, clear recording",
+   "A gentle giant, deep low resonant voice, warm, slow, kind and slightly sad, natural, clear recording",
+   "Deep warm baritone, jolly and soft-hearted father figure, rounded voice, unhurried, clear recording"
+  ]
+ },
+ "flap": {
+  "toonhoogte": [
+   125,
+   200
+  ],
+  "tempo": [
+   3.6,
+   5.4
+  ],
+  "snel": [
+   4.7,
+   5.8
+  ],
+  "ankertempo": 0.84,
+  "anker": "Post, post, goedemorgen! Ik heb vandaag al twaalf brieven bezorgd. En weet je wat ik onderweg vond? Een stok! Een heel mooie, echt waar. Wil je hem zien?",
+  "stijlen": [
+   "Friendly cheerful man in his late twenties, natural conversational speech, warm medium voice, smiling, lively, clear recording",
+   "A charming young man, medium voice, smooth, cheerful and warm, a little hurried, clear recording",
+   "Young radio presenter, friendly man, light baritone, smiling, energetic, natural, clear recording",
+   "An eager loyal young man, warm voice, enthusiastic but natural, clear recording"
+  ]
+ },
+ "roest": {
+  "toonhoogte": [
+   85,
+   150
+  ],
+  "tempo": [
+   2.9,
+   4.5
+  ],
+  "snel": [
+   4.3,
+   5.2
+  ],
+  "ankertempo": 1.08,
+  "anker": "Ahoi, kleine vriend. Ik voer eens door een storm, zo groot als een berg. De golven kwamen tot aan de maan. Echt waar. Bijna. En weet je wat ik toen zag?",
+  "stijlen": [
+   "An old sea captain, rough gravelly voice, hearty and sly, telling a tall tale, slow, clear recording",
+   "Weathered old sailor, hoarse raspy low voice, mischievous storyteller, warm, children's audiobook",
+   "Elderly man with a husky, crackling voice, playful, theatrical storyteller, twinkle in his eye, clear recording",
+   "Gruff but friendly old fisherman, raspy medium-low voice, dry humour, unhurried, clear recording"
+  ]
+ },
+ "dommel": {
+  "toonhoogte": [
+   140,
+   215
+  ],
+  "tempo": [
+   2.7,
+   4.2
+  ],
+  "snel": [
+   3.8,
+   4.7
+  ],
+  "ankertempo": 0.92,
+  "anker": "Stil eens. Ik slaap niet, ik denk na met mijn ogen dicht. Dat is heel iets anders. Ga maar zitten, maar doe het zacht. En doe de deur achter je dicht.",
+  "stijlen": [
+   "A sleepy elegant woman, low velvety voice, slow, dry and deadpan, calm, clear recording",
+   "Woman in her forties, low husky smooth alto voice, relaxed, drowsy, slightly bored, dry humour, clear recording",
+   "Lazy proud cat in a children's audiobook, female, soft low purring voice, slow, ironic, clear",
+   "Calm woman, dark warm low voice, very relaxed, unhurried, understated, clear recording"
+  ]
+ },
+ "knol": {
+  "toonhoogte": [
+   195,
+   300
+  ],
+  "tempo": [
+   3.5,
+   5.2
+  ],
+  "snel": [
+   4.8,
+   6.0
+  ],
+  "anker": "Pas op voor mijn plantjes! Ik heb ze net geteld, het zijn er zeven. Of waren het er acht? O jee, nu moet ik weer opnieuw beginnen. Waar was ik ook alweer?",
+  "stijlen": [
+   "Young woman, light friendly voice, slightly hurried and worried but kind, natural conversational speech, clear recording",
+   "A sweet fussy young woman, light clear voice, a little out of breath, careful, natural, children's audiobook, clear recording",
+   "Kind anxious woman in her thirties, soft light voice, precise, warm, natural speech, clear recording",
+   "Young woman, clear medium-high voice, polite, uncertain, talking a bit fast, smiling, natural, clear recording"
+  ]
+ },
+ "tjilp": {
+  "toonhoogte": [
+   250,
+   400
+  ],
+  "tempo": [
+   3.4,
+   5.2
+  ],
+  "snel": [
+   4.4,
+   5.7
+  ],
+  "ankertempo": 1.06,
+  "anker": "Stop, stop, wie is daar? Ik ben de baas van deze boom, ja ja! Wij vliegen de hele dag, van tak naar tak. En wie valt, die klimt gewoon weer naar boven!",
+  "stijlen": [
+   "A cheeky young woman with a light bright youthful voice, playful, bossy, quick, clear, natural, close microphone",
+   "A twelve-year-old girl, clear natural medium-high voice, confident gang leader, smiling, natural speech, clear recording",
+   "A twelve-year-old boy, clear light voice, cheeky, proud, cheerful, natural speech, clear recording",
+   "Young woman, small light voice, spirited, funny, crisp articulation, children's audiobook, clear recording",
+   "Playful teenage girl, light warm voice, laughing tone, confident, natural conversational Dutch, clear recording"
+  ]
+ },
+ "pinguin": {
+  "toonhoogte": [
+   110,
+   190
+  ],
+  "tempo": [
+   3.0,
+   4.6
+  ],
+  "snel": [
+   4.0,
+   5.0
+  ],
+  "anker": "Dames en heren, welkom. Mijn naam is Pim. Het is hier veel te warm, maar daar hoor je mij niet over. Mag ik u een heel klein ijsje aanbieden?",
+  "stijlen": [
+   "A solemn dignified butler, clear medium tenor voice, very formal, polite, dry humour, unhurried, clear recording",
+   "Formal gentleman making a ceremonial announcement, warm clear male voice, precise, slightly comic, natural, clear recording",
+   "Polite middle-aged man, light baritone, stately, gentle, clear articulation, children's audiobook, clear recording"
+  ]
+ },
+ "beer": {
+  "toonhoogte": [
+   80,
+   135
+  ],
+  "tempo": [
+   2.7,
+   4.2
+  ],
+  "snel": [
+   3.8,
+   4.8
+  ],
+  "anker": "Hm, wie is daar? Ik lag net zo lekker. Ik wou gaan slapen, maar ik hoorde iets, en nu wil ik weten wat het was. Vertel op, wat gebeurt er buiten?",
+  "stijlen": [
+   "A big sleepy bear, deep soft warm male voice, yawning, slow and gentle, curious, clear recording",
+   "Deep warm drowsy man, soft-spoken, cosy, kind, slow, natural, clear recording",
+   "Gentle large man, low mellow voice, whispering with excitement, warm, children's audiobook, clear recording"
+  ]
+ },
+ "schildpad": {
+  "toonhoogte": [
+   95,
+   170
+  ],
+  "tempo": [
+   2.4,
+   3.8
+  ],
+  "snel": [
+   3.5,
+   4.5
+  ],
+  "anker": "Ach, kind, dat weet ik nog goed. Het was gisteren, of was het vijftig jaar geleden? Toen was deze boom nog een takje. Ga zitten, we hebben alle tijd.",
+  "stijlen": [
+   "A very old wise man, thin gentle voice with age in it, slow, kind, amused, clear recording",
+   "Ancient storyteller, soft creaky warm voice, very slow and patient, smiling, clear recording",
+   "Elderly gentleman of ninety, calm, frail but clear voice, warm, natural, clear recording"
+  ]
+ },
+ "schaap": {
+  "toonhoogte": [
+   170,
+   255
+  ],
+  "tempo": [
+   3.0,
+   4.6
+  ],
+  "snel": [
+   4.2,
+   5.2
+  ],
+  "anker": "Kijk eens, ik heb een trui voor je gebreid. Hij heeft drie mouwen, want de wol was nog niet op. Pas hem maar eens aan. Of is hij voor de theepot?",
+  "stijlen": [
+   "A cosy cheerful woman in her fifties, soft warm voice, chatty, kind, natural, clear recording",
+   "Warm motherly woman, gentle medium voice, a little absent-minded, smiling, clear recording",
+   "Friendly aunt knitting by the fire, soft voice, homely, unhurried, natural, clear recording"
+  ]
+ },
+ "olifant": {
+  "toonhoogte": [
+   85,
+   145
+  ],
+  "tempo": [
+   2.8,
+   4.3
+  ],
+  "snel": [
+   3.9,
+   4.9
+  ],
+  "anker": "O, hallo. Pas op, ik ben nogal groot. Ik hoop dat ik niets omstoot. Kom je voor de draaimolen? Dat is fijn, dan zet ik hem heel voorzichtig aan.",
+  "stijlen": [
+   "A shy gentle giant, deep soft male voice, hesitant, kind, quiet, clear recording",
+   "Large timid man, low warm voice, apologetic, sweet, careful, natural, clear recording",
+   "Soft-spoken deep voice, bashful and friendly, slow, children's audiobook, clear recording"
+  ]
+ },
+ "leeuw": {
+  "toonhoogte": [
+   95,
+   165
+  ],
+  "tempo": [
+   3.0,
+   4.6
+  ],
+  "snel": [
+   4.1,
+   5.1
+  ],
+  "anker": "Halt! Wie komt daar in mijn kasteel? Ik ben de koning, geloof ik. Wacht even, ik moet eerst de afwas doen. Wil jij misschien de borden drogen?",
+  "stijlen": [
+   "A vain theatrical king, rich warm baritone, grand but funny, natural, clear recording",
+   "Pompous yet kind-hearted man, resonant voice, dramatic, smiling, clear recording",
+   "Stage actor, warm full male voice, proud, comic, clear articulation, children's audiobook, clear recording"
+  ]
+ },
+ "wasbeer": {
+  "toonhoogte": [
+   115,
+   195
+  ],
+  "tempo": [
+   3.4,
+   5.0
+  ],
+  "snel": [
+   4.7,
+   5.9
+  ],
+  "anker": "Attentie, attentie! De trein van tien uur vertrekt om elf uur. Of om twaalf uur. Mijn klok loopt gelijk, mijn pet zit recht, alleen de trein doet niet mee.",
+  "stijlen": [
+   "A brisk station master, clear energetic male tenor, precise, slightly stressed, friendly, clear recording",
+   "Punctual middle-aged man, bright clear voice, businesslike, comic, natural, clear recording",
+   "Neat railway conductor, medium male voice, announcing, warm, clear articulation, clear recording"
+  ]
+ }
+}

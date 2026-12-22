@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Tekst: wat hetzelfde klinkt, wat anders verstaan is, en hoe het model een zin te lezen krijgt. Alleen de standaardbibliotheek."""
+import os, re, json, difflib, hashlib
+HIER = os.path.dirname(os.path.abspath(__file__)); WORTEL = os.path.abspath(HIER + "/../..")
+WERK = os.path.abspath(os.environ.get("STEMMEN_WERK", WORTEL + "/tmp/stemmen/werk"))
+FIGUREN = json.load(open(HIER + "/figuren.json")); UITSPRAAK = json.load(open(HIER + "/uitspraak.json"))
+
+_GETAL = "nul een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig".split()
+def norm(t):
+    """Kleine letters, geen leestekens, getallen als woord, een spelling voor wat hetzelfde klinkt."""
+    t = t.lower().replace("’", "'").replace("…", " ").replace("é", "e").replace("ë", "e").replace("è", "e")
+    t = re.sub(r"\b(\d+)\b", lambda m: _GETAL[int(m[1])] if int(m[1]) <= 20 else m[1], t)
+    t = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", t)).strip()
+    for vormen in UITSPRAAK["gelijk"]:
+        v = [re.sub(r"[èé]", "e", x) for x in vormen]
+        t = re.sub(r"\b(%s)\b" % "|".join(sorted(map(re.escape, v), key=len, reverse=True)), v[0], t)
+    return t
+def klank(t):
+    """Grof hoe het klinkt: de eind-d is een t, ij = ei, au = ou, een dubbele medeklinker telt een keer."""
+    t = re.sub(r"d\b|dt\b", "t", t); t = re.sub(r"b\b", "p", t).replace(" ", "")
+    for a, b in (("ij", "ei"), ("auw", "ou"), ("ouw", "ou"), ("au", "ou"), ("ph", "f"), ("ck", "k"), ("cc", "k"), ("y", "ie"), ("x", "ks")): t = t.replace(a, b)
+    return re.sub(r"([^aeou])\1", r"\1", re.sub(r"c(?!h)", "k", t))
+def verschil(doel, gehoord, los=False):
+    """Woorden die anders verstaan zijn: [(bedoeld, gehoord), ...]. Los of aan elkaar geschreven telt niet ("vlieger feest").
+    Bij een los woord (`los`) weet de luisteraar de taal niet zeker en schrijft hij "KAS" voor kaas: daar telt een lange klinker als een korte."""
+    a, b = norm(doel).split(), norm(gehoord).split(); uit = []
+    for wat, i, j, k, m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if wat != "equal": uit.append((" ".join(a[i:j]), " ".join(b[k:m])))
+    if "".join(a) == "".join(b): return []
+    def zelfde(x, y):
+        k, l = klank(x), klank(y)
+        if los or len(x.split()) != len(y.split()): k, l = [re.sub(r"([aeou])\1", r"\1", re.sub(r"([^aeou])\1", r"\1", v)) for v in (k, l)]      # "sla trappen", "slaattrappen"
+        return k == l
+    return [(x, y) for x, y in uit if not zelfde(x, y)]
+def fouten(doel, gehoord, los=False): return sum(max(len(x.split()), len(y.split())) for x, y in verschil(doel, gehoord, los))
+def spreek(tekst):
+    """De tekst zoals het model hem krijgt."""
+    for w, z in UITSPRAAK["woorden"].items():
+        tekst = re.sub(r"(?<!\w)%s(?!\w)" % re.escape(w), lambda m: z[0].upper() + z[1:] if m[0][0].isupper() else z, tekst, flags=re.I)
+    return tekst.replace("…", "...")
+def lettergrepen(tekst): return sum(max(1, len(re.findall(r"aai|ooi|oei|eeu|ieu|aa|ee|oo|uu|ie|oe|eu|ui|ei|ij|ou|au|[aeiouyéèëïöü]", w))) for w in norm(tekst).split())
+def kenmerk(*delen): return hashlib.sha256("\0".join(map(str, delen)).encode()).hexdigest()[:16]
