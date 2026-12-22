@@ -34,7 +34,7 @@
   {"id":"vast_6","plaat":"paddo_klein","x":145.0,"z":109.0,"y":0,"d":0,"ver":false,"beeld":["paddo_klein"],"ms":0,"lus":false,"avond":"paddo_klein@avond_6"}
  ],
  "grapjes":[
-  {"id":"deur","ding":"deur","geluid":"klop","zin":"Nee, wij kopen niets!","doet":[{"beeld":"deur#1","ms":550},{"beeld":"deur#2","ms":450},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":260},{"beeld":"deur#2","ms":500},{"geluid":"bons"},{"beeld":"deur#0","ms":60},{"schud":2},{"deeltjes":"stof"}]},
+  {"id":"deur","ding":"deur","geluid":"klop","zin":"Nee, we kopen niets!","doet":[{"beeld":"deur#1","ms":550},{"beeld":"deur#2","ms":450},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":220},{"beeld":"deur#2","ms":160},{"beeld":"deur#3","ms":260},{"beeld":"deur#2","ms":500},{"geluid":"bons"},{"beeld":"deur#0","ms":60},{"schud":2},{"deeltjes":"stof"}]},
   {"id":"holen","ding":"holen","geluid":"piep","doet":[{"beeld":"holen#1","ms":260},{"beeld":"holen#2","ms":620},{"beeld":"holen#1","ms":120},{"beeld":"holen#0","ms":260},{"beeld":"holen#3","ms":160},{"geluid":"piep"},{"beeld":"holen#4","ms":700},{"beeld":"holen#3","ms":120},{"beeld":"holen#0","ms":80}],"derde":[{"beeld":"holen#1","ms":300},{"beeld":"holen#5","ms":700},{"beeld":"holen#6","ms":900},{"geluid":"giechel"},{"beeld":"holen#7","ms":220},{"beeld":"holen#6","ms":220},{"beeld":"holen#7","ms":220},{"beeld":"holen#6","ms":700},{"deeltjes":"hart"},{"beeld":"holen#5","ms":200},{"beeld":"holen#0","ms":80}],"derde_zin":"Ik ben ook een konijn. Echt waar!"},
   {"id":"wortel","ding":"wortel","geluid":"ritsel","doet":[{"beeld":"wortel#1","ms":120},{"beeld":"wortel#0","ms":120},{"beeld":"wortel#1","ms":120},{"beeld":"wortel#2","ms":180},{"geluid":"plop"},{"beeld":"wortel#3","ms":600},{"geluid":"knaag"},{"deeltjes":"kruimel"},{"wacht":700},{"geluid":"plop"},{"beeld":"wortel#4","ms":160},{"beeld":"wortel#5","ms":1100},{"beeld":"wortel#3","ms":500},{"beeld":"wortel#2","ms":150},{"beeld":"wortel#0","ms":80}]},
   {"id":"specht","ding":"specht","geluid":"tok","zin":"Au! Wat is die boom hard.","doet":[{"beeld":"specht#1","ms":160},{"beeld":"specht#2","ms":80},{"beeld":"specht#1","ms":100},{"beeld":"specht#2","ms":80},{"beeld":"specht#1","ms":100},{"beeld":"specht#2","ms":80},{"beeld":"specht#3","ms":500},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"beeld":"specht#4","ms":110},{"beeld":"specht#5","ms":110},{"geluid":"plop"},{"beeld":"specht#6","ms":1500}]},
@@ -50,5 +50,5 @@
   {"id":"tussen_klokjes","x":118,"z":66,"y":0,"achter":"klokjes_paars"},
   {"id":"vooraan","x":99,"z":145,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[92,108,30],[138,88,40],[250,214,40],[238,312,46],[160,146,56]]}
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[92,108,30],[138,88,40],[250,214,40],[238,312,46],[160,146,56,"#b9c6f2"]]}
 }

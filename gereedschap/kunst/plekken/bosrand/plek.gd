@@ -27,7 +27,7 @@ func gegevens() -> Dictionary:
 			{"id": "boomhut", "naar": "boomhut", "vlak": [84, 124, 40, 84], "loop": v(112, 222), "richting": "achter"},
 			{"id": "vijver", "naar": "vijver", "vlak": [140, 318, 62, 42], "loop": v(170, 340), "richting": "voor"}],
 		"grapjes": [
-			{"id": "deur", "ding": "deur", "geluid": "klop", "zin": "Nee, wij kopen niets!",
+			{"id": "deur", "ding": "deur", "geluid": "klop", "zin": "Nee, we kopen niets!",
 				"doet": [{"beeld": "deur#1", "ms": 550}, {"beeld": "deur#2", "ms": 450}, {"beeld": "deur#3", "ms": 220}, {"beeld": "deur#2", "ms": 160}, {"beeld": "deur#3", "ms": 220}, {"beeld": "deur#2", "ms": 160}, {"beeld": "deur#3", "ms": 260}, {"beeld": "deur#2", "ms": 500}, {"geluid": "bons"}, {"beeld": "deur#0", "ms": 60}, {"schud": 2}, {"deeltjes": "stof"}]},
 			{"id": "holen", "ding": "holen", "geluid": "piep",
 				"doet": [{"beeld": "holen#1", "ms": 260}, {"beeld": "holen#2", "ms": 620}, {"beeld": "holen#1", "ms": 120}, {"beeld": "holen#0", "ms": 260}, {"beeld": "holen#3", "ms": 160}, {"geluid": "piep"}, {"beeld": "holen#4", "ms": 700}, {"beeld": "holen#3", "ms": 120}, {"beeld": "holen#0", "ms": 80}],
