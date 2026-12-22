@@ -33,7 +33,7 @@
   {"id":"uil","ding":"uil","geluid":"snurk","zin":"Zo! Nu ben ik weer schoon.","doet":[{"beeld":"uil#2","ms":450},{"beeld":"uil#3","ms":400},{"geluid":"vleugels"},{"beeld":"uil#4","ms":110},{"beeld":"uil#5","ms":110},{"beeld":"uil#4","ms":110},{"beeld":"uil#5","ms":110},{"beeld":"uil#4","ms":110},{"beeld":"uil#5","ms":160},{"beeld":"uil#6","ms":1500},{"geluid":"poef"},{"beeld":"uil#7","ms":700},{"beeld":"uil#3","ms":600},{"geluid":"zucht"},{"beeld":"uil#0","ms":100}]},
   {"id":"klompen","ding":"klompen","geluid":"klop","zin":"Stil toch! Wij slapen nog.","doet":[{"schud":1},{"beeld":"klompen#2","ms":500},{"geluid":"piepmuis"},{"beeld":"klompen#3","ms":600},{"beeld":"klompen#4","ms":1100},{"geluid":"plof"},{"beeld":"klompen#5","ms":900},{"geluid":"snurk"},{"beeld":"klompen#0","ms":100}]},
   {"id":"ladder","ding":"ladder","vlak":[230,88,40,118],"geluid":"bonk","doet":[{"beeld":"ladder#1","ms":200},{"beeld":"ladder#2","ms":150},{"geluid":"bonk"},{"beeld":"ladder#3","ms":170},{"beeld":"ladder#4","ms":150},{"geluid":"bonk"},{"beeld":"ladder#5","ms":170},{"beeld":"ladder#6","ms":150},{"geluid":"bonk"},{"beeld":"ladder#7","ms":160},{"geluid":"plof"},{"beeld":"ladder#8","ms":600},{"geluid":"piepmuis"},{"beeld":"ladder#9","ms":1300},{"deeltjes":"hart"},{"beeld":"ladder#0","ms":100}]},
-  {"id":"zak","ding":"zak","geluid":"oei","zin":"Nee! Ik word geen koek.","doet":[{"beeld":"zak#1","ms":600},{"beeld":"zak#4","ms":200},{"geluid":"hoeven"},{"beeld":"zak#2","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#3","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#2","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#3","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#4","ms":700},{"beeld":"zak#1","ms":500},{"beeld":"zak#2","ms":1},{"schuif":[14,-2],"ms":220},{"beeld":"zak#3","ms":1},{"schuif":[14,-2],"ms":220},{"geluid":"plof"},{"beeld":"zak#0","ms":100},{"deeltjes":"stof"}]}
+  {"id":"zak","ding":"zak","geluid":"oei","zin":"Nee! Ik zit vol graan, niet vol meel.","doet":[{"beeld":"zak#1","ms":600},{"beeld":"zak#4","ms":200},{"geluid":"hoeven"},{"beeld":"zak#2","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#3","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#2","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#3","ms":1},{"schuif":[-7,1],"ms":170},{"beeld":"zak#4","ms":700},{"beeld":"zak#1","ms":500},{"beeld":"zak#2","ms":1},{"schuif":[14,-2],"ms":220},{"beeld":"zak#3","ms":1},{"schuif":[14,-2],"ms":220},{"geluid":"plof"},{"beeld":"zak#0","ms":100},{"deeltjes":"stof"}]}
  ],
  "verstop":[
   {"id":"achter_zak","x":104,"z":76,"y":0,"achter":"zak"},
@@ -42,5 +42,5 @@
   {"id":"bij_koren","x":56,"z":108,"y":0,"achter":"schoof"},
   {"id":"bij_deur","x":27,"z":17,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[126,104,190],[260,77,84]]}
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[126,104,190],[260,77,84]]}
 }

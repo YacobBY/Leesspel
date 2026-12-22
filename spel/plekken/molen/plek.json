@@ -20,6 +20,7 @@
   {"id":"hooiwagen","plaat":"hooiwagen#0","x":81.0,"z":31.5,"y":0,"d":0,"ver":false,"beeld":["hooiwagen#0"],"ms":120,"lus":false},
   {"id":"slaapsteen","plaat":"slaapsteen#0","x":75.0,"z":125.5,"y":0,"d":0,"ver":false,"beeld":["slaapsteen#0"],"ms":120,"lus":false},
   {"id":"modder","plaat":"modder_leeg#0","x":65.5,"z":91.0,"y":0,"d":0,"ver":true,"beeld":["modder_leeg#0"],"ms":120,"lus":false},
+  {"id":"meelzakken","plaat":"meelzakken#0","x":61.5,"z":61.0,"y":0,"d":0,"ver":false,"beeld":["meelzakken#0"],"ms":120,"lus":false},
   {"id":"muisdeur","plaat":"muisdeur#0","x":42.5,"z":86.0,"y":0,"d":0,"ver":false,"beeld":["muisdeur#0"],"ms":120,"lus":false},
   {"id":"was","plaat":"was#0","x":42.5,"z":90.0,"y":24,"d":0,"ver":false,"beeld":["was#0"],"ms":120,"lus":false},
   {"id":"windhaan","plaat":"windhaan#0","x":42.5,"z":70.0,"y":83,"d":0.5,"ver":false,"beeld":["windhaan#0"],"ms":120,"lus":false},
@@ -31,9 +32,8 @@
   {"id":"vlinder","plaat":"vlinder#0","x":129.0,"z":67.5,"y":10,"d":20,"ver":false,"beeld":["vlinder#0","vlinder#1","vlinder#2","vlinder#3"],"ms":150,"lus":true},
   {"id":"vlinder_blauw","plaat":"vlinder_blauw#0","x":16.5,"z":74.0,"y":8,"d":20,"ver":false,"beeld":["vlinder_blauw#0","vlinder_blauw#1","vlinder_blauw#2","vlinder_blauw#3"],"ms":190,"lus":true},
   {"id":"vast_0","plaat":"molen","x":42.5,"z":70.0,"y":0,"d":0,"ver":false,"beeld":["molen"],"ms":0,"lus":false,"avond":"molen@avond_0"},
-  {"id":"vast_1","plaat":"meelzakken","x":61.5,"z":61.0,"y":0,"d":0,"ver":false,"beeld":["meelzakken"],"ms":0,"lus":false,"avond":"meelzakken@avond_1"},
-  {"id":"vast_2","plaat":"lavendel~2","x":133.0,"z":69.5,"y":0,"d":0,"ver":false,"beeld":["lavendel~2"],"ms":0,"lus":false},
-  {"id":"vast_3","plaat":"lavendel~3","x":145.5,"z":79.0,"y":0,"d":0,"ver":false,"beeld":["lavendel~3"],"ms":0,"lus":false}
+  {"id":"vast_1","plaat":"lavendel~1","x":133.0,"z":69.5,"y":0,"d":0,"ver":false,"beeld":["lavendel~1"],"ms":0,"lus":false},
+  {"id":"vast_2","plaat":"lavendel~2","x":145.5,"z":79.0,"y":0,"d":0,"ver":false,"beeld":["lavendel~2"],"ms":0,"lus":false}
  ],
  "grapjes":[
   {"id":"hooiwagen","ding":"hooiwagen","geluid":"ritsel","zin":"Ik eet mijn bed op.","doet":[{"schud":2},{"beeld":"hooiwagen#1","ms":600},{"schud":1},{"beeld":"hooiwagen#2","ms":260},{"beeld":"hooiwagen#3","ms":260},{"beeld":"hooiwagen#2","ms":260},{"beeld":"hooiwagen#3","ms":260},{"beeld":"hooiwagen#2","ms":260},{"beeld":"hooiwagen#1","ms":300},{"beeld":"hooiwagen#0","ms":100}],"derde_zin":"Zit mijn haar goed?","derde":[{"schud":3},{"beeld":"hooiwagen#1","ms":250},{"geluid":"ia"},{"deeltjes":"stof"},{"beeld":"hooiwagen#4","ms":1200},{"beeld":"hooiwagen#5","ms":500},{"beeld":"hooiwagen#4","ms":700},{"beeld":"hooiwagen#1","ms":250},{"beeld":"hooiwagen#0","ms":100}]},

@@ -47,8 +47,8 @@ func gegevens() -> Dictionary:
 			# een kaas komt van de ladder, tree voor tree
 			{"id": "ladder", "ding": "ladder", "vlak": [230, 88, 40, 118], "geluid": "bonk",
 				"doet": [{"beeld": "ladder#1", "ms": 200}, {"beeld": "ladder#2", "ms": 150}, {"geluid": "bonk"}, {"beeld": "ladder#3", "ms": 170}, {"beeld": "ladder#4", "ms": 150}, {"geluid": "bonk"}, {"beeld": "ladder#5", "ms": 170}, {"beeld": "ladder#6", "ms": 150}, {"geluid": "bonk"}, {"beeld": "ladder#7", "ms": 160}, {"geluid": "plof"}, {"beeld": "ladder#8", "ms": 600}, {"geluid": "piepmuis"}, {"beeld": "ladder#9", "ms": 1300}, {"deeltjes": "hart"}, {"beeld": "ladder#0", "ms": 100}]},
-			# een zak meel die er geen zin in heeft
-			{"id": "zak", "ding": "zak", "geluid": "oei", "zin": "Nee! Ik word geen koek.",
+			# een zak graan die er geen zin in heeft (het meel is op: dat zegt hij erbij)
+			{"id": "zak", "ding": "zak", "geluid": "oei", "zin": "Nee! Ik zit vol graan, niet vol meel.",
 				"doet": [{"beeld": "zak#1", "ms": 600}, {"beeld": "zak#4", "ms": 200}, {"geluid": "hoeven"}, {"beeld": "zak#2", "ms": 1}, {"schuif": [-7, 1], "ms": 170}, {"beeld": "zak#3", "ms": 1}, {"schuif": [-7, 1], "ms": 170}, {"beeld": "zak#2", "ms": 1}, {"schuif": [-7, 1], "ms": 170}, {"beeld": "zak#3", "ms": 1}, {"schuif": [-7, 1], "ms": 170}, {"beeld": "zak#4", "ms": 700},
 					{"beeld": "zak#1", "ms": 500}, {"beeld": "zak#2", "ms": 1}, {"schuif": [14, -2], "ms": 220}, {"beeld": "zak#3", "ms": 1}, {"schuif": [14, -2], "ms": 220}, {"geluid": "plof"}, {"beeld": "zak#0", "ms": 100}, {"deeltjes": "stof"}]}],
 		"verstop": [
@@ -227,13 +227,8 @@ func _teken_licht() -> void:
 			if (u < 0.05 or u > 0.95) and (px + py) % 2: continue
 			punt(px, py, warm, streep * (1.0 - 0.35 * f))
 
-## Gemorst meel voor de open zak, en pootjes van daar naar de klompen: daar slaapt dus iemand.
+## Pootjes van de lege zak naar de klompen: daar slaapt dus iemand.
 func _teken_meel() -> void:
-	for q in [[52, 221, 17, 5], [74, 215, 9, 3], [39, 214, 8, 3]]:
-		for y in range(-q[3], q[3] + 1):
-			for x in range(-q[2], q[2] + 1):
-				var d := Vector2(x / float(q[2]), y / float(q[3])).length() + (Ruis.punt(q[0] + x >> 1, q[1] + y, 8) - 0.5) * 0.5
-				if d < 1.0: punt(q[0] + x, q[1] + y, Palet.WITHOUT[0], 0.85 if d < 0.7 else 0.5)
 	var weg := [[84, 222], [101, 221], [118, 217], [134, 211], [149, 205], [163, 199], [175, 193]]
 	for i in weg.size():
 		for kant in 2:

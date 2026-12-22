@@ -46,7 +46,7 @@ func gegevens() -> Dictionary:
 					{"beeld": "kring#5", "ms": 170}, {"beeld": "kring#6", "ms": 170}, {"deeltjes": "noot"}, {"beeld": "kring#7", "ms": 170}, {"beeld": "kring#8", "ms": 170},
 					{"beeld": "kring#5", "ms": 170}, {"beeld": "kring#6", "ms": 170}, {"beeld": "kring#7", "ms": 170}, {"beeld": "kring#8", "ms": 170},
 					{"beeld": "kring#9", "ms": 900}, {"beeld": "kring#10", "ms": 700}, {"geluid": "plop"}, {"beeld": "kring#0", "ms": 100}]},
-			{"id": "stam", "ding": "stam", "vlak": [0, 262, 88, 84], "geluid": "ritsel", "zin": "Ik mis nog een sok!",
+			{"id": "stam", "ding": "stam", "vlak": [0, 262, 88, 84], "geluid": "ritsel", "zin": "Zo veel voeten, zo veel sokken!",
 				"doet": [{"beeld": "stam#1", "ms": 500}, {"beeld": "stam#2", "ms": 500}, {"beeld": "stam#3", "ms": 700}, {"beeld": "stam#4", "ms": 900}, {"beeld": "stam#3", "ms": 300}, {"beeld": "stam#2", "ms": 250}, {"beeld": "stam#1", "ms": 400}, {"beeld": "stam#0", "ms": 100}]},
 			{"id": "aardbei", "ding": "aardbei", "geluid": "plop", "zin": "Naar links! Nee, naar rechts!",
 				"doet": [{"schud": 1}, {"beeld": "aardbei#1", "ms": 700}] + _loop(4, -1) + [{"beeld": "aardbei#1", "ms": 450}] + _loop(5, 1) + [{"beeld": "aardbei#1", "ms": 450}] + _loop(1, -1)

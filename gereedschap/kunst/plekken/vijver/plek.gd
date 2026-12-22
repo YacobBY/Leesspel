@@ -13,7 +13,7 @@ func gegevens() -> Dictionary:
 			{"id": "bos", "naar": "bosrand", "vlak": [226, 150, 44, 62], "loop": [82, 26], "richting": "achter"},
 			{"id": "kust", "naar": "haven", "vlak": [236, 262, 34, 84], "loop": [128, 72], "richting": "rechts"}],
 		"grapjes": [
-			{"id": "eend", "ding": "eend", "geluid": "kwak", "zin": "Kwak! Ik zoek een visje.",
+			{"id": "eend", "ding": "eend", "geluid": "kwak", "zin": "Kwak! Ik duik zo graag.",
 				"doet": [{"beeld": "eend#1", "ms": 350}, {"geluid": "plons"}, {"beeld": "eend#2", "ms": 700}, {"deeltjes": "druppel"}, {"beeld": "eend#3", "ms": 200}, {"schud": 2}, {"beeld": "eend#0", "ms": 100}],
 				"derde": [{"geluid": "plons"}, {"beeld": "eend#2", "ms": 1100}, {"geluid": "plop"}, {"deeltjes": "druppel"}, {"beeld": "eend#4", "ms": 900}, {"geluid": "kwak"}, {"beeld": "eend#5", "ms": 450}, {"beeld": "eend#4", "ms": 900}, {"beeld": "eend#2", "ms": 500}, {"beeld": "eend#0", "ms": 100}]},
 			{"id": "kikker", "ding": "kikker", "geluid": "kwaak",

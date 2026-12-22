@@ -126,7 +126,7 @@ static func _loper(v: Array, fase: float) -> void:
 				if y < 4: k = STEEN[2] if Ruis.punt(int(h * 5.0), y, 3) > 0.25 else STEEN[1]
 				v.append({"x": x, "y": 10 + y, "z": z, "k": k})
 
-## De ronde houten bak onder de stenen, met een gootje naar links en een open zak eronder.
+## De ronde houten bak onder de stenen, met een gootje naar links en een lege zak eronder.
 ## 0 rust, 1 het klepje bolt op (de molen heeft de hik), 2 een wolkje, 3 een grotere, 4 het wolkje waait uit.
 static func steenbak(p := {}) -> Array:
 	var v: Array = []
@@ -141,27 +141,29 @@ static func steenbak(p := {}) -> Array:
 				if r < 12.4 and y < 9: continue
 				var c: Color = Palet.MINT[2] if duig else Palet.MINT[1]
 				if y in [2, 7]: c = HOUT[3]
-				if y == 9: c = Palet.MINT[1] if r > 12.6 else MEEL
+				if y == 9: c = Palet.MINT[1] if r > 12.6 else STEEN[1]
 				v.append({"x": x, "y": y, "z": z, "k": c})
 	# het gootje aan de kant van +z
 	for i in 7:
 		for x in range(-3, 4):
 			var rand := absi(x) == 3
-			for y in (4 if rand else 1): v.append({"x": x, "y": 9 - i / 2 + y - 1, "z": 13 + i, "k": HOUT[3] if rand else (MEEL if absi(x) < 2 else HOUT[1])})
+			for y in (4 if rand else 1): v.append({"x": x, "y": 9 - i / 2 + y - 1, "z": 13 + i, "k": HOUT[3] if rand else HOUT[1]})
 	if k == 1 or k == 2:
 		Vorm.ell(v, 0, 10.5, 15, 3.4, 2.6, 3.0, MEEL, {"e": 2.2})
-	# de zak
+	# de zak: leeg en plat, want het meel is op. Bij een hik bolt hij even op
 	var n := v.size()
-	var bol := 0.7 if k in [2, 3] else 0.0
-	Vorm.ell(v, 0, 3.6, 23, 5.4 + bol, 6.2, 5.0 + bol, Palet.WITHOUT[1], {"e": 2.7, "ymin": 0})
-	Vorm.spikkel(v, n, [Palet.WITHOUT[0], Palet.WITHOUT[2]], 0.10, 2)
-	for i in range(n, v.size()): if v[i]["y"] in [3, 4]: v[i]["k"] = Palet.BLAUW[2]
-	for x in range(-5, 6):
-		for z in range(-5, 6):
-			var r := Vector2(x, z).length()
-			if r <= 4.8: v.append({"x": x, "y": 8, "z": 23 + z, "k": MEEL if r < 3.8 else Palet.WITHOUT[2]})
-			if r <= 4.8 and r > 3.7: v.append({"x": x, "y": 9, "z": 23 + z, "k": Palet.WITHOUT[1]})
-	Vorm.ell(v, 0, 8.4, 23, 3.0, 2.0, 3.0, MEEL, {"e": 2.0, "ymin": 8})
+	var bol := 1.4 if k in [2, 3] else 0.0
+	Vorm.ell(v, 0, 0.6, 23, 6.2, 2.4 + bol, 5.6, Palet.WITHOUT[1], {"e": 2.4, "ymin": 0})
+	Vorm.spikkel(v, n, [Palet.WITHOUT[0], Palet.WITHOUT[2]], 0.18, 2)
+	var top := 0
+	for i in range(n, v.size()):
+		top = maxi(top, v[i]["y"])
+		if v[i]["x"] in [3, 4]: v[i]["k"] = Palet.BLAUW[2]
+	# de opening: een slappe rand met een donker gat erin
+	for x in range(-4, 2):
+		for z in range(-3, 4):
+			var r := Vector2((x + 1.5) / 3.0, z / 3.4).length()
+			if r <= 1.0: v.append({"x": x, "y": top + 1, "z": 23 + z, "k": Palet.WITHOUT[4] if r < 0.62 else Palet.WITHOUT[0]})
 	if k >= 2:
 		var hoog: int = [0, 0, 15, 21, 28][k]
 		var r0: float = [0, 0, 4.5, 6.5, 8.5][k]
