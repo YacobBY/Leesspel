@@ -253,6 +253,12 @@ class Speler {
     const s0 = await this.spel.stand();
     await this.tik(id);
     if (await this.totAnders(voor, ms / 3)) {
+      if (vlag('echt')) for (let rust = 0, i = 0; i < 90 && rust < 15; i++) {      // op gewone snelheid loopt je dier er eerst heen, en de tik haalt ook een klikzin weg die er nog hing
+        await wacht(100);
+        const q = await this.spel.stand();
+        if (q?.blad) break;
+        rust = q && !q.loopt && !q.verhaal?.bezig ? rust + 1 : 0;
+      }
       const t = await this.spel.stand(), erbij = (t.verhaal?.vlaggen || []).length + (t.verhaal?.tas || []).length !== (s0.verhaal?.vlaggen || []).length + (s0.verhaal?.tas || []).length;
       const weg = (s0.ligt || []).find((x) => x.startsWith('lint_') && !(t.ligt || []).includes(x) && id !== 'voorwerp:' + x);
       if (weg && t.plek === s0.plek && !t.blad && !erbij) { await this.meld('let op', `een tik op ${id} (${t.plek}) raapte het lintje op dat ervoor ligt`, t), this.omweg = true; }
@@ -263,10 +269,12 @@ class Speler {
     await this.totAnders(voor, ms, wat);
   }
   async loopNaar(plek) {
-    for (let i = 0; i < 12; i++) {
+    let er = false;                                                 // we waren er, daar gebeurde meteen iets, en het verhaal bracht ons verder: ook goed
+    for (let i = 0, n = 0; i < 12 && n < 150; n++) {
       const s = await this.wachtBeurt();
-      if (this.beurt(s) !== 'wereld') { await this.doeBeurt(s); continue; }
-      if (s.plek === plek) return true;
+      if (this.beurt(s) !== 'wereld') { er = er || n > 0 && s.plek === plek; await this.doeBeurt(s); continue; }
+      if (s.plek === plek || er) return true;
+      i++;
       const r = this.route(s.plek, plek, s);
       if (!r) throw new Vast(`er is geen weg van ${s.plek} naar ${plek}`);
       if (r.length > 1 && this.geweest.has(plek) && s.knoppen.kaart) { await this.metKaart(plek); continue; }
@@ -326,7 +334,7 @@ class Speler {
     return true;
   }
   /** Naar de plek van een zet; false als we er nog niet (rustig) staan: dan eerst opnieuw kijken. */
-  async ga(plek, s) { if (s.plek === plek) return true; await this.loopNaar(plek); return this.beurt(await this.spel.stand()) === 'wereld'; }
+  async ga(plek, s) { if (s.plek === plek) return true; await this.loopNaar(plek); const t = await this.spel.stand(); return t.plek === plek && this.beurt(t) === 'wereld'; }
 
   /** Lees een zin voor, zo vaak als nodig. */
   async leesVoor(n, s) {
@@ -479,6 +487,10 @@ class Speler {
       if (j >= 0) return kiesNr(j);
       throw new Vast(`het kaartje "${doel}" komt niet boven in ${g}.${k}; er liggen: ${ids}`);
     }
+    // een keuze die blijft (de baan van Ebbe) maakt hij ook als het einde er niet op wacht: anders speelt niemand haar
+    const dal = keuzes.map((c, j) => j).filter((j) => keuzes[j] && !al(keuzes[j]) && (keuzes[j].dan || []).some((q) => q[0] === 'dal'));
+    if (this.nieuw && dal.length) { this.maakt = g; const wil = this.run.keus || 'dobbel'; return kiesNr(dal[wil === 'dobbel' ? Math.floor(this.dobbel() * dal.length) : (Math.max(1, +wil) - 1) % dal.length]); }
+    if (this.maakt === g && keuzes[0]) { this.maakt = ''; return kiesNr(0); }
     // klaar hier: zeg gedag als dat kan, en ga anders weg
     const i = keuzes.findIndex((c) => c?.sluit); if (i >= 0) return kiesNr(i);
     const j = keuzes.findIndex((c) => c?.naar === 'einde'); if (j >= 0) return kiesNr(j);

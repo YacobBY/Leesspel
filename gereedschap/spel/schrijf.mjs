@@ -28,13 +28,13 @@ const KOP = {
   figuur: { bak: 'figuren', map: 1, tekst: 'naam', v: { dier: 'w', vacht: 'w', pak: 'w', acc: 'w', plaat: 'w', portret: 'w', stem: 'w', toon: 'n', volgt: 'b', gesprek: 'w@gesprek', aard: 't' } },
   speler: { bak: 'spelers', pos: ['id'], tekst: 'naam', v: { dier: 'w', vacht: 'w', pak: 'w', acc: 'w', plaat: 'w' } },
   loting: { bak: 'lotingen', pos: ['id'], tekst: 'uit', lijst: 1, v: { als: 'V' } },
-  voorwerp: { bak: 'voorwerpen', map: 1, tekst: 'naam', z: 'kijk', g: 'doe', v: { plaat: 'w', pak: 'Z', rammelt: 'V' } },
+  voorwerp: { bak: 'voorwerpen', map: 1, tekst: 'naam', z: 'kijk', g: 'doe', v: { plaat: 'w', pak: 'Z', rammelt: 'V', zolang: 'V' } },
   lig: { bak: 'liggen', pos: ['voorwerp@voorwerp', 'plek@ligplek'], v: { als: 'V' } },
   woont: { bak: 'wonen', pos: ['figuur@figuur', 'plek@staplek'], v: { x: 'n', z: 'n', kijkt: 'n', gesprek: 'w@gesprek', als: 'V', slaapt: 'w', houding: 'w' } },
   ding: { bak: 'dingen', map: 1, tekst: 'naam', z: 'kijk', v: {} },
   toestand: { bak: 'toestanden', pos: ['ding@ding', 'beeld'], v: { lus: 'b', als: 'V' } },
-  gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b' } },
-  leesding: { bak: 'leesdingen', map: 1, pos: ['soort@soort'], tekst: 'titel', g: 'dan', v: { voor: 'Z', na: 'Z', steen: 'w', ijs: 'w', laag: 'b', leeg: 'w', nadert: 'w@figuur' } },
+  gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b', helder: 'l', opzij: 'b' } },
+  leesding: { bak: 'leesdingen', map: 1, pos: ['soort@soort'], tekst: 'titel', g: 'dan', v: { voor: 'Z', na: 'Z', steen: 'w', ijs: 'w', laag: 'b', leeg: 'w', nadert: 'w@figuur', blijft: 'n' } },
   hint: { bak: 'hints', pos: ['id'], z: 'zeg', v: { als: 'V', gebied: 'w', dringend: 'b' } },
   doel: { bak: 'doelen', pos: ['id'], tekst: 'tekst', v: { als: 'V', klaar: 'V' } },
   spoor: { bak: 'sporen', pos: ['id'], v: { als: 'V', per: 'w' } },
@@ -59,11 +59,11 @@ const KOPPEN = [...Object.keys(KOP), 'afgeleid', 'vast', 'lied', 'lintjes', 'gra
 // Gevolgen: wat er achter het woord hoort. ? = mag weg.
 const GEVOLG = {
   zet: ['vlag'], wis: ['vlag'], geef: ['voorwerp'], neem: ['voorwerp'], gesprek: ['gesprek', 'knoop?'], lees: ['leesding'], ga: ['plek', 'w?', 'w?'], hint: [], geluid: ['w'], grapje: ['w'],
-  wacht: ['n'], waai: ['n'], beeld: ['w'], dal: ['dal', 'waarde'], kleed: ['stuk', 'w?'], staart: ['w'], speel: ['spel'], blad: ['w', 'j?'], toon: ['toonding', 'stappen'], doe: ['wie', 'w', 'n'],
-  loop: ['wie', 'wj'], opdracht: ['wie', 'w'], draag: ['wie', 'dracht', 'vlag?'], weer: ['w', 'n?'], licht: ['w'], muziek: ['w'], wijsje: ['w'], foto: ['n', 'w?'], rust: [],
+  wacht: ['n'], waai: ['n'], beeld: ['w'], dal: ['dal', 'waarde'], kleed: ['stuk', 'w?'], staart: ['w'], speel: ['spel'], blad: ['w', 'j?'], toon: ['toonding', 'stappen'], doe: ['wie', 'w', 'n', 'w?'], doek: ['w'],
+  loop: ['wie', 'wj', 'w?'], opdracht: ['ieder', 'w'], draag: ['wie', 'dracht', 'vlag?'], weer: ['w', 'n?'], licht: ['w'], muziek: ['w'], wijsje: ['w'], foto: ['n', 'w?'], rust: [],
 };
 const BLOKKEN = ['zeg', 'kijk', 'als', 'anders'];                       // gevolgen met regels eronder
-const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], mee: ['mee'] };
+const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], mee: ['mee'] };
 // Voorwaarden met een woord ervoor.
 const WOORD = { heeft: ['voorwerp'], lot: ['lot', 'lotwaarde'], was: ['plek'], dal: ['dal', 'waarde?'], klaar: ['w'], draagt: ['w', 'stuk'], kleed: ['stuk'], grapjes: ['n'], grapje: ['w'], lintjes: ['n'], hier: ['plek'] };
 
@@ -168,7 +168,7 @@ function leesStap(t) {
   if (t[0] === '{') return json(t);
   const [k, ...r] = knip(t, ' '), v = STAP[k] || mis(`stap "${k}" ken ik niet${lijkt(k, Object.keys(STAP))}; wel: ${Object.keys(STAP).join(', ')}`);
   if (k === 'weg' || k === 'terug' || k === 'mee') return r.length ? mis(`achter "${k}" hoort niets`) : { [k]: true };
-  const uit = { [k]: k === 'schuif' ? [getal(r.shift() ?? ''), getal(r.shift() ?? '')] : ['beeld', 'geluid', 'deeltjes'].includes(k) ? woordUit(r.shift() ?? mis(`achter "${k}" mist een naam`)) : getal(r.shift() ?? '') };
+  const uit = { [k]: k === 'schuif' ? [getal(r.shift() ?? ''), getal(r.shift() ?? '')] : ['beeld', 'geluid', 'deeltjes', 'zonder', 'met'].includes(k) ? woordUit(r.shift() ?? mis(`achter "${k}" mist een naam`)) : getal(r.shift() ?? '') };
   if (r.length && v[1]) uit[v[1]] = getal(r.shift());
   return r.length ? mis(`te veel achter stap "${k}"`) : uit;
 }
@@ -341,14 +341,14 @@ export function schrijf(tekst, { oud = null, dal = null, kleren = null, plekken 
   /** In JSON mag een voorwaarde, een lijst gevolgen, een dierzin ("bol sip: Ach!") en een kindzin ("> Dag!") ook gewoon in de verhaaltaal staan. */
   function verrijk(x, k = '') {
     if (typeof x === 'string') {
-      if (['als', 'tenzij', 'vol', 'rammelt', 'avond', 'mits'].includes(k)) return V(x);
+      if (['als', 'tenzij', 'vol', 'rammelt', 'zolang', 'avond', 'mits'].includes(k)) return V(x);
       if (k === 'dan') return knip(x, ';').map((g) => leesG(g, meld));
       if (x.startsWith('> ')) return kindzin(x.slice(2), nu);
       const m = isDier(x);
       return m && isFiguur(m[1]) && m[4] ? dierzin(m, { nr: nu, kids: [] }) : x;
     }
     if (Array.isArray(x)) {
-      if (['als', 'tenzij', 'vol', 'rammelt', 'mits'].includes(k)) { namenInV(x, meld); return x; }
+      if (['als', 'tenzij', 'vol', 'rammelt', 'zolang', 'mits'].includes(k)) { namenInV(x, meld); return x; }
       if (!k && GEVOLG[x[0]] && x.length > 1 && !Array.isArray(x[1])) namenInG(x, (s, ...r) => ['zetvlag', 'leesvlag', 'gesprek', 'leesding', 'spel'].includes(s) && meld(s, ...r));
       return x.map((y) => verrijk(y));
     }
@@ -567,8 +567,8 @@ function keurNamen(a, { namen, pers, fout, letop, dal, kleren, plekken, platen, 
   })(a);
   const dalWaarden = (naam) => { const [n, deel] = naam.split('.'), d = ds?.[n]; if (!d) return null; if (deel) return sleutels(d.delen?.[deel - 1]); return d.uit || (d.delen ? d.delen.map(sleutels).reduce((x, y) => x.flatMap((p) => y.map((q) => `${p}_${q}`))) : null); };
   const loting = (naam) => (a.lotingen || []).find((l) => l.id === naam);
-  const uit = { figuur: () => [...sleutels(a.figuren), '*'], wie: () => [...sleutels(a.figuren), 'speler', 'maatje'], voorwerp: () => sleutels(a.voorwerpen), gesprek: () => sleutels(a.gesprekken), leesding: () => sleutels(a.leesdingen), spel: () => sleutels(a.spelen), lot: () => (a.lotingen || []).map((l) => l.id), soort: () => SOORTEN, plaat: () => platen && sleutels(platen), plek: () => plek && [...plek], dal: () => ds && sleutels(ds) };
-  const heet = { wie: 'figuur', lot: 'loting', dal: 'dalwaarde', soort: 'soort leesding', leesvlag: 'vlag' };
+  const uit = { figuur: () => [...sleutels(a.figuren), '*'], wie: () => [...sleutels(a.figuren), 'speler', 'maatje'], ieder: () => [...sleutels(a.figuren), 'speler', 'maatje', '*'], voorwerp: () => sleutels(a.voorwerpen), gesprek: () => sleutels(a.gesprekken), leesding: () => sleutels(a.leesdingen), spel: () => sleutels(a.spelen), lot: () => (a.lotingen || []).map((l) => l.id), soort: () => SOORTEN, plaat: () => platen && sleutels(platen), plek: () => plek && [...plek], dal: () => ds && sleutels(ds) };
+  const heet = { wie: 'figuur', ieder: 'figuur', lot: 'loting', dal: 'dalwaarde', soort: 'soort leesding', leesvlag: 'vlag' };
   let zonderDal = 0;
   for (const { nr, soort, naam, bij } of namen) {
     let kan = uit[soort]?.();

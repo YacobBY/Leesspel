@@ -28,7 +28,7 @@ const bestand = args.find((a) => !a.startsWith('--')) || new URL('../../spel/ver
 const afl = JSON.parse(fs.readFileSync(bestand, 'utf8')), dal = leesDal(bestand), twee = afl.formaat === 2, SPEL = new URL('../../spel/', import.meta.url).pathname;
 const SOORTEN = twee ? ALLE_SOORTEN : ['bord', 'brief', 'steen', 'koek', 'vlag', 'lied', 'korf'];       // beeld/leesding.png heeft ze voor een, twee en drie regels
 const GEVOLGEN = ['zet', 'wis', 'geef', 'neem', 'zeg', 'kijk', 'gesprek', 'lees', 'ga', 'hint', 'geluid', 'grapje', 'wacht', 'waai', 'beeld', 'dal'];
-const GEVOLGEN2 = ['kleed', 'staart', 'als', 'speel', 'blad', 'toon', 'doe', 'loop', 'opdracht', 'draag', 'weer', 'licht', 'muziek', 'wijsje', 'foto', 'rust'];
+const GEVOLGEN2 = ['kleed', 'staart', 'als', 'speel', 'blad', 'toon', 'doe', 'loop', 'opdracht', 'draag', 'weer', 'licht', 'doek', 'muziek', 'wijsje', 'foto', 'rust'];
 const NAMEN2 = ['dal', 'klaar', 'draagt', 'kleed', 'grapjes', 'grapje', 'lintjes', 'hier'];
 const SLEUTELS2 = ['motor', 'aankomst', 'na_lezen', 'dracht', 'spelen', 'gesprekjes', 'kleedpraat', 'beloning', 'begin', 'proef'], WERELD2 = ['bekend', 'tijd', 'erbij', 'vol', 'grapjes'];
 const JSON_ = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), KLEREN = JSON_(`${SPEL}beeld/kleren.json`) || {};
@@ -36,7 +36,7 @@ const fouten = [], letOp = [], dier = [], kind = [], kijk = [], hint = [], ids =
 const fout = (t) => fouten.push(t);
 const alle = new Set(afl.wereld.wegen.flat()), mee = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
 
-const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'mee'], getoond = [];
+const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'mee'], getoond = [];
 
 function id(i, tekst) { if (ids.has(i) && ids.get(i) !== tekst) fout(`dubbel zin-id ${i}`); ids.set(i, tekst); if (!/^[a-z0-9_]+$/.test(i)) fout(`zin-id met vreemde tekens: ${i}`); }
 /** Elke vorm van een zin: met alle waarden van de namen erin. */
@@ -106,16 +106,17 @@ const gevolgen = (l, waar, mag = null) => {
     if (g[0] === 'dal') dalwaarde(g[1], g[2], waar);
     if (g[0] === 'kleed') { stuk(g[1], waar); if (g[2] && !['aan', 'komma'].includes(g[2])) fout(`${waar}: ["kleed", stuk, "aan" of "komma"]`); }
     if (g[0] === 'speel' && !afl.spelen?.[g[1]]) fout(`${waar}: spel ${g[1]} bestaat niet`);
-    if (['doe', 'loop', 'opdracht', 'draag'].includes(g[0]) && !afl.figuren[g[1]] && !['speler', 'maatje'].includes(g[1])) fout(`${waar}: ${g[0]}: figuur ${g[1]} bestaat niet`);
+    if (['doe', 'loop', 'opdracht', 'draag'].includes(g[0]) && !afl.figuren[g[1]] && !['speler', 'maatje', ...(g[0] === 'opdracht' ? ['*'] : [])].includes(g[1])) fout(`${waar}: ${g[0]}: figuur ${g[1]} bestaat niet`);
     if (g[0] === 'geluid') klinkt(g[1], waar);
     if (g[0] === 'muziek' && g[1] && g[1] !== 'vanzelf' && !KLANK.muziek[g[1]]) fout(`${waar}: muziek ${g[1]} bestaat niet`);
     if (g[0] === 'toon' && Array.isArray(g[2])) for (const s of g[2]) if (s.geluid) klinkt(s.geluid, waar);
     if (g[0] === 'draag') draagbaar(g[2], waar);
-    if (g[0] === 'opdracht' && !['spring', 'buk', 'om', 'buig', 'zit', 'val'].includes(g[2])) fout(`${waar}: opdracht ${g[2]}`);
+    if (g[0] === 'opdracht' && !['spring', 'buk', 'om', 'buig', 'zit', 'val', 'rol'].includes(g[2])) fout(`${waar}: opdracht ${g[2]}`);
     if (g[0] === 'weer' && !WEER.includes(g[1])) fout(`${waar}: weer ${g[1]}`);
     if (g[0] === 'licht' && !LICHT.includes(g[1])) fout(`${waar}: licht ${g[1]}`);
+    if (g[0] === 'doek' && !['wit', 'nacht', 'open'].includes(g[1])) fout(`${waar}: doek ${g[1]}; wel: wit, nacht, open`);
     if (g[0] === 'blad' && !['kleerkast', 'plakboek'].includes(g[1])) fout(`${waar}: blad ${g[1]}`);
-    if (g[0] === 'foto' && g[2] && g[2] !== 'lucht') fout(`${waar}: ["foto", nr, "lucht"]`);
+    if (g[0] === 'foto' && g[2] && g[2] !== 'lucht') { if (String(g[2]).includes('/')) { const [plek, dingen] = String(g[2]).split('/'); for (const d of dingen.split('+')) getoond.push([`${plek}/${d}`, waar, []]); } else fout(`${waar}: ["foto", nr, "lucht"], of plek/ding in plaats van lucht`); }
     if (g[0] === 'wijsje' && !['put', 'trein', 'kikker', 'blad'].includes(g[1])) fout(`${waar}: wijsje ${g[1]}`);
     if (g[0] === 'toon') { if (!Array.isArray(g[2]) || g[2].some((x) => !Object.keys(x).some((k) => STAPPEN.includes(k)))) fout(`${waar}: toon ${g[1]}: stappen zijn ${STAPPEN.join(', ')}`); for (const x of Array.isArray(g[2]) ? g[2] : []) if (Math.abs(x.schud || 0) > 8 || Math.abs(x.hop || 0) > 40) fout(`${waar}: toon ${g[1]}: schud en hop zijn in kunstpixels (schud 2, hop 4), geen tijd`); getoond.push([g[1], waar, Array.isArray(g[2]) ? g[2] : []]); }
     if (g[0] === 'zeg' || g[0] === 'kijk') dz(g.slice(1), kijk, waar);
@@ -209,7 +210,7 @@ for (const [i, l] of Object.entries(afl.leesdingen)) if (!SOORTEN.includes(l.soo
 // ---- formaat 2
 const OP_NAAM = ['knopen', 'gesprekken', 'leesdingen', 'voorwerpen', 'figuren', 'dingen', 'spelen'];                        // daar zijn de sleutels eigen namen: een knoop, of een waarde bij `per`, mag `vol` heten
 (function voorwaarden(x, waar, in_ = '') {               // elke `als`, `tenzij` en zo, waar hij ook staat; in `in` van een spel alleen `mits`: de rest is van de speelvorm zelf
-  if (Array.isArray(x)) x.forEach((y) => voorwaarden(y, waar, in_)); else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (!OP_NAAM.includes(in_) && !('per' in x) && (['als', 'tenzij', 'vol', 'rammelt', 'avond'].includes(k) || (k === 'klaar' && Array.isArray(y)))) vw(y, waar); else if (k === 'in' && x.vorm) mitsIn(y, `${waar}/in`); else voorwaarden(y, waar.split('/').length > 3 ? waar : `${waar}/${k}`, k);
+  if (Array.isArray(x)) x.forEach((y) => voorwaarden(y, waar, in_)); else if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (!OP_NAAM.includes(in_) && !('per' in x) && (['als', 'tenzij', 'vol', 'rammelt', 'zolang', 'avond'].includes(k) || (k === 'klaar' && Array.isArray(y)))) vw(y, waar); else if (k === 'in' && x.vorm) mitsIn(y, `${waar}/in`); else voorwaarden(y, waar.split('/').length > 3 ? waar : `${waar}/${k}`, k);
 })({ ...afl, gesprekken: afl.gesprekken, later: null }, afl.id);
 function mitsIn(x, waar) { if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k === 'mits') vw(y, waar); else mitsIn(y, waar); }
 for (const [n, l] of Object.entries(afl.afgeleid || {})) for (const r of l) vw(r[1], `afgeleid ${n}`);

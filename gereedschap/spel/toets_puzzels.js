@@ -410,7 +410,8 @@ export function toets(afl, { stil = false, alles = false, deel = null } = {}) {
   const dood = [], o = ontleed(afl);
   for (const [sl, d] of Object.entries(afl.dingen)) (d.doe || []).forEach((r) => {
     const n = r.met ? `gebruik ${r.met} op ${sl}` : `tik ${sl}`;
-    if (!gebruikt.has(n) && o.doet(r.dan)) dood.push(n);
+    const praatje = (r.dan || []).every((g) => g[0] === 'gesprek' && !o.gesprekDoet(afl.gesprekken[g[1]]));      // na het slot: een tik op de stoel is een tik op wie erop zit
+    if (!gebruikt.has(n) && o.doet(r.dan) && !praatje) dood.push(n);
   });
   for (const [id, g] of Object.entries(afl.gesprekken)) for (const [kn, k] of Object.entries(g.knopen)) for (const c of k.kies || []) {
     if (!gebruikt.has(`kies ${id}.${kn}.${c.id}`) && o.keuzeDoet(c) && o.gesprekDoet(g)) dood.push(`kies ${id}.${kn}.${c.id}`);

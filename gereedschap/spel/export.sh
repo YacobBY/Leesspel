@@ -38,6 +38,7 @@ if [ -s "$SJABLONEN/$ZIP" ] && [ "$(cat "$SJABLONEN/versie.txt" 2>/dev/null)" = 
 else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
 timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
 poort "$WERK/export.log"
+python3 "$HIER/orden.py" "$UIT/index.pck"                 # op volgorde: 0,2 MB minder door gzip
 # De pakketten naast het spel. Ze veranderen zelden: zolang de inhoud gelijk is komt een pakket uit tmp/spel/pakketten.
 KAS="$KLAD/pakketten"; mkdir -p "$KAS"
 pak() {

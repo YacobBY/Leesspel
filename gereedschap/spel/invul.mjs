@@ -38,8 +38,8 @@ export function varianten(t, dal) {
   for (const n of namenIn(t)) uit = uit.flatMap((k) => (waarden(dal, n) || []).map((w) => ({ ...k, [n]: w })));
   return uit.map((keuze) => ({ tekst: vul(t, dal, keuze), keuze }));
 }
-/** Wat een bewoner op kan hebben (schermen/wereld/dracht.gd): een plaat `dracht/<stuk>` in beeld/slaap of gemeen, of een reeks in beeld/dal_dracht. */
+/** Wat een bewoner op kan hebben (schermen/wereld/dracht.gd): een plaat `dracht/<stuk>` in beeld/slaap, gemeen, dal of het vel van een aflevering, of een reeks in beeld/dal_dracht. */
 export function drachtstukken(beeld) {
   const namen = (f) => (fs.existsSync(`${beeld}/${f}.json`) ? Object.keys(JSON.parse(fs.readFileSync(`${beeld}/${f}.json`, 'utf8')).platen) : []);
-  return new Set([...namen('dal_dracht').map((n) => n.split('/')[0]), ...['slaap', 'gemeen'].flatMap(namen).filter((n) => n.startsWith('dracht/')).map((n) => n.slice(7).split(/[#@]/)[0])]);
+  return new Set([...namen('dal_dracht').map((n) => n.split('/')[0]), ...['slaap', 'gemeen', 'dal', ...[2, 3, 4, 5, 6].map((n) => `afl${n}`)].flatMap(namen).filter((n) => n.startsWith('dracht/')).map((n) => n.slice(7).split(/[#@]/)[0])]);
 }
