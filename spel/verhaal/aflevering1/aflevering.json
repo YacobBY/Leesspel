@@ -1231,7 +1231,7 @@
         "a1_ding_bakkerij_tas_1",
         "komma",
         "blij",
-        "Kijk eens in de tas! Bol wil dat meel zo graag."
+        "Kijk eens in de tas! Daar wordt Bol blij van."
        ]
       ]
      ]
@@ -1256,7 +1256,7 @@
         "a1_ding_bakkerij_koekplank_meel",
         "komma",
         "neutraal",
-        "Geen meel, geen koek. Vraag Bol maar waar het is."
+        "De oven is koud. Praat eens met Bol."
        ]
       ]
      ]
@@ -1336,7 +1336,7 @@
         "a1_ding_bakkerij_tas_1",
         "komma",
         "blij",
-        "Kijk eens in de tas! Bol wil dat meel zo graag."
+        "Kijk eens in de tas! Daar wordt Bol blij van."
        ]
       ]
      ]
@@ -1498,7 +1498,7 @@
         "a1_ding_strand_poel_tas_1",
         "komma",
         "blij",
-        "Kijk eens in de tas! Met het net pak je hem."
+        "Kijk eens in de tas! Daar zit vast iets in."
        ]
       ]
      ]
@@ -1529,7 +1529,7 @@
         "a1_ding_strand_poel_doe2_3",
         "komma",
         "neutraal",
-        "Niet met je poot! De schipper heeft vast een net."
+        "Niet met je poot! Ga eens kijken bij de schipper."
        ]
       ]
      ]
@@ -1644,7 +1644,7 @@
         "a1_ding_vuurtoren_vaas_tas_1",
         "komma",
         "neutraal",
-        "Kijk eens in de tas! Soes wil vast die vis."
+        "Kijk eens in de tas! Daar zit iets voor Soes in."
        ]
       ]
      ]
@@ -1676,7 +1676,7 @@
         "a1_ding_vuurtoren_vaas_vis",
         "komma",
         "neutraal",
-        "Soes ruilt hem voor een vis. Vraag het de schipper!"
+        "Soes wil wel ruilen. Ga eens kijken in de haven."
        ]
       ]
      ]
@@ -1900,7 +1900,7 @@
           "a1_ding_molen_slaapsteen_genoeg",
           "komma",
           "denkt",
-          "Wie was het? Kijk naar de sporen in het boekje."
+          "Wie was het? Kijk eens in het boekje."
          ]
         ],
         "modder": [
@@ -1908,7 +1908,7 @@
           "a1_ding_molen_slaapsteen_modder",
           "komma",
           "neutraal",
-          "Eerst een spoor! Kijk eens in de modder."
+          "Wie deed het? Kijk eens goed naar de grond."
          ]
         ],
         "vraag": [
@@ -2133,7 +2133,7 @@
         "a1_ding_molenbinnen_takel_tas_1",
         "komma",
         "blij",
-        "Kijk eens in de tas! Daar zit de zwengel al in."
+        "Kijk eens in de tas! Daar zit al iets in."
        ]
       ]
      ]
@@ -2349,7 +2349,7 @@
         "a1_ding_bijenwei_stronk_tas_1",
         "komma",
         "blij",
-        "Kijk eens in de tas! Hier passen de bloemen op."
+        "Kijk eens in de tas! Hier kan best iets op staan."
        ]
       ]
      ]
@@ -2374,7 +2374,7 @@
         "a1_ding_bijenwei_stronk_korf",
         "komma",
         "neutraal",
-        "Een platte stronk. Hier passen wel bloemen op."
+        "Een platte stronk. Hier kan best iets op staan."
        ]
       ]
      ]
@@ -2413,7 +2413,7 @@
         "a1_ding_bijenwei_korf_bloemen",
         "komma",
         "neutraal",
-        "Niet hier! Zet ze daar op de platte stronk."
+        "Niet hier! Kijk eens naar die platte stronk."
        ]
       ]
      ]
@@ -2461,7 +2461,7 @@
         "a1_ding_bijenwei_korf_tas_1",
         "komma",
         "blij",
-        "Kijk eens in de tas! Zet de bloemen op de stronk."
+        "Kijk eens in de tas! En dan naar de stronk."
        ]
       ]
      ]
@@ -2494,7 +2494,7 @@
           "a1_ding_bijenwei_korf_bos",
           "komma",
           "neutraal",
-          "Voor bloemen wel, denk ik. Zoek eens in het bos."
+          "Voor iets moois wel, denk ik. Zoek eens in het bos."
          ]
         ],
         "bosrand": [
@@ -2502,7 +2502,7 @@
           "a1_ding_bijenwei_korf_bos",
           "komma",
           "neutraal",
-          "Voor bloemen wel, denk ik. Zoek eens in het bos."
+          "Voor iets moois wel, denk ik. Zoek eens in het bos."
          ]
         ],
         "moestuin": [
@@ -2510,7 +2510,7 @@
           "a1_ding_bijenwei_korf_moestuin",
           "komma",
           "neutraal",
-          "Voor bloemen wel, denk ik. Zoek eens in de moestuin."
+          "Voor iets moois wel, denk ik. Zoek eens in de moestuin."
          ]
         ]
        }
@@ -3547,7 +3547,7 @@
            "a1_bol_hub_waarmeel_zwengel",
            "bol",
            "blij",
-           "Je hebt de zwengel al! Ga gauw naar de molen."
+           "Je hebt hem al! Ga gauw naar de molen."
           ]
          ],
          "takel": [
@@ -5478,7 +5478,7 @@
          "a1_dommel_hub_fles_5",
          "komma",
          "blij",
-         "Een vis? Dan vragen we de schipper!"
+         "Kom, dan gaan we even naar de haven!"
         ]
        ],
        "dan": [
