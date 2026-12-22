@@ -348,6 +348,21 @@ func test_wie_lang_stil_is_krijgt_rust_en_de_knop_klaar() -> void:
 	gelijk(b.stand()["waarom"], "wijs", "na twee keer wijst het de zin aan")
 	ruim_op()
 
+## De microfoon deed het, en halverwege zet iemand hem op stil: het kind leest, tikt op Klaar, en dan gaat het meteen door met tikken.
+func test_een_microfoon_die_stil_valt() -> void:
+	var h := await hoofd()
+	var b := _lees(h, DRIE)
+	var r := _luister(b)
+	LeesRonde._hoort_iets = true
+	for i in 7:
+		r._process(2.0)
+		Brug.ontvang(JSON.stringify({"soort": "tussen", "nr": Oor._nr, "sterkte": 0.0, "zinnen": [{"raak": [false]}, {"raak": [false]}, {"raak": [false]}]}))
+	gelijk(b.get("fase"), "luistert", "stil zijn mag")
+	r._tik_klaar()
+	gelijk([Oor.nu, b.get("fase")], ["geen", "tikken"], "maar wie las en niet te horen is, wacht niet")
+	LeesRonde._hoort_iets = false
+	ruim_op()
+
 ## Een microfoon waar niets uit komt, zelfs geen ruis.
 func test_een_dode_microfoon() -> void:
 	var h := await hoofd()

@@ -155,6 +155,7 @@ var _toen: Array[Array] = []         ## ... voor deze beurt begon
 var _gemeld: Array[Array] = []       ## per zin welke woorden al langskwamen in het signaal `woord`
 var _regel_uit := 0                  ## zoveel regels zijn gemeld
 var _top := 0.0                      ## het hardste geluid van deze zin
+var _gemeten := 0                    ## deze beurt: 0 = nog niets gemeten, -1 = precies niets, ook geen ruis, 1 = geluid
 var _anders: Array[Array] = []       ## per zin waar nu een ander lidwoord klonk dan er staat ("de" voor "het"): dat kleurt niet vanzelf mee
 var _doorgelezen: Array = []         ## per zin: klonk er na het laatst gehoorde woord nog genoeg voor de rest? Zo niet, dan denkt het kind na
 var _voor := -1                      ## de zin die het kind nu leest
@@ -368,6 +369,7 @@ func luister(verder := false, tik := false) -> void:
 	_stil = 0.0
 	_zonder = 0.0
 	_ruis = 1.0
+	_gemeten = 0
 	_rondt = -1.0
 	_opent = 0.0
 	_met_tik = tik
@@ -379,6 +381,9 @@ func luister(verder := false, tik := false) -> void:
 
 func _tik_klaar() -> void:
 	Geluid.speel("tik")
+	if _gemeten < 0 and _in_ronde >= KLAAR_NA:           # het kind las, en er kwam niets binnen: iemand zette de microfoon op stil
+		Oor.geef_op()
+		return
 	_zelf_klaar = true
 	_rond_af()
 
@@ -405,8 +410,12 @@ func _vraagt_hoorniet() -> void:
 func _op_tussen(s: Dictionary) -> void:
 	if fase != "luistert": return
 	var sterk: float = s["sterkte"]
-	if sterk > NIKS: _hoort_iets = true
-	elif _doof == 0.0: _doof = 0.001         # vanaf hier telt de klok
+	if sterk > NIKS:
+		_hoort_iets = true
+		_gemeten = 1
+	else:
+		if _doof == 0.0: _doof = 0.001       # vanaf hier telt de klok
+		if _gemeten == 0: _gemeten = -1
 	_meter.sterkte = sterk
 	_top = maxf(_top, sterk)
 	_ruis = minf(_ruis * 1.01, sterk)
