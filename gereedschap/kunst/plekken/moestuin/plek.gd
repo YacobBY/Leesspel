@@ -39,7 +39,7 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "kas#1", "ms": 550}, {"geluid": "schuiffluit_op"}, {"beeld": "kas#2", "ms": 550}, {"beeld": "kas#3", "ms": 1100}, {"geluid": "nies"}, {"beeld": "kas#4", "ms": 300}, {"deeltjes": "ster"}, {"schud": 2}, {"beeld": "kas#4", "ms": 200}, {"beeld": "kas#3", "ms": 500}, {"beeld": "kas#2", "ms": 220}, {"beeld": "kas#1", "ms": 220}, {"beeld": "kas#0", "ms": 100}]},
 			{"id": "wortels", "ding": "wortels", "geluid": "schuif",
 				"doet": [{"beeld": "wortelbed#1", "ms": 600}, {"beeld": "wortelbed#2", "ms": 700}, {"geluid": "piep"}, {"beeld": "wortelbed#3", "ms": 900}, {"geluid": "plop"}, {"beeld": "wortelbed#4", "ms": 900}, {"deeltjes": "stof"}, {"wacht": 300}, {"beeld": "wortelbed#5", "ms": 700}, {"beeld": "wortelbed#0", "ms": 100}]},
-			{"id": "ton", "ding": "ton", "geluid": "bubbel", "zin": "Kijk weg, ik zit in bad!",
+			{"id": "ton", "ding": "ton", "geluid": "bubbel", "zin": "Niet kijken, ik zit in bad!",
 				"doet": [{"beeld": "regenton#1", "ms": 500}, {"beeld": "regenton#2", "ms": 350}, {"geluid": "tjilp"}, {"beeld": "regenton#3", "ms": 1300}, {"deeltjes": "druppel"}, {"beeld": "regenton#4", "ms": 800}, {"beeld": "regenton#1", "ms": 400}, {"beeld": "regenton#0", "ms": 100}]},
 			{"id": "sla", "ding": "sla", "geluid": "hap", "zin": "Ja, ja, ik wied al.",
 				"doet": [{"beeld": "slabed#1", "ms": 500}, {"beeld": "slabed#2", "ms": 1000}, {"geluid": "zucht"}, {"beeld": "slabed#3", "ms": 350}, {"beeld": "slabed#4", "ms": 350}, {"beeld": "slabed#3", "ms": 350}, {"beeld": "slabed#4", "ms": 350}, {"beeld": "slabed#3", "ms": 350}, {"deeltjes": "druppel"}, {"beeld": "slabed#1", "ms": 400}, {"beeld": "slabed#0", "ms": 100}]},
