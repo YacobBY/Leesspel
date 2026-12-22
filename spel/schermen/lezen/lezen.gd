@@ -4,9 +4,9 @@ extends "res://schermen/gesprek/gesprek.gd"
 ##   begin({"zinnen": ["Ik wil koek.", ...], "vraag": "Wat wil je?", "wie": "vos", "gevoel": "blij", "stem": "vos_3",
 ##          "ids": [stem-id per zin], "grijs": [al eens gevraagd, per zin], "vanzelf": true, "geduld": true, "kop": "t_kop", "licht": true})
 ##   klaar({"keuze": 0, "hoe": "gelezen" | "getikt" | "vanzelf"})        {"weg": true, "keuze": -1} als het kind weggaat
-## `vanzelf` false = altijd eerst de knop "Lees voor". `geduld` false = niet op het oor wachten: laadt het nog, dan is deze ronde met tikken.
+## `vanzelf` false = altijd eerst de knop "Lees voor". `geduld` false = niet op het oor wachten: laadt het nog, dan mag de zin meteen getikt.
 ## `licht`: geen schaduw over wat erachter staat. `kop`: een van LeesRonde.KOPPEN; dan is het de naam van het verhaal, over het slot van de film.
-## Boven staat daar het naambord: het vel is zo laag als het kan, er is geen kruisje, en de knop `hoe` staat onderin.
+## Boven staat daar het naambord: het vel is zo laag als het kan, en er is geen kruisje.
 ## Hoe het luisteren, de hulp en het vergeven gaat staat in ronde.gd.
 
 var _vanzelf := true
@@ -29,9 +29,7 @@ func _lees_in(g: Dictionary) -> void:
 
 func _bouw() -> void:
 	super()
-	if _kop == "": return
-	_weg.hide()
-	ronde.zet_links(_wissel)
+	if _kop != "": _weg.hide()
 
 func _op_maat() -> void:
 	super()

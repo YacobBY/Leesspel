@@ -27,6 +27,11 @@ function alsHijVraagt(vraagt) {
   const mag = navigator.permissions?.query({ name: 'microphone' }).then((m) => m.state).catch(() => '') ?? Promise.resolve('');
   mag.then((m) => { if (m === 'prompt') vraagt(); else if (!m) setTimeout(vraagt, 500); });
 }
+/** Mag de microfoon al, of zet een groot mens hem later aan bij het slotje: dan hoort het spel dat meteen, en is het (weer) voorlezen. */
+if (!['nep', 'geen'].includes(kies)) navigator.permissions?.query({ name: 'microphone' }).then((m) => {
+  const kijk = () => { if (m.state === 'granted') meld('mic', { stand: 'mag' }); };
+  m.onchange = kijk; kijk();
+}).catch(() => {});
 const net = (s, nr) => { const { gehoord, meting, ...rest } = s; return { ...rest, nr }; };
 
 const doe = {
@@ -64,7 +69,7 @@ const doe = {
         } });
     } catch (e) { console.warn('luisteren lukt niet:', e); meld('oorfout', { nr: b.nr, fout: tekstVan(e) }); }
   },
-  /** Alleen om toestemming vragen (blad "hoe"). Mag het, dan gaat de microfoon meteen weer dicht, tot de eerste zin. */
+  /** Alleen om toestemming vragen (blad "luister"). Mag het, dan gaat de microfoon meteen weer dicht, tot de eerste zin. */
   async mic() {
     let open = false;
     alsHijVraagt(() => { if (!open) meld('mic', { stand: 'vraagt' }); });

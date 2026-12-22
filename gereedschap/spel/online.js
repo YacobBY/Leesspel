@@ -3,9 +3,9 @@
 // Controleert het spel zoals het ECHT online staat, als een kind dat er voor het eerst komt. Een proef op deze pc ziet dat niet: gaat de service
 // worker aan, krijgt de pagina de koppen die het oor nodig heeft, komt alles binnen, en start het spel daarna ook zonder internet?
 //   node gereedschap/spel/online.js [adres] [--webkit|--firefox] [--foto MAP]        laatste regel: ONLINE GOED of ONLINE FOUT
-// De weg: Speel, "Ik lees voor", een dier, de film overslaan, en dan leest een opname (proefzin.flac, een computerstem) de naam van het verhaal
-// voor. Het oor moet dat horen zonder dat er iemand op "Lees voor" tikt. In WebKit en Firefox kiest het kind "Ik tik": daar kan Playwright geen
-// geluid in de microfoon stoppen, of rekent het oor te traag. Een adres op deze pc mag ook (serveer.js).
+// De weg: Speel, "Ja, dat mag!" (als de browser de microfoon nog niet gaf), een dier, de film overslaan, en dan leest een opname (proefzin.flac, een computerstem) de naam van het verhaal
+// voor. Het oor moet dat horen zonder dat er iemand op "Lees voor" tikt. In WebKit en Firefox kan Playwright geen geluid in de microfoon stoppen, of
+// rekent het oor te traag: daar mag de microfoon niet, en moet het verhaal toch beginnen. Een adres op deze pc mag ook (serveer.js).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { start, wacht } = require('./besturing.js');
@@ -16,7 +16,7 @@ const soort = argv.includes('--webkit') ? 'webkit' : argv.includes('--firefox') 
 let fout = 0;
 const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  ') + naam + (bij !== '' ? '  ' + bij : '')); if (!goed) fout++; };
 (async () => {
-  const spel = await start({ url: adres, browser: soort, oor: 'echt', mond: stem }), { page } = spel;
+  const spel = await start({ url: adres, browser: soort, oor: 'echt', mond: stem, vraagt: true }), { page } = spel;
   if (foto) fs.mkdirSync(foto, { recursive: true });
   const kiek = (naam) => foto && spel.foto(path.join(foto, `${soort}-${naam}.jpg`)).catch(() => {});
   const t = () => ((Date.now() - spel.t0) / 1000).toFixed(1) + ' s';
@@ -30,8 +30,14 @@ const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  
   proef('de service worker is aan', s.werker && s.baas, JSON.stringify(s));
   proef('de pagina heeft de koppen voor het oor', s.koppen === true);
 
-  await kies('speel'); await kies(stem ? 'hoe_lees' : 'hoe_tik'); await kies('dier_hond'); await kies('overslaan');
-  const naam = await spel.tot((q) => q.blad === 'lezen' && ['luistert', 'klaar', 'mag', 'tikken'].includes(q.fase) && (q.fase !== 'luistert' || q.oor.nu === 'luistert'), 240000, 'de naam van het verhaal');
+  await kies('speel');
+  if ((await spel.tot((q) => ['luister', 'kiesdier'].includes(q.blad), 60000, 'luister of kiesdier')).blad === 'luister') {
+    await kies('luister');
+    const q = await spel.tot((x) => x.blad === 'kiesdier' || x.knoppen?.verder, 60000, 'het antwoord op de vraag om de microfoon');
+    if (q.blad === 'luister') { proef('zonder microfoon zegt Komma dat hij het kind niet hoort', !stem, q.tekst); await kies('verder'); }
+  }
+  await kies('dier_hond'); await kies('overslaan');
+  const naam = await spel.tot((q) => q.blad === 'lezen' && ['luistert', 'klaar', 'tikken'].includes(q.fase) && (q.fase !== 'luistert' || q.oor.nu === 'luistert'), 240000, 'de naam van het verhaal');
   await kiek('naam');
   if (stem) {
     proef('bij de naam van het verhaal luistert het oor, zonder tik', naam.fase === 'luistert', `${naam.fase}, na ${t()}`);
@@ -39,7 +45,7 @@ const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  
     await spel.tot((q) => q.fase === 'af' || q.blad !== 'lezen', 30000, 'er gebeurt iets met de zin').catch(() => {});
     const u = spel.regels.map((r) => r.r).filter((r) => /uitslag keuze/.test(r)).pop() || 'geen uitslag';
     proef(`"${naam.zinnen[0]}" is voorgelezen en verstaan`, /keuze=0/.test(u), u.replace('[proef] ', ''));
-  } else { proef('wie tikt, tikt ook hier', naam.fase === 'tikken', naam.fase); await spel.tik('zin1'); }
+  } else { proef('zonder microfoon is de zin te tikken', naam.fase === 'tikken', naam.fase); await spel.tik('zin1'); }
   const m = await spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 30000, 'het verhaal begint');
   proef('en het verhaal begint', m.plek === 'markt', `${m.plek}, na ${t()}`);
   // Een pakket van een later verhaal: komt het heel binnen, met de goede inhoud, en blijft het op het toestel?

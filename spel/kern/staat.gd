@@ -241,7 +241,7 @@ func begin_opnieuw() -> void:
 	tas_veranderd.emit()
 
 func als_tekst() -> String:
-	return JSON.stringify({"versie": VERSIE, "wie": wie, "plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal, "boek": boek,
+	return JSON.stringify({"versie": VERSIE, "voorlezen": true, "wie": wie, "plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal, "boek": boek,
 		"instellingen": instellingen})
 
 ## Neemt over wat leesbaar is en laat de rest zoals het was. Onleesbaar: false. Versie 1 had nog geen `verhaal` en `boek`.
@@ -250,6 +250,7 @@ func uit_tekst(tekst: String) -> bool:
 	if json.parse(tekst) != OK or not json.data is Dictionary: return false
 	var d: Dictionary = _heel(json.data)
 	if d.get("instellingen") is Dictionary: instellingen = _plat(d["instellingen"], true)
+	if not d.has("voorlezen"): instellingen.erase("liever_tikken")        # van voor voorlezen gewoon was: toen koos het kind dit zelf. Een keer terug, daarna blijft het zoals een groot mens het zet
 	wie = _plat(d.get("wie"))
 	if not wie.get("naam", "") is String: wie.erase("naam")
 	_verhaal_uit(d)

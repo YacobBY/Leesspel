@@ -133,34 +133,6 @@ func test_een_woord_in_de_ballon_vasthouden_geeft_hulp() -> void:
 	gelijk([Brug.verstuurd[-1]["soort"], b.get("pogingen")], ["luister", 0], "en luistert daarna verder")
 	ruim_op()
 
-## De knop naast het kruisje: voorlezen of tikken, midden in een gesprek.
-func test_wisselen_midden_in_een_gesprek() -> void:
-	var h := await hoofd()
-	Oor.met_pagina = func() -> bool: return true
-	Staat.stel_in("mic_gevraagd", true)
-	var b := _open(h, {"zeg": [["", "dons", "blij", "Wat wil je?"]], "kies": LANG})
-	await beelden(3)
-	gelijk([b.stand()["fase"], h.stand()["knoppen"].has("hoe")], ["luistert", true], "voorlezen, en de knop staat er")
-	past(h, "de knop hoe")
-	b._wissel.pressed.emit()
-	await beelden(2)
-	gelijk([h.stand()["blad"], Oor.bezig()], ["hoe", false], "het oor is dicht zolang het kind kiest")
-	h.blad()._kaarten["tik"].pressed.emit()
-	await beelden(2)
-	gelijk([h.stand()["blad"], b.stand()["fase"], b.stand()["tekst"]], ["gesprek", "tikken", "Wat wil je?"], "terug in het gesprek, met tikken")
-	b._wissel.pressed.emit()
-	await beelden(2)
-	h.terug()
-	await beelden(2)
-	gelijk(b.stand()["fase"], "tikken", "de terugknop verandert niets")
-	b._wissel.pressed.emit()
-	await beelden(2)
-	h.blad()._kaarten["lees"].pressed.emit()
-	await beelden(2)
-	gelijk([b.stand()["fase"], Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "en weer voorlezen")
-	Oor.met_pagina = func() -> bool: return Brug.aan()
-	ruim_op()
-
 func test_portret_mond_en_knipperen() -> void:
 	PratendPortret.figuren.merge(FIG, true)
 	if not Platen.heeft("portretten", "muis/neutraal/0"): return
@@ -196,7 +168,7 @@ func test_lange_zinnen_passen() -> void:
 			for fase: String in ["luistert", "klaar", "tikken"]:
 				if fase == "luistert": oor_zegt("microfoon", [])
 				elif fase == "klaar": Brug.ontvang('{"soort":"afgebroken"}')
-				elif fase == "tikken": b.ronde._wil_tikken()
+				elif fase == "tikken": Oor.geef_op()
 				await beelden(3)
 				gelijk(b.stand()["fase"], fase, "fase")
 				past(h, "%s op %s groot=%s" % [fase, maat, groot])

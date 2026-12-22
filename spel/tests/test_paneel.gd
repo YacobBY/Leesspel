@@ -193,16 +193,19 @@ func test_het_molentje_en_het_oor_vertellen_wat_ze_zijn() -> void:
 		if a["id"] == "aflevering1": for s: String in ["molentje", "oor_oor", "oor_laadt", "oor_hand"]: waar(Aflevering.laad(a["id"]).gegevens["vast"].has(s), "zin voor " + s)
 	ruim_op()
 
-func test_het_lampje_opent_de_keus() -> void:
+func test_het_lampje_probeert_het_nog_eens() -> void:
 	await _paneel()
 	var keer := [0]
-	p.hoe.connect(func() -> void: keer[0] += 1)
+	p.oor.connect(func() -> void: keer[0] += 1)
 	Oor.met_pagina = func() -> bool: return true
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
 	e.pressed = true
 	p._lampje.gui_input.emit(e)
-	gelijk(keer[0], 1, "voorlezen of tikken")
+	gelijk(keer[0], 0, "het oor doet het")
+	Oor.nu = "geen"
+	p._lampje.gui_input.emit(e)
+	gelijk(keer[0], 1, "het oor doet het niet")
 	Oor.met_pagina = func() -> bool: return Brug.aan()
 	ruim_op()
 

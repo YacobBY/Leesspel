@@ -390,42 +390,54 @@ func test_iets_op_de_verkeerde_plek() -> void:
 	gelijk(blad(), "", "geen gesprek")
 	sluit()
 
-# ------------------------------------------------------------------ het begin: hoe, dier, film, naam
+# ------------------------------------------------------------------ het begin: mag ik luisteren, dier, film, naam
 
 func _met_pagina(ja: bool) -> void:
 	Oor.met_pagina = (func() -> bool: return true) if ja else (func() -> bool: return Brug.aan())
 
-func test_eerst_kiezen_hoe_je_speelt() -> void:
+func test_eerst_vraagt_komma_of_hij_mag_luisteren() -> void:
 	h = await hoofd()
 	Staat.boek = {}
 	_met_pagina(true)
-	Staat.stel_in("mic_gevraagd", true)
+	Staat.instellingen.erase("mic_gevraagd")
 	h.begin_verhaal()
 	await beelden(2)
-	gelijk(blad(), "hoe", "voorlezen of tikken")
+	gelijk(blad(), "luister", "mag ik luisteren?")
 	h.terug()
 	await beelden(3)
 	gelijk([h.naam, blad(), Verhaal.nu], ["titel", "", null], "de terugknop: weer naar de titel")
 	h.begin_verhaal()
 	await beelden(2)
-	await tik("hoe_lees")
-	gelijk(blad(), "kiesdier", "dan een dier")
+	await tik("luister")
+	Brug.ontvang('{"soort":"mic","stand":"mag"}')
+	await beelden(2)
+	gelijk(blad(), "kiesdier", "het mag: dan een dier")
 	h.terug()
 	await beelden(3)
 	gelijk([h.naam, Staat.bezig()], ["titel", false], "ook daar kun je terug, en er is nog geen verhaal")
 	h.begin_verhaal()
 	await beelden(2)
-	await tik("hoe_tik")
+	gelijk(blad(), "kiesdier", "en de volgende keer vraagt niemand iets")
+	h.terug()
+	await beelden(3)
+	Staat.instellingen.erase("mic_gevraagd")
+	Oor.mag = false
+	h.begin_verhaal()
+	await beelden(2)
+	await tik("luister")
+	Brug.ontvang('{"soort":"mic","stand":"nee","waarom":"geweigerd"}')
+	await beelden(2)
+	await tik("verder")
 	await tik("dier_poes")
 	for i in GEDULD:
 		if blad() == "lezen" or st()["scherm"] == "wereld": break
 		await beelden()
 	if Hoofd.bestaat("intro"):
-		gelijk([st()["fase"], st()["kop"]], ["tikken", "Lees de naam en tik erop."], "wie tikt, tikt ook hier")
+		gelijk([st()["fase"], st()["kop"]], ["tikken", "Lees de naam en tik erop."], "het mag niet: het verhaal gaat toch door")
 		tikken = true
 		await lees(0)
 		gelijk(Staat.boek["dagen"][Time.get_date_string_from_system()]["getikt"], 1, "die zin telt al mee")
-	Staat.stel_in("liever_tikken", false)
+	Staat.stel_in("mic_gevraagd", true)
 	_met_pagina(false)
 	sluit()
 
@@ -468,13 +480,15 @@ func test_het_lampje() -> void:
 	await begin({})
 	await zet("weg begin")
 	_met_pagina(true)
-	Verhaal.nu.paneel.hoe.emit()
+	Oor.geef_op()
+	Verhaal.nu.paneel.oor.emit()
 	await beelden(2)
-	gelijk([blad(), st()["verhaal"]["bezig"]], ["hoe", true], "kiezen")
-	await tik("hoe_tik")
+	gelijk([blad(), st()["verhaal"]["bezig"], Verhaal.nu.paneel._lampje.wat()], ["luister", true, "hand"], "nog eens proberen")
+	await tik("luister")
+	Brug.ontvang('{"soort":"mic","stand":"mag"}')
+	Brug.ontvang('{"soort":"geladen","draden":4}')
 	await beelden(2)
-	gelijk([blad(), Verhaal.nu.paneel._lampje.wat()], ["", "hand"], "het lampje is een hand")
-	Staat.stel_in("liever_tikken", false)
+	gelijk([blad(), Verhaal.nu.paneel._lampje.wat()], ["", "oor"], "het lampje is weer een oor")
 	_met_pagina(false)
 	sluit()
 

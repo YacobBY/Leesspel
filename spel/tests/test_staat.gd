@@ -14,6 +14,16 @@ func test_opslag_van_versie_1_laadt() -> void:
 	gelijk(s.boek["dagen"].size(), 1, "het boek begint vanzelf")
 	s.free()
 
+## Koos het kind in een eerdere versie zelf voor tikken, dan is het een keer weer voorlezen. Wat een groot mens daarna aanzet blijft.
+func test_een_keer_terug_naar_voorlezen() -> void:
+	var s := _los()
+	s.uit_tekst('{"versie":3,"instellingen":{"liever_tikken":true,"geluid":false}}')
+	gelijk(s.instellingen, {"geluid": false}, "weer voorlezen")
+	s.instellingen["liever_tikken"] = true
+	s.uit_tekst(s.als_tekst())
+	gelijk(s.instellingen["liever_tikken"], true, "daarna blijft het zo")
+	s.free()
+
 func test_kapotte_opslag_is_geen_ramp() -> void:
 	for t: String in ["", "{", "[1]", "null", '"x"', '{"tas":{},"vlaggen":3,"boek":[],"verhaal":"x","instellingen":0,"plek":null}',
 			'{"boek":{"dagen":[1],"klaar":7,"hulpwoorden":"x"}}', '{"boek":{"dagen":{"2026-12-01":4},"klaar":{"aflevering1":[]}}}']:

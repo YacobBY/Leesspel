@@ -95,10 +95,10 @@ function maten(map) {
     // van de titel naar de eerste plek, zoals een kind het doet
     const t0 = Date.now();
     let kiezen = 0;
-    const eerst = (s) => s.blad === 'hoe' || s.blad === 'kiesdier' || ((s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt);
+    const eerst = (s) => s.blad === 'luister' || s.blad === 'kiesdier' || ((s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt);
     await spel.tik((await spel.stand()).knoppen.speel ? 'speel' : 'nieuw');
-    let s1 = await spel.tot(eerst, 20000, 'hoe, kiesdier of de eerste plek');
-    if (s1.blad === 'hoe') { m.laden['titel tot hoe ms'] = Date.now() - t0; await wacht(600); await kiek('hoe'); await spel.tik('hoe_lees'); s1 = await spel.tot((s) => s.blad !== 'hoe' && eerst(s), 20000, 'kiesdier na hoe'); }
+    let s1 = await spel.tot(eerst, 20000, 'luister, kiesdier of de eerste plek');
+    if (s1.blad === 'luister') { m.laden['titel tot luister ms'] = Date.now() - t0; await wacht(600); await kiek('luister'); await spel.tik('luister'); s1 = await spel.tot((s) => s.blad !== 'luister' && eerst(s), 20000, 'kiesdier na luister'); }
     if (s1.blad === 'kiesdier') { m.laden['titel tot kiesdier ms'] = Date.now() - t0; await wacht(600); await kiek('kiesdier'); kiezen = Date.now(); await spel.tik(Object.keys((await spel.stand()).knoppen).find((k) => /^dier_/.test(k)) || 'dicht'); }
     const s2 = await spel.tot((s) => (s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt, 20000, 'de film of de eerste plek');
     if (s2.scherm === 'intro') {                                             // de film helemaal uitkijken, en dan de naam van het verhaal

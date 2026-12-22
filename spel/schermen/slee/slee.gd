@@ -442,7 +442,9 @@ func _maak_bordknop(i: int) -> void:
 	k.pressed.connect(func() -> void:
 		berg.borden[i]["wip"] = 0.35
 		Geluid.speel("klop")
-		if strook.leest() and strook.ronde.fase == "tikken": strook.ronde.tik_zin(i))
+		if not strook.leest(): return
+		if strook.ronde.fase == "tikken": strook.ronde.tik_zin(i)
+		else: strook.ronde.wijs_aan(i))
 	add_child(k)
 	_bordknop.append(k)
 
@@ -524,7 +526,7 @@ func omweg() -> Dictionary:
 # ------------------------------------------------------------------ geluid is ook een hop
 
 func _luister() -> void:
-	if not Oor.te_kiezen() or not Oor.kan() or bool(Staat.instelling("liever_tikken", false)) or not bool(Staat.instelling("mic_gevraagd", false)) and Brug.uit_adres("oor") != "nep": return
+	if not Oor.te_kiezen() or not Oor.kan() or Oor.liever_tikken() or not bool(Staat.instelling("mic_gevraagd", false)) and Brug.uit_adres("oor") != "nep": return
 	_ruis = 0.04
 	if not Oor.tussenstand.is_connected(_op_geluid): Oor.tussenstand.connect(_op_geluid)
 	Oor.luister(["Hop!"], {"maxS": 5.0})

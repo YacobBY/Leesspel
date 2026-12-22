@@ -16,8 +16,8 @@ extends Node
 ##   opent     luister() is gevraagd, de microfoon gaat open
 ##   vraagt    de browser vraagt nu of het spel de microfoon mag gebruiken
 ##   luistert  het oor hoort mee
-##   geen      er is geen oor (`reden`: "microfoon" (hij mag niet), "pagina", "gestopt" of de foutmelding). Alles gaat
-##             dan met tikken; laad() probeert het opnieuw, en dat is snel als het model al op het toestel staat
+##   geen      er is geen oor (`reden`: "microfoon" (hij mag niet, of doet niets), "pagina", "gestopt" of de foutmelding). Het verhaal gaat
+##             dan met tikken door; laad() of probeer() probeert het opnieuw, en dat is snel als het model al op het toestel staat
 ## Van opent/vraagt/luistert terug naar klaar ZONDER uitslag: afgebroken (app weg). Dat telt niet als een poging. Ging de microfoon niet open (bezet, of de
 ## browser wil eerst een tik), dan komt daarvoor `mic_mis`; het model staat er nog, dus een volgende beurt probeert het gewoon weer.
 
@@ -40,6 +40,8 @@ var draden := 0
 var reden := ""
 ## Waarom de microfoon de laatste keer niet mocht ("geweigerd", "geen microfoon", "bezet", "kan niet"); "" = hij mag, of er is niets gevraagd.
 var mic_nee := ""
+## Mocht de microfoon al, sinds de pagina openging? Dan hoeft niemand het te vragen, ook niet in een ander spel op dit toestel.
+var mag := false
 ## Begon de beurt met een tik op "Lees voor"? Zegt de browser dan nog nee, dan mag het echt niet.
 var met_tik := false
 ## Is er een pagina om het aan te vragen? Een proef zet hier zijn eigen antwoord neer.
@@ -54,7 +56,7 @@ func _ready() -> void:
 ## Begin met laden; mag vaker, doet het werk een keer.
 func laad() -> void:
 	if nu in ["laadt", "klaar"] or bezig(): return
-	if not Brug.aan():
+	if not met_pagina.call():
 		reden = "pagina"
 		_zet("geen")
 		return
@@ -69,14 +71,40 @@ func kan() -> bool:
 func bezig() -> bool:
 	return nu in ["opent", "vraagt", "luistert"]
 
-## Valt er iets te kiezen tussen voorlezen en tikken? Zonder pagina, of met ?oor=geen, niet.
+## Zette een groot mens "Liever tikken dan voorlezen" aan (schermen/ouder)? Verder is het spel altijd voorlezen.
+func liever_tikken() -> bool:
+	return bool(Staat.instelling("liever_tikken", false))
+
+## Kan het hier in principe? Zonder pagina, of met ?oor=geen, niet: dan is tikken gewoon hoe het gaat, en zegt niemand er iets van.
 func te_kiezen() -> bool:
 	return met_pagina.call() and Brug.uit_adres("oor") != "geen"
 
+## Het kind zou voorlezen, maar er is geen oor: het maatje zegt dat, en er staat een knop om het nog eens te proberen.
+func hoort_niet() -> bool:
+	return nu == "geen" and te_kiezen() and not liever_tikken()
+
 ## Moet het spel eerst om de microfoon vragen? Niet als hij hier al eens mocht, en niet bij het nep-oor (behalve met ?mic=).
 func moet_vragen() -> bool:
-	if not met_pagina.call() or bool(Staat.instelling("mic_gevraagd", false)): return false
+	if not te_kiezen() or liever_tikken() or _ooit(): return false
 	return Brug.uit_adres("oor") != "nep" or Brug.uit_adres("mic") != ""
+
+## Lukte het luisteren niet, dan nog een keer van voren af aan. `tik` = vanuit een tik: dan vraagt de browser ook opnieuw om de microfoon.
+func probeer(tik := false) -> void:
+	if nu == "geen" and te_kiezen():
+		reden = ""
+		mic_nee = ""
+		nu = "uit"
+		laad()
+	if tik: vraag_microfoon()
+
+## De microfoon doet het niet: verder met tikken, tot probeer() of tot hij alsnog mag.
+func geef_op(waarom := "kan niet") -> void:
+	if bezig():
+		Brug.stuur("stop")
+		_rustig()
+	reden = "microfoon"
+	mic_nee = waarom
+	_zet("geen")
 
 ## Vraag de browser alleen om toestemming, vanuit een tik; de microfoon gaat daarna meteen weer dicht. Het antwoord komt in `microfoon`.
 func vraag_microfoon() -> void:
@@ -116,6 +144,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			voortgang = clampf(float(b.get("binnen", 0)) / maxf(1.0, float(b.get("totaal", 1))), 0.0, 1.0)
 			if nu == "laadt": toestand.emit(nu)
 		"geladen":
+			if nu != "laadt": return                 # de microfoon mocht intussen niet: het model staat er, en probeer() is straks snel klaar
 			draden = int(b.get("draden", 0))
 			voortgang = 1.0
 			print("[proef] oor geladen draden=%d ms=%d" % [draden, Time.get_ticks_msec()])
@@ -124,9 +153,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			if b.has("nr") and int(b["nr"]) != _nr: return
 			reden = str(b.get("fout", "?"))
 			print("[proef] oor doet niet mee: ", reden)
-			_los_over = 0.0
-			Engine.max_fps = 0
-			Geluid.demp(false)
+			_rustig()
 			if reden != "microfoon" or _mag_niet(str(b.get("waarom", ""))): _zet("geen")
 		"mic": _antwoord(str(b.get("stand", "nee")), str(b.get("waarom", "kan niet")))
 		"microfoon":
@@ -146,27 +173,28 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			if bezig(): _beurt_voorbij()
 			_los_over = 0.0                      # de pagina heeft de microfoon al losgelaten
 
+## Ook zonder dat wij iets vroegen: zet een groot mens de microfoon aan bij het slotje van de browser, dan komt er "mag".
 func _antwoord(stand: String, waarom: String) -> void:
 	if stand == "mag":
 		_mag()
-		if nu == "geen" and reden == "microfoon":            # hij mocht eerst niet, en nu wel: het model staat er al
-			reden = ""
-			_zet("uit")
-			laad()
-	elif stand == "nee": mic_nee = waarom
+		if reden == "microfoon": probeer()                   # hij mocht eerst niet, en nu wel: het model staat er al
+	elif stand == "nee": geef_op(waarom)
 	microfoon.emit(stand)
 
+func _ooit() -> bool:
+	return mag or bool(Staat.instelling("mic_gevraagd", false))
+
 func _mag() -> void:
+	mag = true
 	mic_nee = ""
 	if not bool(Staat.instelling("mic_gevraagd", false)): Staat.stel_in("mic_gevraagd", true)
 
-## Zei iemand "nee" toen het spel het voor het eerst vroeg, dan gaat het verder met tikken en vraagt het dat niet elke dag opnieuw. Mocht het al
-## eens, dan wil de browser misschien alleen eerst een tik; pas als hij ook na een tik nee zegt is het voor nu voorbij. Een microfoon die bezet is zegt niets
-## over de volgende zin. true = er is nu geen oor.
+## Zei iemand "nee" toen het spel het voor het eerst vroeg, dan gaat het verder met tikken, tot het volgende verhaal. Mocht het al eens, dan wil de
+## browser misschien alleen eerst een tik; pas als hij ook na een tik nee zegt is het voor nu voorbij. Een microfoon die bezet is zegt niets over de
+## volgende zin. true = er is nu geen oor.
 func _mag_niet(waarom: String) -> bool:
 	mic_nee = "geweigerd" if waarom.begins_with("NotAllowed") or waarom.begins_with("Security") else "kan niet"
-	var ooit := bool(Staat.instelling("mic_gevraagd", false))
-	if mic_nee == "geweigerd" and not ooit: Staat.stel_in("liever_tikken", true)
+	var ooit := _ooit()
 	if mic_nee == "geweigerd" and (met_tik or not ooit): return true
 	reden = ""
 	nu = "klaar"
@@ -174,9 +202,13 @@ func _mag_niet(waarom: String) -> bool:
 	toestand.emit(nu)
 	return false
 
-func _beurt_voorbij() -> void:
+func _rustig() -> void:
 	Engine.max_fps = 0
 	Geluid.demp(false)
+	_los_over = 0.0
+
+func _beurt_voorbij() -> void:
+	_rustig()
 	_los_over = MICROFOON_LOS_NA
 	_zet("klaar")
 

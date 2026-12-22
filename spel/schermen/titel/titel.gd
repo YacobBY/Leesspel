@@ -214,10 +214,8 @@ func _gui_input(e: InputEvent) -> void:
 
 ## Komma vertelt hoe het met zijn oren gaat: zo zie je of het spel je al kan horen.
 func oor_tekst() -> String:
-	if bool(Staat.instelling("liever_tikken", false)): return "Lees maar. Tik dan op de zin."
-	match Oor.nu:
-		"laadt", "uit": return "Mijn oren worden nog wakker."
-		"geen": return "Lees maar. Tik dan op de zin."
+	if Oor.liever_tikken() or Oor.nu == "geen": return "Lees maar. Tik dan op de zin."
+	if Oor.nu in ["laadt", "uit"]: return "Mijn oren worden nog wakker."
 	return "Ik kan je horen lezen!"
 
 func _komma_zegt() -> void:

@@ -15,7 +15,7 @@ extends Control
 ##
 ## Een voorwerp pak je met een tik uit zijn vakje, of je sleept het zo naar een dier of ding: dan is het in een beweging gebruikt.
 ## Een brief in de tas die nog niet gelezen is (de fles) gaat bij de eerste tik open. Een tik op het molentje laat het maatje
-## vertellen wat dat is (signaal `vast`, een soort uit "vast" van de aflevering); een tik op het lampje opent de keus voorlezen of tikken (`hoe`).
+## vertellen wat dat is (signaal `vast`, een soort uit "vast" van de aflevering); doet het oor het niet, dan probeert een tik op het lampje het nog eens (`oor`).
 ## Knoppen: tas_<voorwerp>, kijk, maatje, kaart, boekje, menu, lampje, molentje. Maten: tmp/plan/PLAN.md hoofdstuk 4.
 
 signal voorwerp(id: String)        ## in de hand; "" = weer losgelaten
@@ -26,7 +26,7 @@ signal boekje()
 signal menu()
 signal vast(soort: String)
 signal kast(drager: String, soort: String)      ## naar de kleerkast
-signal hoe()                       ## het lampje: voorlezen of tikken?
+signal oor()                       ## het lampje: probeer nog eens of het oor het doet
 
 const PX := PixelVak.PX
 const MARGE := 12.0
@@ -189,7 +189,7 @@ func _ready() -> void:
 		vast.emit("molentje"))
 	_lampje.gui_input.connect(func(e: InputEvent) -> void:
 		if not _is_tik(e): return
-		if Oor.te_kiezen(): hoe.emit()
+		if Oor.hoort_niet(): oor.emit()
 		else: vast.emit("oor_" + _lampje.wat()))
 	_zweef.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_zweef.hide()
@@ -779,7 +779,7 @@ class Molentje extends Control:
 				draw_colored_polygon(PackedVector2Array([Vector2(28, 24), p.call(0.0, 23.0), p.call(0.7, 14.0)]), Stijl.ROZE if i % 2 == 0 else Stijl.GEEL)
 		for n in _noten: Paneel.teken(self, "deeltje/noot#%d" % mini(2, int(n.z / 0.4)), Vector2(n.x, n.y), Color(1, 1, 1, clampf((1.2 - n.z) * 3.0, 0.0, 1.0)))
 
-## Kan het oor luisteren? Een oor, een handje als er getikt wordt, of een draaiend rondje tijdens het laden. Een tik: voorlezen of tikken.
+## Kan het oor luisteren? Een oor, een handje als er getikt wordt, of een draaiend rondje tijdens het laden.
 class Lampje extends Control:
 	var _tijd := 0.0
 	var _was := ""
@@ -796,7 +796,7 @@ class Lampje extends Control:
 		return _wat().get_slice("#", 0)
 
 	func _wat() -> String:
-		if Oor.nu == "geen" or bool(Staat.instelling("liever_tikken", false)): return "hand"
+		if Oor.nu == "geen" or Oor.liever_tikken(): return "hand"
 		return "laadt#%d" % (int(_tijd * 6.0) % 4) if Oor.nu in ["laadt", "uit"] else "oor"
 
 	func _draw() -> void:

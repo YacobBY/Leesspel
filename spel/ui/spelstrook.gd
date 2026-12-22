@@ -211,7 +211,6 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 		_vorig_eind = -100000                                # nooit boven alles uit: de knoppen van de strook liggen erop
 		super()
 		_weg.hide()
-		if ronde != null: ronde.zet_links(_wissel)
 
 	func _maak_kaarten(teksten: Array, gehad: Array) -> void:
 		ronde.per_woord = _per_woord

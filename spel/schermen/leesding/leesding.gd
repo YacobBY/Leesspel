@@ -154,7 +154,6 @@ func _op_af(_keuze: int, hoe: String) -> void:
 	if _na.is_empty():
 		_sluit({})
 		return
-	_wissel.hide()
 	ronde.hide()                     # eerst zegt het maatje er nog iets over; het bord blijft staan
 	_regels.clear()
 	for r in _na: _regels.append(regel(r))

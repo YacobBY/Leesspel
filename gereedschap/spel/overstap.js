@@ -5,7 +5,7 @@
 //   git clone --depth 1 -b gh-pages <adres van de repo> tmp/x/gh
 //   node gereedschap/spel/overstap.js --oud tmp/x/gh/spel --map tmp/x/web
 // Opties: --zinnen 6 (zoveel zinnen in de oude; 0 = nog geen verhaal)   --lot dader:bol,meel:ruil   --mic (op dit toestel mocht de microfoon nog nooit: Komma vraagt het dan)
-//         --tikte (het kind tikte tot nu toe alles: het oor kwam niet)   --uit FOTOMAP   --stil
+//         --tikte (het kind koos daar "Ik tik": in deze is het een keer weer voorlezen)   --uit FOTOMAP   --stil
 // Laatste regel: OVERSTAP GOED of OVERSTAP FOUT. versie.js proeft een lijn die wegvalt tijdens het ophalen van een nieuwe versie.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -20,7 +20,7 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
   const P = await puzzels(), was = gegevens(OUD), nu = gegevens(NIEUW), wil = Object.fromEntries(opt('lot', 'dader:bol').split(',').map((p) => p.split(':')));
   const lot = P.lotingen(was.afl).find((l) => Object.entries(wil).every(([k, w]) => l[k] === w));
   let log = [];
-  const spel = await start({ map: OUD, oor: vlag('tikte') ? 'geen' : 'nep', gzip: true, kas: 600, serverlog: (r) => log.push(r),
+  const spel = await start({ map: OUD, oor: 'nep', gzip: true, kas: 600, serverlog: (r) => log.push(r),
     vraag: { proef: 1, stil: 1, rust: 1, lot: Object.entries(lot).filter(([, w]) => w).map(([k, w]) => `${k}:${w}`).join(','), ...(vlag('mic') ? { mic: 'ja' } : {}) } }), { page, server } = spel;
   /** Welke uitgave draait hier? De lijst met grote bestanden komt uit de opslag van de versie die aan de beurt is. */
   const lijst = (map) => fs.readFileSync(path.join(map, 'bestanden.js'), 'utf8');
@@ -28,8 +28,8 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
   const kas = () => page.evaluate(async () => (await (await caches.open('leesspel-bestanden')).keys()).map((k) => k.url.split('/').pop().split('?')[0]).sort());
   const foto = (n) => uit && spel.foto(path.join(uit, n + '.jpg'));
   const speel = async (g, run, lot_) => {
-    const sp = new Speler({ spel, afl: g.afl, P, lot: lot_, plekken: g.plekken, run: { oor: vlag('tikte') && run.naam === 'oud' ? 'geen' : 'nep', nr: 0, traag: 1, ...run }, uit: null, gezien: new Set() });
-    sp.maat = [360, 780];
+    const sp = new Speler({ spel, afl: g.afl, P, lot: lot_, plekken: g.plekken, run: { oor: 'nep', tikken: vlag('tikte') && run.naam === 'oud', nr: 0, traag: 1, ...run }, uit: null, gezien: new Set() });
+    sp.maat = [360, 780]; sp.gezet = true;
     return sp.speel();
   };
   await spel.open(); await spel.begonnen();
@@ -42,7 +42,6 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
   await foto('oud'); await wacht(2500);                     // de opslag van de browser, en de grote bestanden
   server.srv.map = NIEUW; log = [];
   let keer = 0;
-  if (vlag('tikte')) spel.adres = spel.adres.replace('oor=geen', 'oor=nep');
   do { keer++; await page.goto(spel.adres, { waitUntil: 'commit' }); await spel.begonnen(); } while (await welke() !== 'nieuw' && keer < 4 && !await wacht(4000));
   zeg(await welke() === 'nieuw', `de nieuwe uitgave is er na ${keer} keer openen`, `${(log.reduce((a, r) => a + r.bytes, 0) / 1048576).toFixed(1)} MB opgehaald`);
   await foto('nieuw-titel');
@@ -51,8 +50,9 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
   else {
     zeg(!!t.knoppen.verder, 'het halve verhaal is er nog: Verder spelen');
     await spel.tik('verder');
-    const s = await spel.tot((q) => (q.scherm === 'wereld' || q.scherm === 'intro' || q.blad) && !q.wisselt, 20000, 'het verhaal gaat verder');
-    zeg(s.scherm === 'wereld' && s.blad !== 'hoe', 'zonder film en zonder iets te kiezen', `${s.scherm} ${s.blad}`);
+    let luister = 0, s = await spel.tot((q) => q.scherm === 'wereld' && !q.wisselt || q.scherm === 'intro' || q.blad, 20000, 'het verhaal gaat verder');
+    if (s.blad === 'luister') { await wacht(600); await spel.tik('luister'); s = await spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 20000, 'de microfoon mag, het verhaal gaat verder'); luister = 1; }
+    zeg(s.scherm === 'wereld', 'zonder film', `${s.scherm} ${s.blad}`);
     const kwijt = [...voor.vlaggen.filter((x) => !s.verhaal.vlaggen.includes(x)), ...voor.tas.filter((x) => !s.verhaal.tas.includes(x))], anders = Object.keys(voor.lot).filter((k) => voor.lot[k] !== s.verhaal.lot[k]);
     zeg(!kwijt.length && !anders.length && s.plek === plek, 'met dezelfde vlaggen, spullen en loting, op dezelfde plek', [...kwijt, ...anders, s.plek === plek ? '' : `${s.plek}, was ${plek}`].filter(Boolean).join(' '));
     const nieuwe = Object.keys(s.verhaal.lot).filter((k) => !(k in voor.lot) && s.verhaal.lot[k]);
@@ -61,7 +61,7 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
     const u = await speel(nu, { naam: 'nieuw' }, s.verhaal.lot);
     zeg(u.uitkomst === 'goed', `en daarin uitgespeeld, nog ${u.geteld.zinnen} zinnen`, u.reden);
     for (const m of u.meldingen) console.log(`      ${m.ernst}: ${m.tekst}`);
-    if (vlag('mic')) zeg(u.verslag.filter((r) => r.soort === 'mag').length === 1, 'Komma vroeg een keer of hij mag luisteren');
+    if (vlag('mic')) zeg(luister === (vlag('tikte') ? 1 : 0), 'Komma vroeg alleen of hij mag luisteren als dat nog niet mocht');
     await foto('nieuw-einde');
   }
   const k = await kas(), hoort = [...Object.keys(JSON.parse(lijst(NIEUW).match(/GROOT = (\{[\s\S]*?\});/)[1])).filter((n) => !n.startsWith('kleren-'))];

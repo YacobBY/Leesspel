@@ -6,6 +6,7 @@
 //   nepOor.stil()         het kind zegt niets
 //   nepOor.stuk()         het oor gaat stuk, midden in een beurt
 // ?traag=5000   het laden duurt zo lang (ms)      ?laadt=niet   het laden mislukt de eerste keer
+//   nepOor.mic = 'ja'     ... en nu mag de microfoon wel (of 'nee', 'stil')
 // ?mic=nee       de microfoon mag niet             ?mic=stil     de browser vraagt het, en niemand antwoordt      ?mic=ja   vraagt het wel, en het mag
 const vraag = new URLSearchParams(location.search), per = 60;                       // ms per woord
 const ONVERSTAAN_MS = 1500;      // een zin die niet verstaan wordt klinkt wel zo lang als een echte: korter is voor de ronde een kuch
@@ -27,8 +28,8 @@ export const Oor = {
     return { draden: 0, uitOpslag: true };
   },
   async open() {
-    if (vraag.get('mic') === 'stil') await new Promise(() => {});
-    if (vraag.get('mic') === 'nee') throw Object.assign(new Error('nep: mag niet'), { name: 'NotAllowedError', soort: 'geweigerd' });
+    if (window.nepOor.mic === 'stil') await new Promise(() => {});
+    if (window.nepOor.mic === 'nee') throw Object.assign(new Error('nep: mag niet'), { name: 'NotAllowedError', soort: 'geweigerd' });
   },
   luister(zinnen, o = {}) { beurt = { ...o, nr: ++nr, raak: zinnen.map((z) => z.split(' ').map(() => false)) }; return nr; },
   klaar() { rond('knop'); },
@@ -36,6 +37,7 @@ export const Oor = {
   sluit() {},
 };
 window.nepOor = {
+  mic: vraag.get('mic'),
   mee(deel = 1) { return window.nepOor.lees(beurt?.raak.length, deel); },
   async lees(welke = 1, deel = 1) {
     const b = beurt, raak = b?.raak[welke - 1];

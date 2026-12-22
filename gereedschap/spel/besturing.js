@@ -13,7 +13,7 @@ const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/l
 
 // breed, hoog, dpr. telefoon = het doel (360x780, dpr 3 zoals de S23); tabblad = dezelfde met de adresbalk van Chrome erbij; smal = het kleinste
 // waar alles op moet passen; krap = kleiner dan we beloven
-const TOESTELLEN = { telefoon: [360, 780, 3], tabblad: [360, 660, 3], smal: [360, 640, 3], krap: [320, 640, 2], pixel7: [412, 915, 2.625], tablet: [800, 1280, 1.5],
+const TOESTELLEN = { telefoon: [360, 780, 3], tabblad: [360, 660, 3], smal: [360, 640, 3], krap: [320, 640, 2], pixel7: [412, 915, 2.625], tablet: [800, 1280, 1.5], ipad: [768, 1024, 2],
   liggend: [780, 360, 3], laptop: [1366, 768, 1] };
 const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms));
 for (const sein of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(sein, () => process.exit(143));      // Playwright ruimt bij `exit` zijn browsers op
@@ -38,7 +38,7 @@ async function start(o = {}) {
   const [b, h, dpr] = TOESTELLEN[o.toestel || 'telefoon'], laptop = o.toestel === 'laptop';
   const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: true, ...(o.browser === 'firefox' ? {} : { isMobile: !laptop }),
     ...(laptop || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
-    permissions: o.mic === false || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
+    permissions: o.mic === false || o.vraagt || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
   let browser = null, ctx;
   if (o.profiel) ctx = await soort.launchPersistentContext(o.profiel, { headless: !(o.zichtbaar || process.env.SPEEL_ZICHTBAAR), args, ...opties });
   else { browser = await soort.launch({ headless: !(o.zichtbaar || process.env.SPEEL_ZICHTBAAR), args }); ctx = await browser.newContext(opties); }
@@ -133,6 +133,8 @@ async function start(o = {}) {
     /** Het kind leest de ballon van het dier hardop mee (de laatste zin die het oor kreeg). */
     mee: (deel = 1) => page.evaluate((d) => window.nepOor.mee(d), deel),
     stil: () => page.evaluate(() => window.nepOor.stil()),
+    /** Mag de microfoon van het nep-oor vanaf nu ("ja"), of niet ("nee")? */
+    mic: (w) => page.evaluate((x) => { window.nepOor.mic = x; }, w),
     /** Echt voorlezen: speelt een wav in de microfoon en wacht tot hij uit is (alleen met `mond: true`, en als er geluisterd wordt). */
     spreek: (bestand) => page.evaluate((b) => window.nepMond.spreek(b), fs.readFileSync(bestand).toString('base64')),
     async sluit() { await ctx.close().catch(() => {}); await browser?.close().catch(() => {}); server?.srv.closeAllConnections?.(); server?.srv.close(); },

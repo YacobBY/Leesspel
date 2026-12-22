@@ -1722,7 +1722,7 @@ leesding kermisbord_licht bord: Het bord van de kermis
 spel slee_leer slee | vrij nee                                 # vorm 1, leren: één splitsing, en beide kanten komen in het kasteel uit
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"bobbels":[2,1],"doel":"",
@@ -1928,7 +1928,7 @@ spel slee_schaap slee | vrij nee                                 # vorm 2: het p
 spel lang_schaap slee | vrij nee                                 # vorm 3, de lange slee: Wolle en Soes roepen elk een andere kant
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"lang":["dot","schaap","dons","leeuw","pinguin","dommel","wasbeer","kluit"],"bobbels":[3,1],"doel":"",
@@ -1948,7 +1948,7 @@ spel lang_schaap slee | vrij nee                                 # vorm 3, de la
 spel lang_dommel slee | vrij nee                                 # vorm 3, de lange slee: Soes en Tinus roepen elk een andere kant
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"lang":["dot","schaap","dons","leeuw","pinguin","dommel","wasbeer","kluit"],"bobbels":[3,1],"doel":"",
@@ -1968,7 +1968,7 @@ spel lang_dommel slee | vrij nee                                 # vorm 3, de la
 spel lang_wasbeer slee | vrij nee                                 # vorm 3, de lange slee: Tinus en Kluit roepen elk een andere kant
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"lang":["dot","schaap","dons","leeuw","pinguin","dommel","wasbeer","kluit"],"bobbels":[3,1],"doel":"",
@@ -1988,7 +1988,7 @@ spel lang_wasbeer slee | vrij nee                                 # vorm 3, de l
 spel lang_kluit slee | vrij nee                                 # vorm 3, de lange slee: Kluit en Wolle roepen elk een andere kant
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"lang":["dot","schaap","dons","leeuw","pinguin","dommel","wasbeer","kluit"],"bobbels":[3,1],"doel":"",
@@ -2008,7 +2008,7 @@ spel lang_kluit slee | vrij nee                                 # vorm 3, de lan
 spel slee_los slee | vrij nee                                  # nog een keer, bij Dot na het slot: één rit, waar je maar uitkomt
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"bobbels":[2,1,1,1],"onthoud":{"was":"broek"},
@@ -2040,7 +2040,7 @@ spel slee_los slee | vrij nee                                  # nog een keer, b
 spel slee_vrij slee | vrij                                     # thuis, een tik op de scherf: ritten tot je op klaar tikt
   hints
     komma denkt [a3_slee_leer_h1]: Zie je de knop met hop? Tik erop. Of roep iets.
-    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één, of tik erop.
+    komma [a3_slee_leer_h2]: Bij de borden kies je. Lees er één voor.
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"bobbels":[2,1,1,1],"onthoud":{"was":"broek"},
@@ -2338,7 +2338,7 @@ vast nogeens
   komma [a1_vast_nogeens_3]: Mijn oor kriebelde. Zeg je het nog eens?
   komma [a1_vast_nogeens_4]: Er viel een kruimel in mijn oor. Wat zei je?
 vast tikmaar
-  komma [a1_vast_tikmaar_1]: Tik maar op het kaartje, dan weet ik het.
+  komma [a1_vast_tikmaar_1]: Welk kaartje las je? Tik er maar op.
   komma [a1_vast_tikmaar_2]: Wijs het kaartje maar aan.
 vast wacht
   komma [a1_vast_wacht_2]: Neem de tijd. Ik wacht wel.
@@ -2358,8 +2358,6 @@ vast welkomterug
   komma blij [a1_vast_welkomterug_1]: Daar ben je weer! Ik heb op de tas gepast.
 vast rest
   komma blij [a1_vast_rest_1]: Lees jij de rest ook voor?
-vast mag
-  komma blij [a1_vast_mag_1]: Mag ik naar je luisteren? Het geluid blijft in dit toestel.
 vast toestaan
   komma [a1_vast_toestaan_2]: Je toestel vraagt iets. Kies: toestaan.
 vast leesvoor
@@ -2377,7 +2375,7 @@ vast molentje
 vast oor_oor
   komma blij [a1_vast_oor_oor_1]: Dit is mijn oor. Ik hoor het als jij voorleest.
 vast oor_laadt
-  komma [a1_vast_oor_laadt_1]: Mijn oren worden nog wakker. Tikken mag alvast.
+  komma [a1_vast_oor_laadt_1]: Mijn oren worden nog wakker. Nog even!
 vast oor_hand
   komma [a1_vast_oor_hand_1]: Nu kies je met tikken. Dat is ook goed.
 

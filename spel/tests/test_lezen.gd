@@ -35,7 +35,7 @@ func test_twee_keer_niet_verstaan_en_het_verhaal_gaat_door() -> void:
 	gelijk(_uit, [{"keuze": 0, "hoe": "vanzelf"}], "vanzelf verder")
 	ruim_op()
 
-func test_bij_drie_zinnen_mag_je_dan_tikken() -> void:
+func test_bij_drie_zinnen_wijs_je_dan_aan_wat_je_las() -> void:
 	var h := await hoofd()
 	var b := _lees(h, DRIE)
 	waar(not b.vlakken().has("zin1"), "eerst lezen")
@@ -43,7 +43,8 @@ func test_bij_drie_zinnen_mag_je_dan_tikken() -> void:
 		oor_zegt("uitslag", [[false], [false], [false]])
 	gelijk(b.get("fase"), "tikken", "fase")
 	await beelden(3)
-	gelijk(h.stand()["knoppen"].keys().filter(func(k: String) -> bool: return not k.begins_with("woord0")), ["lees", "weg", "zin1", "zin2", "zin3"], "de zinnen zijn te tikken, voorlezen mag ook nog")
+	gelijk(h.stand()["knoppen"].keys().filter(func(k: String) -> bool: return not k.begins_with("woord0")), ["weg", "zin1", "zin2", "zin3"], "de zinnen zijn te tikken, zonder nog een knop")
+	gelijk(b.stand()["kop"], "Welke zin las je? Tik erop.", "want het las al")
 	b.ronde.tik_zin(2)
 	gelijk(_uit, [{"keuze": 2, "hoe": "getikt"}], "gekozen")
 	ruim_op()
@@ -54,49 +55,36 @@ func test_zonder_oor_is_alles_te_tikken() -> void:
 	gelijk(_lees(h, DRIE).get("fase"), "tikken", "fase")
 	ruim_op()
 
-## Laadt het oor nog, dan wacht de ronde, en gaat vanzelf luisteren. Pas na een paar tellen mag tikken ook.
+## Laadt het oor nog, dan wacht de ronde even. Duurt dat, dan mag de zin getikt, zonder knop, tot het oor er is.
 func test_het_oor_slaapt_nog() -> void:
-	LeesRonde._wachtte_niet = false
 	var h := await hoofd(Vector2i(360, 780), "laadt")
 	var b := _lees(h, DRIE)
 	gelijk(b.get("fase"), "slaapt", "de ronde wacht")
 	waar(str(b.stand()["kop"]).contains("wakker"), "kop: %s" % b.stand()["kop"])
-	await beelden(3)
-	waar(not h.stand()["knoppen"].has("tikken"), "nog geen Liever tikken")
 	Brug.ontvang('{"soort":"voortgang","binnen":30,"totaal":40}')
 	gelijk(b.ronde._meter.vol, 0.75, "de meter loopt vol")
-	b.ronde._process(LeesRonde.SLAAPT_KNOP + 0.1)
+	b.ronde._process(LeesRonde.SLAAPT_S - 0.1)
+	gelijk(b.get("fase"), "slaapt", "nog even")
+	b.ronde._process(0.2)
 	await beelden(3)
-	waar(h.stand()["knoppen"].has("tikken"), "nu wel")
+	gelijk([b.get("fase"), b.stand()["waarom"], b.ronde._meter.visible, h.stand()["knoppen"].has("hoorniet")], ["tikken", "slaapt", true, false], "niemand wacht langer")
 	past(h, "het oor slaapt")
 	Brug.ontvang('{"soort":"geladen","draden":4}')
-	gelijk([b.get("fase"), Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "en dan vanzelf voorlezen")
+	gelijk([b.get("fase"), Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "en dan meteen voorlezen")
 	ruim_op()
 
-func test_liever_tikken_terwijl_het_oor_slaapt() -> void:
-	LeesRonde._wachtte_niet = false
+func test_op_het_oor_wacht_je_een_keer() -> void:
 	var h := await hoofd(Vector2i(360, 780), "laadt")
 	var b := _lees(h, DRIE)
-	b.ronde._process(LeesRonde.SLAAPT_KNOP + 0.1)
-	b.ronde._wil_tikken()
-	gelijk(b.get("fase"), "tikken", "deze zin met tikken")
-	gelijk(bool(Staat.instelling("liever_tikken", false)), false, "dat is geen keus voor altijd")
-	Brug.ontvang('{"soort":"geladen","draden":4}')
-	gelijk(b.get("fase"), "tikken", "het oor komt: deze ronde blijft zoals hij was")
-	await beelden(3)
-	waar(h.stand()["knoppen"].has("lees"), "voorlezen mag wel")
+	b.ronde._process(LeesRonde.SLAAPT_S + 0.1)
 	b.ronde.tik_zin(1)
 	gelijk(_uit, [{"keuze": 1, "hoe": "getikt"}], "getikt")
 	b = _lees(h, EEN)
-	gelijk(b.get("fase"), "luistert", "en de volgende zin gaat weer met voorlezen")
+	gelijk(b.get("fase"), "tikken", "de volgende zin wacht niet weer")
 	b.klaar.emit({})
-	Oor.nu = "laadt"
-	LeesRonde._wachtte_niet = true
+	Brug.ontvang('{"soort":"geladen","draden":4}')
 	b = _lees(h, EEN)
-	b.ronde._process(0.1)
-	await beelden(2)
-	waar(h.stand()["knoppen"].has("tikken"), "wie al eens niet wilde wachten hoeft dat niet weer")
-	LeesRonde._wachtte_niet = false
+	gelijk(b.get("fase"), "luistert", "en als het oor er is gaat het weer met voorlezen")
 	ruim_op()
 
 func test_zonder_geduld_niet_wachten() -> void:
@@ -144,18 +132,16 @@ func test_app_even_weg_telt_niet() -> void:
 	gelijk(b.get("fase"), "luistert", "en die werkt")
 	ruim_op()
 
-func test_liever_tikken_terwijl_de_browser_vraagt() -> void:
+func test_de_browser_vraagt_en_niemand_antwoordt() -> void:
 	var h := await hoofd()
 	var b := _lees(h, DRIE)
-	b.call("_begin_luisteren")
 	var nr: int = Brug.verstuurd[-1]["nr"]
 	Brug.ontvang(JSON.stringify({"soort": "microfoon", "nr": nr, "stand": "vraagt"}))
-	await beelden(2)
-	waar(h.stand()["knoppen"].has("tikken"), "knop")
-	b.ronde._wil_tikken()
-	gelijk(b.get("fase"), "tikken", "fase")
-	gelijk(Staat.instelling("liever_tikken"), true, "wie dat zegt als de browser het vraagt, hoeft het niet elke zin te zeggen")
-	Staat.stel_in("liever_tikken", false)
+	waar(str(b.stand()["tekst"]).contains("toestaan"), "het maatje legt het uit: %s" % b.stand()["tekst"])
+	b.ronde._process(LeesRonde.VRAAGT_S - 1.0)
+	gelijk(b.get("fase"), "luistert", "even de tijd")
+	b.ronde._process(1.1)
+	gelijk([b.get("fase"), b.stand()["waarom"], Oor.reden, bool(Staat.instelling("liever_tikken", false))], ["tikken", "doof", "microfoon", false], "dan gaat het verhaal door")
 	ruim_op()
 
 # ------------------------------------------------------------------ de ronde in het klein: tijd, hulp, vergeven
@@ -280,7 +266,9 @@ func test_de_microfoon_gaat_niet_open() -> void:
 	b.get("ronde")._process(LeesRonde.OPEN_KNOP + 0.1)
 	gelijk(b.get("fase"), "luistert", "na een tik wachten we langer")
 	b.get("ronde")._process(LeesRonde.OPEN_S)
-	gelijk(b.get("fase"), "tikken", "dan tikken")
+	gelijk([b.get("fase"), Oor.nu], ["tikken", "geen"], "dan doet hij het niet")
+	b.klaar.emit({})
+	gelijk(_lees(h, EEN).get("fase"), "tikken", "en de volgende zin wacht daar niet nog eens op")
 	ruim_op()
 
 func test_de_zin_die_je_leest_komt_naar_voren() -> void:
@@ -335,32 +323,53 @@ func test_niets_gezegd_is_geen_poging() -> void:
 	gelijk([b.get("pogingen"), b.get("fase"), b.stand()["kop"]], [0, "klaar", "Tik eerst op Lees voor."], "pas na een paar minuten gaat het oor dicht, en dan staat dat er ook")
 	ruim_op()
 
-func test_wie_lang_stil_is_krijgt_rust_en_het_handje() -> void:
+## Wie leest en niet gehoord wordt, hoeft nergens te blijven hangen: na een tijdje is er de knop Klaar, en die telt.
+func test_wie_lang_stil_is_krijgt_rust_en_de_knop_klaar() -> void:
 	var h := await hoofd()
 	var b := _lees(h, DRIE)
 	var r := _luister(b)
 	r._process(8.5)
 	gelijk(r.stand()["gloei"], [0, 0, 0], "het begin van elke zin gloeit")
 	await beelden(2)
-	waar(not h.stand()["knoppen"].has("tikken"), "nog geen handje")
+	waar(not h.stand()["knoppen"].has("klaar"), "nog geen Klaar")
 	r._process(4.0)
 	await beelden(2)
-	waar(h.stand()["knoppen"].has("tikken"), "het handje")
+	gelijk(h.stand()["knoppen"].keys().filter(func(k: String) -> bool: return not k.begins_with("woord")), ["klaar", "weg"], "nu wel, en verder niets")
 	r._process(8.0)
 	waar(str(b.stand()["tekst"]).contains("Kies maar"), "kies maar: %s" % b.stand()["tekst"])
-	gelijk(b.get("fase"), "luistert", "en het luisteren gaat door")
-	r._wil_tikken()
-	gelijk(b.get("pogingen"), 0, "tikken is geen poging")
-	waar(b.vlakken().has("zin3"), "alles is te tikken")
+	oor_zegt("microfoon", [])                             # bij een andere ballon gaat het oor even opnieuw open
+	for i in 3: r._process(6.0)                           # eerst leest het die ballon
+	waar(str(b.stand()["tekst"]).contains("Klaar"), "en dan wijst het dier op de knop: %s" % b.stand()["tekst"])
+	gelijk(b.get("fase"), "luistert", "het luisteren gaat door")
+	for i in 2:
+		r._tik_klaar()
+		oor_zegt("uitslag", [[false], [false], [false]], -1, "knop")
+		gelijk(b.get("pogingen"), i + 1, "het las, dus dat telt")
+	gelijk(b.stand()["waarom"], "wijs", "na twee keer wijst het de zin aan")
 	ruim_op()
 
-func test_vanzelf_luisteren_ook_na_een_getikte_zin() -> void:
+## Een microfoon waar niets uit komt, zelfs geen ruis.
+func test_een_dode_microfoon() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, EEN))
+	LeesRonde._hoort_iets = false
+	for i in 148:
+		Brug.ontvang(JSON.stringify({"soort": "tussen", "nr": Oor._nr, "sterkte": 0.0, "zinnen": [{"raak": [false, false, false, false, false]}]}))
+		if r.fase == "luistert": r._process(0.1)
+	gelijk(r.fase, "luistert", "misschien slaapt hij nog")
+	r._process(0.4)
+	gelijk([r.fase, r.waarom], ["tikken", "doof"], "die doet het niet")
+	Oor.nu = "klaar"
+	r = _luister(_lees(h, EEN))
+	oor_zegt("tussen", [[true, false, false, false, false]])
+	waar(LeesRonde._hoort_iets, "een die ooit geluid gaf is niet dood")
+	ruim_op()
+
+func test_vanzelf_luisteren() -> void:
 	var h := await hoofd()
 	var b := _lees(h, EEN)
 	oor_zegt("microfoon", [])
-	b.ronde._wil_tikken()
-	b.ronde.tik_zin(0)
-	gelijk(_uit, [{"keuze": 0, "hoe": "getikt"}], "getikt")
+	b.klaar.emit({})
 	Brug.ontvang('{"soort":"afgebroken"}')                 # en de microfoon ging intussen dicht
 	b = _lees(h, DRIE)
 	gelijk(b.get("fase"), "luistert", "zonder knop")
@@ -369,62 +378,45 @@ func test_vanzelf_luisteren_ook_na_een_getikte_zin() -> void:
 	gelijk(b.get("fase"), "klaar", "tenzij het verhaal dat niet wil")
 	ruim_op()
 
+## De schakelaar in "Voor grote mensen".
 func test_liever_tikken_als_instelling() -> void:
 	var h := await hoofd()
+	Oor.met_pagina = func() -> bool: return true
 	Staat.stel_in("liever_tikken", true)
-	gelijk(_lees(h, DRIE).get("fase"), "tikken", "fase")
-	Staat.stel_in("liever_tikken", false)
-	ruim_op()
-
-func test_eerst_vraagt_het_dier_of_het_mag() -> void:
-	var h := await hoofd()
-	Staat.instellingen.erase("mic_gevraagd")
-	var b := _lees(h, EEN)
-	b.ronde.vraag_eerst()
+	var b := _lees(h, DRIE)
 	await beelden(3)
-	var kn: Dictionary = h.stand()["knoppen"]
-	waar(kn.has("ja") and kn.has("tikken") and not kn.has("lees"), "ja of liever tikken: %s" % [kn.keys()])
-	past(h, "de vraag")
-	b.ronde._zegt_ja()
-	gelijk(b.get("fase"), "luistert", "dan luisteren")
-	oor_zegt("microfoon", [])
-	waar(bool(Staat.instelling("mic_gevraagd", false)), "de browser gaf hem: niet nog eens vragen")
+	gelijk([b.get("fase"), b.stand()["waarom"], h.stand()["knoppen"].has("hoorniet"), LeesRonde.gezegd], ["tikken", "", false, {}], "gewoon tikken, en niemand zegt er iets van")
+	Staat.stel_in("liever_tikken", false)
+	Oor.met_pagina = func() -> bool: return Brug.aan()
 	ruim_op()
 
-## Een oud verhaal op een toestel waar de microfoon nog nooit mocht: Komma vraagt het in de eerste ronde, een keer.
-func test_komma_vraagt_het_vanzelf_als_het_nog_nooit_mocht() -> void:
+## Er kan niet geluisterd worden: het verhaal gaat door met tikken, het maatje zegt een keer waarom, en er is een knop om het nog eens te proberen.
+func test_het_maatje_hoort_je_niet() -> void:
 	var h := await hoofd()
 	Oor.met_pagina = func() -> bool: return true
-	Staat.instellingen.erase("mic_gevraagd")
-	var b := _lees(h, DRIE)
-	gelijk(b.get("fase"), "mag", "eerst vragen")
-	b.ronde._wil_tikken()
-	gelijk([b.get("fase"), Staat.instelling("liever_tikken")], ["tikken", true], "liever niet")
-	b.klaar.emit({})
-	b = _lees(h, DRIE)
-	gelijk(b.get("fase"), "tikken", "en dan vraagt hij het niet elke zin")
-	b.klaar.emit({})
-	Staat.stel_in("liever_tikken", false)
-	b = _lees(h, DRIE)
-	b.ronde._zegt_ja()
-	var nr: int = Brug.verstuurd[-1]["nr"]
-	Brug.ontvang(JSON.stringify({"soort": "oorfout", "nr": nr, "fout": "microfoon", "waarom": "NotAllowedError: nee"}))
-	gelijk([b.get("fase"), Staat.instelling("liever_tikken"), Oor.mic_nee], ["tikken", true, "geweigerd"], "de browser zegt nee: verder met tikken")
-	Staat.stel_in("liever_tikken", false)
 	Staat.stel_in("mic_gevraagd", true)
+	var vraag := {"zinnen": DRIE, "vraag": "Waar gaan we heen?", "wie": "vos"}
+	var b := h.leg_op("lezen", vraag)
+	Oor.geef_op()
+	gelijk([b.get("fase"), b.stand()["tekst"]], ["tikken", LeesRonde.VAST["hoorniet"][0][3]], "hij zegt het")
+	await beelden(3)
+	waar(h.stand()["knoppen"].has("hoorniet") and h.stand()["knoppen"].has("zin1"), "de knop, en de zinnen: %s" % [h.stand()["knoppen"].keys()])
+	past(h, "ik hoor jou niet")
+	b._process(20.0)
+	gelijk(b.stand()["tekst"], "Waar gaan we heen?", "daarna staat de vraag er weer")
+	b.klaar.emit({})
+	b = h.leg_op("lezen", vraag)
+	gelijk([b.get("fase"), b.stand()["tekst"]], ["tikken", "Waar gaan we heen?"], "en dat zegt hij niet elke zin")
+	b.ronde._hoorniet.pressed.emit()
+	await beelden(2)
+	gelijk(h.stand()["blad"], "luister", "nog eens proberen")
+	h.blad()._knop.pressed.emit()
+	Brug.ontvang('{"soort":"mic","stand":"mag"}')
+	await beelden(2)
+	gelijk([h.stand()["blad"], b.get("fase")], ["lezen", "slaapt"], "het mag: het oor wordt wakker")
+	Brug.ontvang('{"soort":"geladen","draden":4}')
+	gelijk([b.get("fase"), b.get("pogingen")], ["luistert", 0], "en het is meteen weer voorlezen")
 	Oor.met_pagina = func() -> bool: return Brug.aan()
-	Oor.mic_nee = ""
-	ruim_op()
-
-func test_mag_niet_dan_staat_de_vraag_er_weer() -> void:
-	var h := await hoofd()
-	var b := h.leg_op("lezen", {"zinnen": DRIE, "vraag": "Waar gaan we heen?", "wie": "vos"})
-	b.ronde.vraag_eerst()
-	waar(b.stand()["tekst"] != "Waar gaan we heen?", "hij vraagt of het mag")
-	b.ronde._wil_tikken()
-	gelijk(b.stand()["tekst"], "Waar gaan we heen?", "zonder er iets van te zeggen")
-	gelijk(b.stand()["fase"], "tikken", "fase")
-	Staat.stel_in("liever_tikken", false)
 	ruim_op()
 
 func _muis(k: LeesKaart, woord: int, neer: bool, i: int, r: LeesRonde) -> void:
@@ -434,7 +426,7 @@ func _muis(k: LeesKaart, woord: int, neer: bool, i: int, r: LeesRonde) -> void:
 	e.position = k.zin.position + k.zin.get_child(woord).position + Vector2(4, 8)
 	r._op_kaart(e, i)
 
-func test_een_tik_op_een_woord_zegt_het_voor() -> void:
+func test_een_woord_vasthouden_zegt_het_voor() -> void:
 	var h := await hoofd()
 	var b := _lees(h, DRIE)
 	await beelden(3)
@@ -443,13 +435,14 @@ func test_een_tik_op_een_woord_zegt_het_voor() -> void:
 	oor_zegt("microfoon", [])
 	Brug.ontvang('{"soort":"afgebroken"}')                 # het oor is even dicht
 	_muis(r._kaarten[0], 4, true, 0, r)
+	r._process(LeesRonde.HOUD_S + 0.1)
 	_muis(r._kaarten[0], 4, false, 0, r)
 	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"]], ["zeg", "bos"], "zonder opname zegt de telefoon het")
-	gelijk(b.get("fase"), "klaar", "verder verandert er niets")
-	gelijk(b.get("pogingen"), 0, "geen poging")
+	gelijk([b.get("fase"), b.get("pogingen")], ["klaar", 0], "verder verandert er niets")
 	r._hulp.free()
 	_luister(b)
 	_muis(r._kaarten[1], 1, true, 1, r)
+	r._process(LeesRonde.HOUD_S + 0.1)
 	_muis(r._kaarten[1], 1, false, 1, r)
 	gelijk(Brug.verstuurd[-1]["tekst"], "wil", "ook tijdens het luisteren")
 	gelijk([b.get("fase"), Oor.nu], ["luistert", "klaar"], "het oor hoort het voorzeggen niet")
@@ -457,6 +450,26 @@ func test_een_tik_op_een_woord_zegt_het_voor() -> void:
 	r._hulp.queue_free()
 	await beelden(2)
 	gelijk([Brug.verstuurd[-1]["soort"], b.get("fase"), b.get("pogingen")], ["luister", "luistert", 0], "en luistert daarna vanzelf verder")
+	ruim_op()
+
+## Een tik op een kaartje kiest niet: het wijst waar het lezen begint, en het maatje zegt het een keer.
+func test_een_tik_op_een_kaartje_wil_gelezen_worden() -> void:
+	var h := await hoofd()
+	var b := h.leg_op("lezen", {"zinnen": DRIE, "vraag": "Waar gaan we heen?", "wie": "vos"})
+	await beelden(3)
+	var r := _luister(b)
+	_muis(r._kaarten[1], 1, true, 1, r)
+	_muis(r._kaarten[1], 1, false, 1, r)
+	gelijk([b.get("fase"), b.get("pogingen"), r.stand()["gloei"]], ["luistert", 0, [-1, 0, -1]], "er is niets gekozen; het begin gloeit")
+	gelijk(b.stand()["tekst"], LeesRonde.VAST["leesmaar"][0][3], "en dat zegt hij")
+	b._process(20.0)
+	gelijk(b.stand()["tekst"], "Waar gaan we heen?", "de vraag staat er weer")
+	r.wijs_aan(0)
+	gelijk(b.stand()["tekst"], "Waar gaan we heen?", "een keer zeggen is genoeg")
+	Brug.ontvang('{"soort":"afgebroken"}')
+	gelijk(b.get("fase"), "klaar", "de app was even weg")
+	r.wijs_aan(0)
+	gelijk(b.get("fase"), "luistert", "dan is een tik op een kaartje ook de tik op Lees voor")
 	ruim_op()
 
 func test_met_je_vinger_langs_de_woorden() -> void:
@@ -497,7 +510,7 @@ func test_stukjes() -> void:
 
 ## Klaar staat waar net Verder stond. Wie doortikt zonder iets te zeggen heeft niets geprobeerd: het dier zegt wat er te doen is, en het oor luistert door.
 ## Tikt het kind het nog eens, dan vindt het dat het gelezen heeft: dan hoorde het oor het gewoon niet.
-func test_klaar_zonder_iets_te_zeggen_is_geen_poging() -> void:
+func test_te_vroeg_klaar_is_geen_poging() -> void:
 	var h := await hoofd()
 	var b := _lees(h, DRIE)
 	_luister(b)

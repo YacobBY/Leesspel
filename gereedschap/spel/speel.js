@@ -10,7 +10,7 @@
 //   stil                     het kind zegt niets (tikt ook zelf eerst op "Lees voor")
 //   houd <naam>              een vinger die blijft liggen, ook op een woord in de ballon: houd woord0_3
 //   beurt                    tikt op Verder tot het kind aan de beurt is
-//   begin hond               van de titel tot de eerste zin op de markt: voorlezen, dat dier, film overslaan, de naam lezen. `begin hond tik`: met de keus "Ik tik"
+//   begin hond               van de titel tot de eerste zin op de markt: dat dier, film overslaan, de naam lezen
 //   tot blad=lezen           wacht tot de stand dit zegt, ook met een punt: tot oor.nu=klaar      tot blad=  (geen blad)
 //   ga wereld {"plek":"x"}   spring naar een scherm         open lezen {"zinnen":["Ik zie een vis."]}   leg een blad op (alleen debug)
 //   doe [["ga","markt"],["speel","kring_flap_bank"]]     laat het verhaal dat loopt deze gevolgen doen: zo begin je midden in een aflevering (alleen debug)
@@ -19,7 +19,7 @@
 //   veeg 300 200 60 200      een vinger schuift van x y naar x y (css-pixels)
 //   wacht 500 | terug (terugknop van de telefoon) | appweg (de app even weg en terug; `weg` ook, als er geen knop `weg` staat) | herlaad | netweg (geen internet meer) | foto naam
 //   js <code>                voer JavaScript uit in de pagina
-// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|laptop|liggend    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen    --wav BESTAND (bij --oor echt)
+// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|ipad|laptop|liggend    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen    --wav BESTAND (bij --oor echt)
 //          --map EXPORTMAP   --url URL   --uit FOTOMAP   --vraag "rust=1&stil=1"   --opslag BESTAND.json (begin midden in het verhaal)
 //          --cpu 4 (trager)  --rem 1100000 (een lijn van 9 Mbit/s)  --geenmic (de browser weigert de microfoon)   --alleen-eind (een foto)   --praat (alle consoleregels)
 // Laatste regel: SPEEL GOED of SPEEL FOUT: <reden>. Ook een fout in de console is fout.
@@ -50,15 +50,15 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
   };
   const rustig = () => spel.tot((s) => !s.wisselt, 15000, 'de overgang is klaar');
   const luister = async () => { if ((await spel.tot((s) => s.knoppen?.lees || s.oor.nu === 'luistert', 15000, 'het kind is aan de beurt')).knoppen.lees) await spel.tik('lees'); await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); };
-  const leest = (s) => ['slaapt', 'mag', 'klaar', 'luistert', 'tikken'].includes(s.fase) && s.zinnen?.length > 0;
+  const leest = (s) => ['slaapt', 'klaar', 'luistert', 'tikken'].includes(s.fase) && s.zinnen?.length > 0;
   const beurt = async () => { for (let i = 0; i < 40; i++) { const s = await spel.tot((q) => leest(q) || q.knoppen?.verder, 15000, 'er is iemand aan de beurt'); if (leest(s)) return; await spel.tik('verder'); await wacht(300); } };
   const leesNaam = async () => {
     const s = await spel.tot((q) => q.fase === 'tikken' || q.oor.nu === 'luistert', 15000, 'het kind is aan de beurt');
     if (s.fase === 'tikken') await spel.tik('zin1'); else await spel.lees(1);
   };
-  const begin = async (dier, hoe = 'lees') => {
+  const begin = async (dier) => {
     await spel.tik('speel');
-    if ((await spel.tot((s) => s.blad === 'hoe' || s.blad === 'kiesdier', 8000, 'hoe of kiesdier')).blad === 'hoe') { await wacht(600); await spel.tik('hoe_' + hoe); }
+    if ((await spel.tot((s) => s.blad === 'luister' || s.blad === 'kiesdier', 8000, 'luister of kiesdier')).blad === 'luister') { await wacht(600); await spel.tik('luister'); }
     await spel.tot((s) => s.blad === 'kiesdier', 8000, 'kiesdier'); await wacht(600); await spel.tik('dier_' + dier);
     if ((await spel.tot((s) => !s.wisselt && (s.scherm === 'intro' || s.scherm === 'wereld'), 15000, 'de film of de markt')).scherm === 'intro') {
       await spel.tik('overslaan'); await spel.tot((s) => s.blad === 'lezen', 40000, 'de naam van het verhaal'); await leesNaam();
@@ -70,7 +70,7 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
     const nr = +id.replace(/\D/g, ''), [dier, plek = ''] = wie.split('@');
     const klaar = Object.fromEntries(Array.from({ length: nr - 1 }, (_, i) => [`aflevering${i + 1}`, { keer: 1, lintjes: 3, speler: dier }]));
     const u = new URL(spel.adres); u.searchParams.set('verhaal', id);
-    u.searchParams.set('opslag', Buffer.from(JSON.stringify({ versie: 3, plek, tas: [], vlaggen: Object.fromEntries(vlaggen.map((v) => [v, true])), boek: { speler: dier, klaar },
+    u.searchParams.set('opslag', Buffer.from(JSON.stringify({ versie: 3, voorlezen: true, plek, tas: [], vlaggen: Object.fromEntries(vlaggen.map((v) => [v, true])), boek: { speler: dier, klaar },
       verhaal: { aflevering: id, speler: dier, zaad: 5, begonnen: true, intro: true }, instellingen: { mic_gevraagd: true, liever_tikken: oor === 'geen' } })).toString('base64url'));
     await spel.page.goto(u.href, { waitUntil: 'commit' }); await spel.begonnen();
     u.searchParams.delete('opslag'); await spel.page.evaluate((a) => history.replaceState(history.state, '', a), u.href);      // na herladen telt wat het spel zelf bewaarde

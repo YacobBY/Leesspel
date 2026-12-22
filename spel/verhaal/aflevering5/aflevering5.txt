@@ -2497,7 +2497,7 @@ gesprek ochtend | dier komma
 spel koor_boem koor | vrij nee                                # vorm 1, een regel geven: Boem, op de plek uit water
   hints
     komma denkt [a5_koor_h1]: Elk kaartje is goed. Kies wat jij leuk vindt.
-    komma [a5_koor_h2]: Lees het voor, of tik het woord voor woord.
+    komma [a5_koor_h2]: Lees je zin hardop voor. Het koor wacht.
     komma blij [a5_koor_h3]: Kijk, ik wijs er één aan. Lees maar.
   json in
     {"deel": "regel", "zanger": "boem", "noot": "l", "mee": {"haven": ["laars", "boei"], "moestuin": ["ton", "druppel"], "markt": ["put", "haan"]},
@@ -2517,7 +2517,7 @@ spel koor_boem koor | vrij nee                                # vorm 1, een rege
 spel koor_hik koor | vrij nee                                 # vorm 1 voor Hik, op de plek uit water_hik
   hints
     komma denkt [a5_koor_h1]: Elk kaartje is goed. Kies wat jij leuk vindt.
-    komma [a5_koor_h2]: Lees het voor, of tik het woord voor woord.
+    komma [a5_koor_h2]: Lees je zin hardop voor. Het koor wacht.
     komma blij [a5_koor_h3]: Kijk, ik wijs er één aan. Lees maar.
   json in
     {"deel": "regel", "zanger": "hik", "noot": "m", "mee": {"ruine": ["teil", "harnas"], "strand": ["poel", "krab"]},
@@ -2537,7 +2537,7 @@ spel koor_hik koor | vrij nee                                 # vorm 1 voor Hik,
 spel koor_vraag koor | vrij nee                               # vorm 2, vraag en antwoord: Hik zingt de vraag, Boem zingt het kaartje
   hints
     komma denkt [a5_koor_h1]: Elk kaartje is goed. Kies wat jij leuk vindt.
-    komma [a5_koor_h2]: Lees het voor, of tik het woord voor woord.
+    komma [a5_koor_h2]: Lees je zin hardop voor. Het koor wacht.
     komma blij [a5_koor_h3]: Kijk, ik wijs er één aan. Lees maar.
   json in
     {"deel": "regel", "zanger": "boem", "noot": "l", "mee": {"moeras": ["pad", "kopje", "reiger"]},
@@ -2572,8 +2572,8 @@ spel koor_lelies koor | vrij nee; geeft wijsje                # vorm 3, plaats m
 spel koor_rijm koor | vrij nee                                # vorm 4, het slot: het rijm op jouw wijsje; bij elk woord zingt de kikker van de volgende noot
   hints
     komma denkt [a5_koor_rijm_h1]: Het koor wacht op jou. Lees maar rustig.
-    komma [a5_koor_rijm_h2]: Elk woord is een noot. Tikken mag ook.
-    komma blij [a5_koor_rijm_h3]: Kijk, ik tik het eerste woord aan.
+    komma [a5_koor_rijm_h2]: Elk woord is een noot. Lees maar door.
+    komma blij [a5_koor_rijm_h3]: Kijk, hier begin je. Lees maar.
   json in
     {"deel": "rijm", "leesding": "regenrijm_goed", "wijsje": "dal.wijsje", "zangers": {"l": "boem", "m": "hik", "h": "piep"}, "wip": {"mits": "boem_wipt"}, "mee": {"moeras": ["pad", "kopje", "reiger"]},
      "gast": {"lot": "gast", "bol": {"doet": "roep", "zin": ["a5_koor_gast_bol", "bol", "blij", "Koek, koek, koek!"]}, "dommel": {"doet": "snurk"},
@@ -2585,7 +2585,7 @@ spel koor_rijm koor | vrij nee                                # vorm 4, het slot
 spel koor_vrij koor | vrij                                    # nog een keer, bij Boem na het slot: daarna regent het bij de theepot tien tellen wat je zong
   hints
     komma denkt [a5_koor_h1]: Elk kaartje is goed. Kies wat jij leuk vindt.
-    komma [a5_koor_h2]: Lees het voor, of tik het woord voor woord.
+    komma [a5_koor_h2]: Lees je zin hardop voor. Het koor wacht.
     komma blij [a5_koor_h3]: Kijk, ik wijs er één aan. Lees maar.
   json uit {}
   json in
@@ -2599,7 +2599,7 @@ spel koor_vrij koor | vrij                                    # nog een keer, bi
 spel koor_plank koor | vrij                                   # het lelieblad op je plank kwaakt de regel op jouw wijsje, en het regent in het klein
   hints
     komma denkt [a5_koor_h1]: Elk kaartje is goed. Kies wat jij leuk vindt.
-    komma [a5_koor_h2]: Lees het voor, of tik het woord voor woord.
+    komma [a5_koor_h2]: Lees je zin hardop voor. Het koor wacht.
     komma blij [a5_koor_h3]: Kijk, ik wijs er één aan. Lees maar.
   json uit {}
   json in
@@ -2858,7 +2858,7 @@ vast nogeens
   komma [a1_vast_nogeens_3]: Mijn oor kriebelde. Zeg je het nog eens?
   komma [a1_vast_nogeens_4]: Er viel een kruimel in mijn oor. Wat zei je?
 vast tikmaar
-  komma [a1_vast_tikmaar_1]: Tik maar op het kaartje, dan weet ik het.
+  komma [a1_vast_tikmaar_1]: Welk kaartje las je? Tik er maar op.
   komma [a1_vast_tikmaar_2]: Wijs het kaartje maar aan.
 vast wacht
   komma [a1_vast_wacht_2]: Neem de tijd. Ik wacht wel.
@@ -2878,8 +2878,6 @@ vast welkomterug
   komma blij [a1_vast_welkomterug_1]: Daar ben je weer! Ik heb op de tas gepast.
 vast rest
   komma blij [a1_vast_rest_1]: Lees jij de rest ook voor?
-vast mag
-  komma blij [a1_vast_mag_1]: Mag ik naar je luisteren? Het geluid blijft in dit toestel.
 vast toestaan
   komma [a1_vast_toestaan_2]: Je toestel vraagt iets. Kies: toestaan.
 vast leesvoor
@@ -2897,7 +2895,7 @@ vast molentje
 vast oor_oor
   komma blij [a1_vast_oor_oor_1]: Dit is mijn oor. Ik hoor het als jij voorleest.
 vast oor_laadt
-  komma [a1_vast_oor_laadt_1]: Mijn oren worden nog wakker. Tikken mag alvast.
+  komma [a1_vast_oor_laadt_1]: Mijn oren worden nog wakker. Nog even!
 vast oor_hand
   komma [a1_vast_oor_hand_1]: Nu kies je met tikken. Dat is ook goed.
 

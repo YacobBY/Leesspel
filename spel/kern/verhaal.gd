@@ -80,17 +80,19 @@ func speel() -> void:
 		_naar_titel()
 		return
 	_zet_klaar()
+	LeesRonde.gezegd = {}
+	Oor.probeer()                                           # deed het oor of de microfoon het eerst niet: nu misschien wel
+	var gevraagd := Oor.moet_vragen()
+	if gevraagd and not (await Hoofd.nu.vraag("luister")).has("hoort"):
+		_naar_titel()
+		return
 	if _oud(): Platen.zet_jaar("")                          # daar is het altijd zomer; in een latere aflevering zegt `tijd` het
 	# Nieuw is een verhaal zonder speler: de titel mag alvast een aflevering kiezen met Staat.verhaal = {"aflevering": id}.
 	if str(Staat.verhaal.get("speler", "")) == "":
 		var dier := str(Staat.boek.get("speler", ""))           # je dier blijft je dier; een ander kies je op het blad met de verhalen
 		var bekend: bool = not _oud() and afl.gegevens["spelers"].any(func(s: Dictionary) -> bool: return s["id"] == dier)
-		var kiezen := not bekend and Oor.te_kiezen()
-		if kiezen and str((await Hoofd.nu.vraag("hoe", {"eerste": true})).get("hoe", "")) == "":      # voorlezen of tikken?
-			_naar_titel()
-			return
 		if not bekend:
-			dier = str((await Hoofd.nu.vraag("kiesdier", {"spelers": afl.gegevens["spelers"], "stil": kiezen, "blijft": _oud()})).get("speler", ""))
+			dier = str((await Hoofd.nu.vraag("kiesdier", {"spelers": afl.gegevens["spelers"], "stil": gevraagd, "blijft": _oud()})).get("speler", ""))
 			if dier == "":
 				_naar_titel()
 				return
@@ -129,7 +131,7 @@ func _oud() -> bool:
 ## de film nog eens.
 func _intro() -> void:
 	var g := {"speler": "", "titel": str(afl.gegevens["titel"]) + "!", "gezien": bool(Staat.instelling("film_gezien", false)),
-		"wacht_op_oor": not bool(Staat.instelling("liever_tikken", false)) and Oor.nu in ["uit", "laadt"]}
+		"wacht_op_oor": not Oor.liever_tikken() and Oor.nu in ["uit", "laadt"]}
 	for s: Dictionary in afl.gegevens["spelers"]: if s["id"] == Staat.verhaal.get("speler", ""): g["speler"] = s["plaat"]
 	var film: Scherm = await Hoofd.nu.ga("intro", g)
 	var uit: Dictionary = film.get("uitkomst")              # hij kan al klaar zijn voor de overgang om is
@@ -251,7 +253,7 @@ func _op_opgebouwd(s: Scherm) -> void:
 	paneel.kaart.connect(_op_kaart)
 	paneel.boekje.connect(_op_boekje)
 	paneel.menu.connect(_naar_titel)
-	paneel.hoe.connect(_op_hoe)
+	paneel.oor.connect(_op_lampje)
 	paneel.vast.connect(func(soort: String) -> void:
 		_tik_nr += 1
 		if _diep == 0: _zeg_vast(soort))
@@ -822,7 +824,7 @@ func _tel(hoe: String, tekst: String) -> void:
 	Staat.tel_zin(hoe, woorden, clampf((Time.get_ticks_msec() - _begon_ms) / 1000.0 + 0.5, 0.0, 60.0) if _begon_ms > 0 else 0.0)
 	_begon_ms = 0
 	if hoe == "getikt":
-		if Oor.nu == "laadt" and not bool(Staat.instelling("liever_tikken", false)): _tikte = true
+		if Oor.nu == "laadt" and not Oor.liever_tikken(): _tikte = true
 		return
 	_noten += woorden
 	_gelezen += 1
@@ -1015,12 +1017,12 @@ func _op_kaart() -> void:
 	var doel := str(u.get("plek", ""))
 	if doel != "" and doel != Staat.plek: await _reis(doel)
 
-## Het lampje: voorlezen of tikken. Wat het kind kiest geldt vanaf de volgende zin.
-func _op_hoe() -> void:
+## Het lampje, als het oor het niet doet: nog eens proberen.
+func _op_lampje() -> void:
 	_tik_nr += 1
 	if _diep > 0: return
 	_diep += 1
-	await _blad("hoe", {})
+	await _blad("luister", {"nee": true})
 	_diep -= 1
 
 func _op_boekje() -> void:

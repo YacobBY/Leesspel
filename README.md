@@ -9,9 +9,9 @@ ander soort spel.
 https://yacobby.github.io/Leesspel/spel/ .** 24 plekken, vijftien dieren die
 praten, drie mogelijke daders en 1152 varianten.
 
-**Het kind leest vanaf de eerste zin zelf voor.** Na "Speel" kiest het "Ik lees
-voor" of "Ik tik": allebei even goed, en altijd weer te wisselen. Terwijl het oor
-laadt kiest het een dier en kijkt het een film van een halve minuut. Dan leest het
+**Het kind leest vanaf de eerste zin zelf voor.** De eerste keer vraagt Komma na
+"Speel" of hij mag luisteren; dat is een tik. Terwijl het oor laadt kiest het kind
+een dier en kijkt het een film van een halve minuut. Dan leest het
 de naam van het verhaal voor, en daarmee begint het. De dieren praten in
 dierentaal, gemaakt van echte dieropnames: je hoort wie er praat en hoe hij zich
 voelt, maar wat hij zegt moet het kind zelf lezen. Alleen een los woord waar het
@@ -30,7 +30,7 @@ computerstem die voorleest (`gereedschap/spel/bezoek.js`).
 
 Door de automatische speler uitgespeeld, met het echte oor en kunstmatige
 stemmen. Sinds 22 december spelen er ook echte kinderen mee; wat zij merken wordt
-verwerkt. De keuze, de film en de dierentaal heeft nog geen kind geprobeerd.
+verwerkt. De film en de dierentaal heeft nog geen kind geprobeerd.
 
 Het eerste bezoek haalt 12,6 MB op, met de spraakherkenning erbij 51,3 MB; een
 heel verhaal voegt daar 0,9 MB aan toe. Op de pc gebruikt het spel hoogstens 531 MB
@@ -337,15 +337,21 @@ daarin. Zo kon een kind het hele verhaal door tikken zonder ooit voor te lezen. 
 eigenaar: "Werkt het met voorlezen of moet het kind nu op alles tikken? Ik wil
 vanaf het begin graag de voorleesfunctie erin hebben." Wat er gekozen is:
 
-- **Het kind kiest zelf.** ("Is het mogelijk om de gebruiker de keuze te geven
-  tussen voorlezen en tikken?") Twee even grote kaarten, meteen na "Speel". Kiest
-  het voorlezen, dan vraagt de browser daar om de microfoon. Mag dat niet, dan gaat
-  het vriendelijk verder met tikken. Wisselen kan altijd: met het rondje naast het
-  kruisje bij een gesprek, met het lampje bij het rondlopen, en bij "Voor grote
-  mensen".
-- **Wie voorlezen koos, leest voor.** De microfoon gaat in elke ronde vanzelf open
-  als het dier uitgepraat is, ook na een getikte zin. Is het oor nog niet wakker,
-  dan wacht de ronde; na vijf tellen mag tikken ook.
+- **Voorlezen is het spel; tikken is geen keuze meer.** De eigenaar, later op 22
+  december: "haal de tik optie weg en laat de voorlees optie standaard aan. ik wil
+  de tik optie alleen als hidden optie in een menu." De twee kaarten ("Ik lees voor"
+  en "Ik tik"), de wisselknop, "Liever tikken" en het handje zijn weg. Een
+  volwassene vindt de schakelaar helemaal onderaan in "Voor grote mensen"; wie op
+  tikken stond is een keer teruggezet. Een tik op een kaartje kiest niets: het
+  wiebelt, en de eerste woorden gloeien. Een woord vasthouden geeft nog steeds hulp.
+- **Nooit vast.** Is er geen microfoon, mag hij niet of doet het oor het niet, dan
+  gaat het verhaal door met tikken. Komma zegt dat hij het kind niet hoort en dat
+  een groot mens kan helpen, en er is een knop om het nog eens te proberen. Bij elk
+  verhaal probeert het spel het zelf weer. Leest een kind en wordt het niet gehoord,
+  dan staat er na twaalf tellen de knop Klaar.
+- **De microfoon gaat vanzelf open** in elke ronde, als het dier uitgepraat is. Is
+  het oor nog niet wakker, dan wacht de ronde vijf tellen; daarna is de zin te
+  tikken tot het oor er is.
 - **Het oor laadt achter een film.** ("Maak misschien een meer geanimeerde
   introductiescherm tijdens het laden van het model, zodat het niet saai lijkt.")
   Het waait in Klaverdal, het feest wordt klaargezet, in de nacht valt de wind weg,

@@ -67,7 +67,7 @@ func test_een_keer_niet_verstaan_en_het_dier_vraagt_het() -> void:
 		_stil(b, nieuw)
 		gelijk(_klaar(), 2, "de tweede keer net zo")
 		oor_zegt("uitslag", [_rij(6), _rij(7), _rij(7), _rij(nieuw)], -1, "knop")
-		gelijk(b.stand()["fase"], "tikken", "en dan mag tikken")
+		gelijk(b.stand()["fase"], "tikken", "en dan wijst het zijn zin aan")
 		ruim_op()
 
 func test_met_een_kaartje_gaat_het_na_twee_keer_door() -> void:
@@ -157,7 +157,7 @@ func test_een_keer_bezet_en_de_volgende_zin_weer_voorlezen() -> void:
 	_fout("NotReadableError: Could not start audio source")
 	await beelden(2)
 	var kn: Dictionary = h.stand()["knoppen"]
-	gelijk([b.stand()["fase"], kn.has("lees"), kn.has("zin1"), Staat.instelling("liever_tikken")], ["tikken", true, true, false], "deze zin met tikken, en voorlezen kan ook nog")
+	gelijk([b.stand()["fase"], b.stand()["waarom"], kn.has("zin1"), Staat.instelling("liever_tikken")], ["tikken", "bezet", true, false], "deze zin met tikken")
 	b.ronde.tik_zin(0)
 	b = _open(h)
 	gelijk([b.stand()["fase"], Oor.nu], ["luistert", "luistert"], "de volgende zin luistert het weer, zonder tik")
@@ -170,7 +170,7 @@ func test_de_browser_wil_een_tik() -> void:
 	_fout("NotAllowedError: needs a user gesture")
 	await beelden(2)
 	var kn: Dictionary = h.stand()["knoppen"]
-	gelijk([b.stand()["fase"], kn.has("lees"), kn.has("tikken"), b.stand()["kop"]], ["klaar", true, true, "Tik eerst op Lees voor."], "de knop, en tikken mag ook")
+	gelijk([b.stand()["fase"], kn.has("lees"), b.stand()["kop"]], ["klaar", true, "Tik eerst op Lees voor."], "de knop")
 	past(h, "tik eerst")
 	b.ronde._tik_lees()
 	gelijk([b.stand()["fase"], Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "nu met een tik")

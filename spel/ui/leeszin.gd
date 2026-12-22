@@ -5,6 +5,8 @@ extends HFlowContainer
 ## Een gekleurd woord blijft gekleurd. Er is geen kleur voor "fout", en die komt er ook niet.
 ##   z.kleur([true, false, ...])   z.gloei = 2 (dat woord gloeit zacht; -1 = geen)   z.woord_op(punt) -> int   z.golf()
 
+const WIJS := 3                 ## over zoveel woorden loopt de gloed van wijs()
+const WIJS_S := 0.45            ## ... zo lang per woord
 const STREEP_S := 0.14          ## zo lang groeit de streep onder een gehoord woord
 
 class Woord extends Label:
@@ -31,6 +33,7 @@ var steen := -1                 ## dit woord staat op een losse steen (-1 = geen
 var ijs := false                ## na het laatste woord staat er nog een, onder een bobbel ijs: het kind leest het niet
 var _midden := []               ## elk woord op zijn eigen steen: waar de stenen zijn (alleen op de mat, LeesBord)
 var _tijd := 0.0
+var _wijst: Tween
 
 static func maak(tekst: String, maat := 0) -> LeesZin:
 	var z := LeesZin.new()
@@ -108,7 +111,9 @@ func kleur(nieuw: Array) -> int:
 			else: w.streep = 1.0
 			erbij += 1
 			if gloei == i: gloei = -1
-	if erbij > 0 and not _midden.is_empty(): queue_redraw()
+	if erbij > 0:
+		if _wijst != null: _wijst.kill()
+		if not _midden.is_empty(): queue_redraw()
 	return erbij
 
 func kleur_alles() -> void:
@@ -140,6 +145,21 @@ func golf() -> void:
 		t.tween_interval(i * 0.045)
 		t.tween_property(w, "position:y", y - 5.0 * PixelVak.PX, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		t.tween_property(w, "position:y", y, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+## Hier kun je beginnen: de gloed loopt over een paar woorden, vanaf `van`.
+func wijs(van: int) -> void:
+	if van >= get_child_count(): return
+	if _wijst != null: _wijst.kill()
+	_licht_op(van)
+	if Hoofd.rust or not is_inside_tree(): return
+	_wijst = create_tween()
+	for i in range(van + 1, mini(van + WIJS, get_child_count())): _wijst.tween_callback(_licht_op.bind(i)).set_delay(WIJS_S)
+	_wijst.tween_callback(set.bind("gloei", -1)).set_delay(WIJS_S)
+
+## Deze gloed is kort, en begint dus meteen helder.
+func _licht_op(i: int) -> void:
+	gloei = i
+	_tijd = 0.5
 
 ## Het woord onder dit punt (eigen coordinaten), met wat ruimte eromheen; -1 als daar niets staat.
 func woord_op(punt: Vector2) -> int:

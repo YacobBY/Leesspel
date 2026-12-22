@@ -84,5 +84,12 @@ func zet_donker() -> void:
 	zin.zet_donker()
 	_naar(1.0)
 
+## Een vriendelijk nee: even heen en weer.
+func wiebel() -> void:
+	if Hoofd.rust or not is_inside_tree(): return
+	pivot_offset = size * 0.5
+	var t := create_tween()
+	for hoek: float in [0.02, -0.02, 0.01, 0.0]: t.tween_property(self, "rotation", hoek, 0.07)
+
 func woord_op(punt: Vector2) -> int:
 	return zin.woord_op(punt - zin.position)

@@ -43,6 +43,9 @@ func hoofd(maat := Vector2i(360, 780), oor := "klaar") -> Hoofd:
 	_vp.add_child(h)
 	await beelden(2)
 	Oor.reden = ""
+	Oor.mag = false
+	LeesRonde.gezegd = {}
+	LeesRonde._wachtte = false
 	Oor.nu = oor
 	return h
 

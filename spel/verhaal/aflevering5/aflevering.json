@@ -15710,7 +15710,7 @@
      "a5_koor_h2",
      "komma",
      "neutraal",
-     "Lees het voor, of tik het woord voor woord."
+     "Lees je zin hardop voor. Het koor wacht."
     ],
     [
      "a5_koor_h3",
@@ -15849,7 +15849,7 @@
      "a5_koor_h2",
      "komma",
      "neutraal",
-     "Lees het voor, of tik het woord voor woord."
+     "Lees je zin hardop voor. Het koor wacht."
     ],
     [
      "a5_koor_h3",
@@ -15974,7 +15974,7 @@
      "a5_koor_h2",
      "komma",
      "neutraal",
-     "Lees het voor, of tik het woord voor woord."
+     "Lees je zin hardop voor. Het koor wacht."
     ],
     [
      "a5_koor_h3",
@@ -16189,13 +16189,13 @@
      "a5_koor_rijm_h2",
      "komma",
      "neutraal",
-     "Elk woord is een noot. Tikken mag ook."
+     "Elk woord is een noot. Lees maar door."
     ],
     [
      "a5_koor_rijm_h3",
      "komma",
      "blij",
-     "Kijk, ik tik het eerste woord aan."
+     "Kijk, hier begin je. Lees maar."
     ]
    ],
    "in": {
@@ -16308,7 +16308,7 @@
      "a5_koor_h2",
      "komma",
      "neutraal",
-     "Lees het voor, of tik het woord voor woord."
+     "Lees je zin hardop voor. Het koor wacht."
     ],
     [
      "a5_koor_h3",
@@ -16376,7 +16376,7 @@
      "a5_koor_h2",
      "komma",
      "neutraal",
-     "Lees het voor, of tik het woord voor woord."
+     "Lees je zin hardop voor. Het koor wacht."
     ],
     [
      "a5_koor_h3",
@@ -17812,7 +17812,7 @@
     "a1_vast_tikmaar_1",
     "komma",
     "neutraal",
-    "Tik maar op het kaartje, dan weet ik het."
+    "Welk kaartje las je? Tik er maar op."
    ],
    [
     "a1_vast_tikmaar_2",
@@ -17901,14 +17901,6 @@
     "Lees jij de rest ook voor?"
    ]
   ],
-  "mag": [
-   [
-    "a1_vast_mag_1",
-    "komma",
-    "blij",
-    "Mag ik naar je luisteren? Het geluid blijft in dit toestel."
-   ]
-  ],
   "toestaan": [
    [
     "a1_vast_toestaan_2",
@@ -17986,7 +17978,7 @@
     "a1_vast_oor_laadt_1",
     "komma",
     "neutraal",
-    "Mijn oren worden nog wakker. Tikken mag alvast."
+    "Mijn oren worden nog wakker. Nog even!"
    ]
   ],
   "oor_hand": [

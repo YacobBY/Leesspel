@@ -82,7 +82,7 @@ func test_microfoon_mag_niet() -> void:
 	Oor.mic_mis.disconnect(a)
 	_eind()
 
-## Alleen om toestemming vragen, voor het blad "hoe".
+## Alleen om toestemming vragen, voor het blad "luister".
 func test_toestemming_vragen() -> void:
 	_begin()
 	var kreeg := []
@@ -93,19 +93,20 @@ func test_toestemming_vragen() -> void:
 	Oor.met_pagina = func() -> bool: return true
 	kreeg.clear()
 	Staat.instellingen.erase("mic_gevraagd")
-	waar(Oor.te_kiezen() and Oor.moet_vragen(), "er valt te kiezen, en het is nog niet gevraagd")
+	Oor.mag = false
+	waar(Oor.te_kiezen() and Oor.moet_vragen(), "het kan hier, en het is nog niet gevraagd")
 	Oor.vraag_microfoon()
 	gelijk(_soorten()[-1], "mic", "de vraag aan de pagina")
 	_zegt("mic", {"stand": "vraagt"})
 	_zegt("mic", {"stand": "mag"})
 	gelijk([kreeg, Oor.moet_vragen(), Oor.nu], [["vraagt", "mag"], false, "klaar"], "hij mag, en dat hoeft niet nog eens")
 	Staat.instellingen.erase("mic_gevraagd")
+	Oor.mag = false
 	_zegt("mic", {"stand": "nee", "waarom": "geweigerd"})
 	gelijk([kreeg[-1], Oor.mic_nee, Oor.moet_vragen()], ["nee", "geweigerd", true], "hij mag niet")
-	Oor.nu = "geen"
-	Oor.reden = "microfoon"
+	gelijk([Oor.nu, Oor.reden], ["geen", "microfoon"], "dan is er nu geen oor")
 	_zegt("mic", {"stand": "mag"})
-	waar(Oor.nu != "geen" or Oor.reden != "microfoon", "mag hij later wel, dan doet het oor weer mee")
+	gelijk(Oor.nu, "laadt", "mag hij later wel, dan doet het oor weer mee")
 	gelijk(Oor.mic_nee, "", "en is het nee vergeten")
 	Oor.met_pagina = func() -> bool: return Brug.aan()
 	Oor.microfoon.disconnect(a)
@@ -122,6 +123,7 @@ func test_oor_gaat_stuk() -> void:
 	gelijk([Oor.nu, Oor._los_over > 0.0, uit.size()], ["geen", false, 0], "geen poging, geen open microfoon")
 	_zegt("uitslag", {"nr": nr, "keuze": 0, "zinnen": []})
 	gelijk(uit.size(), 0, "wat daarna nog komt telt niet")
+	Oor.nu = "laadt"                         # de volgende ronde probeert het (Oor.laad)
 	_zegt("geladen", {"draden": 4})
 	gelijk([Oor.kan(), Oor.draden], [true, 4], "opnieuw geladen")
 	Oor.uitslag.disconnect(b)

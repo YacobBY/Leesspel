@@ -11,7 +11,7 @@
 //
 //   --lot dader:knol,meel:ruil   een loting (wat je weglaat kiest hij zelf). Zonder --lot en --runs: de eerste
 //   --runs zes | alles | a,b     zes = lotingen die samen elke dader en elke variant raken; alles = die zes en de bijzondere runs hieronder;
-//                                of namen: loting1..6, tikken (geen oor), tikkeuze (het kind kiest "Ik tik", en wisselt onderweg twee keer), doof (het oor verstaat eerst 30 %), storen (herladen, app weg,
+//                                of namen: loting1..6, tikken (een groot mens zette het aan in "Voor grote mensen"), geenmic (de microfoon mag niet; na 4 zinnen wel), doof (het oor verstaat eerst 30 %), storen (herladen, app weg,
 //                                terugknop), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze
 //   --grondig                    ook alle andere kaartjes, borden, grapjes, plekken, lintjes, de hints en het boekje
 //   --storen "herlaad@lezen:3,weg@lezen:5,terug@lezen=bol.koek,stop@verder=roest.hub"   wat@wanneer: wat = herlaad, weg (de app), terug, stop (de knop
@@ -23,7 +23,6 @@
 //                                dan (--adem S seconden later, standaard 0,6) zijn eigen kaartje. Dat mag nooit een "nog een keer?" opleveren
 //   --mee                        hetzelfde met het nep-oor
 //   --film                       kijkt de film uit in plaats van hem over te slaan, en tikt onderweg op van alles
-//   --tikkeuze                   kiest "Ik tik"; na 4 zinnen voorlezen (met de knop bij een gesprek) en na 9 weer tikken (met het lampje)
 //   --tegen WAV                  ... en leest eerst twee keer iets heel anders voor: er mag dan niets gekozen worden en het verhaal gaat toch door
 //   --verhaal proef2             een andere aflevering; ook uit de pakketten p-*. Hij begint op het blad met de verhalen
 //   --keus 1|2|3|dobbel          liggen er kaartjes die voor het verhaal op hetzelfde neerkomen (een dalkeuze), neem dan die. Standaard dobbel per run
@@ -58,8 +57,7 @@ class Speler {
     this.verslag = []; this.meldingen = []; this.spoor = []; this.fotoNr = 0; this.tijd = 0; this.lezen = { zinnen: 0, woorden: 0, dier: 0, dierwoorden: 0, tikken: 0, reizen: 0 };
     this.storingen = (run.storen || '').split(',').filter(Boolean).map((s) => { const [, wat, bij, n, waar] = s.match(/^(\w+)@(\w+)(?::(\d+)|=(.+))?$/) || []; if (!wat) throw new Error(`--storen begrijpt '${s}' niet`); return { wat, bij, n: +n || 1, waar }; });
     this.zwerf = run.zwerf || 0;
-    this.manier = run.oor === 'geen' || run.tikkeuze ? 'tik' : 'lees';                // wat het kind koos: voorlezen of tikken
-    this.wissels = run.tikkeuze && run.oor !== 'geen' ? [[4, 'hoe'], [9, 'lampje']] : [];      // na zoveel zinnen anders, met deze knop
+    this.manier = run.oor === 'geen' || run.tikken || run.geenmic ? 'tik' : 'lees';      // zo hoort het nu te gaan: voorlezen, of tikken
     let z = (run.zaad || 1) >>> 0;                                   // een eigen dobbelsteen: dezelfde run speelt altijd hetzelfde
     this.dobbel = () => { z = (z + 0x6d2b79f5) >>> 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   }
@@ -100,16 +98,15 @@ class Speler {
     const k = s.knoppen || {}, heeft = (n) => n in k;
     const leest = () => ['klaar', 'luistert', 'tikken'].includes(s.fase) && s.zinnen?.length && (heeft('lees') || heeft('klaar') || s.fase === 'luistert' && s.oor?.nu === 'luistert' || Object.keys(k).some((n) => /^zin\d$/.test(n)));
     if (s.blad && s.spel) {                                            // een speelvorm: hij zegt zelf wat de volgende stap is
-      if (s.fase === 'mag') return 'mag';
       const z = s.spel.zet || {};
       return z.lees ? (leest() ? 'speel' : null) : z.tik ? (heeft(z.tik) ? 'speel' : null) : z.sleep ? (z.sleep.every(heeft) ? 'speel' : null) : null;
     }
     if (['kies', 'blijft', 'rust'].includes(s.blad)) return s.blad;
     if (s.blad === 'kiesdier') return 'dier';
-    if (s.blad === 'hoe') return heeft('hoe_lees') && /\?$/.test(s.tekst) ? 'hoe' : null;       // de vraag staat er; daarna gaat het vanzelf door
+    if (s.blad === 'hoe') return heeft('hoe_lees') && /\?$/.test(s.tekst) ? 'hoe' : null;       // alleen nog in een oude uitgave (overstap.js)
+    if (s.blad === 'luister') return !s.mic || heeft('verder') ? 'luister' : null;
     if (['boekje', 'kaart', 'ouder', 'kleerkast', 'spellen', 'naam', 'bestand'].includes(s.blad)) return 'blad';
     if (s.blad) {
-      if (s.fase === 'mag') return 'mag';
       if (leest()) return 'lezen';
       return heeft('verder') ? 'verder' : null;
     }
@@ -365,7 +362,7 @@ class Speler {
       const voor = this.merk(s);
       if (!await this.totAnders(voor, 2500)) { await this.meld('let op', `een tik op "Lees voor" ging verloren: ${kort(zin)}`, s); await this.tik('lees'); }
     }
-    const t = await this.spel.tot((q) => q.oor.nu === 'luistert' || q.fase === 'tikken' || q.fase === 'mag' || !q.blad, (this.run.oor === 'echt' ? 20000 : 8000) * this.run.traag, 'het oor luistert').catch((e) => { throw new Vast(e.message); });
+    const t = await this.spel.tot((q) => q.oor.nu === 'luistert' || q.fase === 'tikken' || !q.blad, (this.run.oor === 'echt' ? 20000 : 8000) * this.run.traag, 'het oor luistert').catch((e) => { throw new Vast(e.message); });
     if (t.oor.nu !== 'luistert') { if (!pogingen) { this.lezen.zinnen -= bord ? s.zinnen.length : 1; this.lezen.woorden -= zin.split(/[\s/]+/).length; } return; }      // eerst nog een vraag; zo telt de zin niet dubbel
     if (this.uit && !bord) await this.noteer('luistert', t.kop || '', t, `luistert-${s.zinnen.length}`);
     if (this.run.oor === 'echt') return this.spreekVoor(n, s, pogingen);
@@ -402,7 +399,7 @@ class Speler {
     const bord = s.blad === 'leesding' || !!s.samen, zinnen = bord ? s.zinnen : [s.zinnen[n - 1]], e = (this.echt ||= { rondes: 0, 'in een keer': 0, 'tweede keer': 0, opnieuw: 0, vanzelf: 0, 'met een tik': 0, verkeerd: 0, 'zonder opname': 0 });
     if (!pogingen) e.rondes++;
     const wavs = this.run.tegen && pogingen < 2 ? [this.run.tegen] : zinnen.map((z) => [this.zinId(z), z.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').replace(/ +/g, '_')].map((q) => path.join(this.run.stemmen, q + '.wav')).find((f, i) => i || fs.existsSync(f)));
-    if (wavs.some((w) => !fs.existsSync(w))) { e['zonder opname']++; await this.meld('let op', `geen opname van: ${zinnen.join(' / ')}`, s); const q = await this.spel.stand(); return this.tik(q.knoppen.tikken ? 'tikken' : 'klaar'); }
+    if (wavs.some((w) => !fs.existsSync(w))) { e['zonder opname']++; await this.meld('let op', `geen opname van: ${zinnen.join(' / ')}`, s); const q = await this.spel.stand(); return this.tik(q.knoppen.klaar ? 'klaar' : 'lees'); }
     // wat het spel zelf meldt over de uitslag van het oor; zo missen we niets als de kaartjes meteen weer weg zijn
     let vanaf = this.spel.regels.length;
     // na `[proef] meegelezen` komt de uitslag van een beurt over de ballon; dat is er geen, het spel luistert door
@@ -553,20 +550,37 @@ class Speler {
     } else throw new Error('onbekende storing: ' + wat);
     return true;
   }
-  /** Het kind wil het ineens anders: voorlezen in plaats van tikken, of andersom. Met de knop naast het kruisje, of met het lampje. */
-  async wissel(knop, s) {
-    this.wissels.shift();
-    this.manier = this.manier === 'tik' ? 'lees' : 'tik';
-    this.vorige = null;
-    await this.tik(knop);
-    const h = await this.wachtBeurt(8000, 'kiezen hoe je speelt');
-    if (h.blad !== 'hoe') throw new Vast(`de knop "${knop}" opent de keus niet`);
-    await this.noteer('wisselt', `met ${knop} naar ${this.manier}`, h, `hoe-${knop}`); await wacht(this.spel.droog ? 0 : 500);
-    await this.tik('hoe_' + this.manier);
-    const t = await this.spel.tot((q) => q.blad !== 'hoe' && !q.wisselt && (knop !== 'hoe' || q.fase !== 'wacht'), 15000 * this.run.traag, 'de keus is gemaakt').catch((e) => { throw new Vast(e.message); });
-    if (knop !== 'hoe') return;
-    if (this.manier === 'tik' ? t.fase !== 'tikken' : !['luistert', 'klaar'].includes(t.fase)) await this.meld('fout', `gewisseld naar ${this.manier}, maar de ronde is ${t.fase}`, t);
-    if (String(t.zinnen) !== String(s.zinnen) || (t.pogingen || 0) !== (s.pogingen || 0)) await this.meld('fout', 'na het wisselen liggen er andere kaartjes, of telde het als een poging', t);
+  /** Een groot mens zet "Liever tikken dan voorlezen" aan: helemaal onderaan in "Voor grote mensen". */
+  async zetTikken() {
+    this.gezet = true;
+    if (this.spel.droog) return;
+    await this.tik('ouder');
+    let s = await this.spel.tot((q) => q.blad === 'ouder', 8000, 'Voor grote mensen');
+    if (s.knoppen.liever_tikken) await this.meld('fout', 'de schakelaar voor tikken staat meteen in beeld', s);
+    const [b, h] = this.maat;
+    for (let i = 0; i < 40 && !(s.knoppen.liever_tikken && s.knoppen.liever_tikken[1] + s.knoppen.liever_tikken[3] < h - 4); i++) { await this.spel.veeg([b / 2, h * 0.8], [b / 2, h * 0.35]); await wacht(150); s = await this.spel.stand(); }
+    await wacht(600); await this.tik('liever_tikken'); await wacht(200);
+    await this.noteer('ouder', 'liever tikken aan', await this.spel.stand(), 'ouder-tikken');
+    await this.tik('dicht'); await this.spel.tot((q) => !q.blad, 8000, 'terug op de titel');
+  }
+  /** De microfoon mocht niet, en nu wel: met de knop in een ronde is het meteen weer voorlezen. */
+  async weerHoren(s) {
+    this.manier = 'lees'; this.vorige = null;
+    await this.spel.mic('ja');
+    await this.tik('hoorniet');
+    await this.spel.tot((q) => q.blad === 'luister', 8000 * this.run.traag, 'het blad luister');
+    await this.noteer('luister', 'nog eens proberen', await this.spel.stand(), 'luister-nog-eens'); await wacht(this.spel.droog ? 0 : 500);
+    await this.tik('luister');
+    const t = await this.spel.tot((q) => q.blad !== 'luister' && ['luistert', 'klaar'].includes(q.fase), 15000 * this.run.traag, 'het is weer voorlezen').catch((e) => { throw new Vast(e.message); });
+    if (String(t.zinnen) !== String(s.zinnen) || (t.pogingen || 0) !== (s.pogingen || 0)) await this.meld('fout', 'daarna liggen er andere kaartjes, of telde het als een poging', t);
+  }
+  /** Een tik op een kaartje dat gelezen wil worden kiest niet. */
+  async tikKaartje(s) {
+    this.getikt = true;
+    await this.tik('woord1_1'); await wacht(this.spel.droog ? 0 : 350);
+    const t = await this.spel.stand();
+    await this.noteer('tikt', 'op een kaartje, zonder te lezen: ' + t.tekst, t, 'kaartje-getikt');
+    if (String(t.zinnen) !== String(s.zinnen) || t.fase !== 'luistert' || t.pogingen) await this.meld('fout', `een tik op een kaartje koos iets of telde (${t.fase})`, t);
   }
   /** Een willekeurige tik, zoals een kind dat zomaar wat doet. */
   async zwerfStap(b, s) {
@@ -583,13 +597,14 @@ class Speler {
     const b = this.beurt(s);
     if (b && b !== 'titel' && await this.stoor(b, s)) return;
     if (b === 'speel') return this.speelStap(s, this.merk(s));
-    if (this.zwerf > 0 && !['titel', 'hoe', 'dier', 'intro', 'einde', 'lezen', 'vorige', 'kies', 'blijft', 'rust'].includes(b)) return this.zwerfStap(b, s);
+    if (this.zwerf > 0 && !['titel', 'luister', 'dier', 'intro', 'einde', 'lezen', 'vorige', 'kies', 'blijft', 'rust'].includes(b)) return this.zwerfStap(b, s);
     const voor = this.merk(s), kring = JSON.stringify([b, s.plek, s.tekst, s.zinnen, s.regel, s.verhaal]);
     if (!this.run.zwerf && (this.keer[kring] = (this.keer[kring] || 0) + 1) > (b === 'wereld' ? 80 : 12)) throw new Vast(`hij draait in een kring: ${b} ${kort(s.tekst || s.zinnen || '')}`);
     switch (b) {
       case 'titel': {
         const id = (this.nieuw || this.run.seizoen ? (this.begonnen ? ['verder', 'kies'] : ['kies', 'speel']) : ['verder', 'speel', 'nieuw', 'kies']).find((n) => s.knoppen[n]);
         if (!id) throw new Vast('geen knop om te beginnen; wel: ' + Object.keys(s.knoppen));
+        if (this.run.tikken && !this.gezet) await this.zetTikken();
         await this.noteer('titel', id, s, 'titel');
         await this.tik(id);
         return this.totAnders(voor, 15000, 'beginnen');
@@ -610,11 +625,12 @@ class Speler {
         await this.tik(id);
         return this.totAnders(voor, 15000, 'een dier kiezen');
       }
-      case 'hoe': {
-        const id = 'hoe_' + this.manier;
-        await this.noteer('hoe', id, s, 'hoe'); await wacht(this.spel.droog ? 0 : 500);
+      case 'hoe': await wacht(500); await this.tik('hoe_' + this.manier); return this.totAnders(voor, 15000, 'kiezen hoe je speelt');
+      case 'luister': {                                               // mag het niet, dan staat er ook `verder`
+        const id = s.knoppen.verder ? 'verder' : 'luister';
+        await this.noteer('luister', `${s.tekst} -> ${id}`, s, 'luister-' + id); await wacht(this.spel.droog ? 0 : 500);
         await this.tik(id);
-        return this.totAnders(voor, 15000, 'kiezen hoe je speelt');
+        return this.totAnders(voor, 15000, 'mag ik luisteren');
       }
       case 'intro': {
         await this.noteer('film', `${s.fase} ${s.beeld || ''}: ${s.tekst || ''}`, s, `film-${s.fase}-${s.beeld}`);
@@ -625,7 +641,6 @@ class Speler {
         else if (this.run.film && this.dobbel() < 0.5) { const k = Object.keys(s.knoppen).filter((n) => n !== 'overslaan'), id = k[Math.floor(this.dobbel() * k.length)]; if (id) await this.spel.tik(id).catch(() => {}); await wacht(400); return; }
         return this.totAnders(voor, 40000, 'de film');
       }
-      case 'mag': await this.noteer('mag', s.tekst, s, 'mag'); await wacht(this.spel.droog ? 0 : 500); await this.tik(s.knoppen.mag_ja ? 'mag_ja' : 'ja'); return this.totAnders(voor, 8000, 'de microfoon mag');
       case 'blad': await this.noteer('blad', s.blad, s, 'blad-' + s.blad); await this.tik('dicht'); return this.totAnders(voor, 8000, s.blad + ' sluiten');
       case 'verder':
         await this.noteer('zegt', `${s.wie}: ${s.tekst}`, s, `zegt-${s.wie}-${s.tekst}`);
@@ -638,8 +653,9 @@ class Speler {
         await this.tik('verder');
         return this.totAnders(voor, 8000, 'Verder');
       case 'lezen': {
-        if (this.wissels[0]?.[1] === 'hoe' && this.lezen.zinnen >= this.wissels[0][0] && s.knoppen.hoe && !s.pogingen) return this.wissel('hoe', s);
-        if (this.manier === 'tik' && this.run.oor !== 'geen' && s.fase !== 'tikken') await this.meld('fout', `het kind koos tikken, en toch is de ronde ${s.fase}`, s);
+        if (this.run.geenmic && this.manier === 'tik' && this.lezen.zinnen >= 4 && s.knoppen.hoorniet) return this.weerHoren(s);
+        if (this.manier === 'tik' ? s.fase !== 'tikken' : s.fase === 'tikken' && !s.pogingen) await this.meld('fout', `dit gaat met ${this.manier === 'tik' ? 'tikken' : 'voorlezen'}, en toch is de ronde ${s.fase}`, s);
+        if (this.manier === 'lees' && this.run.grondig && !this.getikt && s.fase === 'luistert' && s.knoppen.woord1_1) await this.tikKaartje(s);
         // een nieuwe poging in dezelfde ronde: gewoon dezelfde zin nog eens
         const n = s.blad === 'leesding' || (s.zinnen.length === 1 && !s.verhaal?.gesprek) ? 1 : s.pogingen && this.keus?.zinnen === String(s.zinnen) ? this.keus.n : await this.kies(s);
         this.keus = { n, zinnen: String(s.zinnen) };
@@ -657,7 +673,6 @@ class Speler {
           const gasten = dieren.filter((d) => !/:(speler|maatje|komma)$/.test(d));
           if (gasten.length > 2 && !s.verhaal.vlaggen.includes('wind_terug') && !(this.afl.wereld.vol && this.klopt(this.afl.wereld.vol, s))) await this.meld('let op', `${gasten.length} dieren tegelijk op ${s.plek}: ${gasten}`, s);
         }
-        if (this.wissels[0]?.[1] === 'lampje' && this.lezen.zinnen >= this.wissels[0][0] && s.knoppen.lampje) return this.wissel('lampje', s);
         const pad = this.weg(s); await this.nagaan(s, pad);
         if (!pad.length) throw new Vast('het script zegt dat het verhaal uit is, maar het slotscherm komt niet');
         const e = this.extra(s, pad);
@@ -705,9 +720,9 @@ class Speler {
           this.opgeraapt.clear(); this.geweest.clear(); this.gedaan.clear(); this.vorige = null; this.wegen.clear(); this.keer = {}; this.run.keus = '1';
           await this.noteer('EINDE', 'en nu nog een keer', s, 'einde-een'); await this.tik('titel'); continue;
         }
-        if (b === 'einde') { await this.keurBladzij(s); await this.noteer('EINDE', Object.keys(s.knoppen).join(' '), s, `einde-${this.lot.dader || ''}`); await this.naHetEinde(s); for (const x of this.storingen) if (x.bij !== 'einde') await this.meld('let op', `kwam niet aan storen toe: ${x.wat}@${x.bij} ${x.waar || x.n}`, s); if (this.wissels.length) await this.meld('let op', 'kwam niet aan wisselen toe', s); break; }
+        if (b === 'einde') { await this.keurBladzij(s); await this.noteer('EINDE', Object.keys(s.knoppen).join(' '), s, `einde-${this.lot.dader || ''}`); await this.naHetEinde(s); for (const x of this.storingen) if (x.bij !== 'einde') await this.meld('let op', `kwam niet aan storen toe: ${x.wat}@${x.bij} ${x.waar || x.n}`, s); if (this.run.geenmic && this.manier === 'tik') await this.meld('fout', 'het werd nooit weer voorlezen', s); break; }
         if (begonnen && b === 'titel') await this.noteer('titel', 'onderweg terug op de titel', s);
-        if (!['titel', 'hoe', 'dier', 'kies', 'vorige'].includes(b) && !begonnen && (!this.nieuw || s.scherm === 'wereld')) { begonnen = this.begonnen = true; await this.keurLoting(s); }
+        if (!['titel', 'hoe', 'luister', 'dier', 'kies', 'vorige'].includes(b) && !begonnen && (!this.nieuw || s.scherm === 'wereld')) { begonnen = this.begonnen = true; await this.keurLoting(s); }
         if (this.run.hoever && this.lezen.zinnen >= this.run.hoever) { await this.noteer('GENOEG', `${this.lezen.zinnen} zinnen gelezen`, s); break; }
         if (Date.now() > grens) throw new Vast('de tijd is om');
         await this.doeBeurt(s);
@@ -819,7 +834,7 @@ function maakRuns(lotingen, afl = {}) {
   const alleen2 = afl.formaat > 1 ? [{ naam: 'omweg', lot: zes[0], omweg: 2, keus: '2' }, { naam: 'speelweg', lot: zes[1 % zes.length], storen: 'stop@speel:2,terug@speel:4,herlaad@speel:6' + (JSON.stringify(afl).includes('["rust"]') ? ',stop@rust:1' : '') },
     { naam: 'leeg', lot: zes[2 % zes.length], leeg: true }, { naam: 'vol', lot: zes[3 % zes.length], vol: true, keus: '3' }, { naam: 'opnieuw', lot: zes[0], opnieuw: true, keus: '2' }] : [];
   while (zes.length < 6) zes.push(zes[zes.length % r.length]);
-  return [...r, ...alleen2, { naam: 'tikken', lot: zes[1], oor: 'geen' }, { naam: 'tikkeuze', lot: zes[4], tikkeuze: true }, { naam: 'doof', lot: zes[2], doof: true },
+  return [...r, ...alleen2, { naam: 'tikken', lot: zes[1], tikken: true }, { naam: 'geenmic', lot: zes[4], geenmic: true }, { naam: 'doof', lot: zes[2], doof: true },
     { naam: 'storen', lot: zes[3], storen: 'herlaad@wereld:4,weg@lezen:3,terug@lezen:5,herlaad@lezen:8,weg@wereld:9,terug@verder:20' },
     { naam: 'breek', lot: zes[1], storen: breek },
     { naam: 'smal', lot: zes[4], toestel: 'smal' }, { naam: 'tablet', lot: zes[5], toestel: 'tablet' }, { naam: 'zwerf', lot: zes[2], zwerf: 60, zaad: 7 }];
@@ -888,7 +903,7 @@ async function hoofd() {
     runs = [{ naam: opt('naam', 'run'), lot }];
   }
   const eigen = { ...(vlag('grondig') && { grondig: true }), ...(vlag('doof') && { doof: true }), ...(opt('storen') && { storen: opt('storen') }), ...(opt('zwerf') && { zwerf: +opt('zwerf') }),
-    ...(opt('zaad') && { zaad: +opt('zaad') }), ...(opt('oor') && { oor: opt('oor') }), ...(opt('stemmen') && { stemmen: path.resolve(opt('stemmen')) }), ...(opt('ballonnen') && { ballonnen: path.resolve(opt('ballonnen')) }), adem: +opt('adem', 0.6), ...(vlag('mee') && { mee: true }), ...(vlag('film') && { film: true }), ...(vlag('tikkeuze') && { tikkeuze: true }), ...(opt('tegen') && { tegen: path.resolve(opt('tegen')) }), ...(opt('hoever') && { hoever: +opt('hoever') }), ...(opt('toestel') && { toestel: opt('toestel') }), ...(opt('keus') && { keus: opt('keus') }), ...(vlag('omweg') && { omweg: 2 }), ...(seizoen && { seizoen: true, keus: opt('keus', 'dobbel') }) };
+    ...(opt('zaad') && { zaad: +opt('zaad') }), ...(opt('oor') && { oor: opt('oor') }), ...(opt('stemmen') && { stemmen: path.resolve(opt('stemmen')) }), ...(opt('ballonnen') && { ballonnen: path.resolve(opt('ballonnen')) }), adem: +opt('adem', 0.6), ...(vlag('mee') && { mee: true }), ...(vlag('film') && { film: true }), ...(opt('tegen') && { tegen: path.resolve(opt('tegen')) }), ...(opt('hoever') && { hoever: +opt('hoever') }), ...(opt('toestel') && { toestel: opt('toestel') }), ...(opt('keus') && { keus: opt('keus') }), ...(vlag('omweg') && { omweg: 2 }), ...(seizoen && { seizoen: true, keus: opt('keus', 'dobbel') }) };
   const uit = droog || vlag('geenfoto') ? null : path.resolve(opt('uit', path.join(WORTEL, 'tmp/spel/speler/laatste')));
   if (uit) { fs.rmSync(uit, { recursive: true, force: true }); fs.mkdirSync(uit, { recursive: true }); }
   const uitslagen = [], gezien = new Set();
@@ -897,7 +912,7 @@ async function hoofd() {
     const lot = Object.entries(run.lot).filter(([, w]) => w).map(([k, w]) => `${k}:${w}`).join(',');
     console.log(`\n== ${run.naam}  ${lot}  ${run.toestel} oor=${run.oor}${run.grondig ? ' grondig' : ''}${run.doof ? ' doof' : ''}${run.storen ? ' storen=' + run.storen : ''}${run.zwerf ? ' zwerf=' + run.zwerf : ''}`);
     let spel;
-    if (droog) spel = require('./droogspel.js').maak({ afl, P, lot: run.lot, plekken, oor: run.oor, dal, I, klaar: ['aflevering1'] });
+    if (droog) spel = require('./droogspel.js').maak({ afl, P, lot: run.lot, plekken, oor: run.oor, tikken: run.tikken, geenmic: run.geenmic, dal, I, klaar: ['aflevering1'] });
     else {
       // het dal van tevoren: wat de loting ervan vraagt, wat --dal zegt, en bij `vol` alles anders dan gewoon
       const d = { ...(run.vol && Object.fromEntries(Object.entries(dal.waarden).filter(([, x]) => x.van < afl.nummer).map(([n, x]) => [n, (I.waarden(dal, n) || []).find((w) => w && w !== x.gewoon) || x.gewoon]))),
@@ -905,7 +920,7 @@ async function hoofd() {
       const eerder = [...Array(Math.max(0, Math.min(afl.nummer, 7) - 1))].map((_, i) => 'aflevering' + (i + 1)).filter((n) => run.pakket?.includes(n) ?? true);
       const klaar = opt('klaar') ? opt('klaar').replace('niets', '') : afl.formaat > 1 && !run.leeg && !seizoen ? eerder.join(',') : '';
       const extra = afl.formaat > 1 || seizoen ? { ...(seizoen ? { verhaal: seizoen.join(',') } : { verhaal: afl.id }), ...(Object.keys(d).length && { dal: Object.entries(d).filter(([, w]) => w).map((x) => x.join(':')).join(',') }), ...(klaar && { klaar }) } : {};
-      spel = await start({ map, url: opt('url'), browser: opt('browser'), oor: run.oor, toestel: run.toestel, gl: opt('gl'), mond: run.oor === 'echt', vraag: { lot: lot.split(',').filter((x) => !x.startsWith('dal.')).join(','), ...extra, stil: 1, proef: 1, ...(vlag('echt') ? {} : { rust: 1 }) } });
+      spel = await start({ map, url: opt('url'), browser: opt('browser'), oor: run.oor, toestel: run.toestel, gl: opt('gl'), mond: run.oor === 'echt', vraag: { lot: lot.split(',').filter((x) => !x.startsWith('dal.')).join(','), ...extra, ...(run.geenmic && { mic: 'nee' }), stil: 1, proef: 1, ...(vlag('echt') ? {} : { rust: 1 }) } });
       await spel.open(); await spel.begonnen();
       if (run.oor === 'echt') await spel.tot((s) => s.oor.nu === 'klaar', 180000, 'het echte oor is geladen');
       if (run.oor === 'nep') await spel.tot((s) => s.oor.nu === 'klaar', 15000, 'het nep-oor is klaar');

@@ -329,7 +329,7 @@ vast lint
 vast nogeens
   komma: Er zoemde een bij in mijn oor. Nog een keer?
 vast tikmaar
-  komma: Tik maar op het kaartje, dan weet ik het.
+  komma: Welk kaartje las je? Tik er maar op.
 vast wacht
   komma: Neem de tijd. Ik wacht wel.
 vast kiesmaar
@@ -344,8 +344,6 @@ vast welkomterug
   komma blij: Daar ben je weer! Het brood vroeg naar je.
 vast rest
   komma blij: Lees jij de rest ook voor?
-vast mag
-  komma blij: Mag ik naar je luisteren? Het geluid blijft in dit toestel.
 vast toestaan
   komma: Je toestel vraagt iets. Kies: toestaan.
 vast leesvoor
@@ -359,7 +357,7 @@ vast molentje
 vast oor_oor
   komma blij: Dit is mijn oor. Ik hoor het als jij voorleest.
 vast oor_laadt
-  komma: Mijn oren worden nog wakker. Tikken mag alvast.
+  komma: Mijn oren worden nog wakker. Nog even!
 vast oor_hand
   komma: Nu kies je met tikken. Dat is ook goed.
 
