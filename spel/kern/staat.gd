@@ -8,15 +8,16 @@ extends Node
 ##   Staat.stel_in("grote_letters", true)   Staat.instelling("grote_letters", false)
 ##   Staat.verhaal = {"aflevering": ...}
 ##   Staat.tel_zin("gelezen", 6, 4.2)   Staat.tel_hulp("zwengel")        voor het blad "Voor grote mensen"
-##   Staat.map()                        de map van dit spel: wat een verhaal er verder in legt hoort bij dit kind (Spellen: meer spellen naast elkaar)
 ##   Staat.rond_af(9)                   Staat.daders("aflevering1")      Staat.klaar_met("aflevering1")
+##   Staat.grapje("markt/haan")         Staat.wissel("aflevering3")      Staat.geparkeerd()
+##   Staat.map()                        de map van dit spel: geparkeerde verhalen (verhaal_<id>.json) en de foto's van het plakboek (plak/)
 
 signal vlag_veranderd(naam: String, waarde: Variant)
 signal tas_veranderd()
 signal instelling_veranderd(naam: String, waarde: Variant)
 signal bewaard()                        ## er is iets nieuws opgeschreven
 
-const VERSIE := 2
+const VERSIE := 3
 const DAGEN := 120                      ## zoveel dagen blijven in het boek
 
 ## Tests en gereedschap mogen een ander bestand kiezen.
@@ -35,14 +36,15 @@ var plek := "":
 			_straks()
 var vlaggen := {}
 var tas: Array[String] = []
-## Welk verhaal er loopt: {"aflevering", "speler", "zaad", "staplek", "intro" (de film is geweest), "begonnen", "klaar"}; leeg = geen. Alleen een
-## toewijzing bewaart vanzelf.
+## Welk verhaal er loopt: {"aflevering", "speler", "zaad", "staplek", "intro" (de film is geweest), "begonnen", "klaar", "opnieuw" (het was al eens uit),
+## "dal" (het klad van kern/dal.gd), "spel": {"id", "stand"} (een speelvorm die half is)}; leeg = geen. Alleen een toewijzing bewaart vanzelf.
 var verhaal := {}:
 	set(w):
 		verhaal = w
 		_straks()
 ## Wat over verhalen heen blijft: {"klaar": {aflevering: {keer, daders, lintjes, dader, speler, laatste}}, "dagen": {datum: {gelezen, getikt, vanzelf,
-## hulp, s, woorden}}, "hulpwoorden": {woord: keer}}. Er staat nooit in wat het oor verstond of miste.
+## hulp, s, woorden}}, "hulpwoorden": {woord: keer}, "speler": je dier, "dal": {naam: waarde} (kern/dal.gd), "grapjes": ["markt/haan"], "gevonden": ["slee/wak"], "staart": wat er
+## aan de vlieger hangt, "kleren", "leven"}. Er staat nooit in wat het oor verstond of miste.
 var boek := {}:
 	set(w):
 		boek = w
@@ -155,6 +157,7 @@ func rond_af(lintjes := -1) -> void:
 	for v: String in vlaggen: if v.begins_with("lot:"): k["laatste"][v.substr(4)] = vlaggen[v]
 	var wie: Array = k.get_or_add("daders", [])
 	if k["dader"] != "" and not wie.has(k["dader"]): wie.append(k["dader"])
+	if id == "aflevering1": Dal.neem_over(self, true)       # wie het was en of je lid bent, onthoudt het dal
 	_straks()
 
 func aantal_lintjes() -> int:
@@ -171,7 +174,59 @@ func daders(aflevering: String) -> Array:
 	var d = klaar_met(aflevering).get("daders", [])
 	return d if d is Array else []
 
-## Alles vergeten, ook het boek. De instellingen blijven.
+## Een klikgrapje is gevonden: "markt/haan". true = voor het eerst.
+func grapje(id: String) -> bool:
+	return _bij("grapjes", id)
+
+## Iets dat het kind in een speelvorm vond, voor een vakje in het plakboek: "slee/wak".
+func vondst(id: String) -> bool:
+	return _bij("gevonden", id)
+
+## Iets aan de staart van de vlieger.
+func staart(ding: String) -> bool:
+	return _bij("staart", ding)
+
+func _bij(lijst: String, id: String) -> bool:
+	if not boek.get(lijst) is Array: boek[lijst] = []
+	if boek[lijst].has(id): return false
+	boek[lijst].append(id)
+	_straks()
+	return true
+
+# ------------------------------------------------------------------ meer verhalen naast elkaar
+
+func _parkeerplek(id: String) -> String: return map() + "verhaal_%s.json" % id
+
+## De afleveringen die half (of uit) aan de kant staan, zonder die nu loopt.
+func geparkeerd() -> Array[String]:
+	var uit: Array[String] = []
+	for f in DirAccess.get_files_at(map()):
+		if f.begins_with("verhaal_") and f.ends_with(".json") and f != "verhaal_%s.json" % verhaal.get("aflevering", ""): uit.append(f.trim_prefix("verhaal_").trim_suffix(".json"))
+	return uit
+
+## Zet het lopende verhaal aan de kant en ga naar `id`. true = daar lag er een klaar, het kind gaat verder; false = een nieuw verhaal (`verhaal` is dan
+## {"aflevering": id}). Lukt het parkeren niet (het toestel is vol), dan verandert er niets: `verhaal["aflevering"]` is dan nog het oude.
+func wissel(id: String) -> bool:
+	var nu := str(verhaal.get("aflevering", ""))
+	if nu == id and bezig(): return true
+	if nu != "" and nu != id and bezig() and not Spellen.schrijf(_parkeerplek(nu), JSON.stringify({"plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal})): return false
+	var d := _ligt_er(id)
+	begin_opnieuw()
+	verhaal = {"aflevering": id}
+	if d.is_empty(): return false
+	_verhaal_uit(d)
+	_straks()
+	tas_veranderd.emit()
+	return true
+
+## Het verhaal dat daar geparkeerd staat; {} = geen, of niet te lezen.
+func _ligt_er(id: String) -> Dictionary:
+	var json := JSON.new()
+	if not FileAccess.file_exists(_parkeerplek(id)) or json.parse(FileAccess.get_file_as_string(_parkeerplek(id))) != OK or not json.data is Dictionary: return {}
+	var d: Dictionary = _heel(json.data)
+	return d if d.get("verhaal") is Dictionary and d["verhaal"].get("aflevering") == id and str(d["verhaal"].get("speler", "")) != "" else {}
+
+## Alles vergeten, ook het boek (en dus het dal). De instellingen blijven.
 func wis_alles() -> void:
 	boek = {}
 	begin_opnieuw()
@@ -194,17 +249,16 @@ func uit_tekst(tekst: String) -> bool:
 	var json := JSON.new()
 	if json.parse(tekst) != OK or not json.data is Dictionary: return false
 	var d: Dictionary = _heel(json.data)
-	vlaggen = _plat(d.get("vlaggen"))
 	if d.get("instellingen") is Dictionary: instellingen = _plat(d["instellingen"], true)
 	wie = _plat(d.get("wie"))
 	if not wie.get("naam", "") is String: wie.erase("naam")
-	var w := _plat(d.get("verhaal"))
-	for naam: String in ["klaar", "begonnen", "intro"]: if w.get(naam) is String: w.erase(naam)
-	verhaal = w
+	_verhaal_uit(d)
 	var b = d.get("boek")
 	boek = b if b is Dictionary else {}
-	for naam: String in ["klaar", "dagen", "hulpwoorden"]:
+	for naam: String in ["klaar", "dagen", "hulpwoorden", "dal"]:
 		if not boek.get(naam, {}) is Dictionary: boek.erase(naam)
+	for naam: String in ["grapjes", "gevonden", "staart"]: if not boek.get(naam, []) is Array: boek.erase(naam)
+	if not boek.get("speler", "") is String: boek.erase("speler")
 	for id in boek.get("klaar", {}).keys():
 		var k = boek["klaar"][id]
 		if not k is Dictionary:
@@ -220,12 +274,24 @@ func uit_tekst(tekst: String) -> bool:
 		if boek["dagen"][dag] is Dictionary: boek["dagen"][dag] = _plat(boek["dagen"][dag], true)
 		else: boek["dagen"].erase(dag)
 	if boek.has("hulpwoorden"): boek["hulpwoorden"] = _plat(boek["hulpwoorden"], true)
+	Dal.neem_over(self)
+	return true
+
+## Het lopende verhaal: plek, tas, vlaggen en `verhaal`.
+func _verhaal_uit(d: Dictionary) -> void:
+	vlaggen = _plat(d.get("vlaggen"))
+	var bron: Dictionary = d["verhaal"] if d.get("verhaal") is Dictionary else {}
+	var w := _plat(bron)
+	for naam: String in ["klaar", "begonnen", "intro", "opnieuw"]: if w.get(naam) is String: w.erase(naam)
+	for naam: String in ["dal", "spel"]: w.erase(naam)
+	if bron.get("dal") is Dictionary: w["dal"] = _plat(bron["dal"])
+	if bron.get("spel") is Dictionary and bron["spel"].get("id") is String and bron["spel"].get("stand", {}) is Dictionary: w["spel"] = bron["spel"]
+	verhaal = w
 	tas = []
 	var t = d.get("tas")
 	if t is Array:
 		for x in t: tas.append(str(x))
 	plek = str(d.get("plek", ""))
-	return true
 
 ## Alleen losse waarden: een lijst of niets op zo'n plaats komt uit een kapotte opslag, en bool() van een lijst is een fout.
 static func _plat(w: Variant, zonder_tekst := false) -> Dictionary:

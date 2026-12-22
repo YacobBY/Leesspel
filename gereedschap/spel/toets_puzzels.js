@@ -28,8 +28,15 @@
 //    `pad` voorkomt (`voluit` zet hem erin). Zo een knoop mag geen gevolgen hebben. Een keuze met `eens` mag
 //    alleen tekst en toestandsgevolgen hebben (geen `naar`, geen lees, gesprek of ga): dan kan `eens` nooit iets blokkeren
 //    en hoeft het model `vroeg:` niet bij te houden. `toets()` keurt een aflevering af die zich daar niet aan houdt.
+//  - FORMAAT 2 (tmp/plan/seizoen/MOTOR.md 3 en 15.2). `als` in een lijst gevolgen wordt platgeslagen zoals de stand is voor de lijst begint. `speel` is als
+//    `lees`: het kind kan er weg, en anders gebeurt `uit` van de eerste uitkomst (de uitkomsten mogen voor een puzzel niet verschillen). `rust` is alleen
+//    een plek waar het kan ophouden. Een dalwaarde waar een puzzel naar kijkt is een extra loting: ["dal", "baan", "ballon"] rekent alle waarden van
+//    dal.baan door, onder de naam "dal.baan"; hoogstens twee, en nooit een die het kind in deze aflevering kiest. De andere nieuwe voorwaarden (klaar, draagt,
+//    kleed, grapjes, lintjes, hier) mogen nergens staan waar een puzzel van afhangt, en na_lezen, beloning en per_regel mogen niets doen dat ertoe doet.
+//    Doet een `aankomst` iets, dan is dat een zet: "kom wagon" = loop daarheen, en het gebeurt.
 //  - de regel van hoogstens drie kaartjes zit niet in het model: met de pijl `meer` is elk kaartje dat klopt te bereiken.
 import fs from 'node:fs';
+import { leesDal, waarden } from './invul.mjs';
 
 export function waar(v, s) {
   if (v === null || v === undefined || v === true) return true;
@@ -42,13 +49,15 @@ export function waar(v, s) {
     case 'min': return r.slice(1).filter((x) => waar(x, s)).length >= r[0];
     case 'heeft': return s.t.has(r[0]);
     case 'lot': return s.lot[r[0]] === r[1];
-    default: throw new Error('onbekende voorwaarde in een puzzel: ' + JSON.stringify(v));
+    case 'dal': if (r.length > 1 && s.lot['dal.' + r[0]] !== undefined) return s.lot['dal.' + r[0]] === r[1];
+    default: throw new Error('deze voorwaarde mag niet in iets waar een puzzel van afhangt: ' + JSON.stringify(v));
   }
 }
 
 // Alle lotingen: het volledige product. Een loting met `als` doet alleen mee als die voorwaarde klopt (anders '').
-export function lotingen(afl) {
+export function lotingen(afl, dal = leesDal()) {
   let alle = [{}];
+  for (const n of ontleed(afl).dalnamen) alle = alle.flatMap((lot) => (waarden(dal, n) || []).map((w) => ({ ...lot, ['dal.' + n]: w })));
   for (const l of afl.lotingen) {
     const nieuw = [];
     for (const lot of alle) {
@@ -69,16 +78,19 @@ function vlaggenIn(v, uit) {
 // geeft of neemt, een gesprek of leesding met gevolgen start, naar een andere knoop gaat, of een vlag zet die meetelt; de
 // voorwaarden van zulke regels tellen dan zelf ook mee.
 export function ontleed(afl) {
-  const belang = new Set();
+  const belang = new Set(), dalnamen = new Set(), lotnamen = new Set(), twee = afl.formaat === 2;
   let groei = true;
-  const neem = (v) => { const voor = belang.size; if (v !== null && v !== undefined) vlaggenIn(v, belang); if (belang.size > voor) groei = true; };
+  const dalIn = (v) => { if (!Array.isArray(v)) return; if (v[0] === 'dal') dalnamen.add(v[1]); else if (v[0] === 'lot') lotnamen.add(v[1]); else v.slice(1).forEach(dalIn); };
+  const neem = (v) => { const voor = belang.size; if (v !== null && v !== undefined) { vlaggenIn(v, belang); dalIn(v); } if (belang.size > voor) groei = true; };
   const doet = (gevolgen) => (gevolgen || []).some((g) => ['geef', 'neem', 'gesprek'].includes(g[0]) || (['zet', 'wis'].includes(g[0]) && belang.has(g[1]))
-    || (g[0] === 'lees' && doet(afl.leesdingen[g[1]].dan)));
+    || (g[0] === 'lees' && doet(afl.leesdingen[g[1]].dan)) || (g[0] === 'als' && (doet(g[2]) || doet(g[3]))) || (g[0] === 'speel' && Object.values(afl.spelen[g[1]].uit || {}).some(doet)));
+  const alsen = [];                                         // elke `als` in een lijst gevolgen: doet hij iets, dan telt zijn voorwaarde mee
+  if (twee) (function zoek(x) { if (Array.isArray(x)) { if (x[0] === 'als' && Array.isArray(x[2])) alsen.push(x); x.forEach(zoek); } else if (x && typeof x === 'object') Object.values(x).forEach(zoek); })(afl);
   const keuzeDoet = (c) => doet(c.dan) || (c.naar && c.naar !== 'einde');
   const dingDoet = (d) => (d.doe || []).some((r) => doet(r.dan));
   neem(afl.einde.als);
   for (const l of afl.liggen) neem(l.als);
-  for (const w of afl.wonen) if (w.gesprek) neem(w.als);
+  if (!twee) for (const w of afl.wonen) if (w.gesprek) neem(w.als);
   for (const d of afl.wereld.dicht || []) neem(d.tenzij);
   for (const [id, g] of Object.entries(afl.gesprekken)) for (const s of g.start) {
     if (s.eens && (g.knopen[s.naar].dan || []).length) throw new Error(`${id}.${s.naar}: een beginknoop met eens mag geen gevolgen hebben`);
@@ -87,8 +99,11 @@ export function ontleed(afl) {
   // (de voorwaarden van `start` en `geef`). Een gesprek dat alleen vertelt, en vlaggen zet waar verder niets naar kijkt,
   // valt zo helemaal uit het model: het kan niets blokkeren.
   const gesprekDoet = (g) => Object.values(g.knopen).some((k) => doet(k.dan) || (k.kies || []).some((c) => doet(c.dan)));
+  // Formaat 2: een bewoner telt alleen mee als een gesprek met hem iets doet; dan al zijn regels, want een eerdere kan een latere afdekken.
+  const praters = () => new Set(afl.wonen.filter((w) => w.gesprek && gesprekDoet(afl.gesprekken[w.gesprek])).map((w) => w.figuur));
   while (groei) {
     groei = false;
+    if (twee) { for (const r of afl.aankomst || []) if (doet(r.dan)) neem(r.als); const p = praters(); for (const w of afl.wonen) if (p.has(w.figuur)) neem(w.als); for (const g of alsen) if (doet([g])) neem(g[1]); }
     for (const d of Object.values(afl.dingen)) if (dingDoet(d)) for (const r of d.doe) neem(r.als);   // een eerdere regel kan een latere afdekken
     for (const g of Object.values(afl.gesprekken)) {
       if (!gesprekDoet(g)) continue;
@@ -97,15 +112,15 @@ export function ontleed(afl) {
       for (const k of Object.values(g.knopen)) for (const c of k.kies || []) if (keuzeDoet(c)) neem(c.als);
     }
   }
-  return { belang, doet, keuzeDoet, dingDoet, gesprekDoet };
+  return { belang, lotnamen, doet, keuzeDoet, dingDoet, gesprekDoet, dalnamen: twee ? [...dalnamen] : [], praters: twee ? praters() : null };
 }
 
-const TOESTAND = new Set(['zet', 'wis', 'geef', 'neem']);      // DIRECT in kern/verhaal.gd
-const BREEKT = new Set(['lees', 'gesprek']);                    // hier wacht de lijst op het kind
+const TOESTAND = new Set(['zet', 'wis', 'geef', 'neem', 'dal', 'kleed', 'staart']);      // TOESTAND in kern/aflevering.gd; de laatste drie zijn geen puzzel
+const BREEKT = new Set(['lees', 'gesprek', 'speel', 'rust']);                              // hier wacht de lijst op het kind
 const AF = ' [afgebroken]', GROET = ' [begroeting]';
 
 function maakSpel(afl, lot) {
-  const { belang, keuzeDoet, dingDoet, gesprekDoet } = ontleed(afl);
+  const { belang, doet, keuzeDoet, dingDoet, gesprekDoet, praters } = ontleed(afl);
   const open = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
   const sleutel = (s) => [...s.v].sort().join(',') + '|' + [...s.t].sort().join(',') + '|' + (s.c ? s.c.join('.') : '');
   const kopie = (s) => ({ v: new Set(s.v), t: new Set(s.t), c: s.c ? [...s.c] : null, lot });
@@ -129,15 +144,20 @@ function maakSpel(afl, lot) {
       case 'wis': s.v.delete(g[1]); break;
       case 'geef': s.t.add(g[1]); break;
       case 'neem': s.t.delete(g[1]); break;
+      case 'dal': case 'kleed': case 'staart': break;
       default: throw new Error('geen toestandsgevolg: ' + g[0]);
     }
+  }
+  // Elke `als` door het goede rijtje vervangen, zoals de stand NU is. Doet hij niets voor een puzzel, dan maakt het niet uit welk: dan telt alleen of het kind er weg kan.
+  function plat(l, s) {
+    return (l || []).flatMap((g) => (g[0] !== 'als' ? [g] : doet([g]) ? plat(waar(g[1], s) ? g[2] : g[3], s) : JSON.stringify(g).match(/\["(lees|speel|rust)"/) ? [['rust']] : [['wacht', 0]]));
   }
   // Voert een lijst gevolgen uit op s (verandert s), precies zoals de regie (kern/verhaal.gd): de lijst valt in stukken, een
   // stuk eindigt na een `lees` of `gesprek`. Aan het begin van een stuk gebeuren alle toestandsgevolgen van dat stuk in een
   // keer; daarna komt wat het kind ziet. Daar kan het ophouden: die toestand komt in `af`, en de volgende stukken vervallen.
   // Geeft true als een `gesprek` in de lijst het gesprek overnam.
   function voerUit(gevolgen, s, af) {
-    const l = gevolgen || [];
+    const l = plat(gevolgen, s);
     for (let i = 0; i < l.length; i++) {
       if (i === 0 || BREEKT.has(l[i - 1][0])) {
         for (let j = i; j < l.length && !BREEKT.has(l[j][0]); j++) if (TOESTAND.has(l[j][0])) doe1(l[j], s);
@@ -145,8 +165,13 @@ function maakSpel(afl, lot) {
       }
       const g = l[i];
       if (g[0] === 'lees') { af.push(dicht_(s)); if (voerUit(afl.leesdingen[g[1]].dan, s, af)) return true; }
+      else if (g[0] === 'speel') { af.push(dicht_(s)); if (voerUit(Object.values(afl.spelen[g[1]].uit || {})[0], s, af)) return true; }
       else if (g[0] === 'gesprek') { begin(g[1], g[2], s, af); return true; }
-      // zeg, kijk, ga, hint, geluid, grapje, wacht, waai, beeld: geen logica
+      else if (g[0] === 'ga' && afl.formaat === 2) {                              // wat daar bij het binnenkomen gebeurt, gebeurt nu meteen
+        const nu = (afl.aankomst || []).map((r, i) => [r, 'gekomen_' + i]).filter(([r, vlag]) => ['*', g[1]].some((p) => [r.plek ?? '*'].flat().includes(p)) && doet(r.dan) && !s.v.has(vlag) && waar(r.als, s));
+        for (const [r, vlag] of nu) { af.push(dicht_(s)); if (r.eens) s.v.add(vlag); if (voerUit(r.dan, s, af) && s.c) return true; }
+      }
+      // zeg, kijk, hint, geluid, grapje, wacht, waai, beeld: geen logica
     }
     return false;
   }
@@ -214,7 +239,7 @@ function maakSpel(afl, lot) {
     }
     const gezien = new Set();
     for (const w of afl.wonen) {
-      if (gezien.has(w.figuur) || !waar(w.als, s)) continue;
+      if (gezien.has(w.figuur) || (praters && !praters.has(w.figuur)) || !waar(w.als, s)) continue;
       gezien.add(w.figuur);
       if (!w.gesprek || !plekken.has(w.plek) || !gesprekDoet(afl.gesprekken[w.gesprek])) continue;
       doe(`praat ${w.figuur}@${w.plek}`, (n, af) => begin(w.gesprek, null, n, af));
@@ -229,6 +254,11 @@ function maakSpel(afl, lot) {
     for (const d of afl.wereld.dicht || []) {
       if (plekken.has(d.van) && !waar(d.tenzij, s)) doe(`uitgang ${d.van}>${d.naar}`, (n, af) => voerUit(d.dan, n, af));
     }
+    (afl.aankomst || []).forEach((r, i) => {
+      const plek = [r.plek ?? '*'].flat().find((p) => p === '*' || plekken.has(p)), vlag = 'gekomen_' + i;
+      if (!plek || !doet(r.dan) || s.v.has(vlag) || !waar(r.als, s)) return;
+      doe(`kom ${plek === '*' ? afl.wereld.start.plek : plek}`, (n, af) => { if (r.eens) n.v.add(vlag); voerUit(r.dan, n, af); });
+    });
     for (const v of s.t) if (afl.voorwerpen[v].doe) doe(`bekijk ${v}`, (n, af) => voerUit(afl.voorwerpen[v].doe, n, af));
     return uit;
   }
@@ -291,7 +321,7 @@ export function oplossing(afl, lot) {
   let nu = s0;
   for (const zet of pad) {
     nu = spel.zetten(nu).find(([naam]) => naam === zet)[1];
-    stappen.push({ zet, vlaggen: [...nu.v].filter((v) => !v.startsWith('opgeraapt_')).sort(), tas: [...nu.t].sort(), gesprek: nu.c ? nu.c.join('.') : '' });
+    stappen.push({ zet, vlaggen: [...nu.v].filter((v) => !/^(opgeraapt|gekomen)_/.test(v)).sort(), tas: [...nu.t].sort(), gesprek: nu.c ? nu.c.join('.') : '' });
   }
   return { stappen, toestanden: gezien.size, kortste: eerste ? pad.length : -1, pad, vast, gebruikt };
 }
@@ -303,7 +333,7 @@ export function voluit(afl, lot, pad) {
   let [nu] = spel.start();
   const stap = (zet, n) => {
     nu = n;
-    uit.push({ zet, vlaggen: [...n.v].filter((v) => !v.startsWith('opgeraapt_')).sort(), tas: [...n.t].sort(), gesprek: n.c ? n.c.join('.') : '' });
+    uit.push({ zet, vlaggen: [...n.v].filter((v) => !/^(opgeraapt|gekomen)_/.test(v)).sort(), tas: [...n.t].sort(), gesprek: n.c ? n.c.join('.') : '' });
   };
   for (const zet of pad) {
     const kan = new Map(spel.zetten(nu)), doel = kan.get(zet);
@@ -323,9 +353,18 @@ export function voluit(afl, lot, pad) {
 }
 
 // Regels waar het model op steunt; een aflevering die ze breekt, wordt afgekeurd.
-export function vormfouten(afl) {
-  const uit = [];
-  const regie = (l) => (l || []).filter((g) => !TOESTAND.has(g[0]) && !['zeg', 'kijk', 'geluid', 'grapje', 'wacht', 'waai', 'beeld', 'hint'].includes(g[0]));
+export function vormfouten(afl, dal = leesDal()) {
+  const uit = [], o = ontleed(afl);
+  if (o.dalnamen.length > 2) uit.push(`een puzzel kijkt naar meer dan twee dalwaarden: ${o.dalnamen.join(', ')}`);
+  for (const n of o.dalnamen) if (!waarden(dal, n)) uit.push(`dal ${n} staat niet in dal.json`); else if (dal.waarden[n.split('.')[0]].van >= afl.nummer) uit.push(`dal ${n} wordt in deze aflevering (of later) gekozen: daar mag geen puzzel naar kijken`);
+  JSON.stringify(afl, (k, v) => { if (Array.isArray(v) && Array.isArray(v[0])) for (const g of v) if (g?.[0] === 'dal' && o.dalnamen.some((n) => n.split('.')[0] === String(g[1]).split('.')[0])) uit.push(`["dal", "${g[1]}", "${g[2]}"]: dat verandert hier, en een puzzel kijkt ernaar`); return v; });
+  // de uitkomsten van een speelvorm doen voor een puzzel precies hetzelfde
+  const kern = (l) => JSON.stringify((l || []).filter((g) => o.doet([g])));
+  for (const [n, s] of Object.entries(afl.spelen || {})) if (new Set(Object.values(s.uit || {}).map(kern)).size > 1) uit.push(`spel ${n}: de uitkomsten ${Object.keys(s.uit).join(' en ')} doen voor een puzzel niet hetzelfde`);
+  // wat er zo tussendoor gebeurt mag nooit iets doen waar een puzzel naar kijkt
+  for (const [wat, l] of [['na_lezen', afl.na_lezen], ['beloning', afl.beloning && [afl.beloning]]]) for (const r of l || []) if (o.doet(r.dan)) uit.push(`${wat} ${r.plek || ''}: doet iets waar een puzzel naar kijkt`);
+  for (const [n, l] of Object.entries(afl.leesdingen)) for (const r of l.per_regel || []) if (o.doet(r)) uit.push(`leesding ${n}: per_regel doet iets waar een puzzel naar kijkt`);
+  const regie = (l) => (l || []).flatMap((g) => (g[0] === 'als' ? [...regie(g[2]), ...regie(g[3])] : BREEKT.has(g[0]) || ['ga', 'blad'].includes(g[0]) || (afl.formaat !== 2 && !TOESTAND.has(g[0]) && !['zeg', 'kijk', 'geluid', 'grapje', 'wacht', 'waai', 'beeld', 'hint'].includes(g[0])) ? [g] : []));
   for (const [id, g] of Object.entries(afl.gesprekken)) for (const [kn, k] of Object.entries(g.knopen)) for (const c of k.kies || []) {
     if (c.eens && (c.naar || regie(c.dan).length)) uit.push(`${id}.${kn}.${c.id}: een keuze met eens mag geen naar en geen lees, gesprek of ga hebben`);
   }
@@ -344,17 +383,17 @@ function altijdOpen(afl) {
 }
 
 // `alles`: reken elke loting apart door. Anders: lotingen die alleen verschillen in WAAR een los voorwerp ligt, terwijl al die
-// plekken altijd open zijn, hebben dezelfde puzzel (de plek komt in geen enkele voorwaarde voor); daarvan rekenen we er een door.
+// plekken altijd open zijn, hebben dezelfde puzzel; daarvan rekenen we er een door. Net zo voor een loting die in geen voorwaarde staat waar een puzzel van
+// afhangt: die bepaalt alleen wat iemand zegt of wat je ziet.
 export function toets(afl, { stil = false, alles = false, deel = null } = {}) {
   const alle = lotingen(afl).filter((_, i) => !deel || i % deel[1] === deel[0] - 1), fouten = vormfouten(afl), gebruikt = new Set(), vrij = altijdOpen(afl), gedaan = new Map();
   const alleenPlek = new Set(afl.liggen.filter((l) => typeof l.plek !== 'string').map((l) => l.plek.lot));
-  const inVoorwaarde = new Set();
-  JSON.stringify(afl, (k, v) => { if (Array.isArray(v) && v[0] === 'lot' && typeof v[1] === 'string') inVoorwaarde.add(v[1]); return v; });
+  const telt = ontleed(afl).lotnamen;
   for (const l of afl.lotingen) for (const w of l.uit) if (alleenPlek.has(l.id) && !afl.wereld.plekken.includes(w) && !afl.wereld.uitstapjes.includes(w)) fouten.push(`loting ${l.id}: plek ${w} doet niet mee`);
   let toestanden = 0, min = Infinity, max = 0, langste = null, gerekend = 0;
   for (const lot of alle) {
     const naam = Object.entries(lot).filter(([, w]) => w).map(([k, w]) => `${k}=${w}`).join(',');
-    const soort = alles ? naam : Object.entries(lot).map(([k, w]) => (w && alleenPlek.has(k) && !inVoorwaarde.has(k) && vrij.has(w) ? `${k}=*` : `${k}=${w}`)).join(',');
+    const soort = alles ? naam : Object.entries(lot).map(([k, w]) => (w && !telt.has(k) && !k.startsWith('dal.') && (!alleenPlek.has(k) || vrij.has(w)) ? `${k}=*` : `${k}=${w}`)).join(',');
     let r = gedaan.get(soort);
     if (!r) {
       try { r = oplossing(afl, lot); } catch (e) { fouten.push(`${naam}: ${e.message}`); continue; }
@@ -379,7 +418,7 @@ export function toets(afl, { stil = false, alles = false, deel = null } = {}) {
   for (const l of afl.liggen) if (![...gebruikt].some((g) => g === `pak ${l.voorwerp}`)) dood.push(`pak ${l.voorwerp}`);
   if (deel) dood.length = 0;                             // een deel ziet niet alles; dat keurt de gewone keer
   if (!stil) {
-    console.log(`${alle.length} lotingen; ${gerekend} verschillende puzzels doorgerekend, ${toestanden} toestanden` + (alles ? '' : ' (de rest verschilt alleen in een altijd open plek; --alles rekent ze alle door)'));
+    console.log(`${alle.length} lotingen; ${gerekend} verschillende puzzels doorgerekend, ${toestanden} toestanden` + (alles ? '' : ' (de rest verschilt alleen in een altijd open plek, of in wat iemand zegt; --alles rekent ze alle door)'));
     console.log(`kortste weg naar het einde: ${min} tot ${max} zetten (langste: ${langste})`);
     for (const d of dood) console.log('NOOIT GEBRUIKT: ' + d);
     for (const f of fouten.slice(0, 20)) console.log('FOUT: ' + f);

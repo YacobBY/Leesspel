@@ -2,15 +2,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # De webexport.
 #   gereedschap/spel/export.sh debug [map]    -> tmp/spel/debug    hiermee speel en test je: fouten in GDScript staan in de console
-#   gereedschap/spel/export.sh [map]          -> tmp/spel/gewoon   voor het kind; deze zwijgt over fouten
+#   gereedschap/spel/export.sh [map]          -> tmp/spel/gewoon   voor het kind; deze zwijgt over fouten. Alleen afleveringen met `"af": true` gaan mee
+#   gereedschap/spel/export.sh alles [map]    -> tmp/spel/alles    dezelfde, met wat nog niet af is erbij (te spelen met ?proef=1&verhaal=<id>)
 # Werk je met meer tegelijk, geef dan een eigen map. LEES_PROJ=<map> neemt een kopie van spel/ (ook bij test.sh).
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
 if "$WORTEL/gereedschap/spel/ver.sh" kan; then exec "$WORTEL/gereedschap/spel/ver.sh" export.sh "$@"; fi      # deze pc vol? dan op een andere machine
 PROJ="${LEES_PROJ:-$WORTEL/spel}"; KLAD="$WORTEL/tmp/spel"; mkdir -p "$KLAD"
-SOORT=release; NAAM=gewoon
-if [ "${1:-}" = debug ]; then SOORT=debug; NAAM=debug; shift; fi
+SOORT=release; NAAM=gewoon; AF=--af
+case "${1:-}" in debug) SOORT=debug; NAAM=debug; AF=; shift;; alles) NAAM=alles; AF=; shift;; esac
 DOEL="${1:-$KLAD/$NAAM}"; mkdir -p "$DOEL"; DOEL="$(cd "$DOEL" && pwd)"
 GODOT="${GODOT:-godot}"
 WERK="$(mktemp -d "$KLAD/export-XXXXXX")"; trap 'rm -rf "$WERK"' EXIT
@@ -19,7 +20,9 @@ export XDG_CONFIG_HOME="$WERK/config"                     # wel de instellingen,
 poort() { if grep -qE '^(USER )?(SCRIPT )?ERROR:' "$1"; then grep -E -A4 '^(USER )?(SCRIPT )?ERROR:' "$1" | head -40; echo "EXPORT FOUT: de motor logde fouten"; exit 1; fi; }
 
 # Een fout in een verhaal houdt alleen de export voor het kind tegen.
-if [ "$SOORT" = release ]; then "$HIER/verhaal.sh"; else "$HIER/verhaal.sh" || echo "LET OP: het verhaal is niet goed, de debug-export gaat door"; fi
+if [ "$SOORT" = release ]; then "$HIER/verhaal.sh" $AF; else "$HIER/verhaal.sh" || echo "LET OP: het verhaal is niet goed, de debug-export gaat door"; fi
+
+node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --schrijf $AF || [ "$SOORT" = debug ]      # wat niet in index.pck hoort: spel/pakketten.json
 
 exec 9>"$KLAD/slot"; flock 9                              # nooit tegelijk met een import of de proeven
 timeout 300 "$GODOT" --headless --import --path "$PROJ" > "$WERK/import.log" 2>&1 || { tail -20 "$WERK/import.log"; exit 1; }
@@ -35,13 +38,18 @@ if [ -s "$SJABLONEN/$ZIP" ] && [ "$(cat "$SJABLONEN/versie.txt" 2>/dev/null)" = 
 else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
 timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
 poort "$WERK/export.log"
-for m in "$PROJ"/verhaal/*/stemmen; do          # de losse woorden (hulp bij een woord) zijn een los pakket, dat het spel na de start ophaalt
-  [ -d "$m" ] || continue; n="$(basename "$(dirname "$m")")"
-  timeout 300 "$GODOT" --headless --path "$PROJ" --script "$WORTEL/gereedschap/stemmen/pakket.gd" -- "$n" "$UIT/woorden-$n.pck.gz" | grep PAKKET
-done
-for d in hond poes konijn vos muis; do           # de kleren ook: een kind haalt alleen die van zijn eigen dier en van Komma, en pas als ze iets anders dragen
-  timeout 300 "$GODOT" --headless --path "$PROJ" --script "$WORTEL/gereedschap/kunst/kleren/pakket.gd" -- "$d" "$UIT/kleren-$d.pck.gz" | grep PAKKET
-done
+# De pakketten naast het spel. Ze veranderen zelden: zolang de inhoud gelijk is komt een pakket uit tmp/spel/pakketten.
+KAS="$KLAD/pakketten"; mkdir -p "$KAS"
+pak() {
+  local n="$1" merk; node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --lijst "$n" > "$WERK/$n.lijst"
+  merk="$KAS/$n-$( (cat "$WERK/$n.lijst" "$HIER/pakket.gd"; cd "$PROJ"; while read -r f; do cat "$f"; [ ! -e "$f.import" ] || cat "$f.import"; done < "$WERK/$n.lijst") | sha256sum | cut -c1-16).pck.gz"
+  if [ ! -s "$merk" ]; then
+    timeout 300 "$GODOT" --headless --path "$PROJ" --script "$HIER/pakket.gd" -- "$WERK/$n.lijst" "$WERK/$n.pck.gz" > "$WERK/$n.log" 2>&1 || { cat "$WERK/$n.log"; return 1; }
+    grep PAKKET "$WERK/$n.log"; rm -f "$KAS/$n"-????????????????.pck.gz; mv "$WERK/$n.pck.gz" "$merk"
+  fi
+  cp "$merk" "$UIT/$n.pck.gz"
+}
+for n in $(node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --namen $AF); do pak "$n" || { echo "EXPORT FOUT: pakket $n"; exit 1; }; done
 exec 9>&-
 grep -q 'leesspel-schil' "$UIT/index.html" || { echo "EXPORT FOUT: index.html is niet de eigen schil"; exit 1; }
 rm -f "$UIT"/index.{png,apple-touch-icon.png,icon.png}
@@ -58,23 +66,31 @@ python3 - "$UIT" "$PROJ/web/sw.js" <<'PY'
 import hashlib, json, os, sys
 uit, sw = sys.argv[1:]
 def h(n): return hashlib.sha256(open(os.path.join(uit, n), 'rb').read()).hexdigest()[:12]
-groot = {n: h(n) for n in ['index.wasm', 'index.pck'] + sorted(n for n in os.listdir(uit) if n.startswith(('woorden-', 'kleren-')))}
-open(os.path.join(uit, 'bestanden.js'), 'w').write(
-    '// Gemaakt door gereedschap/spel/export.sh\nexport const GROOT = %s;\n' % json.dumps(groot))
+groot = {n: h(n) for n in ['index.wasm', 'index.pck']}                              # moet altijd
+los = {n: h(n) for n in sorted(os.listdir(uit)) if n.endswith('.pck.gz')}            # pas als iemand erom vraagt
+maten = {n: os.path.getsize(os.path.join(uit, n)) for n in los}
+open(os.path.join(uit, 'bestanden.js'), 'w').write('// Gemaakt door gereedschap/spel/export.sh\nexport const GROOT = %s;\nexport const LOS = %s;\nexport const MATEN = %s;\n' % tuple(map(json.dumps, (groot, los, maten))))
 klein = {}
 for map_, _, namen in os.walk(uit):
     for n in namen:
         p = os.path.relpath(os.path.join(map_, n), uit).replace(os.sep, '/')
         # groter dan 0,4 MB (rekenkern, model) bewaart het oor zelf: een service worker haalt zoiets niet betrouwbaar op
-        if p not in groot and os.path.getsize(os.path.join(uit, p)) < 400000: klein[p] = h(p)
+        if p not in groot and p not in los and os.path.getsize(os.path.join(uit, p)) < 400000: klein[p] = h(p)
 klein = dict(sorted(klein.items()))
 bron = open(sw).read()
-for naam, lijst in (('KLEIN', klein), ('GROOT', groot)):
+for naam, lijst in (('KLEIN', klein), ('GROOT', groot), ('LOS', los)):
     assert bron.count('/*%s*/{}' % naam) == 1
     bron = bron.replace('/*%s*/{}' % naam, json.dumps(lijst, indent=1))
 open(os.path.join(uit, 'sw.js'), 'w').write(bron)
 print('klein: %d bestanden, %.2f MB' % (len(klein), sum(os.path.getsize(os.path.join(uit, n)) for n in klein) / 1e6))
 PY
 rsync -a --delete "$UIT/" "$DOEL/"
-for f in index.wasm index.pck; do echo "$f $(stat -c%s "$DOEL/$f") B, ingepakt $(gzip -6 -c "$DOEL/$f" | wc -c) B"; done
+python3 - "$DOEL" <<'PY'
+import gzip, os, re, sys                                   # wat een kind de eerste keer ophaalt voor het eerste beeld, door gzip
+m = sys.argv[1]; g = lambda n: len(gzip.compress(open(os.path.join(m, n), 'rb').read(), 6))
+eerst = {n: g(n) for n in ['index.wasm', 'index.pck']}
+eerst['de rest'] = sum(g(n) for n in re.findall(r'^ "([^"]+)"', open(os.path.join(m, 'sw.js')).read().split('const GROOT')[0], re.M) if not n.startswith(('licenties/', 'icoon-')))
+print('eerste beeld: %.2f miljoen bytes door gzip (%s); de grens is 11,2' % (sum(eerst.values()) / 1e6, ', '.join('%s %.2f' % (k, v / 1e6) for k, v in eerst.items())))
+if sum(eerst.values()) > 11.2e6: print('LET OP: het eerste bezoek is te groot. Zie spel/pakketten.json: wat hoort daar nog in?')
+PY
 echo "EXPORT GOED: $DOEL ($SOORT)"

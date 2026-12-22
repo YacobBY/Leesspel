@@ -1,0 +1,632 @@
+{
+ "aflevering": "aflevering3",
+ "lot": {
+  "ijs": "brood",
+  "doek": "moestuin",
+  "pakjes": "pinguin",
+  "roepers": "dommel"
+ },
+ "zetten": [
+  {
+   "zet": "weg begin",
+   "vlaggen": [
+    "begin_klaar"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak doek@moestuin",
+   "vlaggen": [
+    "begin_klaar"
+   ],
+   "tas": [
+    "doek",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef doek aan leeuw@ruine",
+   "vlaggen": [
+    "begin_klaar",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik sneeuwtop/topbord",
+   "vlaggen": [
+    "begin_klaar",
+    "ijs_gezien",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dot@sneeuwtop",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "dot.hub"
+  },
+  {
+   "zet": "kies dot.hub.ijs",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "weet_ijs",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "dot.hub"
+  },
+  {
+   "zet": "kies dot.hub.slee",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "draak.hub"
+  },
+  {
+   "zet": "weg draak",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat bol@markt",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "kies bol.hub.brood",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "weg bol",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dot@sneeuwtop",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "dot.hub"
+  },
+  {
+   "zet": "kies dot.hub.pakje",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "pakje_1",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "dot.hub"
+  },
+  {
+   "zet": "kies dot.hub.muts",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "muts_mee",
+    "pakje_1",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "schoormuts",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "dot.hub"
+  },
+  {
+   "zet": "kies dot.hub.pakje",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "schoormuts",
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef schoormuts aan bol@markt",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "brood_warm",
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik brood_warm op sneeuwtop/topbord",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef slee aan schaap@zolder",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik steen_buiten op sneeuwtop/topbord",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "slot_begonnen",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "slot.kies"
+  },
+  {
+   "zet": "kies slot.kies.tent",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "slot_begonnen",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "slot.zeker"
+  },
+  {
+   "zet": "kies slot.zeker.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "ochtend.regel"
+  },
+  {
+   "zet": "kies ochtend.regel.bed",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "ochtend.zo"
+  },
+  {
+   "zet": "kies ochtend.zo.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "bord_gekozen",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "bouw.kop"
+  },
+  {
+   "zet": "kies bouw.kop.oren",
+   "vlaggen": [
+    "begin_klaar",
+    "bord_gekozen",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "bouw.lijf"
+  },
+  {
+   "zet": "kies bouw.lijf.rond",
+   "vlaggen": [
+    "begin_klaar",
+    "bord_gekozen",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "bouw.hoed"
+  },
+  {
+   "zet": "kies bouw.hoed.muts",
+   "vlaggen": [
+    "begin_klaar",
+    "bord_gekozen",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "bouw.buik"
+  },
+  {
+   "zet": "kies bouw.buik.zaadje",
+   "vlaggen": [
+    "begin_klaar",
+    "bord_gekozen",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": "bouw.zeker"
+  },
+  {
+   "zet": "kies bouw.zeker.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "bord_gekozen",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_mee",
+    "pak_gelezen",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "sleep_klaar",
+    "slot_begonnen",
+    "slot_klaar",
+    "sneeuw_buiten",
+    "steen_erin",
+    "steen_plank",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

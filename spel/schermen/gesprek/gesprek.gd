@@ -12,7 +12,7 @@ extends Scherm
 ## beurt {"weg": true, "keuze": -1}.
 ##
 ## Een regel van `zeg` is [stem-id, wie, gevoel, tekst] of {"id", "wie", "gevoel", "tekst"}, met `plaat` erbij als er iets te zien is (een
-## spoor): die staat dan groot op een kaartje boven de ballon, in plaats van het dier. `licht`: true = geen schaduw over de wereld (het feest). Een zin van `kies` mag ook gewone tekst zijn.
+## spoor): die staat dan groot op een kaartje boven de ballon, in plaats van het dier. `licht`: true = geen schaduw over de wereld (het feest). `slaapt`: true = `met` houdt zijn ogen dicht, wie er ook praat. Een zin van `kies` mag ook gewone tekst zijn.
 ## De ballon ligt boven in het vel onder de wereld; het dier kijkt er met zijn schouders achter vandaan. Komen er kaartjes bij, dan groeit
 ## het vel naar boven zolang dat nodig is.
 ## `wie` is een figuur uit PratendPortret.figuren (door het verhaal gezet) of een naam uit portretten.json. Staan er twee in het gesprek,
@@ -60,6 +60,7 @@ var _in_ronde := false
 var _na_spreken := Callable()
 var _met := ""                     ## met wie het gesprek is
 var _licht := false
+var _slaapt := false
 var _plaat := ""                   ## wat er nu op het kaartje staat
 var _kaartje := Control.new()
 var _bord: Control                 ## alleen bij "lezen": waar het van voorgelezen wordt
@@ -92,6 +93,7 @@ var _s := 1.0
 func begin(g: Dictionary) -> void:
 	_laatste = self
 	_licht = bool(g.get("licht", false))
+	_slaapt = bool(g.get("slaapt", false))
 	_lees_in(g)
 	_bouw()
 	_volgende(0)
@@ -127,6 +129,10 @@ static func keus(k: Variant) -> Dictionary:
 	else: uit["tekst"] = str(zin)
 	return uit
 
+## Het gezicht van wie even niets zegt.
+func _gewoon(wie: String) -> String:
+	return "slaap" if _slaapt and wie == _met else "neutraal"
+
 func _is_maatje(wie: String) -> bool:
 	return bool(PratendPortret.figuren.get(wie, {}).get("volgt", false))
 
@@ -145,7 +151,7 @@ func _bouw() -> void:
 	_alles.add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _bord != null: _alles.add_child(_bord)
-	if _met != "": _portret(_met, "neutraal")
+	if _met != "": _portret(_met, _gewoon(_met))
 	for r in _regels: _portret(r["wie"], r["gevoel"])
 
 	_kaartje.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -247,10 +253,13 @@ func _maak_ronde() -> void:
 
 func _vul_ronde() -> void:
 	ronde.stemmen = _kies.map(func(k: Dictionary) -> String: return k["stem"])
-	ronde.maak(_kies.map(func(k: Dictionary) -> String: return k["tekst"]), false, _kies.map(func(k: Dictionary) -> bool: return k["gehad"]))
+	_maak_kaarten(_kies.map(func(k: Dictionary) -> String: return k["tekst"]), _kies.map(func(k: Dictionary) -> bool: return k["gehad"]))
 	ronde.kaarten.hide()
 	_inhoud.add_child(ronde.kaarten)
 	_inhoud.add_child(ronde)
+
+func _maak_kaarten(teksten: Array, gehad: Array) -> void:
+	ronde.maak(teksten, false, gehad)
 
 func _portret(wie: String, gevoel: String) -> void:
 	if wie == "" or _portretten.has(wie) or _portretten.size() > 1: return
@@ -305,6 +314,13 @@ func _kies_pixel() -> void:
 	for n in range(1, 40):
 		if n / _s <= 2.7 and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
 
+## Staan er twee, wie staat er dan klein links? Het maatje, ook bij een bord; is dat er niet, dan wie erbij kwam. "" = er is er maar een.
+func _links() -> String:
+	var wie := _portretten.keys()
+	if wie.size() < 2: return ""
+	for w: String in wie: if _is_maatje(w): return w
+	return wie[0] if wie[1] == _met else wie[1]
+
 func _plaats(deel: float) -> void:
 	_alles.size = size
 	_weg.position = Vector2(veilig().end.x - _weg.size.x - 6.0, veilig().position.y + 6.0)
@@ -323,9 +339,10 @@ func _plaats(deel: float) -> void:
 		_bord.position = Vector2(MARGE, boven + maxf(0.0, vrij * 0.5))
 		boven += hoog + 8.0
 	var twee := _portretten.size() > 1
+	var links := _links()
 	for wie: String in _portretten:
 		var p: PratendPortret = _portretten[wie]
-		var maatje := twee and wie != _met
+		var maatje := wie == links
 		var px := maxf(1.0 / _s, roundf(_pixel * 0.72 * _s) / _s) if maatje else _pixel
 		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0) and _plaat == ""
 		p.maat(px)
@@ -405,6 +422,7 @@ func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: C
 	_naam_l.text = PratendPortret.naam_van(wie)
 	_ballonrand.show()
 	_ballon.zeg(tekst)
+	_ballon.slaapt = gevoel == "slaap"
 	if _in_ronde: ronde.zet_mee(_meelezer())          # voor het geluid: daarna luistert de ronde misschien meteen
 	if met_geluid: _ballon.spreek(tekst, stem, wie, gevoel)
 
@@ -528,14 +546,14 @@ func _op_gebeurt(wat: String) -> void:
 		"ja": _vraag_terug()
 		"luistert":                      # de tussenvraag is beantwoord
 			if _tussendoor: _vraag_terug()
-			if _portretten.has(wie) and _portretten[wie].gevoel in ["denkt", "sip", "schrik"]: _portretten[wie].zet(wie, "neutraal")
+			if _portretten.has(wie) and _portretten[wie].gevoel in ["denkt", "sip", "schrik"]: _portretten[wie].zet(wie, _gewoon(wie))
 		"tikken":                        # geen microfoon
 			_wissel_teken()
 			_vraag_terug()
 		"begint": if _portretten.has(wie): _portretten[wie].hop(4.0)
 		"goed":
 			if _portretten.has(wie):
-				_portretten[wie].zet(wie, "lacht")
+				if not (_slaapt and wie == _met): _portretten[wie].zet(wie, "lacht")
 				_portretten[wie].hop(8.0)
 
 ## Wat het dier vroeg staat er weer, zonder geluid. Vroeg er niemand iets, dan gaat de ballon weg.
@@ -574,7 +592,7 @@ func terug() -> bool:
 	return true
 
 func stand() -> Dictionary:
-	var uit := {"tekst": _ballon.tekst(), "wie": _spreker, "praat": _ballon.bezig(), "fase": fase}
+	var uit := {"tekst": _ballon.tekst(), "wie": _spreker, "naam": _naam_l.text, "praat": _ballon.bezig(), "fase": fase}
 	if ronde != null and _in_ronde: uit.merge(ronde.stand(), true)
 	uit["fase"] = fase
 	return uit

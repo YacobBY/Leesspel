@@ -3,9 +3,10 @@
 Nodig: Godot 4.7.2 met de webexport-sjablonen, Node, Python 3, en Playwright met Chromium (zet `PLAYWRIGHT_PAD` als het niet op
 de standaardplek staat). De eerste export haalt het model van het oor op (40 MB).
 
-    gereedschap/spel/test.sh                 # alle proeven, ongeveer twee minuten; `test.sh lezen` = alleen test_lezen.gd
+    gereedschap/spel/test.sh                 # alle proeven, vier tot zes minuten; `test.sh lezen` = alleen test_lezen.gd
     gereedschap/spel/export.sh debug         # -> tmp/spel/debug: om te spelen en te testen, meldt fouten in de console
-    gereedschap/spel/export.sh               # -> tmp/spel/gewoon: voor het kind, zwijgt over fouten
+    gereedschap/spel/export.sh               # -> tmp/spel/gewoon: voor het kind, zwijgt over fouten; alleen afleveringen die af zijn
+    gereedschap/spel/export.sh alles         # -> tmp/spel/alles: dezelfde, met wat nog niet af is erbij (?proef=1&verhaal=proef2)
     node gereedschap/spel/serveer.js         # http://localhost:8655/
     node gereedschap/spel/speel.js --vraag "verhaal=proef" --doe "speel; verder; ding:eend; tot blad=lezen; lees; stil; lees 3"
     gereedschap/spel/verhaal.sh --streng     # keurt de verhalen; noemt ook wat er aan plekken en platen nog mist
@@ -32,6 +33,8 @@ puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBoo
 
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # 14 runs: elke dader, tikken, tikkeuze, doof, storen ...
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/ronde --echt --mooi               # een ronde op gewone snelheid, met nette foto's
+    node gereedschap/spel/speler.js ... --verhaal proef2 --runs alles --weinig                   # een latere aflevering: 19 runs, met omweg, speelweg, leeg, vol en opnieuw erbij
+    node gereedschap/spel/speler.js ... --seizoen aflevering1,proef2 --weinig                    # achter elkaar in een browser; kijkt of het dal alles onthoudt
     node gereedschap/spel/speler.js ... --oor echt --stemmen MAP     # het echte oor, met opnames van de kindzinnen in de microfoon; --ballonnen MAP: leest ook de ballonnen hardop
     node gereedschap/spel/bezoek.js --map tmp/x/web --mbit 10 --cpu 4 --stemmen MAP     # een eerste bezoek: hoe lang tot het spel er staat, en wordt de eerste zin voorgelezen?
     node gereedschap/spel/meet.js --map tmp/x/web                    # laadtijd, plekwissels, beeldtijd en geheugen naast de grenzen
@@ -41,7 +44,7 @@ puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBoo
 
 `test.sh` en `export.sh` draaien `verhaal.sh` zelf: die bakt `spel/verhaal/index.json` en keurt elke aflevering (`toets_e4.mjs`,
 `toets_inhoud.mjs`, `toets_puzzels.js`; dat laatste kost anderhalve minuut, maar alleen als het verhaal veranderde). Verandert er iets aan
-de zetten, maak dan `spel/tests/paden/` opnieuw met `paden.mjs`. `test.sh <filter>` slaat het keuren over; een debug-export gaat door als het verhaal niet goed is.
+de zetten, maak dan `spel/tests/paden/` opnieuw met `paden.mjs` (elk verhaal van formaat 2 doet daar vanzelf mee). `test.sh <filter>` slaat het keuren over; een debug-export gaat door als het verhaal niet goed is.
 
 Werk je met meer agents tegelijk: geef export een eigen map en speel daaruit (`export.sh debug tmp/x/web`, `speel.js --map tmp/x/web
 --uit tmp/x/fotos`). Import en export wachten vanzelf op elkaar. Is deze pc druk, dan draaien `test.sh` en `export.sh` uit zichzelf op een andere
@@ -60,12 +63,37 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 | `spel/schermen/intro/` | de film van het begin (`film.gd`, 30 s, vijf beelden), het speelplekje zolang het oor laadt (`plekje.gd`), de tas met Komma (`tas.gd`) en de paardenbloemen (`bloemen.gd`). Alles hangt aan het dal van de titel (`titel/dal.gd`); `intro.gd` zet de zinnen en knoppen eromheen |
 | `spel/schermen/<naam>/` | een scherm of blad per map. Een nieuwe map is genoeg, er is geen lijst |
 | `spel/verhaal/<id>/` | een aflevering: `aflevering.json` en `stemmen/woord/`; geen code. `proef/` is een proefje van een minuut |
-| `spel/kern/stemmen.gd` | haalt na de start de losse woorden op, `woorden-<id>.pck.gz` (export.sh maakt het); tot dan, en als dat mislukt, helpt de stem van het toestel |
-| `spel/kern/kleren_pakket.gd` | haalt de kleren van een spelersdier of van Komma op, `kleren-<dier>.pck.gz` (ook van export.sh), pas als die iets anders draagt dan zijn gewone kleren |
+| `spel/pakketten.json` | wat niet in het eerste pakket (`index.pck`) zit, en welke pakketten een aflevering nodig heeft. De enige lijst; zie "Pakketten" |
+| `spel/kern/pakket.gd` | haalt pakketten op en opent ze: `await Pakket.zorg(["p-dal"])`. Ook de losse woorden (als een verhaal begint), de dierentaal (`taal`, na de start) en de kleren van een dier (in een latere aflevering meteen, `Kleren.alvast`: dan krijg je je muts ook zonder internet) |
+| `spel/schermen/kies/`, `ophalen/` | alle verhalen op een blad (`Hoofd.nu.kies()`), en Komma die de tas inpakt zolang een verhaal binnenkomt (na 4 s met de knop `terug`). `Hoofd.start(id, "nieuw" of "verder")` haalt, zet het lopende verhaal aan de kant en begint |
 | `spel/schermen/titel/beeld`, `intro/beeld`, `einde/beeld`, en het plaatje in `spel/web/shell.html` | eigen beeld van titel, film, slotfeest en wachtvel, alles van `gereedschap/kunst/titel/bak.sh` (5 s) |
 | `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op tablet en laptop), `waker.js` en `sw.js` (koppen, offline, versie) |
 | `spel/letters/` | Leesletter (Andika, ingekort met `letters.py`) en Nunito, met hun licenties |
 
+- **Aflevering 2 en verder** hebben `formaat` 2 (`tmp/plan/seizoen/MOTOR.md` 3); schrijf ze in de verhaaltaal (`SCHRIJVEN.md`). `verhaal/proef2/` gebruikt elke mogelijkheid een keer en is te
+  spelen met `?verhaal=proef2`. Een aflevering is af met `"af": true` in haar json (`af: ja` in de verhaaltaal): dan pas staat ze tussen de verhalen, en gaan zij en haar pakketten mee in de gewone export. Boven in `kern/aflevering.gd` staat wat er te vragen valt. Een nieuw gevolg of een nieuwe voorwaarde komt in `aflevering.gd` (`klopt`, `voer_uit`), `toets_inhoud.mjs`, `toets_puzzels.js`, `schrijf.mjs` en `proef2`; `toets_proef.mjs` keurt de toetsen.
+- **Het dal** is wat over afleveringen heen blijft: `Dal.waarde("kleur")`, `Dal.zet()`, `{wagon}` in een zin. De lijst staat in `verhaal/dal.json`, nergens anders. Opnieuw spelen schrijft eerst in een klad (`Staat.verhaal["dal"]`). `toets_seizoen.mjs --tabel` laat zien waar elke keuze terugkomt.
+- **Jaar, licht en kleur van een plek** (`wereld.zet_tijd`, uit `wereld.tijd` in de aflevering): `jaar`, `weer` (ook `grijs`, `sneeuw_stil`, `post`), `licht` (`dag avond nacht`) en `kleur` van blad en bloesem
+  (`dof goud rood roze`). De kleur is een masker, `jaargetijden/blad/<plek>/{achter,voor,dingen}.png` (voor de lente `blad_lente/`), en een rij kleuren in `wereld/avondlicht.gd`; het rekenwerk staat in `avond.gdshader`. Het
+  masker van de kaart: `kaartblad.py`, na elke nieuwe herfstkaart. `licht: nacht` geeft sterren en een lampje (`zet_lampje`); het sterrenbeeld van het kind tekent `ui/sterrenbeeld.gd`.
+- **Iets erbij op een plek** is gegevens (`erbij`): zelfde velden als `plek.json`, plus `atlas`, `als`, `van`, een eigen `blok`, `vlak` (tikvlak zonder schaduw) en `ster` ([x, y]: het sterrenbeeld in een raam). Een `als` wordt bekeken
+  bij het binnenkomen. Moet iets onder je neus komen of gaan: een toestand met beeld `""` (het is er niet), of `toon`. Een nieuw beeldje voor een oud ding mag in `beeld/dal` of `beeld/afl<nr>` staan; `<naam>@avond` is zijn avondplaat. Wat na een aflevering
+  blijft staat twee keer: bij die aflevering zelf (`json wereld erbij` in het script, met haar vlag) en in `verhaal/dal.json` onder `erbij`, zonder vlag en met `van` (en `tot`). Is een ding dat er al was er voortaan anders bij (de hoorn staat recht), dan
+  hoort dat in `dal.json` onder `toestanden`: `{"ding", "beeld", "lus", "als", "van", "tot"}`; wat een aflevering er zelf over zegt gaat voor.
+- **Bewoners:** `wereld.draag("bol", "pet")` (platen in `beeld/dal_dracht`, gemaakt door `dracht.py`, dat ook elke kop opmeet: draai het na een nieuw dier; of een plaat `dracht/<stuk>` in `gemeen`), `await wereld.opdracht("bol", "spring", klein)`,
+  `dier.zet_droom("droom_sok")`, `await wereld.toon("kar", stappen)`, en het wolkje van een gesprekje (`zet_gesprekje`, signaal `gesprekje_getikt`, vlak `praatje:<id>`). Alles staat in `wereld.gd` onder "voor de regie".
+- **Een speelvorm** (een spelletje midden in een verhaal) is een map `schermen/<vorm>/` met een script `extends Speelvorm` (`kern/speelvorm.gd`, daar staat hoe) en `regels.gd` ernaast; `schermen/proefspel/` is het voorbeeld. De
+  vorm geeft met `zet()` zelf de volgende stap van zijn oplossing: daarmee spelen `test_speelvorm.gd` en `speler.js` elk spel uit elke aflevering uit, zonder de vorm te kennen. Praten en lezen gaat via `strook` (`ui/spelstrook.gd`).
+  Speelt hij IN de wereld (`dekt = false`: `slapers`, `koor`, `stenen`), gebruik dan alleen het blok "voor een speelvorm die hier speelt" van `wereld.gd` (`toneel() ding() op_scherm() zicht() beef() van_dichtbij() tik_zomaar()` ...); pijlen, omhoog schuiven
+  en wie er praat doet de basis. Een proef `extends VormProef` (`tests/vormproef.gd`) opent een spel in zijn echte verhaal op zijn echte plek. In de browser: `speel.js --oor geen --doe 'aflevering aflevering4 hond@markt; doe [["speel","kring_flap_bank"]]; vorm 2 foto'`.
+  Een vorm meldt met `vondsten()` wat er in het plakboek komt (`slee/wak`, plaat `wak` in `beeld/plakboek_slee`), en met `af(uit, dal, draagt)` wat iemand ophoudt.
+- **Per woord en per regel:** `LeesRonde` heeft de signalen `woord(zin, nr, gehoord)` en `regel(nr)`; met `per_woord` kleurt een tik het volgende woord. Leesbladen kunnen meer (`laag`, `donker`, `rug`, `steen`, `leeg`, `per_regel`): boven in `leesding.gd`.
+- **Het plakboek:** `["foto", 1]` maakt een foto van het toneel (`Bladzij.neem`, een tweede camera; in een proef zonder scherm is er geen foto), in `Staat.map()` + `plak/`. De zinnen staan in `dal.json`. Te zien in het slot (`schermen/uit`), op het tabje `jaar` van het
+  boekje (`boekje/jaar.gd`) en in `schermen/vorige`. `schermen/blijft` vraagt na opnieuw spelen welke bladzij blijft, `schermen/rust` is het gevolg `["rust"]`.
+- **Slapers, staart en beestjes:** `slaapt` bij wie ergens woont (`droom_brood`: waar hij van droomt, uit beeld/slaap); `houding` = hoe hij daar zit of ligt, en een staplek `[x, z, kijkt, y, d]` ligt hoger dan de vloer (het bed: wie daar binnenkomt wordt er wakker). `["staart", "blad_{kleur#}"]` hangt plaat `staart/blad_roze` (beeld/gemeen) aan de vlieger. Staan `beeld/plakboek_beestjes` en `beeld/plakboek_platen` er, dan krijgt het
+  plakboek vanzelf een bladzij met beestjes, en een overgeslagen aflevering haar getekende plaat.
+- **De kleerkast** gaat open met `["blad", "kleerkast"]` (de spiegel), en met de knop `kast` onder de kaart: die staat er even als het kind iets kreeg, of op zijn eigen dier tikt. Een plaat `"kleed/slaapmuts"` bij een zin laat het stuk groot zien; na `["kleed", ...]` gaat dat vanzelf.
+- **Meer verhalen naast elkaar:** `Staat.wissel(id)` zet het lopende verhaal in `Staat.map()` + `verhaal_<id>.json` en haalt het andere terug. Wat over verhalen heen blijft staat in `Staat.boek`.
 - **Maten:** 1 eenheid = 1 css-pixel op 360 breed. Alles moet passen op 360 x 640. Een kunstpixel is 4/3 eenheid (`PixelVak.PX`).
 - **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()` of zet je in de groep `tikbaar`, eigen toestand in `stand()`.
 - **De weg van een nieuw verhaal** staat in `Verhaal.speel()`: het blad `hoe` (niet zonder pagina of met `?oor=geen`), `kiesdier`, het scherm `intro` (de film), het blad `lezen` met de naam van het
@@ -90,11 +118,17 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 - **Dieren:** elk dier in een pak heeft een eigen vel (`beeld/dieren/hond@speler.png`, `beeld/portretten/...`), geladen als het in beeld komt. Vraag ze
   met `Platen.dier()` en `Platen.portret()`; `Platen.vergeet_dieren()` ruimt op bij elke andere plek.
 - **Browsers:** Chromium, Firefox en WebKit (Safari) doen het alle drie. Playwright hangt aan Firefox een debugger, en dan rekent het oor daar 5 keer te traag: meet snelheid in
-  een gewone Firefox. `speler.js --browser firefox` speelt er een heel verhaal in; `knopproef.js` toetst de knop "volledig scherm" op zes maten.
+  een gewone Firefox. `speler.js --browser firefox` speelt er een heel verhaal in (zonder scherm heeft Firefox geen WebGL2: `SPEEL_ZICHTBAAR=1 xvfb-run -a node ...`); `knopproef.js` toetst de knop "volledig scherm" op zes maten.
 - **Geluid:** de automatische speler speelt met het geluid uit. `geluidproef.js` luistert mee aan de uitgang van de browser: microfoon open en dicht, even weg, stilgelegd.
 - **Online zetten** eindigt met `online.js`: die probeert de echte site als een kind dat er voor het eerst komt, tot en met het voorlezen van de eerste zin (een computerstem, `proefzin.flac`),
   herladen, en zonder internet. Alleen `ONLINE GOED` telt; proeven op deze pc zien niet wat het publiceren met de bestanden doet.
-- **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.
+- **Pakketten.** Hoort iets pas bij een latere aflevering (een dier, een plek, een vel, geluid), zet het dan in `spel/pakketten.json`; anders maakt het het eerste bezoek groter. `node gereedschap/spel/toets_pakketten.mjs`
+  zegt wat een aflevering mist, wat dubbel zit en wat aflevering 1 niet gebruikt; `export.sh` draait hem, maakt de pakketten en zegt hoe groot het eerste beeld is (grens 11,2 miljoen bytes door gzip; `meet.js` keurt erop).
+  Code blijft altijd in `index.pck`. In de editor en in de proeven staat alles er gewoon: speel dus ook de export. Geluid van een pakket: `geluid/geluid_afl2.json` en `taal_afl2.*`, dat vindt `Geluid.erbij()` zelf.
+  Dieren zonder pak (`hond`, `vos`) zitten niet in het spel; in een debug-export haalt `ga` of `open` ze op.
+- **Jaargetijden en wat er bij komt:** `Platen.zet_jaar("winter")` en `Platen.leg_erbij(plek, stuk)`, voor er iets in beeld komt; daarna geven `Platen.plek()`, `beeld()` en `ding()` vanzelf het goede. Een vel in `beeld/` mag een `_winter`-versie hebben.
+- **In het adres, alleen in een proef:** `?verhaal=proef2` of `?verhaal=aflevering2,aflevering3` (die staan dan tussen de verhalen, ook als ze niet af zijn; Speel begint bij de eerste), `?klaar=aflevering1`, `?dal=kleur:roze,wagon:stille_sok`.
+- **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden en elk pakket dat al op het toestel lag. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.
 - **Geluid:** leg `spel/geluid/<naam>.ogg` of `spel/geluid/sfeer/<naam>.ogg` neer; meer hoeft niet.
 - **Dierentaal:** `Geluid.stem(zin_id)` laat horen wie die zin zegt, zonder dat er iets te verstaan is; `Geluid.dier(wie, gevoel, woorden)` doet dat bij een tekst zonder id. Hoe een
   figuur klinkt staat in `gereedschap/geluid/taal.py`; een nieuwe zin krijgt vanzelf een geluid. Alleen `woord/<woord>` (hulp bij een woord) is verstaanbaar, en gemaakt met `gereedschap/stemmen/`.

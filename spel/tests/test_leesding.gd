@@ -4,6 +4,9 @@ extends Proef
 
 const BORD := {"soort": "bord", "titel": "Het bord op de markt", "wie": "muis",
 	"regels": [["r1", "Vanavond is het grote feest!"], ["r2", "Kom met je vlieger naar het strand."], ["r3", "De wind doet de rest."]]}
+## Soorten die voor een eigen tekst gemaakt zijn: het zonrijm, wat de maan zegt, en de groet van Oma Dons.
+const EIGEN := {"rijm4": ["Nacht, het is nu wel genoeg.", "Sta maar op, het is al vroeg.", "Ochtend, jij mag nu beginnen.", "Zon, klop aan en kom maar binnen."],
+	"maan": ["Ik hang niet, ik zweef.", "Dat is veel moeilijker."], "steenrij": ["Dag, lieve soep!"]}
 const NEE := [false, false, false, false, false]
 const JA := [true, true, true, true, true]
 
@@ -152,7 +155,7 @@ func test_alle_soorten_passen() -> void:
 		for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 640)]:
 			for soort: String in LeesBord.SOORTEN:
 				var h := await hoofd(maat)
-				var b := _open(h, {"soort": soort, "regels": lang})
+				var b := _open(h, {"soort": soort, "regels": EIGEN.get(soort, lang)})
 				await beelden(4)
 				past(h, "%s op %s groot=%s" % [soort, maat, groot])
 				if soort == "lied":                      # een laag blad: de molen blijft in beeld

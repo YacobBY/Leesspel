@@ -9,7 +9,7 @@ extends Scherm
 ## Knoppen: overslaan, door, begin. Vlakken: molen, vlieger1..3, schaap1..3, boot1, boot2, was, slinger, ster, tas, komma, bloem1..3, held ...
 ## De terugknop: naar de titel (Hoofd); daar staat dan "Verder spelen".
 
-const Dal := preload("res://schermen/titel/dal.gd")
+const DalBeeld := preload("res://schermen/titel/dal.gd")
 const Naambord := preload("res://schermen/titel/naambord.gd")
 const Film := preload("res://schermen/intro/film.gd")
 const Plekje := preload("res://schermen/intro/plekje.gd")
@@ -29,7 +29,7 @@ var uitkomst := {}
 var waait: bool:                       ## voor Geluid: in de eerste twee beelden waait het, ook al is de wind in het verhaal nog weg
 	get: return _dal.wind > 0.3
 
-var _dal: Dal = Dal.new()
+var _dal: DalBeeld = DalBeeld.new()
 var _naam: Naambord = Naambord.new()
 var _hoog := Control.new()
 var _strook := Button.new()

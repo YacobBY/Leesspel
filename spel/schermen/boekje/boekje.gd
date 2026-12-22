@@ -2,14 +2,17 @@
 extends Scherm
 ## Het boekje dat uit de tas komt: het windlied, de sporen, wat nu, en de lintjes. Je bladert met de vlaggetjes boven aan de bladzijden,
 ## of door met je vinger te vegen. Een gevonden regel van het lied kun je er nog eens voorlezen.
-##   begin({"blad": "lied" | "sporen" | "watnu" | "lintjes"})   klaar({})
+##   begin({"blad": "lied" | "sporen" | "watnu" | "lintjes" | "jaar"})   klaar({})
+## Het tabje `jaar` is het plakboek (jaar.gd): een bladzij per verhaal. Het komt erbij als er een verhaal uit is, en in elke latere aflevering. Die heeft alleen
+## tabjes waar iets op staat: zonder lied geen lied.
 ## Knoppen: tab_lied, tab_sporen, tab_watnu, tab_lintjes, dicht, regel1 .. regel3 (alleen de gevonden regels). Een tik naast het boekje
 ## doet het ook dicht. Een ander blad van het verhaal zonder deze delen (geen lied, geen sporen) laat die bladzijde gewoon leeg.
 
 const PX := PixelVak.PX
-const BLADEN := ["lied", "sporen", "watnu", "lintjes"]
+const Jaar := preload("res://schermen/boekje/jaar.gd")
+const VIER := ["lied", "sporen", "watnu", "lintjes"]
 ## De naam van het tabje, van het kopje en in de atlas, en wat er boven de bladzijde staat.
-const HOE := {"lied": ["lied", "Het windlied"], "sporen": ["sporen", "Sporen"], "watnu": ["doelen", "Wat nu?"], "lintjes": ["lintjes", "Lintjes"]}
+const HOE := {"lied": ["lied", "Het windlied"], "sporen": ["sporen", "Sporen"], "watnu": ["doelen", "Wat nu?"], "lintjes": ["lintjes", "Lintjes"], "jaar": ["jaar", "Ons boek"]}
 const MAAT := Vector2(270, 465)      ## het boekje met zijn tabjes, in kunstpixels
 const INHOUD := Rect2(28, 48, 220, 358)
 const KOPJE := Vector2(30, 412)
@@ -20,6 +23,7 @@ const VEEG := 46.0
 const DRAAI_S := 0.26
 
 var blad := ""
+var bladen: Array = VIER
 
 var _sluier := ColorRect.new()
 var _boek := Control.new()           ## alles van het boekje; past het niet, dan wordt dit kleiner
@@ -31,6 +35,7 @@ var _dicht := Button.new()
 var _slaat := 0.0                    ## 1 -> 0: hoever het blad nog moet
 var _terug_slaan := false
 var _druk := Vector2.INF
+var _plakboek: Control
 var _noten := 0                      ## woorden die hier hardop gelezen zijn: straks draait het molentje aan de tas
 
 func begin(g: Dictionary) -> void:
@@ -42,15 +47,17 @@ func begin(g: Dictionary) -> void:
 	add_child(_boek)
 	_boek.size = MAAT * PX
 	_boek.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in BLADEN.size():
+	bladen = _welke()
+	var breed := 60 if bladen.size() < 5 else 48
+	for i in bladen.size():
 		var t := Tab.new()
-		t.name = "tab_" + BLADEN[i]
-		t.icoon = HOE[BLADEN[i]][0]
-		t.position = Vector2(15 + i * 60, 4) * PX
-		t.size = Vector2(60, 40) * PX
-		t.pressed.connect(sla_op.bind(BLADEN[i]))
+		t.name = "tab_" + bladen[i]
+		t.icoon = HOE[bladen[i]][0]
+		t.position = Vector2(15 + i * breed, 4) * PX
+		t.size = Vector2(breed, 40) * PX
+		t.pressed.connect(sla_op.bind(bladen[i]))
 		_boek.add_child(t)
-		_tabs[BLADEN[i]] = t
+		_tabs[bladen[i]] = t
 	_boek.add_child(_kaft)
 	_kaft.position = Vector2(0, 36) * PX
 	_kaft.size = (MAAT - Vector2(0, 36)) * PX
@@ -73,13 +80,22 @@ func begin(g: Dictionary) -> void:
 	_slag.hide()
 	resized.connect(_leg)
 	var eerst := str(g.get("blad", ""))
-	blad = eerst if eerst in BLADEN else "lied"
+	blad = eerst if eerst in bladen else str(bladen[0])
 	_leg()
 	_vul()
 	if not Hoofd.rust:                        # het komt uit de tas omhoog, nog een beetje scheef
 		_boek.rotation = -0.05
 		create_tween().tween_property(_boek, "rotation", 0.0, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		Geluid.speel("papier")
+
+static func _welke() -> Array:
+	var afl := Paneel.aflevering()
+	var uit := VIER.duplicate()
+	if afl != null and afl.formaat() > 1:
+		if _lied_van(afl).is_empty(): uit.erase("lied")
+		if afl.gegevens.get("sporen", []).is_empty(): uit.erase("sporen")
+	if afl != null and afl.formaat() > 1 or not (Staat.boek.get("klaar", {}) as Dictionary).is_empty(): uit.append("jaar")
+	return uit
 
 func terug() -> bool:
 	if is_queued_for_deletion(): return true
@@ -90,7 +106,7 @@ func terug() -> bool:
 	return true
 
 func stand() -> Dictionary:
-	return {"bladzijde": blad}
+	return {"bladzijde": blad}.merged(_plakboek.stand() if blad == "jaar" and is_instance_valid(_plakboek) else {})
 
 func _leg() -> void:
 	var v := veilig()
@@ -104,7 +120,7 @@ func _leg() -> void:
 
 func sla_op(naam: String) -> void:
 	if naam == blad: return
-	_terug_slaan = BLADEN.find(naam) < BLADEN.find(blad)
+	_terug_slaan = bladen.find(naam) < bladen.find(blad)
 	blad = naam
 	_vul()
 	Geluid.speel("blad")
@@ -126,8 +142,8 @@ func _op_vinger(e: InputEvent) -> void:
 		var d: Vector2 = e.position - _druk
 		_druk = Vector2.INF
 		if absf(d.x) < VEEG or absf(d.x) < absf(d.y): return
-		var i := BLADEN.find(blad) + (1 if d.x < 0.0 else -1)
-		if i >= 0 and i < BLADEN.size(): sla_op(BLADEN[i])
+		var i := bladen.find(blad) + (1 if d.x < 0.0 else -1)
+		if i >= 0 and i < bladen.size(): sla_op(bladen[i])
 
 func _vul() -> void:
 	for naam: String in _tabs: _tabs[naam].aan = naam == blad
@@ -138,6 +154,12 @@ func _vul() -> void:
 		_pagina.remove_child(k)
 		k.queue_free()
 	var afl := Paneel.aflevering()
+	if blad == "jaar":
+		_plakboek = Jaar.new()
+		_plakboek.size = _pagina.size
+		_plakboek.voorlezen.connect(_lees_bladzij)
+		_pagina.add_child(_plakboek)
+		return
 	var kop := _label(_kop(afl), 0.0, _pagina.size.x, "Kop")
 	kop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kop.add_theme_font_size_override("font_size", 26)
@@ -185,7 +207,8 @@ func _lied(afl: Aflevering) -> void:
 		s.name = "regel%d" % (i + 1)
 		s.tekst = tekst
 		s.nr = i
-		s.disabled = not Staat.heeft("regel%d" % (i + 1))
+		var vlaggen: Array = afl.gegevens.get("lied", [])
+		s.disabled = not Staat.heeft(str(vlaggen[i]["vlag"]) if i < vlaggen.size() else "regel%d" % (i + 1))
 		s.size = Vector2(b, Strook.hoogte(tekst, b))
 		s.position = Vector2(0.0, y)
 		s.pressed.connect(_lees_nog_eens.bind(i, regels[i], s))
@@ -199,26 +222,36 @@ func _lees_nog_eens(i: int, regel: Array, s: Control) -> void:
 	s.set("blij", 1.0)
 	if u["hoe"][0] == "gelezen": _noten = str(regel[1]).count(" ") + 1
 
+## Een bladzij van het plakboek nog eens hardop.
+func _lees_bladzij(zinnen: Array) -> void:
+	var u := await Hoofd.nu.vraag("leesding", {"soort": "brief", "titel": "", "regels": zinnen.map(func(z: Dictionary) -> Array: return [z["id"], z["tekst"]])})
+	var hoe: Array = u.get("hoe", [])
+	for i in hoe.size(): if hoe[i] == "gelezen": _noten += str(zinnen[i]["tekst"]).split(" ").size()
+
 # ------------------------------------------------------------------ de sporen
 
 func _sporen(afl: Aflevering) -> void:
 	var rij := afl.sporen()
 	var per := {}
-	for s: Dictionary in afl.gegevens.get("sporen", []): per[s["id"]] = s.get("per", "")
+	for s: Dictionary in afl.gegevens.get("sporen", []): per[s["id"]] = str(s["plaat"].get(afl.waarde(s["per"]), ""))
 	var y := 54.0
+	var vol := rij.size() > 4                         # zoveel sporen passen alleen klein, met de foto's onder elkaar
+	var breed := 72.0 if vol else 124.0
+	var maat := 17 if vol else Stijl.MAAT_DIER
 	var h := minf(136.0, (_pagina.size.y - y - 6.0) / maxf(1.0, rij.size()))
 	for i in rij.size():
 		var f := Foto.new()
-		f.plaat = "bewijs/%s_%s" % [rij[i]["id"], afl.waarde(str(per.get(rij[i]["id"], "")))]
+		f.plaat = per[rij[i]["id"]]
 		f.gevonden = str(rij[i]["tekst"]) != ""
 		f.nr = i
-		f.size = Vector2(124, h - 12.0)
-		f.position = Vector2(0.0 if i % 2 == 0 else _pagina.size.x - 124.0, y)
+		f.size = Vector2(breed, h - (8.0 if vol else 12.0))
+		f.position = Vector2(0.0 if vol or i % 2 == 0 else _pagina.size.x - breed, y)
 		_pagina.add_child(f)
 		if f.gevonden:
-			var b := _pagina.size.x - 134.0
-			var l := _label(str(rij[i]["tekst"]), 0.0, b, "Dier", 134.0 if i % 2 == 0 else 0.0)
-			l.position.y = y + maxf(0.0, (h - 12.0 - _hoog(l.text, b, Stijl.MAAT_DIER)) * 0.5)
+			var b := _pagina.size.x - breed - 10.0
+			var l := _label(str(rij[i]["tekst"]), 0.0, b, "Dier", breed + 10.0 if vol or i % 2 == 0 else 0.0)
+			l.add_theme_font_size_override("font_size", maat)
+			l.position.y = y + maxf(0.0, (f.size.y - _hoog(l.text, b, maat)) * 0.5)
 		y += h
 	var oud: Array = Staat.daders(afl.id).filter(func(d: String) -> bool: return not Staat.is_uit() or d != str(Staat.waarde("lot:dader", "")))
 	if not oud.is_empty():
@@ -267,7 +300,7 @@ func _lintjes(afl: Aflevering) -> void:
 
 func _teken_kaft() -> void:
 	_plak(_kaft, "blad", Vector2(0, -36))
-	if blad != "lintjes": _plak(_kaft, "kopje/" + HOE[blad][0], KOPJE - Vector2(0, 36))
+	if blad not in ["lintjes", "jaar"]: _plak(_kaft, "kopje/" + HOE[blad][0], KOPJE - Vector2(0, 36))
 
 static func _plak(doek: CanvasItem, naam: String, px: Vector2) -> void:
 	var q := Platen.plaat("boekje", naam)
@@ -304,8 +337,23 @@ class Tab extends Button:
 		button_up.connect(queue_redraw)
 
 	func _draw() -> void:
-		var q := Platen.plaat("boekje", "tab/%s#%d" % [icoon, 1 if aan else 0])
-		if q != null: draw_texture_rect(q.tex, Rect2(Vector2(0.0, 2.0 * PX if button_pressed and not aan else 0.0), q.maat() * PX), false)
+		var naam := "tab/%s#%d" % [icoon, 1 if aan else 0]
+		var eigen := Platen.heeft("boekje", naam)
+		var q := Platen.plaat("boekje", naam if eigen else "tab/lied#%d" % (1 if aan else 0))
+		if q == null: return
+		var y := 2.0 * PX if button_pressed and not aan else 0.0
+		if eigen and size.x > 59.0 * PX:
+			draw_texture_rect(q.tex, Rect2(Vector2(0.0, y), q.maat() * PX), false)
+			return
+		var r := q.tex.region                     # vijf tabjes: van elk gaat naast het plaatje een stukje af
+		var b := size.x / PX
+		for d: Array in [[0.0, 6.0, 0.0], [12.0, b - 12.0, 6.0], [54.0, 6.0, b - 6.0]] if eigen else [[0.0, 6.0, 0.0], [54.0, 6.0, b - 6.0]]:
+			draw_texture_rect_region(q.tex.atlas, Rect2(d[2] * PX, y, d[1] * PX, r.size.y * PX), Rect2(r.position + Vector2(d[0], 0), Vector2(d[1], r.size.y)))
+		if eigen: return
+		for x in int(b - 12.0): draw_texture_rect_region(q.tex.atlas, Rect2((6.0 + x) * PX, y, PX, r.size.y * PX), Rect2(r.position + Vector2(7, 0), Vector2(1, r.size.y)))
+		var m := Vector2(size.x * 0.5, y + (22.0 if not aan else 24.0) * PX)      # een kleine foto met plakband
+		for k: Array in [[Rect2(-12, -9, 24, 19), Stijl.RAND], [Rect2(-11, -8, 22, 17), Color.WHITE], [Rect2(-9, -6, 18, 11), Stijl.LUCHT], [Rect2(-9, 1, 18, 4), Stijl.GROEN], [Rect2(1, -4, 4, 4), Stijl.GEEL], [Rect2(-5, -11, 10, 4), Stijl.GEEL]]:
+			draw_rect(Rect2(m + k[0].position * PX, k[0].size * PX), k[1])
 
 ## Een regel van het lied: een strook papier die in het boekje geplakt is. Nog niet gevonden: een rij streepjes.
 class Strook extends Button:

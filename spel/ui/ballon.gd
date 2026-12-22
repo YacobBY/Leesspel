@@ -16,6 +16,11 @@ var links := false:
 	set(w):
 		links = w
 		queue_redraw()
+## Wie in zijn slaap praat heeft een rand van belletjes om zijn ballon.
+var slaapt := false:
+	set(w):
+		slaapt = w
+		queue_redraw()
 var _tekst: Label
 
 static func maak(tekst: String, punt_ := 0.2, boven_ := true) -> Ballon:
@@ -36,8 +41,23 @@ func zeg(tekst: String) -> void:
 func tekst() -> String:
 	return _tekst.text
 
+## Belletjes op de rand, groot en klein door elkaar; niet waar de punt zit.
+func _teken_belletjes(p: float) -> void:
+	var om := 2.0 * (size.x + size.y)
+	var n := int(om / 34.0)
+	for i in n:
+		var s := om * (i + 0.5) / n
+		var m := Vector2(s, 0.0) if s < size.x else Vector2(size.x, s - size.x) if s < size.x + size.y else Vector2(2.0 * size.x + size.y - s, size.y) if s < 2.0 * size.x + size.y else Vector2(0.0, om - s)
+		if absf(m.x - size.x * punt) < 20.0 and (m.y <= 0.0) == boven: continue
+		var r: float = [4.0, 6.0, 5.0, 3.0][i % 4] * p
+		m = (m / p).round() * p
+		PixelVak._vorm(get_canvas_item(), Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0), Color("7fb7dd"), int(r / p) - 1)
+		PixelVak._vorm(get_canvas_item(), Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0).grow(-p), Color("dff1f6"), int(r / p) - 2)
+		draw_rect(Rect2(m - Vector2(r * 0.5, r * 0.5), Vector2(p, p) * (2.0 if r > 4.0 * p else 1.0)), Color.WHITE)
+
 func _draw() -> void:
 	var p := PixelVak.PX
+	if slaapt: _teken_belletjes(p)
 	if links:
 		var y := roundf(size.y * punt / p) * p
 		for i in 8:

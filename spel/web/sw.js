@@ -7,10 +7,12 @@
 //     het spel ('wissel' van waker.js, of vanzelf als er geen pagina meer openstaat). Valt de lijn intussen weg, dan blijft
 //     de oude versie werken, ook zonder internet; wat al binnen was wordt de volgende keer niet opnieuw opgehaald.
 // De allereerste keer haalt de pagina de grote bestanden zelf (waker.js), met de voortgang in beeld. Het spraakmodel is van het oor.
+// Van een nieuwe versie komen ook de pakketten mee die al op dit toestel lagen: half oud en half nieuw bestaat niet.
 // gereedschap/spel/export.sh vult de lijsten in.  Verander je één bestand, dan verandert dit bestand mee en
 // ziet de browser een nieuwe versie.
 const KLEIN = /*KLEIN*/{};
 const GROOT = /*GROOT*/{};
+const LOS = /*LOS*/{};                                               // de pakketten (spel/pakketten.json): pas als het spel erom vraagt
 const KAS = 'leesspel-bestanden';
 const MAP = new URL(self.registration.scope).pathname;
 const url = (naam, hash) => `${MAP}${naam}?h=${hash}`;
@@ -32,13 +34,14 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
   if (eerste) await self.skipWaiting();                              // de allereerste keer: meteen aan het werk
   else {
     const lag = (await kas.keys()).map((k) => k.url);
-    for (const [naam, hash] of Object.entries(GROOT)) if (!naam.startsWith('kleren-') || lag.some((u) => u.includes(naam))) await haal(kas, naam, hash);      // alleen de kleren die dit kind al eens ophaalde
+    for (const [naam, hash] of Object.entries(GROOT)) await haal(kas, naam, hash);
+    for (const [naam, hash] of Object.entries(LOS)) if (lag.some((u) => u.includes('/' + naam + '?'))) await haal(kas, naam, hash);      // alleen wat dit toestel al eens ophaalde
   }
 })()));
 
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   const kas = await caches.open(KAS);
-  const houden = new Set(Object.entries({ ...KLEIN, ...GROOT }).map(([n, h]) => new URL(url(n, h), location.href).href));
+  const houden = new Set(Object.entries({ ...KLEIN, ...GROOT, ...LOS }).map(([n, h]) => new URL(url(n, h), location.href).href));
   await Promise.all((await kas.keys()).filter((k) => !houden.has(k.url)).map((k) => kas.delete(k)));
   await self.clients.claim();
 })()));

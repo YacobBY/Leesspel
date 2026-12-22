@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## "Vorige keer in Klaverdal": de bladzij van de aflevering hiervoor, zin voor zin. Heeft genoeg aan het eerste pakket en de foto's van het kind; intussen
+## haalt Hoofd het nieuwe verhaal op. Een tik (of `verder`) is de volgende zin; `overslaan` rechtsboven.
+##   begin({"aflevering": "aflevering3"})      de aflevering die NU begint       klaar({}), en `af` is dan waar
+##   mag erbij: "stil": true = de bladzij is al gezien; dan is het meteen af
+## nu(): de bladzij gaat weg, en er staat een groot plaatje van het verhaal dat nu komt; het blad met de naam komt eroverheen.
+
+const KOP := "Vorige keer in Klaverdal"
+
+const NU := "En nu ..."
+
+var af := false
+var _id := ""
+var _kop := Label.new()
+var _blad: Bladzij
+var _nr := 0
+var _verder := Button.new()
+var _over := Button.new()
+var _tot := 0
+
+func begin(g: Dictionary) -> void:
+	var f := ColorRect.new()
+	f.color = Stijl.LUCHT
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(f)
+	f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_id = str(g.get("aflevering", ""))
+	var vorige := van(_id)
+	var v := veilig()
+	_kop.text = KOP
+	_kop.theme_type_variation = "Kop"
+	_kop.add_theme_font_size_override("font_size", 22)
+	_kop.position = Vector2(v.position.x + 16.0, v.position.y + 12.0)
+	add_child(_kop)
+	if bool(g.get("stil", false)) or vorige == "":
+		af = true
+		nu()
+		return
+	_blad = Bladzij.maak(vorige, minf(size.x - 32.0, 344.0))
+	add_child(_blad)
+	_blad.position = Vector2(roundf((size.x - _blad.size.x) * 0.5), minf(v.position.y + 64.0, v.end.y - _blad.size.y - 74.0))
+	_over.name = "overslaan"
+	_over.theme_type_variation = "Rond"
+	_over.size = Vector2(48, 48)
+	_over.position = Vector2(v.end.x - 54.0, v.position.y + 6.0)
+	PixelIcoon.op(_over, "weg")
+	_over.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_over.pressed.connect(_klaar)
+	add_child(_over)
+	_verder.name = "verder"
+	_verder.text = "Verder"
+	PixelIcoon.op(_verder, "verder")
+	_verder.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_verder.size = Vector2(size.x - 32.0, 54.0)
+	_verder.position = Vector2(16.0, v.end.y - 66.0)
+	_verder.pressed.connect(_volgende)
+	add_child(_verder)
+	gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _volgende())
+	_volgende()
+
+func nu() -> void:
+	if _blad != null: _blad.hide()
+	_kop.text = NU
+	if not Platen.heeft("kies", _id) or has_node("plaat"): return
+	var p := TextureRect.new()
+	var m := 48.0 * PixelVak.PX * floorf(minf(size.x - 40.0, size.y * 0.5) / (48.0 * PixelVak.PX))
+	p.name = "plaat"
+	p.texture = Platen.plaat("kies", _id).tex
+	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	p.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.size = Vector2(m, m)
+	p.position = Vector2(roundf((size.x - m) * 0.5), veilig().position.y + 64.0)
+	add_child(p)
+
+## De aflevering hiervoor, op nummer. "" = die is er niet.
+static func van(id: String) -> String:
+	var nr := 99
+	for a in Aflevering.lijst(true): if a["id"] == id: nr = int(a["nummer"])
+	var uit := ""
+	var best := 0
+	for a in Hoofd.verhalen():
+		if int(a["nummer"]) < nr and int(a["nummer"]) > best and not Dal.bladzij(a["id"]).is_empty():
+			best = int(a["nummer"])
+			uit = a["id"]
+	return uit
+
+func _volgende() -> void:
+	if af or Time.get_ticks_msec() < _tot: return
+	if not Hoofd.rust: _tot = Time.get_ticks_msec() + 250              # een dubbele tik slaat geen zin over
+	_nr += 1
+	if _nr > _blad.zinnen.size():
+		_klaar()
+		return
+	_blad.toon(_nr)
+	Geluid.speel("papier" if _nr == 1 else "tik")
+	Geluid.dier("komma", "blij", str(_blad.zinnen[_nr - 1]["tekst"]).split(" ").size())
+
+func _klaar() -> void:
+	if af: return
+	af = true
+	_verder.hide()
+	_over.hide()
+	klaar.emit({})
+
+func stand() -> Dictionary:
+	return {"tekst": _blad.zinnen[clampi(_nr - 1, 0, _blad.zinnen.size() - 1)]["tekst"] if _blad != null and not af else "", "bladzij": _blad.stand() if _blad != null else {}, "af": af}

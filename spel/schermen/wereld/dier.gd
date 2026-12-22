@@ -5,11 +5,17 @@ extends Node2D
 ##   dier.doe("blij", 900)           even, en dan terug naar `houding`: blij juich schrik wuif wijs kwispel knipper snuif ...
 ##   dier.kijk_naar(px)              draait naar een punt op het beeld
 ##   await dier.ga(punten)           loopt langs voxelpunten; true = er, false = kreeg intussen iets anders te doen
+##   dier.zet_op("pet")              een bewoner krijgt iets op (dracht.gd); "" = af
+##   await dier.opdracht("spring")   spring buk buig zit val: even, en dan staat hij weer zoals hij stond. klein = true: een klein beetje
+##   dier.zet_droom("droom_sok")     hij slaapt: een muts, belletjes, en een wolkje met een plaatje uit beeld/slaap; "" = wakker
 ## Bestaat een houding voor dit dier niet, dan staat het gewoon stil.
 
 signal stapt()                    ## een voet komt neer
 signal _er(gelukt: bool)
 
+const Dracht := preload("res://schermen/wereld/dracht.gd")
+const Spul := preload("res://schermen/slapers/spul.gd")
+const Droom := preload("res://schermen/slapers/droom.gd")
 const VOOR := 4000
 ## voxels per tik (15 per s), staplengte, wip, voor de bekendste. Van een dier dat hier niet staat komt het uit zijn eigen vel (Platen.loop).
 const LOOP := {
@@ -24,6 +30,8 @@ const PAS := 1.35                 ## zoveel langer zijn de passen daarbij, ander
 ## Hoe lang een beeldje van een houding duurt (ms), voor houdingen met A en B
 const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90, "dut": 600}
 
+const ZIT: Array[String] = ["zit", "lig", "slaapt", "slaaptA"]
+
 static var _schaduwen := {}
 
 var wie := ""                      ## "speler", "maatje" of het id van een bewoner
@@ -32,6 +40,8 @@ var soort := ""
 var pak := ""
 var drager := ""                   ## "speler" of "komma": die dragen wat het kind koos (Kleren), een bewoner nooit
 var voxel := Vector2.ZERO
+var hoogte := 0.0                  ## voxels boven de vloer: hij zit op een bed. Gaat hij lopen, dan springt hij eraf
+var diep := 0.0                    ## zoveel verder naar voren getekend: voor het bed waar hij op zit
 var kijkt := 0
 var wacht_op_je := false           ## wuift af en toe en heeft een tekstwolkje
 var houding := "":
@@ -50,6 +60,8 @@ var _plek := {}
 var _lijf := Sprite2D.new()
 var _schaduw := Sprite2D.new()
 var _wolk: Sprite2D
+var _dracht: Array[Dracht] = []
+var _druk := false                 ## hij voert een opdracht uit
 var _wie := ""                     ## de naam in de atlas: `plaat`, of `soort` als dat pak er niet is
 var _naam := ""
 var _rij: Array = []               ## wat er nu even te zien is: [houding, ms, sprongetje]
@@ -74,14 +86,15 @@ func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt
 	plaat = plaat_
 	soort = plaat_.get_slice("@", 0)
 	pak = plaat_.get_slice("@", 1) if plaat_.contains("@") else ""
-	if not Platen.heeft("dieren", soort + "/rust/0"):
+	_wie = plaat_ if Platen.heeft("dieren", plaat_ + "/rust/0") else soort      # van sommige dieren is er alleen een in dit pak (mol@slaap)
+	if not Platen.heeft("dieren", _wie + "/rust/0"):
 		push_warning("wereld: dier '%s' staat niet in de atlas; er komt een hond" % plaat_)
 		soort = "hond"
 		pak = ""
-	_wie = plaat_ if Platen.heeft("dieren", plaat_ + "/rust/0") else soort
+		_wie = soort
 	drager = Kleren.drager_van(_wie)
 	if drager != "": Kleren.nu.veranderd.connect(_omgekleed)
-	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(soort, LOOP["hond"])
+	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(_wie, Platen.loop(soort, LOOP["hond"]))
 	name = wie_
 	_schaduw.texture = _maak_schaduw(soort in KLEIN)
 	_schaduw.z_as_relative = false
@@ -113,9 +126,27 @@ func loopt() -> bool:
 func lijf() -> Sprite2D:
 	return _lijf
 
+## Onder welke naam hij in de atlas staat, en welk beeld er nu van hem te zien is ("loopA").
+func atlas() -> String: return _wie
+func beeld() -> String: return _naam
+
+## Even van een ander (een speelvorm): hij beweegt niet uit zichzelf, tot vast(false). Intussen zet toon() hem in een houding en schuif je zijn lijf().
+func vast(ja: bool) -> void:
+	_druk = ja
+	offset_lucht = Vector2.ZERO
+	_rij.clear()
+	if ja: return
+	_lijf.position = Vector2.ZERO
+	_toon_houding()
+
+func toon(naam: String) -> void: _beeld(naam)
+func zet_schaduw(ja: bool) -> void: _schaduw.visible = ja
+
 ## Alles in de plaat zelf: het materiaal voor de avond en dergelijke.
 func zet_materiaal(m: Material) -> void:
 	_lijf.material = m
+	for d in _dracht: d.material = m
+	for k: Variant in get_meta("slaapspul", []): if is_instance_valid(k) and k is Spul: k.zet_materiaal(m)
 
 # ------------------------------------------------------------------ kijken en doen
 
@@ -139,18 +170,23 @@ static func richting(d: Vector2, nu := 0, helling := 0.12) -> int:
 	return 2 if op else 3
 
 func doe(naam: String, ms := 900) -> void:
-	if _loopt or Hoofd.rust: return
+	if _loopt or _druk or Hoofd.rust: return
 	_rij.clear()
 	_rij_t = 0.0
-	var beide := _heeft(naam + "A")
-	if not beide and not _heeft(naam):
+	if houding in ZIT and not heeft("zit" + naam + "A"):     # wie zit of ligt staat daar niet voor op: een wipje is genoeg
+		for i in maxi(1, ms / 400): _rij.append([_stil(), 400, 1.6])
+		return
+	if houding in ZIT: naam = "zit" + naam
+	var beide := heeft(naam + "A")
+	if not beide and not heeft(naam):
 		_rij.append(["rust", ms, 5.0])          # dan maar een sprongetje
 		return
 	var stap: int = MS.get(naam, 180) if beide else ms
 	for i in maxi(1, roundi(float(ms) / stap)):
 		_rij.append([naam + ("AB"[i % 2] if beide else ""), stap, 5.0 if naam in ["blij", "juich", "schrik"] else 0.0])
 
-func _heeft(naam: String) -> bool:
+## Heeft dit dier deze houding?
+func heeft(naam: String) -> bool:
 	return Platen.heeft("dieren", "%s/%s/0" % [_wie, naam])
 
 func _toon_houding() -> void:
@@ -160,7 +196,7 @@ func _toon_houding() -> void:
 ## De houding als er niets bijzonders is; houdingen met A en B wisselen.
 func _stil() -> String:
 	if houding == "": return "rust"
-	if _heeft(houding + "A") and _heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / MS.get(houding, 180)) % 2]
+	if heeft(houding + "A") and heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / MS.get(houding, 180)) % 2]
 	return houding
 
 func _leef(delta: float) -> void:
@@ -179,7 +215,7 @@ func _leef(delta: float) -> void:
 		if houding == "" and _klok > _volgende:
 			_volgende = _klok + randf_range(1.6, 4.2)
 			_iets()
-	_lijf.position = Vector2(0.0, -roundf(wip)) + offset_lucht.round()
+	if not _druk: _lijf.position = Vector2(0.0, -roundf(wip)) + offset_lucht.round()
 	if _wolk != null: _wolk.position.y = vlak().position.y - position.y - 5.0 + (1.0 if fmod(_klok, 1.2) < 0.6 else 0.0)
 
 ## Wat een dier doet als het niets te doen heeft. Knipperen het meest; wie op je wacht, wuift.
@@ -187,14 +223,14 @@ func _iets() -> void:
 	var r := randf()
 	if r < 0.45: doe("knipper", 130)
 	elif wacht_op_je and r < 0.8: doe("wuif", 1100)
-	elif _heeft("kwispelA") and r < 0.8: doe("kwispel", 1200)
-	elif _heeft("snuif") and r > 0.94: doe("snuif", 900)
+	elif heeft("kwispelA") and r < 0.8: doe("kwispel", 1200)
+	elif heeft("snuif") and r > 0.94: doe("snuif", 900)
 	else: doe("kijk", 1100)
 
 ## Het wolkje boven wie iets te zeggen heeft.
 func zet_wolk(ja: bool) -> void:
 	wacht_op_je = ja
-	if not ja:
+	if not ja or slaapt():                               # wie slaapt heeft al een wolkje
 		if _wolk != null: _wolk.queue_free()
 		_wolk = null
 	elif _wolk == null:
@@ -205,18 +241,90 @@ func zet_wolk(ja: bool) -> void:
 		_wolk.position = Vector2(0.0, vlak().position.y - position.y - 5.0)
 		add_child(_wolk)
 
+# ------------------------------------------------------------------ iets op hebben, een opdracht, een droom
+
+## Een stuk, of meer: "glas+pan".
+func zet_op(stukken: String) -> void:
+	for d in _dracht: d.queue_free()
+	_dracht.clear()
+	for stuk in stukken.split("+", false):
+		if not Dracht.is_er(stuk):
+			push_warning("wereld: '%s' om op te zetten is er niet" % stuk)
+			continue
+		var d := Dracht.new(stuk)
+		d.material = _lijf.material
+		_dracht.append(d)
+		_lijf.add_child(d)
+	_kleed_om()
+
+func dracht() -> String:
+	return "+".join(_dracht.map(func(d: Dracht) -> String: return d.stuk))
+
+func _kleed_om() -> void:
+	for d in _dracht: d.volg(self)
+
+## houding, en hoe hij beweegt: [omhoog, omlaag, ms, keren]. Omlaag = de hele plaat zakt, alsof hij door zijn knieen gaat.
+const OPDRACHT := {"spring": ["juich", 34.0, 0.0, 520, 1], "buk": ["sip", 0.0, 5.0, 1100, 1], "buig": ["sip", 0.0, 4.0, 520, 2], "zit": ["zit", 0.0, 1.0, 1300, 1], "val": ["slaapt", 5.0, 0.0, 1500, 1]}
+
+func opdracht(naam: String, klein := false) -> void:
+	if not OPDRACHT.has(naam):
+		push_warning("wereld: opdracht '%s' ken ik niet; wel %s en om" % [naam, OPDRACHT.keys()])
+		return
+	if Hoofd.rust or _druk: return
+	if _loopt: halt()
+	var o: Array = OPDRACHT[naam]
+	var h: String = o[0] if heeft(o[0]) or heeft(o[0] + "A") else ""      # die houding heeft dit dier niet: dan met een sprongetje
+	var deel := 0.35 if klein else 1.0
+	var om: float = o[1] if h != "" or o[1] > 0.0 else 8.0
+	_druk = true
+	_rij.clear()
+	_beeld(houding if klein and naam in ["buk", "buig"] else h + ("" if heeft(h) else "A") if h != "" else _stil())
+	var t := create_tween()
+	for i in int(o[4]):
+		if om > 0.0:
+			t.tween_method(func(q: float) -> void: _lijf.position = Vector2(0.0, -roundf(sin(q * PI) * om * deel)), 0.0, 1.0, (0.3 if naam == "val" else o[3] / 1000.0) * (0.6 + 0.4 * deel))
+			if naam == "val": t.tween_interval(o[3] / 1000.0 * (0.4 if klein else 1.0))
+		else:
+			t.tween_callback(func() -> void: _lijf.position = Vector2(0.0, roundf(o[2] * deel)))
+			t.tween_interval(o[3] / 1000.0 * (0.5 if klein else 1.0))
+			t.tween_callback(func() -> void: _lijf.position = Vector2.ZERO)
+			t.tween_interval(0.14)
+	await t.finished
+	_druk = false
+	_lijf.position = Vector2.ZERO
+	_toon_houding()
+
+## Hij slaapt: een muts over zijn ogen, belletjes, en een wolkje met waar hij van droomt (een plaat droom_* uit beeld/slaap); "" = wakker. Zonder eigen
+## `houding` staat hij te slapen, dat kan elk dier. De speelvorm met de slapers (schermen/slapers) neemt het zo over.
+func zet_droom(plaat_: String) -> void:
+	for k: Variant in get_meta("slaapspul", []): if is_instance_valid(k): k.queue_free()
+	set_meta("slaapspul", [])
+	if houding == "knipper": houding = ""
+	if plaat_ == "":
+		zet_wolk(wacht_op_je)
+		return
+	if houding == "": houding = "knipper"
+	var wacht := wacht_op_je
+	var spul := Spul.new(self)
+	var droom := Droom.new(spul, plaat_)
+	get_parent().add_child(droom)
+	set_meta("slaapspul", [spul, droom])
+	zet_wolk(wacht)
+
+func slaapt() -> bool: return not get_meta("slaapspul", []).is_empty()
+
 # ------------------------------------------------------------------ vliegen
 
 ## Komt van `van` (kunstpixels vanaf zijn plek) aanvliegen; wie niet kan vliegen springt het laatste stukje.
 func vlieg_in(van: Vector2, s: float) -> void:
-	_vlucht(van if _heeft("vliegA") else Vector2(0, -18), Vector2.ZERO, s if _heeft("vliegA") else 0.25, false)
+	_vlucht(van if heeft("vliegA") else Vector2(0, -18), Vector2.ZERO, s if heeft("vliegA") else 0.25, false)
 
 ## Vliegt weg en is er dan niet meer.
 func vlieg_weg(naar: Vector2, s: float) -> void:
-	_vlucht(Vector2.ZERO, naar if _heeft("vliegA") else Vector2.ZERO, s, true)
+	_vlucht(Vector2.ZERO, naar if heeft("vliegA") else Vector2.ZERO, s, true)
 
 func _vlucht(van: Vector2, naar: Vector2, s: float, weg: bool) -> void:
-	houding = "vlieg" if _heeft("vliegA") else ""
+	houding = "vlieg" if heeft("vliegA") else ""
 	var d := naar - van
 	if absf(d.x) > 1.0: draai(richting(Vector2(d.x, absf(d.y)), kijkt))
 	var vorm := func(deel: float) -> void:
@@ -232,11 +340,13 @@ func _vlucht(van: Vector2, naar: Vector2, s: float, weg: bool) -> void:
 # ------------------------------------------------------------------ lopen
 
 func ga(punten: PackedVector2Array) -> bool:
+	while _druk: await get_tree().process_frame          # eerst uitvoeren wat hij deed
 	if _loopt: _er.emit(false)
 	_rij.clear()
 	if punten.is_empty():
 		_stop()
 		return true
+	if hoogte > 0.0 and not await _eraf(punten[0]): return false
 	if Hoofd.rust:
 		var vorig := voxel if punten.size() < 2 else punten[-2]
 		draai(richting(Platen.naar_pixel(punten[-1].x - vorig.x, punten[-1].y - vorig.y), kijkt))
@@ -249,6 +359,31 @@ func ga(punten: PackedVector2Array) -> bool:
 	_loopt = true
 	return await _er
 
+## Van een bed of een stoel af: met een sprongetje op de vloer.
+func _eraf(naar: Vector2) -> bool:
+	houding = ""
+	var van := voxel
+	var hoog := hoogte
+	draai(richting(Platen.naar_pixel(naar.x - van.x, naar.y - van.y, -hoog), kijkt))
+	if not Hoofd.rust:
+		_druk = true
+		_rij.clear()
+		_beeld("blij" if heeft("blij") else "rust")
+		var t := create_tween()
+		t.tween_method(func(q: float) -> void:
+			voxel = van.lerp(naar, q)
+			hoogte = lerpf(hoog, 0.0, q * q)
+			_plaats()
+			_lijf.position.y = -roundf(sin(q * PI) * 9.0), 0.0, 1.0, 0.36)
+		await t.finished
+		_druk = false
+		_lijf.position = Vector2.ZERO
+		stapt.emit()
+	hoogte = 0.0
+	diep = 0.0
+	zet_neer(naar)
+	return true
+
 func _stop() -> void:
 	_punten.clear()
 	_loopt = false
@@ -260,6 +395,15 @@ func _stop() -> void:
 ## De rest van de weg in een sprintje.
 func haast() -> void:
 	if _loopt: _vmax = maxf(_vmax, _rest() / 0.22)
+
+## Hij loopt zoveel keer zo hard als nu.
+func tempo(keer: float) -> void:
+	if _loopt: _vmax *= keer
+
+## Loopt met iemand mee: elke keer een nieuw punt (voxel), ook als hij al onderweg is.
+func mee_naar(v: Vector2) -> void:
+	if _loopt: _punten = PackedVector2Array([v])
+	elif voxel.distance_to(v) > 5.0: ga(PackedVector2Array([v]))
 
 ## Sta stil waar je bent.
 func halt() -> void:
@@ -316,8 +460,8 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ beeld
 
 func _plaats() -> void:
-	position = Platen.op_plek(_plek, voxel.x, voxel.y)
-	z_index = laag(voxel.x + voxel.y)
+	position = Platen.op_plek(_plek, voxel.x, voxel.y, hoogte)
+	z_index = laag(voxel.x + voxel.y + diep)
 
 ## Van diepte (x + z + d) naar z_index; dezelfde maat voor dieren, dingen en voorwerpen.
 static func laag(diepte: float) -> int:
@@ -333,6 +477,7 @@ func _beeld(naam: String) -> void:
 	if q == null: return
 	_lijf.texture = q.tex
 	_lijf.offset = q.schuif
+	_kleed_om()
 
 func _omgekleed(wie_: String) -> void:
 	if wie_ != drager: return

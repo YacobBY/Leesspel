@@ -71,6 +71,12 @@ func begin(g: Dictionary) -> void:
 	Geluid.muziek("feest")
 	Geluid.sfeer("zee")
 	_speel_op()
+	if not nogeens: _foto()
+
+## Voor het plakboek: het feest, als iedereen staat te dansen.
+func _foto() -> void:
+	await _tel_af(2.4)
+	if is_inside_tree(): Bladzij.bewaar(await Bladzij.neem_van(self, _toneel, _dieren["held"].position, _plek["maat"], []), str(Staat.verhaal.get("aflevering", "aflevering1")))
 
 func _exit_tree() -> void:
 	Geluid.muziek("vanzelf")

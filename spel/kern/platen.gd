@@ -29,6 +29,61 @@ static var _plekken := {}
 static var _atlassen := {}
 static var _texturen := {}
 
+## "" = zomer, of "herfst" "winter" "lente" "binnensneeuw": dan komen de plaatjes uit res://jaargetijden/<jaar>/ als ze daar staan. De enige plek waar dit
+## staat: de regie zet het met zet_jaar() voor er iets in beeld komt; al het andere vraagt jaargetijde().
+static var jaar := ""
+
+static func zet_jaar(j: String) -> void:
+	if j == "zomer": j = ""
+	if j == jaar: return
+	jaar = j
+	vergeet()
+
+static func jaargetijde() -> String: return jaar if jaar != "" else "zomer"
+
+## Het plaatje van dit jaargetijde, of het gewone als er geen ander is.
+static func in_jaar(pad: String) -> String:
+	if jaar == "" or not pad.ends_with(".png"): return pad
+	var map := pad.get_base_dir()
+	var hier := "titel" if map in ["res://schermen/titel/beeld", "res://schermen/intro/beeld"] else ("kaart" if pad == "res://beeld/kaart.png" else (map.get_file() if map.begins_with("res://plekken/") else ""))
+	var nieuw := "res://jaargetijden/%s/%s/%s" % [jaar, hier, pad.get_file()] if hier != "" else pad.trim_suffix(".png") + "_%s.png" % jaar      # beeld/dal_winter.png
+	return nieuw if (hier != "" or map == "res://beeld") and (ResourceLoader.exists(nieuw) or FileAccess.file_exists(nieuw)) else pad
+
+# ------------------------------------------------------------------ wat er in latere afleveringen bij staat
+
+static var _erbij := {}          ## plek -> [stuk]
+
+## Zet er op een plek iets bij (dal.json en `wereld.erbij`): dezelfde velden als plek.json, met "weg" = dingen en verstopplekken van de plek die er dan niet zijn, en bij
+## een ding of grapje "atlas" = het vel in beeld/ waar zijn platen in staan. Zelfde id en geen `als`: het nieuwe komt ervoor in de plaats. Bij elke aflevering
+## een keer, voor er iets in beeld komt; zonder plek is alles weer weg. Of iets met een `als` er NU is zegt de wereld.
+static func leg_erbij(id := "", stuk := {}) -> void:
+	if id == "": _erbij.clear()
+	else: _erbij.get_or_add(id, []).append(stuk)
+	_plekken.clear()
+
+static func heeft_erbij(id: String) -> bool: return _erbij.has(id)
+
+static func _met_erbij(id: String, p: Dictionary) -> Dictionary:
+	for s: Dictionary in _erbij[id]:
+		var weg: Array = s.get("weg", [])
+		p["dingen"] = p.get("dingen", []).filter(func(d: Dictionary) -> bool: return not d["id"] in weg)
+		p["grapjes"] = p.get("grapjes", []).filter(func(g: Dictionary) -> bool: return not g.get("ding", "") in weg)
+		p["verstop"] = p.get("verstop", []).filter(func(v: Dictionary) -> bool: return not v["id"] in weg)
+		for soort: String in ["dingen", "grapjes", "uitgangen", "verstop"]:
+			var nieuw: Array = s.get(soort, [])
+			var plaats := nieuw.filter(func(d: Dictionary) -> bool: return not d.has("als")).map(func(d: Dictionary) -> String: return d["id"])
+			var oud: Array = p.get(soort, []).filter(func(d: Dictionary) -> bool: return not d["id"] in plaats)
+			p[soort] = nieuw + oud if soort == "grapjes" else oud + nieuw          # van twee grapjes met een id telt het eerste dat klopt
+		p["blok"] = p.get("blok", []) + s.get("blok", []).filter(func(b: Variant) -> bool: return b is Array)
+		p["staan"] = p.get("staan", {}).merged(s.get("staan", {}), true)
+	return p
+
+## De vellen in beeld/ waar iets van deze plek in staat.
+static func _vellen_erbij(id: String) -> Array:
+	var uit := {}
+	for s: Dictionary in _erbij.get(id, []): for soort: String in ["dingen", "grapjes"]: for d: Dictionary in s.get(soort, []): if d.get("atlas", "") != "": uit[d["atlas"]] = true
+	return uit.keys()
+
 # ------------------------------------------------------------------ rekenen
 
 ## Voxel -> kunstpixels ten opzichte van voxel (0, 0, 0), op hele pixels.
@@ -62,7 +117,13 @@ static func richting(dx: float, dz: float) -> int:
 # ------------------------------------------------------------------ plekken
 
 static func plek(id: String) -> Dictionary:
-	if not _plekken.has(id): _plekken[id] = _json("res://plekken/%s/plek.json" % id)
+	if not _plekken.has(id):
+		var p := _json("res://plekken/%s/plek.json" % id)
+		var uit: Array = _json("res://jaargetijden/uit.json").get(jaar, {}).get(id, []) if jaar != "" else []      # in de winter geen kikkers
+		if not uit.is_empty() and not p.is_empty():
+			p["dingen"] = p["dingen"].filter(func(d: Dictionary) -> bool: return not d["id"] in uit)
+			p["grapjes"] = p["grapjes"].filter(func(g: Dictionary) -> bool: return not g.get("ding", "") in uit)
+		_plekken[id] = _met_erbij(id, p) if _erbij.has(id) and not p.is_empty() else p
 	return _plekken[id]
 
 ## Alle plekken: {id: {naam, gebied, binnen, maat, uitgangen, avond, voor, dingen}}.
@@ -73,9 +134,14 @@ static func plekken() -> Dictionary:
 static func beeld(id: String, soort := "achter") -> Texture2D:
 	return _textuur("res://plekken/%s/%s.png" % [id, soort])
 
-## Een plaat uit dingen.png van een plek.
+## Een plaat uit dingen.png van een plek, of uit het vel van iets wat er bij kwam.
 static func ding(id: String, naam: String) -> Plaat:
-	return _plaat("res://plekken/%s/dingen" % id, naam)
+	var pad := "res://plekken/%s/dingen" % id
+	if _erbij.has(id) and not _atlas(pad).has(naam): for vel: String in _vellen_erbij(id): if heeft(vel, naam): return plaat(vel, naam)
+	return _plaat(pad, naam)
+
+static func heeft_ding(id: String, naam: String) -> bool:
+	return _atlas("res://plekken/%s/dingen" % id).has(naam) or _vellen_erbij(id).any(func(vel: String) -> bool: return heeft(vel, naam))
 
 # ------------------------------------------------------------------ gedeelde atlassen
 
@@ -89,6 +155,10 @@ static func heeft(atlas: String, naam: String) -> bool:
 ## In welk vel een naam staat: dat van het dier in dit pak, dat van het dier zelf, of het gewone (de beestjes).
 static func _vel(atlas: String, naam: String) -> String:
 	var pad := "res://beeld/" + atlas
+	if atlas == "gemeen" and not _atlas(pad).has(naam):          # iets van deze aflevering zit in haar eigen vel (de schors uit 3)
+		var nu := "res://beeld/afl%d" % Dal.nummer()
+		if _atlas(nu).has(naam): return nu
+	if atlas == "leesding" and not _atlas(pad).has(naam): return "res://beeld/dal_leesding"      # wat alleen latere afleveringen gebruiken
 	if not atlas in ["dieren", "portretten"]: return pad
 	var wie := naam.get_slice("/", 0)
 	for eigen: String in [pad + "/" + wie, pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
@@ -132,10 +202,14 @@ static func vergeet(id := "") -> void:
 		_texturen.clear()
 		return
 	_plekken.erase(id)
-	var map := "res://plekken/%s/" % id
 	for d: Dictionary in [_atlassen, _texturen]:
 		for k: String in d.keys():
-			if k.begins_with(map): d.erase(k)
+			if ["res://plekken/", "res://jaargetijden/blad/", "res://jaargetijden/blad_lente/"].any(func(m: String) -> bool: return k.begins_with(m + id + "/")): d.erase(k)      # ook de maskers van het blad
+
+## Een pakket is net open: wat er eerst niet was wordt opnieuw gezocht. Wat er wel was blijft staan.
+static func vergeet_lege() -> void:
+	for d: Dictionary in [_plekken, _atlassen]: for k: String in d.keys(): if d[k].is_empty(): d.erase(k)
+	for k: String in _texturen.keys(): if _texturen[k] == null or k.ends_with(".png") and jaar != "": _texturen.erase(k)
 
 # ------------------------------------------------------------------ laden
 
@@ -162,10 +236,11 @@ static func _atlas(pad: String) -> Dictionary:
 static func _textuur(pad: String) -> Texture2D:
 	if _texturen.has(pad): return _texturen[pad]
 	var t: Texture2D = null
-	if ResourceLoader.exists(pad): t = load(pad)
-	elif FileAccess.file_exists(pad):          # nog niet ingelezen door de editor (proefdraaien)
+	var echt := in_jaar(pad)
+	if ResourceLoader.exists(echt): t = load(echt)
+	elif FileAccess.file_exists(echt):          # nog niet ingelezen door de editor (proefdraaien)
 		var img := Image.new()
-		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(pad)) == OK: t = ImageTexture.create_from_image(img)
+		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(echt)) == OK: t = ImageTexture.create_from_image(img)
 	_texturen[pad] = t
 	return t
 

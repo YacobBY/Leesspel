@@ -28,7 +28,11 @@ func boom() -> SceneTree:
 func beelden(n := 1) -> void:
 	for i in n: await boom().process_frame
 
+## Wat er in een proef af is: met een verhaal is de titel anders dan met meer, en welke er af zijn verandert steeds.
+var af := ["aflevering1"]
+
 func hoofd(maat := Vector2i(360, 780), oor := "klaar") -> Hoofd:
+	for a in Aflevering.lijst(true): a["af"] = a["id"] in af
 	Hoofd.rust = true
 	Staat.begin_opnieuw()
 	Brug.verstuurd.clear()

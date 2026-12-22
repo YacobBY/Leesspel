@@ -3,16 +3,19 @@ extends Scherm
 ## Het begin: Klaverdal, de naam van het verhaal en hoogstens drie knoppen. Beginnen kan meteen; het oor wordt intussen wakker.
 ## Loopt er een verhaal, dan staat jouw eigen dier op de heuvel, en waait het pas weer als de wind terug is.
 ## Is het verhaal uit, dan is een nieuw verhaal de grote knop, en mag je nog rondlopen in het dal.
-## Knoppen: verder, speel (nieuw verhaal), ouder, feest (als het slot al eens gehaald is), spellen (als er meer dan een spel is); in het vraagje: ja
+## Zijn er meer verhalen, dan is er ook `kies` (het blad met alle verhalen). Is er een uit, dan is dat de grote knop.
+## Knoppen: verder, speel (nieuw verhaal), kies, spellen (als er meer dan een spel is), ouder, feest (als het slot al eens gehaald is); in het vraagje: ja
 ## (bewaar dit spel, er komt een nieuw naast), nee (de tweede keer heet hij nee_ja: opnieuw beginnen in dit spel), toch.
 
-const Dal := preload("res://schermen/titel/dal.gd")
+const DalBeeld := preload("res://schermen/titel/dal.gd")
 const Naambord := preload("res://schermen/titel/naambord.gd")
 const DIEREN := ["hond", "poes", "konijn", "vos"]
-const MijnSpellen := preload("res://schermen/spellen/spellen.gd")
 const VRAAG := "Wil je dit spel bewaren?"
+const MijnSpellen := preload("res://schermen/spellen/spellen.gd")
+const KNOP_VOL := Vector2(58.0, 60.0)      ## zoveel ruimte neemt die knop in de hoek (web/shell.html, #vol)
+const FEEST := "aflevering1"             ## het strandfeest dat je nog eens mag bekijken
 
-var _dal: Dal = Dal.new()
+var _dal: DalBeeld = DalBeeld.new()
 var _naam: Naambord = Naambord.new()
 var _onder := VBoxContainer.new()
 var _vraagje: Control
@@ -24,13 +27,15 @@ var _titel := ""
 var _id := ""                            ## de aflevering
 
 func begin(_gegevens: Dictionary) -> void:
-	var lijst := Aflevering.lijst()
-	_id = str(lijst[0]["id"]) if not lijst.is_empty() else ""
-	_titel = str(lijst[0]["titel"]) if not lijst.is_empty() else str(ProjectSettings.get_setting("application/config/name"))
+	var lijst := Hoofd.verhalen()
+	_id = Hoofd.verhaal_nu()
+	_titel = str(ProjectSettings.get_setting("application/config/name"))
+	for a: Dictionary in lijst: if a["id"] == _id: _titel = str(a["titel"])
 	_klaar = Staat.klaar_met(_id)
 	var bezig := Staat.bezig()
+	if not bezig or _id == "aflevering1": Platen.zet_jaar("")      # alles gewist, of een ander verhaal: de herfst van daarnet is weg
 	add_child(_dal)
-	_dal.begin(not bezig or Staat.heeft("wind_terug"), int(_klaar.get("lintjes", 3)))
+	_dal.begin(not bezig or _id != "aflevering1" or Staat.heeft("wind_terug"), int(_klaar.get("lintjes", 3)))
 	var hoog := Control.new()                    # alles hierin ligt boven de dieren; die hebben zelf een hoge z_index
 	hoog.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 5
 	hoog.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,6 +46,7 @@ func begin(_gegevens: Dictionary) -> void:
 	_onder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hoog.add_child(_onder)
 	var uit := Staat.is_uit()
+	var meer := lijst.size() > 1
 	var kiezen := Spellen.te_kiezen()
 	var naast := HBoxContainer.new() if kiezen and bezig and not uit else null      # dan staan er twee naast elkaar, en blijft er evenveel dal over
 	if bezig and not uit:
@@ -52,12 +58,18 @@ func begin(_gegevens: Dictionary) -> void:
 		naast.add_theme_constant_override("separation", 12)
 		naast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_onder.add_child(naast)
-	var nieuw := _knop(naast if naast != null else _onder, "speel", "Nieuw verhaal" if bezig else "Speel", "Zacht" if bezig and not uit else "", 64.0, _nieuw)
-	if kiezen:
-		var s := _knop(naast if naast != null else _onder, "spellen", "Mijn spellen", "Zacht", 64.0 if naast != null else 52.0, func() -> void: _open("spellen"))
-		for k: Button in [nieuw, s]:
+	var bij: Control = naast if naast != null else _onder
+	var twee: Array[Button] = []
+	var andere := func(groot: bool) -> void: twee.append(_knop(bij, "kies", "Andere verhalen", "" if groot else "Zacht", 64.0 if groot else 56.0, func() -> void: Hoofd.nu.kies()))
+	if meer and (bezig or not Staat.boek.get("klaar", {}).is_empty()): andere.call(not bezig or uit)
+	else:
+		twee.append(_knop(bij, "speel", "Nieuw verhaal" if bezig else "Speel", "Zacht" if bezig and not uit else "", 64.0, _nieuw))
+		if meer: andere.call(false)
+	if kiezen: twee.append(_knop(bij, "spellen", "Mijn spellen", "Zacht", 64.0 if naast != null else 52.0, func() -> void: _open("spellen")))
+	if naast != null:
+		for k in twee:
 			k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if naast != null: k.add_theme_font_size_override("font_size", 17)
+			k.add_theme_font_size_override("font_size", 17)
 	if uit: _knop(_onder, "verder", "Nog even rondlopen", "Zacht", 56.0, func() -> void: Hoofd.nu.begin_verhaal())
 	var rij := HBoxContainer.new()
 	rij.add_theme_constant_override("separation", 12)
@@ -66,7 +78,7 @@ func begin(_gegevens: Dictionary) -> void:
 	var o := _knop(rij, "ouder", "Voor grote mensen", "Zacht", 48.0, func() -> void: _open("ouder"))
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	o.add_theme_font_size_override("font_size", 16)
-	if not _klaar.is_empty():
+	if not Staat.klaar_met(FEEST).is_empty():
 		var f := _knop(rij, "feest", "Het feest", "Zacht", 48.0, _naar_feest)
 		f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		f.add_theme_font_size_override("font_size", 16)
@@ -96,7 +108,11 @@ func _leg() -> void:
 	_onder.position = Vector2(roundf((size.x - 312.0) * 0.5), v.end.y - _onder.size.y - 20.0)
 	_dal.leg(size.x, size.y, _onder.position.y - 74.0)
 	var top := v.position.y + (14.0 if size.y < 700.0 else 30.0)
-	_naam.toon(_titel, minf(size.x - 24.0, 336.0), clampf(_dal.einder() - top - 64.0, 84.0, 128.0))
+	var breed := minf(size.x - 24.0, 336.0)
+	_naam.toon(_titel, breed, clampf(_dal.einder() - top - 64.0, 84.0, 128.0))
+	if _naam.eerste_regel() * 0.5 > size.x * 0.5 - KNOP_VOL.x and top < v.position.y + KNOP_VOL.y:      # rechtsboven legt de pagina haar knop "volledig scherm"
+		top = v.position.y + KNOP_VOL.y
+		_naam.toon(_titel, breed, clampf(_dal.einder() - top - 64.0, 84.0, 128.0))
 	_naam.wind = 1.0 if _dal.waait else 0.0
 	_naam.position = Vector2(roundf((size.x - _naam.size.x) * 0.5), top)
 
@@ -114,8 +130,7 @@ func _nieuw() -> void:
 	if Staat.bezig() and not Staat.is_uit():
 		if _vraagje == null: _vraag()
 		return
-	Staat.begin_opnieuw()
-	Hoofd.nu.begin_verhaal()
+	Hoofd.nu.start(_id, "nieuw")
 
 ## Dit spel blijft, en er komt een nieuw naast.
 func _ernaast() -> void:
@@ -134,8 +149,7 @@ func _ernaast() -> void:
 func _opnieuw(k: Button) -> void:
 	if not NogEens.mag(k, "nee_ja", "Zeker weten? Tik nog eens."): return
 	Spellen.naar_bak()
-	Staat.begin_opnieuw()
-	Hoofd.nu.begin_verhaal()
+	Hoofd.nu.start(_id, "nieuw")
 
 ## Een blad waar een ander spel gekozen kan worden: daarna verder in dat spel, of een titel die weer klopt.
 func _open(blad: String, g := {}) -> void:
@@ -186,7 +200,8 @@ func terug() -> bool:
 	return true
 
 func _naar_feest() -> void:
-	Hoofd.nu.ga("einde", {"aflevering": _id, "lintjes": int(_klaar.get("lintjes", 0)), "speler": str(_klaar.get("speler", "hond")), "dader": str(_klaar.get("dader", "")), "nogeens": true})
+	var k := Staat.klaar_met(FEEST)
+	Hoofd.nu.ga("einde", {"aflevering": FEEST, "lintjes": int(k.get("lintjes", 0)), "speler": str(k.get("speler", "hond")), "dader": str(k.get("dader", "")), "nogeens": true})
 
 # ------------------------------------------------------------------ tikken op het dal
 

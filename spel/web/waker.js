@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // De pagina-kant van sw.js: de koppen, een nieuwe versie, en de twee grote bestanden van Godot.
-import { GROOT } from './bestanden.js';     // door gereedschap/spel/export.sh gemaakt: { 'index.wasm': '<hash>', ... }
+import { GROOT, LOS, MATEN } from './bestanden.js';     // door gereedschap/spel/export.sh gemaakt: { 'index.wasm': '<hash>', ... }
 
 const KAS = 'leesspel-bestanden';
 /** Zo lang wacht het begin hoogstens op een nieuwe versie. Is die dan nog niet binnen, dan start de oude; de rest komt onder het spelen. */
@@ -69,6 +69,7 @@ export function grootUitKas() {
   const echt = window.fetch.bind(window);
   window.fetch = async (bron, opties) => {
     const naam = String(bron?.url || bron).split(/[?#]/)[0].split('/').pop();
+    if (naam in LOS) return pakket(echt, naam);
     if (!(naam in GROOT)) return echt(bron, opties);
     const url = `${naam}?h=${GROOT[naam]}`;
     const kas = await caches.open(KAS).catch(() => null);
@@ -79,4 +80,41 @@ export function grootUitKas() {
     if (antwoord.ok) bewaar(kas, url, antwoord.clone(), GROOT[naam]);
     return antwoord;
   };
+}
+
+/** Zo lang mag er bij een pakket niets binnenkomen. */
+const STIL_MS = 30000;
+
+/** Godot ziet alleen een antwoord met een kop en een inhoud: anders denkt het dat er geen lijn is, en blijft het proberen. */
+const mis = (status) => new Response('mis', { status, headers: { 'content-type': 'text/plain' } });
+
+/** Een pakket (spel/pakketten.json): uit de kas, of van het net, met onderweg een bericht aan het spel hoeveel er is. Alleen de inhoud die bij deze versie
+ *  hoort telt. Staat er op de server al iets anders, dan is dat antwoord 409, en wordt de nieuwe versie van het hele spel klaargezet. */
+async function pakket(echt, naam) {
+  const url = `${naam}?h=${LOS[naam]}`, kas = await caches.open(KAS).catch(() => null), ligt = await kas?.match(url), meld = (soort, b) => window.LeesBrug?.meld(soort, { naam, ...b });
+  console.log(`[proef] pakket ${naam} ${ligt ? 'uit de kas' : 'van het net'}`);
+  if (ligt) return ligt;
+  const stop = new AbortController(); let klok = setTimeout(() => stop.abort(), STIL_MS);
+  try {
+    const a = await echt(url, { cache: kas ? 'no-store' : 'default', signal: stop.signal });
+    if (!a.ok) return mis(a.status);
+    const delen = []; let binnen = 0;
+    for (const lezer = a.body.getReader(); ;) {
+      const { done, value } = await lezer.read();
+      if (done) break;
+      delen.push(value); binnen += value.length;
+      clearTimeout(klok); klok = setTimeout(() => stop.abort(), STIL_MS);
+      meld('pakket', { binnen, totaal: MATEN[naam] });
+    }
+    const heel = new Blob(delen), geef = () => new Response(heel, { headers: { 'content-type': 'application/gzip' } });
+    const som = new Uint8Array(await crypto.subtle.digest('SHA-256', await heel.arrayBuffer()));
+    if (![...som].map((b) => b.toString(16).padStart(2, '0')).join('').startsWith(LOS[naam])) {
+      console.warn('andere inhoud:', url);
+      navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
+      return mis(409);
+    }
+    // Past het niet in de opslag, dan werkt het nu gewoon, en moet het de volgende keer weer van het net.
+    await (kas ? kas.put(url, geef()) : Promise.reject(new Error('geen opslag'))).catch(() => meld('pakket_vol', {}));
+    return geef();
+  } finally { clearTimeout(klok); }
 }

@@ -10,6 +10,8 @@ extends Node
 ##   Geluid.stem("woord/vlieger")     # de hulp bij een woord: het enige dat je verstaat; false = daar is geen opname van
 ##   Geluid.dier("komma", "blij", 5)  # dierentaal bij een tekst zonder id: een figuur, "speler" of een dier ("gans")
 ##   Geluid.wijsje(6, "bos")          # het molentje: een paar zachte klokjes in de toonsoort van het gebied
+##   Geluid.eigen("lhmhl", "put")     # het wijsje van het kind (aflevering 5)
+##   Geluid.erbij("p-afl2")           # een pakket is open: zijn geluid doet mee
 ##   Geluid.zwijg()                   # de stem houdt op
 ##   Geluid.zet_aan("achtergrond", false)      Geluid.staat_aan("muziek")      # de schakelaars: "geluid" (alles), "dierengeluiden",
 ##                                    # "achtergrond" (de laag en de losse geluidjes) en "muziek"; ze staan aan tot iemand ze uitzet
@@ -47,19 +49,25 @@ const RUST_NA := 4000                 ## ms
 ## s tot het eigen geluid van een plek, en daarna.
 const EIGEN_NA := [22.0, 45.0]
 const EIGEN_WEER := [100.0, 220.0]
-## De wind slaapt in het verhaal tot deze vlag; daarna waait het buiten af en toe.
+## In aflevering 1 slaapt de wind tot deze vlag; daarna waait het buiten af en toe. Elke andere aflevering zegt het zelf (Aflevering.waait).
 const WIND := "wind_terug"
 ## De vijf tonen van het molentje, per gebied (halve tonen boven de c).
 const LADDER := {"dorp": [7, 9, 11, 14, 16], "water": [2, 4, 6, 9, 11], "bos": [0, 4, 7, 9, 12], "heuvels": [5, 7, 9, 12, 14],
 	"diep": [4, 7, 9, 11, 14], "hoog": [4, 7, 9, 11, 14], "feest": [-2, 2, 5, 7, 10]}
 const LOOPJE := [2, 1, 3, 0]
 const WIJSJE_DB := -8.0
+## Het eigen wijsje van het kind: drie hoogten (halve tonen), en per ding [geluid, toonhoogte, dB]. Kikkers zingen elke hoogte zelf: noot_l, noot_m, noot_h.
+const HOOGTE := {"l": 0, "m": 4, "h": 7}
+const WIJSJE_MS := 340
+const KLANK := {"put": ["tinkel", 1.0, -6.0], "trein": ["toeter", 1.0, -6.0], "kikker": ["noot_", 1.0, 0.0], "blad": ["noot_", 1.0, -4.0]}
 ## Dierentaal: tot zoveel woorden is een zin kort, of middel; en welk gevoel een dier leent als het dat zelf niet heeft.
 const KORT := 3
 const MIDDEL := 7
-const LEEN := {"boos": "sip", "lacht": "blij", "schrik": "blij", "denkt": "vraag", "vraag": "neutraal", "sip": "neutraal", "blij": "neutraal"}
+const LEEN := {"slaap": "sip", "boos": "sip", "lacht": "blij", "schrik": "blij", "denkt": "vraag", "vraag": "neutraal", "sip": "neutraal", "blij": "neutraal"}
 ## Zijn alle zinnetjes van een soort geweest, dan komen ze terug in een iets andere toon.
 const TOON: Array[float] = [1.0, 1.045, 0.96]
+## De woorden van aflevering 1; elke latere aflevering heeft er alleen bij wat hier niet in staat.
+const WOORDEN := "res://verhaal/aflevering1/stemmen/"
 ## Andere namen die een plek kan gebruiken.
 const OOK := {"kwek": "kwak", "kikker": "kwaak", "eend": "kwak", "muis": "piepmuis", "hond": "woef", "poes": "miauw", "hup": "hupplof",
 	"gans": "gak", "konijn": "snuif", "vos": "kef", "wind": "windvlaag", "stap": "stap_gras", "deurbel": "winkelbel", "kraak": "krak",
@@ -178,6 +186,7 @@ var _muziek := Band.new()
 var _sfeer := Band.new()
 var _keus := "vanzelf"
 var _plek_sfeer := ""
+var _weer := ""
 var _sfeer_beeld := -1
 var _hoofd := 1.0                  ## de hoofdkraan: 1 = open, 0 = dicht (het oor luistert)
 var _kas := {}
@@ -198,6 +207,8 @@ var _los_plek := ""
 var _laatst_ms := -10000          ## toen klonk er voor het laatst iets dat het spel vroeg
 var _rij: Array[Array] = []       ## [wanneer (ms), naam, toonhoogte, dB]: het wijsje
 var _taal := {}                   ## taal.json: {"kop", "stem": {wie: {gevoel: {lengte: [[begin, bytes], ...]}}}, "dier": {dier: wie}}
+var _taal_van := {}               ## figuur -> "taal_afl2": in welk bestand zijn stem zit; wie er niet in staat zit in "taal"
+var _taal_kop := {}               ## "taal_afl2" -> hoe lang de Ogg-kop daarin is
 var _zinnen := {}                 ## zin-id -> [wie, gevoel, woorden, de hoeveelste van dat soort]
 var _zinnen_van := ""             ## de aflevering waar die uit komen
 var _keer := 0
@@ -206,11 +217,9 @@ var _vorige_us := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_lijst = JSON.parse_string(FileAccess.get_file_as_string("res://geluid/lijst.json"))
-	for naam: String in _lijst["muziek"]:
-		_muziek.gegevens[naam] = {"duur": _lijst["muziek"][naam]["duur"], "delen": _lijst["muziek"][naam]["delen"], "pad": "res://geluid/muziek/" + naam + "_%s.ogg"}
-	for naam: String in _lijst["sfeer"]:
-		_sfeer.gegevens[naam] = {"duur": _lijst["sfeer"][naam], "delen": [naam], "pad": "res://geluid/sfeer/%s.ogg"}
+	_leg_klaar(_lijst)
 	_taal = JSON.parse_string(FileAccess.get_file_as_string("res://geluid/taal.json"))
+	for f in DirAccess.get_files_at("res://geluid"): if f.begins_with("geluid_") or f.begins_with("taal_"): erbij(f.get_basename().get_slice("_", 1))      # editor en proeven
 	_muziek.db = _lijst["in_spel"]["muziek"]
 	_muziek.pauze = Vector2(20.0, 45.0)
 	_sfeer.db = _lijst["in_spel"]["sfeer"]
@@ -286,9 +295,12 @@ func _speel_rij(ms: int) -> void:
 		var r: Array = _rij.pop_front()
 		if ms - int(r[0]) < 400: _klink(_geluid(r[1]), r[3], r[2])
 
-## Een voetstap. Zonder naam: die van de plek waar je bent ("gras", "hout", "steen", "zand", "sneeuw", "water", "blad").
+## Een voetstap. Zonder naam: die van de plek waar je bent ("gras", "hout", "steen", "zand", "sneeuw", "water", "blad"); ligt daar sneeuw, dan die van sneeuw.
 func stap(grond := "") -> void:
-	speel("stap_" + (grond if grond != "" else str(_plek(Staat.plek).get("grond", "gras"))))
+	if grond == "":
+		var p := _plek(Staat.plek)
+		grond = "sneeuw" if Platen.jaar == "binnensneeuw" or Platen.jaar == "winter" and not p.get("luw", false) else str(p.get("grond", "gras"))
+	speel("stap_" + grond)
 
 func bestaat(naam: String) -> bool:
 	return _lijst["geluiden"].has(OOK.get(naam, naam)) or ResourceLoader.exists("res://geluid/%s.ogg" % naam)
@@ -322,7 +334,7 @@ func _bestand(pad: String) -> AudioStream:
 func sfeer(naam: String) -> void:
 	# Bij plek naar plek meldt de nieuwe zich eerst, en zegt de oude pas aan het eind van dat beeld "". De nieuwe wint.
 	if naam == "" and _sfeer_beeld == Engine.get_process_frames(): return
-	if naam != "" and not _sfeer.gegevens.has(naam):
+	if naam != "" and (not _sfeer.gegevens.has(naam) or not ResourceLoader.exists("res://geluid/sfeer/%s.ogg" % naam)):      # het kan in een pakket zitten dat er nog niet is
 		if not mist.has(naam): mist.append(naam)
 		naam = ""
 	_sfeer_beeld = Engine.get_process_frames() if naam != "" else -1
@@ -342,15 +354,37 @@ func _plek(id: String) -> Dictionary:
 func _bij_plek() -> Array:
 	var s := _plek_sfeer
 	var p := _hier()
-	var stil: bool = not Staat.heeft(WIND) and not (Hoofd.nu != null and Hoofd.nu.scherm != null and Hoofd.nu.scherm.get("waait") == true)      # in het begin van de film waait het nog
+	var stil: bool = not waait() and not (Hoofd.nu != null and Hoofd.nu.scherm != null and Hoofd.nu.scherm.get("waait") == true)      # in het begin van de film waait het nog
 	if not p.is_empty():
 		s = str(p["windstil"]) if stil and p.has("windstil") else str(p["sfeer"])
-		if not p.get("luw", false) and Hoofd.nu != null and Hoofd.nu.scherm != null and Hoofd.nu.scherm.get("avond") == true and s != "zee": s = "nacht"
+		if _bij_weer(p).has("sfeer"): s = str(_bij_weer(p)["sfeer"])
+		if _zonder_trein(): s = str(_lijst["zonder_trein"][Staat.plek])
+		if _donker(p) and s != "zee" and not _bij_weer(p).has("sfeer"): s = "nacht" if Platen.jaar != "winter" else "sneeuw"      # krekels zijn er in de winter niet
 	elif stil and s in ["wind", "molen"]: s = "weide"
 	if not staat_aan("achtergrond"): s = ""
 	var m := "" if _keus == "vanzelf" else _keus
 	if _keus == "vanzelf" and _plek_sfeer == "" and Hoofd.nu != null and Hoofd.nu.naam == "titel": m = "titel"
 	return [s, m if staat_aan("muziek") else ""]
+
+## Het kleine leven zegt welk weer het is (droog, regen, sneeuw, blad ...). lijst "weer" zegt wat je dan hoort; binnen verandert er niets.
+func weer(nu: String, _in_s := 0.0) -> void:
+	_weer = nu
+
+func _bij_weer(p: Dictionary) -> Dictionary:
+	if p.get("luw", false) and _weer != "binnensneeuw": return {}
+	var w: Dictionary = _lijst.get("weer", {})
+	return w["nacht"] if Platen.jaar == "winter" and _donker(p) and _weer != "sneeuw" and w.has("nacht") else w.get(_weer, {})
+
+## Is het hier nu avond of nacht, en hoor je dat?
+func _donker(p: Dictionary) -> bool:
+	return not p.get("luw", false) and Hoofd.nu != null and Hoofd.nu.scherm != null and Hoofd.nu.scherm.get("avond") == true
+
+## De trein is weg: dan zucht er op het perron ook geen locomotief meer.
+func _zonder_trein() -> bool:
+	return _lijst.get("zonder_trein", {}).has(Staat.plek) and Staat.heeft("trein_weg")
+
+func waait() -> bool:
+	return Verhaal.nu.afl.waait(Staat.plek) if Verhaal.nu != null and Verhaal.nu.afl != null else Staat.heeft(WIND)
 
 ## De plek waar de sfeer nu over gaat. Vraagt een scherm een andere sfeer dan die van Staat.plek, dan telt de naam zelf.
 func _hier() -> Dictionary:
@@ -402,9 +436,15 @@ func _strooi(dt: float, ms: int) -> void:
 		_eigen_over = randf_range(EIGEN_WEER[0], EIGEN_WEER[1])
 		_ver(str(p["eigen"]), float(_lijst["eigen"]))
 	else:
-		var waait: bool = Staat.heeft(WIND) and not p.get("luw", false) and randf() < 0.3
-		var kan: Array = p["los_stil"] if p.has("los_stil") and not Staat.heeft(WIND) else p["los"]
-		_ver("windvlaag" if waait else str(kan.pick_random()), randf_range(_lijst["los"][0], _lijst["los"][1]))
+		var vlaag: bool = waait() and not p.get("luw", false) and randf() < 0.3
+		var kan: Array = p["los_stil"] if p.has("los_stil") and not waait() else p["los"]
+		var nat := _bij_weer(p)
+		if nat.has("los"): kan = nat["los"]
+		var niet: Array = ["kwaak", "koekoek", "bij", "blaadjes"] if Platen.jaar == "winter" else []
+		if _donker(p) and Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.formaat() > 1: niet = niet + ["vogel", "vleugels", "koekoek"]      # dagvogels slapen dan
+		kan = kan.filter(func(n: String) -> bool: return not n in niet)
+		if kan.is_empty(): kan = ["uil" if _donker(p) else "krak"]
+		_ver("windvlaag" if vlaag else str(kan.pick_random()), randf_range(_lijst["los"][0], _lijst["los"][1]))
 	_los_over = randf_range(RUST[0], RUST[1])
 	_eigen_over = maxf(_eigen_over, RUST_EERST[0])
 
@@ -431,6 +471,7 @@ func dier(wie: String, gevoel := "neutraal", woorden := 6, zaad := 0) -> bool:
 func _woord(id: String) -> bool:
 	zwijg()
 	var pad := stemmap + id + ".ogg"
+	if not ResourceLoader.exists(pad): pad = WOORDEN + id + ".ogg"            # een latere aflevering heeft alleen haar nieuwe woorden
 	if _gedempt or not ResourceLoader.exists(pad): return false
 	Band.vul(_stem_vast, pad)
 	_praat(id, 1.0)
@@ -448,21 +489,24 @@ func _dier(id: String, wie: String, gevoel: String, woorden: int, nr: int) -> bo
 	for m: String in ["middel", "lang", "kort"]: if not maten.has(maat): maat = m
 	var rij: Array = maten[maat]
 	nr = absi(nr)
-	_vul_taal(rij[nr % rij.size()])
+	if not _vul_taal(rij[nr % rij.size()], str(_taal_van.get(wie, _taal_van.get(_taal["dier"].get(wie, ""), "taal")))): return false
 	_praat(id, TOON[nr / rij.size() % TOON.size()])
 	return true
 
 ## Alle zinnetjes hebben dezelfde Ogg-kop (3,5 kB); die staat maar een keer in taal.bin.
-func _vul_taal(stuk: Array) -> void:
-	var pad := "taal %d" % int(stuk[0])
-	if _stem_vast.get_meta("pad", "") == pad: return
+## false = dit pakket is er nog niet: dan blijft het stil.
+func _vul_taal(stuk: Array, bestand := "taal") -> bool:
+	var pad := "%s %d" % [bestand, int(stuk[0])]
+	if _stem_vast.get_meta("pad", "") == pad: return true
+	if not FileAccess.file_exists("res://geluid/%s.bin" % bestand): return false
 	_stem_vast.set_meta("pad", pad)
-	var f := FileAccess.open("res://geluid/taal.bin", FileAccess.READ)
-	var b := f.get_buffer(int(_taal["kop"]))
+	var f := FileAccess.open("res://geluid/%s.bin" % bestand, FileAccess.READ)
+	var b := f.get_buffer(int(_taal["kop"] if bestand == "taal" else _taal_kop[bestand]))
 	f.seek(int(stuk[0]))
 	b.append_array(f.get_buffer(int(stuk[1])))
 	_stem_vast.packet_sequence = AudioStreamOggVorbis.load_from_buffer(b).packet_sequence
 	if OS.has_feature("web"): AudioServer.register_stream_as_sample(_stem_vast)
+	return true
 
 func _praat(id: String, hoogte: float) -> void:
 	_stop_stem()
@@ -558,3 +602,44 @@ func _stem_af() -> void:
 	var id := _stem_id
 	_stem_id = ""
 	if id != "": stem_klaar.emit(id)
+
+# ------------------------------------------------------------------ geluid uit een later pakket
+
+## Een pakket is open: zijn muziek, sfeer, geluiden en dierentaal doen mee (gereedschap/geluid maakt geluid_<naam>.json, taal_<naam>.json en .bin).
+## Zit er geen geluid in, dan gebeurt er niets; twee keer is hetzelfde als een keer.
+func erbij(pakket: String) -> void:
+	pakket = pakket.trim_prefix("p-")
+	var l := _json("res://geluid/geluid_%s.json" % pakket)
+	for k: String in ["geluiden", "sfeer", "muziek", "plekken"]: _lijst[k].merge(l.get(k, {}), true)
+	for k: String in ["weer", "zonder_trein"]: if l.has(k): _lijst.get_or_add(k, {}).merge(l[k], true)
+	_leg_klaar(l)
+	for naam: String in l.get("geluiden", {}): mist.erase(naam)
+	var t := _json("res://geluid/taal_%s.json" % pakket)
+	if t.is_empty(): return
+	_taal_kop["taal_" + pakket] = t["kop"]
+	for wie: String in t["stem"]:
+		_taal["stem"][wie] = t["stem"][wie]
+		_taal_van[wie] = "taal_" + pakket
+	_taal["dier"].merge(t.get("dier", {}), true)
+
+func _leg_klaar(l: Dictionary) -> void:
+	for naam: String in l.get("muziek", {}):
+		_muziek.gegevens[naam] = {"duur": l["muziek"][naam]["duur"], "delen": l["muziek"][naam]["delen"], "pad": "res://geluid/muziek/" + naam + "_%s.ogg"}
+	for naam: String in l.get("sfeer", {}):
+		_sfeer.gegevens[naam] = {"duur": l["sfeer"][naam], "delen": [naam], "pad": "res://geluid/sfeer/%s.ogg"}
+
+static func _json(pad: String) -> Dictionary:
+	var d = JSON.parse_string(FileAccess.get_file_as_string(pad)) if FileAccess.file_exists(pad) else null
+	return d if d is Dictionary else {}
+
+## Het wijsje van het kind: vijf noten uit "l" (laag), "m" en "h" (hoog), op een klank uit KLANK. De plaatjes erbij (belletjes, wolkjes) maakt het scherm;
+## noot i klinkt na i * WIJSJE_MS. Geeft hoe lang het duurt, in ms.
+func eigen(noten: String, klank := "put") -> int:
+	if not staat_aan("muziek"): return 0
+	var k: Array = KLANK.get(klank, KLANK["put"])
+	var t := Time.get_ticks_msec()
+	for i in noten.length():
+		var eigen_noot: bool = k[0] == "noot_" and bestaat("noot_l")          # ze zitten in het pakket van aflevering 5
+		var klank_: String = k[0] + noten[i] if eigen_noot else "tinkel" if k[0] == "noot_" else k[0]
+		_rij.append([t + WIJSJE_MS * i, klank_, k[1] if eigen_noot else k[1] * pow(2.0, float(HOOGTE.get(noten[i], 0)) / 12.0), k[2]])
+	return WIJSJE_MS * noten.length()

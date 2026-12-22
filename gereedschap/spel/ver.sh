@@ -3,7 +3,7 @@
 # Draait de proeven of een export op een andere machine als deze pc druk is, zoals gereedschap/kunst/ver.sh dat voor het bakken doet. Gaat vanzelf: test.sh en export.sh roepen dit aan.
 #   ver.sh kan                     uitgang 0 als deze pc drukker is dan SPEL_DRUK (8) en een andere machine per kern rustiger is
 #   ver.sh test.sh [filter]        zet de werkmap over, draait daar, geeft uitvoer en uitgang door
-#   ver.sh export.sh [debug] [map] ... en zet de export hier neer
+#   ver.sh export.sh [debug|alles] [map] ... en zet de export hier neer
 #   ver.sh doe <opdracht ...>      een eigen opdracht in de overgezette map; de map tmp/terug daar komt hier terug in tmp/terug
 # De machines staan in tmp/ver-machines (niet in git): <ssh-naam> <map> <pad naar godot en node>; de rustigste wint, voor doe altijd de eerste. Lukt het niet, dan draait alles gewoon hier. SPEL_HIER=ja zet uitwijken uit.
 set -uo pipefail
@@ -35,14 +35,14 @@ rsync -a --delete --timeout=60 -e "$SSH" --exclude=/.git --exclude=/tmp --exclud
 ARGS=(); DOEL=""
 if [ "$WAT" = export.sh ]; then
   NAAMDOEL=gewoon
-  if [ "${1:-}" = debug ]; then ARGS+=(debug); NAAMDOEL=debug; shift; fi
+  case "${1:-}" in debug|alles) ARGS+=("$1"); NAAMDOEL="$1"; shift;; esac
   DOEL="${1:-$WORTEL/tmp/spel/$NAAMDOEL}"; mkdir -p "$DOEL"; DOEL="$(cd "$DOEL" && pwd)"; VER="tmp/uit-$(date +%s)-$$"; ARGS+=("$VER"); OPDRACHT="gereedschap/spel/export.sh"
 elif [ "$WAT" = doe ]; then OPDRACHT="$1"; shift; ARGS=("$@")
 else OPDRACHT="gereedschap/spel/$WAT"; ARGS=("$@"); fi
 REST=""; for a in ${ARGS[@]+"${ARGS[@]}"}; do REST+=" $(printf %q "$a")"; done
 timeout "${VER_TIJD:-560}" $SSH "$NAAM" "cd $MAP && export PATH=$BIN:\$PATH SPEL_HIER=ja PLAYWRIGHT_PAD=\$HOME/Documents/leesspel/firefox/node_modules/playwright && nice -n 5 $OPDRACHT$REST" | sed "s#/home/[^/ ]*/$MAP#$WORTEL#g"
 CODE=${PIPESTATUS[0]}
-if [ "$CODE" -eq 255 ]; then touch "$UIT"; echo "ver.sh: $NAAM viel weg, dus op deze pc" >&2; [ "$WAT" = doe ] && exit 1; if [ "$WAT" = export.sh ]; then set -- $([ "$NAAMDOEL" = debug ] && echo debug) "$DOEL"; fi; SPEL_HIER=ja exec "$HIER/$WAT" "$@"; fi
+if [ "$CODE" -eq 255 ]; then touch "$UIT"; echo "ver.sh: $NAAM viel weg, dus op deze pc" >&2; [ "$WAT" = doe ] && exit 1; if [ "$WAT" = export.sh ]; then set -- $([ "$NAAMDOEL" = gewoon ] || echo "$NAAMDOEL") "$DOEL"; fi; SPEL_HIER=ja exec "$HIER/$WAT" "$@"; fi
 if [ -n "$DOEL" ]; then [ "$CODE" -ne 0 ] || rsync -a --delete --timeout=60 -e "$SSH" "$NAAM:$MAP/$VER/" "$DOEL/"; $SSH "$NAAM" "rm -rf $MAP/$VER"; [ "$CODE" -ne 0 ] || echo "de export staat in $DOEL"; fi
 if [ "$WAT" = doe ]; then mkdir -p "$WORTEL/tmp/terug"; rsync -a --timeout=60 -e "$SSH" "$NAAM:$MAP/tmp/terug/" "$WORTEL/tmp/terug/" 2>/dev/null; fi
 echo "(gedraaid op $NAAM in $(( $(date +%s) - VAN )) s)"

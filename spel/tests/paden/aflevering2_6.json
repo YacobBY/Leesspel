@@ -1,0 +1,503 @@
+{
+ "aflevering": "aflevering2",
+ "lot": {
+  "door": "roest",
+  "bord": "kermis",
+  "opdracht": "lamp",
+  "nacht": "olifant"
+ },
+ "zetten": [
+  {
+   "zet": "kies dons.alleen.wat",
+   "vlaggen": [
+    "begin_klaar"
+   ],
+   "tas": [
+    "kaartje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak stopbord@kermis",
+   "vlaggen": [
+    "begin_klaar"
+   ],
+   "tas": [
+    "kaartje",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef kaartje aan dommel@markt",
+   "vlaggen": [
+    "begin_klaar",
+    "gelezen_dommel"
+   ],
+   "tas": [
+    "kaartje",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef stopbord aan roest@haven",
+   "vlaggen": [
+    "begin_klaar",
+    "gelezen_dommel",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef kaartje aan roest@haven",
+   "vlaggen": [
+    "begin_klaar",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef kaartje aan olifant@kermis",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat wasbeer@station",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": "wasbeer.hub"
+  },
+  {
+   "zet": "weg wasbeer",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat wasbeer@station",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "opdracht_gehoord",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": "wasbeer.hub"
+  },
+  {
+   "zet": "weg wasbeer",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "opdracht_gehoord",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat tjilp@boomhut",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "opdracht_gehoord",
+    "steen_los"
+   ],
+   "tas": [
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": "tjilp.hub"
+  },
+  {
+   "zet": "kies tjilp.hub.oefen",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "steen_los"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik station/rem",
+   "vlaggen": [
+    "begin_klaar",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "steen_los"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": "das.hub"
+  },
+  {
+   "zet": "kies das.hub.lijn",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "steen_los",
+    "trein_goed"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": "boom.baan"
+  },
+  {
+   "zet": "weg boom",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "steen_los",
+    "trein_goed"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_door",
+    "stopbord"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik steen_door op station/hoorn",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "trein_goed"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_buiten",
+    "stopbord"
+   ],
+   "gesprek": "slot.kies"
+  },
+  {
+   "zet": "kies slot.kies.goud",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "trein_goed"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_buiten",
+    "stopbord"
+   ],
+   "gesprek": "slot.zeker"
+  },
+  {
+   "zet": "kies slot.zeker.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_buiten",
+    "stopbord"
+   ],
+   "gesprek": "tafel.nacht"
+  },
+  {
+   "zet": "kies tafel.nacht.echt",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "tafel_klaar",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_buiten",
+    "stopbord"
+   ],
+   "gesprek": "ochtend.hoe"
+  },
+  {
+   "zet": "kies ochtend.hoe.dapper",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "tafel_klaar",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_buiten",
+    "stopbord"
+   ],
+   "gesprek": "ochtend.wat"
+  },
+  {
+   "zet": "kies ochtend.wat.slak",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "tafel_klaar",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "blikje",
+    "kaartje",
+    "steen_buiten",
+    "stopbord"
+   ],
+   "gesprek": "ochtend.verf"
+  },
+  {
+   "zet": "kies ochtend.verf.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "naam_gekozen",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "tafel_klaar",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "kaartje",
+    "stopbord"
+   ],
+   "gesprek": "ochtend.regel"
+  },
+  {
+   "zet": "kies ochtend.regel.soep",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "naam_gekozen",
+    "opdracht_gehoord",
+    "rijm_goed",
+    "steen_erin",
+    "steen_los",
+    "tafel_klaar",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "kaartje",
+    "stopbord"
+   ],
+   "gesprek": "ochtend.zo"
+  },
+  {
+   "zet": "kies ochtend.zo.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "boom_op",
+    "ebbe_blij",
+    "gelezen_dommel",
+    "gelezen_roest",
+    "hoorn_recht",
+    "kleur_gekozen",
+    "lijn_geleerd",
+    "naam_gekozen",
+    "opdracht_gehoord",
+    "regel_gekozen",
+    "rijm_goed",
+    "slot_klaar",
+    "steen_erin",
+    "steen_los",
+    "tafel_klaar",
+    "trein_goed",
+    "trein_weg",
+    "wagon_er",
+    "wagon_staat"
+   ],
+   "tas": [
+    "kaartje",
+    "stopbord"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

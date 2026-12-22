@@ -89,6 +89,12 @@ const doe = {
   scherm(b) { document.documentElement.dataset.scherm = b.naam; },
   pong(b) { window.LeesBrug.pong?.(b.nr); },
   ...bewaar(meld),
+  /** Welke pakketten liggen er op dit toestel, en is er internet? */
+  async pakketten() {
+    const { LOS } = await import('./bestanden.js'), kas = await caches.open('leesspel-bestanden').catch(() => null), lag = (await kas?.keys() ?? []).map((k) => k.url);
+    meld('pakketten', { heb: Object.keys(LOS).filter((n) => lag.some((u) => u.endsWith(`/${n}?h=${LOS[n]}`))).map((n) => n.replace('.pck.gz', '')), net: navigator.onLine });
+  },
+  herlaad() { location.reload(); },
 };
 
 // Een woord voorzeggen als er geen opname van is. Alleen met een Nederlandse stem die OP het toestel staat; anders blijft het stil.

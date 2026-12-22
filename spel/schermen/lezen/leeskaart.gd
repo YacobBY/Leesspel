@@ -19,6 +19,8 @@ class Vak extends PixelVak:
 
 var zin: LeesZin
 var plat := false
+var donker := false
+var vlak := true                   ## een regel die aan de beurt is krijgt een geel vlak; op de mat met stenen niet, dat zou ze bedekken
 var gehad := false                 ## deze vraag is al eens gesteld: een grijzer kaartje, zonder vinkje (dat leest een kind als "goed")
 var stand := "rust":
 	set(w):
@@ -43,9 +45,9 @@ static func maak(tekst: String, plat_ := false, gehad_ := false) -> LeesKaart:
 static func marge(plat_: bool) -> Vector2:
 	return Vector2(6, 1) if plat_ else Vector2(13, 6)
 
-static func hoogte(tekst: String, breed: float, plat_ := false) -> float:
+static func hoogte(tekst: String, breed: float, plat_ := false, maat := 0) -> float:
 	var m := marge(plat_)
-	return LeesZin.hoogte(tekst, Stijl.maat_kind(), breed - 2.0 * m.x) + 2.0 * m.y + (0.0 if plat_ else 1.5 * PixelVak.PX)
+	return LeesZin.hoogte(tekst, maat if maat > 0 else Stijl.maat_kind(), breed - 2.0 * m.x) + 2.0 * m.y + (0.0 if plat_ else 1.5 * PixelVak.PX)
 
 func _process(delta: float) -> void:
 	if _naar(1.0 - exp(-delta * 16.0)): set_process(false)
@@ -64,7 +66,7 @@ func _naar(deel: float) -> bool:
 		"tik": vul = TIK
 		_: if gehad: vul = Color("e6dde4")
 	if plat:
-		vul = Color(Stijl.GEEL, 1.0 if stand in ["voor", "tik"] else 0.0)
+		vul = Color(Stijl.GEEL if not donker else Color("6a6291"), 1.0 if vlak and stand in ["voor", "tik"] else 0.0)
 		groei = 0.0
 		zicht = 1.0
 	_vak.vul = _vak.vul.lerp(vul, deel)
@@ -75,6 +77,12 @@ func _naar(deel: float) -> bool:
 	modulate.a = lerpf(modulate.a, zicht, deel)
 	_vak.emit_changed()
 	return absf(_vak.groei - groei) < 0.05 and absf(modulate.a - zicht) < 0.01 and absf(_vak.vul.b - vul.b) + absf(_vak.vul.a - vul.a) < 0.01
+
+## Een regel op een donker blad.
+func zet_donker() -> void:
+	donker = true
+	zin.zet_donker()
+	_naar(1.0)
 
 func woord_op(punt: Vector2) -> int:
 	return zin.woord_op(punt - zin.position)

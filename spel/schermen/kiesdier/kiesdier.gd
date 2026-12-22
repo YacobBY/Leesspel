@@ -5,7 +5,7 @@ extends Scherm
 ## Knoppen: dier_<id>.
 
 const Dier := preload("res://schermen/wereld/dier.gd")
-const Dal := preload("res://schermen/titel/dal.gd")
+const DalBeeld := preload("res://schermen/titel/dal.gd")
 const VRAAG := "Welk dier ben jij?"
 const KOMMA := "Kies maar! Ik pas op de tas."
 const STEM := {"hond": "woef", "poes": "miauw", "konijn": "snuif", "vos": "kef"}
@@ -21,7 +21,7 @@ var _gekozen := ""
 var _open_ms := Time.get_ticks_msec()
 
 func begin(g: Dictionary) -> void:
-	var dal: Node2D = Dal.new()
+	var dal: Node2D = DalBeeld.new()
 	add_child(dal)
 	dal.begin(true)
 	dal.leg(size.x, size.y, size.y * 0.55)

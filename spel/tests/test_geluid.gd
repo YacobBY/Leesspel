@@ -26,7 +26,8 @@ func test_alles_uit_de_lijst_bestaat() -> void:
 			for d: String in b.gegevens[naam]["delen"]:
 				var s := load(b.gegevens[naam]["pad"] % d) as AudioStream
 				waar(s != null and s.get_length() > b.gegevens[naam]["duur"] + 0.5, "%s %s klinkt na de ronde nog uit" % [naam, d])
-	gelijk(Geluid._muziek.gegevens.keys(), ["titel", "feest"], "muziek is er alleen voor de titel en het slotfeest")
+	var eerst: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://geluid/lijst.json"))      # een pakket (geluid_afl2.json) mag er muziek bij leggen
+	gelijk(eerst["muziek"].keys(), ["titel", "feest"], "in het eerste pakket is er alleen muziek voor de titel en het slotfeest")
 
 func test_tabellen_kloppen() -> void:
 	for naam: String in Geluid.OOK: waar(Geluid.bestaat(naam), "OOK " + naam)

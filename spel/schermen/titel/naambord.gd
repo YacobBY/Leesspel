@@ -16,6 +16,7 @@ const SLAP := [0.0, 1.0, 2.0, 0.0, 2.0, 1.0, 3.0]      ## zonder wind hangt elke
 var wind := 1.0
 var tekst := ""
 
+var _eerste := 0.0
 var _letters: Array[Dictionary] = []    ## {"vak": in het vel, "p": plek}
 var _beeld: SubViewport
 var _t := 0.0
@@ -43,6 +44,7 @@ func toon(tekst_: String, breed: float, hoog: float) -> void:
 		var h := roundi(maat * 0.92) * regels.size() + RAND * 2 + DIEP
 		if h <= hoog / PixelVak.PX and regels.all(func(r: String) -> bool: return _breed(r, maat) <= ruimte): break
 		maat -= 1
+	_eerste = _breed(regels[0], maat) + 2.0 * RAND
 	var letter: FontFile = LETTER.duplicate()
 	letter.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	letter.hinting = TextServer.HINTING_NONE
@@ -74,6 +76,10 @@ func toon(tekst_: String, breed: float, hoog: float) -> void:
 			x += maat * 0.3
 	_beeld.size = Vector2i(512, vel.y + stap + maat / 4 + MARGE * 3)
 	queue_redraw()
+
+## Zo breed is de bovenste regel (eenheden).
+func eerste_regel() -> float:
+	return _eerste * PixelVak.PX
 
 ## Tekent het vel een keer: eerst de rand, dan de donkere onderkant, dan de letter zelf.
 class _Vel extends Node2D:

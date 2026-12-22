@@ -25,6 +25,10 @@ signal af(keuze: int, hoe: String)
 ## "woord" (er kleurde een woord bij), "regel" (een regel van een tekst is aangetikt), "mag" (Komma vraagt eerst zelf of hij mag luisteren), "ja" (dat mag),
 ## "wacht" (het kind zegt al een tijd niets), "tikken" (er wordt niet geluisterd), "slaapt" (het oor laadt nog), "meegelezen" (het kind las de ballon hardop uit).
 signal gebeurt(wat: String)
+## Elk woord dat gelezen of getikt is, precies een keer: zin en woord vanaf 0. `gehoord` false = het oor miste het; dat komt aan het eind langs.
+signal woord(zin: int, nr: int, gehoord: bool)
+## Een regel van een tekst is uit (vanaf 0), op volgorde, elke regel een keer.
+signal regel(nr: int)
 
 const GLOEI_NA := 5.0            ## zo lang geen nieuw woord: het volgende gloeit
 const GLOEI_KIES := 8.0          ## nog geen keuze: het eerste woord van elk kaartje gloeit
@@ -60,6 +64,8 @@ const STIL_NA := 3.0             ## er is iets van een kaartje gehoord, nog niet
 const UITSLAG_S := 5.0           ## het oor geeft geen uitslag: dan doen we het met wat er gehoord is
 const HOUD_S := 0.6              ## zo lang op een woord houden (als er getikt mag worden): voorzeggen
 const VRAAG_MS := 450            ## een dubbele tik op "Lees voor" is nog geen antwoord op de vraag die er dan komt
+const HARD_VAN := 1.5            ## zo hard is zacht: de logaritme van stem / geruis. Met HARD_STAP erbij is het zo hard als het kan. Geschat, niet gemeten
+const HARD_STAP := 2.5
 const GAT := 2                   ## zoveel gemiste woorden tussen twee gehoorde kleuren vanzelf bij
 
 ## Een eigen kop boven de zin: [voorlezen, tikken].
@@ -67,6 +73,7 @@ const KOPPEN := {"t_kop": ["Lees de naam van het verhaal.", "Lees de naam en tik
 
 ## Het kind koos al eens "Liever tikken" terwijl het oor nog laadde: dan staat die knop er de volgende keer meteen.
 static var _wachtte_niet := false
+static var _tikhard := true          ## wie tikt leest om en om zacht en hard: de eerste keer zacht
 ## De vaste zinnen van een aflevering (blok "vast"): soort -> [[stem, wie, gevoel, tekst], ...]. Wat ontbreekt komt uit VAST.
 static var vast := {}
 static var _beurt := {}
@@ -122,6 +129,8 @@ var kaarten := VBoxContainer.new()
 var samen := false
 var stemmen: Array = []              ## per zin het id: zo klinkt het dier van het kind als de zin getikt is
 var vanzelf := true                  ## mag het luisteren zonder tik beginnen?
+var per_woord := false               ## een tik kleurt het VOLGENDE woord, tot de zin uit is; vegen mag ook
+var hard := 0.0                      ## na `af`: hoe hard het kind las, 0 tot 1; bij tikken om en om zacht en hard
 var geduld := true                   ## laadt het oor nog, dan wachten; anders is deze ronde met tikken
 var kop := ""                        ## een van KOPPEN
 ## Hier komt de hulp bij een woord te staan (het hele scherm).
@@ -131,6 +140,9 @@ var _kaarten: Array[LeesKaart] = []
 var _gehoord: Array[Array] = []      ## per zin wat het oor echt hoorde, over alle pogingen samen
 var _nu: Array[Array] = []           ## ... in deze beurt
 var _toen: Array[Array] = []         ## ... voor deze beurt begon
+var _gemeld: Array[Array] = []       ## per zin welke woorden al langskwamen in het signaal `woord`
+var _regel_uit := 0                  ## zoveel regels zijn gemeld
+var _top := 0.0                      ## het hardste geluid van deze zin
 var _anders: Array[Array] = []       ## per zin waar nu een ander lidwoord klonk dan er staat ("de" voor "het"): dat kleurt niet vanzelf mee
 var _doorgelezen: Array = []         ## per zin: klonk er na het laatst gehoorde woord nog genoeg voor de rest? Zo niet, dan denkt het kind na
 var _vraag_ms := 0                   ## toen er iets te vragen was (mag, vraagt)
@@ -237,6 +249,7 @@ func maak(zinnen: Array, samen_ := false, gehad := []) -> void:
 		_gehoord.append(_leeg(k))
 		_nu.append(_leeg(k))
 		_anders.append(_leeg(k))
+		_gemeld.append(_leeg(k))
 		kaarten.add_child(k)
 
 func _leeg(k: LeesKaart) -> Array:
@@ -401,6 +414,7 @@ func _op_tussen(s: Dictionary) -> void:
 	if fase != "luistert": return
 	var sterk: float = s["sterkte"]
 	_meter.sterkte = sterk
+	_top = maxf(_top, sterk)
 	_ruis = minf(_ruis * 1.01, sterk)
 	if sterk > maxf(0.05, _ruis * 3.0):
 		_stil = 0.0
@@ -448,6 +462,18 @@ func _neem(zinnen: Array) -> void:
 	if _hulp != null and is_instance_valid(_hulp): _hulp.hide()
 	_kies_voor()
 	_kleur()
+	for i: int in (range(_kaarten.size()) if samen else [_voor] if _voor >= 0 else []): _meld(i, _gehoord[i], true)
+	while samen and _regel_uit < _kaarten.size() - 1 and _regel_af(_regel_uit): _meld_regel()
+
+func _meld(i: int, welke: Array, gehoord: bool) -> void:
+	for n in welke.size():
+		if not welke[n] or _gemeld[i][n]: continue
+		_gemeld[i][n] = true
+		woord.emit(i, n, gehoord)
+
+func _meld_regel() -> void:
+	_regel_uit += 1
+	regel.emit(_regel_uit - 1)
 
 func _regels_van(rij: Array) -> Array:
 	var uit := []
@@ -779,22 +805,36 @@ func _veeg(i: int, van: int, naar: int) -> void:
 	var a := _leeg(_kaarten[i])
 	for j in range(maxi(mini(van, naar), 0), maxi(van, naar) + 1): a[j] = true
 	_kaarten[i].zin.kleur(a)
+	if per_woord: _meld(i, a, true)
 
 func _laat_los(i: int, erop: bool) -> void:
 	if fase in ["slaapt", "klaar", "luistert"]:
 		if erop and _woord >= 0: zeg_voor(i, _woord)
 	elif fase == "tikken" and not _geholpen and (erop or LeesRegels.genoeg(_kaarten[i].zin.raak())): tik_zin(i)
 
+## Het kaartje waar zin i op staat; null = dat is er niet.
+func kaart(i: int) -> LeesKaart: return _kaarten[i] if i >= 0 and i < _kaarten.size() else null
+
 ## Een tik op een zin. Bij een tekst: een tik per regel, van boven naar beneden.
 func tik_zin(i: int) -> void:
 	if fase != "tikken": return
+	var r := _regel() if samen else i
+	if per_woord:
+		var raak: Array = _kaarten[r].zin.raak()
+		if _geveegd == 0 and raak.has(false):
+			raak[raak.find(false)] = true
+			_kaarten[r].zin.kleur(raak)
+			_meld(r, raak, true)
+			Geluid.speel("woord")
+		if raak.has(false) and not (_geveegd > 0 and LeesRegels.genoeg(raak)): return
 	if samen:
-		var r := _regel()
 		_kaarten[r].zin.veeg()
 		_kaarten[r].zin.golf()
 		if r < _kaarten.size() - 1:
 			Geluid.speel("woord")
 			_gehoord[r].fill(true)
+			_meld(r, _gehoord[r], true)
+			_meld_regel()
 			_toon()
 			gebeurt.emit("regel")
 			return
@@ -849,6 +889,13 @@ func _af(i: int, hoe: String) -> void:
 	if _hulp != null and is_instance_valid(_hulp): _hulp.queue_free()
 	_voor = i
 	_toon()
+	for z: int in (range(_kaarten.size()) if samen else [i]):
+		var alle := _leeg(_kaarten[z])
+		alle.fill(true)
+		_meld(z, alle, hoe == "getikt")
+	while samen and _regel_uit < _kaarten.size(): _meld_regel()
+	if hoe == "getikt": _tikhard = not _tikhard
+	hard = (0.9 if _tikhard else 0.2) if hoe == "getikt" else clampf((log(maxf(_top, 0.001) / maxf(_ruis, 0.008)) - HARD_VAN) / HARD_STAP, 0.0, 1.0)
 	if hoe == "getikt": _roep(_kaarten.size() - 1 if samen else i)
 	if not samen: await _kaarten[i].zin.veeg()
 	else: for k in _kaarten: await k.zin.veeg(0.03)
@@ -899,6 +946,7 @@ func _toon() -> void:
 			else: _kop.text = KOPPEN[kop][0] if kop != "" else ("Nu jouw zin. Ik luister." if _geknikt and not samen else "Lees maar. Ik luister.") if een else "Kies een zin en lees hem voor."
 		"tikken":
 			if kop != "": _kop.text = KOPPEN[kop][1]
+			elif per_woord: _kop.text = "Lees en tik. Een tik is een woord." if een else "Kies een zin. Een tik is een woord."
 			elif samen: _kop.text = "Lees een regel en tik erop."
 			else: _kop.text = "Lees de zin en tik erop." if een else "Kies een zin en tik erop."
 		_: _kop.text = ""
@@ -927,7 +975,7 @@ func teksten() -> Array:
 
 func stand() -> Dictionary:
 	return {"fase": fase, "pogingen": pogingen, "zinnen": teksten(), "raak": _kaarten.map(func(k: LeesKaart) -> Array: return k.zin.raak()),
-		"voor": _voor, "gloei": _kaarten.map(func(k: LeesKaart) -> int: return k.zin.gloei), "kop": _kop.text, "mee": _ballon.raak() if is_instance_valid(_ballon) else []}
+		"voor": _voor, "gloei": _kaarten.map(func(k: LeesKaart) -> int: return k.zin.gloei), "kop": _kop.text, "per_woord": per_woord, "samen": samen, "mee": _ballon.raak() if is_instance_valid(_ballon) else []}
 
 ## zin1, zin2, zin3: waar nu een zin aan te tikken is. woord<zin>_<nr>, vanaf 1: een tik daar zegt het woord voor.
 func vlakken(van: Control) -> Dictionary:

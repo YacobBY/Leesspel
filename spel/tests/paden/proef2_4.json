@@ -1,0 +1,197 @@
+{
+ "aflevering": "proef2",
+ "lot": {
+  "dal.dader": "",
+  "plek_steen": "markt"
+ },
+ "zetten": [
+  {
+   "zet": "weg begin",
+   "vlaggen": [],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak steen_genoeg@markt",
+   "vlaggen": [],
+   "tas": [
+    "steen_genoeg"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik steen_genoeg op bakkerij/prijsbord",
+   "vlaggen": [
+    "rijm_goed"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat bol@bakkerij",
+   "vlaggen": [
+    "rijm_goed"
+   ],
+   "tas": [],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "kies bol.hub.brood",
+   "vlaggen": [
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "weg bol",
+   "vlaggen": [
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat flap@markt",
+   "vlaggen": [
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": "flap.hub"
+  },
+  {
+   "zet": "kies flap.hub.lepel",
+   "vlaggen": [
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [
+    "lepel"
+   ],
+   "gesprek": "flap.hub"
+  },
+  {
+   "zet": "weg flap",
+   "vlaggen": [
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [
+    "lepel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef lepel aan bol@bakkerij",
+   "vlaggen": [
+    "bol_roert",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik bakkerij/prijsbord",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik markt/kar",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "kar_los",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dons@markt",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "kar_los",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": "dons.naam"
+  },
+  {
+   "zet": "kies dons.naam.dapper",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "kar_los",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": "dons.naam2"
+  },
+  {
+   "zet": "kies dons.naam2.slak",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "kar_los",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": "dons.kleur"
+  },
+  {
+   "zet": "kies dons.kleur.goud",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "kar_los",
+    "nacht_er",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat bol@markt",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "kar_los",
+    "nacht_er",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": "feest.zing"
+  },
+  {
+   "zet": "kies feest.zing.voorop",
+   "vlaggen": [
+    "bol_roert",
+    "brood_op",
+    "feest_klaar",
+    "kar_los",
+    "nacht_er",
+    "rijm_goed",
+    "weet_lepel"
+   ],
+   "tas": [],
+   "gesprek": ""
+  }
+ ]
+}

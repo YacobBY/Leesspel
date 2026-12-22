@@ -12,7 +12,7 @@ extends RefCounted
 ##   Kleren.portret("blij", 1)                      Komma op zijn portret, met wat hij draagt
 ##   Kleren.icoon("toverhoed/blauw")                het plaatje van 32 x 32 voor de kast; schaduw = true: alleen de vorm
 ## Wat er bestaat staat in beeld/kleren.json (gebakken door gereedschap/kunst/kleren/). Een stuk laadt pas als het gedragen wordt.
-## De kleren van hond, poes, konijn, vos en muis (met zijn portret) zitten elk in een eigen pakket naast het spel (kleren_pakket.gd). Is dat er nog niet, dan draagt het
+## De kleren van hond, poes, konijn, vos en muis (met zijn portret) zitten elk in een eigen pakket naast het spel (pakket.gd). Is dat er nog niet, dan draagt het
 ## dier zolang zijn gewone kleren en komt `veranderd` zodra het binnen is.
 
 signal veranderd(drager: String)       ## "" = de kast
@@ -32,6 +32,7 @@ static var _lijst := {}
 static var _vellen := {}               ## "strohoed/rood/hond" -> {"img", "vlak", "platen", "ook"}
 static var _klaar := {}                ## "speler/hond/loopA/0" -> Plaat
 static var _er := {}                   ## dier -> true: zijn kleren zijn binnen
+static var _haalt := {}
 
 # ------------------------------------------------------------------ hebben en dragen
 
@@ -161,10 +162,22 @@ static func lagen(drager: String, dier: String, houding := "rust", kijkt := 0) -
 static func is_er(dier: String) -> bool:
 	if not _er.has(dier):
 		if not FileAccess.file_exists(MAP + "bloot/%s.json" % dier):
-			KlerenPakket.haal(dier)
+			_haal(dier)
 			return false
 		_er[dier] = true
 	return true
+
+## Haal de kleren van dit dier en van Komma alvast: in een latere aflevering krijg je er een, en dan is er misschien geen internet.
+static func alvast(dier: String) -> void:
+	for d in [dier, "muis"]: _haal(d)
+
+## De kleren van een dier zitten in een eigen pakket: een kind speelt met een van de vier, en die van Komma komen pas als hij iets anders aantrekt.
+static func _haal(dier: String) -> void:
+	var p := "kleren-" + dier
+	if _haalt.has(dier) or Pakket.open(p): return
+	_haalt[dier] = true
+	if await Pakket.zorg([p], Callable(), true): nu.veranderd.emit("komma" if dier == "muis" else "speler")
+	_haalt.erase(dier)                       # niet gelukt: een volgende keer dat het dier in beeld komt weer
 
 ## Is de la vol, dan gaan de oudste platen eruit.
 static func _ruim() -> void:

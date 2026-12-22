@@ -165,7 +165,7 @@ func _begin() -> void:
 	weer.werd.connect(_op_weer)
 	add_child(weer)
 	_donker = avond()
-	_jaar = str(wereld.gegevens.get("jaargetijde", ""))
+	_jaar = str(wereld.gegevens.get("jaargetijde", Platen.jaargetijde())).replace("binnensneeuw", "winter")
 	if not _jaar in ["lente", "zomer", "herfst", "winter"]: _jaar = "zomer"
 	if _jaar == "winter" and wereld._achter.texture != null and "/winter/" in wereld._achter.texture.resource_path: _sneeuw = g.get("sneeuw", [])
 	zet_weer(str(wereld.gegevens.get("weer", _data.get("weer", {}).get(_jaar, ""))), 0.0)
@@ -181,7 +181,7 @@ func zet_weer(soort: String, in_s := 6.0) -> void:
 	weer.zet(soort, in_s)
 
 func _op_weer(nu: String, in_s: float) -> void:
-	if Geluid.has_method("weer"): Geluid.call("weer", nu if not binnen else ("regen_binnen" if nu == "regen" else ""), in_s)
+	Geluid.weer(nu if not binnen else "regen_binnen" if nu == "regen" else "binnensneeuw" if Platen.jaar == "binnensneeuw" else "", in_s)
 
 func avond() -> bool: return wereld.avond or plek["id"] in _data.get("nacht", [])
 
@@ -267,7 +267,8 @@ func mag(r: Dictionary) -> bool:
 	if waar.get("lucht", false) and lucht.is_empty(): return false
 	if w.has("avond") and bool(w["avond"]) != avond(): return false
 	if w.has("jaar") and not _jaar in w["jaar"]: return false
-	if w.has("weer") and not weer.nu() in w["weer"] and not "alle" in w["weer"]: return false
+	var nu_ := weer.nu().replace("post", "droog")         # brieven in de lucht: daar blijft niemand voor thuis
+	if w.has("weer") and not nu_ in w["weer"] and not "alle" in w["weer"]: return false
 	if not w.has("weer") and not binnen and not r.has("wie") and weer.nu() in ["regen", "sneeuw"]: return false      # wie niets zegt over het weer blijft dan thuis
 	if w.has("speler") and not str(wereld.gegevens.get("speler", "")).get_slice("@", 0) in w["speler"]: return false
 	if _stil < float(w.get("stil", 0.0)): return false
@@ -286,6 +287,7 @@ func mag(r: Dictionary) -> bool:
 	return not r.has("wie") or _vrij_dier(wereld.dier(r["wie"]))
 
 func _waait() -> bool:
+	if Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.formaat() > 1: return Verhaal.nu.afl.waait(plek["id"])
 	var stil: Dictionary = _data.get("windstil", {})
 	var afl := str(Staat.verhaal.get("aflevering", ""))
 	return not stil.has(afl) or Staat.heeft(stil[afl])
@@ -540,8 +542,16 @@ func kies_grond(op: String) -> Array:
 func kies_plassen() -> Array[Dictionary]:
 	if not _plassen.has(plek["id"]): _plassen[plek["id"]] = _zoek_plassen()
 	var uit: Array[Dictionary] = []
-	if _jaar != "winter" and not koud(): for p: Dictionary in _plassen[plek["id"]]: uit.append(p.duplicate())      # dan ligt er sneeuw
+	if _jaar != "winter" and not koud(): for p: Dictionary in _plassen[plek["id"]]:      # dan ligt er sneeuw
+		if vaste_plassen().all(func(q: Dictionary) -> bool: return absf(q["p"].x - p["p"].x) > 55.0 or absf(q["p"].y - p["p"].y) > 26.0): uit.append(p.duplicate())
 	return uit
+
+const PLAS := [Vector2(22, 7.4), Vector2(15, 5.2), Vector2(27, 8.6)]      ## halve maat van plas#0 tot #2
+
+## Plassen die een aflevering zelf neerlegt (een ding met de plaat plas#<k>): die drogen niet op, en je springt er net zo goed in. {p, r}
+func vaste_plassen() -> Array:
+	return wereld._dingen.values().filter(func(d: Dictionary) -> bool: return str(d.get("naam", "")).begins_with("plas#") and not d.get("weg", false)) \
+		.map(func(d: Dictionary) -> Dictionary: return {"p": d["px"], "r": PLAS[int(str(d["naam"]).get_slice("#", 1))]})
 
 func _zoek_plassen() -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
@@ -552,7 +562,7 @@ func _zoek_plassen() -> Array[Dictionary]:
 		for i in 260:
 			if uit.size() >= 3: return uit
 			var k: int = [2, 0, 1][uit.size()]
-			var straal: Vector2 = [Vector2(22, 7.4), Vector2(15, 5.2), Vector2(27, 8.6)][k]
+			var straal: Vector2 = PLAS[k]
 			var p := Vector2(r.randf_range(26.0, plek["maat"][0] - 26.0), r.randf_range(150.0, 346.0)).round()
 			var goed := uit.all(func(q: Dictionary) -> bool: return absf(q["p"].x - p.x) > 70.0 or absf(q["p"].y - p.y) > 60.0)
 			for h: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(0.6, 0.6), Vector2(-0.6, 0.6)]:
@@ -644,7 +654,7 @@ func _doe(w: Wezen, delta: float) -> void:
 ## Staat er een dier bovenop of vlak voor een beestje dat zelf niet wegkomt, dan verdwijnt het zachtjes.
 func _onder_iemand(w: Wezen, delta: float) -> void:
 	if w.hemel != null or w.lucht != Vector2.ZERO or w.z >= 0 or w.regel.get("waar", {}).get("dwars", false): return
-	var op: bool = wereld._dieren.values().any(func(n: Node2D) -> bool: return not n.loopt() and n.vlak().grow_individual(-6.0, -4.0, -6.0, 0.0).intersects(Rect2(w.p - Vector2(w.half * 0.5, w.hoog * 0.7), Vector2(w.half, w.hoog * 0.4))))
+	var op: bool = wereld._dieren.values().any(func(n: Node2D) -> bool: return not n.loopt() and n.vlak().grow_individual(-6.0, -4.0, -6.0, 0.0).intersects(Rect2(w.p - Vector2(w.half * 0.5, w.hoog * 0.7), Vector2(w.half, w.hoog * 0.4)).abs()))
 	w.duldt = w.duldt + delta if op else 0.0
 	if w.duldt < 1.5 or w.nu == ["weg"]: return
 	w.nu = []
@@ -770,7 +780,7 @@ func _stap(w: Wezen, begin: bool, delta: float) -> bool:
 		"dut":                                               # [s]: slapen, met belletjes
 			if begin: w.duur = _getal(w.nu[1])
 			_houding(w, "slaapt" + "AB"[int(w.t / 0.9) % 2])
-			if fmod(w.t, 1.5) < delta: _wolkjes.append({"n": "zzz", "p": w.p + Vector2(9.0 if w.dier.kijkt in [0, 1] else -9.0, -15.0), "t": 0.0, "duur": 1.8, "v": Vector2(4.0, -11.0)})
+			if fmod(w.t, 1.5) < delta: belletje(w.dier)
 			return w.t >= w.duur
 		"klim": return _klim(w, begin)
 		"valt": return _valt(w, begin, delta)
@@ -1243,6 +1253,10 @@ func _teken_sporen() -> void:
 func koud() -> bool: return plek["id"] in _data.get("koud", [])
 
 func _koud() -> bool: return not binnen and (_jaar == "winter" or weer.nu() == "sneeuw" or koud())
+
+## Een belletje van wie slaapt.
+func belletje(n: Node2D) -> void:
+	_wolkjes.append({"n": "zzz", "p": n.voet() + Vector2(9.0 if n.kijkt in [0, 1] else -9.0, -15.0), "t": 0.0, "duur": 1.8, "v": Vector2(4.0, -11.0)})
 
 func punt(naam: String) -> Array: return _punten.get(naam, [])
 

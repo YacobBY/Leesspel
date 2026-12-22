@@ -3,7 +3,8 @@ extends Proef
 ## De motor: speelt verhalen na met alleen Aflevering en Staat, zonder scherm. tests/paden/*.json = de kortste oplossing van een loting
 ## uit toets_puzzels.js, met na elke zet de vlaggen, de tas en het gesprek. Zo klopt de motor met het model waarmee bewezen is dat
 ## niemand vastloopt. Daarna het ruwe werk: willekeurig spelen, de pagina steeds sluiten, een kapotte en een oude opslag. Die proeven
-## gelden voor elke tekst van aflevering 1; de losse regels staan in een klein verzonnen verhaal (_proefje), onderaan.
+## gelden voor elke tekst van aflevering 1; de losse regels staan in een klein verzonnen verhaal (_proefje), onderaan. De paden en het maar wat doen
+## gaan ook over elk verhaal van formaat 2 (proef2 en verder).
 
 var a: Aflevering
 var nu := ""                         ## "gesprek.knoop" waar het kind nu kiest, of ""
@@ -12,11 +13,20 @@ var weg_bij := ""                    ## sluit het eerstvolgende blad: "zeg" (bal
 func _init() -> void:
 	Staat.begin_opnieuw()
 	Staat.boek = {}
+	Dal.dwing = {}
 	a = Aflevering.laad("aflevering1")
+
+func _verhalen() -> Array[String]:
+	var uit: Array[String] = ["aflevering1"]
+	for m in DirAccess.get_directories_at("res://verhaal"): if m != "aflevering1" and FileAccess.file_exists("res://verhaal/%s/aflevering.json" % m): uit.append(m)
+	return uit
 
 func _begin(lot := {}, zaad := 7) -> void:
 	Aflevering.dwing = {}
-	for l: String in lot: if lot[l] != "": Aflevering.dwing[l] = lot[l]
+	Dal.dwing = {}
+	for l: String in lot:
+		if l.begins_with("dal."): Dal.dwing[l.trim_prefix("dal.")] = lot[l]
+		elif lot[l] != "": Aflevering.dwing[l] = lot[l]
 	a.begin("hond", zaad)
 	Aflevering.dwing = {}
 	nu = ""
@@ -36,10 +46,22 @@ func _doe(gevolgen: Array) -> bool:
 					return false
 				if not _doe(a.leesding(g[1])["dan"]): return false
 				rest = a.voer_uit(rest)
+			"speel":
+				if weg_bij == "lees":
+					weg_bij = ""
+					return false
+				if not _doe(a.spel_uit(g[1])): return false
+				rest = a.voer_uit(rest)
+			"rust": rest = a.voer_uit(rest)
 			"gesprek":
 				_praat(g[1], g[2] if g.size() > 2 else a.begin_knoop(g[1]))
 				return false
-			"ga": Staat.plek = g[1]
+			"ga":
+				Staat.plek = g[1]
+				if a.formaat() > 1:                          # wat daar bij het binnenkomen gebeurt, gebeurt nu meteen
+					Staat.zet("was:" + g[1])
+					_doe(a.aankomst(g[1]))
+					if nu != "": return false
 			"zeg", "kijk": for z: Dictionary in g.slice(1): waar(z["tekst"] != "", "lege ballon")
 	return true
 
@@ -100,6 +122,7 @@ func _zet(zet: String) -> void:
 			var u := a.uitgang(w[1].get_slice(">", 0), w[1].get_slice(">", 1))
 			waar(not u["open"], zet + ": is dicht")
 			_doe(u["dan"])
+		"kom": _doe(a.aankomst(w[1]))
 		"bekijk": _doe(a.gegevens["voorwerpen"][w[1]]["doe"])
 		"kies":
 			var c := w[1].get_slice(".", 2)
@@ -120,10 +143,14 @@ func test_de_paden_uit_het_puzzelbewijs() -> void:
 	waar(paden.size() >= 6, "minstens zes paden")
 	for bestand in paden:
 		var pad: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/paden/" + bestand))
+		if a.id != pad["aflevering"]:
+			Staat.begin_opnieuw()
+			a = Aflevering.laad(pad["aflevering"])
+		Staat.boek = {}
 		_begin(pad["lot"])
 		for l: String in pad["lot"]:
 			gelijk(a.waarde(l), pad["lot"][l], bestand + ": loting " + l)
-			gehad[l + ":" + pad["lot"][l]] = true
+			gehad[a.id + l + ":" + pad["lot"][l]] = true
 		var tellen := {}
 		for z: Dictionary in pad["zetten"]: for v: String in z["vlaggen"]: tellen[v] = true
 		for i in pad["zetten"].size():
@@ -140,14 +167,28 @@ func test_de_paden_uit_het_puzzelbewijs() -> void:
 			gelijk(tas, z["tas"], wat + ": tas")
 			gelijk(nu, z["gesprek"], wat + ": gesprek")
 		waar(a.is_klaar(), bestand + ": het einde")
-	for l: Dictionary in a.gegevens["lotingen"]:
-		for w: String in l["uit"]: if not l["id"].begins_with("plek_"): waar(gehad.has(l["id"] + ":" + w), "een pad met %s=%s" % [l["id"], w])
+	for id in _verhalen():
+		Staat.begin_opnieuw()
+		a = Aflevering.laad(id)
+		for l: Dictionary in a.gegevens["lotingen"]:
+			for w: String in l["uit"]: if not l["id"].begins_with("plek_"): waar(gehad.has(id + l["id"] + ":" + w), "%s: een pad met %s=%s" % [id, l["id"], w])
+	Dal.dwing = {}
 
 # ------------------------------------------------------------------ willekeurig spelen
 
 ## Een kind dat maar wat doet: tikt overal op, loopt weg uit gesprekken en leesdingen, sluit de pagina. Op elk moment moet het einde te
 ## halen zijn, en het komt er ook. Er is altijd een hint die past, en nooit een gesprek zonder uitweg.
 func test_maar_wat_doen_komt_er_ook() -> void:
+	for id in _verhalen():
+		Staat.wis_alles()
+		a = Aflevering.laad(id)
+		Platen.leg_erbij()                                   # zoals de regie: ook de uitgangen die er later bij kwamen
+		var bij := a.erbij()
+		for plek: String in bij: for stuk: Dictionary in bij[plek]: Platen.leg_erbij(plek, stuk)
+		_maar_wat()
+	Platen.leg_erbij()
+
+func _maar_wat() -> void:
 	var r := RandomNumberGenerator.new()
 	var gezien := {}
 	var meeste := 0
@@ -166,15 +207,16 @@ func test_maar_wat_doen_komt_er_ook() -> void:
 			if not meldingen.is_empty(): return
 		waar(a.is_klaar(), "zaad %d: niet klaar na %d keer iets doen: %s %s" % [zaad, n, Staat.vlaggen, Staat.tas])
 		meeste = maxi(meeste, n)
-	print("      maar wat doen: klaar na hoogstens %d keer; hints gezien: %d" % [meeste, gezien.size()])
+	print("      maar wat doen in %s: klaar na hoogstens %d keer; hints gezien: %d" % [a.id, meeste, gezien.size()])
 
 func _doe_maar_wat(r: RandomNumberGenerator, plek: String) -> String:
+	Staat.plek = plek
 	if r.randf() < 0.04:                                     # de pagina dicht en weer open
 		var tekst := Staat.als_tekst()
 		Staat.begin_opnieuw()
 		waar(Staat.uit_tekst(tekst), "opslag leesbaar")
 		var voor := Staat.vlaggen.duplicate(true)
-		a = Aflevering.laad("aflevering1")
+		a = Aflevering.laad(a.id)
 		if str(Staat.vlaggen) != str(voor): fout("een goede opslag blijft zoals hij is: %s\n  werd %s" % [voor, Staat.vlaggen])
 		nu = ""
 	weg_bij = ["lees", "zeg", "", "", "", "", ""][r.randi() % 7]
@@ -183,7 +225,7 @@ func _doe_maar_wat(r: RandomNumberGenerator, plek: String) -> String:
 		waar(kk.size() in [1, 2, 3], "%s: %d kaartjes" % [nu, kk.size()])
 		if r.randf() < 0.1 or kk.is_empty(): nu = ""
 		else: _kies(kk[r.randi() % kk.size()]["id"])
-		return plek
+		return Staat.plek
 	var kan: Array[Callable] = []
 	for v in a.voorwerpen(plek): kan.append(func() -> void: _pak(v["id"]))
 	var hand: String = Staat.tas[r.randi() % Staat.tas.size()] if not Staat.tas.is_empty() and r.randf() < 0.5 else ""
@@ -193,7 +235,7 @@ func _doe_maar_wat(r: RandomNumberGenerator, plek: String) -> String:
 	var i := r.randi() % (kan.size() + 3)
 	if i < kan.size():
 		kan[i].call()
-		return plek
+		return Staat.plek
 	if r.randf() < 0.5:                                      # de kaart: overal heen waar je al was
 		var was := Staat.vlaggen.keys().filter(func(v: String) -> bool: return v.begins_with("was:"))
 		return str(was[r.randi() % was.size()]).trim_prefix("was:") if not was.is_empty() else plek
@@ -203,7 +245,8 @@ func _doe_maar_wat(r: RandomNumberGenerator, plek: String) -> String:
 	if u["open"]:
 		Staat.zet("was:" + naar)
 		Staat.plek = naar
-		return naar
+		_doe(a.aankomst(naar))
+		return Staat.plek
 	_doe(u["dan"])
 	return plek
 

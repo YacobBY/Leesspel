@@ -13,6 +13,9 @@
 //   begin hond               van de titel tot de eerste zin op de markt: voorlezen, dat dier, film overslaan, de naam lezen. `begin hond tik`: met de keus "Ik tik"
 //   tot blad=lezen           wacht tot de stand dit zegt, ook met een punt: tot oor.nu=klaar      tot blad=  (geen blad)
 //   ga wereld {"plek":"x"}   spring naar een scherm         open lezen {"zinnen":["Ik zie een vis."]}   leg een blad op (alleen debug)
+//   doe [["ga","markt"],["speel","kring_flap_bank"]]     laat het verhaal dat loopt deze gevolgen doen: zo begin je midden in een aflevering (alleen debug)
+//   aflevering aflevering4 hond@markt ["st_a"]     sta in die aflevering met dit dier op die plek, met deze vlaggen (alleen debug)
+//   vorm 2 foto              speel de speelvorm die er ligt uit, met zijn eigen zet(); eerst 2 omwegen; `foto` = bij elke zet een plaatje; `tot deel=lelies` stopt daar
 //   veeg 300 200 60 200      een vinger schuift van x y naar x y (css-pixels)
 //   wacht 500 | terug (terugknop van de telefoon) | appweg (de app even weg en terug; `weg` ook, als er geen knop `weg` staat) | herlaad | netweg (geen internet meer) | foto naam
 //   js <code>                voer JavaScript uit in de pagina
@@ -62,6 +65,37 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
     }
     await spel.tot((s) => s.scherm === 'wereld' && s.blad, 20000, 'het eerste gesprek'); await beurt();
   };
+  /** Midden in een aflevering: de opslag klaarzetten en herladen. */
+  const aflevering = async (id, wie, vlaggen) => {
+    const nr = +id.replace(/\D/g, ''), [dier, plek = ''] = wie.split('@');
+    const klaar = Object.fromEntries(Array.from({ length: nr - 1 }, (_, i) => [`aflevering${i + 1}`, { keer: 1, lintjes: 3, speler: dier }]));
+    const u = new URL(spel.adres); u.searchParams.set('verhaal', id);
+    u.searchParams.set('opslag', Buffer.from(JSON.stringify({ versie: 3, plek, tas: [], vlaggen: Object.fromEntries(vlaggen.map((v) => [v, true])), boek: { speler: dier, klaar },
+      verhaal: { aflevering: id, speler: dier, zaad: 5, begonnen: true, intro: true }, instellingen: { mic_gevraagd: true, liever_tikken: oor === 'geen' } })).toString('base64url'));
+    await spel.page.goto(u.href, { waitUntil: 'commit' }); await spel.begonnen();
+    u.searchParams.delete('opslag'); await spel.page.evaluate((a) => history.replaceState(history.state, '', a), u.href);      // na herladen telt wat het spel zelf bewaarde
+    await spel.tik('verder');
+    await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt, 30000, 'de wereld');
+  };
+  const vorm = async (omwegen, meer) => {
+    const tot = meer.includes('tot') ? meer[meer.indexOf('tot') + 1].split('=') : null, id = (await spel.tot((s) => s.spel, 15000, 'er ligt een speelvorm')).spel.id;
+    for (let i = 0, stil = 0; i < 400 && stil < 200; i++) {
+      const s = await spel.stand();
+      if (!s?.spel || s.spel.id !== id || (tot && String(s.spel[tot[0]]) === tot[1])) return;
+      let z = s.spel.zet || {};
+      if (omwegen > 0 && Object.keys(s.spel.omweg || {}).length) { z = s.spel.omweg; omwegen--; }
+      if (!Object.keys(z).length || (z.lees && s.oor.nu === 'vraagt')) { stil++; i--; await wacht(100); continue; }
+      if (z.lees && !(s.fase === 'tikken' || s.oor.nu === 'luistert')) { stil++; i--; await wacht(100); continue; }
+      stil = 0;
+      if (meer.includes('foto')) await foto(`${id}-${z.tik || (z.lees ? 'lees' + z.lees : 'sleep')}`);
+      if (z.tik) { if (z.tik === 'verder' && s.praat) await wacht(500); await spel.tik(z.tik).catch(() => {}); }
+      else if (z.lees && s.fase === 'tikken') await spel.tik('zin' + z.lees).catch(() => {});
+      else if (z.lees) { await spel.lees(z.lees, 1); await wacht(700); }
+      else { const k = (n) => { const [x, y, b, h] = s.knoppen[n]; return [x + b / 2, y + h / 2]; }; await spel.veeg(k(z.sleep[0]), k(z.sleep[1])); }
+      await wacht(+opt('tempo', 220));
+    }
+    throw new Error(`${id} komt niet uit`);
+  };
   try {
     await spel.open();
     await spel.begonnen();
@@ -78,6 +112,16 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
       else if (wat === 'stil') { await luister(); await spel.stil(); }
       else if (wat === 'tot') { const [pad, w = ''] = a.split('='); await spel.tot((s) => String(pak(s, pad) ?? '') === w, 60000, stap); }
       else if (wat === 'ga' || wat === 'open') { await spel.meld(wat, { naam: a, gegevens: rest ? JSON.parse(rest) : {} }); await spel.tot((s) => (wat === 'ga' ? s.scherm : s.blad) === a, 5000, stap); }
+      else if (wat === 'doe') {
+        for (let i = 0; i < 60; i++) {                              // iemand die bij het binnenkomen iets zegt, laten we eerst uitpraten
+          const s = await spel.tot((q) => q.knoppen?.verder || leest(q) || (!q.blad && q.verhaal && !q.verhaal.bezig && !q.wisselt), 20000, 'het verhaal heeft niets te doen');
+          if (!s.blad) break;
+          await spel.tik(s.knoppen.verder ? 'verder' : 'zin1').catch(() => {}); if (!s.knoppen.verder && s.fase === 'luistert') await spel.lees(1); await wacht(300);
+        }
+        await spel.meld('doe', { gevolgen: JSON.parse(stap.slice(4)) });
+      }
+      else if (wat === 'aflevering') await aflevering(a, meer[0] || 'hond', JSON.parse(meer.slice(1).join(' ') || '[]'));
+      else if (wat === 'vorm') await vorm(+(a || 0), meer);
       else if (wat === 'herlaad') await spel.herlaad();
       else if (wat === 'netweg') await spel.netWeg();
       else if (wat === 'terug') await spel.terug();

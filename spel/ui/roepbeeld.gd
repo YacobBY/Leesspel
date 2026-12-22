@@ -43,6 +43,35 @@ func begin(soort: String, wereld: Node) -> int:
 	_process(0.0)
 	return DUUR.get(soort, 0)
 
+## Vijf noten die je ook ziet: belletjes (of wolkjes stoom, bij de trein) die laag, midden of hoog opstijgen, precies als de noot klinkt.
+func wijsje(noten: String, klank: String, wereld: Node) -> void:
+	set_process(false)
+	z_index = 3500
+	var dieren: Dictionary = wereld.get("_dieren")
+	var bij: Node2D = dieren.get("speler", dieren.get("maatje"))
+	var x: float = clampf(bij.position.x if bij != null else 135.0, float(wereld.get("_cam")) + 60.0, float(wereld.get("_cam")) + BREED - 60.0)
+	if not Hoofd.rust:
+		for i in noten.length():
+			var b := _Bel.new()
+			b.wolk = klank == "trein"
+			b.position = Vector2(x - 44.0 + i * 22.0, 190.0)
+			add_child(b)
+			var t := b.create_tween()
+			b.hide()
+			t.tween_interval(i * Geluid.WIJSJE_MS / 1000.0)
+			t.tween_callback(b.show)
+			t.tween_property(b, "position:y", 190.0 - {"l": 34.0, "m": 66.0, "h": 98.0}.get(noten[i], 50.0), 0.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			t.tween_property(b, "modulate:a", 0.0, 0.5)
+		await get_tree().create_timer(noten.length() * Geluid.WIJSJE_MS / 1000.0 + 1.4).timeout
+	queue_free()
+
+class _Bel extends Node2D:
+	var wolk := false
+	func _draw() -> void:
+		for r: Rect2 in [Rect2(-3, -5, 6, 10), Rect2(-5, -3, 10, 6), Rect2(-4, -4, 8, 8)]: draw_rect(r, Stijl.PAPIER if wolk else Color("7fb7dd"))
+		for r: Rect2 in [Rect2(-3, -4, 6, 8), Rect2(-4, -3, 8, 6)]: draw_rect(r, Color.WHITE if wolk else Color("cfe8ee"))
+		if not wolk: draw_rect(Rect2(-2, -3, 2, 2), Color.WHITE)
+
 func _erbij(naam: String, van: Vector2, na: float, n: int) -> void:
 	var q := Paneel.plaat(naam)
 	if q == null: return

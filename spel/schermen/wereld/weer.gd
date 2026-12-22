@@ -3,8 +3,9 @@ class_name Weer
 extends Node2D
 ## Het weer op een plek: regen, sneeuw, mist, vallend blad, een buitje in de verte, en na de regen zon met plassen en een regenboog. Hangt onder Leven
 ## (leven.gd) in het toneel, in kunstpixels. Binnen zie je regen alleen door de ruiten (`ruit` bij de punten in leven.json) en is het wat donkerder.
-##   weer.zet("regen", 6.0)     langzaam naar dit weer (s): "" (droog) motregen regen sneeuw mist blad bui_ver buien
-##   weer.soort                 wat er gevraagd is         weer.nu()   wat je ziet: droog regen sneeuw mist blad na_regen
+##   weer.zet("regen", 6.0)     langzaam naar dit weer (s): "" (droog) motregen regen sneeuw mist blad bui_ver buien, en verder grijs (een wolkendek, geen
+##                              vlok), sneeuw_stil (de vlokken hangen in de lucht) en post (brieven dwarrelen, blaadjes met een andere plaat)
+##   weer.soort                 wat er gevraagd is         weer.nu()   wat je ziet: droog regen sneeuw mist blad post na_regen
 ##   weer.werd                  signaal: het is nu iets anders (nu(), in hoeveel s), ook als "buien" zelf wisselt
 ##   weer.rustig = true         er wordt voorgelezen of gepraat: het valt zachter en langzamer, spatten blijven weg
 ## "buien" wisselt zelf af (BUIEN): regen, dan zon met een regenboog, dan een poos droog. Die klok loopt door als het kind naar een andere plek gaat.
@@ -16,16 +17,17 @@ signal werd(nu: String, in_s: float)
 
 const Dier := preload("res://schermen/wereld/dier.gd")
 const Hemel := preload("res://schermen/wereld/hemel.gd")
-const SOORTEN: Array[String] = ["", "motregen", "regen", "sneeuw", "mist", "blad", "bui_ver", "buien"]
+const SOORTEN: Array[String] = ["", "motregen", "regen", "sneeuw", "mist", "blad", "bui_ver", "buien", "grijs", "sneeuw_stil", "post"]
 ## lagen per soort: [breed, hoog, stuks, lang, dekking, snelheid opzij, omlaag]
 const LAGEN := {
 	"regen": [[71, 113, 17, 8, 0.50, -72.0, 288.0], [53, 83, 16, 5, 0.30, -46.0, 184.0]],
 	"motregen": [[67, 101, 13, 4, 0.40, -30.0, 120.0]],
 	"sneeuw": [[89, 127, 13, 3, 0.95, -4.0, 26.0], [67, 97, 15, 2, 0.85, 3.0, 18.0], [47, 71, 13, 1, 0.70, -2.0, 12.0]],
+	"sneeuw_stil": [[89, 127, 13, 3, 0.95, 0.0, 0.0], [67, 97, 15, 2, 0.85, 0.0, 0.0], [47, 71, 13, 1, 0.70, 0.0, 0.0]],
 }
-const TINT := {"regen": Color(0.89, 0.91, 0.97), "motregen": Color(0.95, 0.96, 0.99), "sneeuw": Color(0.97, 0.98, 1.0), "mist": Color(0.95, 0.96, 0.98)}
+const TINT := {"regen": Color(0.89, 0.91, 0.97), "motregen": Color(0.95, 0.96, 0.99), "sneeuw": Color(0.97, 0.98, 1.0), "mist": Color(0.95, 0.96, 0.98), "grijs": Color(0.94, 0.95, 0.98)}
 const TINT_BINNEN := Color(0.91, 0.93, 0.97)
-const DEK := {"regen": 0.80, "motregen": 0.55, "sneeuw": 0.45, "mist": 0.5}
+const DEK := {"regen": 0.80, "motregen": 0.55, "sneeuw": 0.45, "mist": 0.5, "grijs": 0.85, "sneeuw_stil": 0.3}
 const DONKER := Color(0.50, 0.56, 0.88)      ## 's avonds, voor plassen, blad en de bui
 const BUIEN := [55.0, 45.0, 80.0]  ## s regen, s zon na regen, s droog
 const NA := 60.0                   ## s dat het nog "na de regen" is
@@ -85,7 +87,8 @@ func _init(l: Node2D) -> void:
 
 func nu() -> String:
 	if _doet in ["regen", "motregen"]: return "regen"
-	if _doet in ["sneeuw", "mist", "blad"]: return _doet
+	if _doet == "sneeuw_stil": return "sneeuw"
+	if _doet in ["sneeuw", "mist", "blad", "post"]: return _doet
 	return "na_regen" if na_regen() else "droog"
 
 func na_regen() -> bool:
@@ -122,11 +125,11 @@ func _wissel(doet: String, in_s: float) -> void:
 
 func _bouw(doet: String) -> void:
 	_ruim()
-	if leven.binnen: return
+	if _droog_hier(): return
 	for l: Array in LAGEN.get(doet, []):
 		var s := Sprite2D.new()
 		s.centered = false
-		s.texture = _tegel(l, doet == "sneeuw")
+		s.texture = _tegel(l, doet.begins_with("sneeuw"))
 		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		s.region_enabled = true
 		s.z_index = Dier.VOOR + (6 if _lagen.is_empty() else 2)
@@ -149,16 +152,21 @@ func _bouw(doet: String) -> void:
 				n.modulate.a = 0.0
 				add_child(n)
 				_slierten.append(n)
-		"blad":
+		"blad", "post":
 			for i in BLAADJES:
 				var s := _los_plaat(self, null)
-				_blaadjes.append({"s": s, "t": -randf() * 1.5 - i * 0.9, "groot": i % 3 == 0, "k": i % 3})
+				s.material = leven.wereld._los_blad if doet == "blad" else null
+				_blaadjes.append({"s": s, "brief": doet == "post", "t": -randf() * 1.5 - i * 0.9, "groot": i % 3 == 0, "k": i % 3})
 				var plek: Array = []
 				for keer in (12 if i < 6 and _duur < 0.1 else 0): if plek.is_empty(): plek = leven.kies_grond("gbpmazth")
 				if not plek.is_empty():                          # er lag al wat toen het kind binnenkwam
 					_blaadjes[-1].merge({"p": plek[0], "f": 0.0, "laag": 0.0, "t": 0.01, "ligt": randf_range(8.0, LIGT[1]), "tot": LIGT[1]}, true)
 					s.z_index = 1
 					s.visible = true
+
+## Binnen valt er niets, tenzij het verhaal het daar laat sneeuwen.
+func _droog_hier() -> bool:
+	return leven.binnen and Platen.jaar != "binnensneeuw"
 
 func _los_plaat(bij: Node2D, q: Platen.Plaat) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -168,6 +176,9 @@ func _los_plaat(bij: Node2D, q: Platen.Plaat) -> Sprite2D:
 		s.offset = q.schuif
 	bij.add_child(s)
 	return s
+
+func zet_blad(m: Material) -> void:
+	for b in _blaadjes: if not b["brief"]: b["s"].material = m
 
 func _ruim() -> void:
 	for l in _lagen: l["s"].queue_free()
@@ -218,7 +229,7 @@ func _process(delta: float) -> void:
 	if _zei != nu():
 		_zei = nu()
 		werd.emit(_zei, _duur)
-	if leven.binnen:
+	if _droog_hier():
 		_spat_t += delta
 		if _spat_t < 1.0 / SPAT_HZ: return
 		_achter_glas()
@@ -232,7 +243,7 @@ func _process(delta: float) -> void:
 		var s: Sprite2D = l["s"]
 		var m: Vector2 = l["m"]
 		l["p"] = (l["p"] + l["v"] * delta * gang).posmodv(m)
-		var wieg := roundf(sin(_t * 0.6 + m.x) * 5.0) if _doet == "sneeuw" else 0.0
+		var wieg := roundf(sin(_t * 0.6 + m.x) * 5.0) if _doet == "sneeuw" else roundf(sin(_t * 0.4 + m.x) * 1.4) if _doet == "sneeuw_stil" else 0.0
 		s.position.x = cam
 		s.region_rect = Rect2((Vector2(cam - wieg, 0.0) - l["p"]).posmodv(m).floor(), Vector2(leven.zicht() + 1.0, 360.0))
 		var a: float = snappedf(l["a"] * _sterk * (1.0 - 0.6 * _stilte), 0.02)
@@ -252,9 +263,9 @@ func _process(delta: float) -> void:
 	_spat_t = 0.0
 
 func _verkleur() -> void:
-	var wil: Color = Color.WHITE.lerp(TINT.get(_doet, _kleur if _sterk > 0.0 else Color.WHITE), _sterk)
+	var wil: Color = Color.WHITE.lerp(TINT.get(_doet, _kleur if _sterk > 0.0 else Color.WHITE), _sterk) * Color.WHITE.lerp(leven.wereld.GLOED_KLEUR, leven.wereld.gloed)
 	if _doet != "": _grijs = DEK.get(_doet, 0.0)
-	_dek.modulate.a = snappedf(_grijs * _sterk, 0.02)
+	_dek.modulate.a = snappedf(_grijs * _sterk, 0.02) if leven.wereld.licht != "poollicht" else 0.0      # daar wil je de lucht zien
 	_dek.visible = _dek.modulate.a > 0.0
 	if _dek_donker != leven.avond():
 		_dek_donker = leven.avond()
@@ -320,11 +331,21 @@ func _waai_blaadjes(delta: float, cam: float) -> void:
 				continue
 		if b.get("beeld", -1) != beeld:
 			b["beeld"] = beeld
-			var q := Platen.plaat("leven", "bladgroot%d#%d" % [b["k"], beeld] if groot else "herfstblad#%d" % ((int(b["k"]) % 2) * 2 + beeld))
-			s.texture = q.tex
-			s.offset = q.schuif
+			if b["brief"]:
+				s.texture = _brief(beeld % 2)
+				s.offset = Vector2(-5, -4)
+			else:
+				var q := Platen.plaat("leven", "bladgroot%d#%d" % [b["k"], beeld] if groot else "herfstblad#%d" % ((int(b["k"]) % 2) * 2 + beeld))
+				s.texture = q.tex
+				s.offset = q.schuif
 		s.position = b["p"].round()
 		s.modulate = Color(licht, snappedf(_sterk * a, 0.05))
+
+## Een briefje dat valt: recht, en gekanteld.
+static func _brief(i: int) -> Texture2D:
+	if not _tegels.has(i): _tegels[i] = Dier.teken([["RRRRRRRRRR", "RPPPPPPPsR", "RsPPPPPsPR", "RPsPPPsPPR", "RPPsoosPPR", "RPPPooPPPR", "RsssssssPR", "RRRRRRRRRR"],
+		["...RRR....", ".RRPPPR...", "RsPPPPPRR.", "RPssooPPPR", ".RPPoosssR", "..RRPPPPPR", "....RPPRR.", ".....RR..."]][i], {"R": Stijl.RAND, "P": Color.WHITE, "s": Color("c9c1da"), "o": Color("d65f57")})
+	return _tegels[i]
 
 ## Binnen, en buiten regent het: een grijze ruit waar streepjes achterlangs vallen. Per raam een veelhoek van het glas; de rijen worden een keer uitgerekend.
 func _achter_glas() -> void:
@@ -421,8 +442,7 @@ func _zorg_voor_plassen() -> void:
 
 ## In welke plas staat dit punt? {} = droog.
 func plas_bij(p: Vector2, ruim := 1.0) -> Dictionary:
-	if _plas_a < 0.25: return {}
-	for q in plassen: if ((p - q["p"]) / (q["r"] * ruim)).length() < 1.0: return q
+	for q in plassen + leven.vaste_plassen() if _plas_a >= 0.25 else leven.vaste_plassen(): if ((p - q["p"]) / (q["r"] * ruim)).length() < 1.0: return q
 	return {}
 
 func _teken_plassen() -> void:

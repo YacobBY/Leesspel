@@ -1,25 +1,32 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name LeesBord
 extends PanelContainer
-## Waar het kind van voorleest: een bord, briefje, steen, koek, vlag, lied of bijenkorf. De plaat komt uit beeld/leesding.png, elk soort in drie
-## hoogten (gereedschap/kunst/onderdelen/leesding.gd); we nemen de kleinste waar de tekst op past. De letters staan op het lichte vlak.
+## Waar het kind van voorleest: een bord, briefje, steen, koek, vlag ... De plaat komt uit beeld/leesding.png (of dal_leesding, in p-dal), elk soort in drie hoogten
+## (gereedschap/kunst/onderdelen/leesding.gd); we nemen de kleinste waar de tekst op past. De letters staan op het stille vlak.
 
 const PX := PixelVak.PX
-const SOORTEN: Array[String] = ["bord", "brief", "steen", "koek", "vlag", "lied", "korf"]
+const SOORTEN: Array[String] = ["bord", "brief", "steen", "koek", "vlag", "lied", "korf", "hoorn", "rijm4", "pot", "brief_nat", "steenrij", "donker", "rug", "zak", "maan"]
 const TITEL_HOOG := 24.0
 const TUSSEN := 2.0
 
-static var _vlakken := {}                ## uit leesding.json: plaat -> [x, y, b, h], in kunstpixels
+static var _vlakken := {}                ## uit leesding.json en dal_leesding.json: plaat -> [x, y, b, h], in kunstpixels
+static var _midden := []                 ## van de drie stenen van een steenrij: hun midden, vanaf de linkerkant van de plaat
 
 var soort := "bord"
+var kras := false                        ## boven de tekst: waar de eerste regel stond, een krasje: een poot en een hart
 var _teksten: Array = []
+var _kaarten: Array[Node] = []
+var _maat := 0                           ## van de letters, als ze kleiner moesten (krimp)
+var _extra := 0.0                        ## hoogte van wat er boven de regels staat (het snoer met lampjes)
 var _nr := 3
 var _rek := 0.0                          ## zoveel is de plaat uitgerekt, omdat de tekst hoger is dan de hoogste plaat
 var _titel := Label.new()
 
-static func maak(soort_: String, titel: String, regels: Control, teksten: Array) -> LeesBord:
+static func maak(soort_: String, titel: String, regels: Control, teksten: Array, extra := 0.0, kras_ := false) -> LeesBord:
 	var b := LeesBord.new()
 	b.soort = soort_ if soort_ in SOORTEN else "bord"
+	b.kras = kras_
+	b._extra = extra + (KRAS_HOOG if kras_ else 0.0)
 	b._teksten = teksten
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -31,27 +38,70 @@ static func maak(soort_: String, titel: String, regels: Control, teksten: Array)
 	b.add_child(k)
 	b._titel.theme_type_variation = "Klein"
 	b._titel.text = titel
+	if soort_ == "donker": b._titel.add_theme_color_override("font_color", Color("f3ecff"))
 	b._titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b._titel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	b._titel.clip_text = true
 	b._titel.custom_minimum_size.y = TITEL_HOOG
 	k.add_child(b._titel)
+	if kras_:
+		var r := Control.new()
+		r.custom_minimum_size.y = KRAS_HOOG
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.draw.connect(teken_kras.bind(r))
+		k.add_child(r)
 	k.add_child(regels)
+	b._kaarten = regels.find_children("*", "LeesKaart", true, false)
+	if b.soort == "steenrij": b._op_stenen(regels)
 	b._kies()
 	return b
 
+const KRAS_HOOG := 26.0
+
+## De regel is eraf gekrast; wie dat deed liet zijn teken achter.
+static func teken_kras(c: Control) -> void:
+	var k := Stijl.RAND.lerp(Color.WHITE, 0.35)
+	var m := Vector2(roundf(c.size.x * 0.5 / PX), 9.0) * PX
+	for r: Rect2 in [Rect2(-14, 0, 7, 5), Rect2(-15, -4, 2, 3), Rect2(-12, -6, 2, 3), Rect2(-9, -4, 2, 3),
+			Rect2(4, -4, 4, 4), Rect2(9, -4, 4, 4), Rect2(4, -1, 9, 3), Rect2(5, 2, 7, 1), Rect2(6, 3, 5, 1), Rect2(7, 4, 3, 1), Rect2(8, 5, 1, 1)]: c.draw_rect(Rect2(m + r.position * PX, r.size * PX), k)
+	for x in range(12, int(c.size.x / PX) - 12, 9):
+		if absf(x * PX - m.x) > 30.0: c.draw_rect(Rect2(x * PX, m.y + (x % 4) * PX, 6.0 * PX, PX), Color(k, 0.5))
+
 static func _vlak(naam: String) -> Array:
-	if _vlakken.is_empty(): _vlakken = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/leesding.json"))["vlak"]
+	for vel: String in ["leesding", "dal_leesding"]:
+		if _vlakken.has(naam): break
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/%s.json" % vel))
+		_vlakken.merge(d["vlak"])
+		_midden = d.get("steen_midden", _midden)
 	return _vlakken[naam]
 
 ## Zo breed is het lichte vlak waar de regels op staan.
 static func tekstbreed(soort_: String) -> float:
-	return _vlak(soort_ + "#1")[2] * PX
+	return _vlak((soort_ if soort_ in SOORTEN else "bord") + "#1")[2] * PX
+
+## De mat met drie stenen op elke regel: elk woord hoort op zijn steen, dus elke regel is een rij van de plaat hoog.
+func _op_stenen(regels: Control) -> void:
+	_titel.text = ""
+	var v := _vlak("steenrij#%d" % mini(3, regels.get_child_count()))
+	for k: LeesKaart in regels.get_children():
+		k.custom_minimum_size.y = roundf(v[3] * PX / regels.get_child_count()) - TUSSEN
+		k.zin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		k.zin.zet_op_stenen(_midden.map(func(x: float) -> float: return (x - v[0]) * PX - LeesKaart.marge(true).x))
+		k.vlak = false
 
 func _tekst_hoog() -> float:
-	var h := TUSSEN * (_teksten.size() - 1)
-	for t: String in _teksten: h += LeesKaart.hoogte(t, tekstbreed(soort), true)
+	if soort == "steenrij": return _vlak("steenrij#%d" % mini(3, _teksten.size()))[3] * PX
+	var h := TUSSEN * (_teksten.size() - 1) + _extra
+	for t: String in _teksten: h += LeesKaart.hoogte(t, tekstbreed(soort), true, _maat)
 	return h
+
+## Vier regels rijm op een laag scherm: kleinere letters, tot er onder het bord nog plaats is voor wie er praat.
+func krimp(ruimte: float) -> void:
+	for m: int in [20, 18, 16]:
+		if hoogte() <= ruimte: return
+		_maat = m
+		for k: LeesKaart in _kaarten: k.zin.zet_maat(m)
+		_kies()
 
 ## De kleinste plaat waar het op past. De titel vervalt als hij alleen maar een hogere plaat zou kosten dan er is.
 func _kies() -> void:

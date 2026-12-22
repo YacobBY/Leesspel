@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## Het slot van aflevering 2 tot en met 5: de bladzij wordt voor je neus in het plakboek geplakt, met je lintjes en wat er aan je vlieger komt.
+##   begin({"aflevering": "aflevering2", "tekst": [[id, tekst], ...], "lintjes": 7})
+## Na het laatste verhaal van het jaar komt er nog een blad achteraan (ui/slotblad.gd): de knop `omslaan`.
+## Knoppen: lees (de bladzij voorlezen), volgende (het blad met de verhalen), rond (rondlopen in het dal), titel.
+
+var _blad: Bladzij
+var _onder := VBoxContainer.new()
+var _regel := Control.new()
+var _kop := Label.new()
+var _lintjes := 0
+
+func begin(g: Dictionary) -> void:
+	var f := ColorRect.new()
+	f.color = Stijl.PAARS.lerp(Stijl.ROOM, 0.35)
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(f)
+	f.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var v := veilig()
+	_lintjes = int(g.get("lintjes", 0))
+	var afl := str(g.get("aflevering", ""))
+	var tekst: Array = g.get("tekst", [])
+	var kop := _kop
+	kop.theme_type_variation = "Kop"
+	kop.add_theme_font_size_override("font_size", 20)
+	kop.text = str(tekst[0][-1]) if not tekst.is_empty() else "Zo ging het."
+	kop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kop.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	kop.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	kop.position = v.position + Vector2(16.0, 6.0)
+	kop.size = Vector2(size.x - 32.0, 54.0)
+	add_child(kop)
+	var knoppen := 126.0
+	var breed := minf(size.x - 32.0, 344.0)
+	while breed > 200.0 and Bladzij.hoogte(afl, breed) + 60.0 + 40.0 + knoppen > v.size.y: breed -= 12.0       # op een laag scherm een kleinere foto
+	_blad = Bladzij.maak(afl, breed)
+	add_child(_blad)
+	var over := maxf(0.0, v.end.y - knoppen - v.position.y - 62.0 - _blad.size.y - 40.0)
+	var naar := Vector2(roundf((size.x - _blad.size.x) * 0.5), v.position.y + 62.0 + roundf(minf(over * 0.4, 60.0)))
+	_blad.position = naar
+	_regel.position = Vector2(16.0, naar.y + _blad.size.y + 4.0)
+	_regel.size = Vector2(size.x - 32.0, 36.0)
+	_regel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_regel.draw.connect(_teken_lintjes)
+	add_child(_regel)
+	_onder.add_theme_constant_override("separation", 8)
+	_onder.position = Vector2(16.0, v.end.y - knoppen)
+	_onder.size = Vector2(size.x - 32.0, knoppen - 10.0)
+	_onder.alignment = BoxContainer.ALIGNMENT_END
+	add_child(_onder)
+	var meer: bool = Dal.lijst().get("laatste", {}).get("afl", "") == afl and not Dal.laatste().is_empty()
+	for rij: Array in [[["omslaan", "Nog een bladzij", ""] if meer else ["volgende", "Andere verhalen", ""]], [["lees", "Lees voor", "Zacht"], ["rond", "Rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		_onder.add_child(h)
+		for q: Array in rij:
+			var k := Button.new()
+			k.name = q[0]
+			k.text = q[1]
+			k.theme_type_variation = q[2]
+			k.custom_minimum_size.y = 52.0
+			if q[2] != "":
+				k.add_theme_font_size_override("font_size", 16)
+				for w: String in ["normal", "hover", "pressed", "focus"]:              # drie naast elkaar op 360 breed
+					k.add_theme_stylebox_override(w, PixelVak.maak(Stijl.PAPIER if w != "pressed" else Stijl.PAPIER.lerp(Stijl.RAND, 0.14), Stijl.RAND, Vector2(6, 8), 3 if w != "pressed" else 0))
+			k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			k.pressed.connect(func() -> void: _op_knop(k.name))
+			h.add_child(k)
+	Geluid.muziek("feest")
+	if Hoofd.rust: return
+	_blad.toon(0)
+	_blad.position = naar + Vector2(0.0, size.y)
+	var t := create_tween()
+	t.tween_property(_blad, "position", naar, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func() -> void: Geluid.speel("papier"))
+	for i in _blad.zinnen.size():
+		t.tween_interval(0.7)
+		t.tween_callback(_blad.toon.bind(i + 1))
+
+func _exit_tree() -> void:
+	Geluid.muziek("vanzelf")
+
+## Een strik voor elk lintje, en wat er aan de staart van de vlieger hangt.
+func _teken_lintjes() -> void:
+	var staart: Array = Staat.boek["staart"] if Staat.boek.get("staart") is Array else []
+	var alles := range(_lintjes).map(func(i: int) -> String: return "strik/%d" % (i % 6)) + staart.map(func(s: String) -> String: return "staart/" + s)
+	if alles.is_empty(): return
+	var stap := minf(30.0, _regel.size.x / alles.size())
+	var x := (_regel.size.x - stap * (alles.size() - 1)) * 0.5
+	_regel.draw_line(Vector2(x - 12.0, 16.0), Vector2(x + stap * (alles.size() - 1) + 12.0, 16.0), Stijl.RAND, PixelVak.PX)
+	for i in alles.size(): if not Paneel.teken(_regel, alles[i], Vector2(x + i * stap, 16.0)): _regel.draw_circle(Vector2(x + i * stap, 16.0), 6.0, Stijl.ROZE)
+
+func _op_knop(wat: String) -> void:
+	Geluid.speel("tik")
+	match wat:
+		"omslaan": _sla_om()
+		"lees":
+			var regels := _blad.zinnen.map(func(z: Dictionary) -> Array: return [z["id"], z["tekst"]])
+			for i in range(0, regels.size(), 4):                 # meer past er niet op een brief
+				if (await Hoofd.nu.vraag("leesding", {"soort": "brief", "titel": "", "regels": regels.slice(i, i + 4), "stil": i > 0})).is_empty(): return
+		"volgende": Hoofd.nu.kies()
+		"rond": Hoofd.nu.begin_verhaal()
+		"titel":
+			Hoofd.nu.stop_verhaal()
+			Hoofd.nu.ga("titel")
+
+## De laatste bladzij van het boek schuift erover.
+func _sla_om() -> void:
+	var s := Slotblad.maak(minf(size.x - 24.0, 344.0))
+	add_child(s)
+	move_child(s, _onder.get_index())
+	var naar := Vector2(roundf((size.x - s.size.x) * 0.5), veilig().position.y + maxf(8.0, (_onder.position.y - veilig().position.y - s.size.y) * 0.4))
+	s.position = naar
+	_blad.hide()
+	_regel.hide()
+	_kop.hide()
+	_blad.zinnen = s.zinnen                                 # `Lees voor` leest nu dit blad
+	var k: Button = find_child("omslaan", true, false)
+	k.name = "volgende"
+	k.text = "Andere verhalen"
+	Geluid.speel("blad")
+	if Hoofd.rust: return
+	s.position.x = size.x
+	create_tween().tween_property(s, "position", naar, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func terug() -> bool:
+	_op_knop("titel")
+	return true
+
+func stand() -> Dictionary:
+	return {"bladzij": _blad.stand() if _blad != null else {}, "lintjes": _lintjes}

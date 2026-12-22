@@ -3,15 +3,17 @@ extends Scherm
 ## De kaart van het dal, een vouwblad uit de tas. Waar je geweest bent kun je meteen weer heen: een tik, en de speld hupt erheen.
 ## Over een plek waar je nog niet was hangt een wolkje; dat waait weg als je er geweest bent. Tik je op zo'n wolkje, dan zegt het maatje
 ## dat jullie er eerst heen moeten lopen, en licht het pad op van waar je nu bent.
-##   begin({"hier": plek})   klaar({"plek": id}) of klaar({}); {} ook na een tik op de plek waar je al bent
+##   begin({"hier": plek})   met "was": "dof" loopt de kleur van de herfst erover, van links naar rechts        klaar({"plek": id}) of klaar({}); {} ook na een tik op de plek waar je al bent
 ## Knoppen: plek_<id> (alleen waar je geweest bent), dicht. Een tik naast de kaart doet hem ook dicht.
 ## Het beeld en de plaats van elke plek komen uit beeld/kaart.png en kaart.json (gereedschap/kunst/onderdelen/kaart.gd).
 
+const Avondlicht := preload("res://schermen/wereld/avondlicht.gd")
 const PX := PixelVak.PX
 const VOUW_S := 0.24
 const HUP_S := 0.17                  ## per sprong van de speld, van plek tot plek
 const SCHADUW := Color("b9a58c")
 const PAD_S := 4.5                   ## zo lang blijft het pad naar een wolkje minstens te zien, met wat het maatje erover zegt; lang genoeg om dat te lezen
+const GOLF_S := 2.6                  ## s waarin een nieuwe kleur over het dal loopt
 const WAAI_S := 0.42                 ## zo lang doet een wolkje over wegwaaien
 
 ## Wat het kind de vorige keer al open zag liggen: wat er sindsdien bij kwam, waait nu open.
@@ -35,6 +37,8 @@ var _pad_t := 0.0
 var _zegt := PanelContainer.new()
 var _zegt_l := Label.new()
 var _ingedrukt := ""
+var _beeld: Texture2D                ## de kaart van dit jaargetijde
+var _blad: ShaderMaterial            ## en haar blad in de gekozen kleur
 
 var _sluier := ColorRect.new()
 var _vel := Control.new()
@@ -52,19 +56,24 @@ func begin(g: Dictionary) -> void:
 	_plekken = d["plekken"]
 	var maat := Vector2(d["maat"][0], d["maat"][1]) * PX
 	var er_zijn := Platen.plekken()
+	var afl := Paneel.aflevering()
+	var bekend: Array = afl.gegevens["wereld"].get("bekend", []) if afl != null else []      # daar was je in een eerder verhaal al
+	_kies_beeld(afl, str(g.get("was", "")))
 	for id: String in _plekken:
-		if er_zijn.has(id) and (id == _hier or Staat.heeft("was:" + id)): _open.append(id)
+		if er_zijn.has(id) and (id == _hier or id in bekend or Staat.heeft("was:" + id)): _open.append(id)
 	var bij := str(Staat.verhaal.get("zaad", ""))
 	if _gezien_bij != bij: _gezien = _als_set(_open)
 	for id in _open: if not _gezien.has(id): _nieuw.append(id)
 	_gezien = _als_set(_open)
 	_gezien_bij = bij
 
-	var afl := Paneel.aflevering()
 	if afl != null:
 		_mee = afl.gegevens["wereld"].get("plekken", []) + afl.gegevens["wereld"].get("uitstapjes", [])
 		for w: Array in afl.gegevens["wereld"].get("wegen", []):
 			for i in 2: if w[i] in _open and not w[1 - i] in _open and w[1 - i] in _mee and er_zijn.has(w[1 - i]): _vlakbij.append(w[1 - i])
+
+	for id: String in _plekken.keys():       # wat er in een later verhaal bij kwam (de wagon, het hol) staat er pas op als je er een stap vandaan was
+		if _plekken[id].get("later", false) and not (id in _open or id in _vlakbij): _plekken.erase(id)
 
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
@@ -79,6 +88,7 @@ func begin(g: Dictionary) -> void:
 	add_child(_vel)
 	_vel.size = maat
 	_vel.draw.connect(_teken)
+	_vel.material = _blad
 	_vel.gui_input.connect(_op_tik)
 	for id in _open:
 		var k := Button.new()
@@ -125,6 +135,20 @@ func terug() -> bool:
 func stand() -> Dictionary:
 	return {"hier": _hier, "open": _open, "zegt": _zegt_l.text if _zegt.visible else "", "pad": _pad.size()}
 
+## Het jaargetijde van het dal zelf: ook wie in huis zit, ziet op de kaart hoe het buiten is.
+func _kies_beeld(afl: Aflevering, was: String) -> void:
+	var t: Dictionary = afl.tijd("") if afl != null else {}
+	var jaar := str(t.get("jaar", Platen.jaar))
+	var pad := "res://jaargetijden/%s/kaart/kaart.png" % jaar
+	_beeld = Platen._textuur(pad) if ResourceLoader.exists(pad) or FileAccess.file_exists(pad) else load("res://beeld/kaart.png")
+	var masker := "res://jaargetijden/blad%s/kaart/kaart.png" % ("_lente" if jaar == "lente" else "")
+	if not jaar in ["herfst", "lente"] or str(t.get("kleur", "")) == "" or not (ResourceLoader.exists(masker) or FileAccess.file_exists(masker)): return
+	_blad = Avondlicht.met_blad(Avondlicht.materiaal({}, false, 0.0, "dag"), Platen._textuur(masker), str(t["kleur"]), was)
+	if was == "" or Hoofd.rust: return
+	var t2 := create_tween()
+	_blad.set_shader_parameter("golf", -14.0)
+	t2.tween_method(func(x: float) -> void: _blad.set_shader_parameter("golf", x), -14.0, 290.0, GOLF_S).set_delay(VOUW_S + 0.4)
+
 static func _als_set(l: Array) -> Dictionary:
 	var uit := {}
 	for x in l: uit[x] = true
@@ -138,6 +162,7 @@ func _leg() -> void:
 	_bord.visible = over > 76.0                 # boven de kaart, als daar plaats is
 	var kop := 58.0 if _bord.visible else 0.0
 	_vel.position = (v.position + Vector2((v.size.x - _vel.size.x * s) * 0.5, (over - kop) * 0.5 + kop)).round()
+	if _blad != null: Avondlicht.zet_neer(_blad, Transform2D(0.0, _vel.get_global_transform().get_scale() * PX, 0.0, _vel.get_global_transform().origin))
 	_bord.reset_size()
 	_bord.position = Vector2(roundf((size.x - _bord.get_combined_minimum_size().x) * 0.5), _vel.position.y - 56.0)
 
@@ -197,7 +222,7 @@ func _route(id: String, overal := false) -> Array[String]:
 	return uit
 
 func _toon_naam(id: String) -> void:
-	_naam_l.text = str(Platen.plekken().get(id, {}).get("naam", id))
+	_naam_l.text = Dal.vul(str(Platen.plekken().get(id, {}).get("naam", id)))      # jouw wagon heet zoals jij hem noemde
 	_naam.show()
 	_naam.reset_size()
 	var m := _naam.get_combined_minimum_size()
@@ -260,7 +285,7 @@ func _process(delta: float) -> void:
 
 func _plak(naam: String, px: Vector2, kleur := Color.WHITE) -> void:
 	var q := Platen.plaat("kaart", naam)
-	if q != null: _vel.draw_texture_rect(q.tex, Rect2((px + q.schuif) * PX, q.maat() * PX), false, kleur)
+	if q != null: _vel.draw_texture_rect_region(_beeld, Rect2((px + q.schuif) * PX, q.maat() * PX), q.tex.region, kleur)
 
 func _teken() -> void:
 	var dal := Platen.plaat("kaart", "dal")
@@ -275,7 +300,7 @@ func _teken() -> void:
 			var b := d if i == 1 else roundf(d * vouw)
 			var x := d if i == 1 else d - b if i == 0 else 2.0 * d
 			var kleur := Color.WHITE if i == 1 else Color.WHITE.lerp(SCHADUW, 1.0 - vouw)
-			_vel.draw_texture_rect_region(dal.tex.atlas, Rect2(Vector2(x, 0) * PX, Vector2(b, m.y) * PX), bron, kleur)
+			_vel.draw_texture_rect_region(_beeld, Rect2(Vector2(x, 0) * PX, Vector2(b, m.y) * PX), bron, kleur)
 		for id: String in _plekken:               # wat het kind nog niet kent, blijft ook nu verstopt
 			var p := _midden(id)
 			if id in _open and not id in _nieuw: continue
@@ -288,6 +313,7 @@ func _teken() -> void:
 	var na := _tijd - VOUW_S
 	for id: String in _plekken:
 		var p := _midden(id)
+		if _plekken[id].get("later", false) and id in _open and not (id in _nieuw and na < 0.2): _plak("plek/" + id, p)
 		if id in _nieuw and na < WAAI_S + 0.2:
 			var k := int((na - 0.2) / WAAI_S * 3.0)
 			_plak(_plekken[id]["wolk"] if na < 0.2 else "wolk/weg#%d" % clampi(k, 0, 2), p)

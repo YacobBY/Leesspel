@@ -19,15 +19,24 @@ extends RefCounted
 ##   - voer_uit() doet wat onthouden moet worden in een keer, voor er iets te zien is, tot waar het kind weg kan lopen;
 ##   - een keuze die maar een keer mag en iets geeft, telt pas als haar gevolgen gedaan zijn;
 ##   - wordt een gesprek afgebroken tussen twee dingen die bij elkaar horen (het meel is weg, de koek nog niet gelezen), dan
-##     begint het volgende gesprek daar (vlag half:<gesprek>);
+##     begint het volgende gesprek daar (vlag half:<gesprek>). Een speelvorm (`speel`) telt daarbij als een leesding;
 ##   - laad() heelt een opslag die niet klopt, en rekent na of het einde nog te halen is (uitspeelbaar).
 
-const FORMAAT := 1
+##
+## Formaat 2 (aflevering 2 en verder; tmp/plan/seizoen/MOTOR.md hoofdstuk 3) heeft erbij: het dal (kern/dal.gd), `als` in een lijst gevolgen (plat), speelvormen
+## (spel, spel_uit), tijd, aankomst, na_lezen, dracht, gesprekje, kleedpraat, rammelt, beloning. Elke tekst die hier vandaan komt heeft de zelfgekozen namen
+## al ingevuld; wie rechtstreeks in `gegevens` kijkt krijgt "{wagon}" te zien.
+
+const FORMATEN: Array[int] = [1, 2]
+const MOTOR := 2                 ## `motor` in de json mag niet hoger zijn: dan is dit spel te oud voor dat verhaal
+const TOESTAND: Array[String] = ["zet", "wis", "geef", "neem", "dal", "kleed", "staart"]      ## staat meteen vast
+const BREEKT: Array[String] = ["lees", "gesprek", "speel", "rust"]                              ## hier kan het kind weglopen; wat erna komt wacht daarop
 const KAARTJES := 3
 const DIEP := 40                 ## zoveel knopen of gevolgen achter elkaar is een kring
 
 ## Een afgedwongen loting, lotnaam -> waarde. Hoofd vult dit uit ?lot=dader:knol,meel:ruil (alleen debug); loot() houdt zich eraan.
 static var dwing := {}
+static var _alle: Array[Dictionary] = []
 
 var id: String
 var gegevens: Dictionary
@@ -35,21 +44,22 @@ var gegevens: Dictionary
 var _lot := {}                   ## de loting tijdens loot(); anders staat hij in Staat onder "lot:"
 var _beurt := {}                 ## soort vaste zin -> hoe vaak gevraagd
 var _droom := {}                 ## {"vlaggen", "tas"} tijdens uitspeelbaar(): dan raakt niets de echte Staat
+var _hier := ["", 0]             ## [plek, het hoeveelste bezoek]: wie er om de beurt staat, blijft staan tot je weggaat
 
-## [{id, nummer, titel}], uit res://verhaal/index.json (gebakken door gereedschap/spel/verhaal.sh).
-static func lijst() -> Array[Dictionary]:
-	var uit: Array[Dictionary] = []
-	var pad := "res://verhaal/index.json"
-	var d = JSON.parse_string(FileAccess.get_file_as_string(pad)) if FileAccess.file_exists(pad) else null
-	if d is Dictionary: uit.assign(d.get("afleveringen", []))
-	return uit
+## [{id, nummer, titel}], uit res://verhaal/index.json (gebakken door gereedschap/spel/verhaal.sh). Wat nog niet af is (geen `"af": true`) alleen met `ook_onaf`.
+static func lijst(ook_onaf := false) -> Array[Dictionary]:
+	if _alle.is_empty():
+		var pad := "res://verhaal/index.json"
+		var d = JSON.parse_string(FileAccess.get_file_as_string(pad)) if FileAccess.file_exists(pad) else null
+		if d is Dictionary: _alle.assign(d.get("afleveringen", []))
+	return _alle.filter(func(a: Dictionary) -> bool: return ook_onaf or a.get("af", false))
 
 ## Loopt dit verhaal al, dan is de opslag daarna ook heel: zie herstel().
 static func laad(id_: String) -> Aflevering:
 	var pad := "res://verhaal/%s/aflevering.json" % id_
 	var d = JSON.parse_string(FileAccess.get_file_as_string(pad)) if FileAccess.file_exists(pad) else null
-	if not d is Dictionary or int(d.get("formaat", 0)) != FORMAAT:
-		push_error("Aflevering: %s ontbreekt of heeft een ander formaat" % pad)
+	if not d is Dictionary or not int(d.get("formaat", 0)) in FORMATEN or int(d.get("motor", 1)) > MOTOR:
+		push_error("Aflevering: %s ontbreekt, of is voor een ander spel" % pad)
 		return null
 	var a := Aflevering.new()
 	a.id = id_
@@ -82,7 +92,8 @@ func loot(zaad: int, liever_niet := {}) -> Dictionary:
 func begin(speler: String, zaad: int) -> void:
 	Staat.begin_opnieuw()
 	var lot := loot(zaad, _liever_niet())
-	Staat.verhaal = {"aflevering": id, "speler": speler, "zaad": zaad, "staplek": gegevens["wereld"]["start"]["staplek"]}
+	Staat.verhaal = {"aflevering": id, "speler": speler, "zaad": zaad, "staplek": gegevens["wereld"]["start"]["staplek"], "opnieuw": not Staat.klaar_met(id).is_empty()}
+	Staat.boek["speler"] = speler
 	for naam: String in lot: Staat.zet("lot:" + naam, lot[naam])
 	_leg_neer()
 
@@ -124,7 +135,12 @@ func _verdeel(plek: String) -> Dictionary:
 	var over := open + achter
 	var uit := {}
 	for l: Dictionary in gegevens["liggen"]:
-		if _plek_van(l) == plek and not uit.has(l["voorwerp"]) and not over.is_empty(): uit[l["voorwerp"]] = over.pop_front()
+		if _plek_van(l) != plek or uit.has(l["voorwerp"]) or over.is_empty(): continue
+		var hier: String = l.get("bij", {}).get(plek, "")          # het verhaal wil het juist daar: er cirkelt een vuurvlieg boven
+		if hier in over:
+			over.erase(hier)
+			uit[l["voorwerp"]] = hier
+		else: uit[l["voorwerp"]] = over.pop_front()
 	for v: Dictionary in gegevens["verzamel"]:
 		if v["plek"] == plek and not over.is_empty(): uit[v["id"]] = over.pop_back()
 	return uit
@@ -181,12 +197,26 @@ func klopt(v: Variant) -> bool:
 		"heeft": return _tas().has(v[1])
 		"lot": return str(_lot[v[1]] if _lot.has(v[1]) else _tekst("lot:" + v[1])) == str(v[2])
 		"was": return _aan("was:" + v[1])
+		"dal": return Dal.waarde(v[1]) == str(v[2]) if v.size() > 2 else Dal.gekozen(v[1])
+		"klaar": return not Staat.klaar_met(v[1]).is_empty()
+		"draagt" when not v[1] in ["speler", "komma"]: return v[2] in _heeft_op(v[1], Staat.plek).split("+")
+		"draagt": return Kleren.draagt(v[1]).values().any(func(k: String) -> bool: return k == v[2] or k.get_slice("/", 0) == v[2])
+		"kleed": return Kleren.heeft(v[1])
+		"grapjes": return _gevonden().size() >= int(v[1])
+		"grapje": return _gevonden().has(v[1])
+		"lintjes": return Staat.aantal_lintjes() >= int(v[1])
+		"hier": return Staat.plek == v[1]
 	push_error("Aflevering: onbekende voorwaarde %s" % [v])
 	return false
 
-## Een loting, een naam uit `afgeleid`, "speler": het dier dat het kind koos, of "hoe": "lees" of "tik", zoals het nu speelt.
+func _gevonden() -> Array:
+	var g = Staat.boek.get("grapjes")
+	return g if g is Array else []
+
+## Een loting, een naam uit `afgeleid`, "speler" (het dier dat het kind koos), "hoe": "lees" of "tik", zoals het nu speelt, of "dal.kleur".
 func waarde(naam: String) -> String:
 	if naam == "speler": return str(Staat.verhaal.get("speler", ""))
+	if naam.begins_with("dal."): return Dal.waarde(naam.trim_prefix("dal."))
 	if naam == "hoe": return "tik" if bool(Staat.instelling("liever_tikken", false)) or Oor.nu == "geen" else "lees"
 	for r: Array in gegevens.get("afgeleid", {}).get(naam, []):
 		if klopt(r[1]): return r[0]
@@ -195,8 +225,9 @@ func waarde(naam: String) -> String:
 func is_klaar() -> bool:
 	return klopt(gegevens["einde"]["als"])
 
-## Is het al avond? `wereld.avond` is een voorwaarde; zonder die sleutel blijft het dag.
-func is_avond() -> bool:
+## Is het al avond (of nacht)? `wereld.avond` is een voorwaarde; zonder die sleutel blijft het dag. Formaat 2: `licht` uit wereld.tijd.
+func is_avond(plek := Staat.plek) -> bool:
+	if formaat() > 1: return tijd(plek)["licht"] != "dag"
 	return gegevens["wereld"].has("avond") and klopt(gegevens["wereld"]["avond"])
 
 # ------------------------------------------------------------------ zinnen en gevolgen
@@ -206,8 +237,8 @@ func zinnen(lijst_: Array) -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	for z: Variant in lijst_:
 		if z is Array:
-			uit.append({"id": z[0], "wie": z[1], "gevoel": z[2], "tekst": z[3]})
-			if z.size() > 4: uit[-1]["plaat"] = z[4]                                     # een plaatje uit beeld/gemeen erbij
+			uit.append({"id": z[0], "wie": z[1], "gevoel": z[2], "tekst": Dal.vul(z[3])})
+			if z.size() > 4: uit[-1]["plaat"] = Dal.vul(z[4])                            # een plaatje uit beeld/gemeen erbij
 		elif z.has("per"): uit.append_array(zinnen(z.get(waarde(z["per"]), z.get("anders", []))))
 		elif z.has("tekst"): uit.append(z)
 	return uit
@@ -220,12 +251,22 @@ func vaste_zin(soort: String) -> Dictionary:
 	_beurt[soort] = n + 1
 	return rij[n % rij.size()]
 
-## Doet zet, wis, geef en neem zelf, allemaal nu meteen, en geeft de rest terug voor de regie, met in elke `zeg` de zinnen uitgewerkt
-## zoals ze op die plaats in de lijst horen te zijn. Bij de eerste `lees` of `gesprek` houdt hij op: daar kan het kind weglopen. Wat
+## Elke `als` in een lijst gevolgen vervangen door het goede rijtje, allemaal bekeken zoals het NU is. Alles wat hier een lijst teruggeeft (tik, knoop, kies,
+## leesding, spel_uit ...) is al plat; alleen wie een lijst uit `gegevens` haalt moet dit nog doen, voor het eerste gevolg.
+func plat(gevolgen: Array) -> Array:
+	var uit := []
+	for g: Array in gevolgen:
+		if g[0] != "als": uit.append(g)
+		else: uit.append_array(plat(g[2] if klopt(g[1]) else g[3] if g.size() > 3 else []))
+	return uit
+
+## Doet alles uit TOESTAND zelf, allemaal nu meteen, en geeft de rest terug voor de regie, met in elke `zeg` de zinnen uitgewerkt
+## zoals ze op die plaats in de lijst horen te zijn. Bij de eerste uit BREEKT houdt hij op: daar kan het kind weglopen. Wat
 ## daarna komt staat nog onaangeraakt in de rest; is het lezen gelukt, geef dat dan opnieuw aan voer_uit.
 ## Een gevolg ["zet", vlag, waarde] komt van de motor zelf.
 func voer_uit(gevolgen: Array) -> Array:
 	var rest := []
+	gevolgen = plat(gevolgen)
 	for i in gevolgen.size():
 		var g: Array = gevolgen[i]
 		match g[0]:
@@ -236,9 +277,20 @@ func voer_uit(gevolgen: Array) -> Array:
 			"zeg", "kijk":
 				var z := zinnen(g.slice(1))
 				if not z.is_empty(): rest.append([g[0]] + z)
-			"lees", "gesprek": return rest + gevolgen.slice(i)
-			_: rest.append(g)
+			"dal", "kleed", "staart": if _droom.is_empty(): _blijvend(g)
+			_:
+				if g[0] in BREEKT: return rest + gevolgen.slice(i)
+				rest.append(g)
 	return rest
+
+## Wat over dit verhaal heen blijft; in de naam mag een keuze zitten: ["staart", "blad_{kleur#}"]. ["kleed", stuk, "aan"] trekt het meteen aan; wat van Komma is ("voor" in beeld/kleren.json), bij Komma. "komma": hij trekt het aan, ook als het jou ook past.
+func _blijvend(g: Array) -> void:
+	if g[0] == "dal": Dal.zet(g[1], str(g[2]))
+	elif g[0] == "staart": Staat.staart(Dal.vul(str(g[1])))
+	else:
+		var stuk := Dal.vul(str(g[1]))
+		Kleren.geef(stuk)
+		if g.size() > 2: Kleren.draag("speler" if g[2] == "aan" and Kleren.past("speler", stuk) else "komma", str(Kleren.stuk(stuk).get("soort", "")), stuk)
 
 # ------------------------------------------------------------------ een plek
 
@@ -247,17 +299,21 @@ func voer_uit(gevolgen: Array) -> Array:
 func dieren(plek: String) -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	for w in _bewoners(plek):
-		# delen er meer dieren een gesprek (het feest), dan heeft alleen wie het voert een wolkje
-		var eigen: bool = w["gesprek"] != "" and gegevens["gesprekken"][w["gesprek"]]["met"] == w["figuur"]
-		uit.append({"id": w["figuur"], "plaat": gegevens["figuren"][w["figuur"]]["plaat"], "staplek": w["staplek"], "gesprek": w["gesprek"],
+		# delen er meer dieren een gesprek (het feest), dan heeft alleen wie het voert een wolkje; de lamp in het hol woont nergens: daar staat Stoer
+		var met: String = gegevens["gesprekken"][w["gesprek"]]["met"] if w.get("gesprek", "") != "" else ""
+		var eigen: bool = met != "" and (met == w["figuur"] or formaat() > 1 and not gegevens["wonen"].any(func(q: Dictionary) -> bool: return met in ([q["figuur"]] if q["figuur"] is String else q["figuur"])))
+		uit.append({"id": w["figuur"], "plaat": gegevens["figuren"][w["figuur"]]["plaat"], "staplek": w.get("staplek", ""), "gesprek": w.get("gesprek", ""),
 			"wacht": eigen and _iets_nieuws(w["gesprek"])})
-		for k: String in ["x", "z", "kijkt"]: if w.has(k): uit[-1][k] = w[k]            # staat waar geen staplek is, zoals boven op de rots
+		for k: String in ["x", "z", "kijkt", "slaapt", "houding"]: if w.has(k): uit[-1][k] = w[k]            # staat waar geen staplek is, zoals boven op de rots; slaapt = waar hij van droomt; houding = hij zit of ligt
 	return uit
 
 func _bewoners(plek: String) -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	var gehad := {}
 	for w: Dictionary in gegevens["wonen"]:
+		if w["figuur"] is Array:                                                           # om de beurt: bij elk bezoek een ander, en nooit wie al ergens staat
+			w = w.duplicate()
+			w["figuur"] = w["figuur"][_bezoek(w["plek"]) % w["figuur"].size()]
 		if gehad.has(w["figuur"]) or not klopt(w.get("als")): continue
 		gehad[w["figuur"]] = true
 		if w["plek"] == plek: uit.append(w)
@@ -297,10 +353,10 @@ func voorwerpen(plek: String) -> Array[Dictionary]:
 ## {ding: {beeld, lus}}
 func toestanden(plek: String) -> Dictionary:
 	var uit := {}
-	for t: Dictionary in gegevens["toestanden"]:
+	for t: Dictionary in gegevens["toestanden"] + Dal.lijst().get("toestanden", []).filter(_in_deze):      # eerst die van nu, dan hoe het in het dal gebleven is
 		var ding: String = t["ding"].get_slice("/", 1)
 		if t["ding"].get_slice("/", 0) == plek and not uit.has(ding) and klopt(t.get("als")):
-			uit[ding] = {"beeld": t["beeld"], "lus": bool(t.get("lus", false))}
+			uit[ding] = {"beeld": Dal.vul(t["beeld"]), "lus": bool(t.get("lus", false))}
 	return uit
 
 func tikbaar(plek: String) -> Array[String]:
@@ -312,7 +368,7 @@ func tikbaar(plek: String) -> Array[String]:
 func namen(plek: String) -> Dictionary:
 	var uit := {}
 	for d: String in gegevens["dingen"]:
-		if d.get_slice("/", 0) == plek: uit[d.get_slice("/", 1)] = gegevens["dingen"][d]["naam"]
+		if d.get_slice("/", 0) == plek: uit[d.get_slice("/", 1)] = Dal.vul(gegevens["dingen"][d]["naam"])
 	return uit
 
 ## De gevolgen van een tik; kijkzin en weigerzin als ["zeg", ...]. [] = hier heeft het verhaal niets over te zeggen.
@@ -320,7 +376,7 @@ func tik(plek: String, ding: String, met := "") -> Array:
 	if met != "" and not _tas().has(met): met = ""                                       # net gebruikt: dan is het een gewone tik
 	var d: Dictionary = gegevens["dingen"].get(plek + "/" + ding, {})
 	for r: Dictionary in d.get("doe", []):
-		if str(r.get("met", "")) == met and klopt(r.get("als")): return r["dan"].duplicate()
+		if str(r.get("met", "")) == met and klopt(r.get("als")): return plat(r["dan"])
 	if met != "": return [["zeg", vaste_zin("weiger")]]
 	return [["zeg"] + d["kijk"]] if d.has("kijk") else []
 
@@ -328,7 +384,7 @@ func tik(plek: String, ding: String, met := "") -> Array:
 func uitgang(van: String, naar: String) -> Dictionary:
 	if _open(van, naar): return {"open": true, "dan": []}
 	for d: Dictionary in gegevens["wereld"].get("dicht", []):
-		if d["van"] == van and d["naar"] == naar and _doet_mee(naar): return {"open": false, "dan": d["dan"].duplicate()}
+		if d["van"] == van and d["naar"] == naar and (formaat() > 1 or _doet_mee(naar)): return {"open": false, "dan": plat(d["dan"])}
 	return {"open": false, "dan": [["zeg", vaste_zin("dicht")]]}
 
 ## De uitgangen van een plek (id's uit plek.json) waar je nu niet door kunt, voor "dicht" van wereld.begin.
@@ -375,7 +431,7 @@ func knoop(gesprek: String, knoop_: String) -> Dictionary:
 		if knoop_ != "einde": push_warning("Aflevering: knoop %s.%s bestaat niet" % [gesprek, knoop_])
 		return {"zeg": zinnen([]), "dan": [], "naar": "einde"}
 	if _is_groet(gesprek, knoop_): _zet("zag:%s.%s" % [gesprek, knoop_])
-	var dan: Array = k.get("dan", []).duplicate()
+	var dan := plat(k.get("dan", []))
 	var naar: String = k.get("naar", "einde")
 	# Waar gaan we verder als het gesprek hierna afbreekt? Alleen van belang als er al iets gebeurd is dat niet terug kan.
 	var vlag := "half:" + gesprek
@@ -395,7 +451,7 @@ func kaartjes(gesprek: String, knoop_: String) -> Array[Dictionary]:
 	for c: Dictionary in _knoop(gesprek, knoop_).get("kies", []):
 		var keer := _aantal("vroeg:%s.%s.%s" % [gesprek, knoop_, c["id"]])
 		if not klopt(c.get("als")) or (c.get("eens", false) and keer > 0 and not _leest_nog(c)): continue
-		var kaart := {"id": c["id"], "zin_id": c["zin"][0], "tekst": c["zin"][1], "grijs": keer > 0}
+		var kaart := {"id": c["id"], "zin_id": c["zin"][0], "tekst": Dal.vul(c["zin"][1]), "grijs": keer > 0}
 		if c.get("sluit", false): sluit.append(kaart)
 		else: rijen.get_or_add(keer, []).append(kaart)
 	var keren := rijen.keys()
@@ -408,7 +464,7 @@ func kaartjes(gesprek: String, knoop_: String) -> Array[Dictionary]:
 func kies(gesprek: String, knoop_: String, keuze: String) -> Dictionary:
 	for c: Dictionary in _knoop(gesprek, knoop_).get("kies", []):
 		if c["id"] != keuze: continue
-		var dan: Array = c.get("dan", []).duplicate()
+		var dan := plat(c.get("dan", []))
 		var naar: String = c.get("naar", "")
 		var vlag := "vroeg:%s.%s.%s" % [gesprek, knoop_, keuze]
 		var verder := naar != "" and _keten_doet(gesprek, naar)
@@ -420,25 +476,34 @@ func kies(gesprek: String, knoop_: String, keuze: String) -> Dictionary:
 	push_warning("Aflevering: keuze %s.%s.%s bestaat niet" % [gesprek, knoop_, keuze])
 	return {"zeg": zinnen([]), "dan": [], "naar": "einde"}
 
-## {id, soort, titel, regels: [{id, tekst}], voor, na, dan}; {} als het niet bestaat. `dan` is voor de regie, als alles gelezen is.
+## {id, soort, titel, regels: [{id, tekst}], voor, na, dan}; {} als het niet bestaat. `dan` is voor de regie, als alles gelezen is. Formaat 2 kan er
+## `per_regel` (G[] per regel), `steen`, `ijs`, `laag`, `leeg` en `nadert` bij hebben.
 func leesding(id_: String) -> Dictionary:
 	var l: Dictionary = gegevens["leesdingen"].get(id_, {})
 	if l.is_empty(): return {}
-	return {"id": id_, "soort": l["soort"], "titel": l["titel"], "regels": l["regels"].map(func(r: Array) -> Dictionary: return {"id": r[0], "tekst": r[1]}),
-		"voor": zinnen(l.get("voor", [])), "na": zinnen(l.get("na", [])), "dan": l.get("dan", []).duplicate()}
+	var uit := {"id": id_, "soort": l["soort"], "titel": Dal.vul(l["titel"]), "regels": l["regels"].map(func(r: Array) -> Dictionary: return {"id": r[0], "tekst": Dal.vul(r[1])}),
+		"voor": zinnen(l.get("voor", [])), "na": zinnen(l.get("na", [])), "dan": plat(l.get("dan", []))}
+	for k: String in ["steen", "ijs", "laag", "leeg", "nadert"]: if l.has(k): uit[k] = l[k]
+	if l.has("per_regel"): uit["per_regel"] = l["per_regel"].map(plat)
+	return uit
 
 ## Verandert deze lijst iets dat onthouden wordt? `ook_lezen`: iets dat pas na het voorlezen verandert telt ook.
 func _doet(gevolgen: Array, ook_lezen := true) -> bool:
-	return gevolgen.any(func(g: Array) -> bool: return g[0] in ["zet", "wis", "geef", "neem"] or (ook_lezen and (g[0] == "gesprek"
-		or (_is_lees(g) and _doet(gegevens["leesdingen"].get(g[1], {}).get("dan", []))))))
+	return plat(gevolgen).any(func(g: Array) -> bool: return g[0] in TOESTAND or (ook_lezen and (g[0] == "gesprek" or (_is_lees(g) and _doet(_erna(g))))))
 
 ## De plaats direct achter het laatste gevolg dat iets onthoudt (is er geen: het eind). Wat daar staat gebeurt in een adem mee.
 func _na_het_laatste(gevolgen: Array) -> int:
 	for i in range(gevolgen.size(), 0, -1): if _doet([gevolgen[i - 1]], false): return i
 	return gevolgen.size()
 
+## Ook een speelvorm: die moet uit zijn voor er iets van komt.
 func _is_lees(g: Array) -> bool:
-	return g[0] == "lees"
+	return g[0] in ["lees", "speel"]
+
+## Wat er gebeurt als dit gelezen of gespeeld is. Alle uitkomsten van een speelvorm doen voor een puzzel hetzelfde (de toets keurt dat): de eerste telt.
+func _erna(g: Array) -> Array:
+	if g[0] == "speel": return spel_uit(g[1])
+	return gegevens["leesdingen"].get(g[1], {}).get("dan", [])
 
 ## Gebeurt er nog iets vanaf deze knoop, tot er weer iets te kiezen is?
 func _keten_doet(gesprek: String, knoop_: String) -> bool:
@@ -451,8 +516,8 @@ func _keten_doet(gesprek: String, knoop_: String) -> bool:
 
 ## Zit er in deze knoop of keuze een brief of bord dat iets doet en nog niet gelezen is?
 func _leest_nog(k: Dictionary) -> bool:
-	for g: Array in k.get("dan", []).filter(_is_lees):
-		for d: Array in gegevens["leesdingen"].get(g[1], {}).get("dan", []):
+	for g: Array in plat(k.get("dan", [])).filter(_is_lees):
+		for d: Array in plat(_erna(g)):
 			if d[0] == "zet" and not _aan(d[1]): return true
 	return false
 
@@ -463,7 +528,185 @@ func leest_nog(voorwerp: String) -> bool:
 ## Is hier nog iets af te maken?
 func _is_open(gesprek: String, knoop_: String) -> bool:
 	var k := _knoop(gesprek, knoop_)
-	return _leest_nog(k) if _doet(k.get("dan", []).filter(_is_lees)) else _keten_doet(gesprek, knoop_)
+	return _leest_nog(k) if _doet(plat(k.get("dan", [])).filter(_is_lees)) else _keten_doet(gesprek, knoop_)
+
+# ------------------------------------------------------------------ formaat 2: het dal, het jaar en wie er wat van vindt
+
+func formaat() -> int: return int(gegevens.get("formaat", 1))
+
+## {jaar, weer, licht, kleur, wind}. Per eigenschap telt de eerste regel van `wereld.tijd` die klopt en die eigenschap noemt.
+## jaar "" = zomer; licht = dag, avond of nacht; kleur = "", "dof", "goud", "rood" of "roze"; wind = ja of nee.
+func tijd(plek: String) -> Dictionary:
+	var w: Dictionary = gegevens["wereld"]
+	var uit := {"jaar": "", "weer": "", "licht": "avond" if w.has("avond") and klopt(w["avond"]) else "dag", "kleur": "", "wind": "ja" if formaat() > 1 or _aan("wind_terug") else "nee"}
+	var gehad := {}
+	for r: Dictionary in w.get("tijd", []):
+		if not _op_plek(r, plek) or not klopt(r.get("als")): continue
+		for k: String in uit: if r.has(k) and not gehad.has(k):
+			gehad[k] = true
+			uit[k] = Dal.waarde(r[k].trim_prefix("dal.")) if str(r[k]).begins_with("dal.") else str(r[k])
+	return uit
+
+## Waait het in het dal? Formaat 1: na de vlag wind_terug. Formaat 2: `wind` uit wereld.tijd, standaard ja.
+func waait(plek := Staat.plek) -> bool: return tijd(plek)["wind"] == "ja"
+
+## `plek` in een regel: een naam, een lijst, "*" of niets (overal).
+func _op_plek(r: Dictionary, plek: String) -> bool:
+	var p: Variant = r.get("plek", "*")
+	return p.has(plek) if p is Array else p == plek or p == "*"
+
+## Mogen er nu meer dan twee dieren op een plek staan?
+func vol() -> bool: return gegevens["wereld"].has("vol") and klopt(gegevens["wereld"]["vol"])
+
+## {id: {"zin", "derde_zin", "uit"}}: wat een klikgrapje op deze plek dit jaargetijde zegt in plaats van het gewone. `als`: alleen dan, anders zegt het
+## het gewone. `uit`: zolang dat klopt is er niemand thuis, en is een tik een gewone tik.
+func grapjes(plek: String) -> Dictionary:
+	var uit := {}
+	var alle: Dictionary = gegevens["wereld"].get("grapjes", {})
+	for g: String in alle:
+		if g.get_slice("/", 0) != plek or not klopt(alle[g].get("als")): continue
+		uit[g.get_slice("/", 1)] = Dal.vul_alles(alle[g]).merged({"uit": alle[g].has("uit") and klopt(alle[g]["uit"])}, true)
+	return uit
+
+## Wat er in deze aflevering bij staat: {plek: [stuk, ...]}, uit dal.json en uit `wereld.erbij`. Een stuk heeft de velden van plek.json. In dal.json mag er `van` en `tot`
+## bij staan (de aflevering waarin het er voor het eerst en het laatst is), ook bij wat weg is ({"id": "duif", "van": 4}) en bij een staplek ({"op": [x, z, kijkt], "van": 4}).
+## Zelfgekozen namen en `als` vult de wereld in: die hangen van het moment af.
+func erbij() -> Dictionary:
+	var uit := {}
+	for bron: Dictionary in [Dal.lijst().get("erbij", {}), gegevens["wereld"].get("erbij", {})]:
+		for plek: String in bron:
+			var stuk: Dictionary = bron[plek].duplicate()
+			for k: String in stuk: if stuk[k] is Array: stuk[k] = stuk[k].filter(_in_deze)
+			if stuk.has("weg"): stuk["weg"] = stuk["weg"].map(func(x: Variant) -> String: return x["id"] if x is Dictionary else x)
+			var staan := {}
+			for s: String in stuk.get("staan", {}): if _in_deze(stuk["staan"][s]): staan[s] = stuk["staan"][s]["op"] if stuk["staan"][s] is Dictionary else stuk["staan"][s]
+			if not staan.is_empty(): stuk["staan"] = staan
+			else: stuk.erase("staan")
+			uit.get_or_add(plek, []).append(stuk)
+	return uit
+
+## Is dit er in deze aflevering?
+func _in_deze(x: Variant) -> bool:
+	var nu := int(gegevens.get("nummer", Dal.nummer()))                   # niet Dal.nummer(): een verhaal dat nog moet beginnen heeft er nog geen
+	return not x is Dictionary or int(x.get("van", 0)) <= nu and int(x.get("tot", 999)) >= nu
+
+## Het hoeveelste bezoek aan deze plek is dit?
+func _bezoek(plek: String) -> int: return _hier[1] if _hier[0] == plek else _aantal("keer:" + plek)
+
+## Wat er bij het binnenkomen gebeurt, een keer vragen, na wereld.begin. Mag ook een gesprek zijn, of iets waar een puzzel naar kijkt. Een regel met `eens` komt daarna niet meer. `plek` mag een lijst zijn, of ontbreken:
+## dan is het de eerste plek waar het klopt.
+func aankomst(plek: String) -> Array:
+	_hier = [plek, _aantal("keer:" + plek)]
+	if formaat() > 1: _zet("keer:" + plek, _hier[1] + 1)
+	var uit := []
+	for r in _aankomsten(plek):
+		if r.has("vlag"): _zet(r["vlag"])
+		uit.append_array(plat(r["dan"]))
+	return uit
+
+func _aankomsten(plek: String) -> Array[Dictionary]:
+	var uit: Array[Dictionary] = []
+	var alle: Array = gegevens.get("aankomst", [])
+	for i in alle.size():
+		var r: Dictionary = alle[i].duplicate()
+		if r.get("eens", false): r["vlag"] = "zag:aankomst.%s" % r.get("id", i)
+		if _op_plek(r, plek) and not _aan(r.get("vlag", "")) and klopt(r.get("als")): uit.append(r)
+	return uit
+
+## Wat er gebeurt na elke kindzin die op deze plek gelezen of getikt is.
+func na_lezen(plek: String) -> Array:
+	var uit := []
+	for r: Dictionary in gegevens.get("na_lezen", []): if _op_plek(r, plek) and klopt(r.get("als")): uit.append_array(plat(r["dan"]))
+	return uit
+
+## {figuur: stuk}: wat de bewoners van deze plek op hebben; "glas+pan" zijn er twee.
+func dracht(plek: String) -> Dictionary:
+	var uit := {}
+	for w in _bewoners(plek):
+		var stuk := _heeft_op(w["figuur"], plek)
+		if stuk != "": uit[w["figuur"]] = stuk
+	return uit
+
+## De eerste regel van `dracht` die klopt ("*" is elke bewoner), met wat hij ergens overhield (houdt).
+func _heeft_op(figuur: String, plek: String) -> String:
+	var h := _tekst("houdt:" + figuur)                                                    # "kleed tot wakker_gezien"
+	var uit: Array[String] = []
+	if h != "" and not klopt(h.get_slice(" tot ", 1)): uit.append(h.get_slice(" tot ", 0))
+	for r: Dictionary in gegevens.get("dracht", []):
+		if not r["figuur"] in [figuur, "*"] or not _op_plek(r, plek) or not klopt(r.get("als")): continue
+		if r["stuk"] != "" and not r["stuk"] in uit: uit.append(Dal.vul(r["stuk"]))
+		break
+	return "+".join(uit)
+
+## ["draag", figuur, stuk, vlag]: hij houdt dit bij zich tot die vlag, waar hij ook heen gaat.
+func houdt(figuur: String, stuk: String, vlag: String) -> void: _zet("houdt:" + figuur, "%s tot %s" % [stuk, vlag])
+
+## {id, vorm, in, hints, geeft, draagt, vrij} van een speelvorm; {} als hij niet bestaat. Een stuk van `in` met `mits` = een voorwaarde die nu niet klopt valt weg.
+func spel(id_: String) -> Dictionary:
+	var s: Dictionary = gegevens.get("spelen", {}).get(id_, {})
+	if s.is_empty(): return {}
+	return {"id": id_, "vorm": s["vorm"], "in": Dal.vul_alles(_wat_geldt(s.get("in", {}))), "hints": zinnen(s.get("hints", [])), "geeft": s.get("geeft", []), "draagt": str(s.get("draagt", "")), "vrij": bool(s.get("vrij", false))}
+
+func _wat_geldt(w: Variant) -> Variant:
+	var telt := func(q: Variant) -> bool: return not (q is Dictionary and q.has("mits")) or klopt(q["mits"])
+	if w is Array: return w.filter(telt).map(_wat_geldt)
+	if not w is Dictionary: return w
+	var uit := {}
+	for k: Variant in w: if str(k) != "mits" and telt.call(w[k]): uit[k] = _wat_geldt(w[k])
+	return uit
+
+## De gevolgen van een uitkomst (een onbekende telt als de eerste). `dal` = wat het kind in de vorm koos: alleen wat in `geeft` staat wordt onthouden.
+func spel_uit(id_: String, uitkomst := "", dal := {}) -> Array:
+	var s: Dictionary = gegevens.get("spelen", {}).get(id_, {})
+	var uit: Dictionary = s.get("uit", {})
+	if s.is_empty() or s.get("vrij", false) or uit.is_empty(): return []
+	if _droom.is_empty(): for naam: String in dal: if naam in s.get("geeft", []): Dal.zet(naam, str(dal[naam]))
+	return plat(uit.get(uitkomst, uit.values()[0]))
+
+## Het gesprekje dat hier nu klaarhangt: {id, wie: [a, b], zeg}; {} = geen. Heeft het kind het gehoord: gesprekje_gehoord(id). Een van de twee mag een ding
+## zijn: een figuur met als portret "haven/laars" is er op die plek altijd bij.
+func gesprekje(plek: String) -> Dictionary:
+	var hier := _bewoners(plek).map(func(w: Dictionary) -> String: return w["figuur"])
+	for g: Dictionary in gegevens.get("gesprekjes", []):
+		if g["plek"] == plek and not _aan("zag:praatje." + g["id"]) and g["wie"].all(func(f: String) -> bool: return f in hier or str(gegevens["figuren"][f].get("portret", "")).begins_with(plek + "/")) and klopt(g.get("als")): return {"id": g["id"], "wie": g["wie"], "zeg": zinnen(g["zeg"])}
+	return {}
+
+func gesprekje_gehoord(id_: String) -> void: _zet("zag:praatje." + id_)
+
+## Wat deze figuur van je kleren vindt; telt meteen als gezegd, en komt dan deze aflevering niet meer. Eerst de regels van de aflevering, dan die van het dal.
+func kleedpraat(figuur: String) -> Array[Dictionary]:
+	if formaat() < 2 or _aan("zag:kleed." + figuur): return zinnen([])
+	var aan := Kleren.draagt("speler")
+	for r: Dictionary in gegevens.get("kleedpraat", {}).get(figuur, []) + Dal.lijst().get("kleedpraat", {}).get(figuur, []).filter(_in_deze):
+		if r.has("soort") and aan.get(r["soort"], "") in ["", Kleren.BEGIN["speler"].get(r["soort"], "")] or not klopt(r.get("als")): continue
+		_zet("zag:kleed." + figuur)
+		return zinnen(r["zeg"])
+	return zinnen([])
+
+## De voorwerpen in de tas die nu rammelen.
+func rammelt() -> Array[String]:
+	var uit: Array[String] = []
+	for v: String in _tas():
+		var d: Dictionary = gegevens["voorwerpen"].get(v, {})
+		if d.has("rammelt") and klopt(d["rammelt"]): uit.append(v)
+	return uit
+
+## De gevolgen van genoeg lintjes, een keer; [] = nog niet, of al gehad.
+func beloning() -> Array:
+	var b: Dictionary = gegevens.get("beloning", {})
+	if b.is_empty() or _aan("zag:beloning") or Staat.aantal_lintjes() < int(b["lintjes"]): return []
+	_zet("zag:beloning")
+	return plat(b["dan"])
+
+## {scherm: "film" of "vorige", zinnen}: hoe de aflevering begint.
+func vooraf() -> Dictionary:
+	var b: Dictionary = gegevens.get("begin", {})
+	return {"scherm": b.get("scherm", "film"), "zinnen": zinnen(b.get("zinnen", []))}
+
+## {vorm: "feest" of "blad", tekst: [[id, tekst]]}: het slotscherm.
+func slot() -> Dictionary:
+	var e: Dictionary = gegevens["einde"]
+	return {"vorm": e.get("vorm", "feest" if formaat() == 1 else "blad"), "tekst": Dal.vul_alles(e.get("tekst", []))}
 
 # ------------------------------------------------------------------ hulp en boekje
 
@@ -491,14 +734,14 @@ func _welke_hint(plek: String) -> Dictionary:
 func doelen() -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	for d: Dictionary in gegevens["doelen"]:
-		if klopt(d.get("als")): uit.append({"id": d["id"], "tekst": d["tekst"], "klaar": klopt(d["klaar"])})
+		if klopt(d.get("als")): uit.append({"id": d["id"], "tekst": Dal.vul(d["tekst"]), "klaar": klopt(d["klaar"])})
 	return uit
 
 ## [{id, tekst}]; tekst "" = nog niet gevonden.
 func sporen() -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	for s: Dictionary in gegevens["sporen"]:
-		uit.append({"id": s["id"], "tekst": str(s["tekst"].get(waarde(s["per"]), "")) if klopt(s.get("als")) else ""})
+		uit.append({"id": s["id"], "tekst": Dal.vul(str(s["tekst"].get(waarde(s["per"]), ""))) if klopt(s.get("als")) else ""})
 	return uit
 
 # ------------------------------------------------------------------ een opslag die niet klopt
@@ -524,6 +767,7 @@ func herstel() -> void:
 	for l: Dictionary in gegevens["liggen"]:
 		if Staat.tas.has(l["voorwerp"]): _zet("ligt:" + l["voorwerp"], "")
 	_leg_neer(false)
+	if Staat.verhaal.get("spel") is Dictionary and not gegevens.get("spelen", {}).has(Staat.verhaal["spel"].get("id")): Staat.verhaal.erase("spel")
 	if Staat.plek != "" and not _doet_mee(Staat.plek):
 		Staat.plek = w["start"]["plek"]
 		Staat.verhaal["staplek"] = w["start"]["staplek"]
@@ -578,11 +822,13 @@ func _doe_alles(plek: String) -> void:
 		_droom_doe(tik(plek, ding))
 		for v: String in _tas().duplicate(): _droom_doe(tik(plek, ding, v))
 	for w in _bewoners(plek):
+		if w.get("gesprek", "") == "": continue
 		_droom_praat(w["gesprek"], begin_knoop(w["gesprek"]))
 		for v: String in _tas().duplicate(): _droom_praat(w["gesprek"], begin_knoop(w["gesprek"], v))
 	for d: Dictionary in gegevens["wereld"].get("dicht", []):
 		if d["van"] == plek and not klopt(d.get("tenzij")): _droom_doe(d["dan"])
 	for v: String in _tas().duplicate(): _droom_doe(gegevens["voorwerpen"].get(v, {}).get("doe", []))
+	for r in _aankomsten(plek): _droom_doe(r["dan"])
 
 ## true = een ander gesprek nam het over.
 func _droom_doe(gevolgen: Array, diep := 0) -> bool:
@@ -593,8 +839,8 @@ func _droom_doe(gevolgen: Array, diep := 0) -> bool:
 		if g[0] == "gesprek":
 			_droom_praat(g[1], g[2] if g.size() > 2 else begin_knoop(g[1]), diep + 1)
 			return true
-		if g[0] != "lees": continue
-		if _droom_doe(gegevens["leesdingen"].get(g[1], {}).get("dan", []), diep + 1): return true
+		if not g[0] in BREEKT: continue
+		if _is_lees(g) and _droom_doe(_erna(g), diep + 1): return true
 		rest = voer_uit(rest)
 	return false
 

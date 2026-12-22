@@ -5,7 +5,7 @@
 // We lezen geen knopposities uit consoleregels (die verouderen), maar vragen het spel op het moment zelf wat er te zien is:
 // LeesBrug.stand(), gemaakt door `stand()` in spel/hoofd.gd.
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const { spawnSync } = require('child_process');
 const { serveer } = require('./serveer.js');
 const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/leesspel/playwright'), path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
@@ -40,8 +40,8 @@ async function start(o = {}) {
     ...(laptop || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
     permissions: o.mic === false || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
   let browser = null, ctx;
-  if (o.profiel) ctx = await soort.launchPersistentContext(o.profiel, { headless: !o.zichtbaar, args, ...opties });
-  else { browser = await soort.launch({ headless: !o.zichtbaar, args }); ctx = await browser.newContext(opties); }
+  if (o.profiel) ctx = await soort.launchPersistentContext(o.profiel, { headless: !(o.zichtbaar || process.env.SPEEL_ZICHTBAAR), args, ...opties });
+  else { browser = await soort.launch({ headless: !(o.zichtbaar || process.env.SPEEL_ZICHTBAAR), args }); ctx = await browser.newContext(opties); }
   if (o.mond) await ctx.addInitScript(nepMond);
   const page = ctx.pages()[0] || await ctx.newPage();
   const regels = [], fouten = [], t0 = Date.now(), eigen = new URL(url).origin;
@@ -108,6 +108,11 @@ async function start(o = {}) {
     /** Een vinger die schuift, van [x, y] naar [x, y], in css-pixels. */
     async veeg([x0, y0], [x1, y1], stappen = 8) {
       const punt = (d) => [{ x: x0 + (x1 - x0) * d, y: y0 + (y1 - y0) * d }];
+      if (!cdp) {                                                 // Firefox en WebKit: met de muis, een vinger laten schuiven kan Playwright daar niet
+        await page.mouse.move(x0, y0); await page.mouse.down();
+        for (let i = 1; i <= stappen; i++) { const [q] = punt(i / stappen); await page.mouse.move(q.x, q.y); await wacht(16); }
+        return page.mouse.up();
+      }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: punt(0) });
       for (let i = 1; i <= stappen; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: punt(i / stappen) }); await wacht(16); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -163,12 +168,43 @@ function raakpunt(knoppen, id) {
   if (/^zin\d$/.test(id)) return [x + b / 2, y + h - Math.min(6, h / 4)];          // op de rand: midden op een zin ligt een woord, en dat kan hulp geven
   const erover = id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : [];
   for (const dy of [0, -0.25, 0.25, -0.4, 0.4]) for (const dx of [0, -0.25, 0.25, -0.4, 0.4]) punten.push([x + b * (0.5 + dx), y + h * (0.5 + dy)]);
+  if (id.startsWith('uitgang:')) { for (let i = 1; i < 20; i++) for (let j = 1; j < 10; j++) punten.push([x + b * j / 10, y + h * i / 20]);                                  // een kind tikt op de pijl, niet op het bord ernaast; staat je eigen dier ervoor, dan telt de pijl
+    const ding = Object.entries(knoppen).filter(([n]) => /^(ding|dier|voorwerp):(?!speler$|maatje$)/.test(n)).map(([, r]) => r), vrij = punten.find(([px, py]) => ![...erover, ...ding].some((r) => px > r[0] - 2 && px < r[0] + r[2] + 2 && py > r[1] - 2 && py < r[1] + r[3] + 2));
+    if (vrij) return vrij;
+  }
   return punten.find(([px, py]) => !erover.some((r) => px > r[0] - 2 && px < r[0] + r[2] + 2 && py > r[1] - 2 && py < r[1] + r[3] + 2)) || punten[0];
 }
 
-/** De gewone bestanden (JSON) uit index.pck: zo weet het gereedschap wat er ECHT in deze export zit, ook als iemand intussen verder werkt. */
-function uitPakket(map) {
-  const b = fs.readFileSync(path.join(map, 'index.pck')), uit = new Map();
+/** Klopt deze voorwaarde in het spel? Ook die van formaat 2 waar geen puzzel naar mag kijken; `s.weet` en `s.dal` staan in stand().verhaal. */
+function waarIn(P, v, s) {
+  if (!Array.isArray(v)) return P.waar(v, s);
+  const w = s.weet || {}, [soort, a, b] = v, ook = (x) => waarIn(P, x, s);
+  switch (soort) {
+    case 'niet': return !ook(a);
+    case 'en': return v.slice(1).every(ook);
+    case 'of': return v.slice(1).some(ook);
+    case 'min': return v.slice(2).filter(ook).length >= a;
+    case 'was': return s.was ? s.was.has(a) : true;
+    case 'dal': { const [n, deel] = a.split('.'), nu = s.dal?.[n] || ''; return v.length > 2 ? (deel ? nu.split('_')[deel - 1] : nu) === b : (w.gekozen || []).includes(n); }
+    case 'klaar': return (w.klaar || []).includes(a);
+    case 'kleed': return (w.heeft || []).includes(a);
+    case 'draagt': return (w[a] || []).some((x) => x === b || x.split('/')[0] === b);
+    case 'grapjes': return (w.grapjes || []).length >= a;
+    case 'grapje': return (w.grapjes || []).includes(a);
+    case 'lintjes': return (w.lintjes || 0) >= a;
+    case 'hier': return s.plek === a;
+    default: return P.waar(v, s);
+  }
+}
+
+/** De gewone bestanden (JSON) uit index.pck: zo weet het gereedschap wat er ECHT in deze export zit, ook als iemand intussen verder werkt. Met `ook`
+ *  (een begin van een naam, als 'p-') ook uit de losse pakketten ernaast. */
+function uitPakket(map, ook = null) {
+  if (ook !== null) return new Map([...uitPakket(map), ...fs.readdirSync(map).filter((n) => n.startsWith(ook) && n.endsWith('.pck.gz')).flatMap((n) => [...leesPakket(zlib.gunzipSync(fs.readFileSync(path.join(map, n))))])]);
+  return leesPakket(fs.readFileSync(path.join(map, 'index.pck')));
+}
+function leesPakket(b) {
+  const uit = new Map();
   let p = 4;
   const u32 = () => { p += 4; return b.readUInt32LE(p - 4); }, u64 = () => { p += 8; return Number(b.readBigUInt64LE(p - 8)); };
   if (b.toString('latin1', 0, 4) !== 'GDPC') throw new Error('index.pck is geen pakket van Godot');
@@ -205,4 +241,4 @@ function opMac(script, argv) {
   for (const [van, naar] of haal) { const m = !path.extname(naar); if (m) fs.mkdirSync(naar, { recursive: true }); doe('rsync', ['-rz', `macair:${daar}/${van}${m ? '/' : ''}`, naar + (m ? '/' : '')]); }
   process.exit(uit);
 }
-module.exports = { start, wacht, raakpunt, uitPakket, opMac, TOESTELLEN };
+module.exports = { start, wacht, raakpunt, uitPakket, waarIn, opMac, TOESTELLEN };

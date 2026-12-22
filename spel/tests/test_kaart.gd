@@ -109,3 +109,13 @@ func test_een_wolkje_wijst_de_weg() -> void:
 	gelijk(k.stand()["pad"], 0, "een plek van een later verhaal heeft geen pad")
 	waar(k.stand()["zegt"] != "", "maar wel een zin")
 	ruim_op()
+
+func test_een_plek_van_later_staat_er_pas_als_je_ervan_weet() -> void:
+	await _kaart()
+	waar(not k._plekken.has("wagon") and not k._plekken.has("hol"), "in dit verhaal bestaan de wagon en het hol nog niet: ook geen wolkje")
+	k.klaar.emit({})
+	Staat.zet("was:hol")
+	k = Hoofd.nu.leg_op("kaart", {"hier": "hol"})
+	waar("hol" in k._open and Platen.heeft("kaart", "plek/hol"), "wie er was, ziet het staan")
+	await beelden()
+	ruim_op()

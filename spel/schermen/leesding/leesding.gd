@@ -9,12 +9,31 @@ extends "res://schermen/gesprek/gesprek.gd"
 ## Het lied is anders: een laag blad zonder dier en zonder schaduw, zodat de molen in beeld blijft en meewaait terwijl het kind leest. Daar
 ## leest het kind eerst de ballon uit (Verder), en gaat die dan weg.
 
+## Aflevering 2 en verder (MOTOR.md 10) heeft erbij, allemaal gewoon velden:
+##   "laag": true          net als het lied: een laag blad, de wereld blijft in beeld
+##   "soort": "donker"     een donker blad met een snoer lampjes: elk woord doet er een aan (een tik per woord)
+##   "soort": "rug"        jij zit met je rug naar iemand toe; "nadert": {"figuur", "plaat", "speler", "zin"?, "van"?, "tot"?, "stappen"?}: per regel komt hij
+##                         dichterbij en wordt het lichter; een tik op hem en hij staat stil. Loopt hij over een paar bladen heen, dan zegt "van" en "tot" welk stuk
+##                         van de "stappen" hij op dit blad doet
+##   "soort": "steenrij"   een mat met drie stenen per regel: drie woorden, en een gelezen woord licht op zijn steen op
+##   "soort": "zak"        ligt ook op een laag blad op zijn eigen plaat: de zak
+##   "steen": "laatste"    het laatste woord staat op een losse steen      "ijs": "laatste"   na het laatste woord staat er nog een, onder het ijs
+##   "leeg": "eerste"      boven de regels staat een krasje
+##   "per_regel": [G[], ...]   wat er gebeurt als een regel uit is; de regie doet het (Verhaal.regel_af)
+
 const PER_KEER := 4                 ## meer regels passen niet op een bord
 
 var _na: Array = []
+var _blad: Control                  ## de regels, met wat eromheen hoort
 var _hoe := []
 var _teksten: Array = []
-var _lied := false
+var _lied := false                  ## een laag blad; heet zo naar het eerste
+var _waait := false                 ## het windlied van aflevering 1: elke regel geeft wind
+var _soort := "bord"
+var _per_regel := []
+var _snoer: Snoer
+var _rug: Rug
+var _nadert := {}
 
 func _lees_in(g: Dictionary) -> void:
 	if g.has("figuren"): PratendPortret.figuren.merge(g["figuren"], true)
@@ -37,8 +56,42 @@ func _lees_in(g: Dictionary) -> void:
 	ronde = LeesRonde.new()
 	ronde.stemmen = stemmen
 	ronde.maak(_teksten, true)
-	_lied = str(g.get("soort", "")) == "lied"
-	if not _lied: _bord = LeesBord.maak(str(g.get("soort", "bord")), str(g.get("titel", "")), ronde.kaarten, _teksten)
+	_soort = str(g.get("soort", "bord"))
+	_waait = _soort == "lied" and (Verhaal.nu == null or Verhaal.nu.afl == null or Verhaal.nu.afl.formaat() == 1)
+	_lied = _soort == "lied" or bool(g.get("laag", false))
+	_per_regel = g.get("per_regel", [])
+	ronde.regel.connect(func(nr: int) -> void: if nr < _per_regel.size() and Verhaal.nu != null: Verhaal.nu.regel_af(_per_regel[nr]))
+	var laatste: LeesZin = ronde.kaarten.get_child(-1).zin if not _teksten.is_empty() else null
+	if str(g.get("steen", "")) == "laatste" and laatste != null: laatste.steen = laatste.get_child_count() - 1
+	if str(g.get("ijs", "")) == "laatste" and laatste != null: laatste.ijs = true
+	_blad = ronde.kaarten
+	if _soort == "donker":
+		ronde.per_woord = true
+		for k: LeesKaart in ronde.kaarten.get_children(): k.zet_donker()
+		_snoer = Snoer.new()
+		_snoer.zet(_teksten)
+		ronde.woord.connect(_snoer.aan)
+		_blad = VBoxContainer.new()
+		_blad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_blad.add_theme_constant_override("separation", 0)
+		_blad.add_child(_snoer)
+		_blad.add_child(ronde.kaarten)
+	if _soort == "rug":
+		_nadert = g.get("nadert", {})
+		_rug = Rug.new()
+		_rug.zet(_nadert, _teksten.size())
+		ronde.regel.connect(func(nr: int) -> void: _rug.stap(nr + 1))
+	if not _lied: _bord = LeesBord.maak(_soort, str(g.get("titel", "")), _blad, _teksten, Snoer.HOOG if _snoer != null else 0.0, str(g.get("leeg", "")) == "eerste")
+	if _bord != null:
+		var ballon := 0.0
+		for r in _regels: ballon = maxf(ballon, SpreekBallon.hoogte(r["tekst"], size.x - 2.0 * MARGE))
+		(_bord as LeesBord).krimp(veilig().size.y - LeesRonde.strook_hoogte() - 2.0 * MARGE - 30.0 - ballon)
+	elif _soort == "zak": _blad = LeesBord.maak(_soort, "", _blad, _teksten)
+	elif _snoer != null:                 # laag en donker: een donker vlak in het vel
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", PixelVak.maak(Color("4a4468"), Stijl.RAND, Vector2(8, 4), 0))
+		p.add_child(_blad)
+		_blad = p
 
 func _bouw() -> void:
 	super._bouw()
@@ -46,22 +99,40 @@ func _bouw() -> void:
 	ronde.doek = _alles
 	ronde.af.connect(_op_af)
 	ronde.gebeurt.connect(_op_gebeurt)
+	if _rug != null:
+		_alles.add_child(_rug)
+		_alles.move_child(_rug, _kolom.get_index())
+		if _nadert.has("zin"): _rug.geraakt.connect(func() -> void: if fase in ["luistert", "klaar", "tikken"]: _zeg_even(_nadert["zin"]))
 	if _lied:
 		_sluier.hide()
-		ronde.kaarten.size_flags_vertical = Control.SIZE_SHRINK_END
-		ronde.kaarten.hide()             # eerst de ballon; het lied komt na Verder
-		_inhoud.add_child(ronde.kaarten)
+		_blad.size_flags_vertical = Control.SIZE_SHRINK_END
+		_blad.hide()                     # eerst de ballon; het lied komt na Verder
+		_inhoud.add_child(_blad)
 	_inhoud.add_child(ronde)
 
-## Bij het lied staat er geen groot dier voor de molen.
+## Tussendoor een zin, bijvoorbeeld van wie er nadert; het lezen gaat door.
+func _zeg_even(z: Variant) -> void:
+	var r := regel(z)
+	_spreek(r["wie"], r["gevoel"], r["tekst"], r["id"], Callable())
+
+func _plaats(deel: float) -> void:
+	super(deel)
+	if _rug == null: return
+	var y := _bord.position.y + _bord.size.y - 6.0
+	_rug.position = Vector2(0, y)
+	_rug.size = Vector2(size.x, maxf(60.0, _anker().global_position.y - global_position.y - y + 4.0))
+
+## Bij het lied staat er geen groot dier voor de molen, en bij het blad met je rug zit het maatje al bij je.
 func _portret(wie: String, gevoel: String) -> void:
-	if not _lied: super(wie, gevoel)
+	if not _lied and _rug == null: super(wie, gevoel)
 
 func _vanzelf_verder() -> bool:
 	return not _lied
 
 func _na_regels() -> void:
-	if _lied and not _in_ronde: _ballonrand.hide()              # nu is het lied aan de beurt
+	if _lied and not _in_ronde:
+		_ballonrand.hide()              # nu is het lied aan de beurt
+		_blad.show()
 	super()
 
 func _vraag_terug() -> void:
@@ -76,7 +147,7 @@ func _op_gebeurt(wat: String) -> void:
 	if wat in ["begint", "woord", "tikken"] and _ballonrand.visible:        # het maatje vroeg nog iets, en het kind leest alweer
 		_ballonrand.hide()
 		ronde.zet_mee(null)
-	if wat == "regel" and Verhaal.nu != null: Verhaal.nu.wind(0.35 + 0.15 * ronde.begonnen_regels())      # wie tikt krijgt ook wind
+	if wat == "regel" and _waait and Verhaal.nu != null: Verhaal.nu.wind(0.35 + 0.15 * ronde.begonnen_regels())      # wie tikt krijgt ook wind
 
 func _op_af(_keuze: int, hoe: String) -> void:
 	_hoe = ronde.hoe_per_regel(hoe)
@@ -99,3 +170,112 @@ func _stop() -> void:
 
 func _sluit(_uitkomst: Dictionary) -> void:
 	super._sluit({"hoe": _hoe} if not _hoe.is_empty() else {})
+
+## Een snoer met een lampje per woord. Het hangt boven de regels; elk gelezen of getikt woord doet er een aan. Wat het oor miste gaat aan het eind ook aan,
+## een voor een.
+class Snoer extends Control:
+	const HOOG := 30.0
+	var _aan: Array[float] = []          ## per lampje: 0 = uit, 1 = brandt
+	var _begin: Array[int] = []          ## per regel het eerste lampje
+	var _laat := 0
+
+	func zet(teksten: Array) -> void:
+		custom_minimum_size.y = HOOG
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for t: String in teksten:
+			_begin.append(_aan.size())
+			for w in t.split(" "): _aan.append(0.0)
+
+	func aan(zin: int, nr: int, gehoord: bool) -> void:
+		var i := _begin[zin] + nr
+		if Hoofd.rust or not is_inside_tree():
+			_zet(1.0, i)
+			return
+		var t := create_tween()
+		if not gehoord:
+			_laat += 1
+			t.tween_interval(_laat * 0.12)
+		t.tween_method(_zet.bind(i), 0.2, 1.0, 0.18)
+		Geluid.speel("lampje" if Geluid.bestaat("lampje") else "tinkel")
+
+	func _zet(w: float, i: int) -> void:
+		_aan[i] = w
+		queue_redraw()
+
+	func brandt() -> int:
+		return _aan.filter(func(w: float) -> bool: return w > 0.0).size()
+
+	func _draw() -> void:
+		var p := PixelVak.PX
+		var n := _aan.size()
+		var vorig := Vector2(0, 4)
+		for i in n + 1:                          # het snoer hangt een beetje door tussen de lampjes
+			var x := roundf(size.x * (i + 0.5) / n / p) * p if i < n else size.x
+			var m := Vector2((vorig.x + x) * 0.5, 9.0)
+			draw_line(vorig, m, Color("8b86ad"), p)
+			draw_line(m, Vector2(x, 4), Color("8b86ad"), p)
+			vorig = Vector2(x, 4)
+		for i in n:
+			var x := roundf(size.x * (i + 0.5) / n / p) * p
+			var k := Color("6c6790").lerp(Color("ffdf7e"), _aan[i])
+			if _aan[i] > 0.0: PixelVak._vorm(get_canvas_item(), Rect2(x - 8.0 * p, 2.0 * p, 16.0 * p, 17.0 * p), Color(1, 0.87, 0.5, 0.22 * _aan[i]), 5)
+			draw_rect(Rect2(x - 1.0 * p, 3.0 * p, 3.0 * p, 3.0 * p), Color("b9b3d6"))
+			PixelVak._vorm(get_canvas_item(), Rect2(x - 3.0 * p, 6.0 * p, 7.0 * p, 8.0 * p), k, 2)
+			if _aan[i] > 0.0: draw_rect(Rect2(x - 1.0 * p, 8.0 * p, 2.0 * p, 2.0 * p), Color.WHITE)
+
+## Jij van achteren, het maatje naast je dat over je schouder kijkt, en iemand die bij elke regel een stap dichterbij komt. Het wordt steeds lichter.
+class Rug extends Control:
+	signal geraakt()
+	var _regels := 3
+	var _van := 0.0                      ## waar hij op dit blad begint en eindigt: 0 = achteraan, 1 = vlak achter je
+	var _tot := 1.0
+	var _nu := 0.0
+	var _doel := 0.0
+	var _stil := 0.0                     ## s dat hij stilstaat omdat je hem aanraakte
+	var _platen := {}
+
+	func zet(n: Dictionary, regels: int) -> void:
+		_regels = maxi(1, regels)
+		var stappen := float(n.get("stappen", _regels))
+		_van = float(n.get("van", 0)) / stappen
+		_tot = float(n.get("tot", stappen)) / stappen
+		_nu = _van
+		_doel = _van
+		var haal := func(naam: String, kijkt: int) -> Platen.Plaat: return Platen.dier(naam.get_slice("@", 0), "rust", kijkt, naam.get_slice("@", 1) if naam.contains("@") else "")
+		var ik := str(n.get("speler", "hond@speler")).get_slice("@", 0)
+		_platen["jij"] = Kleren.plaat("speler", ik, "rust", 1)
+		if _platen["jij"] == null: _platen["jij"] = haal.call(ik + "@speler", 1)
+		_platen["maatje"] = haal.call("muis@komma", 0)
+		if str(n.get("plaat", "")) != "": _platen["ander"] = haal.call(str(n["plaat"]), 3)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		clip_contents = true
+		gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and _vak().has_point(e.position):
+				_stil = 2.5
+				Geluid.speel("tik")
+				geraakt.emit())
+
+	func stap(nr: int) -> void:
+		_doel = lerpf(_van, _tot, float(nr) / _regels)
+		if Hoofd.rust: _nu = _doel
+
+	func _process(delta: float) -> void:
+		_stil = maxf(0.0, _stil - delta)
+		if _stil <= 0.0: _nu = move_toward(_nu, _doel, delta * 0.22)
+		queue_redraw()
+
+	func _vak() -> Rect2:
+		var m := Vector2(lerpf(size.x - 26.0, size.x * 0.68, _nu), size.y - 8.0)
+		return Rect2(m - Vector2(36, 84), Vector2(72, 90))
+
+	func _draw() -> void:
+		var s := clampf(floorf(size.y / 84.0), 1.0, 2.0) * PixelVak.PX       # groter past Stoer er niet meer achter
+		draw_rect(Rect2(Vector2.ZERO, size), Color("2b2547").lerp(Color("a98a6e"), _nu * 0.75))
+		draw_rect(Rect2(0, size.y - 16.0, size.x, 16.0), Color("231d3b").lerp(Color("8a6d54"), _nu * 0.75))
+		var licht := Color(0.42, 0.4, 0.6).lerp(Color.WHITE, _nu)
+		if _platen.get("ander") != null: _zet_neer(_platen["ander"], _vak().get_center() + Vector2(0, 36), s, licht)
+		if _platen.get("jij") != null: _zet_neer(_platen["jij"], Vector2(size.x * 0.24, size.y - 6.0), s, licht.lightened(0.15))
+		if _platen.get("maatje") != null: _zet_neer(_platen["maatje"], Vector2(size.x * 0.24 + 32.0 * s, size.y - 6.0), s, licht.lightened(0.15))
+
+	func _zet_neer(q: Platen.Plaat, voet: Vector2, s: float, kleur: Color) -> void:
+		draw_texture_rect(q.tex, Rect2(((voet + q.schuif * s) / PixelVak.PX).round() * PixelVak.PX, q.maat() * s), false, kleur)

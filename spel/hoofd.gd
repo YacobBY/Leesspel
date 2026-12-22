@@ -27,6 +27,10 @@ static var rust := false
 ## kind krijgt. Een andere stand laden of een scherm openen van buiten kan alleen in een debug-export.
 static var proef := OS.is_debug_build()
 
+## ?verhaal= in een proef: deze verhalen doen mee, ook als ze nog niet af zijn; Speel begint bij het eerste.
+static var dwing: PackedStringArray = []
+
+var al_gezien := ""             ## de aflevering waar `vorige` net voor te zien was; de regie laat het dan niet nog eens zien
 var scherm: Scherm
 var naam := ""
 var verhaal: Node
@@ -61,12 +65,12 @@ func _ready() -> void:
 	rust = rust or Brug.uit_adres("rust") == "1"
 	proef = proef or Brug.uit_adres("proef") == "1"
 	if Brug.uit_adres("stil") == "1": Geluid.aan = false
-	if proef and Brug.uit_adres("lot") != "": Aflevering.dwing = lees_lot(Brug.uit_adres("lot"))
+	if proef: _lees_adres()
 	var opslag := Brug.uit_adres("opslag").replace("-", "+").replace("_", "/") if OS.is_debug_build() else ""
 	if opslag != "" and not Staat.uit_tekst(Marshalls.base64_to_utf8(opslag + "=".repeat(posmod(-opslag.length(), 4)))):
 		push_error("Hoofd: ?opslag= is onleesbaar")
 	var afl := str(Staat.verhaal.get("aflevering", ""))
-	if afl != "" and not Aflevering.lijst().any(func(a: Dictionary) -> bool: return a["id"] == afl):
+	if afl != "" and not Aflevering.lijst(true).any(func(a: Dictionary) -> bool: return a["id"] == afl):
 		push_warning("Hoofd: aflevering '%s' is er niet (meer); anders deed Verder spelen niets" % afl)
 		Spellen.naar_bak()
 		Staat.begin_opnieuw()
@@ -74,7 +78,10 @@ func _ready() -> void:
 	print("[proef] spel staat versie=%s ms=%d" % [ProjectSettings.get_setting("application/config/version"), Time.get_ticks_msec()])
 	_alvast = load("res://schermen/wereld/wereld.tscn")
 	Brug.stuur("staat")          # de pagina haalt haar wachtvel weg
+	Pakket.zorg(["taal"], Callable(), true)      # de dierentaal, een miljoen bytes: tot die er is klinken de dieren niet
 	Oor.laad()                   # pas nu: anders delen Godot en het model de lijn
+	Pakket.vraag_kas()
+	_alvast_open(str(Staat.verhaal.get("aflevering", "")))
 
 func _exit_tree() -> void:
 	if nu == self:
@@ -187,10 +194,72 @@ func _trek(van: float, naar: float) -> void:
 
 # ------------------------------------------------------------------ verhaal
 
+## De verhalen die er zijn: {id, nummer, titel}. Een aflevering die nog niet af is doet alleen mee met ?verhaal=<id>,<id> in het adres (alleen in een proef).
+static func verhalen() -> Array[Dictionary]:
+	return Aflevering.lijst(true).filter(func(a: Dictionary) -> bool: return a.get("af", false) or a["id"] in dwing)
+
+## Het verhaal van nu: dat loopt, of dat het adres noemt, en anders het eerste.
+static func verhaal_nu() -> String:
+	var id := str(Staat.verhaal.get("aflevering", ""))
+	if id == "" and not dwing.is_empty() and verhalen().any(func(a: Dictionary) -> bool: return a["id"] == dwing[0]): id = dwing[0]
+	return id if id != "" or verhalen().is_empty() else str(verhalen()[0]["id"])
+
+## Het blad met alle verhalen, en dan verder met wat het kind koos. Ook voor de knop `volgende` van het slot.
+func kies() -> void:
+	if blad() != null and blad().get_meta("naam") == "kies": return
+	var u := await vraag("kies")
+	if u.has("aflevering"): await start(str(u["aflevering"]), str(u["hoe"]))
+
+## Begin aan een aflevering (`hoe` = "nieuw"), of ga verder waar het kind was. Eerst wordt opgehaald wat er nog niet is; lukt dat niet, dan is er niets
+## veranderd. Het verhaal dat nu loopt gaat aan de kant, en komt zo weer terug.
+func start(id: String, hoe := "verder") -> void:
+	if not await _haal(id, hoe == "nieuw"):
+		if naam != "titel": ga("titel")
+		return
+	if str(Staat.verhaal.get("aflevering", "")) != id:
+		var lag := Staat.wissel(id)
+		if str(Staat.verhaal.get("aflevering", "")) != id:                 # aan de kant zetten lukt niet: het toestel is vol
+			vraag("ophalen", {"vol": true})
+			return
+		if not lag: hoe = "nieuw"
+	if hoe == "nieuw":
+		Staat.begin_opnieuw()
+		Staat.verhaal = {"aflevering": id}
+		if verhalen().size() < 2: Staat.boek.erase("speler")          # geen blad met verhalen waar je een ander dier kunt kiezen: dan vraagt het spel het weer
+	elif str(Staat.boek.get("speler", "")) != "" and str(Staat.verhaal.get("speler", "")) != "":      # je dier blijft je dier
+		Staat.verhaal = Staat.verhaal.merged({"speler": Staat.boek["speler"]}, true)
+	Platen.zet_jaar("")                                     # de wereld zegt straks zelf welk jaargetijde het is
+	begin_verhaal()
+
+## Zorgt dat alles van een aflevering open is. Een nieuw verhaal begint intussen met "vorige keer in Klaverdal" (scherm `vorige`): dat heeft genoeg
+## aan het eerste pakket. Pas als dat uit is en het pakket er nog niet is, komt het blad `ophalen`.
+func _haal(id: String, nieuw := false) -> bool:
+	var nodig := Pakket.van(id)
+	if nodig.all(Pakket.open): return true
+	Pakket.zorg(nodig)
+	if nieuw and bestaat("vorige"):
+		var s := await ga("vorige", {"aflevering": id})
+		if s != null and s.get("af") != true: await s.klaar      # hij kan al klaar zijn voor de overgang om is; dan is `af` waar
+		al_gezien = id
+	if nodig.all(Pakket.open): return true
+	return bool((await vraag("ophalen", {"pakketten": nodig})).get("goed", false))
+
+## De pagina ging open midden in een latere aflevering: open haar pakketten alvast, en geef de titel dan haar jaargetijde.
+func _alvast_open(id: String) -> void:
+	var nodig := Pakket.van(id)
+	if nodig.is_empty() or not await Pakket.zorg(nodig, Callable(), true) or naam != "titel" or _wisselt or blad() != null or verhaal != null: return
+	if str(Staat.verhaal.get("aflevering", "")) != id: return      # het kind koos intussen een ander verhaal
+	var a := Aflevering.laad(id)
+	if a == null: return
+	Platen.zet_jaar(str(a.tijd(Staat.plek).get("jaar", "")))
+	if Platen.jaar != "": ga("titel")
+
 ## Begin het verhaal. Het is een Node met `speel()`, die zelf schermen en bladen vraagt.
 func begin_verhaal(pad := VERHAAL) -> void:
 	if OS.is_debug_build() and Brug.uit_adres("verhaal") == "proef": pad = PROEFVERHAAL
 	stop_verhaal()
+	var id := verhaal_nu()
+	if pad == VERHAAL and not Pakket.van(id).all(Pakket.open) and not await _haal(id): return      # we staan nog op de titel
 	verhaal = (load(pad) as GDScript).new()
 	add_child(verhaal)
 	verhaal.call("speel")
@@ -203,6 +272,14 @@ func stop_verhaal() -> void:
 static func zaad() -> int:
 	var z := Brug.uit_adres("zaad") if proef else ""
 	return int(z) if z.is_valid_int() else randi()
+
+## Wat een proef in het adres mag zetten: ?lot=dader:knol  ?dal=kleur:roze,wagon:stille_sok  ?verhaal=aflevering3  ?klaar=aflevering1,aflevering2
+func _lees_adres() -> void:
+	if Brug.uit_adres("lot") != "": Aflevering.dwing = lees_lot(Brug.uit_adres("lot"))
+	if Brug.uit_adres("dal") != "": Dal.dwing = lees_lot(Brug.uit_adres("dal"))
+	if Brug.uit_adres("verhaal") != "": dwing = Brug.uit_adres("verhaal").split(",", false)
+	for id in Brug.uit_adres("klaar").split(",", false):
+		if Staat.klaar_met(id).is_empty(): Staat.boek.get_or_add("klaar", {})[id] = {"keer": 1, "lintjes": 3, "speler": "hond"}
 
 ## "dader:knol,meel:ruil" -> {"dader": "knol", "meel": "ruil"}. Uit ?lot= in een proef; Aflevering.loot() houdt zich eraan.
 static func lees_lot(tekst: String) -> Dictionary:
@@ -221,8 +298,12 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			var f := size.x / maxf(1.0, float(b.get("breed", size.x)))
 			for i in 4: randen[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
 			randen_veranderd.emit()
-		"ga": if OS.is_debug_build(): ga(str(b.get("naam")), b.get("gegevens", {}))
-		"open": if OS.is_debug_build(): leg_op(str(b.get("naam")), b.get("gegevens", {}))
+		"ga", "open":
+			if not OS.is_debug_build(): return
+			await Pakket.zorg(["kaal"])                     # de dieren zonder pak zitten niet in het spel; een proef vraagt er wel om
+			if soort == "ga": ga(str(b.get("naam")), b.get("gegevens", {}))
+			else: leg_op(str(b.get("naam")), b.get("gegevens", {}))
+		"doe": if OS.is_debug_build() and verhaal != null: verhaal.call("doe", b.get("gevolgen", []))      # alsof het verhaal dit laat gebeuren
 		"ping": Brug.stuur("pong", {"nr": b.get("nr", 0)})
 
 ## De terugknop: eerst het blad, dan het scherm, en anders naar de titel. Het spel sluit nooit.

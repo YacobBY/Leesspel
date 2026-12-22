@@ -42,6 +42,14 @@ const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  
   } else { proef('wie tikt, tikt ook hier', naam.fase === 'tikken', naam.fase); await spel.tik('zin1'); }
   const m = await spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 30000, 'het verhaal begint');
   proef('en het verhaal begint', m.plek === 'markt', `${m.plek}, na ${t()}`);
+  // Een pakket van een later verhaal: komt het heel binnen, met de goede inhoud, en blijft het op het toestel?
+  const pak = await page.evaluate(async () => {
+    const { LOS } = await import('./bestanden.js'), n = Object.keys(LOS || {}).find((x) => x.startsWith('p-dal'));
+    if (!n) return null;
+    const a = await fetch(n), b = (await a.arrayBuffer()).byteLength, ligt = (await (await caches.open('leesspel-bestanden')).keys()).some((k) => k.url.includes(n));
+    return { naam: n, status: a.status, bytes: b, ligt };
+  }).catch((e) => ({ status: 0, fout: String(e) }));
+  if (pak) proef('een pakket van een later verhaal komt binnen en blijft liggen', pak.status === 200 && pak.ligt, JSON.stringify(pak));
   const mis = () => [...spel.fouten.filter((f) => !/^\s|^WARNING/.test(f)), ...spel.regels.map((r) => r.r).filter((r) => /andere inhoud/.test(r))];      // = het publiceren veranderde een bestand
   await wacht(2500);                                       // de browser schrijft de opslag niet meteen weg
   await spel.herlaad(); proef('na herladen staat er "Verder spelen"', !!(await spel.stand()).knoppen.verder); await kiek('verder');

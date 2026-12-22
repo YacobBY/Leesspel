@@ -24,7 +24,7 @@ func test_elk_dier_in_elk_gevoel() -> void:
 			for woorden: int in [1, 5, 12]:
 				waar(Geluid.dier(w, g, woorden) and Geluid.praat(), "%s %s %d" % [w, g, woorden])
 				waar(_duur() > 0.25 and _duur() <= 2.15, "%s %s duurt %.2f s" % [w, g, _duur()])
-	waar(not Geluid.dier("draak", "blij") and not Geluid.praat(), "wie er niet is zegt niets")
+	waar(not Geluid.dier("eenhoorn", "blij") and not Geluid.praat(), "wie er niet is zegt niets")
 	Geluid.zwijg()
 
 func test_elke_zin_uit_het_verhaal() -> void:

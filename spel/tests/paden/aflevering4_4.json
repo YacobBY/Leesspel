@@ -1,0 +1,508 @@
+{
+ "aflevering": "aflevering4",
+ "lot": {
+  "dal.bezoek": "kluit",
+  "droom": "knol",
+  "tweede": "flap",
+  "vos": "molen",
+  "loop": "plas"
+ },
+ "zetten": [
+  {
+   "zet": "pak vos@molen",
+   "vlaggen": [
+    "begin_klaar"
+   ],
+   "tas": [
+    "sleuteltje",
+    "vos"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dons@markt",
+   "vlaggen": [
+    "begin_klaar"
+   ],
+   "tas": [
+    "sleuteltje",
+    "vos"
+   ],
+   "gesprek": "dons.hub"
+  },
+  {
+   "zet": "kies dons.hub.bed",
+   "vlaggen": [
+    "begin_klaar",
+    "kring_klaar"
+   ],
+   "tas": [
+    "glas",
+    "sleuteltje",
+    "vos"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat knol@vijver",
+   "vlaggen": [
+    "begin_klaar",
+    "kring_klaar"
+   ],
+   "tas": [
+    "glas",
+    "sleuteltje",
+    "vos"
+   ],
+   "gesprek": "knol.hub"
+  },
+  {
+   "zet": "kies knol.hub.mee",
+   "vlaggen": [
+    "begin_klaar",
+    "droom_klaar",
+    "kring_klaar"
+   ],
+   "tas": [
+    "glas",
+    "sleuteltje",
+    "vos"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat knol@moestuin",
+   "vlaggen": [
+    "begin_klaar",
+    "droom_klaar",
+    "kring_klaar",
+    "touw_los"
+   ],
+   "tas": [
+    "glas",
+    "sleuteltje",
+    "touw",
+    "vos"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "geef vos aan beerwiel@holleboom",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "kring_klaar",
+    "touw_los"
+   ],
+   "tas": [
+    "glas",
+    "sleuteltje",
+    "tandwiel",
+    "touw"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "uitgang ruine>sterrenwacht",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "kring_klaar",
+    "sterbord_gelezen",
+    "touw_los"
+   ],
+   "tas": [
+    "glas",
+    "sleuteltje",
+    "tandwiel",
+    "touw"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik glas op sterrenwacht/kijker",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "kring_klaar",
+    "sterbord_gelezen",
+    "touw_los"
+   ],
+   "tas": [
+    "sleuteltje",
+    "tandwiel",
+    "touw"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik touw op sterrenwacht/kijker",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "kring_klaar",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los"
+   ],
+   "tas": [
+    "sleuteltje",
+    "tandwiel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik tandwiel op sterrenwacht/kijker",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "kring_klaar",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wiel_erin"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": "kijken.kies"
+  },
+  {
+   "zet": "kies kijken.kies.sok",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "kring_klaar",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wiel_erin"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": "kijken.blijft"
+  },
+  {
+   "zet": "kies kijken.blijft.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "kring_klaar",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wiel_erin",
+    "zon_gezien"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat mol@molen",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "kring_klaar",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wiel_erin",
+    "zon_gezien"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_binnen"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik steen_binnen op sterrenwacht/sterrenbord",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "kring_klaar",
+    "rijm_gelezen",
+    "rijm_goed",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "ochtend.rol"
+  },
+  {
+   "zet": "kies ochtend.rol.leeuw",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "kring_klaar",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "ochtend.ja"
+  },
+  {
+   "zet": "kies ochtend.ja.ja",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "ochtend.kies"
+  },
+  {
+   "zet": "kies ochtend.kies.licht",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "ochtend.voortaan"
+  },
+  {
+   "zet": "kies ochtend.voortaan.ja",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "stuk_klaar",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": "thuis.regel"
+  },
+  {
+   "zet": "kies thuis.regel.koek",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "stuk_klaar",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": "thuis.zo"
+  },
+  {
+   "zet": "kies thuis.zo.ja",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "regel_gekozen",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "stuk_klaar",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": "thuis.kies"
+  },
+  {
+   "zet": "kies thuis.kies.zwijg",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "regel_gekozen",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "stuk_klaar",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": "thuis.hele"
+  },
+  {
+   "zet": "kies thuis.hele.ja",
+   "vlaggen": [
+    "akten_klaar",
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "koning_gekozen",
+    "kring_klaar",
+    "regel_gekozen",
+    "rijm_gelezen",
+    "rijm_goed",
+    "rol_leeuw",
+    "slot_klaar",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "stuk_klaar",
+    "touw_erin",
+    "touw_los",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "over": "Wat niet in het eerste pakket (index.pck) zit. Dit is de enige lijst: gereedschap/spel/toets_pakketten.mjs keurt hem en schrijft de uitzonderingen in export_presets.cfg, export.sh maakt de pakketten, kern/pakket.gd haalt ze op. Een * is alles, ook een /; {a,b} = een van die. 'lijst:geluid/x.json' = dat bestand, en alles wat er onder 'bestanden' in staat.",
+ "pakketten": {
+  "taal": ["geluid/taal.bin"],
+  "woorden-aflevering1": ["verhaal/aflevering1/stemmen/*"],
+  "kleren-hond": ["beeld/kleren/*/hond.*"],
+  "kleren-poes": ["beeld/kleren/*/poes.*"],
+  "kleren-konijn": ["beeld/kleren/*/konijn.*"],
+  "kleren-vos": ["beeld/kleren/*/vos.*"],
+  "kleren-muis": ["beeld/kleren/*/muis.*", "beeld/kleren/*/portret.*"],
+  "p-dal": ["plekken/station/*", "plekken/moeras/*", "plekken/ruine/*", "plekken/sneeuwtop/*", "plekken/sterrenwacht/*", "plekken/tunnel/*", "plekken/wagon/*",
+   "beeld/{dieren,portretten}/{egel,uil,uil@sterrenkijker,gans@opa,hond@stationschef,kangoeroe@kermisbaas,konijn@schatzoeker,poes@imker,poes@molenaar,vos@boswachter,das,draak,schaap@dot}.*", "beeld/portretten/{boem,mol}.*", "beeld/dal*", "beeld/{slaap,plakboek_beestjes,plakboek_platen,plakboek_slee}.*",
+   "geluid/sfeer/{trein,moeras,sneeuw}.ogg", "lijst:geluid/geluid_dal.json", "geluid/taal_dal.*"],
+  "p-herfst": ["jaargetijden/herfst/*", "jaargetijden/blad/*"],
+  "p-winter": ["jaargetijden/winter/*", "jaargetijden/binnensneeuw/*"],
+  "p-lente": ["jaargetijden/lente/*", "jaargetijden/blad_lente/*"],
+  "p-afl2": ["verhaal/aflevering2/*", "beeld/afl2.*", "beeld/lijn*", "lijst:geluid/geluid_afl2.json", "geluid/taal_afl2.*"],
+  "p-afl3": ["verhaal/aflevering3/*", "beeld/afl3*", "beeld/slee*", "lijst:geluid/geluid_afl3.json", "geluid/taal_afl3.*"],
+  "p-afl4": ["verhaal/aflevering4/*", "beeld/{afl4,kijkrond}.*", "beeld/{dieren,portretten}/{beer@wiel,mol@slaap}.*", "lijst:geluid/geluid_afl4.json", "geluid/taal_afl4.*"],
+  "p-afl5": ["verhaal/aflevering5/*", "beeld/{afl5,koor,kikkers}.*", "beeld/portretten/{hik,piep}.*", "lijst:geluid/geluid_afl5.json", "geluid/taal_afl5.*"],
+  "p-afl6": ["verhaal/aflevering6/*", "beeld/{afl6,stenen}.*", "beeld/dieren/mol.*", "beeld/{dieren,portretten}/{mol@lamp,gans@dons_bril}.*", "plekken/hol/*", "lijst:geluid/geluid_afl6.json", "geluid/taal_afl6.*"],
+  "p-proef2": ["verhaal/proef2/*"],
+  "kaal": ["beeld/{dieren,portretten}/{hond,poes,konijn,vos,gans,kangoeroe,muis}.png"]
+ },
+ "afleveringen": {
+  "aflevering2": ["p-dal", "p-herfst", "p-afl2"],
+  "aflevering3": ["p-dal", "p-herfst", "p-winter", "p-afl3"],
+  "aflevering4": ["p-dal", "p-winter", "p-afl4"],
+  "aflevering5": ["p-dal", "p-lente", "p-afl5"],
+  "aflevering6": ["p-dal", "p-afl6"],
+  "proef2": ["p-dal", "p-herfst", "p-proef2"]
+ }
+}

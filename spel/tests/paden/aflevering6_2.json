@@ -1,0 +1,614 @@
+{
+ "aflevering": "aflevering6",
+ "lot": {
+  "dal.dader": "dommel",
+  "spoor": "moestuin",
+  "hobbels": "donker",
+  "legt": "2"
+ },
+ "zetten": [
+  {
+   "zet": "weg begin",
+   "vlaggen": [],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik wagon/stenen3",
+   "vlaggen": [],
+   "tas": [
+    "groetstenen",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik groetstenen op markt/mat",
+   "vlaggen": [
+    "gegroet"
+   ],
+   "tas": [
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik markt/putstenen",
+   "vlaggen": [
+    "gegroet",
+    "lade_er"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik moestuin/spoorstenen",
+   "vlaggen": [
+    "gegroet",
+    "lade_er",
+    "st_a"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik kermis/spoorstenen",
+   "vlaggen": [
+    "gegroet",
+    "lade_er",
+    "st_a",
+    "st_b"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik station/spoorstenen",
+   "vlaggen": [
+    "gegroet",
+    "lade_er",
+    "st_a",
+    "st_b",
+    "st_p"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "uitgang station>tunnel",
+   "vlaggen": [
+    "gegroet",
+    "lade_er",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik tunnel/donker",
+   "vlaggen": [
+    "gegroet",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik tunnel/kar_dwars",
+   "vlaggen": [
+    "gegroet",
+    "kar_weg",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik tunnel/gat",
+   "vlaggen": [
+    "gat_groot",
+    "gegroet",
+    "kar_weg",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat mol@hol",
+   "vlaggen": [
+    "gat_groot",
+    "gegroet",
+    "kar_weg",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": "lamp.hub"
+  },
+  {
+   "zet": "kies lamp.hub.zak",
+   "vlaggen": [
+    "gat_groot",
+    "gegroet",
+    "kar_weg",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": "lamp.hub"
+  },
+  {
+   "zet": "kies lamp.hub.slot",
+   "vlaggen": [
+    "doos_gezien",
+    "gat_groot",
+    "gegroet",
+    "kar_weg",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade",
+    "sleuteltje"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik sleuteltje op hol/doos",
+   "vlaggen": [
+    "adres_gelezen",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "doos_gezien",
+    "doos_open",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "kar_weg",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik hol/kast",
+   "vlaggen": [
+    "adres_gelezen",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "doos_gezien",
+    "doos_open",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik hol/haak_1",
+   "vlaggen": [
+    "adres_gelezen",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "doos_gezien",
+    "doos_open",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": "mol.hoed"
+  },
+  {
+   "zet": "kies mol.hoed.ja",
+   "vlaggen": [
+    "adres_gelezen",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "doos_gezien",
+    "doos_open",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": "mol.boven"
+  },
+  {
+   "zet": "kies mol.boven.mee",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "doos_gezien",
+    "doos_open",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": "vier.kan"
+  },
+  {
+   "zet": "kies vier.kan.fluiten",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "dal_las",
+    "doos_gezien",
+    "doos_open",
+    "feest_begint",
+    "feest_gevierd",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kan_gezegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak",
+    "woorden_thuis"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dons@strand",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "dal_las",
+    "doos_gezien",
+    "doos_open",
+    "feest_begint",
+    "feest_gevierd",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kan_gezegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak",
+    "woorden_thuis"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": "feest.moe"
+  },
+  {
+   "zet": "kies feest.moe.ja",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "dal_las",
+    "doos_gezien",
+    "doos_open",
+    "feest_begint",
+    "feest_gevierd",
+    "feest_klaar",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kan_gezegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak",
+    "wind_slaapt",
+    "woorden_thuis"
+   ],
+   "tas": [
+    "lade"
+   ],
+   "gesprek": "ochtend.post"
+  },
+  {
+   "zet": "kies ochtend.post.ja",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "dal_las",
+    "doos_gezien",
+    "doos_open",
+    "feest_begint",
+    "feest_gevierd",
+    "feest_klaar",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kan_gezegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "post_gehad",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak",
+    "wind_slaapt",
+    "woorden_thuis"
+   ],
+   "tas": [
+    "lade",
+    "postbrief"
+   ],
+   "gesprek": "ochtend.woord"
+  },
+  {
+   "zet": "kies ochtend.woord.thuis",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "dal_las",
+    "doos_gezien",
+    "doos_open",
+    "feest_begint",
+    "feest_gevierd",
+    "feest_klaar",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kan_gezegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "post_gehad",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak",
+    "wind_slaapt",
+    "woorden_thuis"
+   ],
+   "tas": [
+    "lade",
+    "postbrief"
+   ],
+   "gesprek": "ochtend.zo"
+  },
+  {
+   "zet": "kies ochtend.zo.ja",
+   "vlaggen": [
+    "adres_gelezen",
+    "boven",
+    "brief_1_gelezen",
+    "brief_2_gelezen",
+    "brieven_gelezen",
+    "dal_las",
+    "doos_gezien",
+    "doos_open",
+    "feest_begint",
+    "feest_gevierd",
+    "feest_klaar",
+    "gat_groot",
+    "gegroet",
+    "gelegd",
+    "helm_gekregen",
+    "hoed_gekozen",
+    "kan_gezegd",
+    "kar_weg",
+    "kast_open",
+    "lade_er",
+    "lampjes_aan",
+    "licht_aan",
+    "naam_gelezen",
+    "post_gehad",
+    "slot_klaar",
+    "st_a",
+    "st_b",
+    "st_p",
+    "tunnel_open",
+    "weet_zak",
+    "wind_slaapt",
+    "woorden_thuis"
+   ],
+   "tas": [
+    "lade",
+    "postbrief"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

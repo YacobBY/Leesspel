@@ -10,6 +10,8 @@ extends Control
 ##   p.zet_tekst("Hier hoort een zwengel in.", "komma", "tas/zwengel")      # met een plaatje uit beeld/gemeen erbij
 ##   p.zet_tekst("de takel")                       # een kaartje met de naam van een ding;  zet_tekst("") ruimt op
 ##   p.draai_molentje(6)      p.wip_maatje(true)      p.laat_los()
+##   p.rammel(["steen_door"])                      dit voorwerp schudt in zijn vakje: hier kun je er iets mee
+##   p.toon_kast("slaapmuts")                      even een knop van de kleerkast, met wat je net kreeg; zonder naam wat je nu op hebt
 ##
 ## Een voorwerp pak je met een tik uit zijn vakje, of je sleept het zo naar een dier of ding: dan is het in een beweging gebruikt.
 ## Een brief in de tas die nog niet gelezen is (de fles) gaat bij de eerste tik open. Een tik op het molentje laat het maatje
@@ -23,6 +25,7 @@ signal kaart()
 signal boekje()
 signal menu()
 signal vast(soort: String)
+signal kast(drager: String, soort: String)      ## naar de kleerkast
 signal hoe()                       ## het lampje: voorlezen of tikken?
 
 const PX := PixelVak.PX
@@ -33,6 +36,8 @@ const STAP_VOL := 64.0             ## bij meer: dan steekt het zesde vakje er ha
 const HOOG_GENOEG := 232.0         ## is er onder het toneel zoveel ruimte, dan staan `kijk` en het molentje op een eigen rij
 const LAAG := 150.0                ## minder ruimte dan dit neemt het paneel niet
 const TEKST_S := 60.0              ## zo lang blijft een zin van het maatje hoogstens staan
+const KAST_S := 8.0                ## zo lang blijft de knop van de kast staan
+const RAMMEL_S := 2.6              ## s tussen twee keer rammelen
 const STEEK := 14.0                ## zover komt een gepakt voorwerp uit zijn vakje
 
 const DOEK := Color("e6c49b")      ## de stof van de tas
@@ -69,6 +74,10 @@ var _zeg := Zegvak.new()
 var _lampje := Lampje.new()
 var _zweef := TextureRect.new()    ## wat er aan je vinger hangt
 var _boven: Array[Button] = []
+var _kast := Button.new()
+var _kast_van := ["speler", "hoofd"]
+var _kast_tot := 0.0
+var _rammelt: Array = []
 
 # ------------------------------------------------------------------ hulpjes, ook voor het boekje en de kaart
 
@@ -87,8 +96,19 @@ static func aflevering() -> Aflevering:
 static var _los: Aflevering
 
 ## Een plaat uit beeld/gemeen, of null zonder gemopper als die er nog niet is.
+## "kleed/slaapmuts" is het plaatje uit de kleerkast.
 static func plaat(naam: String) -> Platen.Plaat:
+	if naam.begins_with("kleed/"): return _kleedplaat(naam.trim_prefix("kleed/"))
 	return Platen.plaat("gemeen", naam) if Platen.heeft("gemeen", naam) else null
+
+static func _kleedplaat(id: String) -> Platen.Plaat:
+	var t := Kleren.icoon(id)
+	if t == null: return null
+	var p := Platen.Plaat.new()
+	p.tex = AtlasTexture.new()
+	p.tex.atlas = t
+	p.tex.region = Rect2(Vector2.ZERO, t.get_size())
+	return p
 
 ## Tekent een plaat uit beeld/gemeen met zijn midden op `midden`, in de pixels van de wereld. false = die plaat is er niet.
 static func teken(doek: CanvasItem, naam: String, midden: Vector2, kleur := Color.WHITE) -> bool:
@@ -185,6 +205,15 @@ func _ready() -> void:
 		add_child(k)
 		pictogram(k, r[1], str(r[0]).left(1).to_upper())
 		_boven.append(k)
+	_kast.name = "kast"
+	_kast.theme_type_variation = "Rond"
+	_kast.size = Vector2(56, 56)
+	_kast.pressed.connect(func() -> void:
+		Geluid.speel("tas_open")
+		_kast.hide()
+		kast.emit(_kast_van[0], _kast_van[1]))
+	_kast.hide()
+	add_child(_kast)
 	Staat.tas_veranderd.connect(_ververs)
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	resized.connect(_leg)
@@ -243,6 +272,7 @@ func _leg() -> void:
 	_boven[0].position = Vector2(r[0] + 8.0, r[1] + 8.0)
 	_boven[1].position = Vector2(size.x - r[2] - 112.0, r[1] + 8.0)
 	_boven[2].position = Vector2(size.x - r[2] - 56.0, r[1] + 8.0)
+	_kast.position = Vector2(size.x - r[2] - 64.0, r[1] + 64.0)      # onder de knop van de kaart: daar ligt nooit iets overheen
 	_zeg.zet_plek(links + 78.0, size.x - MARGE - links - 78.0, _rand_y - 8.0)
 	_bouw_rij()
 
@@ -431,8 +461,37 @@ func molentje_draait() -> bool:
 func wip_maatje(aan: bool) -> void:
 	_wip = aan
 
+## Wat er nu rammelt (Aflevering.rammelt).
+func rammel(ids: Array) -> void:
+	_rammelt = ids
+
+func toon_kast(id := "") -> void:
+	if id != "": _kast_van = ["speler" if Kleren.past("speler", id) else "komma", str(Kleren.stuk(id).get("soort", "hoofd"))]
+	else:
+		_kast_van = ["speler", "hoofd"]
+		var aan := Kleren.draagt("speler")
+		id = str(aan.get("hoofd", aan.get("hals", "halsdoek")))
+	for k in _kast.get_children():
+		_kast.remove_child(k)
+		k.queue_free()
+	var t := TextureRect.new()
+	t.texture = Kleren.icoon(id)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.size = Vector2(32, 32) * PX
+	t.position = (_kast.size - t.size) * 0.5
+	_kast.add_child(t)
+	_kast.show()
+	_kast_tot = _tijd + KAST_S
+	if Hoofd.rust: return
+	Geluid.speel("plop")
+	_kast.pivot_offset = _kast.size * 0.5
+	_kast.scale = Vector2(0.4, 0.4)
+	create_tween().tween_property(_kast, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
 func stand() -> Dictionary:
-	return {"hand": hand, "paneel": _zeg.tekst, "wipt": _wip, "molentje": molentje_draait()}
+	return {"rammelt": _rammelt, "hand": hand, "paneel": _zeg.tekst, "wipt": _wip, "molentje": molentje_draait()}
 
 func _input(e: InputEvent) -> void:
 	if not _blijft and _is_tik(e) and is_visible_in_tree() and Hoofd.nu.blad() == null: _tekst_tot = minf(_tekst_tot, _tekst_uit)
@@ -442,6 +501,12 @@ func _process(delta: float) -> void:
 	_knik = maxf(0.0, _knik - delta)
 	if _tijd > _tekst_tot and not Hoofd.rust: _rust_tekst()
 	_kop.zet_stand(_tijd, _wip, _knik)
+	if _kast.visible and _tijd > _kast_tot and not Hoofd.rust: _kast.hide()
+	if _rammelt.is_empty(): return
+	var t := fmod(_tijd, RAMMEL_S)
+	var schud := roundf(sin(t * 50.0)) if t < 0.5 else 0.0                   # het maatje kijkt ernaar en knikt
+	if schud != 0.0: _knik = maxf(_knik, 0.3)
+	for id in _rammelt: if _vakje(id) != null: _vakje(id).schud = schud
 
 # ------------------------------------------------------------------ tekenen
 
@@ -503,6 +568,11 @@ class Vakje extends Button:
 	var id := ""
 	var nr := 0
 	var plaat_ := ""
+	var schud := 0.0:                   ## kunstpixels opzij: het rammelt
+		set(w):
+			if w == schud: return
+			schud = w
+			queue_redraw()
 	var leeg := false:                  ## het hangt aan je vinger
 		set(w):
 			leeg = w
@@ -554,7 +624,7 @@ class Vakje extends Button:
 		if not aan: PixelVak._vorm(ci, Rect2(binnen.position, Vector2(binnen.size.x, 6.0 * PX)), BINNEN.lerp(Stijl.RAND, 0.45), 3)
 		var omhoog := roundf(_op * (STEEK - 3.0) / PX) * PX
 		if id != "" and not leeg:
-			var m := Vector2(size.x * 0.5, size.y * 0.5 - 3.0 * PX - omhoog)
+			var m := Vector2(size.x * 0.5 + schud * PX, size.y * 0.5 - 3.0 * PX - omhoog)
 			if not Paneel.teken(self, "tas/" + plaat_, m):
 				draw_string(Stijl.KNOP, Vector2(4.0, m.y + 6.0), str(get_meta("naam", id)).get_slice(" ", 1).left(6), HORIZONTAL_ALIGNMENT_CENTER, size.x - 8.0, 14, Stijl.INKT if aan else Stijl.PAPIER)
 		# de voorkant van het vakje, met een stiksel; wat erin zit staat erachter

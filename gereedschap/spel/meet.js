@@ -66,15 +66,16 @@ function maten(map) {
   if (foto) fs.mkdirSync(foto, { recursive: true });
   const m = { machine: `${os.hostname()} ${os.cpus()[0].model} (${os.cpus().length})`, browser, cpu: +opt('cpu', 1), oor, map, datum: new Date().toISOString().slice(0, 16), belasting: os.loadavg()[0].toFixed(1) };
   m.maten = maten(map);
-  let bytes = 0;
+  const gehaald = new Set(); let bytes = 0, beeld = 0;       // beeld = alles voor het eerste beeld: zonder het oor en zonder de pakketten, die komen daarna, en elk bestand een keer (sw.js haalt de kleine nog eens, voor zijn kast)
   const spel = await start({ map, oor, wav: opt('wav'), browser, toestel: opt('toestel'), gl: opt('gl'), cpu: +opt('cpu', 1), rem: +opt('rem', 0), gzip: true, kas: 600, zichtbaar: vlag('zichtbaar'), vraag: { stil: 1, lot: 'dader:knol', ...(opt('scherp') ? { scherp: opt('scherp') } : {}) },
-    serverlog: (r) => { bytes += r.bytes; } });
+    serverlog: (r) => { bytes += r.bytes; if (!/\/oor\/|\.pck\.gz/.test(r.naam) && !gehaald.has(r.naam)) { gehaald.add(r.naam); beeld += r.bytes; } } });
   const { page } = spel, klok = async (f) => { const t = Date.now(); await f(); return Date.now() - t; };
   const kiek = (n) => foto && spel.foto(path.join(foto, n + '.png'));
   let reden = null;
   try {
     const leeg = await geheugen(spel);
     m.laden = { 'eerste keer tot titel ms': await klok(async () => { await spel.open(); await spel.begonnen(); }) };
+    m.laden['eerste beeld miljoen bytes'] = Math.round(beeld / 1e4) / 100;
     if (oor !== 'geen') {
       m.laden['tot het oor klaar is ms'] = m.laden['eerste keer tot titel ms'] + await klok(() => spel.tot((s) => ['klaar', 'geen'].includes(s.oor.nu), 180000, 'het oor is klaar of mislukt'));
       const s = await spel.stand(); m.oorstand = { nu: s.oor.nu, draden: s.oor.draden, reden: s.oor.reden };
@@ -154,7 +155,7 @@ function maten(map) {
   zet('beeldtijd luisteren, p95', m['beeld ms']?.luisteren?.p95, 40, 'ms');
   zet(oor === 'echt' ? 'geheugen met oor' : 'geheugen zonder oor', mem, oor === 'echt' ? 1126 : 614, 'MB');
   if (eind) zet('groei door plekwissels', eind - g['na drie plekken'].samen, 30, 'MB');
-  zet('index.pck', m.maten['index.pck'], 12, 'MB'); zet('eerste bezoek', m.laden?.['eerste bezoek MB'], 60, 'MB');
+  zet('eerste beeld, door gzip', m.laden?.['eerste beeld miljoen bytes'], 11.2, 'miljoen bytes'); zet('index.pck', m.maten['index.pck'], 12, 'MB'); zet('eerste bezoek', m.laden?.['eerste bezoek MB'], 60, 'MB');
   const { maten: _m, laden, geheugen: _g, 'beeld ms': b, 'plekwissel ms': p, ...kop } = m;
   console.log(kop); console.log('groot (MB)', m.maten); console.log('laden', laden); console.log('plekwissel (ms)', p); console.log('beeldtijd (ms)'); console.table(b); console.log('geheugen (MB)'); console.table(g);
   for (const r of grens) console.log(`${r[0].padEnd(8)} ${r[1].padEnd(28)} ${r[2].padEnd(12)} ${r[3]}`);

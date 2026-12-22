@@ -38,6 +38,22 @@ func test_daarna_kiest_het_kind() -> void:
 	gelijk(_uit, [{"keuze": 1, "hoe": "gelezen", "id": "weg"}], "met de id van de keuze")
 	ruim_op()
 
+func test_wie_slaapt_houdt_zijn_ogen_dicht() -> void:
+	var h := await hoofd()
+	var b := _open(h, {"met": "dons", "slaapt": true, "zeg": [["a", "dons", "slaap", "Zzz. Mijn bril."], ["b", "komma", "blij", "Zij praat in haar slaap."]], "kies": [{"id": "dag", "zin": ["k", "Slaap lekker, oma!"]}]})
+	var p: PratendPortret = b.get("_portretten")["dons"]
+	b.call("_verder")
+	gelijk(p.gevoel, "slaap", "ook als Komma praat")
+	b.call("_op_gebeurt", "goed")
+	gelijk(p.gevoel, "slaap", "ook als het kind haar iets voorleest")
+	ruim_op()
+
+func test_een_zelfgekozen_naam_op_het_kaartje() -> void:
+	var h := await hoofd()
+	var b := h.leg_op("gesprek", {"figuren": FIG.merged({"draak": {"naam": "{draak}", "dier": "draak", "portret": "draak"}}), "zin": "Ik blaas zacht.", "wie": "draak"})
+	gelijk(b.stand()["naam"], "Lauw", "geen haakjes in beeld")
+	ruim_op()
+
 func test_weggaan_kan_altijd() -> void:
 	var h := await hoofd()
 	_open(h, {"zin": "Hoi!", "wie": "dons"})

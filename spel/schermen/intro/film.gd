@@ -68,7 +68,7 @@ var _klavers: Array[Sprite2D] = []
 func begin(dal_: Node2D, speler_: String) -> void:
 	dal = dal_
 	speler = speler_
-	_nacht = load(dal.NACHT)                                # achter het doek, dan hapert het straks niet
+	_nacht = Platen._textuur(dal.NACHT)                                # achter het doek, dan hapert het straks niet
 	dal.add_child(self)
 	for i in 2:
 		var s := Sprite2D.new()

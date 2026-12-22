@@ -17,7 +17,7 @@ exec 9>"$KLAD/slot"
 flock 9
 timeout 300 "$GODOT" --headless --import --path "$PROJ" > "$WERK/import.log" 2>&1
 flock -s 9
-timeout "${LEES_TEST_TIJD:-240}" "$GODOT" --headless --path "$PROJ" --script res://tests/run_tests.gd > "$WERK/test.log" 2>&1; code=$?
+timeout "${LEES_TEST_TIJD:-600}" "$GODOT" --headless --path "$PROJ" --script res://tests/run_tests.gd > "$WERK/test.log" 2>&1; code=$?
 cat "$WERK/test.log"
 motor=$(grep -E '^(USER )?(SCRIPT )?ERROR:' "$WERK/test.log" | grep -vc 'at exit')      # letters in het thema blijven tot het eind; dat is geen fout
 verwacht=$(sed -n 's/^verwachte motorfouten: \([0-9]*\)$/\1/p' "$WERK/test.log" | tail -1)

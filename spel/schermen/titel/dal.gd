@@ -89,7 +89,7 @@ func begin(waait_: bool, lintjes := 3) -> void:
 	wind = float(waait)
 	_wind_doel = wind
 	add_child(_dal)
-	_dag = _plaat(load(MAP + "dal.png"), _dal)
+	_dag = _plaat(Platen._textuur(MAP + "dal.png"), _dal)
 	_nacht = _plaat(null, _dal)
 	_nacht.visible = false
 	_dal.add_child(_hemel)
@@ -97,7 +97,7 @@ func begin(waait_: bool, lintjes := 3) -> void:
 	_dal.add_child(_los)
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP + "dingen.json"))
 	_platen = d["platen"]
-	_tex = load(MAP + "dingen.png")
+	_tex = Platen._textuur(MAP + "dingen.png")
 	_o = Vector2(d["oorsprong"][0], d["oorsprong"][1])
 	for w: Array in WOLKEN:
 		var s := _plaat(null, _los)
@@ -118,7 +118,7 @@ func begin(waait_: bool, lintjes := 3) -> void:
 	_licht.voor = true
 	_dal.add_child(_licht)
 	_dal.add_child(_strepen)
-	_heuvel = _plaat(load(MAP + "heuvel.png"), self)
+	_heuvel = _plaat(Platen._textuur(MAP + "heuvel.png"), self)
 	_heuvel.position = Vector2(0, HEUVEL)
 	var onder := _plaat(_heuvel.texture, _heuvel)       # een heel hoog scherm: dezelfde heuvel nog eens, ondersteboven
 	onder.flip_v = true
@@ -205,7 +205,7 @@ func zet_wind(sterk: float, in_s := 0.0) -> void:
 	waait = sterk > 0.0
 
 func zet_nacht(donker: float, in_s := 0.0) -> void:
-	if donker > 0.0 and _nacht.texture == null: _nacht.texture = load(NACHT)
+	if donker > 0.0 and _nacht.texture == null: _nacht.texture = Platen._textuur(NACHT)
 	_nacht_doel = donker
 	_nacht_stap = absf(donker - nacht) / in_s if in_s > 0.0 else INF
 	if in_s <= 0.0:
@@ -373,7 +373,7 @@ func staan_stil() -> bool:
 	return wind <= 0.02 and not is_nan(_rust) and absf(_draai) < 0.4 and absf(_hoek - _rust) < 0.5
 
 func _draw() -> void:
-	if rij < 0.0: draw_rect(Rect2(0, rij - 4.0, BREED, 6.0 - rij), LUCHT[0].lerp(LUCHT[1], nacht))
+	if rij < 0.0: draw_rect(Rect2(0, rij - 4.0, BREED, 6.0 - rij), Color({"herfst": "9cc3e6", "winter": "a5cbea", "lente": "6fc4f4"}.get(Platen.jaar, "8cc6ee")).lerp(LUCHT[1], nacht))
 
 ## Een windvlaag: de wieken gaan harder en alles zwiept even.
 signal vlaagt()

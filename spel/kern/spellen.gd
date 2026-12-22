@@ -123,7 +123,7 @@ static func _levend(stuk_ook := false) -> Array:
 
 ## Kan dit toestel het spelen? Een spel uit een nieuwere versie, of met een verhaal dat hier niet is, blijft liggen zoals het is.
 static func hier(r: Dictionary) -> bool:
-	return not r["stuk"] and r["versie"] <= Staat.VERSIE and (r["aflevering"] == "" or Aflevering.lijst().any(func(a: Dictionary) -> bool: return a["id"] == r["aflevering"]))
+	return not r["stuk"] and r["versie"] <= Staat.VERSIE and (r["aflevering"] == "" or Aflevering.lijst(true).any(func(a: Dictionary) -> bool: return a["id"] == r["aflevering"]))
 
 ## Waar het vanzelf in verder mag gaan. Niet in een kopie: die moet blijven zoals hij is tot het kind er zelf voor kiest.
 static func _speelbaar() -> Array:
@@ -166,7 +166,7 @@ static func waar(r: Dictionary) -> String:
 	if r["uit"]: return "Het verhaal is uit."
 	if r["plek"] == "": return "Nog niet begonnen."
 	var naam := str(Platen.plekken().get(r["plek"], {}).get("naam", "Klaverdal"))      # een plek die er niet is: het spel begint daar straks op de markt
-	var alle := Aflevering.lijst()
+	var alle := Aflevering.lijst(true)
 	if alle.size() < 2: return naam
 	for a: Dictionary in alle: if a["id"] == r["aflevering"]: return str(a["titel"])
 	return naam

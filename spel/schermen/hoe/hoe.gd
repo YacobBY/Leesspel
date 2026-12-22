@@ -12,7 +12,7 @@ extends Scherm
 ## de hand: het gaat verder met tikken. Tikken kan ook terwijl de vraag er staat.
 ## Knoppen: hoe_lees, hoe_tik, dicht.
 
-const Dal := preload("res://schermen/titel/dal.gd")
+const DalBeeld := preload("res://schermen/titel/dal.gd")
 const Gesprek := preload("res://schermen/gesprek/gesprek.gd")
 const WIE := "komma"
 const TEKST := {"vraag": "Hoe wil jij spelen?", "toestaan": "Je toestel vraagt iets. Kies: toestaan.", "lees_ja": "Fijn! Straks hoor ik jou.",
@@ -102,7 +102,7 @@ var _staat_s := 0.0                     ## s dat deze zin er staat
 func begin(g: Dictionary) -> void:
 	_eerste = bool(g.get("eerste", false))
 	if _eerste:
-		var dal: Node2D = Dal.new()
+		var dal: Node2D = DalBeeld.new()
 		add_child(dal)
 		dal.begin(true)
 		dal.leg(size.x, size.y, size.y * 0.55)
