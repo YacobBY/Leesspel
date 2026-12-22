@@ -80,8 +80,8 @@ func bouw() -> void:
 	ding("ton", "ton", 99, 43)
 	zet("visbord", 100, 60, {"los": false})
 	ding("vaas", "vaas", 99, 43, 1, {"y": 16, "d": 6, "blok": false, "schaduw": false})
-	beeldje("vaas#pot", "vaas", {})
-	beeldje("vaas#fles", "vaas", {"fles": true})
+	beeldje("vaas_pot", "vaas", {})
+	beeldje("vaas_fles", "vaas", {"fles": true})
 	# --- door het raam en aan de muur
 	_plat("boot", "bootje", 111, 116, 1, {"deint": 1, "ms": 420})
 	for k in 5: beeldje("walvis#%d" % k, "walvis", {"beeld": k})
