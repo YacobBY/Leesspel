@@ -111,16 +111,19 @@ for (const g of j.grapjes) {
   if (zx < 12 || zy < 8) fout(`grapje ${g.id}: tikvlak is bijna niet in beeld`);
   else if (Math.max(zx, zy) < 24) let_(`grapje ${g.id}: klein (${zx | 0} x ${zy | 0} px); het spel moet het tikvlak ruimer maken`);
   if (!Array.isArray(g.doet) || !g.doet.length) fout(`grapje ${g.id}: doet niets`);
-  for (const s of g.doet || []) {
-    const k = Object.keys(s).find((q) => STAP.includes(q));
-    if (!k) fout(`grapje ${g.id}: onbekende stap ${JSON.stringify(s)}`);
-    if (s.beeld && !platen[s.beeld]) fout(`grapje ${g.id}: plaat ${s.beeld} bestaat niet`);
-    if (s.beeld && !(s.ms > 0)) fout(`grapje ${g.id}: beeld ${s.beeld} zonder ms`);
-    if (s.deeltjes && !DEELTJES.includes(s.deeltjes)) fout(`grapje ${g.id}: deeltjes "${s.deeltjes}"`);
+  if (g.derde && (!Array.isArray(g.derde) || !g.derde.length)) fout(`grapje ${g.id}: "derde" is leeg`);
+  if (g.derde_zin && !g.derde) fout(`grapje ${g.id}: "derde_zin" zonder "derde" is nooit te zien`);
+  for (const deel of ['doet', 'derde']) for (const s of g[deel] || []) {
+    const wie = `grapje ${g.id}${deel === 'derde' ? ' (derde)' : ''}`;
+    if (!Object.keys(s).some((q) => STAP.includes(q))) fout(`${wie}: onbekende stap ${JSON.stringify(s)}`);
+    if (s.beeld && !platen[s.beeld]) fout(`${wie}: plaat ${s.beeld} bestaat niet`);
+    if (s.beeld && !(s.ms > 0)) fout(`${wie}: beeld ${s.beeld} zonder ms`);
+    if (s.beeld && !g.ding) fout(`${wie}: beeld ${s.beeld} zonder ding om het op te laten zien`);
+    if (s.deeltjes && !DEELTJES.includes(s.deeltjes)) fout(`${wie}: deeltjes "${s.deeltjes}"`);
   }
   if (!g.geluid) let_(`grapje ${g.id} heeft geen geluid`);
-  if (g.zin) {
-    for (const los of g.zin.split(/(?<=[.!?])\s+/)) {
+  for (const zin of [g.zin, g.derde_zin]) if (zin) {
+    for (const los of zin.split(/(?<=[.!?])\s+/)) {
       const t = toetsZin(los, 'dier');
       for (const q of t.fouten) fout(`zin "${los}": ${q}`);
       for (const q of t.letOp) let_(`zin "${los}": ${q}`);
@@ -148,5 +151,5 @@ for (const f of readdirSync(bron).filter((q) => q.endsWith('.gd'))) {
 
 for (const t of fouten) console.log(`  FOUT    ${t}`);
 for (const t of letOp) console.log(`  let op  ${t}`);
-console.log(`${j.id}: ${fouten.length ? `${fouten.length} fout(en)` : 'GOED'}, ${letOp.length} let op; ${kb.toFixed(0)} kB, ${j.dingen.length} dingen, ${j.grapjes.length} grapjes, ${j.verstop.length} verstopplekken`);
+console.log(`${j.id}: ${fouten.length ? `${fouten.length} fout(en)` : 'GOED'}, ${letOp.length} let op; ${kb.toFixed(0)} kB, ${j.dingen.length} dingen, ${j.grapjes.length} grapjes (${j.grapjes.filter((g) => g.derde).length} met een verrassing), ${j.verstop.length} verstopplekken`);
 process.exit(fouten.length ? 1 : 0);

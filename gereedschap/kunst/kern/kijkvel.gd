@@ -1,18 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends SceneTree
 ## Maakt het kijkvel van een plek. Aangeroepen door keur.sh:  -- <map van de plek> <uit.png>
-## Links boven: leeg op telefoonmaat, dan met twee dieren en een maatje (meer staan er in het spel nooit), dan met vloer, tikvlakken en verstopplekken, dan de avond; daaronder elk grapje op een rij.
+## Links boven: leeg op telefoonmaat, dan met twee dieren en een maatje (meer staan er in het spel nooit), dan met vloer, tikvlakken en verstopplekken, dan de avond; daaronder elk
+## grapje op een rij: het beeld waarmee het ding stil staat, dan de stappen van `doet`, en op een eigen rij die van `derde` (elke derde tik), met wat het maatje zegt.
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Gasten := preload("res://kern/gasten.gd")
+const Bouw := preload("res://kern/plekbouw.gd")
 const PAPIER := Color("#FFF7EC")
-const DIEREN := ["konijn", "varken", "gans", "hond", "poes"]      ## wie er tegenover de vos staat, per plek een ander
+const DIEREN := ["konijn", "kangoeroe", "gans", "hond", "poes"]      ## wie er tegenover de vos staat, per plek een ander
 const MAATJE := "muis"
 
 var j := {}
 var platen := {}
 var vel: Image
 var dieren := {}
+var avondlicht: Bouw              ## alleen om te kleuren zoals plekbouw.gd dat doet
 
 func _process(_d: float) -> bool: return true
 
@@ -45,11 +48,17 @@ func _maak(map: String, uit: String) -> void:
 	if avond != null: beelden.append(["avond", _plek(avond, voor, true, true)])
 	# grapjes: elk een rij beeldjes
 	var rijen: Array = []
-	for g in j.grapjes: rijen.append([str(g.id), _grap(g)])
+	for g in j.grapjes:
+		rijen.append(["%s   %s" % [g.id, g.get("zin", "")], _grap(g, "doet")])
+		if g.has("derde"): rijen.append(["%s, elke derde tik   %s" % [g.id, g.get("derde_zin", "")], _grap(g, "derde")])
 	var b: int = j.maat[0]
 	var h: int = j.maat[1]
 	const M := 2
 	var breed := 8 + beelden.size() * (b * M + 8)
+	for r in rijen:
+		var lang := 8
+		for q: Image in r[1]: lang += q.get_width() * M + 8
+		breed = maxi(breed, lang)
 	var hoog := 24 + h * M + 14
 	var y := hoog
 	for r in rijen: hoog += _hoogte(r[1]) * M + 22
@@ -153,7 +162,7 @@ func _plek(achter: Image, voor: Image, met: bool, avond := false) -> Image:
 	var lijst: Array = []
 	for d in j.dingen:
 		var q := _los(d.avond if avond and d.has("avond") else d.beeld[0])
-		if not q.is_empty() and avond and not d.has("avond"): _tint(q[0])
+		if not q.is_empty() and avond and not d.has("avond"): q[0] = _tint(q[0], pixel(d.x, d.z, d.y) + q[1])
 		if not q.is_empty(): lijst.append([-1e6 + lijst.size() if d.ver else d.x + d.z + d.d, q[0], pixel(d.x, d.z, d.y) + q[1]])
 	if met:
 		for w in _bezetting():
@@ -166,7 +175,7 @@ func _plek(achter: Image, voor: Image, met: bool, avond := false) -> Image:
 					if Vector2((x - 11.5) / 10.0, (y - 5.5) / 5.0).length() < 1.0: sch.set_pixel(x, y, Color(0.29, 0.25, 0.38, 0.22))
 			lijst.append([s[0] + s[1] - 0.1, sch, v - Vector2i(12, 6)])
 			var di: Image = p.img.duplicate()
-			if avond: _tint(di)
+			if avond: di = _tint(di, v + Vector2i(p.dx, p.dy))
 			lijst.append([s[0] + s[1], di, v + Vector2i(p.dx, p.dy)])
 	lijst.sort_custom(func(a, b): return a[0] < b[0])
 	for l in lijst:
@@ -174,16 +183,16 @@ func _plek(achter: Image, voor: Image, met: bool, avond := false) -> Image:
 		img.blend_rect(q, Rect2i(Vector2i.ZERO, q.get_size()), l[2])
 	if voor != null:
 		var q: Image = voor.duplicate()
-		if avond: _tint(q)
+		if avond: q = _tint(q, Vector2i.ZERO)
 		img.blend_rect(q, Rect2i(Vector2i.ZERO, q.get_size()), Vector2i.ZERO)
 	return img
 
-func _tint(q: Image) -> void:
-	var t: Array = j.avond.tint
-	for y in q.get_height():
-		for x in q.get_width():
-			var c := q.get_pixel(x, y)
-			if c.a > 0.0: q.set_pixel(x, y, Color(c.r * t[0] + 0.04, c.g * t[1] + 0.03, c.b * t[2] + 0.09, c.a))
+## Een los plaatje in het avondlicht, met zijn linkerbovenhoek op `hoek`; lampen in de buurt schijnen erop. Zo doet het spel het ook.
+func _tint(q: Image, hoek: Vector2i) -> Image:
+	if avondlicht == null:
+		avondlicht = Bouw.new()
+		for l in j.avond.lichtjes: avondlicht.lichtjes.append([Vector2i(l[0], l[1]), l[2], Color(l[3]) if l.size() > 3 else Bouw.Palet.LICHT_D])
+	return avondlicht.uitsnede(Art.Plaat.new(q, 0, 0), hoek).img
 
 func _lijn(img: Image, a: Vector2, b: Vector2, k: Color) -> void:
 	var n := int(maxf(absf(b.x - a.x), absf(b.y - a.y))) + 1
@@ -236,13 +245,13 @@ func grapvlak(g: Dictionary) -> Rect2:
 			if p: return Rect2(Vector2(pixel(d.x, d.z, d.y)) + Vector2(p.dx, p.dy), Vector2(p.b, p.h))
 	return Rect2()
 
-func _grap(g: Dictionary) -> Array:
+func _grap(g: Dictionary, deel: String) -> Array:
 	var uit: Array = []
 	# alle beeldjes op hetzelfde voetpunt, zodat je de beweging ziet
 	var namen: Array = []
 	for d in j.dingen:
 		if d.id == g.get("ding"): namen.append(d.beeld[0])
-	for s in g.get("doet", []):
+	for s in g.get(deel, []):
 		if s.has("beeld"): namen.append(s.beeld)
 	var doos := Rect2i()
 	for n in namen:

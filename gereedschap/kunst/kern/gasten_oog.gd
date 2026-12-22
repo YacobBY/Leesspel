@@ -43,8 +43,9 @@ const UIL := {
 		[".rrrr.", "riiiir", "riiiir", "riXoir", "riXXir", "riiiir", "riiiir", ".rrrr."]],
 }
 
-static func teken(img: Image, kind: String, p: Dictionary, C: Dictionary, plek: Array, bril := []) -> void:
+static func teken(img: Image, kind: String, p: Dictionary, C: Dictionary, plek: Array, bril := [], eigen := {}) -> void:
 	var tab: Dictionary = UIL if kind == "uil" else (GANS if kind == "gans" else GROOT if kind in ["egel", "muis", "vogel"] else GEWOON)
+	if not eigen.is_empty(): tab = tab.merged(eigen, true)
 	var o: int = p["oog"]
 	if not tab.has(o): o = 0
 	var huid: Color = C["l"] if kind == "egel" else C["b"]
@@ -55,6 +56,12 @@ static func teken(img: Image, kind: String, p: Dictionary, C: Dictionary, plek: 
 		var b: int = rij[0].length()
 		var x0: int = q[0] - b / 2
 		var y0: int = q[1] - rij.size() / 2
+		if o == 4 and not eigen.is_empty() and kant == 0:      # het verre schrikoog schuift op tot het in zijn geheel op de kop past
+			var naar := signi(int(plek[1][0]) - int(q[0]))
+			for _i in 4:
+				var rand: int = (x0 if naar > 0 else x0 + b - 1) - naar
+				if rand > 0 and rand < img.get_width() - 1 and img.get_pixel(rand, clampi(q[1], 0, img.get_height() - 1)).a > 0.0: break
+				x0 += naar
 		for y in rij.size():
 			for x in b:
 				var t: String = rij[y][x]

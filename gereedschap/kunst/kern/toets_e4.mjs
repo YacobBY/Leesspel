@@ -125,7 +125,7 @@ export function toetsTekst(zinnen) {
 
 // ---- vanaf hier alleen voor de opdrachtregel ----
 
-const LETTERGREEPTOETS = 'hond 1, varken 2, konijn 2, waggelt 2, struik 1, sneeuwen 2, nieuwe 2, draaien 2, ooievaar 3, eieren 3, vakantie 3, geëindigd 3, beantwoord 3, geopend 3, theater 3, museum 3, radio 3, januari 4, bijen 2, vijand 2, blauwe 2, zoals 2, zoiets 2, iemand 2, achteruit 3, bovenbenen 4, stevige 3, race 1, moeilijk 2, uien 2, piano 3, geweest 2, yoghurt 2, hoi 1, koeien 2, overal 3, geeist 2, geur 1, gele 2, beest 1, beer 1, gans 1, onbelangrijk 4';
+const LETTERGREEPTOETS = 'hond 1, kangoeroe 3, konijn 2, waggelt 2, struik 1, sneeuwen 2, nieuwe 2, draaien 2, ooievaar 3, eieren 3, vakantie 3, geëindigd 3, beantwoord 3, geopend 3, theater 3, museum 3, radio 3, januari 4, bijen 2, vijand 2, blauwe 2, zoals 2, zoiets 2, iemand 2, achteruit 3, bovenbenen 4, stevige 3, race 1, moeilijk 2, uien 2, piano 3, geweest 2, yoghurt 2, hoi 1, koeien 2, overal 3, geeist 2, geur 1, gele 2, beest 1, beer 1, gans 1, onbelangrijk 4';
 
 // [zin, rol, goed, stuk van de uitleg]
 const ZINTOETS = [
@@ -153,7 +153,7 @@ const ZINTOETS = [
   ['Dat is een lage tak.', 'kind', true],
   ['Een cadeau voor de gans!', 'kind', false, 'eau'],
   ['De zeeën zijn diep en blauw.', 'kind', false, 'trema'],
-  ['Dat klinkt heel logisch, varken.', 'kind', false, '-isch'],
+  ['Dat klinkt heel logisch, konijn.', 'kind', false, '-isch'],
   ['Er staat een piano in de tuin.', 'kind', false, 'botsen'],
   ['Mijn paraplu is nat van de regen.', 'kind', false, 'open lettergreep'],
   ['Ik koop chips voor de hond.', 'kind', false, 'ch aan het begin'],

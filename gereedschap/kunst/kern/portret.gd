@@ -33,7 +33,7 @@ const MATEN := {
 	"konijn": {"oog": [12.0, 58.0, 4.5, 5.5], "mond": [71.0, 6.0], "hoed": [42.0, 19.0], "hals": [82.0, 18.0], "wang": [17.0, 66.0]},
 	"gans": {"oog": [11.0, 53.0, 3.5, 4.5], "mond": [66.0, 9.0], "hoed": [40.0, 17.0], "hals": [81.0, 14.0], "wang": [15.0, 61.0]},
 	"vos": {"oog": [13.0, 57.0, 4.5, 5.0], "mond": [72.0, 7.0], "hoed": [41.0, 21.0], "hals": [82.0, 19.0], "wang": [20.0, 65.0]},
-	"varken": {"oog": [14.0, 54.0, 4.5, 5.0], "mond": [73.0, 7.0], "hoed": [38.0, 22.0], "hals": [83.0, 22.0], "wang": [21.0, 64.0]},
+	"kangoeroe": {"oog": [13.0, 56.5, 4.5, 5.3], "mond": [74.0, 7.5], "hoed": [40.0, 20.0], "hals": [83.0, 19.0], "wang": [18.5, 66.0]},
 	"egel": {"oog": [11.0, 61.0, 5.0, 6.0], "mond": [73.0, 5.0], "hoed": [42.0, 21.0], "hals": [83.0, 18.0], "wang": [16.5, 69.0]},
 	"muis": {"oog": [11.5, 60.0, 5.0, 6.0], "mond": [73.0, 5.0], "hoed": [43.0, 18.0], "hals": [83.0, 16.0], "wang": [17.0, 68.0]},
 	"vogel": {"oog": [12.0, 57.0, 5.0, 6.0], "mond": [68.0, 5.0], "hoed": [42.0, 21.0], "hals": [82.0, 18.0], "wang": [18.0, 66.0]},
@@ -82,7 +82,7 @@ func _bouw(kleren: Array, zak: float) -> void:
 
 ## Nadenken: een poot (of vleugel) tegen de kin.
 func _poot() -> void:
-	var kleur: Color = {"gans": C["b"], "uil": C["d"], "vogel": C["d"], "vos": C["e"], "egel": C["l"], "hond": C["l"], "varken": C["d"], "muis": C["e"]}.get(kind, C["l"])
+	var kleur: Color = {"gans": C["b"], "uil": C["d"], "vogel": C["d"], "vos": C["e"], "egel": C["l"], "hond": C["l"], "kangoeroe": C.get("t", C["d"]), "muis": C["e"]}.get(kind, C["l"])
 	d.dy = 0.0
 	if kind in ["gans", "uil", "vogel"]:
 		d.hoeken([[52, 82], [57, 80], [70, 97], [56, 97]], kleur, {"glad": 1, "rand": 0.6, "val": 1})
@@ -208,14 +208,21 @@ func _vos(m: Dictionary) -> void:
 	_neus(44, 63.5, 4.6, 3.3, NEUS)
 	_mond(m)
 
-func _varken(m: Dictionary) -> void:
-	_varkensoren()
-	d.bol(44, 57, 28, 24, C["b"], {"e": 2.5, "val": 4})
-	if heeft("vlek"): d.bol(58, 52, 10, 12, C["d"], {"op": true})
+func _kangoeroe(m: Dictionary) -> void:
+	if oor != "hang": _bladoren()
+	d.bol(44, 55, 24, 21, C["b"], {"e": 2.4, "val": 4})
+	# het lange gezicht: wangen die naar de snuit toe lopen
+	d.bol(44, 67, 19, 14, C["b"], {"e": 2.3, "plat": 0.35, "val": 2})
+	if heeft("vlek"): d.bol(56, 54, 9, 12, C["d"], {"op": true})
+	if heeft("bles"): d.bol(44, 46, 4.5, 18, C["l"], {"op": true})
 	_ogen(m)
+	_snuit(44, 70.5, 14, 10, C["l"])
+	d.hoeken([[39, 54], [49, 54], [51, 64], [44, 67], [37, 64]], C["b"], {"op": true, "glad": 1})      # de neusrug
+	_neus(44, 65.0, 6.0, 4.0, NEUS)
 	_mond(m)
-	d.bol(44, 63, 12.0, 8.0, C["e"], {"e": 2.6, "rand": 0.4})
-	for s: float in [-1.0, 1.0]: d.stip(44 + s * 4.5, 63.5, 2.0, 3.0, (C["e"] as Color).darkened(0.42))
+
+func _na_kangoeroe(_m: Dictionary) -> void:
+	if oor == "hang": _bladoren()
 
 func _egel(m: Dictionary) -> void:
 	_stekels(44, 54, 33, 31, 19, 0.0)
@@ -323,23 +330,25 @@ func _lange_oren() -> void:
 				d.bol(44 + s * (12 + r * 0.2), yy, 7, 22 if st == "rust" else 21, C["d"], {"hoek": s * r})
 				d.bol(44 + s * (12 + r * 0.2), yy + 1, 3.6, 17, C["e"], {"hoek": s * r, "op": true, "plat": 0.4})
 
-func _varkensoren() -> void:
+## De oren van de kangoeroe: grote bladen die schuin opzij staan (die van het konijn staan rechtop en zijn smal).
+func _bladoren() -> void:
 	for s: float in [-1.0, 1.0]:
 		var st := oor
-		if st == "scheef": st = "perk" if s > 0 else "rust"
-		var p: Array
-		match st:
-			"perk": p = [[9, 40], [24, 16], [29, 46]]
-			"hang": p = [[12, 36], [34, 45], [29, 57]]
-			"plat": p = [[10, 38], [37, 31], [29, 50]]
-			_: p = [[10, 38], [29, 22], [29, 48]]
-		var q: Array = []
-		for r in p: q.append([44 + s * r[0], r[1]])
-		d.hoeken(q, C["b"], {"glad": 2, "rond": 3.0, "rand": 0.3})
-		var bin: Array = []
-		var mid := Vector2((q[0][0] + q[1][0] + q[2][0]) / 3.0, (q[0][1] + q[1][1] + q[2][1]) / 3.0)
-		for r in q: bin.append([lerpf(mid.x, r[0], 0.6), lerpf(mid.y, r[1], 0.6)])
-		d.hoeken(bin, C["e"], {"glad": 1, "op": true})
+		if st == "scheef": st = "perk" if s > 0 else "plat"
+		var q: Array = {"perk": [19.0, 27.0, 24.0, 19.5], "hang": [29.0, 47.0, 116.0, 17.5], "plat": [27.0, 38.0, 66.0, 18.0]}.get(st, [21.0, 29.0, 34.0, 19.5])
+		var h := deg_to_rad(q[2])
+		var as_ := Vector2(s * sin(h), -cos(h))
+		var dw := Vector2(-as_.y, as_.x)
+		for laag in 2:                       # het blad, en het roze hart
+			var f := 1.0 if laag == 0 else 0.66
+			var p: Array = []
+			for i in 16:
+				var a := TAU * i / 16.0
+				var t := cos(a)
+				var w: Vector2 = Vector2(44 + s * q[0], q[1]) + as_ * (t * q[3] * f - laag * 1.0) + dw * (sin(a) * 9.6 * f * (1.0 - 0.30 * t))
+				p.append([w.x, w.y])
+			if laag == 0: d.hoeken(p, C["d"], {"rond": 4.0, "rand": 0.4, "val": 1})
+			else: d.hoeken(p, C["e"], {"op": true, "rond": 3.0, "plat": 0.4})
 
 ## Een krans van stekels: puntjes rondom een ovaal.
 func _stekels(cx: float, cy: float, rx: float, ry: float, n: int, draai: float, licht := 0.0) -> void:
@@ -471,7 +480,7 @@ func _wenkbrauwen(q: Array) -> void:
 		d.lijn(bx - s * b, y + st[0] - st[1] * 0.5, bx + s * b, y + st[0] + st[1] * 0.5, kleur, dik)
 
 func _mondkleur() -> Color:
-	return ((C["l"] if kind != "varken" else C["b"]) as Color).lerp(NEUS, 0.85)
+	return (C["l"] as Color).lerp(NEUS, 0.85)
 
 ## Baard, achter de mond: witte krullen langs de wangen en onder de kin.
 func _baard(y: float) -> void:
@@ -489,6 +498,7 @@ func _baard(y: float) -> void:
 func _snor(y: float, krul: bool) -> void:
 	var kl: Color = Color("#FBF7F0") if heeft("grijs") or heeft("baard") else (C["e"] as Color).darkened(0.42)
 	if C["b"].get_luminance() < 0.45 and not heeft("grijs"): kl = Color("#E9E2DC")
+	if kind == "kangoeroe" and not heeft("grijs"): kl = Color("#5E463E")
 	for s: float in [-1.0, 1.0]:
 		if krul:
 			d.hoeken([[44, y - 3], [44 + s * 9, y - 3.5], [44 + s * 16, y - 1], [44 + s * 20, y - 6], [44 + s * 21, y - 2], [44 + s * 17, y + 2.5], [44 + s * 8, y + 1.5], [44, y + 0.5]], kl, {"glad": 1, "rand": 0.3, "rond": 2.0})
@@ -499,15 +509,15 @@ func _mond(m: Dictionary) -> void:
 	var laag := 3.0 if heeft("snor") or heeft("krulsnor") else 0.0
 	if heeft("baard"): _baard(m["mond"][0])
 	_mond_zelf(m, laag)
-	if laag > 0.0: _snor(m["mond"][0] - (0.0 if kind != "varken" else -1.0), heeft("krulsnor"))
+	if laag > 0.0: _snor(m["mond"][0], heeft("krulsnor"))
 
 func _mond_zelf(m: Dictionary, laag: float) -> void:
 	var x := 44.0
 	var y: float = m["mond"][0] + laag
 	var b: float = m["mond"][1]
 	var k := _mondkleur()
-	if kind in ["hond", "vos", "poes", "konijn", "muis"] and gevoel != "schrik":
-		var van: float = {"hond": 67.0, "vos": 66.5, "poes": 66.5, "konijn": 67.0, "muis": 69.5}[kind]
+	if kind in ["hond", "vos", "poes", "konijn", "muis", "kangoeroe"] and gevoel != "schrik":
+		var van: float = {"hond": 67.0, "vos": 66.5, "poes": 66.5, "konijn": 67.0, "muis": 69.5, "kangoeroe": 69.0}[kind]
 		d.lijn(43.2, van, 43.2, y, k)
 		d.lijn(44.2, van, 44.2, y, k)
 	match gevoel:

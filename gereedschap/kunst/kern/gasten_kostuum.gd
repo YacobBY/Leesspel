@@ -9,6 +9,8 @@ const Palet := preload("res://kern/palet.gd")
 const JsGetal := preload("res://kern/jsgetal.gd")
 const Personeel := preload("res://kern/personeel.gd")
 
+const Kang := preload("res://kern/gasten_kangoeroe.gd")
+
 const WIT := Color("#FFFBF4")
 const CREME := Color("#F6EAD2")
 const MARINE := Color("#4F6CA6")
@@ -33,7 +35,7 @@ const MINT := Color("#6FC2AE")
 const GEEL := Color("#F6CE62")
 
 const PAK := {
-	"bakker": [["jas", {"kl": WIT, "knoop": HEMEL}], ["halsdoek", {"kl": ROOD, "stip": WIT}], ["koksmuts", {"kl": WIT}]],
+	"bakker": [["jas", {"kl": WIT, "knoop": HEMEL}], ["halsdoek", {"kl": ROOD, "stip": WIT}], ["koksmuts", {"kl": WIT}], ["gerei", {}]],
 	"postbode": [["jas", {"kl": MARINE, "bies": GOUD, "knoop": GOUD}], ["riem", {"kl": LEER}],
 		["pet", {"kl": MARINE, "klep": MARINE_D, "teken": "brief"}], ["posttas", {}]],
 	"schipper": [["trui", {"kl": WIT, "streep": MARINE}], ["sjaal", {"kl": ROOD, "streep": CREME}], ["pet", {"kl": WIT, "band": MARINE, "klep": MARINE_D, "teken": "anker"}]],
@@ -63,6 +65,8 @@ const EIGEN := {
 	"vogel": [["papierhoed", {}]],
 	"uil": [["halsdoek", {"kl": ROOD, "stip": WIT}]],
 }
+const HOEDEN := ["koksmuts", "pet", "kepi", "slappepet", "plattepet", "strohoed", "imkerhoed", "randhoed", "tropenhelm", "hogehoed", "slaapmuts", "speurpet",
+	"sluier", "knotje", "potlood", "wolmuts", "papierhoed"]
 ## Deze hangen tegen de huid van het dier NA zitten of liggen.
 const NA := ["posttas", "knapzak", "reistas"]
 
@@ -77,6 +81,10 @@ static func bril(kind: String, pak: String) -> Array:
 		if s[0] in ["bril", "bril_op"]: return [s[1]["kl"], s[0] == "bril_op"]
 	return []
 
+## Steekt er iets uit de buidel?
+static func gerei(kind: String, pak: String) -> bool:
+	return kind == "kangoeroe" and stukken(kind, pak).any(func(s): return s[0] == "gerei")
+
 static func heeft(pak: String) -> bool: return PAK.has(pak)
 
 # ------------------------------------------------------------------ op het dier in de wereld
@@ -89,13 +97,24 @@ static func kleed(v: Array, kind: String, p: Dictionary, a: Dictionary, lijst: A
 		y0 += 1
 		k[0] = float(k[0]) - 0.6
 	var h: Array = a["hals"]
-	for stuk in lijst:
+	var hoed_van := -1                        # wat op de kop zit gaat met de kop mee, zie buig() in gast/_deel.gd
+	for stuk in lijst + [["", {}]]:
+		if hoed_van >= 0:
+			for i in range(hoed_van, v.size()): v[i]["deel"] = "kop"
+			hoed_van = -1
 		var o: Dictionary = stuk[1]
 		if (stuk[0] in NA) != na: continue
+		if G.GAST.has(kind) and stuk[0] in HOEDEN: hoed_van = v.size()
+		if G.GAST.has(kind) and G.gast(kind).has_method("kleed") and G.gast(kind).kleed(stuk[0], v, p, a, o, y0): continue
 		match stuk[0]:
-			"jas": _jas(v, h, o, kind)
-			"trui": _trui(v, h, o, kind)
-			"tuinbroek": _tuinbroek(v, h, o)
+			"gerei": pass                         # deegroller en lepel in de buidel, in pixels (gasten_kangoeroe.gd)
+			"jas", "trui" when kind == "kangoeroe": Kang.jas(v, p, o, not lijst.any(func(s): return s[0] == "gerei"))
+			"koksmuts" when kind == "kangoeroe": Kang.koksmuts(v, k, y0)
+			"halsdoek" when kind == "kangoeroe": Kang.doek(v, p, o)
+			"strikje" when kind == "kangoeroe": Kang.strikje(v, p, o["kl"])
+			"jas": _jas(v, h, o, kind, a.get("romp", []))
+			"trui": _trui(v, h, o, kind, a.get("romp", []))
+			"tuinbroek": _tuinbroek(v, h, o, a.get("romp", []))
 			"halsdoek", "sjaal", "omslagdoek" when kind in ["egel", "muis", "uil", "vogel"]: _dasje(v, kind, p, o)
 			"halsdoek", "sjaal", "omslagdoek":
 				var m: Dictionary = G.sjaal_maat(kind).duplicate()
@@ -113,7 +132,8 @@ static func kleed(v: Array, kind: String, p: Dictionary, a: Dictionary, lijst: A
 					var hx := JsGetal.rond(float(h[0]))
 					for q in v:
 						var x := int(q["x"])
-						var onder := 11 - (1 if x > hx - 5 else 0)
+						var onder := roundi(float(h[1])) - 2 - (1 if x > hx - 5 else 0)
+						if q.get("deel", "") in ["kop", "poot", "staart"]: continue
 						if x > hx - 9 and x < hx + 2 and int(q["y"]) >= onder and int(q["y"]) <= int(h[1]) + 4:
 							q["k"] = o["franje"] if int(q["y"]) == onder and (x + int(q["z"])) % 2 == 0 else o["kl"]
 				if o.has("stip"):
@@ -140,8 +160,8 @@ static func kleed(v: Array, kind: String, p: Dictionary, a: Dictionary, lijst: A
 				Vorm.bx(v, JsGetal.rond(float(k[0])) - 1, y0 + 3, 4, 1, 1, 1, o["speld"])
 				Vorm.bx(v, JsGetal.rond(float(k[0])) - 1, y0 + 3, 10, 1, 1, 1, o["speld"])
 			"bril": pass                          # die komt met de ogen, in pixels (gasten_oog.gd)
-			"posttas": Personeel.tas(v, h)
-			"reistas": _reistas(v, h)
+			"posttas": _posttas(v, h, a.get("romp", []))
+			"reistas": _reistas(v, h, a.get("romp", []))
 			"parels": G.parels(v, h)
 			"potlood":
 				var px := JsGetal.rond(float(k[0]))
@@ -190,16 +210,19 @@ static func _r(k: Array, af: float, minimum: float) -> float:
 	return maxf(minimum, minf(float(k[2]), float(k[3])) - af)
 
 ## De romp in een kleur, van de hals tot de heup. knoop = knopen op de borst, bies = kraag en zoom, ster = sterren.
-static func _jas(v: Array, h: Array, o: Dictionary, kind: String) -> void:
+static func _jas(v: Array, h: Array, o: Dictionary, kind: String, romp := []) -> void:
 	var x1 := JsGetal.rond(float(h[0])) + (1 if not kind in ["muis", "egel", "uil", "vogel"] else 2)
 	var x0 := x1 - 10
 	var y0 := 7 if not kind in ["muis", "egel", "uil", "vogel"] else 2
 	var y1 := JsGetal.rond(float(h[1])) + 2
+	if not romp.is_empty():
+		x0 = romp[0]; x1 = romp[1]; y0 = romp[2]; y1 = romp[3]
 	var voor := {}
 	for q in v:
 		var x := int(q["x"])
 		var y := int(q["y"])
 		if x < x0 or x > x1 or y < y0 or (y > y1 and x > x1 - 3): continue
+		if q.get("deel", "") in ["kop", "poot", "staart"]: continue
 		q["k"] = o["kl"]
 		if o.has("ster") and (x * 5 + y * 3 + int(q["z"]) * 2) % 13 == 0: q["k"] = o["ster"]
 		if o.has("bies") and (x == x0 or x == x1 - 1): q["k"] = o["bies"]
@@ -209,24 +232,30 @@ static func _jas(v: Array, h: Array, o: Dictionary, kind: String) -> void:
 		for y in voor:
 			if (y1 - y) % 3 == 1: voor[y]["k"] = o["knoop"]
 
-static func _trui(v: Array, h: Array, o: Dictionary, kind: String) -> void:
-	_jas(v, h, {"kl": o["kl"]}, kind)
+static func _trui(v: Array, h: Array, o: Dictionary, kind: String, romp := []) -> void:
+	_jas(v, h, {"kl": o["kl"]}, kind, romp)
 	for q in v:
 		if q["k"] == o["kl"] and int(q["y"]) % 3 == 0: q["k"] = o["streep"]
 
-static func _tuinbroek(v: Array, h: Array, o: Dictionary) -> void:
+static func _tuinbroek(v: Array, h: Array, o: Dictionary, romp := []) -> void:
 	var hx := JsGetal.rond(float(h[0]))
 	var y1 := JsGetal.rond(float(h[1]))
+	var y0 := 5
+	var taille := 10
+	if not romp.is_empty():
+		y0 = mini(5, romp[2])
+		taille = roundi(lerpf(romp[2], romp[3], 0.45))
 	for q in v:
 		var x := int(q["x"])
 		var y := int(q["y"])
-		if x > hx + 2 or x < hx - 12 or y < 5: continue
-		if y < 10 or (y <= y1 + 1 and int(q["z"]) in [3, 4, 11, 12]): q["k"] = o["kl"]
+		if x > hx + 2 or x < hx - 12 or y < y0 or q.get("deel", "") in ["kop", "poot", "staart"]: continue
+		if y < taille or (y <= y1 + 1 and int(q["z"]) in [3, 4, 11, 12]): q["k"] = o["kl"]
 
 static func _riem(v: Array, h: Array, o: Dictionary) -> void:
 	var sx := JsGetal.rond(float(h[0])) - 4
 	for q in v:
 		var x := int(q["x"])
+		if q.get("deel", "") in ["kop", "poot", "staart"]: continue
 		if int(q["y"]) >= 6 and (x == sx or (x == sx + 1 and o.has("touw"))):
 			q["k"] = o["kl"] if not o.has("touw") or (int(q["y"]) + int(q["z"])) % 2 == 0 else o["touw"]
 
@@ -336,11 +365,31 @@ static func _sluier(v: Array, k: Array, y0: int) -> void:
 			for y in range(y0 - 9, y0):
 				if (x + y + z) % 2 == 0 or y == y0 - 9: v.append({"x": x, "y": y, "z": z, "k": Color("#EDE7DC")})
 
+## De flank waar een tas tegenaan hangt, zonder poten, staart en kop: zie Gasten.huid.
+static func _flank(v: Array, x0: int, x1: int, y0: int) -> Array:
+	return load("res://kern/gasten.gd").huid(v.filter(func(q): return not q.has("deel")), x0, x1, y0, 1 << 30)
+
+## Waar een tas begint: achter de voorpoot, of op de heup als hij zit of staat.
+static func _tasplek(h: Array, romp: Array, terug: int) -> int:
+	return JsGetal.rond(float(h[0])) - terug if romp.is_empty() else maxi(int(romp[0]), (int(romp[0]) + int(romp[1])) / 2 - 3)
+
+## De posttas, met een brief die eruit steekt en een riem over de rug.
+static func _posttas(v: Array, h: Array, romp: Array) -> void:
+	var sx := _tasplek(h, romp, 6)
+	var k := _flank(v, sx, sx + 4, 7)
+	if k.is_empty(): return
+	var z: int = int(k[0]) + 1
+	var y := clampi(int(k[1]), 4, 7)
+	for q in v:
+		if int(q["x"]) == sx + 2 and int(q["y"]) >= y + 2 and not q.get("deel", "") in ["kop", "poot", "staart"]: q["k"] = LEER_D
+	Vorm.bx(v, sx, y, z, 6, 4, 2, LEER)
+	Vorm.bx(v, sx, y + 3, z, 6, 1, 2, LEER_D)
+	Vorm.bx(v, sx + 1, y + 4, z, 3, 2, 1, WIT)
+
 ## De tas van de speler, aan de kant die je ziet; daar woont de muis in.
-static func _reistas(v: Array, h: Array) -> void:
-	var G = load("res://kern/gasten.gd")
-	var sx := JsGetal.rond(float(h[0])) - 7
-	var k: Array = G.huid(v, sx, sx + 5, 5, 1 << 30)
+static func _reistas(v: Array, h: Array, romp: Array) -> void:
+	var sx := _tasplek(h, romp, 7)
+	var k := _flank(v, sx, sx + 5, 5)
 	if k.is_empty(): return
 	var z: int = int(k[0]) + 1
 	var y := clampi(int(k[1]), 5, 7)

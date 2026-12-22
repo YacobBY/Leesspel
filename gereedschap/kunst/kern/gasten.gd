@@ -8,6 +8,7 @@ const Klein := preload("res://kern/gasten_klein.gd")
 const Kostuum := preload("res://kern/gasten_kostuum.gd")
 const Ogen := preload("res://kern/gasten_oog.gd")
 const Beestjes := preload("res://kern/gasten_beestjes.gd")
+const Kang := preload("res://kern/gasten_kangoeroe.gd")
 const Maat := preload("res://kern/gasten_maat.gd")   ## hoe groot ze in de wereld zijn: Maat.MAAT
 const Art := preload("res://kern/art.gd")
 ## The four guests, their fifteen poses, the three accessories and the feeding
@@ -25,22 +26,17 @@ const MOND := Color("#8C4650")
 const TONG := Color("#EE93A0")
 const BAND := Color("#6BC5A4")  ## the dog's collar
 
-const SOORTEN := ["hond", "poes", "konijn", "gans", "vos", "varken"]   ## the HTML's four first, then the two of 2026-10-07
+const SOORTEN := ["hond", "poes", "konijn", "gans", "vos", "kangoeroe"]   ## de kangoeroe staat in gasten_kangoeroe.gd
 
 const MAATJES := ["egel", "muis", "uil", "vogel"]   ## lopen met de speler mee, zie Klein
 
-const PAL := {
-	"hond": {"b": Color("#EEC194"), "d": Color("#D3996A"), "e": Color("#B4744A"), "l": Color("#FCE8D3")},
-	"poes": {"b": Color("#C9CCDC"), "d": Color("#A0A6C0"), "e": Color("#F4C8D5"), "l": Color("#EDEFF6")},
-	"konijn": {"b": Color("#F5E7EC"), "d": Color("#DCC6D3"), "e": Color("#F5B0C2"), "l": Color("#FFFBF6")},
-	"gans": {"b": Color("#FDF8EA"), "d": Color("#E0D8C2"), "e": Color("#F6A957"), "l": Color("#FFFCF4")},
+const PAL := {          ## hond poes konijn gans vos muis: PAL in kern/gast/<dier>.gd, zie palet()
 	# the two of 2026-10-07 (owner: "maak nog twee extra dieren"): no HTML original,
 	# no golden plate in tests/gouden; the pixel goldens are the game's own
-	"vos": {"b": Color("#EC8752"), "d": Color("#CF6D3E"), "e": Color("#7E4D3C"), "l": Color("#FFF4E8")},
-	"varken": {"b": Color("#F6B8C4"), "d": Color("#E08EA0"), "e": Color("#D97A92"), "l": Color("#FBD9DF")},
+	# t = tenen, p = buidel, r = de rand van de buidel
+	"kangoeroe": {"b": Color("#CB8461"), "d": Color("#A5654A"), "e": Color("#F2B3A6"), "l": Color("#FBE7D0"), "t": Color("#7F4B3A"), "p": Color("#EBC3A0"), "r": Color("#BE7F5C")},
 	# de maatjes van het leesspel (gasten_klein.gd)
 	"egel": {"b": Color("#A9866B"), "d": Color("#86654F"), "e": Color("#F2B9A6"), "l": Color("#FBE6CC")},
-	"muis": {"b": Color("#C4B7C4"), "d": Color("#A294A6"), "e": Color("#F6B9C4"), "l": Color("#FFF5EC")},
 	"vogel": {"b": Color("#8DB9E2"), "d": Color("#6C98C8"), "e": Color("#F2A63C"), "l": Color("#FCE8CC")},
 	"uil": {"b": Color("#B79BCB"), "d": Color("#937AB0"), "e": Color("#F4B45A"), "l": Color("#FBF0E2"), "i": Color("#FFD36B")},
 }
@@ -69,8 +65,6 @@ const SJAAL := Color("#F6A957")      ## PAL.gans.e
 const SJAAL_FR := WIT
 const BAL_KL := Color("#F4C8D5")     ## PAL.poes.e
 const BAL_BAND := WIT
-## The pink ball vanishes against the pink pig (I1c): on Knor it is blue.
-const BAL_KL_VARKEN := Color("#6FA8DC")     ## = PET_KL
 
 ## THE WARDROBE (owner, 2026-09-24: "meer aanpassingsmogelijkheden in de
 ## minigames, zoals kleding of andere outfit-opties" — "Maak ze niet te groot
@@ -217,12 +211,12 @@ const POSE_EXTRA := {
 	#             teleurgesteld de winkel uit ... en langzaam wegloopt"): head
 	#             low, ears down, tail low, the corners of the mouth down.
 	"knipper":  {"hx": 0, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 0},
-	"loopM":    {"hx": 1, "hy": 1, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0},
+	"loopM":    {"zweef": 1, "hx": 1, "hy": 1, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0},
 	"kwispelA": {"hx": 0, "hy": 0, "oor": "perk", "staart": "l", "mond": 1, "oog": 0, "stap": 0, "zit": 0, "lig": 0},
 	"kwispelB": {"hx": 0, "hy": 1, "oor": "perk", "staart": "r", "mond": 1, "oog": 0, "stap": 0, "zit": 0, "lig": 0},
 	"sjokA":    {"hx": 1, "hy": -2, "oor": "hang", "staart": "laag", "mond": 2, "oog": 2, "stap": 1, "zit": 0, "lig": 0},
 	"sjokB":    {"hx": 1, "hy": -2, "oor": "hang", "staart": "laag", "mond": 2, "oog": 2, "stap": 2, "zit": 0, "lig": 0},
-	# Van het leesspel (2026-12-21). `steiger` tilt de voorkant zoveel voxels op (na de kleding, zoals `buk` hem laat zakken);
+	# Van het leesspel (2026-12-21). `zweef` = midden in de pas (de kangoeroe strekt dan zijn voeten); `steiger` tilt de voorkant zoveel voxels op (na de kleding, zoals `buk` hem laat zakken);
 	# `hop` tilt alles op; `poot` 1 = wijst, 2 en 3 = zwaait (de gans en de uil doen het met een vleugel); `vleugel` 1 of 2 =
 	# half of hoog; `adem` = de rug rijst; `mand` = een mandje in de bek; `last` = een pak op de rug; mond 3 = praten; oog 4 = grote ogen.
 	"schrikA":  {"hx": -2, "hy": 2, "oor": "perk", "staart": "r", "mond": 3, "oog": 4, "stap": 0, "zit": 0, "lig": 0, "steiger": 5, "hop": 3, "vleugel": 2},
@@ -236,14 +230,18 @@ const POSE_EXTRA := {
 	"wuifB":    {"hx": 0, "hy": 1, "oor": "perk", "staart": "r", "mond": 1, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "poot": 3},
 	"draagt":   {"hx": 0, "hy": 2, "oor": "perk", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "mand": 1},
 	"draagtA":  {"hx": 0, "hy": 2, "oor": "rust", "staart": "l", "mond": 0, "oog": 0, "stap": 1, "zit": 0, "lig": 0, "mand": 1},
-	"draagtM":  {"hx": 0, "hy": 3, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "mand": 1},
+	"draagtM":  {"zweef": 1, "hx": 0, "hy": 3, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "mand": 1},
 	"draagtB":  {"hx": 0, "hy": 2, "oor": "rust", "staart": "r", "mond": 0, "oog": 0, "stap": 2, "zit": 0, "lig": 0, "mand": 1},
 	"sjouw":    {"hx": 0, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "last": 1},
 	"sjouwA":   {"hx": 1, "hy": -1, "oor": "rust", "staart": "l", "mond": 0, "oog": 0, "stap": 1, "zit": 0, "lig": 0, "last": 1},
-	"sjouwM":   {"hx": 1, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "last": 1},
+	"sjouwM":   {"zweef": 1, "hx": 1, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "last": 1},
 	"sjouwB":   {"hx": 1, "hy": -1, "oor": "rust", "staart": "r", "mond": 0, "oog": 0, "stap": 2, "zit": 0, "lig": 0, "last": 1},
 	"slaaptA":  {"hx": 0, "hy": -3, "oor": "hang", "staart": "laag", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 1},
 	"slaaptB":  {"hx": 0, "hy": -3, "oor": "hang", "staart": "laag", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 1, "adem": 1},
+	# alleen de kangoeroe: iets uit de buidel halen en er weer in stoppen (A M B M A)
+	"buidelA":  {"hx": 1, "hy": -2, "oor": "vooruit", "staart": "mid", "mond": 0, "oog": -1, "stap": 0, "zit": 0, "lig": 0, "buidel": 0},
+	"buidelM":  {"hx": 1, "hy": -1, "oor": "vooruit", "staart": "l", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "buidel": 1},
+	"buidelB":  {"hx": 0, "hy": 1, "oor": "perk", "staart": "r", "mond": 1, "oog": 1, "stap": 0, "zit": 0, "lig": 0, "buidel": 2},
 	# alleen de uil: vliegen
 	"vliegA":   {"hx": 1, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "hop": 8, "vleugel": 2, "vlieg": 1},
 	"vliegB":   {"hx": 1, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "hop": 10, "vleugel": 1, "vlieg": 1},
@@ -253,12 +251,14 @@ const POSE_EXTRA := {
 const HOUDINGEN := ["rust", "knipper", "loopA", "loopM", "loopB", "kwispelA", "kwispelB", "kijk", "tril",
 	"praatA", "praatB", "wijs", "wuifA", "wuifB", "blijA", "blijB", "juichA", "juichB", "schrikA", "schrikB", "sip", "sjokA", "sjokB",
 	"draagt", "draagtA", "draagtM", "draagtB", "sjouw", "sjouwA", "sjouwM", "sjouwB", "slaaptA", "slaaptB",
-	"zit", "zitsip", "lig", "snuif", "hap1", "hap2", "sluipA", "sluipB", "strek", "fladderA", "fladderB", "vliegA", "vliegB"]
+	"zit", "zitsip", "lig", "snuif", "hap1", "hap2", "sluipA", "sluipB", "strek", "fladderA", "fladderB", "vliegA", "vliegB", "buidelA", "buidelM", "buidelB"]
 
 ## One pose by name: the HTML's fifteen first, then the arrival's; an unknown
 ## name is `rust`, as it always was.
-static func pose_van(naam: String) -> Dictionary:
-	return POSE.get(naam, POSE_EXTRA.get(naam, POSE["rust"]))
+## Met een dier erbij: zoals dat dier het doet (kern/gast/); `achter` = van achteren gezien.
+static func pose_van(naam: String, kind := "", achter := false) -> Dictionary:
+	var p: Dictionary = POSE.get(naam, POSE_EXTRA.get(naam, POSE["rust"]))
+	return Deel.houding(naam, p, gast(kind), achter) if GAST.has(kind) else p
 
 const POOT := 7                     ## the bottom layers that `liggen` squashes
 const KOM_CX := 29.5
@@ -267,420 +267,33 @@ const KOM_R := 3.9
 const KOM_H := 4
 const KOM_VOOR := 38
 
-# ------------------------------------------------------------------- gezicht
+# --------------------------------------------------------------- de dieren zelf
 
-## Eyes: a block on both sides of the head, mirrored in z, with a white
-## highlight on the top layer.
-static func ogen(v: Array, p: Dictionary, x: int, y: int, z1: int, z2: int, o: Dictionary) -> void:
-	var h: int = o.get("h", 2)
-	var w: int = o.get("w", 2)
-	if p.has("stempel"):          # het oog komt er na het bakken op, zie gasten_oog.gd
-		Klein.merk(v, y + h / 2, z1 + w - 1 if w > 1 else z1, z2 - w + 1 if w > 1 else z2)
-		return
-	var dik: int = o.get("dik", 2)
-	var yy := y
-	var kl := OOG
-	var oog: int = p["oog"]
-	if oog == 1:            # happy: squint
-		yy = y + h - 1
-		h = 1
-	elif oog == 2:          # sad: half closed
-		h = maxi(1, h - 1)
-	elif oog == -1:         # looking at the bowl
-		yy = y - 1
-	elif oog == 4 and w > 1:   # geschrokken: groot en rond, met een kleine pupil
-		ArtVorm.verf(v, x, x + dik - 1, y - 1, y + h, z1 - 1, z1 + w - 1, WIT)
-		ArtVorm.verf(v, x, x + dik - 1, y - 1, y + h, z2 - w + 1, z2 + 1, WIT)
-		ArtVorm.verf(v, x, x + dik - 1, y, y + h - 1, z1, z1, OOG)
-		ArtVorm.verf(v, x, x + dik - 1, y, y + h - 1, z2, z2, OOG)
-		return
-	elif oog == 3:          # asleep: a soft lash stroke, one voxel wider
-		yy = y
-		h = 1
-		w = w + 1
-		kl = NEUS
-	ArtVorm.verf(v, x, x + dik - 1, yy, yy + h - 1, z1, z1 + w - 1, kl)
-	ArtVorm.verf(v, x, x + dik - 1, yy, yy + h - 1, z2 - w + 1, z2, kl)
-	if h > 1 and o.get("glans", true):
-		ArtVorm.verf(v, x, x + dik - 1, yy + h - 1, yy + h - 1, z1, z1, WIT)
-		ArtVorm.verf(v, x, x + dik - 1, yy + h - 1, yy + h - 1, z2, z2, WIT)
+## Elk van deze zes heeft een eigen bestand in kern/gast/ met zijn lijf, oren, staart, kleuren, houdingen en kleren. De afspraken staan
+## boven in kern/gast/_deel.gd.
+const GAST := ["hond", "poes", "konijn", "gans", "vos", "muis"]
+static var _gast := {}
 
-## Mouth: 1 = open (happy / biting), 2 = soft down-turned corners (sad).
-## Never crying, never angry; the face must stay visible.
-static func mond(v: Array, p: Dictionary, x: int, y: int, z1: int, z2: int, zacht: Color) -> void:
-	var m: int = p["mond"]
-	if m == 1:
-		ArtVorm.verf(v, x, x + 1, y, y, z1 + 1, z2 - 1, NEUS)
-	elif m == 3:            # pratend: wijd open, van opzij en van voren te zien
-		ArtVorm.verf(v, x - 2, x + 1, y - 1, y, z1, z2 + 3, MOND)
-		ArtVorm.verf(v, x, x + 1, y - 1, y - 1, z1 + 1, z2 - 1, TONG)
-	elif m == 2:
-		ArtVorm.verf(v, x, x + 1, y, y, z1, z1, zacht)
-		ArtVorm.verf(v, x, x + 1, y, y, z2, z2, zacht)
+## Het bestand van een van de zes. Pas geladen als het nodig is: een halve zin in vos.gd houdt wie aan de poes werkt niet op.
+static func gast(kind: String) -> GDScript:
+	if not _gast.has(kind): _gast[kind] = load("res://kern/gast/%s.gd" % kind)
+	return _gast[kind]
 
-## Which leg steps forward: a diagonal gait (left-rear + right-front together).
-static func duwen(stap: int) -> Array:
-	var s := 1 if stap == 1 else (-1 if stap == 2 else 0)
-	return [s, -s, -s, s]
+const Deel := preload("res://kern/gast/_deel.gd")
 
-# --------------------------------------------------------------- de vier dieren
-
-## Een voorpoot die wijst (1, naar voren) of zwaait (2 en 3, omhoog naast de kop).
-static func _arm(v: Array, B, p: Dictionary, C: Dictionary) -> void:
-	var been: Color = C["b"] if C["b"] == PAL["konijn"]["b"] or C["b"] == PAL["varken"]["b"] else C["d"]
-	var tip: Color = C["e"] if C["l"] == PAL["vos"]["l"] else (C["d"] if C["b"] == PAL["varken"]["b"] else C["l"])
-	if int(p["poot"]) == 1:
-		B.bx(v, 14, 5, 11, 4, 4, 3, been)
-		B.bx(v, 17, 6, 11, 4, 4, 3, been)
-		B.bx(v, 20, 8, 11, 3, 3, 3, been)
-		B.bx(v, 23, 8, 11, 3, 4, 3, tip)
-		return
-	var uit := 0 if int(p["poot"]) == 2 else 2
-	B.bx(v, 14, 6, 11, 4, 4, 3, been)
-	B.bx(v, 15, 10, 13, 3, 8, 3, been)
-	B.bx(v, 15 + uit, 18, 13 + uit / 2, 3, 4, 3, tip)
-
-static func hond(p: Dictionary) -> Array:
-	var C: Dictionary = p.get("pal", PAL["hond"])
-	var v: Array = []
-	var B = p.get("bouwer", ArtVorm)     # Fijn voor het portret
-	var heel: bool = not p.has("bouwer")  # het portret tekent zelf ogen, neus en mond
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	var tz := -2 if p["staart"] == "l" else (2 if p["staart"] == "r" else 0)
-	var poot := [[5, 3], [5, 9], [13, 3], [13, 9]]
-	var duw := duwen(p["stap"])
-	for i in 4:
-		var px: int = poot[i][0] + int(duw[i]) * 2
-		var py := 1 if int(duw[i]) > 0 else 0
-		if i == 3 and p.get("poot", 0):      # wijzen of zwaaien
-			_arm(v, B, p, C)
-			continue
-		var ph := 7 - py
-		B.bx(v, px, py, poot[i][1], 4, ph, 4, C["d"])
-		B.bx(v, px, py, poot[i][1], 5, 2, 4, C["l"])
-		B.verf(v, px, px + 4, py + 1, py + 1, poot[i][1] + 2, poot[i][1] + 2, C["d"])
-	B.ell(v, 10.5, 9.5, 7.5, 7.0, 4.4, 5.8, C["b"], {"e": 3.4, "ymin": 5})
-	B.verf(v, 14, 18, 5, 9, 3, 12, C["l"])
-	if p["staart"] == "laag":
-		B.bx(v, 2, 7, 6, 3, 3, 3, C["d"])
-		B.bx(v, 0, 5, 6, 3, 3, 3, C["d"])
-		B.bx(v, 0, 4, 6, 2, 2, 3, C["l"])
-	else:
-		B.bx(v, 3, 9, 6 + tz, 3, 3, 3, C["d"])
-		B.bx(v, 2, 12, 6 + tz, 3, 3, 3, C["d"])
-		B.bx(v, 1, 15, 6 + tz, 2, 3, 3, C["l"])
-	B.hals(v, 16, 12, 20 + hx, 15 + hy, 7.5, 2.8, 3.6, C["b"])
-	B.verf(v, 15, 16, 9, 12, 3, 12, BAND)
-	B.ell(v, 22 + hx, 17 + hy, 7.5, 4.4, 5.0, 5.6, C["b"], {"e": 3.2})
-	B.ell(v, 27 + hx, 15 + hy, 7.5, 2.4, 2.4, 3.4, C["l"], {"e": 2.8})
-	if heel: ArtVorm.vast(v, 28 + hx, 29 + hx, 16 + hy, 7, 8, NEUS)
-	var oy := 17
-	var ox := 21
-	if p["oor"] == "perk":
-		oy = 21
-	elif p["oor"] == "hang":
-		oy = 14
-	elif p["oor"] == "vooruit":
-		ox = 23
-		oy = 18
-	B.ell(v, ox + hx, oy + hy, 0.6, 1.9, 3.4, 1.8, C["e"], {"e": 3.0})
-	B.ell(v, ox + hx, oy + hy, 14.4, 1.9, 3.4, 1.8, C["e"], {"e": 3.0})
-	if heel: mond(v, p, 28 + hx, 14 + hy, 6, 9, C["d"])
-	if heel: ogen(v, p, 25 + hx, 18 + hy, 4, 11, {"h": 2, "w": 2, "dik": 2})
-	return v
-
-static func poes(p: Dictionary) -> Array:
-	var C: Dictionary = p.get("pal", PAL["poes"])
-	var v: Array = []
-	var B = p.get("bouwer", ArtVorm)     # Fijn voor het portret
-	var heel: bool = not p.has("bouwer")  # het portret tekent zelf ogen, neus en mond
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	var tz := -2 if p["staart"] == "l" else (2 if p["staart"] == "r" else 0)
-	var poot := [[6, 4], [6, 9], [13, 4], [13, 9]]
-	var duw := duwen(p["stap"])
-	for i in 4:
-		var px: int = poot[i][0] + int(duw[i]) * 2
-		var py := 1 if int(duw[i]) > 0 else 0
-		if i == 3 and p.get("poot", 0):      # wijzen of zwaaien
-			_arm(v, B, p, C)
-			continue
-		var ph := 8 - py
-		B.bx(v, px, py, poot[i][1], 3, ph, 3, C["d"])
-		B.bx(v, px, py, poot[i][1], 4, 3, 3, C["l"])
-		B.verf(v, px, px + 3, py + 2, py + 2, poot[i][1] + 1, poot[i][1] + 1, C["d"])
-	B.ell(v, 10.5, 10.5, 7.5, 6.4, 4.2, 5.0, C["b"], {"e": 3.2, "ymin": 6})
-	B.verf(v, 14, 17, 6, 10, 4, 11, C["l"])
-	if p["staart"] == "laag":
-		B.bx(v, 4, 8, 7, 3, 3, 3, C["b"])
-		B.bx(v, 2, 6, 7, 3, 3, 3, C["b"])
-		B.bx(v, 1, 5, 7, 2, 2, 3, C["l"])
-	else:
-		B.bx(v, 4, 10, 6 + tz, 3, 4, 3, C["b"])
-		B.bx(v, 3, 13, 6 + tz, 3, 4, 3, C["b"])
-		B.bx(v, 3, 16, 6 + tz, 2, 3, 3, C["l"])
-		B.verf(v, 3, 6, 11, 11, 6 + tz, 8 + tz, C["d"])
-		B.verf(v, 3, 6, 14, 14, 6 + tz, 8 + tz, C["d"])
-	B.hals(v, 15, 12, 19 + hx, 15 + hy, 7.5, 2.4, 3.0, C["b"])
-	B.ell(v, 21 + hx, 16.5 + hy, 7.5, 3.8, 4.0, 4.8, C["b"], {"e": 3.2})
-	B.ell(v, 25.5 + hx, 14.5 + hy, 7.5, 1.8, 1.8, 3.2, C["l"], {"e": 2.8})
-	if heel: ArtVorm.vast(v, 26 + hx, 27 + hx, 15 + hy, 7, 8, C["e"])
-	if p["oor"] == "hang":
-		B.bx(v, 17 + hx, 18 + hy, 2, 3, 2, 3, C["b"])
-		B.bx(v, 17 + hx, 18 + hy, 11, 3, 2, 3, C["b"])
-		B.verf(v, 18 + hx, 19 + hx, 18 + hy, 19 + hy, 2, 2, C["e"])
-		B.verf(v, 18 + hx, 19 + hx, 18 + hy, 19 + hy, 13, 13, C["e"])
-	else:
-		var eo := 1 if p["oor"] == "perk" else 0
-		var ex := 20 if p["oor"] == "vooruit" else 18
-		var ey := 19 + eo + hy
-		for kant in 2:
-			var bz := 3 if kant == 0 else 12         # buitenkant van het oor
-			var uit := 1 if kant == 0 else -1
-			for q in [[0, 4, 3], [1, 4, 3], [2, 3, 2], [3, 2, 2], [4, 1, 1]]:
-				for i in q[1]: B.bx(v, ex + hx, ey + q[0], bz + uit * i, q[2], 1, 1, C["b"])
-			for q in [[0, 2], [1, 2], [2, 1]]:
-				for i in q[1]: B.verf(v, ex + hx, ex + 3 + hx, ey + q[0], ey + q[0], bz + uit * (1 + i), bz + uit * (1 + i), C["e"])
-			for q in v:
-				if int(q["x"]) == ex + hx and int(q["y"]) >= ey and q["k"] == C["e"]: q["k"] = C["d"]
-	if heel: mond(v, p, 26 + hx, 13 + hy, 6, 9, C["d"])
-	if heel: ogen(v, p, 24 + hx, 17 + hy, 4, 11, {"h": 2, "w": 2, "dik": 2})
-	return v
-
-static func konijn(p: Dictionary) -> Array:
-	var C: Dictionary = p.get("pal", PAL["konijn"])
-	var v: Array = []
-	var B = p.get("bouwer", ArtVorm)     # Fijn voor het portret
-	var heel: bool = not p.has("bouwer")  # het portret tekent zelf ogen, neus en mond
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	var tz := -1 if p["staart"] == "l" else (1 if p["staart"] == "r" else 0)
-	var hs := 2 if p["stap"] == 1 else (-1 if p["stap"] == 2 else 0)
-	var vy := 2 if p["stap"] == 1 else 0
-	B.bx(v, 5 + hs, 0, 3, 7, 3, 4, C["l"])
-	B.bx(v, 5 + hs, 0, 9, 7, 3, 4, C["l"])
-	B.verf(v, 5 + hs, 11 + hs, 2, 2, 5, 5, C["d"])
-	B.verf(v, 5 + hs, 11 + hs, 2, 2, 11, 11, C["d"])
-	B.ell(v, 9 + hs, 5, 4.8, 3.5, 3.7, 2.3, C["b"], {"e": 3.0, "ymin": 2})
-	B.ell(v, 9 + hs, 5, 10.2, 3.5, 3.7, 2.3, C["b"], {"e": 3.0, "ymin": 2})
-	B.bx(v, 14, vy, 4, 3, 7 - vy, 3, C["b"])
-	B.bx(v, 14, vy, 4, 4, 2, 3, C["l"])
-	if p.get("poot", 0): _arm(v, B, p, C)
-	else:
-		B.bx(v, 14, vy, 9, 3, 7 - vy, 3, C["b"])
-		B.bx(v, 14, vy, 9, 4, 2, 3, C["l"])
-	B.ell(v, 11, 10, 7.5, 6.2, 5.0, 5.2, C["b"], {"e": 3.2, "ymin": 5})
-	B.verf(v, 14, 18, 5, 10, 4, 11, C["l"])
-	B.ell(v, 3.2, 9.5 if p["staart"] == "laag" else 12.0, 7.5 + tz, 2.3, 2.3, 2.3, C["l"], {"e": 3.0})
-	B.hals(v, 15, 13, 19 + hx, 16 + hy, 7.5, 2.6, 3.2, C["b"])
-	B.ell(v, 21 + hx, 17 + hy, 7.5, 4.2, 4.4, 5.2, C["b"], {"e": 3.2})
-	B.ell(v, 25.5 + hx, 15 + hy, 7.5, 1.8, 1.8, 3.0, C["l"], {"e": 2.8})
-	if heel: ArtVorm.vast(v, 26 + hx, 27 + hx, 15 + hy, 7, 8, C["e"])
-	if heel: B.verf(v, 26 + hx, 27 + hx, 13 + hy, 13 + hy, 7, 8, WIT)
-	if p["lig"]:
-		B.ell(v, 15 + hx, 16, 2.4, 4.8, 1.6, 1.6, C["d"], {"e": 3.0})
-		B.ell(v, 15 + hx, 16, 12.6, 4.8, 1.6, 1.6, C["d"], {"e": 3.0})
-		B.verf(v, 12 + hx, 18 + hx, 17, 17, 2, 3, C["e"])
-		B.verf(v, 12 + hx, 18 + hx, 17, 17, 12, 13, C["e"])
-	elif p["oor"] == "hang":
-		B.ell(v, 18 + hx, 13 + hy, 1.6, 1.8, 4.6, 1.6, C["d"], {"e": 3.0})
-		B.ell(v, 18 + hx, 13 + hy, 13.4, 1.8, 4.6, 1.6, C["d"], {"e": 3.0})
-		B.verf(v, 19 + hx, 20 + hx, 9 + hy, 17 + hy, 0, 1, C["e"])
-		B.verf(v, 19 + hx, 20 + hx, 9 + hy, 17 + hy, 14, 15, C["e"])
-	else:
-		var ox := 22 if p["oor"] == "vooruit" else 19
-		var oh := 5.0 if p["oor"] == "perk" else 4.4
-		B.ell(v, ox + hx, 19 + oh + hy, 4.4, 1.8, oh, 1.6, C["d"], {"e": 3.0})
-		B.ell(v, ox + hx, 19 + oh + hy, 10.6, 1.8, oh, 1.6, C["d"], {"e": 3.0})
-		B.verf(v, ox + 1 + hx, ox + 1 + hx, 18 + hy, 28 + hy, 4, 5, C["e"])
-		B.verf(v, ox + 1 + hx, ox + 1 + hx, 18 + hy, 28 + hy, 10, 11, C["e"])
-	if heel: mond(v, p, 26 + hx, 13 + hy, 6, 9, C["d"])
-	if heel: ogen(v, p, 24 + hx, 18 + hy, 4, 11, {"h": 2, "w": 2, "dik": 2})
-	return v
-
-static func gans(p: Dictionary) -> Array:
-	var C: Dictionary = p.get("pal", PAL["gans"])
-	var v: Array = []
-	var B = p.get("bouwer", ArtVorm)     # Fijn voor het portret
-	var heel: bool = not p.has("bouwer")  # het portret tekent zelf ogen, neus en mond
-	var hx := JsGetal.rond(float(p["hx"]) * 2.5)
-	var hy: int = JsGetal.rond(float(p["hy"]) * 2.2) if int(p["hy"]) < 0 else int(p["hy"])
-	var tz := -1 if p["staart"] == "l" else (1 if p["staart"] == "r" else 0)
-	var gs := 2 if p["stap"] == 1 else (-2 if p["stap"] == 2 else 0)
-	B.bx(v, 8 + gs, 0, 3, 5, 1, 3, C["e"])
-	B.bx(v, 8 - gs, 0, 10, 5, 1, 3, C["e"])
-	B.bx(v, 9 + gs, 1, 4, 2, 7, 2, C["e"])
-	B.bx(v, 9 - gs, 1, 10, 2, 7, 2, C["e"])
-	B.ell(v, 10, 10.5, 7.5, 6.2, 4.6, 5.2, C["b"], {"e": 3.0, "ymin": 5})
-	var vleugel := int(p.get("vleugel", 0))
-	var arm := int(p.get("poot", 0))
-	if arm > 0:
-		B.ell(v, 10, 10.5, 2.0, 4.6, 3.0, 1.5, C["b"], {"e": 3.0})
-		if arm == 1:
-			B.ell(v, 14.0, 11.5, 14.0, 4.0, 2.2, 1.4, C["b"], {"e": 2.6})
-			B.ell(v, 18.5, 13.0, 14.0, 3.6, 1.8, 1.4, C["b"], {"e": 2.6})
-			B.ell(v, 22.5, 14.0, 14.0, 2.2, 1.4, 1.4, C["d"], {"e": 2.6})
-		else:
-			var wx := 11.0 if arm == 2 else 13.0
-			B.ell(v, 10.0, 13.0, 14.0, 3.2, 3.0, 1.4, C["b"], {"e": 2.6})
-			B.ell(v, wx, 18.0, 14.8, 2.4, 4.2, 1.4, C["b"], {"e": 2.6})
-			B.ell(v, wx + 0.6, 21.5, 15.0, 1.8, 2.0, 1.4, C["d"], {"e": 2.6})
-	elif vleugel > 0:
-		# flapping (the arrival, POSE_EXTRA): the wings rise over the back and
-		# spread a voxel wider, their dark feather tips on top
-		var hy_v := 14.0 if vleugel == 1 else 18.5
-		var uit := 1.2 if vleugel == 1 else 0.0
-		var ry := 3.2 if vleugel == 1 else 3.8
-		if vleugel == 2:                   # het stuk tussen romp en vleugel
-			B.ell(v, 9.5, 13.6, 1.4, 4.2, 3.0, 1.4, C["b"], {"e": 3.0})
-			B.ell(v, 9.5, 13.6, 13.6, 4.2, 3.0, 1.4, C["b"], {"e": 3.0})
-		B.ell(v, 9.5, hy_v, uit, 4.6, ry, 1.4, C["b"], {"e": 3.0})
-		B.ell(v, 9.5, hy_v, 15.0 - uit, 4.6, ry, 1.4, C["b"], {"e": 3.0})
-		var top := JsGetal.rond(hy_v + ry - 1.0)
-		B.verf(v, 5, 14, top, top + 2, -2, 2, C["d"])
-		B.verf(v, 5, 14, top, top + 2, 13, 17, C["d"])
-	else:
-		var wy := 11.5 if p["oor"] == "perk" else (9.5 if p["oor"] == "hang" else 10.5)
-		B.ell(v, 10, wy, 2.0, 4.6, 3.0, 1.5, C["b"], {"e": 3.0})
-		B.ell(v, 10, wy, 13.0, 4.6, 3.0, 1.5, C["b"], {"e": 3.0})
-		B.verf(v, 8, 13, wy - 1, wy - 1, 1, 2, C["d"])
-		B.verf(v, 8, 13, wy - 1, wy - 1, 13, 14, C["d"])
-	B.punt(v, 3, 9 if p["staart"] == "laag" else 11, 6 + tz, 3, 3, 4, C["b"])
-	var ky := 21 + hy
-	B.hals(v, 14, 13, 19 + hx, ky + 1, 7.5, 1.9, 2.2, C["b"])
-	B.ell(v, 19 + hx, ky + 3, 7.5, 2.8, 2.8, 3.0, C["b"], {"e": 2.8})
-	B.bx(v, 21 + hx, ky + 2, 6, 3, 2, 4, C["e"])
-	B.verf(v, 23 + hx, 23 + hx, ky + 3, ky + 3, 7, 7, C["d"])
-	if p["mond"] == 3:
-		B.bx(v, 21 + hx, ky + 1, 6, 2, 1, 4, MOND)
-		B.bx(v, 21 + hx, ky, 6, 3, 1, 4, (C["e"] as Color).darkened(0.12))
-	elif p["mond"] == 1:
-		B.bx(v, 21 + hx, ky + 1, 6, 3, 1, 4, C["e"])
-	elif p["mond"] == 2:
-		B.verf(v, 23 + hx, 23 + hx, ky + 2, ky + 2, 6, 9, C["d"])
-	if heel: ogen(v, p, 20 + hx, ky + 4, 5, 10, {"h": 1, "w": 1, "dik": 2})
-	return v
-
-# ------------------------------------------------- de twee van 2026-10-07
-
-## The fox: the dog's skeleton (same paws, neck and head place, so the dog's
-## wardrobe anchors serve it) in orange-red with a white chest, a long pointed
-## muzzle, tall pointed ears with dark tips, dark socks and a bushy tail with a
-## white tip.  No HTML original: no golden plate in `tests/gouden`.
-static func vos(p: Dictionary) -> Array:
-	var C: Dictionary = p.get("pal", PAL["vos"])
-	var v: Array = []
-	var B = p.get("bouwer", ArtVorm)     # Fijn voor het portret
-	var heel: bool = not p.has("bouwer")  # het portret tekent zelf ogen, neus en mond
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	var tz := -2 if p["staart"] == "l" else (2 if p["staart"] == "r" else 0)
-	var poot := [[5, 3], [5, 9], [13, 3], [13, 9]]
-	var duw := duwen(p["stap"])
-	for i in 4:
-		var px: int = poot[i][0] + int(duw[i]) * 2
-		var py := 1 if int(duw[i]) > 0 else 0
-		if i == 3 and p.get("poot", 0):      # wijzen of zwaaien
-			_arm(v, B, p, C)
-			continue
-		var ph := 7 - py
-		B.bx(v, px, py, poot[i][1], 3, ph, 4, C["d"])
-		B.bx(v, px, py, poot[i][1], 4, 2, 4, C["e"])
-	B.ell(v, 10.5, 9.5, 7.5, 6.8, 4.0, 5.4, C["b"], {"e": 3.4, "ymin": 5})
-	B.verf(v, 14, 18, 5, 9, 4, 11, C["l"])
-	if p["staart"] == "laag":
-		B.bx(v, 2, 6, 6, 3, 3, 4, C["b"])
-		B.bx(v, 0, 4, 6, 3, 3, 4, C["b"])
-		B.verf(v, 0, 0, 4, 6, 6, 9, C["l"])
-	else:
-		B.bx(v, 3, 8, 5 + tz, 3, 4, 4, C["b"])
-		B.bx(v, 1, 11, 5 + tz, 3, 4, 4, C["b"])
-		B.bx(v, 0, 14, 5 + tz, 3, 3, 4, C["l"])
-	B.hals(v, 16, 12, 20 + hx, 15 + hy, 7.5, 2.6, 3.4, C["b"])
-	B.ell(v, 22 + hx, 17 + hy, 7.5, 4.4, 4.8, 5.4, C["b"], {"e": 3.2})
-	# the white cheeks under the eyes, the fox's mask
-	B.verf(v, 24 + hx, 27 + hx, 12 + hy, 15 + hy, 1, 14, C["l"])
-	# the muzzle tapers to the nose: a white base and a narrower tip
-	B.ell(v, 26.8 + hx, 14.6 + hy, 7.5, 2.4, 2.0, 2.6, C["l"], {"e": 2.8})
-	B.bx(v, 28 + hx, 14 + hy, 6, 2, 2, 4, C["l"])
-	if heel: ArtVorm.vast(v, 28 + hx, 29 + hx, 15 + hy, 7, 8, NEUS)
-	if p["oor"] == "hang":
-		B.bx(v, 19 + hx, 17 + hy, 1, 3, 2, 3, C["d"])
-		B.bx(v, 19 + hx, 17 + hy, 11, 3, 2, 3, C["d"])
-	else:
-		var ox := 22 if p["oor"] == "vooruit" else 20
-		var oy := 21 if p["oor"] == "perk" else 20
-		B.punt(v, ox + hx, oy + hy, 3, 3, 5, 3, C["b"])
-		B.punt(v, ox + hx, oy + hy, 9, 3, 5, 3, C["b"])
-		B.verf(v, ox + hx, ox + 2 + hx, oy + 3 + hy, oy + 4 + hy, 3, 5, C["e"])
-		B.verf(v, ox + hx, ox + 2 + hx, oy + 3 + hy, oy + 4 + hy, 9, 11, C["e"])
-	if heel: mond(v, p, 29 + hx, 14 + hy, 6, 9, C["d"])
-	if heel: ogen(v, p, 25 + hx, 18 + hy, 4, 11, {"h": 2, "w": 2, "dik": 2})
-	return v
-
-## The pig: round and low on short legs with dark trotters, a flat snout with
-## two nostrils, floppy ears and a curly tail.  Same paw places as the dog, so
-## `Art.DIER_ANKER` holds; the head sits two voxels lower than the dog's
-## (`ankers`, `_kop_vrij` and `_ogen_van` carry its own numbers).
-static func varken(p: Dictionary) -> Array:
-	var C: Dictionary = p.get("pal", PAL["varken"])
-	var v: Array = []
-	var B = p.get("bouwer", ArtVorm)     # Fijn voor het portret
-	var heel: bool = not p.has("bouwer")  # het portret tekent zelf ogen, neus en mond
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	var tz := -1 if p["staart"] == "l" else (1 if p["staart"] == "r" else 0)
-	var poot := [[5, 3], [5, 9], [13, 3], [13, 9]]
-	var duw := duwen(p["stap"])
-	for i in 4:
-		var px: int = poot[i][0] + int(duw[i]) * 2
-		var py := 1 if int(duw[i]) > 0 else 0
-		if i == 3 and p.get("poot", 0):      # wijzen of zwaaien
-			_arm(v, B, p, C)
-			continue
-		var ph := 6 - py
-		B.bx(v, px, py, poot[i][1], 4, ph, 4, C["b"])
-		B.bx(v, px, py, poot[i][1], 4, 1, 4, C["d"])
-	B.ell(v, 11.0, 9.0, 7.5, 7.6, 5.2, 6.4, C["b"], {"e": 3.2, "ymin": 4})
-	B.verf(v, 14, 18, 5, 9, 4, 11, C["l"])
-	var sy := 9 if p["staart"] == "laag" else 11
-	B.bx(v, 1, sy, 7 + tz, 2, 1, 2, C["d"])
-	B.bx(v, 0, sy + 1, 7 + tz, 1, 2, 2, C["d"])
-	B.bx(v, 1, sy + 3, 7 + tz, 2, 1, 2, C["d"])
-	B.bx(v, 2, sy + 2, 7 + tz, 1, 1, 2, C["d"])
-	B.hals(v, 16, 11, 19 + hx, 13 + hy, 7.5, 3.2, 4.0, C["b"])
-	B.ell(v, 22 + hx, 15 + hy, 7.5, 4.4, 4.2, 5.4, C["b"], {"e": 3.2})
-	B.bx(v, 26 + hx, 13 + hy, 5, 3, 4, 6, C["e"])
-	if heel: ArtVorm.vast(v, 28 + hx, 28 + hx, 15 + hy, 6, 6, NEUS)
-	if heel: ArtVorm.vast(v, 28 + hx, 28 + hx, 15 + hy, 9, 9, NEUS)
-	var ox := 22 if p["oor"] == "vooruit" else 20
-	var oy := 18
-	if p["oor"] == "perk":
-		oy = 19
-	elif p["oor"] == "hang":
-		oy = 16
-	B.punt(v, ox + hx, oy + hy, 1, 3, 3, 3, C["b"])
-	B.punt(v, ox + hx, oy + hy, 11, 3, 3, 3, C["b"])
-	B.verf(v, ox + 1 + hx, ox + 1 + hx, oy + hy, oy + 1 + hy, 1, 2, C["e"])
-	B.verf(v, ox + 1 + hx, ox + 1 + hx, oy + hy, oy + 1 + hy, 12, 13, C["e"])
-	if heel: mond(v, p, 28 + hx, 13 + hy, 6, 9, C["d"])
-	if heel: ogen(v, p, 25 + hx, 17 + hy, 4, 11, {"h": 2, "w": 2, "dik": 2})
-	return v
+static func ogen(v: Array, p: Dictionary, x: int, y: int, z1: int, z2: int, o: Dictionary) -> void: Deel.ogen(v, p, x, y, z1, z2, o)
+static func mond(v: Array, p: Dictionary, x: int, y: int, z1: int, z2: int, zacht: Color) -> void: Deel.mond(v, p, x, y, z1, z2, zacht)
+static func duwen(stap: int) -> Array: return Deel.duwen(stap)
 
 static func soort(kind: String, p: Dictionary) -> Array:
-	match kind:
-		"poes": return poes(p)
-		"konijn": return konijn(p)
-		"gans": return gans(p)
-		"vos": return vos(p)
-		"varken": return varken(p)
-		"egel", "muis", "uil", "vogel":
-			if not p.has("pal"):
-				p = p.duplicate()
-				p["pal"] = PAL[kind]
-			return Klein.maak(kind, p)
-		_: return hond(p)
+	if GAST.has(kind): return gast(kind).maak(p)
+	if kind == "kangoeroe": return Kang.maak(p)
+	if kind in MAATJES:
+		if not p.has("pal"):
+			p = p.duplicate()
+			p["pal"] = PAL[kind]
+		return Klein.maak(kind, p)
+	return gast("hond").maak(p)
 
 # ------------------------------------------------------------- zitten / liggen
 
@@ -730,9 +343,11 @@ static func steigeren(v: Array, hoog: float) -> Array:
 	return v
 
 ## De houding na het aankleden: zakken, liggen, bukken of steigeren.
-static func _buig(v: Array, p: Dictionary) -> Array:
-	if p.get("hop", 0):
+static func _buig(v: Array, p: Dictionary, kind := "") -> Array:
+	if p.get("hop", 0) and not GAST.has(kind):
 		for q in v: q["y"] += int(p["hop"])
+	if kind == "kangoeroe": return v          # die staat al in zijn houding
+	if GAST.has(kind): Deel.buig(v, p)
 	if p["lig"]:
 		if p.get("adem", 0):
 			for q in v:
@@ -753,26 +368,10 @@ static func _buig(v: Array, p: Dictionary) -> Array:
 ## in this pose — exactly the numbers of the model functions above, the goose's
 ## hx/hy rewrite included, so the outfit moves with biting and sniffing.
 static func ankers(kind: String, p: Dictionary) -> Dictionary:
+	if GAST.has(kind): return gast(kind).ankers(p)
 	if kind in MAATJES: return Klein.ankers(kind, p)
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	if kind == "poes":
-		return {"kop": [22 + hx, 20.5 + hy, 3.8, 4.8],
-			"hals": [15, 12, 19 + hx, 15 + hy, 2.4, 3.0, 0.55, 1.0]}
-	if kind == "konijn":
-		return {"kop": [21 + hx, 21.4 + hy, 4.2, 5.2],
-			"hals": [15, 13, 19 + hx, 16 + hy, 2.6, 3.2, 0.55, 1.0]}
-	if kind == "gans":
-		hx = JsGetal.rond(float(p["hx"]) * 2.5)
-		hy = JsGetal.rond(float(p["hy"]) * 2.2) if int(p["hy"]) < 0 else int(p["hy"])
-		var ky := 21 + hy
-		return {"kop": [19 + hx, ky + 5.8, 2.8, 3.0],
-			"hals": [14, 13, 19 + hx, ky + 1, 1.9, 2.2, 0.60, 0.9]}
-	if kind == "varken":
-		return {"kop": [22 + hx, 20 + hy, 4.4, 5.4],
-			"hals": [16, 11, 19 + hx, 13 + hy, 3.2, 4.0, 0.45, 1.1]}
-	return {"kop": [22 + hx, 22 + hy, 4.4, 5.6],
-		"hals": [16, 12, 20 + hx, 15 + hy, 2.8, 3.6, 0.45, 1.1]}
+	if kind == "kangoeroe": return Kang.ankers(p)
+	return gast("hond").ankers(p)
 
 ## A flat brim sunk one layer into the head plus a rounded crown, three layers
 ## high: a cap, not a box.  Rabbit ears are higher than the crown and stick out.
@@ -958,15 +557,10 @@ static func sjaaltje(v: Array, h: Array, o: Dictionary = {}) -> void:
 
 ## The scarf's size per species (see `sjaaltje`); the dog keeps the HTML's.
 static func sjaal_maat(kind: String) -> Dictionary:
+	if GAST.has(kind): return gast(kind).SJAAL
 	match kind:
-		"egel", "muis", "vogel":
-			return {"band": 0.8, "ring": 0.6, "ringdik": 1.0, "slip": 3, "breed": 2}
-		"uil":
-			return {"band": 0.5, "ring": 0.7, "ringdik": 0.8, "slip": 3, "breed": 2}
-		"gans":
-			return {"band": 0.9, "ring": 0.5, "ringdik": 1.0, "slip": 3, "breed": 2}
-		"poes", "konijn":
-			return {"band": 1.4, "ring": 0.9, "ringdik": 1.6, "slip": 4, "breed": 3}
+		"egel", "vogel": return {"band": 0.8, "ring": 0.6, "ringdik": 1.0, "slip": 3, "breed": 2}
+		"uil": return {"band": 0.5, "ring": 0.7, "ringdik": 0.8, "slip": 3, "breed": 2}
 	return {}
 
 ## A ball with a white equator against the chest, fixed to the SKIN of the
@@ -997,41 +591,16 @@ static func bal(v: Array, h: Array, kl: Color = BAL_KL, band: Color = BAL_BAND) 
 ## The lowest layer a hat may use: the one over the top of the eyes (the rows
 ## `ogen()` paints in each model), so a hat never covers the face.
 static func _kop_vrij(kind: String, p: Dictionary) -> int:
-	var hy: int = p["hy"]
-	match kind:
-		"egel", "muis", "uil", "vogel":
-			return Klein.kop_vrij(kind, p)
-		"vogel":
-			return 14 + clampi(hy, -4, 2)
-		"poes":
-			return 19 + hy
-		"konijn":
-			return 20 + hy
-		"gans":
-			var ghy: int = JsGetal.rond(float(p["hy"]) * 2.2) if int(p["hy"]) < 0 else int(p["hy"])
-			return 21 + ghy + 5
-		"varken":
-			return 19 + hy
-	return 20 + hy
+	if GAST.has(kind): return gast(kind).kop_vrij(p)
+	if kind in MAATJES: return Klein.kop_vrij(kind, p)
+	return Kang.kop_vrij(p) if kind == "kangoeroe" else 20 + int(p["hy"])
 
 ## Where the eyes of this species sit in this pose — the numbers of its
 ## `ogen()` call: [x, y, rows, width, z of the left eye, z of the right eye].
 static func _ogen_van(kind: String, p: Dictionary) -> Array:
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
+	if GAST.has(kind): return gast(kind).ogen_van(p)
 	if kind in MAATJES: return Klein.ogen_van(kind, p)
-	match kind:
-		"poes":
-			return [24 + hx, 17 + hy, 2, 2, 4, 11]
-		"konijn":
-			return [24 + hx, 18 + hy, 2, 2, 4, 11]
-		"gans":
-			var ghx := JsGetal.rond(float(p["hx"]) * 2.5)
-			var ghy: int = JsGetal.rond(float(p["hy"]) * 2.2) if int(p["hy"]) < 0 else int(p["hy"])
-			return [20 + ghx, 21 + ghy + 4, 1, 1, 5, 10]
-		"varken":
-			return [25 + hx, 17 + hy, 2, 2, 4, 11]
-	return [25 + hx, 18 + hy, 2, 2, 4, 11]
+	return Kang.ogen_van(p) if kind == "kangoeroe" else gast("hond").ogen_van(p)
 
 ## A cap: a low dome on the head, a flat peak over the face and a button on
 ## top.  Three layers, and the peak stays over the eyes, not on them.
@@ -1256,11 +825,12 @@ static func acc_sleutel(lijst) -> String:
 ##
 ## `pak` and `vacht` are the STAFF's (`ArtPersoneel`, 2026-12-20): a costume
 ## over the outfit and another coat.  Both empty = a guest, exactly as before.
-static func bouw(kind: String, pose: String, sleutel: String, pak := "", vacht := "", trek: Array = [], stempel := false) -> Array:
-	var p: Dictionary = pose_van(pose)
+static func bouw(kind: String, pose: String, sleutel: String, pak := "", vacht := "", trek: Array = [], stempel := false, achter := false) -> Array:
+	var p: Dictionary = pose_van(pose, kind, achter)
 	if stempel:
 		p = p.duplicate()
 		p["stempel"] = true
+		p["pak"] = pak
 	var pal := palet(kind, vacht) if vacht != "" else {}
 	if not pal.is_empty():
 		p = p.duplicate()
@@ -1273,7 +843,7 @@ static func bouw(kind: String, pose: String, sleutel: String, pak := "", vacht :
 		else: pak = ""
 	if not trek.is_empty(): _trekken(v, kind, p, trek)
 	if acc.is_empty() and pak.is_empty() and stukken.is_empty():
-		return _vracht(_buig(v, p), kind, p)
+		return _vracht(_buig(v, p, kind), kind, p)
 	var a := ankers(kind, p)
 	# the neck first, then paws and eyes, and the hat last: it sits over all
 	# of it.  With only the HTML's pieces this is the HTML's order exactly.
@@ -1333,13 +903,13 @@ static func bouw(kind: String, pose: String, sleutel: String, pak := "", vacht :
 		Kostuum.kleed(v, kind, p, a, stukken, hoed_y)
 	# Hat and scarf sit on the animal and sink with the pose; the ball goes on
 	# AFTER, against the skin of the already-squashed model.
-	v = _buig(v, p)
+	v = _buig(v, p, kind)
 	if not pak.is_empty():
 		ArtPersoneel.kleed(v, kind, p, a, pak, hoed_y, true)
 	if not stukken.is_empty():
 		Kostuum.kleed(v, kind, p, a, stukken, hoed_y, true)
 	if acc.has("bal"):
-		bal(v, a["hals"], BAL_KL_VARKEN if kind == "varken" else BAL_KL)
+		bal(v, a["hals"], BAL_KL)
 	if acc.has("pompoen"):
 		bal(v, a["hals"], POMPOEN, POMPOEN_STEEL)
 	if acc.has("goudbal"):
@@ -1404,27 +974,51 @@ static func palet(kind: String, naam := "") -> Dictionary:
 	if VACHT.has(naam): return VACHT[naam]
 	var pal := ArtPersoneel.vacht(naam)
 	if not pal.is_empty(): return pal
-	return PAL.get(kind, PAL["hond"])
+	return PAL[kind] if PAL.has(kind) else gast(kind if kind in GAST else "hond").PAL
 
 ## Een dier als plaat op de maat van de wereld (Maat.MAAT), ten opzichte van het voetpunt; `rot` zoals bij Art.dier. Het dier wordt in
 ## richting 2 en 3 gespiegeld, zodat de zwaaiende poot, de tas en de punt van de sjaal altijd aan de kant zitten die je ziet.
 static func plaat(kind: String, houding: String, rot := 0, pak := "", vacht := "", trek: Array = [], acc := "") -> Art.Plaat:
 	if Beestjes.is_beest(kind): return Beestjes.plaat(kind, houding, rot)
-	var p := draai(op_maat(kind, houding, pak, vacht, trek, acc), rot)
-	if p.has("ogen"): Ogen.teken(p["plaat"].img, kind, pose_van(houding), palet(kind, vacht), p["ogen"], Kostuum.bril(kind, pak))
+	if tekent_zelf(kind): return _zelf(kind, "plaat", [houding, rot, pak, vacht, trek, acc])   # tekent zichzelf helemaal (dier_rond.gd)
+	var m := op_maat(kind, houding, pak, vacht, trek, acc, rot in [1, 2])
+	var p := draai(m, rot)
+	if kind == "kangoeroe": Kang.bolling(p["plaat"].img, pose_van(houding), _laatst[1]["v"], rot, p["dx"], p["dy"], Maat.punt(Vector3(0, 0, Art.DIER_ANKER.y)).z, palet(kind, vacht))
+	if p.has("ogen"): Ogen.teken(p["plaat"].img, kind, pose_van(houding, kind), palet(kind, vacht), p["ogen"], Kostuum.bril(kind, pak), Deel.ogen_tabel(gast(kind), {"gans": "gans", "muis": "groot"}.get(kind, "gewoon")) if GAST.has(kind) else ({4: Deel.SCHRIK["groot"]} if kind in ["vogel", "egel"] else {}))
+	if GAST.has(kind) and gast(kind).has_method("pixels"):
+		for t: Dictionary in gast(kind).pixels(pose_van(houding, kind, rot in [1, 2]), palet(kind, vacht), pak):
+			if rot in ([1, 2] if t.get("achter", false) else [0, 3]) and m["merken"].has(t["op"]): _stempel(p["plaat"].img, t, naar_pixel(m["merken"][t["op"]], rot) - Vector2i(p["dx"], p["dy"]), rot in [1, 3])
+	if kind == "kangoeroe":
+		var mz: float = Maat.punt(Vector3(0, 0, Art.DIER_ANKER.y)).z
+		Kang.neus(p["plaat"].img, pose_van(houding), rot, p["dx"], p["dy"], mz)
+		if Kostuum.gerei(kind, pak): Kang.gerei(p["plaat"].img, pose_van(houding), _laatst[1]["v"], rot, p["dx"], p["dy"], mz)
 	return p["plaat"]
+
+## Heeft dit dier (ook een maatje, zoals de vogel) een eigen bestand kern/gast/<dier>.gd met een functie plaat()?
+static func tekent_zelf(kind: String) -> bool:
+	return (GAST.has(kind) or FileAccess.file_exists("res://kern/gast/%s.gd" % kind)) and gast(kind).has_method("plaat")
+
+## Roept een functie van kern/gast/<dier>.gd aan met zoveel gegevens als die functie vraagt.
+static func _zelf(kind: String, functie: String, gegevens: Array) -> Variant:
+	for m: Dictionary in gast(kind).get_script_method_list():
+		if m["name"] == functie: return Callable(gast(kind), functie).callv(gegevens.slice(0, m["args"].size()))
+	return null
 
 static var _laatst := ["", {}]           ## vier richtingen achter elkaar: een keer bouwen
 
 ## {v: voxels op Maat.MAAT, ogen: [ver, dichtbij]}, nog niet gedraaid.
-static func op_maat(kind: String, houding: String, pak := "", vacht := "", trek: Array = [], acc := "") -> Dictionary:
-	var sl := "/".join([kind, houding, pak, vacht, ",".join(trek), acc])
+static func op_maat(kind: String, houding: String, pak := "", vacht := "", trek: Array = [], acc := "", achter := false) -> Dictionary:
+	achter = achter and GAST.has(kind)
+	var sl := "/".join([kind, houding, pak, vacht, ",".join(trek), acc, achter])
 	if _laatst[0] != sl:
 		ArtVorm.fijn = true
-		var v := bouw(kind, houding, acc, pak, vacht, trek, true)
+		var v := bouw(kind, houding, acc, pak, vacht, trek, true, achter)
 		ArtVorm.fijn = false
 		var n := Maat.bouw(v)
-		_laatst = [sl, {"v": n, "ogen": Maat.ogen(v, n)}]
+		var merken := {}
+		for q in v:
+			for w: String in q.get("merk", []): merken[w] = Maat.punt(Vector3(q["x"], q["y"], q["z"]))
+		_laatst = [sl, {"v": n, "ogen": Maat.ogen(v, n), "merken": merken, "plooi": GAST.has(kind)}]
 	return _laatst[1]
 
 ## Draait en bakt; geeft {plaat} en, als het dier merktekens voor de ogen heeft en we het gezicht zien, {ogen: [[x, y] ver, [x, y] dichtbij]}.
@@ -1439,7 +1033,8 @@ static func draai(d: Dictionary, rot: int) -> Dictionary:
 		v = Art.kwartslag(v)
 		a = Vector2(a.y, -a.x)
 	var p := Art.bak(v)
-	var uit := {"plaat": p}
+	if d.get("plooi", false): Deel.plooi(p.img, v, p.dx, p.dy)
+	var uit := {"plaat": p, "dx": p.dx, "dy": p.dy}      # dx, dy: nog zonder het voetpunt
 	var oog: Array = d["ogen"]
 	if oog[0] != null and rot in [0, 3]:
 		var l := []
@@ -1452,22 +1047,35 @@ static func draai(d: Dictionary, rot: int) -> Dictionary:
 	p.dy -= roundi(a.x + a.y)
 	return uit
 
+## Punt (op Maat.MAAT) naar pixel, voordat het voetpunt eraf gaat; zelfde draaien als `draai`.
+static func naar_pixel(w: Vector3, rot: int) -> Vector2i:
+	if rot >= 2: w.z = roundf(2.0 * Maat.punt(Vector3(0, 0, Art.DIER_ANKER.y)).z) - w.z
+	for _i in rot: w = Vector3(w.z, w.y, -w.x)
+	return Vector2i(roundi((w.x - w.z) * Art.S), roundi(w.x + w.z - w.y * Art.HG))
+
+## Losse pixels over een plaat, zie pixels() in kern/gast/_deel.gd.
+static func _stempel(img: Image, t: Dictionary, o: Vector2i, spiegel: bool) -> void:
+	var rijen: Array = t["rijen"]
+	var s: Array = t.get("schuif", [0, 0])
+	for j in rijen.size():
+		var b := (rijen[j] as String).length()
+		for i in b:
+			if rijen[j][i] == ".": continue
+			var u: int = i - b / 2 + int(s[0])
+			var q := Vector2i(o.x + (-u - 1 if spiegel else u), o.y + j - rijen.size() / 2 + int(s[1]))
+			if q.x > 0 and q.y > 0 and q.x < img.get_width() - 1 and q.y < img.get_height() - 1 and img.get_pixelv(q).a > 0.0: img.set_pixelv(q, t["kl"][rijen[j][i]])
+
 ## De punt van de bek in voxels, in deze houding (voor zitten en liggen is het een benadering).
 static func bek(kind: String, p: Dictionary) -> Vector3i:
+	if GAST.has(kind): return gast(kind).bek(p)
 	if kind in MAATJES: return Klein.bek(kind, p)
-	var hx: int = p["hx"]
-	var hy: int = p["hy"]
-	match kind:
-		"poes", "konijn": return Vector3i(27 + hx, 13 + hy, 7)
-		"gans": return Vector3i(23 + JsGetal.rond(hx * 2.5), 22 + hy, 7)
-		"varken": return Vector3i(28 + hx, 13 + hy, 7)
-	return Vector3i(29 + hx, 14 + hy, 7)
+	return Kang.bek(p) if kind == "kangoeroe" else gast("hond").bek(p)
 
 ## Een mandje in de bek of een pak op de rug.
 static func _vracht(v: Array, kind: String, p: Dictionary) -> Array:
 	var klein: bool = kind in MAATJES
 	if p.get("mand", 0):
-		var q := bek(kind, p)
+		var q := bek(kind, p) if kind != "kangoeroe" else Kang.handen(p)
 		var riet := Color("#D9AE72")
 		var donker := Color("#B98A54")
 		var b := 2 if klein else 3
@@ -1493,6 +1101,9 @@ static func _vracht(v: Array, kind: String, p: Dictionary) -> Array:
 		if kind in ["uil", "vogel"]:
 			x = 4
 			top = 6
+		if kind == "kangoeroe":            # als een rugzak
+			x = Kang.rug(p)[0]
+			top = Kang.rug(p)[1] - 4
 		ArtVorm.ell(v, x + 0.5, top + r * 0.8, 7.5, r, r * 0.9, r + 0.4, kl, {"e": 2.8, "ymin": top + 1})
 		for i in range(n, v.size()):
 			var w: Dictionary = v[i]
@@ -1505,7 +1116,8 @@ static func _vracht(v: Array, kind: String, p: Dictionary) -> Array:
 
 ## Wat dit dier eigen maakt, zelfde namen als in het portret: vlek, bles, baard, snor, krulsnor, kuif, wenkbrauw.
 static func _trekken(v: Array, kind: String, p: Dictionary, trek: Array) -> void:
-	var C: Dictionary = p.get("pal", PAL.get(kind, PAL["hond"]))
+	var C: Dictionary = p.get("pal", palet(kind))
+	if GAST.has(kind) and gast(kind).has_method("trek"): trek = trek.filter(func(t): return not gast(kind).trek(t, v, p, C))
 	var e := _ogen_van(kind, p)
 	var b := bek(kind, p)
 	var wit := Color("#FBF7F0")
@@ -1522,9 +1134,9 @@ static func _trekken(v: Array, kind: String, p: Dictionary, trek: Array) -> void
 		var donker: bool = (C["b"] as Color).get_luminance() < 0.45
 		var kl: Color = wit.darkened(0.08) if "grijs" in trek or donker else Color("#5E463E")
 		# alleen geverfd op de snuit: een snor die uitsteekt lijkt in dit klein op slagtanden
-		var y := b.y + (1 if kind == "varken" else 0)
+		var y := b.y
 		for z in range(4, 12):
-			if z in [7, 8] and kind != "varken": continue
+			if z in [7, 8]: continue
 			Klein.voor(v, y, z, kl)
 			if z in [5, 6, 9, 10]: Klein.voor(v, y - 1, z, kl)
 	if "kuif" in trek:
@@ -1533,15 +1145,26 @@ static func _trekken(v: Array, kind: String, p: Dictionary, trek: Array) -> void
 
 ## Waar iets in de bek of op de rug komt: {bek: [[x, y] per richting], rug: [...]}, in kunstpixels vanaf het voetpunt.
 static func ankerpunten(kind: String, houding: String) -> Dictionary:
-	var p := pose_van(houding)
-	var b := bek(kind, p)
+	for f: String in ["ankerpunten", "punten"]:
+		if tekent_zelf(kind) and gast(kind).has_method(f): return _zelf(kind, f, [houding])
+	var p := pose_van(houding, kind)
+	var b := bek(kind, p) if kind != "kangoeroe" else Kang.handen(p)
+	var b_achter := bek(kind, pose_van(houding, kind, true)) if GAST.has(kind) else b
 	var top := 0
 	var x := 10 if not kind in ["uil", "vogel"] else 5
 	for q in bouw(kind, houding.replace("draagt", "kijk") if houding == "draagt" else houding.replace("sjouw", "rust"), ""):
 		if int(q["x"]) == x and int(q["z"]) in [7, 8] and not (kind in ["uil", "vogel"] and int(q["y"]) > 9): top = maxi(top, int(q["y"]) + 1)
+	if kind == "kangoeroe":
+		x = Kang.rug(p)[0]
+		top = Kang.rug(p)[1]
 	var uit := {"bek": [], "rug": []}
 	for w in [["bek", b.x, b.y], ["rug", x, top]]:
 		var u: float = (float(w[1]) + 0.5 - Art.DIER_ANKER.x) * Maat.MAAT
 		var y := 2.0 * float(w[2]) * Maat.MAAT
 		uit[w[0]] = [[roundi(2 * u), roundi(u - y)], [roundi(2 * u), roundi(-u - y)], [roundi(-2 * u), roundi(-u - y)], [roundi(-2 * u), roundi(u - y)]]
+		if w[0] == "bek" and b_achter != b:
+			u = (float(b_achter.x) + 0.5 - Art.DIER_ANKER.x) * Maat.MAAT
+			y = 2.0 * float(b_achter.y) * Maat.MAAT
+			uit["bek"][1] = [roundi(2 * u), roundi(-u - y)]
+			uit["bek"][2] = [roundi(-2 * u), roundi(-u - y)]
 	return uit

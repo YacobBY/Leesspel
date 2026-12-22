@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De maatjes die met de speler meelopen: egel, muis en uil. Zelfde raster als de grote dieren (x = lengte, midden van de poten
+## De maatjes die met de speler meelopen: egel, vogel en uil (de muis staat in gast/muis.gd, maar gebruikt de bouwstenen hier). Zelfde raster als de grote dieren (x = lengte, midden van de poten
 ## op (13, 7.5)), dus houdingen, kleren en draaien werken net zo. Half zo groot, met een grote kop en grote ogen.
 const Vorm := preload("res://kern/vorm.gd")
 
@@ -97,45 +97,6 @@ static func egel(p: Dictionary) -> Array:
 	Vorm.bx(v, 8, 15, 5, 2, 1, 5, Color("#97C680"))
 	Vorm.verf(v, 6, 11, 15, 15, 7, 7, Color("#73A56A"))
 	Vorm.bx(v, 11, 16, 7, 1, 1, 1, Color("#73A56A"))
-	return v
-
-static func muis(p: Dictionary) -> Array:
-	var C: Dictionary = p["pal"]
-	var v: Array = []
-	var hx: int = p["hx"]
-	var hy := _hy(p)
-	var tz := -1 if p["staart"] == "l" else (1 if p["staart"] == "r" else 0)
-	_poten(v, p, [8, 15], [4, 9], 3, 2, C["b"], C["e"])
-	Vorm.ell(v, 11.5, 6.0, 7.5, 5.2, 4.2, 4.2, C["b"], {"e": 2.5, "ymin": 2})
-	Vorm.verf(v, 14, 18, 2, 7, 5, 10, C["l"])
-	Vorm.bx(v, 4, 4, 7, 4, 1, 1, C["e"])
-	if p["staart"] == "laag":
-		Vorm.bx(v, 1, 3, 7, 4, 1, 1, C["e"])
-	else:
-		Vorm.bx(v, 3, 5, 7, 1, 2, 1, C["e"])
-		Vorm.bx(v, 2, 7, 7 + tz, 1, 4, 1, C["e"])
-		Vorm.bx(v, 3, 11, 7 + tz, 1, 2, 1, C["e"])
-		Vorm.bx(v, 4, 12, 7 + tz, 1, 1, 1, C["e"])
-	Vorm.hals(v, 13, 7, 16 + hx, 9 + hy, 7.5, 2.6, 3.2, C["b"])
-	Vorm.ell(v, 17.5 + hx, 10.0 + hy, 7.5, 4.4, 4.2, 5.0, C["b"], {"e": 2.5})
-	Vorm.ell(v, 21.4 + hx, 8.2 + hy, 7.5, 2.0, 1.8, 2.6, C["l"], {"e": 2.4})
-	Vorm.bx(v, 23 + hx, 9 + hy, 7, 1, 1, 2, (C["e"] as Color).darkened(0.12))
-	Vorm.vast(v, 23 + hx, 23 + hx, 9 + hy, 7, 8, (C["e"] as Color).darkened(0.12))
-	var oy := 15.6 + hy
-	var uit := 0.6
-	if p["oor"] == "perk": oy += 1.0
-	elif p["oor"] == "hang":
-		oy -= 3.0
-		uit = 2.2
-	for kant: float in [-1.0, 1.0]:
-		var z := 7.5 + kant * (5.0 + uit)
-		Vorm.ell(v, 15.6 + hx, oy, z, 1.0, 3.6, 3.6, C["b"], {"e": 2.0})
-		Vorm.ell(v, 16.6 + hx, oy - 0.2, z, 0.6, 2.3, 2.3, C["e"], {"e": 2.0})
-	Vorm.bx(v, 17 + hx, 14 + hy, 7, 2, 2, 1, C["d"])
-	Vorm.bx(v, 16 + hx, 14 + hy, 8, 2, 1, 1, C["d"])
-	_mondje(v, p, 22 + hx, 7 + hy, C["l"])
-	merk(v, 11 + hy, 4, 11)
-	for z in [3, 12]: voor(v, 8 + hy, z, BLOS)
 	return v
 
 static func _mondje(v: Array, p: Dictionary, x: int, y: int, huid: Color) -> void:
@@ -264,8 +225,7 @@ static func maak(kind: String, p: Dictionary) -> Array:
 	match kind:
 		"egel": return egel(p)
 		"uil": return uil(p)
-		"vogel": return vogel(p)
-	return muis(p)
+	return vogel(p)
 
 ## Kop [midden-x, top-y, rx, rz] en hals, zoals ArtGasten.ankers.
 static func ankers(kind: String, p: Dictionary) -> Dictionary:

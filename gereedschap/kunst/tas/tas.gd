@@ -20,14 +20,14 @@ const VONDSTEN := {
 	# gereedschap
 	"touw": "het touw", "emmer_leeg": "de lege emmer", "emmer_vol": "de emmer met water", "schep": "de schep", "tandwiel": "het tandwiel",
 	"hamer": "de hamer", "verfpot": "de pot verf", "kwast": "de kwast", "laddertje": "de kleine ladder", "visnet": "het net", "hengel": "de hengel",
-	"gieter": "de gieter", "zaadjes": "de zaadjes",
+	"gieter": "de gieter", "zaadjes": "de zaadjes", "zwengel": "de zwengel", "meel": "de zak meel",
 	# gevonden in de natuur
 	"veer": "de veer", "schelp": "de schelp", "parel": "de parel", "glinster_blauw": "de blauwe steen", "glinster_roze": "de roze steen",
 	"glinster_groen": "de groene steen", "bloem": "de bloem",
 	# van iemand
 	"paraplu": "de paraplu", "ballon": "de ballon", "fluit": "de fluit", "belletje": "de bel", "muziekblad": "het blad met muziek", "hoed": "de hoed",
 	"sjaal": "de sjaal", "bril": "de bril", "bal": "de bal", "vlieger": "de vlieger", "medaille": "de medaille", "knoop": "de knoop",
-	"bolwol": "de bol wol", "kussen": "het kussen", "kroon": "de kroon",
+	"bolwol": "de bol wol", "kussen": "het kussen", "kroon": "de kroon", "lint": "het lintje",
 }
 
 ## Waar het model anders heet dan de vondst (de naam was al van iets anders).
@@ -644,3 +644,49 @@ static func kroon(t: Penseel) -> void:
 	t.ov(16, 19, 2.6, 2.8, Palet.BLAUW, {"toon": 2})
 	for x in [9.4, 22.6]: t.ov(x, 20.6, 1.7, 1.7, Palet.ROZE, {"toon": 2})
 	t.stip([[8, 25], [12, 25], [16, 25], [20, 25], [24, 25]], GOUD[0])
+
+# ------------------------------------------------------------------ voor het verhaal
+
+static func zwengel(t: Penseel) -> void:
+	# links de bus met het vierkante gat, een lange arm, en rechts het rode handvat dat rechtop staat
+	t.st([[8, 24], [25, 24]], 4.6, IJZER, {"toon": 2})
+	t.bk(22.4, 17, 26.4, 26.4, IJZER, {"rond": 1, "toon": 3})
+	t.bk(20.4, 3, 28.6, 18.6, Palet.ROOD, {"rond": 2.6, "toon": 2})
+	t.st([[21, 6.4], [28, 6.4]], 1.3, [Palet.ROOD[4]], {"lijn": false})
+	t.st([[21, 15], [28, 15]], 1.3, [Palet.ROOD[4]], {"lijn": false})
+	t.ov(8, 23.6, 6.6, 6.6, IJZER, {"bol": true, "toon": 1})
+	t.bk(5.6, 21.2, 10.4, 26, [IJZER[5]])
+
+static func meel(t: Penseel) -> void:
+	var r: Array = Palet.ZAND
+	t.vh([[11, 8.6], [21, 8.6], [27, 14], [28.6, 22], [26.4, 29], [21, 30.4], [11, 30.4], [5.6, 29], [3.4, 22], [5, 14]], r, {"bol": true, "toon": 1})
+	t.vh([[8.4, 2.4], [12, 3.8], [16, 2.2], [20, 3.8], [23.6, 2.4], [21, 9], [11, 9]], r, {"toon": 1})
+	t.bk(10.4, 7.6, 21.6, 10.4, Palet.ROOD, {"rond": 1.2, "toon": 2})
+	# een aar op de voorkant, en wat meel dat eruit stuift
+	t.st([[16, 14.6], [16, 27]], 1.4, [Palet.GEEL[4]], {"lijn": false})
+	for y in [16, 19, 22]:
+		t.ov(13.2, y, 2.4, 1.4, Palet.GEEL, {"toon": 3, "hoek": 34, "lijn": false, "glad": true})
+		t.ov(18.8, y, 2.4, 1.4, Palet.GEEL, {"toon": 3, "hoek": -34, "lijn": false, "glad": true})
+	t.stip([[5, 5], [27, 7], [3, 9]], Palet.WITHOUT[1])
+
+static func lint(t: Penseel) -> void:
+	var r: Array = Palet.ROZE
+	t.vh([[14, 16], [18, 17], [12.6, 30], [9.4, 26.4], [5.6, 28]], r, {"toon": 3})
+	t.vh([[14, 17], [18, 16], [26.4, 28], [22.6, 26.4], [19.4, 30]], r, {"toon": 3})
+	t.vh([[15, 14], [5, 5.4], [2.2, 8], [2, 18], [4.6, 20.6]], r, {"toon": 2})
+	t.vh([[17, 14], [27, 5.4], [29.8, 8], [30, 18], [27.4, 20.6]], r, {"toon": 2})
+	t.vh([[12.4, 14], [6, 10.6], [6, 16]], r, {"toon": 4, "lijn": false, "glad": true})
+	t.vh([[19.6, 14], [26, 10.6], [26, 16]], r, {"toon": 4, "lijn": false, "glad": true})
+	t.bk(12.6, 10.4, 19.4, 17.8, r, {"rond": 2, "toon": 1})
+	t.stip([[24, 8], [25, 7], [7, 8]], r[0])
+
+## Een klein strikje, plat van voren: zo hangt een lintje in een plek (20 x 17) en aan de staart van de vlieger.
+static func strikje(r: Array) -> Image:
+	var t := Penseel.new(21, 18)
+	t.vh([[9, 9], [11.6, 10], [8, 17], [6, 14.6], [3, 15.6]], r, {"toon": 3})
+	t.vh([[9.4, 10], [12, 9], [18, 15.6], [15, 14.6], [13, 17]], r, {"toon": 3})
+	t.vh([[9.6, 8.4], [3.4, 2], [1.2, 3.6], [1.2, 11], [3.4, 12.6]], r, {"toon": 2})
+	t.vh([[11.4, 8.4], [17.6, 2], [19.8, 3.6], [19.8, 11], [17.6, 12.6]], r, {"toon": 2})
+	t.stip([[4, 6], [4, 7], [5, 7], [4, 8], [16, 6], [16, 7], [15, 7], [16, 8]], r[4])
+	t.bk(8, 5.6, 13, 11, r, {"rond": 1.4, "toon": 1})
+	return t.klaar()

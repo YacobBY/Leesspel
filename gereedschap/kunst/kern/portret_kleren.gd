@@ -8,7 +8,7 @@ const Palet := preload("res://kern/palet.gd")
 const LAAG := {
 	"jas": "lijf", "trui": "lijf", "tuinbroek": "lijf", "schort": "lijf", "riem": "lijf", "speld": "lijf", "posttas": "", "tas": "", "knapzak": "", "camera": "",
 	"halsdoek": "hals", "sjaal": "hals", "omslagdoek": "hals", "strikje": "hals", "fluitje": "hals", "sluier": "achter", "bril": "voor", "meel": "voor",
-	"parels": "hals", "reistas": "", "potlood": "voor",
+	"parels": "hals", "reistas": "", "gerei": "lijf", "potlood": "voor",
 }
 const GOUD := Color("#F4CB58")
 
@@ -19,7 +19,7 @@ static func teken(d, p, m: Dictionary, pak: Array, laag: String) -> void:
 	var hb: float = m["hals"][1]
 	var y0: float = m["hoed"][0]
 	var w: float = m["hoed"][1]
-	for stuk in Kostuum.stukken(p.kind, pak[0]):
+	for stuk in (pak[0] if pak[0] is Array else Kostuum.stukken(p.kind, pak[0])):       # een nieuw dier (dier_portret.gd) geeft zijn stukken zelf
 		var naam: String = stuk[0]
 		var o: Dictionary = stuk[1]
 		if LAAG.get(naam, "hoed") != laag: continue
@@ -30,6 +30,8 @@ static func teken(d, p, m: Dictionary, pak: Array, laag: String) -> void:
 			"schort":
 				_trui(d, p, {"kl": o["kl"], "streep": o["kl"]}, hy, hb)
 			"riem": _riem(d, o)
+			"gerei":
+				if p.kind == "kangoeroe": _gerei(d)
 			"speld":
 				d.stip(57, 90, 3.5, 3.5, (o["kl"] as Color).darkened(0.25))
 				d.stip(57, 90, 2.5, 2.5, o["kl"])
@@ -115,6 +117,14 @@ static func _riem(d, o: Dictionary) -> void:
 	d.hoeken([[24, 78], [30, 78], [58, 97], [50, 97]], o["kl"], {"op": true, "rond": 1.5, "rand": 0.5})
 	if o.has("touw"):
 		for i in 7: d.lijn(27 + i * 4, 79 + i * 2.7, 28 + i * 4, 81.5 + i * 2.7, o["touw"])
+
+## Uit de buidel van de bakker: links een deegroller, rechts een houten lepel. Ze komen over de rand van het beeld omhoog.
+static func _gerei(d) -> void:
+	d.hoeken([[13.5, 83], [17, 81], [20.5, 88], [17.5, 89.5]], Color("#6E9BDC"), {"rand": 0.5, "rond": 1.5, "glad": 1})
+	d.hoeken([[13, 90], [22, 86], [30, 102], [20, 106]], Color("#E6BF85"), {"rand": 0.6, "rond": 2.5})
+	d.hoeken([[67, 88], [70.5, 89.5], [65, 104], [61, 104]], Color("#B87E48"), {"rand": 0.4, "rond": 1.2})
+	d.bol(71, 84.5, 5.2, 7.0, Color("#D9A468"), {"hoek": 22.0, "rand": 0.6})
+	d.bol(71, 84.0, 2.8, 4.2, Color("#B87E48"), {"hoek": 22.0, "op": true})
 
 static func _halsdoek(d, o: Dictionary, hy: float, hb: float) -> void:
 	var kl: Color = o["kl"]

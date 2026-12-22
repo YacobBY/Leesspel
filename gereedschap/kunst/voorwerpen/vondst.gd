@@ -25,7 +25,8 @@ static func tabel() -> Dictionary:
 		"hamer": hamer, "verfpot": verfpot, "kwast": kwast, "laddertje": laddertje, "visnet": visnet, "hengel": hengel, "zaadjes": zaadjes,
 		"veer": veer, "schelp": schelp, "parel": parel, "glinster_blauw": glinster_blauw, "glinster_roze": glinster_roze, "glinster_groen": glinster_groen,
 		"bloem": bloem, "paraplu": paraplu, "ballon": ballon, "fluit": fluit, "belletje": belletje, "muziekblad": muziekblad, "hoed": hoed, "sjaal": sjaal,
-		"bril": bril, "vlieger": vlieger, "medaille": medaille, "knoop": knoop, "bolwol": bolwol, "kussen": kussen, "kroon": kroon, "strandbal": strandbal, "tuingieter": tuingieter}
+		"bril": bril, "vlieger": vlieger, "medaille": medaille, "knoop": knoop, "bolwol": bolwol, "kussen": kussen, "kroon": kroon, "strandbal": strandbal, "tuingieter": tuingieter,
+		"zwengel": zwengel, "meel": meel}
 
 ## Een tekening van letters (Palet.LETTERS) als voxels. as "x": staat rechtop en kijkt naar rechts; "z": naar links; "y": ligt plat.
 ## (x, y, z) = het midden onderaan (staand) of het midden (plat). dik = voxels naar achteren (plat: omlaag).
@@ -691,4 +692,33 @@ static func tuingieter(_p := {}) -> Array:
 	for i in 9:
 		var h := PI * i / 8.0
 		Vorm.bx(v, -3 + roundi(cos(h) * 4.0), 7 + roundi(sin(h) * 5.0), 0, 2, 1, 1, m[4])
+	return v
+
+# ------------------------------------------------------------------ voor het verhaal
+
+static func zwengel(_p := {}) -> Array:
+	var v: Array = []
+	var ij: Array = Palet.STEEN
+	# de bus ligt voor, de arm loopt langs x, het handvat staat rechtop
+	Vorm.cil(v, -7, 0, 0, 3.4, 3, ij[2])
+	Vorm.verf(v, -8, -6, 2, 2, -1, 1, ij[5])
+	Vorm.bx(v, -4, 1, -1, 11, 2, 3, ij[3])
+	Vorm.verf(v, -4, 7, 2, 2, 0, 0, ij[1])
+	Vorm.cil(v, 7, 0, 0, 2.2, 4, ij[3])
+	Vorm.cil(v, 7, 4, 0, 2.2, 7, Palet.ROOD[2])
+	Vorm.cil(v, 7, 5, 0, 2.2, 1, Palet.ROOD[3])
+	Vorm.cil(v, 7, 9, 0, 2.2, 1, Palet.ROOD[3])
+	Vorm.cil(v, 7, 11, 0, 1.6, 1, Palet.ROOD[1])
+	return v
+
+static func meel(_p := {}) -> Array:
+	var v: Array = []
+	var r: Array = Palet.ZAND
+	Vorm.ell(v, 0, 4.4, 0, 5.4, 6.4, 5.0, r[1], {"e": 2.7, "ymin": 0})
+	Vorm.spikkel(v, 0, [r[0], r[2]], 0.12, 2)
+	Vorm.cil(v, 0, 10, 0, 2.0, 2, Palet.ROOD[2])
+	Vorm.cil(v, 0, 12, 0, 2.6, 1, r[1])
+	Vorm.cil(v, 0, 13, 0, 3.2, 1, r[2])
+	for q in [[3, 0], [0, 3], [-3, 0], [0, -3], [2, 2], [-2, -2], [2, -2], [-2, 2]]: Vorm.bx(v, q[0], 13, q[1], 1, 2 if (q[0] + q[1]) % 2 else 1, 1, r[0])
+	for q in [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [4, 1], [4, -1], [6, 1], [6, -1], [7, 0]]: Vorm.oog(v, q[0], q[1], 1, Palet.GEEL[4])
 	return v

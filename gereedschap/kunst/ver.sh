@@ -18,15 +18,23 @@ read -r NAAM MAP BIN < <(shuf -n 1 "$LIJST")
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=8 -o ControlMaster=auto -o ControlPath=$HOME/.ssh/lees-%C -o ControlPersist=120"
 over() { rsync -az --timeout=40 -e "$SSH" "$@"; }
 case "${1:-}" in alles|index|lijst|sjabloon|"") KUNST_HIER=ja exec "$HIER/$WAT" "$@" ;; esac
+case "${2:-}" in _*) KUNST_HIER=ja exec "$HIER/$WAT" "$@" ;; esac       # het sjabloon van een dier
 over --delete --exclude /kunst/lijst/ "$HIER" "$NAAM:$MAP/gereedschap/" \
 	&& over -u --exclude "*.import" "$WORTEL/spel/plekken" "$WORTEL/spel/beeld" "$NAAM:$MAP/spel/" \
 	|| { touch "$WORTEL/tmp/ver-uit"; echo "ver.sh: $NAAM antwoordt niet, dus op deze pc" >&2; KUNST_HIER=ja exec "$HIER/$WAT" "$@"; }
 VAN=$(date +%s)
-timeout 240 $SSH "$NAAM" "mkdir -p $MAP/tmp && cd $MAP && PATH=$BIN:\$PATH KUNST_HIER=ja nice -n 5 gereedschap/kunst/$WAT $*" | sed "s#/home/[^/]*/$MAP#$WORTEL#g"
+TIJD=240; [ "$1" != dieren ] || TIJD=1600
+timeout "$TIJD" $SSH "$NAAM" "mkdir -p $MAP/tmp && cd $MAP && PATH=$BIN:\$PATH KUNST_HIER=ja nice -n 5 gereedschap/kunst/$WAT $*" | sed "s#/home/[^/]*/$MAP#$WORTEL#g"
 CODE=${PIPESTATUS[0]}
 if [ "$CODE" -ge 124 ]; then touch "$WORTEL/tmp/ver-uit"; echo "ver.sh: $NAAM viel weg ($CODE), dus op deze pc" >&2; KUNST_HIER=ja exec "$HIER/$WAT" "$@"; fi
 mkdir -p "$WORTEL/tmp/keur"
-if [ -d "$HIER/plekken/$1" ]; then
+if [ "$1" = dier ] || [ "$1" = portret ]; then           # alleen de vellen van dit dier
+	for M in dieren portretten; do
+		mkdir -p "$WORTEL/spel/beeld/$M"
+		over --include="$2.png" --include="$2.json" --exclude='*' "$NAAM:$MAP/spel/beeld/$M/" "$WORTEL/spel/beeld/$M/" 2>/dev/null
+	done
+	[ "$WAT" != keur.sh ] || over --include="dier-$2.png" --exclude='*' "$NAAM:$MAP/tmp/keur/" "$WORTEL/tmp/keur/"
+elif [ -d "$HIER/plekken/$1" ]; then
 	over --exclude "*.import" "$NAAM:$MAP/spel/plekken/$1" "$WORTEL/spel/plekken/" 2>/dev/null
 	[ "$WAT" != keur.sh ] || over --include="$1.png" --include="$1-telefoon.png" --exclude='*' "$NAAM:$MAP/tmp/keur/" "$WORTEL/tmp/keur/"
 	KUNST_HIER=ja "$HIER/bak.sh" index

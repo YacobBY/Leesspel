@@ -10,6 +10,7 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var t := Time.get_ticks_msec()
 	if a.size() < 2: push_error("gebruik: -- <onderdeel> <uitmap>")
+	elif a[0] in ["dier", "portret"]: load("res://kern/dier_bak.gd").bak(a[0], a[2], a[1])
 	elif FileAccess.file_exists("res://onderdelen/%s.gd" % a[0]): load("res://onderdelen/%s.gd" % a[0]).bak(a[1])
 	else: plek(a[0], a[1])
 	Bouw.sluit()
@@ -53,7 +54,7 @@ static func plek(id: String, uit: String) -> void:
 		"dingen": p.dingen, "grapjes": geg.get("grapjes", []), "verstop": geg.get("verstop", [])}
 	if av != null:
 		var li := []
-		for l in av.lichtjes: li.append([l[0].x, l[0].y, l[1]])
+		for l in av.lichtjes: li.append([l[0].x, l[0].y, l[1]] + ([] if l[2] == Bouw.Palet.LICHT_D else ["#" + (l[2] as Color).to_html(false)]))
 		j["avond"] = {"tint": [Bouw.AVONDTINT.x, Bouw.AVONDTINT.y, Bouw.AVONDTINT.z], "lichtjes": li}
 	_schrijf(uit + "/plek.json", j)
 	# staat de loopvloer overal op hoogte 0, en niet in het water?

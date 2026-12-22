@@ -890,7 +890,19 @@ func _avondkleur(c: int, x: int, y: int) -> int:
 			warm = l[2]
 	if t <= 0.0: return d
 	t = ceilf(t * 5.0 + ((x + y) % 2) * 0.34) / 5.0      # in trapjes
-	return _meng(d, Art._donker(c, Vector3(1.0, 0.90, 0.72).lerp(Vector3(warm.r, warm.g, warm.b), 0.4)), minf(0.95, 0.1 + t))
+	return _meng(d, _verlicht(c, warm), minf(0.95, 0.1 + t))
+
+## Een kleur in het licht van een lamp. Geel licht maal blauw water zou groen geven; daar kaatst de lamp zelf in terug, dus meer rood.
+## Verander je hier iets: spel/schermen/wereld/avond.gdshader doet hetzelfde met alles wat los beweegt.
+static func _verlicht(c: int, warm: Color) -> int:
+	var l := Art._donker(c, Vector3(1.0, 0.90, 0.72).lerp(Vector3(warm.r, warm.g, warm.b), 0.4))
+	if warm.r <= warm.g: return l
+	var r := (c >> 16 & 255) / 255.0
+	var g := (c >> 8 & 255) / 255.0
+	var bl := (c & 255) / 255.0
+	var blauw := clampf((bl - r) * 5.0, 0.0, 1.0) * clampf(1.0 - (g - bl) * 6.0, 0.0, 1.0)
+	var rood := maxf(l >> 16 & 255, (l >> 8 & 255) * 1.12)
+	return (l & 0xFFFF) | mini(255, int(lerpf(l >> 16 & 255, rood, blauw) + 0.5)) << 16
 
 func _naar_image() -> Image:
 	var uit := PackedInt32Array()

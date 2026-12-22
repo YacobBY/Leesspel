@@ -10,7 +10,7 @@ const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 
 const LANG := 12
-const SOORTEN := ["poot", "zwempoot", "hoef", "konijn", "muis", "vogel", "nat", "wiel", "kar"]
+const SOORTEN := ["poot", "zwempoot", "kangoeroe", "konijn", "muis", "vogel", "nat", "wiel", "kar"]
 const KRUIMELS := 3
 const RICHTING := [Vector2(1, 0), Vector2(0, -1), Vector2(-1, 0), Vector2(0, 1), Vector2(0.7071, 0.7071), Vector2(0.7071, -0.7071), Vector2(-0.7071, -0.7071), Vector2(-0.7071, 0.7071)]
 
@@ -33,8 +33,6 @@ static func _afdruk(s: String, q: Vector2) -> int:
 			var h := absf(q.y) / maxf(0.01, q.x + 2.2)
 			if q.x < -2.2 or q.x > 2.2 - 1.0 * absf(sin(q.y * 1.75)) or h > 0.66: return 0
 			return 1 if absf(q.y) < 0.35 or h > 0.44 else 2
-		"hoef":
-			return int((_ov(q, 0.2, -0.85, 1.9, 0.72) or _ov(q, 0.2, 0.85, 1.9, 0.72)) or _ov(q, -2.1, -0.9, 0.45, 0.45) or _ov(q, -2.1, 0.9, 0.45, 0.45))
 		"muis":
 			return int(_ov(q, 0, 0, 0.7, 0.6) or _ov(q, 1.0, -0.7, 0.4, 0.4) or _ov(q, 1.2, 0, 0.4, 0.4) or _ov(q, 1.0, 0.7, 0.4, 0.4))
 		"vogel":
@@ -76,6 +74,11 @@ static func maak(s: String, richting := 0, kleur = null) -> Art.Plaat:
 						if z < 0.9: t = 1 if fposmod(q.x + z * 0.9, 1.5) < 0.95 else 2
 				elif s == "konijn":
 					if _ov(q, 1.6, -1.9, 2.1, 0.85) or _ov(q, 1.6, 1.9, 2.1, 0.85) or _ov(q, -2.6, -0.8, 0.8, 0.7) or _ov(q, -4.4, 0.7, 0.8, 0.7): t = 1
+				elif s == "kangoeroe":
+					# twee grote voeten naast elkaar, elk met een lange middelste teen, en de staart die ertussen sleept
+					var z := absf(q.y)
+					if _ov(q, -0.6, 3.4 * signf(q.y), 3.0, 1.35) or _ov(q, 2.9, 3.4 * signf(q.y), 2.0, 0.62) or _ov(q, 1.6, 4.9 * signf(q.y), 1.2, 0.5): t = 1
+					elif z < 0.85 and absf(q.x) <= LANG / 2.0: t = 1 if z < 0.5 else 2
 				else:
 					var maat := 0.68 if s == "poot" else 1.0
 					var br := 1.2 if s in ["muis", "vogel"] else 2.4

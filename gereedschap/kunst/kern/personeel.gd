@@ -68,8 +68,7 @@ const VACHT := {
 	"hond_wit": {"b": Color("#F2EEE6"), "d": Color("#D8D2C6"), "e": Color("#B9A58E"), "l": Color("#FFFFFF")},
 	"poes_wit": {"b": Color("#F4F2EE"), "d": Color("#D9D5CE"), "e": Color("#F4C8D5"), "l": Color("#FFFFFF")},
 	"konijn_zwart": {"b": Color("#6E6A74"), "d": Color("#57535D"), "e": Color("#F5B0C2"), "l": Color("#EDEBF0")},
-	"varken_vlek": {"b": Color("#F1D9C4"), "d": Color("#D4B79C"), "e": Color("#D98F86"), "l": Color("#FBEDE0")},
-	"varken_bruin": {"b": Color("#B88E78"), "d": Color("#96705C"), "e": Color("#8A5E50"), "l": Color("#D9B7A4")},
+	"kangoeroe_grijs": {"b": Color("#B3A79E"), "d": Color("#8E8179"), "e": Color("#EFB4AE"), "l": Color("#F6EEE2"), "t": Color("#6A5E5A"), "p": Color("#DACCBB"), "r": Color("#A08F82")},
 }
 
 ## Costumes: the pieces in the order they go on (body, neck, head; the things
