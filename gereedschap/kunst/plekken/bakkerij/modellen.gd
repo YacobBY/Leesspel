@@ -345,47 +345,61 @@ static func zak(p := {}) -> Array:
 
 # ------------------------------------------------------------------ grapjes
 
-## Deeg met bovenop de afdruk van een varkensneus. beeld: 0 1 ademt, 2 ingedrukt, 3 veert op; na drie tikken: 4 rijst, 5 ogen open, 6 roept, 7 zakt in.
+## Deeg met een buidel, net als bakker Bol: er steekt een koekje uit. beeld: 0 1 ademt, 2 ingedrukt (het koekje wipt omhoog), 3 veert op;
+## na drie tikken: 4 rijst, 5 ogen en oren open, 6 roept, 7 zakt in (het koekje ligt bovenop).
+## Het deeg kijkt schuin naar ons toe: f = naar voren, s = naar rechts.
 static func deeg(p := {}) -> Array:
 	var v: Array = []
 	var k := int(p.get("beeld", 0))
 	var rx: float = [8.4, 8.7, 9.6, 7.8, 8.2, 8.4, 8.4, 10.6][k]
 	var hoog: int = [7, 8, 4, 10, 14, 17, 18, 2][k]
-	Vorm.ell(v, 0, 0, 0, rx, hoog + 0.4, rx, DEEG[1], {"e": 2.8, "ymin": 0})
-	for q in v:
-		if q["y"] == 0: q["k"] = DEEG[2]
-		elif q["y"] >= hoog - 1: q["k"] = DEEG[0]
-	if k == 7: return v
-	if k < 4:
-		# de neus: een kuiltje in de bovenkant met een randje en twee gaatjes
-		v = v.filter(func(q): return q["y"] < hoog or Vector2(q["x"] / 3.4, q["z"] / 4.8).length() > 1.0)
-		for q in v:
-			var d := Vector2(q["x"] / 3.4, q["z"] / 4.8).length()
-			if q["y"] == hoog - 1 and d <= 1.0: q["k"] = DEEG[3] if d > 0.8 else DEEG[2]
-			if q["y"] == hoog - 1 and d <= 1.0 and q["x"] in [0, 1] and absi(q["z"]) in [2, 3]: q["k"] = Color("#A9805F")
-		return v
-	# een gezicht op de kant van het licht
-	var buiten := {}
-	for q in v:
-		var sl := Vector2i(q["y"], q["z"])
-		if not buiten.has(sl) or q["x"] > buiten[sl]["x"]: buiten[sl] = q
-	var oy := roundi(hoog * 0.62)
-	for sl: Vector2i in buiten:
-		var wie: Dictionary = buiten[sl]
-		for z in [-4, 3]:
-			var dz: int = sl.y - z
-			if k == 4 and sl.x == oy and dz in [-1, 0, 1, 2]: wie["k"] = DEEG[4]
-			if k > 4 and sl.x >= oy - 1 and sl.x <= oy + 2 and dz in [-1, 0, 1, 2]: wie["k"] = OOG if sl.x < oy + 2 and dz in [0, 1] else Palet.WITHOUT[0]
-		if k == 6 and Vector2((sl.x - 4.5) / 2.6, sl.y / 3.4).length() < 1.0: wie["k"] = Color("#C0787A")
-	for z in range(-3, 4):
-		for y in 4:
-			if absi(z) == 3 and y in [0, 3]: continue
-			if k == 4: continue
-			Vorm.bx(v, 8, oy - 4 + y, z, 3, 1, 1, Color("#A9805F") if absi(z) == 1 and y in [1, 2] else DEEG[1])
-	if k > 4:
-		for z in [-1, 1]:
-			Vorm.tak(v, Vector3(2, 7, z * 7), Vector3(5, 6 if k == 5 else 14, z * 12), 1.0, DEEG[1])
+	var rand: int = [3, 4, 2, 4, 4, 4, 4][k] if k < 7 else -1                # hoe hoog de buidel is
+	var koek_y: float = [4.6, 5.6, 6.0, 5.0, 5.0, 5.0, 5.0, 0.0][k]
+	var oy := hoog - 5                                                        # de ogen
+	for x in range(-12, 13):
+		for z in range(-12, 13):
+			var f := (x + z) / sqrt(2.0)
+			var s := (x - z) / sqrt(2.0)
+			var plat := Vector2(x, z).length()
+			for y in range(0, 30):
+				var lijf := pow(plat / (rx + 0.4), 2.8) + pow(y / (hoog + 0.8), 2.8)
+				var c = null
+				if lijf <= 1.0:
+					c = DEEG[2] if y == 0 else (DEEG[0] if y >= hoog - 1 else DEEG[1])
+					if k >= 4 and k < 7 and f > 3.0:
+						var o := absf(s) - 4.0
+						if k == 4 and y == oy - (1 if o > 0.4 else 0) and absf(o) < 1.7: c = DEEG[4]
+						if k > 4 and y >= oy - 1 and y <= oy + 1 and absf(o) < 0.8: c = OOG
+						if k > 4 and y == oy - 2 and absf(absf(s) - 5.4) < 1.0: c = BOL[1]
+				if k < 7:
+					# de buidel met een donkere rand, en daarachter het koekje
+					if absf(f - rx) <= 0.8 and Vector2(s, y - koek_y).length() <= 3.4: c = _koekkleur(s, y - koek_y)
+					var bol := rx + 2.4 - s * s * 0.07
+					if f > rx - 2.0 and f <= bol and absf(s) <= 4.9 and y <= rand and (y > 0 or absf(s) < 4.0):
+						c = DEEG[4] if y == rand and f < bol - 0.9 else (DEEG[0] if y == rand else (DEEG[3] if absf(s) > 4.2 else DEEG[1]))
+				elif y in [3, 4] and Vector2(x, z).length() <= 3.4: c = _koekkleur(x, z)
+				if k >= 4 and k < 7:
+					# een smal snuitje met een donker neusje, en oren als blaadjes: eerst slap, dan rechtop
+					if Vector3((f - rx + 0.6) / 2.6, (y - oy + 2.6) / 1.9, s / 2.7).length() <= 1.0:
+						c = KORST[4] if y >= oy - 2 and f > rx and absf(s) < 1.5 else Palet.WITHOUT[0]
+					if k == 6 and f > rx - 2.5 and f < rx + 0.8 and absf(s) < 1.6 and y in [oy - 6, oy - 5]: c = Color("#C0787A")
+					var t := (y - hoog + 1.0) / 9.0 if k > 4 else (absf(s) - 5.0) / 6.0
+					if t >= 0.0 and t <= 1.0 and absf(f) < 1.1:
+						var breed := 2.3 * pow(sin(PI * (0.12 + 0.82 * t)), 0.7)
+						var af := absf(absf(s) - 4.0 - t * 2.6) if k > 4 else absf(y - hoog + 1.0 + t * 2.0)
+						if af <= breed: c = BOL[0] if k > 4 and f > 0.0 and af < breed - 1.0 and t > 0.12 else DEEG[1]
+				if k in [5, 6]:
+					var a := Vector2(absf(s), y)
+					var punt := Geometry2D.get_closest_point_to_segment(a, Vector2(7, 6), Vector2(11.5, 6 if k == 5 else 12))
+					if a.distance_to(punt) <= 1.4 and absf(f - 1.0) <= 1.3: c = DEEG[1]
+				if c != null: v.append({"x": x, "y": y, "z": z, "k": c})
 	return v
+
+## Een rond koekje met stukjes chocola; a en b vanaf het midden.
+static func _koekkleur(a: float, b: float) -> Color:
+	for q in [Vector2(1.6, 1.4), Vector2(-1.4, 1.8), Vector2(0, 0), Vector2(-2.2, -0.6), Vector2(1.4, -1.6)]:
+		if Vector2(a, b).distance_to(q) < 0.75: return KORST[4]
+	return KORST[2] if Vector2(a, b).length() > 2.7 else KORST[1]
 
 ## Peperkoeken klok met suikerglazuur, aan de rechter muur. beeld 0 1 de slinger, 2 luikjes open, 3 de koek komt eruit, 4 de koek roept.
 static func koekklok(p := {}) -> Array:
@@ -554,12 +568,12 @@ static func koeraam(p := {}) -> Art.Plaat:
 			var tx := x - (y - 6.0) * 0.18
 			if y > 6 and y < 46 and absf(tx) < 6.5 and posmod(int(tx * 1.0) + y / 6, 4) < 2: return Color("#EAF7F8")
 		if k == 6: return null
-		# snuit
+		# snuit, zandkleurig: een roze neus met twee gaten leest als een ander dier
 		var sn := Vector2(x / 13.0, (h - 9.0) / 8.0).length()
 		if sn < 1.0:
-			if Vector2((absf(x) - 6.0) / 2.2, (h - 11.0) / 1.7).length() < 1.0: return Palet.ROZE[4]
-			if h < 5.0 and h > 3.5 and absf(x) < 6.0: return Palet.ROZE[4]
-			return Palet.ROZE[1] if h > 6 else Palet.ROZE[2]
+			if Vector2((absf(x) - 6.0) / 2.2, (h - 11.0) / 1.7).length() < 1.0: return KORST[4]
+			if h < 5.0 and h > 3.5 and absf(x) < 6.0: return KORST[4]
+			return Palet.ZAND[2] if h > 6 else Palet.ZAND[3]
 		# kop
 		if absf(x) < 11.5 - maxf(0.0, h - 30.0) * 0.8 and h < 38 and h > 6:
 			if absf(absf(x) - 7.0) < 2.2 and h > 21 and h < 27: return OOG if absf(x) > 6.0 or h < 25 else Palet.WITHOUT[0]
@@ -588,30 +602,38 @@ static func stofjes(p := {}) -> Art.Plaat:
 
 # ------------------------------------------------------------------ kleine dingen aan de muur
 
-## Portret van oma, de eerste bakker, voor de rechter muur.
+## Portret van oma kangoeroe, de eerste bakker, voor de rechter muur. Uit de zak van haar schort kijkt de kleine Bol.
 static func oma(_p := {}) -> Array:
 	var v: Array = []
 	const TEKEN := [
-		"....wwwwwwww....",
-		"...wwwwwwwwww...",
-		"...wwwwwwwwww...",
-		"....wwwwwwww....",
-		"....WWWWWWWW....",
-		"..PpppppppppP...",
-		"..PpppppppppP...",
-		"...ppkppppkpp...",
-		"...pppPPPPppp...",
-		"...ppPRPPRPpp...",
-		"...pppPPPPppp...",
-		"....pppppppp....",
-		"..vvvvwwwwvvvv..",
+		"..Q..........Q..",
+		".QuQ..wwww..QuQ.",
+		".QuQ.wwwwww.QuQ.",
+		".QuuqwwwwwwquuQ.",
+		"..QuqWwwwwWquQ..",
+		"....qqqqqqqq....",
+		"...qqqqqqqqqq...",
+		"...qqkqqqqkqq...",
+		"...qqkqxxqkqq...",
+		"...qpqxTTxqpq...",
+		"....qqxxxxqq....",
+		".....QxQQxQ.....",
+		"..vvvvqqqqvvvv..",
 		".vvvvvvwwvvvvvv.",
-		".vvvvvvvvvvvvvv."]
-	for r in 19:
+		".vvvvjvvvvjvvvv.",
+		".vvvvjjvvjjvvvv.",
+		".vvvvjjjjjjvvvv.",
+		".vvvvjkjjkjvvvv.",
+		".vQQvjxTTxjvQQv.",
+		".vqqrrrrrrrrqqv.",
+		".vvvwwrwwwrwvvv."]
+	const VACHT := {"q": Color("#CB8461"), "Q": Color("#A5654A"), "u": Color("#F2B3A6"), "x": Color("#FBE7D0"), "T": Color("#7F4B3A"), "j": Color("#E3AC86")}
+	var hoog := TEKEN.size() + 4
+	for r in hoog:
 		for c in range(1, 19):
-			var rand := r < 2 or r > 16 or c < 3 or c > 16
+			var rand := r < 2 or r > hoog - 3 or c < 3 or c > 16
 			var l: String = "." if rand else TEKEN[r - 2][c - 2]
-			v.append({"x": c - 10, "y": 18 - r, "z": 1 if rand else 0, "k": Palet.GEEL[2 if r < 2 or c < 3 else 3] if rand else (Palet.MINT[1] if l == "." else Palet.LETTERS[l])})
+			v.append({"x": c - 10, "y": hoog - 1 - r, "z": 1 if rand else 0, "k": Palet.GEEL[2 if r < 2 or c < 3 else 3] if rand else (Palet.MINT[1] if l == "." else (VACHT[l] if VACHT.has(l) else Palet.LETTERS[l]))})
 	return v
 
 ## Brede vensterbank voor het raam.

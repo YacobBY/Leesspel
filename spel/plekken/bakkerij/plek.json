@@ -19,8 +19,8 @@
   {"id":"klok","plaat":"klok#0","x":17.0,"z":1.0,"y":50,"d":0,"ver":true,"beeld":["klok#0","klok#1"],"ms":620,"lus":true},
   {"id":"raam","plaat":"raam#0","x":31.0,"z":0.0,"y":30,"d":0,"ver":true,"beeld":["raam#0"],"ms":120,"lus":false},
   {"id":"tegel","plaat":"tegel#0","x":24.0,"z":0.0,"y":15,"d":0,"ver":true,"beeld":["tegel#0"],"ms":120,"lus":false},
-  {"id":"deeg","plaat":"deeg#0","x":45.0,"z":70.0,"y":13,"d":20,"ver":false,"beeld":["deeg#0","deeg#1"],"ms":1100,"lus":true},
-  {"id":"koekplank","plaat":"koekplank#0","x":45.0,"z":87.0,"y":13,"d":20,"ver":false,"beeld":["koekplank#0"],"ms":120,"lus":false},
+  {"id":"deeg","plaat":"deeg#0","x":46.0,"z":68.0,"y":13,"d":20,"ver":false,"beeld":["deeg#0","deeg#1"],"ms":1100,"lus":true},
+  {"id":"koekplank","plaat":"koekplank#0","x":45.0,"z":88.0,"y":13,"d":20,"ver":false,"beeld":["koekplank#0"],"ms":120,"lus":false},
   {"id":"toonbank","plaat":"toonbank#0","x":105.0,"z":51.0,"y":0,"d":0,"ver":false,"beeld":["toonbank#0"],"ms":120,"lus":false,"avond":"toonbank#0@avond"},
   {"id":"broden","plaat":"broden#0","x":53.0,"z":9.0,"y":0,"d":0,"ver":false,"beeld":["broden#0"],"ms":120,"lus":false,"avond":"broden#0@avond"},
   {"id":"zak","plaat":"zak#0","x":70.0,"z":102.0,"y":0,"d":0,"ver":false,"beeld":["zak#0"],"ms":120,"lus":false},
@@ -46,5 +46,5 @@
   {"id":"vensterbank","x":38,"z":3,"y":30,"achter":""},
   {"id":"bij_toonbank","x":84,"z":59,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[224,65,60],[224,289,150],[128,161,84],[142,218,74]]}
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[224,65,60],[224,289,150],[128,161,84,"#ffae54"],[142,218,74,"#ffae54"]]}
 }
