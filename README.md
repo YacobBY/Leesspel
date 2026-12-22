@@ -6,17 +6,42 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 ander soort spel.
 
 **Stand 2026-12-22: aflevering 1, "De wind is weg", is af en te spelen op
-https://yacobby.github.io/Leesspel/spel/ .** 24 plekken, vijftien sprekende
-dieren met een ingesproken stem, drie mogelijke daders en 384 varianten. Door
-de automatische speler uitgespeeld, met het echte oor en kunstmatige stemmen,
-en nagekeken door drie keurders. Sinds 22 december
-spelen er ook echte kinderen mee; wat zij merken wordt verwerkt.
+https://yacobby.github.io/Leesspel/spel/ .** 24 plekken, vijftien dieren die
+praten, drie mogelijke daders en 1152 varianten.
 
-Het eerste bezoek haalt 10,9 MB op, met de spraakherkenning erbij 49,5 MB. Op
-de pc gebruikt het spel na de start 538 MB geheugen, met het oor 780 MB. Dat
-kan doordat het spel een eigen, kleinere bouw van Godot gebruikt. Het werkt in
-Chrome, Firefox en Safari, op telefoon, tablet en computer, met een knop voor
-volledig scherm (een iPhone laat dat niet toe).
+**Het kind leest vanaf de eerste zin zelf voor.** Na "Speel" kiest het "Ik lees
+voor" of "Ik tik": allebei even goed, en altijd weer te wisselen. Terwijl het oor
+laadt kiest het een dier en kijkt het een film van een halve minuut. Dan leest het
+de naam van het verhaal voor, en daarmee begint het. De dieren praten in
+dierentaal, gemaakt van echte dieropnames: je hoort wie er praat en hoe hij zich
+voelt, maar wat hij zegt moet het kind zelf lezen. Alleen een los woord waar het
+kind hulp bij vraagt is te verstaan. Hoe dat zo kwam staat hieronder, bij
+"Voorlezen vanaf het begin".
+
+Een eerste bezoek, nagebootst op de pc: een processor die vier keer trager is,
+een lijn die alle bestanden samen delen, een kind dat de film uitkijkt en een
+computerstem die voorleest (`gereedschap/spel/bezoek.js`).
+
+| lijn | er is iets te zien | de titel staat er | het oor is wakker | het kind leest de eerste zin voor |
+|---|---|---|---|---|
+| 40 Mbit | 0,4 s | 7 s | 17 s | na 50 s, met de stem |
+| 10 Mbit | 0,3 s | 14 s | 48 s | na 57 s, met de stem |
+| 10 Mbit, film overgeslagen | 0,3 s | 14 s | 48 s | na 50 s, met de stem; eerst 20 s in het speelplekje |
+
+Door de automatische speler uitgespeeld, met het echte oor en kunstmatige
+stemmen. Sinds 22 december spelen er ook echte kinderen mee; wat zij merken wordt
+verwerkt. De keuze, de film en de dierentaal heeft nog geen kind geprobeerd.
+
+Het eerste bezoek haalt 12,6 MB op, met de spraakherkenning erbij 51,2 MB; een
+heel verhaal voegt daar 0,9 MB aan toe. Op de pc gebruikt het spel hoogstens 531 MB
+geheugen, met het oor 750 MB. Dat kan doordat het een eigen, kleinere bouw van Godot
+gebruikt. Het werkt in Chrome, Firefox en Safari, op telefoon, tablet en computer,
+met een knop voor volledig scherm (een iPhone laat dat niet toe).
+
+Er passen acht spellen naast elkaar op een toestel, elk met een eigen naam, dier en
+verhaal ("Mijn spellen"). Alles wordt vanzelf bewaard. Bij "Voor grote mensen"
+gaan ze naar een bestand en op een ander toestel weer terug; daar wordt nooit iets
+mee overschreven, en er gaat niets naar internet.
 
 | map | wat |
 |---|---|
@@ -24,7 +49,8 @@ volledig scherm (een iPhone laat dat niet toe).
 | `gereedschap/spel/` | exporteren, proeven, automatisch uitspelen, online zetten (`zet-online.sh`) |
 | `gereedschap/godot/` | onze eigen, kleinere Godot voor de browser: bouwscript, wijziging in het geluid en de gebouwde sjablonen |
 | `gereedschap/kunst/` | dieren, voorwerpen en plekken bakken; elke plek en elk dier heeft een eigen bestand |
-| `gereedschap/stemmen/`, `gereedschap/geluid/` | de stemmen en het geluid maken |
+| `gereedschap/geluid/` | de geluidjes, de sfeer, de muziek en de dierentaal maken; van wie de dieropnames zijn staat in `opname/HERKOMST.md` |
+| `gereedschap/stemmen/` | de losse woorden inspreken voor de hulp bij een woord |
 | `oor/` | de spraakherkenning zoals het spel haar gebruikt: microfoon, woorden volgen, kiezen, en onze wijziging op tinyasr |
 | `proef/` | de losse proefpagina voor de spraakherkenning |
 
@@ -281,6 +307,8 @@ Spelregels die uit de techniek volgen:
   Meer voorlezen levert meer aanwijzingen op.
 - Het dier praat terug met een stem en zijn tekst kleurt mee. De dialoog ligt
   vast, dus de stemmen kunnen vooraf gemaakt worden en zitten dan in het spel.
+  (Zo was het tot 22 december. De eigenaar: dan luistert het kind in plaats van
+  te lezen. Sindsdien praten de dieren in dierentaal.)
 
 ## Een avonturenspel met een eigen wereld (eigenaar, 2026-12-21)
 
@@ -300,6 +328,46 @@ tikken, en elke keer spelen loopt anders. De dialoog wordt voorgelezen.
 - **Omgevingen zijn naast elkaar te maken.** Elke plek heeft een eigen map met
   bron (`gereedschap/kunst/plekken/<id>/`) en uitkomst (`spel/plekken/<id>/`);
   wie een plek maakt, raakt niets gedeelds aan.
+
+## Voorlezen vanaf het begin (eigenaar, 2026-12-22)
+
+Op een telefoon heeft het oor bij een eerste bezoek 20 tot 50 seconden nodig, en
+het kind was eerder bij zijn eerste zin. Het spel ging dan over op tikken en bleef
+daarin. Zo kon een kind het hele verhaal door tikken zonder ooit voor te lezen. De
+eigenaar: "Werkt het met voorlezen of moet het kind nu op alles tikken? Ik wil
+vanaf het begin graag de voorleesfunctie erin hebben." Wat er gekozen is:
+
+- **Het kind kiest zelf.** ("Is het mogelijk om de gebruiker de keuze te geven
+  tussen voorlezen en tikken?") Twee even grote kaarten, meteen na "Speel". Kiest
+  het voorlezen, dan vraagt de browser daar om de microfoon. Mag dat niet, dan gaat
+  het vriendelijk verder met tikken. Wisselen kan altijd: met het rondje naast het
+  kruisje bij een gesprek, met het lampje bij het rondlopen, en bij "Voor grote
+  mensen".
+- **Wie voorlezen koos, leest voor.** De microfoon gaat in elke ronde vanzelf open
+  als het dier uitgepraat is, ook na een getikte zin. Is het oor nog niet wakker,
+  dan wacht de ronde; na vijf tellen mag tikken ook.
+- **Het oor laadt achter een film.** ("Maak misschien een meer geanimeerde
+  introductiescherm tijdens het laden van het model, zodat het niet saai lijkt.")
+  Het waait in Klaverdal, het feest wordt klaargezet, in de nacht valt de wind weg,
+  en 's morgens kom jij aan. Er is geen verteller, alleen vier korte zinnen. Is het
+  oor dan nog niet klaar, dan komt er een speelplekje waar je aan Komma ziet hoe
+  ver het is. Ook het wachtvel van de pagina laat het dal zien.
+- **Dierentaal in plaats van stemmen.** ("Vervang de stem acteurs van de dieren met
+  dierengeluiden die kinderen niet kunnen begrijpen dan moeten ze meer lezen.") De
+  955 ingesproken zinnen zijn uit het spel. Elk dier heeft zijn eigen geluid, blij,
+  sip of vragend, van hoogstens twee tellen. Wat het zegt staat meteen helemaal in
+  de ballon, en niets gaat vanzelf verder. De hulp bij een los woord blijft te
+  verstaan.
+- **De ballon hardop meelezen telt nooit als een poging.** Het oor krijgt de tekst
+  van het dier erbij, en die woorden kleuren gewoon mee. Nagerekend op 171 paren
+  zinnen van echte kinderen, de ene als ballon en de andere als kaartje tussen twee
+  vreemde: in 91 % meteen het goede kaartje, nooit een verkeerd, en in 4 tot 6 %
+  vraagt het dier het nog eens. Op een telefoon is dit nog niet gemeten.
+- **Wie niet verstaan wordt krijgt gauw antwoord.** Leest het kind iets dat bij de
+  ballon noch bij een kaartje past, dan vraagt het dier het na een keer nog eens, en na
+  twee keer gaat het verhaal door. Of het kind de ballon las hoort het oor aan het
+  aantal woorden: van echte kinderen herkent het zo 131 van de 138 voorgelezen
+  ballonnen, en houdt het 1 van de 134 andere zinnen voor de ballon.
 
 ## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
 
