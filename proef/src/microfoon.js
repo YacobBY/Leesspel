@@ -5,7 +5,13 @@ export async function openMicrofoon() {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true },
   });
-  const ctx = new AudioContext({ sampleRate: HZ });
+  // Gaat er hierna iets mis (Firefox weigert soms 16 kHz), dan moet de microfoon ook echt weer uit.
+  let ctx = null;
+  try { return await sluitAan(stream, ctx = new AudioContext({ sampleRate: HZ })); }
+  catch (e) { stream.getTracks().forEach((t) => t.stop()); ctx?.close().catch(() => {}); throw e; }
+}
+
+async function sluitAan(stream, ctx) {
   await ctx.audioWorklet.addModule(new URL('opname-worklet.js', location.href).href);
   const bron = ctx.createMediaStreamSource(stream);
   const knoop = new AudioWorkletNode(ctx, 'opname');

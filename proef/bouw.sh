@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bouwt de proefpagina: bundelt de code en haalt op wat niet in git staat
-# (de rekenkern van onnxruntime, vosk.js en het kleine Nederlandse Vosk-model).
+# (de rekenkern van onnxruntime, vosk.js, het kleine Nederlandse Vosk-model, en het model van tinyasr via ../oor).
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -d node_modules ] || npm ci --ignore-scripts
@@ -17,13 +17,6 @@ if [ ! -f modellen/vosk-model-small-nl-0.22.tar.gz ]; then
   tar czf modellen/vosk-model-small-nl-0.22.tar.gz -C "$tmp" model
   rm -rf "$tmp"
 fi
-# tinyasr (GPL-3.0-or-later): de rekenkern en het model voor Nederlands, op een vaste versie
-TINY=https://raw.githubusercontent.com/dkaraush/tinyasr/27a9038d667b49350b529dfcadb45c210f98be75
-mkdir -p lib/tinyasr
-for f in tinyasr tinyasr-relaxed tinyasr-mt tinyasr-mt-relaxed; do
-  [ -f lib/tinyasr/$f.wasm ] || curl -sfL -o lib/tinyasr/$f.wasm "$TINY/web/$f.wasm"
-done
-for f in nl-sv-no-da-is-af.tzf.gz silero_vad.onnx.gz; do
-  [ -f modellen/$f ] || curl -sfL -o modellen/$f "$TINY/models/$f"
-done
+# tinyasr zit in het oor van het spel; dat zet zichzelf klaar, met vaste versie en controle
+../oor/zet-klaar.sh oor
 echo "klaar: node server.js  ->  http://localhost:8791/"

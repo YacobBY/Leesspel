@@ -89,6 +89,14 @@ function tekenHerkenners() {
   }
 }
 
+/** tinyasr zet zijn snelle meeloop-pas uit als die langer dan 0,55 s per seconde geluid kost; daarna kleurt het in grotere stappen. */
+function losTekst(los) {
+  if (!los) return '';
+  const { stroomMsPerS: s, volMsPerS: v, draden } = los;
+  return ` Los gemeten: per seconde geluid ${s} ms voor het meelopen en ${v} ms voor het overlezen, met ${draden === 1 ? 'één draad' : draden + ' draden'}. ` +
+    (s <= 400 ? 'Dat is ruim snel genoeg.' : s <= 550 ? 'Dat gaat net.' : 'Dat is te traag om steeds mee te lopen: de woorden kleuren dan in grotere stappen.');
+}
+
 async function laad(h, stand) {
   if (bezig) return;
   bezig = true; tekenHerkenners();
@@ -106,14 +114,18 @@ async function laad(h, stand) {
       stand.textContent = `Downloaden: ${mb(binnen)} van ${mb(totaal)}`;
     });
     blok.downloadMB = Math.round(bytes / 1e6);
-    blok.laadS = +((performance.now() - t0) / 1000).toFixed(1);
+    blok.laadS = +((geladen.laadMs ?? performance.now() - t0) / 1000).toFixed(1);
     blok.geheugenMB = await meetGeheugen();
     if (geladen.snelheid) blok.snelheid = geladen.snelheid;
+    if (geladen.los) blok.los = geladen.los;
+    if (geladen.draden) blok.draden = geladen.draden;
+    // Een andere microfoon voor een andere herkenner: laat de vorige los.
+    herkenner?.oor?.sluit(); mic?.sluit(); mic = null;
     herkenner = geladen; huidig = blok;
     uitslag.herkenners[h.id] = blok; bewaar();
     bezig = false; tekenHerkenners();
     const sn = blok.snelheid;
-    $('#stand-' + h.id).textContent = `Geladen in ${sec(blok.laadS * 1000)} (${mb(bytes)}).` + (sn
+    $('#stand-' + h.id).textContent = `Geladen in ${sec(blok.laadS * 1000)} (${bytes ? mb(bytes) : 'uit de opslag'}).` + losTekst(blok.los) + (sn
       ? ` Rekent ${sec(sn.rekenMs)} over ${sn.audioS} s geluid: ${sn.live ? 'snel genoeg om mee te kleuren.' : 'te traag om mee te kleuren, dus pas na de zin.'}`
       : '');
     $('#lezen').hidden = false;
@@ -130,9 +142,10 @@ async function laad(h, stand) {
 // ------------------------------------------------------------------ één keer voorlezen
 /**
  * Luistert tot het kind klaar is.  `zinnen` zijn de zinnen op het scherm (één of drie);
- * `opTussen(tekst)` komt bij elke tussenstand.  Geeft de metingen terug.
+ * `opTussen(raak)` komt bij elke tussenstand: per zin welke woorden gehoord zijn.  Geeft de metingen terug, met `raak` en `keuze`.
  */
 async function luister(zinnen, opTussen, stopKnop) {
+  if (herkenner.oor) return luisterOor(herkenner.oor, zinnen, opTussen, stopKnop);
   if (!mic) mic = await openMicrofoon();
   await mic.wek();
   const woordenlijst = zinnen.flatMap(woorden);
@@ -143,7 +156,7 @@ async function luister(zinnen, opTussen, stopKnop) {
     woorden: woordenlijst,
     opTekst: (tekst) => {
       laatste = tekst; tussenstanden++;
-      opTussen(tekst);
+      opTussen(zinnen.map((z) => volg(z, tekst).raak));
       // Alles gehoord?  Dan hoeft het kind niet op de stilte te wachten.
       if (zinnen.some((z) => { const v = volg(z, tekst); return v.aantal === v.totaal; })) stop('alles');
     },
@@ -163,6 +176,7 @@ async function luister(zinnen, opTussen, stopKnop) {
   const tKlaar = performance.now();
   const bij = passen.map((p) => p.rekenMs / (p.audioS * 1000));
   return {
+    raak: zinnen.map((z) => volg(z, tekst).raak), raakLive: zinnen.map((z) => volg(z, laatste).raak), ...kies(zinnen, tekst),
     gehoord: tekst, live: laatste, tussenstanden, reden,
     geluidS: +(monsters / 16000).toFixed(2),
     luisterS: +((tStop - t0) / 1000).toFixed(2),   // hoort gelijk te zijn aan geluidS; anders viel er geluid weg
@@ -173,12 +187,43 @@ async function luister(zinnen, opTussen, stopKnop) {
   };
 }
 
+/** Hetzelfde met het oor van het spel, dat alles zelf doet. */
+async function luisterOor(oor, zinnen, opTussen, stopKnop) {
+  await oor.open();
+  const t0 = performance.now();
+  let live = zinnen.map((z) => z.split(' ').map(() => false)), gehoord = '', tussenstanden = 0;
+  const u = await new Promise((ok) => {
+    stopKnop.onclick = () => oor.klaar();
+    oor.luister(zinnen, {
+      opTussen(s) {
+        if (s.gehoord === gehoord) return;       // hij meldt zich ook zonder nieuws, tien keer per seconde
+        gehoord = s.gehoord; tussenstanden++;
+        live = s.zinnen.map((z) => z.raak);
+        opTussen(live);
+      },
+      opKlaar: ok,
+    });
+  });
+  const tKlaar = performance.now();
+  if (u.reden === 'fout') throw new Error('de microfoon of de herkenner viel weg');
+  const m = u.meting || {}, wachtMs = m.slotMs || 0;
+  return {
+    raak: u.zinnen.map((z) => z.raak), raakLive: live, keuze: u.keuze, scores: u.zinnen.map((z) => z.aantal / z.totaal),
+    gehoord: u.gehoord, live: gehoord, tussenstanden, reden: u.reden,
+    geluidS: +(m.audioS || 0).toFixed(2),
+    luisterS: +((tKlaar - t0 - wachtMs) / 1000).toFixed(2), wachtS: +(wachtMs / 1000).toFixed(2), totaalS: +((tKlaar - t0) / 1000).toFixed(2),
+    bijhouden: m.audioS ? +(m.rekenMs / 1000 / m.audioS).toFixed(2) : null,
+  };
+}
+
 function zinInWoorden(doel, zin) {
   doel.replaceChildren(...zin.split(' ').flatMap((w, i) => [i ? ' ' : '', el('span', 'w', w)]));
 }
 function kleur(doel, raak) {
   [...doel.querySelectorAll('.w')].forEach((s, i) => s.classList.toggle('raak', !!raak[i]));
 }
+
+const tel = (raak) => raak.filter(Boolean).length;
 
 // ------------------------------------------------------------------ deel A: zinnen lezen
 let zinNr = 0;
@@ -200,12 +245,12 @@ async function leesZin() {
   $('#zin-gehoord').textContent = 'Ik luister…';
   kleur($('#zin'), []);
   try {
-    const m = await luister([zin], (t) => kleur($('#zin'), volg(zin, t).raak), $('#zin-stop'));
+    const { raak, raakLive, keuze, scores, ...m } = await luister([zin], (r) => kleur($('#zin'), r[0]), $('#zin-stop'));
     $('#zin-stop').hidden = true;
-    const v = volg(zin, m.gehoord), vLive = volg(zin, m.live);
-    kleur($('#zin'), v.raak);
-    $('#zin-gehoord').textContent = `Gehoord: “${m.gehoord || '…'}”  (${v.aantal} van ${v.totaal} woorden, na ${sec(m.wachtS * 1000)})`;
-    const rij = { nr: zinNr + 1, zin, ...m, aantal: v.aantal, totaal: v.totaal, liveAantal: vLive.aantal };
+    const aantal = tel(raak[0]), totaal = raak[0].length;
+    kleur($('#zin'), raak[0]);
+    $('#zin-gehoord').textContent = `Gehoord: “${m.gehoord || '…'}”  (${aantal} van ${totaal} woorden, na ${sec(m.wachtS * 1000)})`;
+    const rij = { nr: zinNr + 1, zin, ...m, aantal, totaal, liveAantal: tel(raakLive[0]) };
     const i = huidig.zinnen.findIndex((z) => z.nr === rij.nr);
     if (i >= 0) huidig.zinnen[i] = rij; else huidig.zinnen.push(rij);
     bewaar(); tekenUitslag();
@@ -238,19 +283,18 @@ async function leesRonde() {
   $('#ronde-start').hidden = true; $('#ronde-stop').hidden = false;
   $('#ronde-gehoord').textContent = 'Ik luister…';
   knoppen.forEach((k) => { k.className = 'keus'; kleur(k, []); k.disabled = true; });
-  const tussen = (t) => zinnen.forEach((z, i) => kleur(knoppen[i], volg(z, t).raak));
+  const tussen = (raak) => raak.forEach((r, i) => kleur(knoppen[i], r));
   try {
-    const m = await luister(zinnen, tussen, $('#ronde-stop'));
+    const { raak, raakLive, keuze, scores, ...m } = await luister(zinnen, tussen, $('#ronde-stop'));
     $('#ronde-stop').hidden = true;
-    const k = kies(zinnen, m.gehoord);
-    tussen(m.gehoord);
-    knoppen.forEach((kn, i) => kn.classList.toggle('gekozen', i === k.keuze));
+    tussen(raak);
+    knoppen.forEach((kn, i) => kn.classList.toggle('gekozen', i === keuze));
     $('#ronde-gehoord').textContent = `Gehoord: “${m.gehoord || '…'}”. ` +
-      (k.keuze >= 0 ? `Ik denk zin ${k.keuze + 1}.` : 'Ik weet niet welke zin het was.') + ' Tik de zin aan die je echt voorlas.';
+      (keuze >= 0 ? `Ik denk zin ${keuze + 1}.` : 'Ik weet niet welke zin het was.') + ' Tik de zin aan die je echt voorlas.';
     knoppen.forEach((kn) => { kn.disabled = false; });
     const echt = await new Promise((ok) => { wachtOpAntwoord = ok; knoppen.forEach((kn) => { kn.onclick = () => ok(+kn.dataset.i); }); });
     wachtOpAntwoord = null;
-    const rij = { ronde: rondeNr + 1, ...m, keuze: k.keuze, echt, goed: k.keuze === echt, scores: k.scores.map((s) => +s.toFixed(2)) };
+    const rij = { ronde: rondeNr + 1, ...m, keuze, echt, goed: keuze === echt, scores: scores.map((s) => +s.toFixed(2)) };
     const i = huidig.keuzes.findIndex((r) => r.ronde === rij.ronde);
     if (i >= 0) huidig.keuzes[i] = rij; else huidig.keuzes.push(rij);
     bewaar(); tekenUitslag();
@@ -277,6 +321,7 @@ function samenvatting(b) {
     heleZinnen: z.length ? `${z.filter((r) => r.aantal === r.totaal).length} van ${z.length}` : '-',
     liveWoorden: z.length ? `${z.reduce((s, r) => s + r.liveAantal, 0)} van ${z.reduce((s, r) => s + r.totaal, 0)}` : '-',
     snelheid: b.snelheid ? `${sec(b.snelheid.rekenMs)} voor ${b.snelheid.audioS} s` : '-',
+    losStroom: b.los ? `${b.los.stroomMsPerS} ms` : '-', losVol: b.los ? `${b.los.volMsPerS} ms` : '-', draden: b.draden ?? '-',
     wachten: z.length ? sec(gem(z.map((r) => r.wachtS)) * 1000) : '-',
     bijhouden: bij.length ? gem(bij).toFixed(2).replace('.', ',') : '-',
     keuzes: k.length ? `${k.filter((r) => r.goed).length} van ${k.length}` : '-',
@@ -287,9 +332,10 @@ function tekenUitslag() {
   const blokken = Object.values(uitslag.herkenners);
   $('#uitslag-blok').hidden = !blokken.length;
   const regels = [
-    ['download', 'Download'], ['laden', 'Laden'], ['geheugen', 'Geheugen na laden'], ['snelheid', 'Rekensnelheid'], ['zinnen', 'Zinnen gelezen'],
+    ['download', 'Download'], ['laden', 'Laden'], ['geheugen', 'Geheugen na laden'], ['snelheid', 'Rekensnelheid'],
+    ['losStroom', 'Los: meelopen, per seconde geluid'], ['losVol', 'Los: overlezen, per seconde geluid'], ['draden', 'Draden'], ['zinnen', 'Zinnen gelezen'],
     ['woorden', 'Woorden gevolgd'], ['heleZinnen', 'Hele zinnen gevolgd'], ['liveWoorden', 'Woorden al tijdens het lezen'],
-    ['wachten', 'Wachten na de zin'], ['bijhouden', 'Rekentijd per seconde geluid'], ['keuzes', 'Keuzes goed'],
+    ['wachten', 'Wachten na de zin'], ['bijhouden', 'Rekentijd per seconde geluid, tijdens het lezen'], ['keuzes', 'Keuzes goed'],
   ];
   const s = blokken.map(samenvatting);
   const tabel = el('table');

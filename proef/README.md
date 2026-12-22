@@ -7,13 +7,14 @@ toestel; alleen getallen worden bewaard (in de browser, tot "Wis alles").
 ## Draaien
 
 ```
-proef/bouw.sh            # bundelt de code, haalt de rekenkernen en de modellen van Vosk en tinyasr op
+proef/bouw.sh            # bundelt de code, haalt op wat nodig is en zet het oor van het spel (../oor) klaar
 node proef/server.js     # http://localhost:8791/
 ```
 
 **Online: https://yacobby.github.io/Leesspel/proef/** (GitHub Pages, tak
-`gh-pages`). Bijwerken na een wijziging: `proef/zet-op-pages.sh`. Dat bouwt de
-pagina en pusht de uitkomst naar die tak; er is geen workflow, omdat de inlog
+`gh-pages`). Bijwerken na een wijziging: `proef/zet-op-pages.sh` (`--droog` om
+eerst te kijken). Dat bouwt de pagina, vervangt `/proef/` op die tak en laat het
+spel onder `/spel/` staan; er is geen workflow, omdat de inlog
 op de ontwikkelcomputer geen workflows mag pushen.
 
 De microfoon en WebGPU werken alleen op `localhost` of op een https-adres.
@@ -27,7 +28,7 @@ opnieuw.
 2. **Kies een herkenner** (`src/herkenners.js`):
    | herkenner | download | waar het rekent |
    |---|---|---|
-   | tinyasr (`dkaraush/tinyasr`, GPL-3.0-or-later) | 40 MB | processor, stroomt echt, kent de zinnen op het scherm |
+   | tinyasr (`dkaraush/tinyasr`, GPL-3.0-or-later, met onze wijziging) | 41 MB | processor, stroomt echt, kent de zinnen op het scherm |
    | Parakeet v3, fp16 | 1,3 GB | grafische chip (WebGPU) |
    | Parakeet Ultra, 8 bits (`vyach-g/asr-onnx-web-builds`) | 0,67 GB | grafische chip (WebGPU) |
    | Parakeet v3, int8 | 0,67 GB | processor |
@@ -43,6 +44,20 @@ opnieuw.
 Parakeet kan niet stromen: tijdens het lezen gaat de hele opname tot dan toe
 steeds opnieuw door het model (`parakeetSessie`). Bij korte zinnen is dat
 goedkoop genoeg en het meet meteen of live meekleuren haalbaar is.
+
+tinyasr draait in **het oor van het spel** (`../oor`, zie `oor/LEESMIJ.md`): dezelfde
+microfoon, hetzelfde volgen en kiezen, dezelfde regels voor stilte als in het
+spel. De andere herkenners gebruiken de eenvoudige microfoon en vergelijking van
+deze pagina (`src/microfoon.js`, `src/vergelijk.js`), dus hun uitslagen zijn niet
+een op een te vergelijken.
+
+**Hoe snel is het toestel?** "Rekentijd tijdens het lezen" zegt bij tinyasr niets
+over de marge, want het past zijn werk aan het toestel aan. Daarom rekent de
+pagina na het laden een vaste som uit, in ms per seconde geluid: *meelopen* (de
+stroompas; boven de 550 zet tinyasr hem uit en kleuren de woorden in grotere
+stappen) en *overlezen* (de volledige pas, een paar keer per zin). Ter
+vergelijking: de ontwikkelcomputer doet 220-260 en 40-60 met vier draden, en 620
+en 80 met een draad.
 
 ## Nog niet in de pagina
 
