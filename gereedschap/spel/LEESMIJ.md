@@ -60,6 +60,8 @@ Werk je met meer agents tegelijk: geef export een eigen map en speel daaruit (`e
   niet in zit, dan stopt de export en zegt welke. Fouten in functies ziet alleen een debug-export die je speelt.
 - **Dieren:** elk dier in een pak heeft een eigen vel (`beeld/dieren/hond@speler.png`, `beeld/portretten/...`), geladen als het in beeld komt. Vraag ze
   met `Platen.dier()` en `Platen.portret()`; `Platen.vergeet_dieren()` ruimt op bij elke andere plek.
+- **Online zetten** eindigt met `online.js`: die probeert de echte site als een kind dat er voor het eerst komt. Alleen `ONLINE GOED` telt; proeven
+  op deze pc zien niet wat het publiceren met de bestanden doet.
 - **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.
 - **Geluid:** leg `spel/geluid/<naam>.ogg`, `spel/geluid/sfeer/<naam>.ogg` of `spel/verhaal/<id>/stemmen/<zin_id>.ogg` neer; meer hoeft niet.
 - **Een plaatje bij een zin:** een zin in `aflevering.json` mag een vijfde veld hebben, een plaat uit `beeld/gemeen` (`"bewijs/afdruk_knol"`, `"tas/zwengel"`).
