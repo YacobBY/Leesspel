@@ -10,7 +10,7 @@ AFL = next((a for a in sys.argv[1:] if not a.startswith("-")), "aflevering1"); S
 GEMAAKT = f"{HIER}/gemaakt/{AFL}.json"; MAATJE = "komma"; VERSIE = "1"          # hoog VERSIE op als alles opnieuw moet
 def kaal(w): return "".join(c for c in w.lower() if c.upper() != c.lower())         # hetzelfde als Voorzeg.kaal() in het spel
 def ankerkenmerk(f): return hashlib.sha256(open(f"{HIER}/ankers/{f}.flac", "rb").read()).hexdigest()[:12]
-BALLON = 0          # zet op 5 om ook woorden van vijf letters of meer uit de ballonnen van de dieren te maken (ongeveer 600 woorden, 3 MB)
+BALLON = 1          # woorden van zoveel letters of meer uit de ballonnen van de dieren doen ook mee: het kind leest die zelf en mag elk woord vasthouden (0 = niet)
 def zinnen(x, figuren):
     """-> (wat het kind leest, wat de dieren zeggen)"""
     kind, dier = [], []
