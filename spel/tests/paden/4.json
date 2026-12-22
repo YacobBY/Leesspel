@@ -1,0 +1,388 @@
+{
+ "aflevering": "aflevering1",
+ "lot": {
+  "dader": "knol",
+  "meel": "ruil",
+  "fles": "poel",
+  "bos": "hut",
+  "plek_zwengel": "",
+  "plek_gieter": "bosrand",
+  "plek_emmer": "",
+  "plek_bloemen": ""
+ },
+ "zetten": [
+  {
+   "zet": "weg begin",
+   "vlaggen": [],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak gieter@bosrand",
+   "vlaggen": [],
+   "tas": [
+    "gieter"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik openplek/raadselbord",
+   "vlaggen": [
+    "raadsel_gelezen"
+   ],
+   "tas": [
+    "gieter"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik molen/modder",
+   "vlaggen": [
+    "raadsel_gelezen",
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "gieter"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat knol@moestuin",
+   "vlaggen": [
+    "raadsel_gelezen",
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "gieter"
+   ],
+   "gesprek": "knol.hub"
+  },
+  {
+   "zet": "weg knol",
+   "vlaggen": [
+    "raadsel_gelezen",
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "gieter"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat knol@moestuin",
+   "vlaggen": [
+    "meel_geruild",
+    "raadsel_gelezen",
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat bol@bakkerij",
+   "vlaggen": [
+    "meel_geruild",
+    "raadsel_gelezen",
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "meel"
+   ],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "kies bol.hub.geef",
+   "vlaggen": [
+    "koek_klaar",
+    "meel_geruild",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat roest@haven",
+   "vlaggen": [
+    "koek_klaar",
+    "meel_geruild",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk"
+   ],
+   "tas": [],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "kies roest.hub.regel",
+   "vlaggen": [
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "schepnet"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "kies roest.hub.zag",
+   "vlaggen": [
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "schepnet"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "weg roest",
+   "vlaggen": [
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik schepnet op strand/poel",
+   "vlaggen": [
+    "fles_gepakt",
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat knol@moestuin",
+   "vlaggen": [
+    "fles_gepakt",
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "knol.hub"
+  },
+  {
+   "zet": "kies knol.hub.was",
+   "vlaggen": [
+    "fles_gepakt",
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "knol.smoes"
+  },
+  {
+   "zet": "kies knol.smoes.afdruk",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "knol.lief"
+  },
+  {
+   "zet": "weg knol",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "uitgang bosrand>boomhut",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "ladder.woord"
+  },
+  {
+   "zet": "kies ladder.woord.goed",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik boomhut/vlag",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "bekijk fles",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik molen/slaapsteen",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "wind_terug"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "kies feest.roep.klaar",
+   "vlaggen": [
+    "dader_bekend",
+    "feest_klaar",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "meel_geruild",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "wind_terug"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

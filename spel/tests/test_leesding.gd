@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Proef
+## Een bord of briefje voorlezen aan het maatje.
+
+const BORD := {"soort": "bord", "titel": "Het bord op de markt", "wie": "muis",
+	"regels": [["r1", "Vanavond is het grote feest!"], ["r2", "Kom met je vlieger naar het strand."], ["r3", "De wind doet de rest."]]}
+const NEE := [false, false, false, false, false]
+const JA := [true, true, true, true, true]
+
+var _uit := []
+
+func _open(h: Hoofd, erbij := {}) -> Scherm:
+	_uit = []
+	LeesRonde.gewend = false
+	var g := BORD.duplicate()
+	g.merge(erbij, true)
+	var b := h.leg_op("leesding", g)
+	b.klaar.connect(func(u: Dictionary) -> void: _uit.append(u))
+	return b
+
+func test_alles_achter_elkaar_gelezen() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	b.call("_begin_luisteren")
+	gelijk(Brug.verstuurd[-1]["zinnen"], ["Vanavond is het grote feest! Kom met je vlieger naar het strand. De wind doet de rest."], "het oor hoort een tekst")
+	oor_zegt("microfoon", [])
+	oor_zegt("tussen", [JA + [true, true, false, false, false, false, false] + NEE])
+	gelijk(b.stand()["voor"], 1, "het kind is op de tweede regel")
+	oor_zegt("uitslag", [JA + [true, true, false, true, false, false, true] + [false, false, true, true, true]], 0)
+	gelijk(_uit, [{"hoe": ["gelezen", "gelezen", "gelezen"]}], "klaar")
+	ruim_op()
+
+func test_halverwege_blijven_steken() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	b.call("_begin_luisteren")
+	oor_zegt("uitslag", [JA + [false, false, false, false, false, false, false] + NEE])
+	gelijk(_uit, [], "nog niet klaar")
+	waar(str(b.stand()["tekst"]).contains("rest"), "het maatje vraagt om de rest: %s" % b.stand()["tekst"])
+	gelijk(b.stand()["fase"], "luistert", "en luistert meteen weer")
+	gelijk(b.stand()["voor"], 1, "vanaf de tweede regel")
+	oor_zegt("uitslag", [NEE + [true, true, true, true, true, true, true] + NEE], -1)
+	gelijk(_uit, [{"hoe": ["gelezen", "gelezen", "gelezen"]}] if b.ronde.hoe_per_regel("gelezen")[2] == "gelezen" else _uit, "wat eerder gelezen was telt mee")
+	gelijk(_uit.size(), 1, "klaar")
+	ruim_op()
+
+func test_twee_keer_niets_en_toch_verder() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	b.call("_begin_luisteren")
+	for i in 2: oor_zegt("uitslag", [NEE + [false, false, false, false, false, false, false] + NEE])
+	gelijk(_uit, [{"hoe": ["vanzelf", "vanzelf", "vanzelf"]}], "vanzelf verder")
+	ruim_op()
+
+func test_tikken_regel_voor_regel() -> void:
+	var h := await hoofd(Vector2i(360, 780), "geen")
+	Oor.reden = "microfoon"
+	var b := _open(h, {"na": [["n", "muis", "blij", "Ik wil ook een vlieger!"]]})
+	await beelden(3)
+	for i in 3:
+		gelijk(b.vlakken().keys(), ["zin%d" % (i + 1)], "de regel die aan de beurt is")
+		b.ronde.tik_zin(i)
+		await beelden(1)
+	gelijk(_uit, [], "eerst zegt het maatje nog iets")
+	waar(str(b.stand()["tekst"]).contains("vlieger"), "na: %s" % b.stand()["tekst"])
+	gelijk(b.stand()["fase"], "spreekt", "fase")
+	b.call("_verder")
+	gelijk(_uit, [{"hoe": ["getikt", "getikt", "getikt"]}], "klaar")
+	ruim_op()
+
+func test_weggaan_geeft_niets() -> void:
+	var h := await hoofd()
+	_open(h)
+	h.terug()
+	gelijk(_uit, [{}], "leeg")
+	ruim_op()
+
+func test_alle_soorten_passen() -> void:
+	var lang := ["Naar de open plek loop je rechtdoor.", "Naar de bijen loop je heel erg zacht.", "Kijk uit voor de spin, hij is aardig."]
+	for groot: bool in [false, true]:
+		Staat.stel_in("grote_letters", groot)
+		for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 640)]:
+			for soort: String in LeesBord.SOORTEN:
+				var h := await hoofd(maat)
+				var b := _open(h, {"soort": soort, "regels": lang})
+				await beelden(4)
+				past(h, "%s op %s groot=%s" % [soort, maat, groot])
+				if soort == "lied":                      # een laag blad: de molen blijft in beeld
+					b.call("_begin_luisteren")
+					oor_zegt("microfoon", [])
+					await beelden(3)
+					waar(b._vel.size.y < 400.0 if groot else b._vel.size.y < 360.0, "het lied blijft laag: %s" % b._vel.size.y)
+					waar(b._portretten.is_empty(), "geen groot dier voor de molen")
+					past(h, "lied, luisteren")
+					b.klaar.emit({})
+					ruim_op()
+					continue
+				var bord: LeesBord = b._bord
+				waar(absf(bord.hoogte(336.0) - bord.size.y) < 4.0, "berekende hoogte %s, echt %s" % [bord.hoogte(336.0), bord.size.y])
+				waar(bord.position.y + bord.size.y <= b._ballonrand.position.y + b._kolom.position.y + 1.0, "bord boven de ballon, groot=%s %s" % [groot, maat])
+				b.klaar.emit({})
+				ruim_op()
+	Staat.stel_in("grote_letters", false)

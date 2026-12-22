@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Control
+## De naam van het verhaal in grote pixelletters die op de wind deinen. De letters worden een keer op kunstpixels getekend en daarna
+## los verplaatst, zodat ze even scherp en even grof zijn als de wereld.
+##   n.toon("De wind is weg", 336.0, 110.0)      hoogstens zo breed en zo hoog (eenheden)
+##   n.wind = 0.0                                stil      n.vlaag()      een windvlaag gaat er van rechts naar links doorheen
+
+const LETTER := preload("res://letters/Nunito-Bold.ttf")
+const RAND := 3                         ## dikte van de rand om een letter
+const DIEP := 3                         ## zoveel pixels steekt de letter naar onder uit
+const MARGE := 8                        ## ruimte om een letter in het vel
+
+var wind := 1.0
+var tekst := ""
+
+var _letters: Array[Dictionary] = []    ## {"vak": in het vel, "p": plek}
+var _beeld: SubViewport
+var _t := 0.0
+var _vlaag := 9.0
+var _binnen := 0.0                      ## de letters vallen een voor een binnen
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+func vlaag() -> void:
+	_vlaag = 0.0
+
+func toon(tekst_: String, breed: float, hoog: float) -> void:
+	tekst = tekst_
+	for c in get_children(): c.queue_free()
+	_letters.clear()
+	var regels := _regels(tekst)
+	var ruimte := breed / PixelVak.PX - 2.0 * RAND
+	var maat := 46
+	while maat > 16:
+		var h := roundi(maat * 0.92) * regels.size() + RAND * 2 + DIEP
+		if h <= hoog / PixelVak.PX and regels.all(func(r: String) -> bool: return _breed(r, maat) <= ruimte): break
+		maat -= 1
+	var letter: FontFile = LETTER.duplicate()
+	letter.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	letter.hinting = TextServer.HINTING_NONE
+	var stap := roundi(maat * 0.92)
+	var stijg := ceili(maat * 0.78)
+	size = Vector2(breed, (stap * regels.size() + RAND * 2 + DIEP) * PixelVak.PX)
+	_beeld = SubViewport.new()
+	_beeld.transparent_bg = true
+	_beeld.disable_3d = true
+	_beeld.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(_beeld)
+	var v := _Vel.new()
+	v.letter = letter
+	v.maat = maat
+	_beeld.add_child(v)
+	var vel := Vector2i(MARGE, MARGE)
+	var mooi := _langste_woord(tekst)
+	for i in regels.size():
+		var x := roundf((breed / PixelVak.PX - _breed(regels[i], maat)) * 0.5)
+		for w in regels[i].split(" "):
+			for c in w:
+				var b := ceili(LETTER.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x)
+				var vak := Vector2i(b + MARGE * 2, stap + MARGE * 2 + maat / 4)
+				if vel.x + vak.x > 512: vel = Vector2i(MARGE, vel.y + vak.y)
+				v.rij.append([c, Vector2(vel.x + MARGE, vel.y + MARGE + stijg), w == mooi])
+				_letters.append({"vak": Rect2(vel, vak), "p": Vector2(x - MARGE, i * stap - MARGE + RAND)})
+				vel.x += vak.x
+				x += LETTER.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x
+			x += maat * 0.3
+	_beeld.size = Vector2i(512, vel.y + stap + maat / 4 + MARGE * 3)
+	queue_redraw()
+
+## Tekent het vel een keer: eerst de rand, dan de donkere onderkant, dan de letter zelf.
+class _Vel extends Node2D:
+	var letter: FontFile
+	var maat := 40
+	var rij: Array[Array] = []           ## [letter, voetpunt, mooi]
+	func _draw() -> void:
+		for r in rij:
+			for dy in DIEP + 1: draw_string_outline(letter, r[1] + Vector2(0, dy), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, RAND * 2, Stijl.RAND)
+			draw_string(letter, r[1] + Vector2(0, 1), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("fbd673") if r[2] else Color("e4d3c4"))
+			draw_string(letter, r[1] + Vector2(0, -1), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Stijl.GEEL.lerp(Color.WHITE, 0.35) if r[2] else Stijl.PAPIER)
+
+static func _breed(regel: String, maat: int) -> float:
+	var som := 0.0
+	for w in regel.split(" "):
+		for c in w: som += LETTER.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x
+	return som + regel.count(" ") * maat * 0.3
+
+## Verdeeld over twee regels die zo gelijk mogelijk zijn; een kort of los woord blijft op een regel.
+static func _regels(t: String) -> Array[String]:
+	var w := t.split(" ")
+	var uit: Array[String] = [t]
+	var best := _breed(t, 20) if w.size() > 2 else 0.0
+	for i in range(1, w.size()):
+		var a := " ".join(w.slice(0, i))
+		var b := " ".join(w.slice(i))
+		var m := maxf(_breed(a, 20), _breed(b, 20))
+		if m < best:
+			best = m
+			uit = [a, b]
+	return uit
+
+static func _langste_woord(t: String) -> String:
+	var uit := ""
+	for w in t.split(" "): if w.length() > uit.length(): uit = w
+	return uit
+
+func _process(delta: float) -> void:
+	_t += delta
+	_vlaag += delta
+	_binnen += delta
+	queue_redraw()
+
+func _draw() -> void:
+	if _beeld == null: return
+	var tex := _beeld.get_texture()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * PixelVak.PX)
+	for i in _letters.size():
+		var l := _letters[i]
+		var p: Vector2 = l["p"]
+		var dy := sin(_t * 2.1 - p.x * 0.045) * 1.5 * wind
+		var af := _vlaag * 300.0 - (270.0 - p.x)                    # de vlaag komt van rechts
+		if af > 0.0 and af < 130.0: dy -= sin(af / 130.0 * PI) * 7.0 * wind
+		var t := 1.0 if Hoofd.rust else clampf((_binnen - i * 0.035) / 0.36, 0.0, 1.0)
+		if t < 1.0: dy -= pow(1.0 - t, 3.0) * 90.0 - sin(t * PI) * 5.0
+		if t > 0.0: draw_texture_rect_region(tex, Rect2((p + Vector2(0, dy)).round(), l["vak"].size), l["vak"], Color(1, 1, 1, minf(1.0, t * 3.0)))

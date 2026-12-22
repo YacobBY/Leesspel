@@ -1,0 +1,338 @@
+{
+ "aflevering": "aflevering1",
+ "lot": {
+  "dader": "dommel",
+  "meel": "takel",
+  "fles": "poel",
+  "bos": "korf",
+  "plek_zwengel": "bijenwei",
+  "plek_gieter": "",
+  "plek_emmer": "",
+  "plek_bloemen": "openplek"
+ },
+ "zetten": [
+  {
+   "zet": "weg begin",
+   "vlaggen": [],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak zwengel@bijenwei",
+   "vlaggen": [],
+   "tas": [
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak bloemen@openplek",
+   "vlaggen": [],
+   "tas": [
+    "bloemen",
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik molen/modder",
+   "vlaggen": [
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "bloemen",
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik zwengel op molenbinnen/takel",
+   "vlaggen": [
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "bloemen",
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik bloemen op bijenwei/stronk",
+   "vlaggen": [
+    "bijen_weg",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik bijenwei/korf",
+   "vlaggen": [
+    "bijen_weg",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat bol@bakkerij",
+   "vlaggen": [
+    "bijen_weg",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "meel"
+   ],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "kies bol.hub.geef",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat roest@haven",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "kies roest.hub.regel",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "schepnet"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "kies roest.hub.zag",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "schepnet"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "weg roest",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik schepnet op strand/poel",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dommel@vuurtoren",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "dommel.hub"
+  },
+  {
+   "zet": "kies dommel.hub.was",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "dommel.smoes"
+  },
+  {
+   "zet": "kies dommel.smoes.afdruk",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "dommel.lief"
+  },
+  {
+   "zet": "weg dommel",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "bekijk fles",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik molen/slaapsteen",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "wind_terug",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "kies feest.roep.klaar",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "feest_klaar",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "wind_terug",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

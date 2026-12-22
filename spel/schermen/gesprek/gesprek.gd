@@ -1,0 +1,451 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## Een gesprek: het dier groot in beeld, zijn zinnen een voor een in de ballon, en daarna hoogstens drie zinnen voor het kind.
+##
+##   begin({"zin": "Dank je wel!", "wie": "vos", "gevoel": "blij", "stem": "vos_1"})                       klaar({})
+##   begin({"met": "dons",
+##          "zeg": [["a1_dons_1", "dons", "blij", "Dag kuiken!"], ["a1_dons_2", "komma", "neutraal", "Zij zoekt haar bril."]],
+##          "kies": [{"id": "bril", "zin": ["a1_k_bril", "Je bril zit op je hoofd, oma!"], "gehad": false}, ...]})
+##                                                        klaar({"keuze": 0, "id": "bril", "hoe": "gelezen" | "getikt" | "vanzelf"})
+##
+## `zeg` mag ook `zinnen` heten. Met de knop `weg` of de terugknop stopt het kind het gesprek: {"weg": true}, en is het kind aan de
+## beurt {"weg": true, "keuze": -1}.
+##
+## Een regel van `zeg` is [stem-id, wie, gevoel, tekst] of {"id", "wie", "gevoel", "tekst"}. Een zin van `kies` mag ook gewone tekst zijn.
+## De ballon ligt boven in het vel onder de wereld; het dier kijkt er met zijn schouders achter vandaan. Komen er kaartjes bij, dan groeit
+## het vel naar boven zolang dat nodig is.
+## `wie` is een figuur uit PratendPortret.figuren (door het verhaal gezet) of een naam uit portretten.json. Staan er twee in het gesprek,
+## dan staat het maatje links en de ander rechts; wie praat staat vooraan.
+## Een tik waar dan ook maakt de zin af, en dan verder; is het kind aan de beurt, dan zegt een tik op het dier de zin nog eens. Het blad "lezen" is hierop gebouwd.
+
+const MARGE := 12.0
+const BOVEN_VEL := 25.0            ## ruimte boven de ballon in het vel: daar komt het naamkaartje
+const TUSSEN := 6.0
+const SLUIT_AAN_MS := 120          ## een gesprek dat meteen op een ander volgt begint zonder overgang
+
+class Vel extends StyleBox:
+	const KLAVER := Color("f8ecdc")
+	## Het vel onderin waar het kind leest en tikt. Het loopt links, rechts en onder uit beeld.
+	func _draw(doek: RID, vlak: Rect2) -> void:
+		var r := vlak.grow_individual(4, 0, 4, 12)
+		PixelVak._vorm(doek, r, Stijl.RAND, 5)
+		PixelVak._vorm(doek, r.grow(-2.0 * PixelVak.PX), Stijl.ROOM, 4)
+		var p := PixelVak.PX                 # hier en daar een heel licht klavertje, zodat een leeg vel niet kaal is
+		for rij in int(vlak.size.y / 44.0):
+			for i in int(vlak.size.x / 64.0) + 1:
+				var m := (Vector2(24 + i * 64 + (32 if rij % 2 == 1 else 0), 26 + rij * 44) / p).round() * p + vlak.position
+				if m.x > vlak.end.x - 12.0: continue
+				for b: Vector2 in [Vector2(-3, -3), Vector2(1, -3), Vector2(-3, 1), Vector2(1, 1)]:
+					RenderingServer.canvas_item_add_rect(doek, Rect2(m + b * p, Vector2(3, 3) * p), KLAVER)
+				RenderingServer.canvas_item_add_rect(doek, Rect2(m + Vector2(-0.0, 4) * p, Vector2(1, 3) * p), KLAVER)
+
+static var _vorig_eind := -100000
+
+var ronde: LeesRonde
+var fase: String:
+	get: return ronde.fase if _in_ronde and ronde.visible else "spreekt"
+var pogingen: int:
+	get: return ronde.pogingen if ronde != null else 0
+
+var _regels: Array[Dictionary] = []
+var _kies: Array[Dictionary] = []
+var _i := 0
+var _in_ronde := false
+var _na_spreken := Callable()
+var _met := ""                     ## met wie het gesprek is
+var _bord: Control                 ## alleen bij "lezen": waar het van voorgelezen wordt
+var _zacht_tot := 0
+var _tussendoor := false           ## de ballon vraagt nu iets over de microfoon
+
+var _alles := Control.new()
+var _sluier := ColorRect.new()
+var _portretten := {}              ## wie -> PratendPortret
+var _kolom := VBoxContainer.new()
+var _ballonrand := MarginContainer.new()
+var _ballon := SpreekBallon.nieuw()
+var _naam := PanelContainer.new()
+var _naam_l := Label.new()
+var _vel := PanelContainer.new()
+var _grond := Panel.new()
+var _inhoud := VBoxContainer.new()
+var _knop := Button.new()
+var _weg := Button.new()
+var _spreker := ""
+var _vooraan := ""                 ## tegen wie het kind praat, als dat niet de laatste spreker is
+var _top := INF                    ## waar het vel de vorige keer begon
+var _pixel := 2.0
+var _s := 1.0
+
+func begin(g: Dictionary) -> void:
+	_lees_in(g)
+	_bouw()
+	_volgende(0)
+
+# ------------------------------------------------------------------ gegevens
+
+func _lees_in(g: Dictionary) -> void:
+	if g.has("figuren"): PratendPortret.figuren.merge(g["figuren"], true)
+	for r in g.get("zeg", g.get("zinnen", [])): _regels.append(regel(r))
+	if _regels.is_empty() and str(g.get("zin", "")) != "":
+		_regels.append({"id": str(g.get("stem", "")), "wie": str(g.get("wie", "")), "gevoel": str(g.get("gevoel", "neutraal")), "tekst": str(g["zin"])})
+	for k in g.get("kies", []): _kies.append(keus(k))
+	_met = str(g.get("met", ""))
+	if _met == "":
+		for r in _regels: if _met == "" or not _is_maatje(r["wie"]): _met = r["wie"]
+
+static func regel(r: Variant) -> Dictionary:
+	if r is Dictionary: return {"id": str(r.get("id", "")), "wie": str(r.get("wie", "")), "gevoel": str(r.get("gevoel", "neutraal")), "tekst": str(r.get("tekst", ""))}
+	if r is Array and r.size() >= 4: return {"id": str(r[0]), "wie": str(r[1]), "gevoel": str(r[2]), "tekst": str(r[3])}
+	return {"id": "", "wie": "", "gevoel": "neutraal", "tekst": str(r)}
+
+static func keus(k: Variant) -> Dictionary:
+	var uit := {"id": "", "stem": "", "tekst": "", "gehad": false}
+	var zin: Variant = k
+	if k is Dictionary:
+		uit["id"] = str(k.get("id", ""))
+		uit["gehad"] = bool(k.get("gehad", false))
+		zin = k.get("zin", "")
+	if zin is Array and zin.size() >= 2:
+		uit["stem"] = str(zin[0])
+		uit["tekst"] = str(zin[1])
+	else: uit["tekst"] = str(zin)
+	return uit
+
+func _is_maatje(wie: String) -> bool:
+	return bool(PratendPortret.figuren.get(wie, {}).get("volgt", false))
+
+# ------------------------------------------------------------------ opbouw
+
+func _bouw() -> void:
+	gui_input.connect(_op_tik)
+	_alles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Volgt dit meteen op een ander gesprek, dan mag er niets knipperen: buiten de overgang van Hoofd om.
+	if Time.get_ticks_msec() - _vorig_eind < SLUIT_AAN_MS: _alles.top_level = true
+	add_child(_alles)
+	_alles.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sluier.color = Color(Stijl.INKT, 0.32)
+	_sluier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alles.add_child(_sluier)
+	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _bord != null: _alles.add_child(_bord)
+	if _met != "": _portret(_met, "neutraal")
+	for r in _regels: _portret(r["wie"], r["gevoel"])
+
+	_kolom.add_theme_constant_override("separation", 10 if _bord != null else 0)
+	_kolom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alles.add_child(_kolom)
+	_kolom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_kolom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	for kant: String in ["margin_left", "margin_right"]: _ballonrand.add_theme_constant_override(kant, int(MARGE) if _bord != null else 0)
+	_ballonrand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ballonrand.add_child(_ballon)
+	if _bord != null: _kolom.add_child(_ballonrand)
+	else:                                # de ballon boven in het vel, wat het kind doet onderin; wat over is zit ertussen
+		_inhoud.add_child(_ballonrand)
+		var ruimte := Control.new()
+		ruimte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		ruimte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_inhoud.add_child(ruimte)
+	_ballonrand.visible = not _regels.is_empty()
+
+	var v := Vel.new()
+	v.content_margin_left = MARGE
+	v.content_margin_right = MARGE
+	v.content_margin_top = MARGE if _bord != null or _regels.is_empty() else BOVEN_VEL
+	v.content_margin_bottom = MARGE + size.y - veilig().end.y
+	_vel.add_theme_stylebox_override("panel", v)
+	if _bord != null:                    # dan staat het maatje tussen het bord en de knoppen, en is de grond een los vlak achter hem
+		var leeg := StyleBoxEmpty.new()
+		for kant in 4: leeg.set_content_margin(kant, v.get_content_margin(kant))
+		_vel.add_theme_stylebox_override("panel", leeg)
+		_grond.add_theme_stylebox_override("panel", v)
+		_grond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_alles.add_child(_grond)
+		_alles.move_child(_grond, _sluier.get_index() + 1)
+	_kolom.add_child(_vel)
+	_inhoud.add_theme_constant_override("separation", int(TUSSEN))
+	_inhoud.alignment = BoxContainer.ALIGNMENT_END
+	_vel.add_child(_inhoud)
+	_knop.name = "verder"
+	_knop.text = "Verder"
+	_knop.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	PixelIcoon.op(_knop, "verder")
+	_knop.custom_minimum_size.y = LeesRonde.KNOP_HOOG
+	_knop.pressed.connect(_op_verder)
+	_inhoud.add_child(_knop)
+
+	_naam.add_theme_stylebox_override("panel", PixelVak.maak(Stijl.PAARS, Stijl.RAND, Vector2(9, 1), 0, 3))
+	_naam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_naam_l.theme_type_variation = "Klein"
+	_naam_l.add_theme_font_override("font", Stijl.LEES_VET)
+	_naam.add_child(_naam_l)
+	_naam.hide()
+	_alles.add_child(_naam)
+
+	_weg.name = "weg"
+	_weg.theme_type_variation = "Rond"
+	PixelIcoon.op(_weg, "weg")
+	_weg.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_weg.size = Vector2(46, 46)
+	_weg.pressed.connect(_op_weg)
+	_alles.add_child(_weg)
+
+	if not _kies.is_empty(): _maak_ronde()
+	_ballon.uitgesproken.connect(_op_uitgesproken)
+	_op_maat()
+	resized.connect(func() -> void:
+		_op_maat()
+		_plaats(1.0))
+	_anker().item_rect_changed.connect(_op_ballon)
+	_plaats.call_deferred(1.0)
+
+## Waar het dier achter staat: het vel, of bij een bord de ballon.
+func _anker() -> Control:
+	return _ballonrand if _bord != null and _ballonrand.visible else _vel
+
+## Het vel schuift op: het dier en zijn naam gaan in hetzelfde beeld mee.
+func _op_ballon() -> void:
+	_plaats(0.0)
+
+func _maak_ronde() -> void:
+	ronde = LeesRonde.new()
+	ronde.doek = _alles
+	_vul_ronde()
+	ronde.af.connect(_op_af)
+	ronde.gebeurt.connect(_op_gebeurt)
+
+func _vul_ronde() -> void:
+	ronde.stemmen = _kies.map(func(k: Dictionary) -> String: return k["stem"])
+	ronde.maak(_kies.map(func(k: Dictionary) -> String: return k["tekst"]), false, _kies.map(func(k: Dictionary) -> bool: return k["gehad"]))
+	ronde.kaarten.hide()
+	_inhoud.add_child(ronde.kaarten)
+	_inhoud.add_child(ronde)
+
+func _portret(wie: String, gevoel: String) -> void:
+	if wie == "" or _portretten.has(wie) or _portretten.size() > 1: return
+	var p := PratendPortret.new()
+	p.zet(wie, gevoel)
+	if not p.heeft():
+		p.free()
+		return
+	_portretten[wie] = p
+	_alles.add_child(p)
+	if _kolom.get_parent() == _alles: _alles.move_child(p, _kolom.get_index())
+
+# ------------------------------------------------------------------ opmaak
+
+## Het laagste stuk van het scherm dat het gesprek ooit inneemt; daarop kiezen we een keer hoe groot het portret is.
+func _hoogste_ballon() -> float:
+	var breed := size.x - 2.0 * MARGE
+	var in_vel := (BOVEN_VEL - MARGE + 2.0 * TUSSEN) if _bord == null and not _regels.is_empty() else 0.0       # de ballon hoort dan bij het vel
+	var laatste := 0.0
+	var hoogst := 0.0
+	for r in _regels:
+		laatste = SpreekBallon.hoogte(r["tekst"], breed)
+		hoogst = maxf(hoogst, laatste)
+	var onder := 2.0 * MARGE + size.y - veilig().end.y
+	if _bord != null: return onder + LeesRonde.KNOP_HOOG + hoogst + 10.0
+	var h := onder + in_vel + LeesRonde.KNOP_HOOG + hoogst
+	if not _kies.is_empty():
+		var met := onder + in_vel + laatste + LeesRonde.strook_hoogte() + TUSSEN + 8.0 * (_kies.size() - 1)
+		for k in _kies: met += LeesKaart.hoogte(k["tekst"], breed)
+		h = maxf(h, met)
+	return maxf(h, _vel.custom_minimum_size.y)
+
+func _boven() -> float:
+	var y := veilig().position.y + 6.0
+	return y + (_bord as LeesBord).hoogte(size.x - 2.0 * MARGE) + 8.0 if _bord != null else y
+
+## Het vel vult het lege stuk onder de plaat van de wereld (270 x 360), dan staat het dier in de wereld en verspringt er weinig.
+## Hieronder dekt dit blad de wereld af. Staat het dier zelf groot in beeld, dan hoeft de wereld niet voor hem op te schuiven.
+func bovenkant() -> float:
+	for wie: String in _portretten: if _portretten[wie].visible: return size.y
+	return _anker().global_position.y - global_position.y
+
+func _op_maat() -> void:
+	_vel.custom_minimum_size.y = maxf(0.0, size.y - size.x * 4.0 / 3.0) if _bord == null else 0.0
+	_kies_pixel()
+
+func _kies_pixel() -> void:
+	_s = maxf(0.01, get_viewport().get_final_transform().get_scale().x)        # schermpixels per eenheid: een kunstpixel is er een heel aantal
+	var ruimte := size.y - _hoogste_ballon() - _boven()
+	_pixel = 0.0
+	for n in range(1, 40):
+		if n / _s <= 2.7 and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
+
+func _plaats(deel: float) -> void:
+	_alles.size = size
+	_weg.position = Vector2(veilig().end.x - _weg.size.x - 6.0, veilig().position.y + 6.0)
+	var top := _anker().global_position.y - (global_position.y if not _alles.top_level else 0.0)
+	var vooraan := _vooraan if _vooraan != "" else _spreker
+	if _top != INF and _top != top: for wie: String in _portretten: _portretten[wie].position.y += top - _top
+	_top = top
+	var boven := veilig().position.y + 6.0
+	if _bord != null:
+		_grond.position = Vector2(0, minf(size.x * 4.0 / 3.0, size.y - _vel.size.y))
+		_grond.size = Vector2(size.x, size.y - _grond.position.y)
+		_bord.size = Vector2(size.x - 2.0 * MARGE, 0)
+		var hoog := _bord.get_combined_minimum_size().y
+		var vrij := size.y - _hoogste_ballon() - boven - hoog - PratendPortret.GEZICHT * _pixel - 8.0       # vast, ook als de ballon verandert
+		_bord.position = Vector2(MARGE, boven + maxf(0.0, vrij * 0.5))
+		boven += hoog + 8.0
+	var twee := _portretten.size() > 1
+	for wie: String in _portretten:
+		var p: PratendPortret = _portretten[wie]
+		var maatje := twee and wie != _met
+		var px := maxf(1.0 / _s, roundf(_pixel * 0.72 * _s) / _s) if maatje else _pixel
+		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0)
+		p.maat(px)
+		var x := size.x * 0.5
+		if twee: x = size.x * 0.21 if maatje else size.x * 0.62
+		var hoogte := PratendPortret.HOOG * px
+		var y := maxf(top - hoogte + 8.0 * px, minf(boven, top - PratendPortret.GEZICHT * px))
+		if twee and wie != vooraan: y += 9.0 * px                      # wie luistert zakt een stukje achter de ballon
+		var doel := Vector2(x - PratendPortret.BREED * px * 0.5, y)
+		p.position = ((doel if deel >= 1.0 else p.position.lerp(doel, deel)) * _s).round() / _s
+		p.modulate = p.modulate.lerp(Color.WHITE if not twee or wie == vooraan or vooraan == "" else Color(0.86, 0.83, 0.9), deel)
+	if _portretten.has(_spreker):
+		var p: PratendPortret = _portretten[_spreker]
+		_ballon.punt = clampf((p.position.x + p.size.x * 0.5 - MARGE) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
+	_naam.visible = _naam_l.text != "" and _ballonrand.visible
+	_naam.reset_size()
+	var by := _ballonrand.global_position.y - (global_position.y if not _alles.top_level else 0.0)
+	_naam.position = Vector2(minf(MARGE + _ballon.punt * _ballon.size.x + 16.0, size.x - MARGE - 6.0 - _naam.size.x), by - _naam.size.y + 6.0)
+
+func _process(delta: float) -> void:
+	_plaats(1.0 if Hoofd.rust else 1.0 - exp(-delta * 14.0))
+	for wie: String in _portretten: _portretten[wie].praat = wie == _spreker and _ballon.praat()
+
+# ------------------------------------------------------------------ verloop
+
+func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: Callable) -> void:
+	_na_spreken = daarna
+	if _in_ronde: _portret(wie, gevoel)
+	if _in_ronde: _ballon.custom_minimum_size.y = _ballon.size.y            # een kortere zin laat de kaarten niet verspringen
+	if _portretten.has(wie):
+		var p: PratendPortret = _portretten[wie]
+		p.zet(wie, gevoel)
+		p.get_parent().move_child(p, _kolom.get_index() - 1)          # wie praat staat vooraan
+		if wie != _spreker: p.hop(4.0)
+	_spreker = wie
+	_vooraan = ""
+	_naam_l.text = PratendPortret.naam_van(wie)
+	_ballonrand.show()
+	_ballon.spreek(tekst, stem)
+
+func _volgende(i: int) -> void:
+	_i = i
+	if i >= _regels.size():
+		_na_regels()
+		return
+	var r := _regels[i]
+	var laatste := i == _regels.size() - 1
+	_knop.visible = not (laatste and ronde != null and not _in_ronde)
+	_spreek(r["wie"], r["gevoel"], r["tekst"], r["id"], _na_regels if laatste and ronde != null and not _in_ronde else Callable())
+
+func _op_uitgesproken() -> void:
+	var c := _na_spreken
+	_na_spreken = Callable()
+	if c.is_valid(): c.call()
+
+## Alles is gezegd: nu het kind, of klaar.
+func _na_regels() -> void:
+	if ronde == null or _in_ronde:
+		_sluit({})
+		return
+	_in_ronde = true
+	_knop.hide()
+	ronde.kaarten.show()
+	if _portretten.has(_met) and _met != _spreker and _is_maatje(_spreker): _vooraan = _met       # het kind praat tegen de ander
+	ronde.begin()
+
+func _op_verder() -> void:
+	if Time.get_ticks_msec() < _zacht_tot: return
+	if not Hoofd.rust: _zacht_tot = Time.get_ticks_msec() + 250          # een dubbele tik slaat geen zin over
+	Geluid.speel("tik")
+	_verder()
+
+func _verder() -> void:
+	if _in_ronde and ronde.fase != "af": return
+	_na_spreken = Callable()
+	if _ballon.bezig(): _ballon.maak_af()
+	_volgende(_i + 1)
+
+## Tests en het verhaal mogen de knoppen ook zo bedienen.
+func _begin_luisteren() -> void:
+	if ronde != null: ronde.luister()
+
+func _op_weg() -> void:
+	Geluid.speel("terug")
+	_stop()
+
+## Het kind wil weg. Er gebeurt dan niets, en niemand zegt er iets van.
+func _stop() -> void:
+	if fase == "af": return
+	Oor.stop()
+	_sluit({"weg": true, "keuze": -1} if ronde != null else {"weg": true})
+
+func _op_tik(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed): return
+	if _ballon.bezig(): _ballon.maak_af()
+	elif _knop.visible: _op_verder()
+	elif _portretten.has(_spreker) and Rect2(_portretten[_spreker].position, _portretten[_spreker].size).has_point(e.position):
+		_portretten[_spreker].hop()
+		if fase != "luistert" and fase != "af" and _i < _regels.size():
+			var r := _regels[_i]
+			if r["wie"] == _spreker: _spreek(r["wie"], r["gevoel"], r["tekst"], r["id"], Callable())
+
+func _op_gebeurt(wat: String) -> void:
+	var wie := _vooraan if _vooraan != "" else (_spreker if _spreker != "" else _met)
+	match wat:
+		"nog_eens": _vaste("rest" if ronde.samen and ronde.begonnen() else "nogeens", ronde.luister)
+		"tik_maar": _vaste("tikmaar")
+		"mag", "vraagt":
+			_vaste("mag" if wat == "mag" else "toestaan")
+			_tussendoor = true
+		"wacht": _vaste("wacht")
+		"luistert":                      # de tussenvraag is beantwoord: wat het dier vroeg staat er weer, zonder geluid
+			if _tussendoor and _i < _regels.size(): _ballon.zeg(_regels[_i]["tekst"])
+			_tussendoor = false
+		"tikken":                        # geen microfoon: de vraag van het dier staat er gewoon weer
+			if _i < _regels.size() and _ballon.tekst() != _regels[_i]["tekst"]:
+				var r := _regels[_i]
+				_spreek(r["wie"], r["gevoel"], r["tekst"], "", Callable())
+		"begint": if _portretten.has(wie) and _portretten[wie].gevoel in ["denkt", "sip"]: _portretten[wie].zet(wie, "neutraal")
+		"goed":
+			if _portretten.has(wie):
+				_portretten[wie].zet(wie, "lacht")
+				_portretten[wie].hop(8.0)
+
+func _vaste(soort: String, daarna := Callable()) -> void:
+	var z := LeesRonde.vaste(soort)
+	var wie: String = z[1] if z[1] != "" else (_vooraan if _vooraan != "" else (_spreker if _spreker != "" else _met))
+	_spreek(wie, z[2], z[3], z[0], daarna)
+
+func _op_af(keuze: int, hoe: String) -> void:
+	var uit := {"keuze": keuze, "hoe": hoe}
+	if keuze < _kies.size() and _kies[keuze]["id"] != "": uit["id"] = _kies[keuze]["id"]
+	_sluit(uit)
+
+func _sluit(uitkomst: Dictionary) -> void:
+	Geluid.zwijg()
+	_vorig_eind = Time.get_ticks_msec()
+	klaar.emit(uitkomst)
+
+func _exit_tree() -> void:
+	Geluid.zwijg()
+	if not _grond.is_inside_tree(): _grond.queue_free()
+
+func terug() -> bool:
+	_stop()
+	return true
+
+func stand() -> Dictionary:
+	var uit := {"tekst": _ballon.tekst(), "wie": _spreker, "praat": _ballon.bezig(), "fase": fase}
+	if ronde != null and _in_ronde: uit.merge(ronde.stand(), true)
+	uit["fase"] = fase
+	return uit
+
+func vlakken() -> Dictionary:
+	return ronde.vlakken(self) if _in_ronde else {}

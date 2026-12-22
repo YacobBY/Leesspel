@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+class_name Scherm
+extends Control
+## De basis van elk scherm en elk blad. Een nieuw scherm is een map schermen/<naam>/ met <naam>.tscn; meer hoeft niet, er is
+## geen lijst. Wisselen: `Hoofd.nu.ga("kaart", {...})`. Een blad eroverheen: `var u = await Hoofd.nu.vraag("lezen", {...})`.
+
+## Een blad is klaar; Hoofd haalt het weg en geeft `uitkomst` aan wie erom vroeg.
+signal klaar(uitkomst: Dictionary)
+
+## Wat het scherm te weten krijgt. Wordt geroepen als het in de boom hangt, met zijn eigen maat.
+func begin(_gegevens: Dictionary) -> void:
+	pass
+
+## De terugknop van de telefoon. true = afgehandeld.
+func terug() -> bool:
+	return false
+
+## Wat er nu te zien is, voor speel.js en tests. De namen komen los in de stand van het spel.
+func stand() -> Dictionary:
+	return {}
+
+## Tikvlakken die geen Button zijn: naam -> Rect2 in de coordinaten van dit scherm. Buttons vindt Hoofd zelf, op hun `name`.
+func vlakken() -> Dictionary:
+	return {}
+
+## Het deel zonder cameragat en veegbalk. Achtergronden lopen door tot de rand; tekst en knoppen blijven hierbinnen.
+func veilig() -> Rect2:
+	var r := Hoofd.randen
+	return Rect2(r[0], r[1], size.x - r[0] - r[2], size.y - r[1] - r[3])

@@ -1,0 +1,281 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## Voor grote mensen: wat er gelezen is en de instellingen. Geen toets: geen score, geen percentage, en nooit een woord dat het oor
+## niet hoorde. Alleen woorden die het kind ZELF liet voorzeggen staan er, als leuk om samen te lezen.
+##   begin({})   klaar({})
+## Knoppen: dicht, geluid, stemmen, achtergrond, muziek, grote_letters, liever_tikken, microfoon_opnieuw, wis (twee keer tikken; de tweede keer heet hij wis_ja).
+
+const DAGNAAM := ["zo", "ma", "di", "wo", "do", "vr", "za"]
+const LANG_GENOEG := 300                ## woorden, voor het tempo iets zegt
+const SCHAKELS := [["geluid", "Geluid", true], ["stemmen", "Stemmen", true], ["achtergrond", "Achtergrondgeluid", true], ["muziek", "Muziek", true],
+		 ["grote_letters", "Grote letters", false], ["liever_tikken", "Liever tikken dan voorlezen", false]]
+const MAAT := 16
+
+var _kolom := VBoxContainer.new()
+var _wis: Button
+var _mic_tekst: Label
+
+func begin(_gegevens: Dictionary) -> void:
+	var fond := ColorRect.new()
+	fond.color = Stijl.ROOM
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(fond)
+	var v := veilig()
+	var kop := Label.new()
+	kop.text = "Voor grote mensen"
+	kop.theme_type_variation = "Kop"
+	kop.add_theme_font_size_override("font_size", 24)
+	kop.position = Vector2(16.0, v.position.y + 14.0)
+	add_child(kop)
+	var dicht := Button.new()
+	dicht.name = "dicht"
+	dicht.text = "Klaar"
+	dicht.theme_type_variation = "Zacht"
+	dicht.size = Vector2(84.0, 48.0)
+	dicht.position = Vector2(size.x - 100.0, v.position.y + 8.0)
+	dicht.pressed.connect(func() -> void:
+		Geluid.speel("tik")
+		terug())
+	add_child(dicht)
+	var rol := ScrollContainer.new()
+	rol.position = Vector2(0.0, v.position.y + 64.0)
+	rol.size = Vector2(size.x, v.end.y - rol.position.y)
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	add_child(rol)
+	var marge := MarginContainer.new()
+	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	marge.mouse_filter = Control.MOUSE_FILTER_PASS
+	for k: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + k, 16)
+	marge.add_theme_constant_override("margin_bottom", 28)
+	rol.add_child(marge)
+	_kolom.add_theme_constant_override("separation", 12)
+	_kolom.mouse_filter = Control.MOUSE_FILTER_PASS
+	marge.add_child(_kolom)
+	_vul()
+
+func _vul() -> void:
+	var o := overzicht(Staat.boek)
+	var a := _vak("Wat er gelezen is")
+	if o["ooit"] == 0:
+		_tekst(a, "Nog niets. Lees samen het begin van het verhaal; daarna staat hier hoeveel er hardop gelezen is.")
+	else:
+		var staven := _Staven.new()
+		staven.dagen = o["week"]
+		a.add_child(staven)
+		for r: String in o["regels"]: _tekst(a, r)
+		if o["tempo"].size() >= 2:
+			var lijn := _Lijn.new()
+			lijn.punten = o["tempo"]
+			_tekst(a, "Woorden per minuut, per week. Alleen om je kind met zichzelf te vergelijken:")
+			a.add_child(lijn)
+	var e := _vak("Instellingen")
+	for s: Array in SCHAKELS: _schakel(e, s[0], s[1], s[2])
+	var f := _vak("De microfoon")
+	_mic_tekst = _tekst(f, mic_uitleg())
+	_knop(f, "microfoon_opnieuw", "Vraag het opnieuw", _mic_opnieuw)
+	if not o["woorden"].is_empty():
+		var b := _vak("Leuk om samen te lezen")
+		_tekst(b, "Deze woorden liet je kind zelf voorzeggen: %s." % ", ".join(o["woorden"]))
+	var c := _vak("Praat er eens over")
+	_tekst(c, o["vraag"])
+	var d := _vak("Goed om te weten")
+	_tekst(d, "Dit is geen toets. Het spel volgt waar je kind is; het beoordeelt niet hoe goed het leest.")
+	_tekst(d, "Er wordt geen opname bewaard. Het geluid blijft op dit toestel.")
+	var g := _vak("Opnieuw beginnen")
+	_tekst(g, "Wist het verhaal, de lintjes en wat hierboven staat. De instellingen blijven.")
+	_wis = _knop(g, "wis", "Wis alles", _tik_wis)
+	_tekst(_kolom, "%s %s. Vrije software onder de GPL, versie 3 of later. Letters: Andika en Nunito (OFL). Spraakherkenning: tinyasr (GPL)."
+		% [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")])
+
+# ------------------------------------------------------------------ wat er staat (los te proeven)
+
+## Uit Staat.boek: {"ooit": zinnen, "week": [{dag, zinnen, vandaag}] x 7, "regels", "woorden", "tempo": [per week], "vraag"}.
+static func overzicht(boek: Dictionary, vandaag := Time.get_date_string_from_system()) -> Dictionary:
+	var dagen: Dictionary = boek.get("dagen", {})
+	var nu := Time.get_unix_time_from_datetime_string(vandaag + "T12:00:00")
+	var week: Array[Dictionary] = []
+	var in_week := {"gelezen": 0, "s": 0}
+	for i in range(6, -1, -1):
+		var datum := Time.get_date_string_from_unix_time(nu - i * 86400)
+		var d: Dictionary = dagen.get(datum, {})
+		week.append({"dag": DAGNAAM[int(Time.get_datetime_dict_from_unix_time(nu - i * 86400)["weekday"])], "zinnen": int(d.get("gelezen", 0)), "vandaag": i == 0})
+		for k: String in in_week: in_week[k] += int(d.get(k, 0))
+	var som := {"gelezen": 0, "getikt": 0, "vanzelf": 0, "hulp": 0, "s": 0}
+	for d: Dictionary in dagen.values(): for k: String in som: som[k] += int(d.get(k, 0))
+	var dag_nu: Dictionary = dagen.get(vandaag, {})
+	var regels: Array[String] = ["Vandaag hardop gelezen: %s." % _zoveel(int(dag_nu.get("gelezen", 0)), int(dag_nu.get("s", 0))),
+		"De laatste zeven dagen: %s." % _zoveel(in_week["gelezen"], in_week["s"])]
+	if som["getikt"] > 0: regels.append("Ook %s aangetikt; dat mag altijd." % _zinnen(som["getikt"]))
+	if som["hulp"] > 0: regels.append("Zelf om hulp bij een woord gevraagd: %d keer." % som["hulp"])
+	var klaar: Dictionary = boek.get("klaar", {})
+	for a: Dictionary in Aflevering.lijst():
+		var keer := int(klaar.get(a["id"], {}).get("keer", 0))
+		if keer > 0: regels.append("\"%s\" is %d keer uitgespeeld." % [a["titel"], keer])
+	var hulp: Dictionary = boek.get("hulpwoorden", {})
+	var woorden: Array = hulp.keys()
+	woorden.sort_custom(func(a: String, b: String) -> bool: return int(hulp[a]) > int(hulp[b]) if int(hulp[a]) != int(hulp[b]) else a < b)
+	return {"ooit": som["gelezen"] + som["getikt"] + som["vanzelf"], "week": week, "regels": regels, "woorden": woorden.slice(0, 8), "tempo": _tempo(dagen),
+		"vraag": "Vraag eens wie de wind liet slapen, en waarom." if not klaar.is_empty() else "Vraag eens waarom de molen stilstaat." if som["gelezen"] + som["getikt"] > 0
+			else "Vraag straks eens wat Komma allemaal in zijn tas bewaart."}
+
+static func _zinnen(n: int) -> String:
+	return "1 zin" if n == 1 else "%d zinnen" % n
+
+static func _zoveel(zinnen: int, s: int) -> String:
+	if zinnen == 0: return "nog niets"
+	return _zinnen(zinnen) + (", samen %d minuten" % roundi(s / 60.0) if s >= 90 else ", ongeveer een minuut" if s >= 30 else "")
+
+## Woorden per minuut per week, oud naar nieuw. Leeg zolang er nog te weinig gelezen is om iets te zeggen.
+static func _tempo(dagen: Dictionary) -> Array[int]:
+	var per := {}
+	for datum: String in dagen:
+		var d: Dictionary = dagen[datum]
+		if int(d.get("woorden", 0)) <= 0 or int(d.get("s", 0)) <= 0: continue
+		var w := int(Time.get_unix_time_from_datetime_string(datum + "T12:00:00") / 604800.0 + 3.0 / 7.0)      # weken beginnen op maandag
+		var q: Array = per.get_or_add(w, [0, 0])
+		q[0] += int(d["woorden"])
+		q[1] += int(d["s"])
+	var uit: Array[int] = []
+	var weken: Array = per.keys()
+	weken.sort()
+	for w: int in weken: if per[w][0] >= LANG_GENOEG: uit.append(roundi(per[w][0] * 60.0 / per[w][1]))
+	return uit.slice(-10)
+
+static func mic_uitleg() -> String:
+	if Oor.nu == "geen" and Oor.reden == "microfoon":
+		return "De browser geeft de microfoon niet. Tik op het slotje naast het adres, zet de microfoon aan, en tik dan hieronder."
+	if bool(Staat.instelling("liever_tikken", false)): return "Het spel luistert nu niet; alles gaat met tikken. Hieronder kan het weer aan."
+	if Oor.nu == "geen": return "Luisteren lukt hier niet. Alles gaat met tikken, en het hele verhaal is zo te spelen."
+	return "Het spel luistert alleen als er een zin om voor te lezen in beeld is. Een halve minuut na de laatste zin gaat de microfoon vanzelf uit."
+
+# ------------------------------------------------------------------ onderdelen
+
+func _vak(titel: String) -> VBoxContainer:
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_PASS
+	_kolom.add_child(p)
+	var k := VBoxContainer.new()
+	k.add_theme_constant_override("separation", 8)
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.add_child(k)
+	var l := Label.new()
+	l.text = titel
+	l.theme_type_variation = "Kop"
+	l.add_theme_font_size_override("font_size", 18)
+	k.add_child(l)
+	return k
+
+func _tekst(waar: Control, tekst: String) -> Label:
+	var l := Label.new()
+	l.text = tekst
+	l.theme_type_variation = "Klein"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 290.0
+	waar.add_child(l)
+	return l
+
+func _knop(waar: Control, id: String, tekst: String, doe: Callable) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.text = tekst
+	b.theme_type_variation = "Zacht"
+	b.add_theme_font_size_override("font_size", MAAT)
+	b.custom_minimum_size.y = 48.0
+	b.mouse_filter = Control.MOUSE_FILTER_PASS          # anders kun je niet schuiven als je vinger op een knop begint
+	b.pressed.connect(func() -> void:
+		Geluid.speel("tik")
+		doe.call())
+	waar.add_child(b)
+	return b
+
+func _schakel(waar: Control, id: String, tekst: String, anders: bool) -> void:
+	var rij := HBoxContainer.new()
+	rij.mouse_filter = Control.MOUSE_FILTER_PASS
+	waar.add_child(rij)
+	var l := _tekst(rij, tekst)
+	l.custom_minimum_size.x = 200.0
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var b := _knop(rij, id, "", func() -> void: Staat.stel_in(id, not bool(Staat.instelling(id, anders))))
+	b.pressed.connect(func() -> void:
+		_toon_schakel(b, bool(Staat.instelling(id, anders)))
+		_mic_tekst.text = mic_uitleg())
+	b.custom_minimum_size.x = 84.0
+	_toon_schakel(b, bool(Staat.instelling(id, anders)))
+
+func _toon_schakel(b: Button, aan: bool) -> void:
+	b.text = "aan" if aan else "uit"
+	b.theme_type_variation = "" if aan else "Zacht"
+
+func _mic_opnieuw() -> void:
+	Staat.stel_in("liever_tikken", false)
+	Staat.stel_in("mic_gevraagd", false)
+	Oor.reden = ""
+	if Oor.nu in ["geen", "uit"]:
+		Oor.nu = "uit"
+		Oor.laad()
+	_toon_schakel(_kolom.find_child("liever_tikken", true, false), false)
+	_mic_tekst.text = "Goed. Bij de volgende keer \"Lees voor\" vraagt Komma het nog eens."
+
+func _tik_wis() -> void:
+	if _wis.name == &"wis":
+		_wis.name = "wis_ja"
+		_wis.text = "Zeker weten? Tik nog eens."
+		_wis.add_theme_color_override("font_color", Stijl.GELEZEN)
+		return
+	Staat.wis_alles()
+	Hoofd.nu.stop_verhaal()
+	Hoofd.nu.ga("titel")
+
+func terug() -> bool:
+	klaar.emit({})
+	return true
+
+func stand() -> Dictionary:
+	var t: Array[String] = []
+	for l: Label in _kolom.find_children("*", "Label", true, false): t.append(l.text)
+	return {"tekst": " ".join(t)}
+
+## Zinnen per dag, de laatste zeven dagen.
+class _Staven extends Control:
+	var dagen: Array = []
+	func _init() -> void:
+		custom_minimum_size = Vector2(280.0, 104.0)
+		mouse_filter = Control.MOUSE_FILTER_PASS
+	func _draw() -> void:
+		var meest := 1
+		for d: Dictionary in dagen: meest = maxi(meest, d["zinnen"])
+		var stap := size.x / maxf(1.0, dagen.size())
+		var letter := Stijl.LEES
+		for i in dagen.size():
+			var d: Dictionary = dagen[i]
+			var x := i * stap
+			var h := roundf(60.0 * d["zinnen"] / meest / PixelVak.PX) * PixelVak.PX
+			var breed := minf(26.0, stap - 8.0)
+			var r := Rect2(x + (stap - breed) * 0.5, 82.0 - h, breed, h)
+			if h > 0.0:
+				draw_rect(r, Stijl.RAND)
+				draw_rect(r.grow_individual(-2.0, -2.0, -2.0, 0.0), Stijl.PAARS if d["vandaag"] else Stijl.GROEN)
+				draw_string(letter, Vector2(x, r.position.y - 4.0), str(d["zinnen"]), HORIZONTAL_ALIGNMENT_CENTER, stap, 14, Stijl.INKT)
+			draw_string(letter, Vector2(x, 100.0), d["dag"], HORIZONTAL_ALIGNMENT_CENTER, stap, 14, Stijl.INKT)
+		draw_rect(Rect2(0.0, 82.0, size.x, 2.0), Stijl.RAND)
+
+## Tempo over de weken, zonder norm of doel erbij.
+class _Lijn extends Control:
+	var punten: Array = []
+	func _init() -> void:
+		custom_minimum_size = Vector2(280.0, 84.0)
+		mouse_filter = Control.MOUSE_FILTER_PASS
+	func _draw() -> void:
+		var laag: int = punten.min()
+		var hoog: int = maxi(punten.max(), laag + 10)
+		var p := PackedVector2Array()
+		for i in punten.size():
+			p.append(Vector2(18.0 + (size.x - 36.0) * i / maxf(1.0, punten.size() - 1), 66.0 - 38.0 * (punten[i] - laag) / float(hoog - laag)))
+		draw_polyline(p, Stijl.RAND, 2.0)
+		for i in p.size():
+			draw_rect(Rect2(p[i] - Vector2(4, 4), Vector2(8, 8)), Stijl.RAND)
+			draw_rect(Rect2(p[i] - Vector2(2, 2), Vector2(4, 4)), Stijl.PAARS)
+			if i in [0, p.size() - 1]: draw_string(Stijl.LEES, p[i] + Vector2(-20.0, -9.0), str(punten[i]), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 14, Stijl.INKT)

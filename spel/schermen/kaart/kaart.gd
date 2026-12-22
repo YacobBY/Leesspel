@@ -1,0 +1,255 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## De kaart van het dal, een vouwblad uit de tas. Waar je geweest bent kun je meteen weer heen: een tik, en de speld hupt erheen.
+## Over een plek waar je nog niet was hangt een wolkje; dat waait weg als je er geweest bent.
+##   begin({"hier": plek})   klaar({"plek": id}) of klaar({}); {} ook na een tik op de plek waar je al bent
+## Knoppen: plek_<id> (alleen waar je geweest bent), dicht. Een tik naast de kaart doet hem ook dicht.
+## Het beeld en de plaats van elke plek komen uit beeld/kaart.png en kaart.json (gereedschap/kunst/onderdelen/kaart.gd).
+
+const PX := PixelVak.PX
+const VOUW_S := 0.24
+const HUP_S := 0.17                  ## per sprong van de speld, van plek tot plek
+const SCHADUW := Color("b9a58c")
+const WAAI_S := 0.42                 ## zo lang doet een wolkje over wegwaaien
+
+## Wat het kind de vorige keer al open zag liggen: wat er sindsdien bij kwam, waait nu open.
+static var _gezien := {}
+static var _gezien_bij := "-"          ## bij welk verhaal dat hoort
+
+var _hier := ""
+var _plekken := {}                   ## uit kaart.json: id -> {x, y, wolk, vlak, top}
+var _open: Array[String] = []        ## waar het kind geweest is
+var _nieuw: Array[String] = []
+var _vlakbij: Array[String] = []     ## een stap verder dan waar het kind al was: daar schemert het plaatje door de wolk
+var _tijd := 0.0
+var _stap := 0
+var _schud := {}                     ## id -> s dat het wolkje nog schudt
+var _speld := Vector2.INF            ## kunstpixels, de punt van de speld
+var _hoog := 0.0
+var _op_weg := ""
+var _ingedrukt := ""
+
+var _sluier := ColorRect.new()
+var _vel := Control.new()
+var _bord := PanelContainer.new()
+var _naam := PanelContainer.new()
+var _naam_l := Label.new()
+var _dicht := Button.new()
+
+func begin(g: Dictionary) -> void:
+	_hier = str(g.get("hier", Staat.plek))
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/kaart.json"))
+	if not d is Dictionary:
+		push_error("kaart: beeld/kaart.json ontbreekt")
+		return
+	_plekken = d["plekken"]
+	var maat := Vector2(d["maat"][0], d["maat"][1]) * PX
+	var er_zijn := Platen.plekken()
+	for id: String in _plekken:
+		if er_zijn.has(id) and (id == _hier or Staat.heeft("was:" + id)): _open.append(id)
+	var bij := str(Staat.verhaal.get("zaad", ""))
+	if _gezien_bij != bij: _gezien = _als_set(_open)
+	for id in _open: if not _gezien.has(id): _nieuw.append(id)
+	_gezien = _als_set(_open)
+	_gezien_bij = bij
+
+	var afl := Paneel.aflevering()
+	if afl != null:
+		var mee: Array = afl.gegevens["wereld"].get("plekken", []) + afl.gegevens["wereld"].get("uitstapjes", [])
+		for w: Array in afl.gegevens["wereld"].get("wegen", []):
+			for i in 2: if w[i] in _open and not w[1 - i] in _open and w[1 - i] in mee and er_zijn.has(w[1 - i]): _vlakbij.append(w[1 - i])
+
+	_sluier.color = Color(Stijl.INKT, 0.55)
+	add_child(_sluier)
+	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sluier.gui_input.connect(func(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
+	var t := Label.new()
+	t.text = "Waar gaan we heen?"
+	_bord.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bord.add_child(t)
+	add_child(_bord)
+	add_child(_vel)
+	_vel.size = maat
+	_vel.draw.connect(_teken)
+	_vel.gui_input.connect(_op_tik)
+	for id in _open:
+		var k := Button.new()
+		k.name = "plek_" + id
+		for s: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]: k.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+		k.focus_mode = Control.FOCUS_NONE
+		var v: Array = _plekken[id]["vlak"]
+		k.position = Vector2(v[0], v[1]) * PX
+		k.size = Vector2(v[2], v[3]) * PX
+		k.button_down.connect(func() -> void: _druk(id))
+		k.button_up.connect(func() -> void: _druk(""))
+		k.pressed.connect(reis.bind(id))
+		_vel.add_child(k)
+	_dicht.name = "dicht"
+	_dicht.theme_type_variation = "Rond"
+	_dicht.size = Vector2(48, 48)
+	_dicht.position = Vector2(maat.x - 58.0, 10.0)
+	_dicht.pressed.connect(func() -> void: terug())
+	_vel.add_child(_dicht)
+	Paneel.pictogram(_dicht, "sluit", "x")
+	_naam.theme_type_variation = "Kaart"
+	_naam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_naam.add_child(_naam_l)
+	_naam.hide()
+	_vel.add_child(_naam)
+	if _plekken.has(_hier): _speld = _top(_hier)
+	resized.connect(_leg)
+	_leg()
+	Geluid.speel("kaart")
+	if Hoofd.rust: _tijd = 10.0
+	else: _dicht.modulate.a = 0.0
+	_vel.queue_redraw()
+
+func terug() -> bool:
+	if _op_weg == "": klaar.emit({})
+	return true
+
+func stand() -> Dictionary:
+	return {"hier": _hier, "open": _open}
+
+static func _als_set(l: Array) -> Dictionary:
+	var uit := {}
+	for x in l: uit[x] = true
+	return uit
+
+func _leg() -> void:
+	var v := veilig()
+	var s := minf(1.0, minf(v.size.x / _vel.size.x, v.size.y / _vel.size.y))
+	_vel.scale = Vector2(s, s)
+	var over := v.size.y - _vel.size.y * s
+	_bord.visible = over > 76.0                 # boven de kaart, als daar plaats is
+	var kop := 58.0 if _bord.visible else 0.0
+	_vel.position = (v.position + Vector2((v.size.x - _vel.size.x * s) * 0.5, (over - kop) * 0.5 + kop)).round()
+	_bord.reset_size()
+	_bord.position = Vector2(roundf((size.x - _bord.get_combined_minimum_size().x) * 0.5), _vel.position.y - 56.0)
+
+func _top(id: String) -> Vector2:
+	return Vector2(_plekken[id]["top"][0], _plekken[id]["top"][1])
+
+func _midden(id: String) -> Vector2:
+	return Vector2(_plekken[id]["x"], _plekken[id]["y"])
+
+# ------------------------------------------------------------------ reizen
+
+func _druk(id: String) -> void:
+	_ingedrukt = id
+	_vel.queue_redraw()
+
+func reis(id: String) -> void:
+	if _op_weg != "" or not id in _open: return
+	if id == _hier:
+		klaar.emit({})
+		return
+	_op_weg = id
+	Geluid.speel("kies")
+	_toon_naam(id)
+	if not Hoofd.rust:
+		var rij := _route(id)
+		var per := minf(HUP_S, 0.75 / maxf(1.0, rij.size()))
+		var t := create_tween()
+		for n in rij:
+			t.tween_method(_hup.bind(_speld if n == rij[0] else _top(rij[rij.find(n) - 1]), _top(n)), 0.0, 1.0, per)
+			t.tween_callback(Geluid.speel.bind("tik", -8.0))
+		t.tween_interval(0.35)
+		await t.finished
+	klaar.emit({"plek": id})
+
+func _hup(deel: float, van: Vector2, naar: Vector2) -> void:
+	_speld = van.lerp(naar, deel).round()
+	_hoog = roundf(sin(deel * PI) * 9.0)
+	_vel.queue_redraw()
+
+## Van hier naar daar langs de wegen waar het kind al liep; is die er niet, dan in een sprong.
+func _route(id: String) -> Array[String]:
+	var afl := Paneel.aflevering()
+	var wegen: Array = afl.gegevens["wereld"].get("wegen", []) if afl != null else []
+	var van := {_hier: ""}
+	var rij := [_hier]
+	while not rij.is_empty() and not van.has(id):
+		var nu: String = rij.pop_front()
+		for w: Array in wegen:
+			if not nu in w: continue
+			var ander: String = w[1] if w[0] == nu else w[0]
+			if van.has(ander) or not ander in _open: continue
+			van[ander] = nu
+			rij.append(ander)
+	var uit: Array[String] = [id]
+	if not van.has(id): return uit
+	while van[uit[0]] != _hier and van[uit[0]] != "": uit.push_front(van[uit[0]])
+	return uit
+
+func _toon_naam(id: String) -> void:
+	_naam_l.text = str(Platen.plekken().get(id, {}).get("naam", id))
+	_naam.show()
+	_naam.reset_size()
+	var m := _naam.get_combined_minimum_size()
+	var p := _midden(id) * PX
+	_naam.position = Vector2(clampf(p.x - m.x * 0.5, 6.0, _vel.size.x - m.x - 6.0), p.y + 30.0 if p.y < _vel.size.y - 90.0 else p.y - 72.0 - m.y)
+
+## Een tik op een wolkje: het schudt even. Daar moet je eerst zelf heen lopen.
+func _op_tik(e: InputEvent) -> void:
+	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT): return
+	for id: String in _plekken:
+		var v: Array = _plekken[id]["vlak"]
+		if not id in _open and Rect2(v[0], v[1], v[2], v[3]).has_point(e.position / PX):
+			_schud[id] = 0.4
+			Geluid.speel("zucht", -6.0)
+
+# ------------------------------------------------------------------ tekenen
+
+func _process(delta: float) -> void:
+	if _plekken.is_empty(): return
+	_tijd += delta
+	for id: String in _schud.keys():
+		_schud[id] -= delta
+		if _schud[id] <= 0.0: _schud.erase(id)
+	if _tijd > VOUW_S and _dicht.modulate.a < 1.0: _dicht.modulate.a = 1.0
+	var druk := _tijd < VOUW_S + 0.1 or not _schud.is_empty() or (not _nieuw.is_empty() and _tijd < VOUW_S + 2.4)
+	var s := int(_tijd * 4.0)
+	if druk or s != _stap: _vel.queue_redraw()
+	_stap = s
+
+func _plak(naam: String, px: Vector2, kleur := Color.WHITE) -> void:
+	var q := Platen.plaat("kaart", naam)
+	if q != null: _vel.draw_texture_rect(q.tex, Rect2((px + q.schuif) * PX, q.maat() * PX), false, kleur)
+
+func _teken() -> void:
+	var dal := Platen.plaat("kaart", "dal")
+	if dal == null: return
+	var m := dal.maat()
+	var vouw := clampf(_tijd / VOUW_S, 0.0, 1.0)
+	if vouw < 1.0:                                # het blad vouwt open: het midden ligt er al, de zijkanten klappen uit
+		vouw = roundf((1.0 - (1.0 - vouw) * (1.0 - vouw)) * 8.0) / 8.0
+		var d := roundf(m.x / 3.0)
+		for i in 3:
+			var bron := Rect2(dal.tex.region.position + Vector2(i * d, 0), Vector2(d, m.y))
+			var b := d if i == 1 else roundf(d * vouw)
+			var x := d if i == 1 else d - b if i == 0 else 2.0 * d
+			var kleur := Color.WHITE if i == 1 else Color.WHITE.lerp(SCHADUW, 1.0 - vouw)
+			_vel.draw_texture_rect_region(dal.tex.atlas, Rect2(Vector2(x, 0) * PX, Vector2(b, m.y) * PX), bron, kleur)
+		for id: String in _plekken:               # wat het kind nog niet kent, blijft ook nu verstopt
+			var p := _midden(id)
+			if id in _open and not id in _nieuw: continue
+			if p.x < d: p.x = d - (d - p.x) * vouw
+			elif p.x > 2.0 * d: p.x = 2.0 * d + (p.x - 2.0 * d) * vouw
+			_plak(_plekken[id]["wolk"], p.round())
+		return
+	_vel.draw_rect(Rect2(Vector2(3, 4) * PX, m * PX), Color(Stijl.INKT, 0.25))
+	_plak("dal", Vector2.ZERO)
+	var na := _tijd - VOUW_S
+	for id: String in _plekken:
+		var p := _midden(id)
+		if id in _nieuw and na < WAAI_S + 0.2:
+			var k := int((na - 0.2) / WAAI_S * 3.0)
+			_plak(_plekken[id]["wolk"] if na < 0.2 else "wolk/weg#%d" % clampi(k, 0, 2), p)
+		elif not id in _open:
+			var zij := roundf(sin(float(_schud[id]) * 40.0) * 3.0) if _schud.has(id) else 0.0
+			var wieg := 1.0 if (_stap + int(p.x)) % 14 < 4 else 0.0
+			_plak(_plekken[id]["wolk"], p + Vector2(zij, wieg), Color(1, 1, 1, 0.8) if id in _vlakbij else Color.WHITE)
+		if (id in _nieuw and na > 0.6 and na < 2.4 and int(na * 4.0) % 2 == 0) or id == _ingedrukt or id == _op_weg: _plak("gloed", p)
+	if _speld != Vector2.INF: _plak("hier#%d" % (_stap % 2 if _op_weg == "" else 0), _speld - Vector2(0, _hoog))

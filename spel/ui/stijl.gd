@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+class_name Stijl
+extends RefCounted
+## De kleuren, letters en het thema van het hele spel. Hoofd zet `Stijl.thema()` op het venster; daarna is een gewone Label,
+## Button of PanelContainer vanzelf goed. Varianten (theme_type_variation):
+##   Label   "Kop" (groot, knopletter)   "Klein" (16, het kleinste dat mag)   "Dier" (22, tekst van een dier)
+##   Button  "Zacht" (tweede keus, papier in plaats van paars)   "Rond" (klein vierkant knopje)
+##   PanelContainer  "Kaart" (een zin om te lezen)   "KaartAan" (de zin die nu gelezen wordt)
+
+const LEES := preload("res://letters/Leesletter-Regular.ttf")          ## leestekst: Andika, ingekort
+const LEES_VET := preload("res://letters/Leesletter-Bold.ttf")         ## alleen voor namen
+const KNOP := preload("res://letters/Nunito-Bold.ttf")
+
+const INKT := Color("4b3f52")
+const PAPIER := Color("fffaf0")
+const ROOM := Color("fff7ec")
+const PAARS := Color("cbb9e6")
+const GEEL := Color("ffe9a8")
+const ROZE := Color("f7c6d0")
+const GROEN := Color("bfe0b4")
+const LUCHT := Color("cfe8ee")
+const RAND := Color("6b5876")
+const GELEZEN := Color("b3245f")       ## een gehoord woord; altijd samen met een streep eronder
+
+const MAAT_KIND := 24
+const MAAT_KIND_GROOT := 28
+const MAAT_DIER := 22
+
+static var _thema: Theme
+
+static func maat_kind() -> int:
+	return MAAT_KIND_GROOT if bool(Staat.instelling("grote_letters", false)) else MAAT_KIND
+
+static func thema() -> Theme:
+	if _thema != null: return _thema
+	var t := Theme.new()
+	t.default_font = LEES
+	t.default_font_size = MAAT_DIER
+	t.set_color("font_color", "Label", INKT)
+	t.set_constant("line_spacing", "Label", 0)
+	_label(t, "Kop", KNOP, 28)
+	_label(t, "Klein", LEES, 16)
+	_label(t, "Dier", LEES, MAAT_DIER)
+	_knop(t, "Button", PAARS, 22, Vector2(18, 12))
+	_knop(t, "Zacht", PAPIER, 18, Vector2(14, 8))
+	_knop(t, "Rond", PAPIER, 20, Vector2(10, 6))
+	for naam: String in ["Zacht", "Rond"]: t.set_type_variation(naam, "Button")
+	t.set_stylebox("panel", "PanelContainer", PixelVak.maak(PAPIER, RAND, Vector2(14, 10), 2))
+	t.set_stylebox("panel", "Panel", PixelVak.maak(PAPIER, RAND, Vector2(14, 10), 2))
+	for r: Array in [["Kaart", PAPIER], ["KaartAan", GEEL]]:
+		t.set_type_variation(r[0], "PanelContainer")
+		t.set_stylebox("panel", r[0], PixelVak.maak(r[1], RAND, Vector2(14, 7), 3))
+	_thema = t
+	return t
+
+static func _label(t: Theme, naam: String, letter: Font, maat: int) -> void:
+	t.set_type_variation(naam, "Label")
+	t.set_font("font", naam, letter)
+	t.set_font_size("font_size", naam, maat)
+
+static func _knop(t: Theme, naam: String, kleur: Color, maat: int, marge: Vector2) -> void:
+	t.set_font("font", naam, KNOP)
+	t.set_font_size("font_size", naam, maat)
+	for w: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		t.set_color(w, naam, INKT)
+	t.set_color("font_disabled_color", naam, Color(INKT, 0.55))
+	var gewoon := PixelVak.maak(kleur, RAND, marge)
+	for w: String in ["normal", "hover", "focus"]: t.set_stylebox(w, naam, gewoon)
+	var in_ := PixelVak.maak(kleur.lerp(RAND, 0.14), RAND, marge, 0)
+	in_.content_margin_top += 4.0          # de tekst zakt mee als de knop ingedrukt is
+	t.set_stylebox("pressed", naam, in_)
+	var uit := PixelVak.maak(kleur.lerp(ROOM, 0.6), RAND.lerp(ROOM, 0.5), marge, 0)
+	t.set_stylebox("disabled", naam, uit)

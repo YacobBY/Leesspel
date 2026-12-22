@@ -1,0 +1,57 @@
+; Leesspel. Alles staat in ../gereedschap/spel/LEESMIJ.md.
+; Maat: 1 eenheid = 1 css-pixel op een telefoon van 360 breed. Het venster is 360 x 780; een browser met adresbalk is
+; lager, daarom is 360 x 640 de kleinste maat waarop alles moet passen.
+config_version=5
+
+[application]
+
+config/name="Leesspel"
+config/version="0.1"
+config/description="Lees hardop, en het verhaal gaat verder."
+run/main_scene="res://hoofd.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icoon.svg"
+boot_splash/bg_color=Color(1, 0.968627, 0.92549, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Brug="*res://kern/brug.gd"
+Staat="*res://kern/staat.gd"
+Geluid="*res://kern/geluid.gd"
+Oor="*res://kern/oor.gd"
+
+[debug]
+
+gdscript/warnings/integer_division=0
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=780
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+window/energy_saving/keep_screen_on=false
+
+[importer_defaults]
+
+texture={
+"process/fix_alpha_border": false
+}
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+pointing/android/enable_long_press_as_right_click=false
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(1, 0.968627, 0.92549, 1)
+anti_aliasing/quality/msaa_2d=0

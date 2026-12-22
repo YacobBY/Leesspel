@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// De pagina-kant van de brug (de Godot-kant is spel/kern/brug.gd). Zet window.LeesBrug neer voor Godot start.
+// Een JSON-tekst per bericht, in beide richtingen. De verstane tekst (`gehoord`) gaat er NIET overheen.
+//   ?oor=nep   het nep-oor (nep-oor.js), voor speel.js        ?oor=geen   doen alsof er geen oor is
+import { OOR } from './bestanden.js';          // './oor/oor.js' als dat er bij de export was, anders './oor-klein.js'
+
+/** Zo lang na de vraag is het spel stil (Geluid.STIL_MS in spel/kern/geluid.gd): pas daarna telt wat de microfoon hoort. */
+const STIL_MS = 450;
+const kies = new URLSearchParams(location.search).get('oor');
+let Oor = null;                                // pas ophalen bij 'laad': een stuk oor houdt het spel niet tegen
+async function haalOor() {
+  if (kies === 'geen') throw new Error('geen oor');
+  Oor ??= (await import(kies === 'nep' ? './nep-oor.js' : OOR)).Oor;
+  return Oor;
+}
+
+let naarGodot = null, geefStand = null, standTekst = '{}', beurt = 0;
+const wachtrij = [];
+function meld(soort, gegevens = {}) {
+  const tekst = JSON.stringify({ soort, ...gegevens });
+  if (naarGodot) naarGodot(tekst); else wachtrij.push(tekst);
+}
+const tekstVan = (e) => (e?.message ? `${e.name}: ${e.message}` : String(e));
+const net = (s, nr) => { const { gehoord, meting, ...rest } = s; return { ...rest, nr }; };
+
+const doe = {
+  staat() { klaarmelden(); },
+  async laad() {
+    try { meld('geladen', await (await haalOor()).laad({ voortgang: (binnen, totaal) => meld('voortgang', { binnen, totaal }) })); }
+    catch (e) { console.warn('oor laadt niet:', e); meld('oorfout', { fout: tekstVan(e) }); }
+  },
+  async luister(b) {
+    const mijn = ++beurt;                      // een latere luister, stop of "app weg" maakt deze beurt ongeldig
+    if (!Oor) { meld('oorfout', { nr: b.nr, fout: 'niet geladen' }); return; }
+    Oor.stop();
+    const stil = new Promise((ok) => { setTimeout(ok, STIL_MS); });      // loopt gelijk op met het openen van de microfoon
+    // Het spel wil weten of de browser een vraag laat zien. Zegt hij dat niet, dan is een halve seconde wachten het antwoord.
+    let open = false;
+    const vraagt = () => { if (mijn === beurt && !open && kies !== 'nep') meld('microfoon', { nr: b.nr, stand: 'vraagt' }); };
+    const mag = navigator.permissions?.query({ name: 'microphone' }).then((m) => m.state).catch(() => '') ?? Promise.resolve('');
+    mag.then((m) => { if (m === 'prompt') vraagt(); else if (!m) setTimeout(vraagt, 500); });
+    try { await Oor.open(); open = true; }
+    catch (e) {
+      open = true;
+      console.info('[proef] microfoon gaat niet open:', tekstVan(e));
+      if (mijn === beurt) meld('oorfout', { nr: b.nr, fout: 'microfoon', waarom: tekstVan(e) });
+      return;
+    }
+    await stil;
+    if (mijn !== beurt) { if (document.visibilityState === 'hidden') Oor.sluit(); return; }
+    meld('microfoon', { nr: b.nr, stand: 'open' });
+    try {
+      Oor.luister(b.zinnen, { ...(b.stilteS && { stilteS: b.stilteS }), ...(b.maxS && { maxS: b.maxS }),
+        opTussen: (s) => { if (mijn === beurt) meld('tussen', net(s, b.nr)); },
+        opKlaar: (u) => {
+          if (mijn !== beurt) return;
+          window.leesSchil.meting = u.meting;
+          // Een oor dat stukgaat is geen poging van het kind: het spel gaat tikken en laadt het oor bij de volgende ronde opnieuw.
+          if (u.reden === 'fout') meld('oorfout', { nr: b.nr, fout: 'gestopt' }); else meld('uitslag', net(u, b.nr));
+        } });
+    } catch (e) { console.warn('luisteren lukt niet:', e); meld('oorfout', { nr: b.nr, fout: tekstVan(e) }); }
+  },
+  klaar() { Oor?.klaar(); },
+  stop() { beurt++; Oor?.stop(); },
+  sluit() { Oor?.sluit(); },
+  zeg(b) { zegVoor(b.tekst); },
+  wakker(b) { window.leesToestel?.wakker(b.aan); },
+  pong(b) { window.LeesBrug.pong?.(b.nr); },
+};
+
+// Een woord voorzeggen als er geen opname van is. Alleen met een Nederlandse stem die OP het toestel staat; anders blijft het stil.
+function zegVoor(tekst) {
+  const spreek = window.speechSynthesis, stem = spreek?.getVoices().find((s) => s.localService && /^nl/i.test(s.lang));
+  if (!stem) return;
+  const u = new SpeechSynthesisUtterance(tekst);
+  Object.assign(u, { voice: stem, lang: stem.lang, rate: 0.8 });
+  spreek.cancel(); spreek.speak(u);
+}
+window.speechSynthesis?.getVoices();           // de lijst komt later; nu alvast vragen
+
+let klaarmelden;
+window.LeesBrug = {
+  /** Wordt waar als de titel van het spel er staat. */
+  staat: new Promise((ok) => { klaarmelden = ok; }),
+  /** Godot belt dit een keer: zijn twee callbacks. */
+  verbind(bericht, stand) { naarGodot = bericht; geefStand = stand; for (const t of wachtrij.splice(0)) naarGodot(t); },
+  /** Godot -> pagina. Een fout hier mag het spel nooit stilzetten. */
+  stuur(tekst) {
+    const b = JSON.parse(tekst);
+    Promise.resolve().then(() => doe[b.soort]?.(b)).catch((e) => console.warn('brug:', b.soort, e));
+  },
+  /** Voor speel.js: wat is er NU te zien en te tikken? Rechthoeken in css-pixels van het venster. */
+  zetStand(tekst) { standTekst = tekst; },
+  stand() {
+    geefStand?.();                             // belt Godot, en die belt meteen zetStand
+    const s = JSON.parse(standTekst), c = document.getElementById('canvas'), r = c.getBoundingClientRect(), fx = r.width / c.width, fy = r.height / c.height;
+    for (const [id, [x, y, b, h]] of Object.entries(s.knoppen || {})) s.knoppen[id] = [r.x + x * fx, r.y + y * fy, b * fx, h * fy];
+    return s;
+  },
+  meld,
+};
+/** De app gaat weg, of de telefoon ligt dwars: de microfoon los. Het kind tikt straks gewoon opnieuw op "Lees voor". */
+window.LeesBrug.evenWeg = () => {
+  if (!Oor) return;
+  beurt++;
+  Oor.stop(); Oor.sluit();
+  meld('afgebroken');
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') window.LeesBrug.evenWeg(); });

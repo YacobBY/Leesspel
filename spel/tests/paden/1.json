@@ -1,0 +1,398 @@
+{
+ "aflevering": "aflevering1",
+ "lot": {
+  "dader": "knol",
+  "meel": "takel",
+  "fles": "toren",
+  "bos": "korf",
+  "plek_zwengel": "molen",
+  "plek_gieter": "",
+  "plek_emmer": "strand",
+  "plek_bloemen": "openplek"
+ },
+ "zetten": [
+  {
+   "zet": "weg begin",
+   "vlaggen": [],
+   "tas": [],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak zwengel@molen",
+   "vlaggen": [],
+   "tas": [
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak emmer@strand",
+   "vlaggen": [],
+   "tas": [
+    "emmer",
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "pak bloemen@openplek",
+   "vlaggen": [],
+   "tas": [
+    "bloemen",
+    "emmer",
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik molen/modder",
+   "vlaggen": [
+    "spoor_afdruk"
+   ],
+   "tas": [
+    "bloemen",
+    "emmer",
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik zwengel op molenbinnen/takel",
+   "vlaggen": [
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "bloemen",
+    "emmer",
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik bloemen op bijenwei/stronk",
+   "vlaggen": [
+    "bijen_weg",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer",
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik bijenwei/korf",
+   "vlaggen": [
+    "bijen_weg",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer",
+    "meel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat bol@bakkerij",
+   "vlaggen": [
+    "bijen_weg",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer",
+    "meel"
+   ],
+   "gesprek": "bol.hub"
+  },
+  {
+   "zet": "kies bol.hub.geef",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat roest@haven",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "weg roest",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "emmer"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat roest@haven",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "vis"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat dommel@vuurtoren",
+   "vlaggen": [
+    "bijen_weg",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "vis"
+   ],
+   "gesprek": "dommel.hub"
+  },
+  {
+   "zet": "kies dommel.hub.geef",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat roest@haven",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "kies roest.hub.zag",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "roest.hub"
+  },
+  {
+   "zet": "weg roest",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat knol@moestuin",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "knol.hub"
+  },
+  {
+   "zet": "kies knol.hub.was",
+   "vlaggen": [
+    "bijen_weg",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "knol.smoes"
+  },
+  {
+   "zet": "kies knol.smoes.afdruk",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "knol.lief"
+  },
+  {
+   "zet": "weg knol",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "bekijk fles",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik molen/slaapsteen",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "wind_terug",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "kies feest.roep.klaar",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "feest_klaar",
+    "fles_gepakt",
+    "koek_klaar",
+    "regel1",
+    "regel2",
+    "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "vis_gekregen",
+    "wind_terug",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  }
+ ]
+}

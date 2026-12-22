@@ -1,0 +1,327 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Node2D
+## Een dier (of maatje) op een plek: staat, kijkt, wacht, loopt, juicht. Zijn plaats is `voxel`; het beeld volgt vanzelf.
+##   dier.houding = "praat"          blijft zo staan: "" stil, praat slaapt sip zit draagt kijk ... (alles uit de atlas dieren)
+##   dier.doe("blij", 900)           even, en dan terug naar `houding`: blij juich schrik wuif wijs kwispel knipper snuif ...
+##   dier.kijk_naar(px)              draait naar een punt op het beeld
+##   await dier.ga(punten)           loopt langs voxelpunten; true = er, false = kreeg intussen iets anders te doen
+## Bestaat een houding voor dit dier niet, dan staat het gewoon stil.
+
+signal stapt()                    ## een voet komt neer
+signal _er(gelukt: bool)
+
+const VOOR := 4000
+## voxels per tik (15 per s), staplengte, wip: hetzelfde als in dieren.json ("rollen"), dat hier niet nog eens gelezen wordt
+const LOOP := {
+	"hond": [1.13, 0.35, 1.6], "poes": [1.13, 0.35, 1.6], "konijn": [1.3, 0.20, 3.8], "gans": [0.87, 0.45, 1.0], "vos": [1.21, 0.41, 1.2],
+	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.3, 0.21, 1.4], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
+}
+const KLEIN: Array[String] = ["egel", "muis", "vogel", "uil"]
+const TEMPO := 2.42               ## vlotter dan in het rekenspel: een hond haalt 41 voxels per seconde
+const HOOGSTENS := 1.9            ## s: een lange weg gaat in draf
+const HARDST := 2.0
+const PAS := 1.35                 ## zoveel langer zijn de passen daarbij, anders trippelen ze
+## Hoe lang een beeldje van een houding duurt (ms), voor houdingen met A en B
+const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90}
+
+static var _schaduwen := {}
+
+var wie := ""                      ## "speler", "maatje" of het id van een bewoner
+var plaat := ""                    ## "vos" of "vos@bakker"
+var soort := ""
+var pak := ""
+var voxel := Vector2.ZERO
+var kijkt := 0
+var wacht_op_je := false           ## wuift af en toe en heeft een tekstwolkje
+var houding := "":
+	set(w):
+		if houding == w: return
+		houding = w
+		_rij.clear()
+		_toon_houding()
+var licht := 0.0:                  ## 0 tot 1: ingedrukt
+	set(w):
+		licht = w
+		_lijf.self_modulate = Color.WHITE.lerp(Color(1.28, 1.24, 1.14), w)
+
+var _plek := {}
+var _lijf := Sprite2D.new()
+var _schaduw := Sprite2D.new()
+var _wolk: Sprite2D
+var _wie := ""                     ## de naam in de atlas: `plaat`, of `soort` als dat pak er niet is
+var _naam := ""
+var _rij: Array = []               ## wat er nu even te zien is: [houding, ms, sprongetje]
+var _rij_t := 0.0
+var _klok := 0.0
+var _volgende := 1.0
+var _punten := PackedVector2Array()
+var _loopt := false
+var _v := 0.0
+var _vmax := 1.0
+var _gang := 0.0
+
+static func maak(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt_: int) -> Node2D:
+	var d := (load("res://schermen/wereld/dier.gd") as GDScript).new() as Node2D
+	d._begin(plek, wie_, plaat_, waar, kijkt_)
+	return d
+
+func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt_: int) -> void:
+	_plek = plek
+	wie = wie_
+	plaat = plaat_
+	soort = plaat_.get_slice("@", 0)
+	pak = plaat_.get_slice("@", 1) if plaat_.contains("@") else ""
+	if not Platen.namen("dieren").is_empty() and not Platen.heeft("dieren", soort + "/rust/0"):
+		push_warning("wereld: dier '%s' staat niet in de atlas; er komt een hond" % plaat_)
+		soort = "hond"
+		pak = ""
+	_wie = plaat_ if Platen.heeft("dieren", plaat_ + "/rust/0") else soort
+	name = wie_
+	_schaduw.texture = _maak_schaduw(soort in KLEIN)
+	_schaduw.z_as_relative = false
+	_schaduw.z_index = 1
+	add_child(_schaduw)
+	_lijf.centered = false
+	add_child(_lijf)
+	_volgende = randf_range(0.8, 3.0)
+	kijkt = kijkt_
+	zet_neer(waar)
+	_beeld("rust")
+
+func zet_neer(waar: Vector2) -> void:
+	voxel = waar
+	_plaats()
+
+## Het voetpunt in kunstpixels.
+func voet() -> Vector2:
+	return position
+
+func vlak() -> Rect2:
+	if _lijf.texture == null: return Rect2(position + Vector2(-26, -46), Vector2(52, 50))
+	return Rect2(position + _lijf.offset + _lijf.position, _lijf.texture.get_size())
+
+func loopt() -> bool:
+	return _loopt
+
+## Alles in de plaat zelf: het materiaal voor de avond en dergelijke.
+func zet_materiaal(m: Material) -> void:
+	_lijf.material = m
+
+# ------------------------------------------------------------------ kijken en doen
+
+## Naar een punt op het beeld. Van voren ziet een dier er het liefst uit; alleen als het punt duidelijk hoger ligt, kijkt het om.
+func kijk_naar(px: Vector2, omhoog := false) -> void:
+	var d := px - position
+	if d.length() < 4.0: return
+	draai(richting(d, kijkt, 0.9 if omhoog else 99.0))
+
+func draai(naar: int) -> void:
+	if kijkt == naar: return
+	kijkt = naar
+	_beeld(_naam)
+
+## Kijkrichting voor een beweging op het scherm. 0 rechtsonder, 1 rechtsboven, 2 linksboven, 3 linksonder. `nu` blijft bij twijfel.
+static func richting(d: Vector2, nu := 0, helling := 0.12) -> int:
+	var rechts := nu in [0, 1]
+	if absf(d.x) > 1.5 and absf(d.x) > absf(d.y) * 0.15: rechts = d.x > 0.0
+	var op := d.y < -absf(d.x) * helling
+	if rechts: return 1 if op else 0
+	return 2 if op else 3
+
+func doe(naam: String, ms := 900) -> void:
+	if _loopt or Hoofd.rust: return
+	_rij.clear()
+	_rij_t = 0.0
+	var beide := _heeft(naam + "A")
+	if not beide and not _heeft(naam):
+		_rij.append(["rust", ms, 5.0])          # dan maar een sprongetje
+		return
+	var stap: int = MS.get(naam, 180) if beide else ms
+	for i in maxi(1, roundi(float(ms) / stap)):
+		_rij.append([naam + ("AB"[i % 2] if beide else ""), stap, 5.0 if naam in ["blij", "juich", "schrik"] else 0.0])
+
+func _heeft(naam: String) -> bool:
+	return Platen.heeft("dieren", "%s/%s/0" % [_wie, naam])
+
+func _toon_houding() -> void:
+	if _loopt: return
+	_beeld(_stil())
+
+## De houding als er niets bijzonders is; houdingen met A en B wisselen.
+func _stil() -> String:
+	if houding == "": return "rust"
+	if _heeft(houding + "A") and _heeft(houding + "B"): return houding + "AB"[int(_klok * 1000.0 / MS.get(houding, 180)) % 2]
+	return houding
+
+func _leef(delta: float) -> void:
+	_klok += delta
+	var wip := 0.0
+	if not _rij.is_empty():
+		_rij_t += delta * 1000.0
+		while not _rij.is_empty() and _rij_t >= _rij[0][1]:
+			_rij_t -= _rij[0][1]
+			_rij.pop_front()
+		if not _rij.is_empty():
+			_beeld(_rij[0][0])
+			wip = sin(_rij_t / _rij[0][1] * PI) * _rij[0][2]
+	if _rij.is_empty():
+		_beeld(_stil())
+		if houding == "" and _klok > _volgende:
+			_volgende = _klok + randf_range(1.6, 4.2)
+			_iets()
+	_lijf.position = Vector2(0.0, -roundf(wip))
+	if _wolk != null: _wolk.position.y = vlak().position.y - position.y - 5.0 + (1.0 if fmod(_klok, 1.2) < 0.6 else 0.0)
+
+## Wat een dier doet als het niets te doen heeft. Knipperen het meest; wie op je wacht, wuift.
+func _iets() -> void:
+	var r := randf()
+	if r < 0.45: doe("knipper", 130)
+	elif wacht_op_je and r < 0.8: doe("wuif", 1100)
+	elif _heeft("kwispelA") and r < 0.8: doe("kwispel", 1200)
+	elif _heeft("snuif") and r > 0.94: doe("snuif", 900)
+	else: doe("kijk", 1100)
+
+## Het wolkje boven wie iets te zeggen heeft.
+func zet_wolk(ja: bool) -> void:
+	wacht_op_je = ja
+	if not ja:
+		if _wolk != null: _wolk.queue_free()
+		_wolk = null
+	elif _wolk == null:
+		_wolk = Sprite2D.new()
+		_wolk.texture = _maak_wolk()
+		_wolk.z_as_relative = false
+		_wolk.z_index = VOOR + 5
+		_wolk.position = Vector2(0.0, vlak().position.y - position.y - 5.0)
+		add_child(_wolk)
+
+# ------------------------------------------------------------------ lopen
+
+func ga(punten: PackedVector2Array) -> bool:
+	if _loopt: _er.emit(false)
+	_rij.clear()
+	if punten.is_empty():
+		_stop()
+		return true
+	if Hoofd.rust:
+		var vorig := voxel if punten.size() < 2 else punten[-2]
+		draai(richting(Platen.naar_pixel(punten[-1].x - vorig.x, punten[-1].y - vorig.y), kijkt))
+		zet_neer(punten[-1])
+		_stop()
+		return true
+	_punten = punten
+	var basis: float = LOOP.get(soort, LOOP["hond"])[0] * 15.0 * TEMPO
+	_vmax = clampf(_rest() / HOOGSTENS, basis, basis * HARDST)
+	_loopt = true
+	return await _er
+
+func _stop() -> void:
+	_punten.clear()
+	_loopt = false
+	_v = 0.0
+	_lijf.position = Vector2.ZERO
+	_volgende = _klok + randf_range(0.8, 2.0)
+	_toon_houding()
+
+## De rest van de weg in een sprintje.
+func haast() -> void:
+	if _loopt: _vmax = maxf(_vmax, _rest() / 0.22)
+
+## Sta stil waar je bent.
+func halt() -> void:
+	if not _loopt: return
+	_stop()
+	_er.emit(false)
+
+func _rest() -> float:
+	var som := 0.0
+	var vorig := voxel
+	for p in _punten:
+		som += vorig.distance_to(p)
+		vorig = p
+	return som
+
+func _loop(delta: float) -> void:
+	var trek := _vmax / 0.14                       # in 0,14 s op gang; aan het eind net zo snel weer stil
+	if _rest() < _v * _v / (2.0 * trek): _v -= trek * delta
+	else: _v += trek * delta
+	_v = clampf(_v, 0.22 * _vmax, _vmax)
+	var over := _v * delta
+	var kijk := Vector2.ZERO
+	while over > 0.0 and not _punten.is_empty():
+		var weg := _punten[0] - voxel
+		var af := weg.length()
+		if af <= over:
+			voxel = _punten[0]
+			_punten.remove_at(0)
+			over -= af
+		else:
+			voxel += weg / af * over
+			over = 0.0
+		kijk = weg if af > 0.01 else kijk
+	var maat: Array = LOOP.get(soort, LOOP["hond"])
+	var basis: float = maat[0] * 15.0 * TEMPO
+	var vorige := int(_gang)
+	_gang += _v * delta / (maat[1] * 16.0 * PAS * sqrt(_vmax / basis))      # wie harder gaat, neemt grotere stappen
+	if int(_gang) != vorige: stapt.emit()
+	if kijk != Vector2.ZERO: kijkt = richting(Vector2((kijk.x - kijk.y) * 2.0, kijk.x + kijk.y), kijkt)
+	var been: String = ["A", "M", "B", "M"][int(_gang * 2.0) % 4]
+	var stap: String = {"draagt": "draagt", "sjouw": "sjouw", "sip": "sjok"}.get(houding, "loop")
+	_beeld(stap + ("A" if stap == "sjok" and been == "M" else been))
+	_plaats()
+	_lijf.position = Vector2(roundf(sin(_gang * PI) * 1.6) if soort == "gans" else 0.0, -roundf(absf(sin(_gang * PI)) * maat[2]))
+	if _punten.is_empty():
+		_stop()
+		_er.emit(true)
+
+func _process(delta: float) -> void:
+	if Hoofd.rust: return
+	if _loopt: _loop(minf(delta, 0.05))
+	else: _leef(minf(delta, 0.1))
+
+# ------------------------------------------------------------------ beeld
+
+func _plaats() -> void:
+	position = Platen.op_plek(_plek, voxel.x, voxel.y)
+	z_index = laag(voxel.x + voxel.y)
+
+## Van diepte (x + z + d) naar z_index; dezelfde maat voor dieren, dingen en voorwerpen.
+static func laag(diepte: float) -> int:
+	return clampi(roundi(diepte * 4.0) + 1000, 2, VOOR - 1)
+
+func _beeld(naam: String) -> void:
+	var sleutel := naam + str(kijkt)
+	if _lijf.get_meta("beeld", "") == sleutel: return
+	_lijf.set_meta("beeld", sleutel)
+	_naam = naam
+	var q := Platen.dier(soort, naam, kijkt, pak)
+	if q == null: return
+	_lijf.texture = q.tex
+	_lijf.offset = q.schuif
+
+static func _maak_schaduw(klein: bool) -> Texture2D:
+	if not _schaduwen.has(klein):
+		var b := 22 if klein else 36
+		var h := 9 if klein else 15
+		var img := Image.create_empty(b, h, false, Image.FORMAT_RGBA8)
+		for y in h:
+			for x in b:
+				if Vector2((x + 0.5) / b * 2.0 - 1.0, (y + 0.5) / h * 2.0 - 1.0).length() < 1.0: img.set_pixel(x, y, Color(0.29, 0.23, 0.36, 0.26))
+		_schaduwen[klein] = ImageTexture.create_from_image(img)
+	return _schaduwen[klein]
+
+static func _maak_wolk() -> Texture2D:
+	if not _schaduwen.has("wolk"):
+		_schaduwen["wolk"] = teken([
+			"..RRRRRRRRRRRRR..", ".RPPPPPPPPPPPPPR.", "RPPPPPPPPPPPPPPPR", "RPPPPPPPPPPPPPPPR", "RPPPiiPPiiPPiiPPR", "RPPPiiPPiiPPiiPPR",
+			"RPPPPPPPPPPPPPPPR", "RsPPPPPPPPPPPPPsR", ".RsssssssssssssR.", "..RRRRRPPRRRRRR..", "......RPPR.......", ".......RR........"],
+			{"R": Stijl.RAND, "P": Stijl.PAPIER, "i": Stijl.INKT, "s": Stijl.PAARS})
+	return _schaduwen["wolk"]
+
+## Een klein plaatje uit tekst: een letter per pixel, "." is doorzichtig.
+static func teken(rijen: Array, kleuren: Dictionary) -> ImageTexture:
+	var img := Image.create_empty(str(rijen[0]).length(), rijen.size(), false, Image.FORMAT_RGBA8)
+	for y in rijen.size():
+		for x in str(rijen[y]).length():
+			if kleuren.has(rijen[y][x]): img.set_pixel(x, y, kleuren[rijen[y][x]])
+	return ImageTexture.create_from_image(img)
