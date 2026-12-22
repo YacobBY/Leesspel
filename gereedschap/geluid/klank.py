@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """De bouwstenen van alle geluid: tonen, geruis, stemmetjes, tokkels, galm, luidheid en het wegschrijven als Ogg Vorbis.
 
-Alles is uitgerekend; er komt geen opname of sample aan te pas. Elk toeval heeft een vast zaadje (de naam van het geluid),
+Alles is uitgerekend, behalve de roepjes van de dierentaal: die komen uit echte opnames (knip.py). Elk toeval heeft een vast zaadje (de naam van het geluid),
 dus twee keer maken geeft dezelfde bestanden. Een geluid is een numpy-rij van floats op HZ, sterkte ongeveer -1 tot 1.
 """
 import os, subprocess, zlib
@@ -190,6 +190,11 @@ def begrens(x, top=0.7):
 def op_sterkte(x, doel, meet=luid_kort, top=0.7):
     for _ in range(3): x = begrens(x * 10 ** ((doel - meet(x)) / 20), top)
     return x
+
+def klikken(x):
+    """Sprongen in de golf die er niet horen: een enkele tel waar de golf veel harder knikt dan vlak ervoor en erna."""
+    d = np.abs(np.diff(x, 3)); om = uniform_filter1d(d, 441)
+    return np.nonzero((d > 14 * om) & (d > 0.02))[0] / HZ
 
 # ------------------------------------------------------------------ bestanden
 

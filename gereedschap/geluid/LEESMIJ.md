@@ -1,12 +1,16 @@
 # Het geluid van het spel
 
-Alles wat klinkt (behalve de stemmen) wordt hier uitgerekend: geen opnames, geen samples, geen muziek van anderen. Nodig: Python 3
-met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
+Hier wordt alles gemaakt wat klinkt, behalve de losse woorden (`gereedschap/stemmen/`). De geluidjes, de sfeer en de muziek zijn uitgerekend: geen opnames,
+geen samples, geen muziek van anderen. De dierentaal komt uit echte dieropnames; zie hieronder. Nodig: Python 3 met numpy, scipy en matplotlib, en ffmpeg
+met libvorbis.
 
-    gereedschap/geluid/maak.sh               # alles opnieuw, en nameten; een minuut
+    gereedschap/geluid/maak.sh               # alles opnieuw, en nameten; anderhalve minuut
     gereedschap/geluid/maak.py plop bos      # alleen deze -> spel/geluid/; twee keer maken geeft dezelfde bestanden
     gereedschap/geluid/keur.py               # meet de gemaakte bestanden na en tekent ze (tmp/geluid/vel/)
-    gereedschap/geluid/luister.html          # openen in een browser: een mens luistert en geeft een oordeel
+    gereedschap/geluid/taal.py dons          # de dierentaal, hier alleen die van Oma Dons -> spel/geluid/taal.bin en taal.json
+    gereedschap/geluid/taalkeur.py           # meet de dierentaal na en tekent haar
+    gereedschap/geluid/taalvoorbeeld.py      # tmp/luister/dierentaal.ogg en dierentaal-gesprek.ogg, met een lijstje wat wanneer klinkt
+    gereedschap/geluid/luister.html          # openen in een browser: een mens luistert naar de geluidjes en geeft een oordeel
     gereedschap/geluid/voorbeeld.py <map>    # zes plekken, acht tellen elk
 
 | bestand | wat |
@@ -16,17 +20,46 @@ met numpy, scipy en matplotlib, en ffmpeg met libvorbis.
 | `sfeer.py` | de lagen die rondlopen: het geluid van een plek |
 | `plekken.py` | **wat je waar hoort**, en hoe hard: per plek de laag, de losse geluidjes, iets eigens, de voetstap |
 | `muziek.py` | de muziek in notenschrift, de instrumenten en de korte deuntjes |
+| `knip.py` | haalt dieropnames op, knipt er roepjes uit en schrijft op van wie ze zijn: `opname/`, met `opname/HERKOMST.md` |
+| `taal.py` | maakt van de roepjes zinnetjes. **Hoe een figuur praat staat hier**: `FIGUUR` |
+
+## Dierentaal
+
+Geen dier zegt iets verstaanbaars; het kind leest de ballon zelf. Een zinnetje is een paar echte roepjes van hetzelfde soort dier achter elkaar, in het ritme en de
+melodie van een zin. Het gevoel kiest de melodie: blij is hoog en vlot en gaat omhoog, sip is laag en traag en zakt, een vraag eindigt omhoog, schrik is een hoge korte. Een
+roepje krijgt zijn toon door het sneller of trager af te spelen, met een buiging erin; er komt dus geen kunststem aan te pas.
+
+- **Een zin in het verhaal** krijgt vanzelf een zinnetje: `Geluid.stem("<zin-id>")` zoekt op wie hem zegt, met welk gevoel en hoeveel woorden, en neemt om de beurt een ander
+  zinnetje van die soort. Dezelfde zin klinkt altijd hetzelfde. Er hoeft niets gemaakt te worden als er een zin bij komt of verandert.
+- **Een nieuwe figuur:** een regel in `FIGUUR`, `taal.py <naam>`, `taalkeur.py`. Zonder regel klinkt een dier van dezelfde soort; is dat er ook niet, dan is er alleen tekst
+  (`toets_inhoud.mjs` meldt het). **Een nieuw dier:** eerst roepjes in `STUKKEN` in `knip.py`. Alleen CC0, publiek domein of CC BY; `knip.py` weigert iets anders. Wie CC BY gaf staat
+  in `HERKOMST.md`, dat met het spel meegaat (`licenties/Dierengeluiden.txt`), en in de aftiteling (`ouder.gd`): komt er een maker bij, zet hem ook daar.
+- **Welk dier welke opname?** Waar geen goede vrije opname van was: konijn is een cavia, wasbeer een palmeekhoorn en een zachte kip, kangoeroe een klokkende kip en een berenzucht,
+  schildpad een heel traag afgespeeld piepend hondje, beer zijn berenjongen. Bij de olifant zit naast een echte ook een hoorn die een neushoorn nadoet.
+- **Niets te verstaan:** `gereedschap/stemmen/taaloor.py` laat Whisper en tinyasr naar elk zinnetje luisteren. Hoort er een een woord, dan gooit `OPNIEUW` in `taal.py` dat zinnetje
+  opnieuw. Schapen die "mee" blaten zonder te trillen klinken als "nee"; die zitten er dus niet in.
+- **Een bestand:** elk Ogg-bestand heeft dezelfde kop van 3,5 kB. In `taal.bin` staat die een keer, met alle zinnetjes erachter; `taal.json` weet waar. Los waren het 353 bestanden en
+  2,5 MB, nu 1,3 MB.
+
+Waarom deze manier (gemeten 22 december met vier figuren op vier manieren; AST en CLAP, twee modellen die geluiden herkennen, luisterden mee):
+
+| manier | wat de luisteraars ervan maakten |
+|---|---|
+| een spraakmodel (VoxCPM2) dat een dier nadoet | een mens die zucht, kreunt of praat; bijna nooit het goede dier, en soms 20 s lang |
+| uitgerekend (`klank.py`) | "muziek", "geluidseffect", "elektronisch"; een eend voor elke gans |
+| echte opnames, alleen achter elkaar gezet | het goede dier, maar zonder melodie: blij en sip klinken gelijk |
+| **echte opnames met een melodie** | het goede soort dier (vogel, hond, kat, schaap, gans), nooit spraak; dit is het geworden |
 
 ## De regels (keur.py meet ze)
 
-- **Op een plek is geen muziek.** Alleen een zachte laag (15 dB of meer onder een dierenstem), na een halve minuut eens iets kleins,
+- **Op een plek is geen muziek.** Alleen een zachte laag (15 dB of meer onder een pratend dier), na een halve minuut eens iets kleins,
   en op vijf plekken iets eigens. Muziek is er op de titel en bij het slotfeest; een deuntje bij een vondst duurt hoogstens
   twee tellen. De stukken per gebied staan nog in `muziek.py`; `THUIS` in `maak.py` houdt ze uit het spel (dat scheelt 0,85 MB).
 - **In een laag zit geen ritme, geen toon en geen uitschieter.** Alleen de klok in het postkantoor tikt.
-- **Niets is schel:** `tem` in `effecten.py` haalt van elk geluidje het deel tussen 2,5 en 6 kHz terug.
+- **Niets is schel:** `tem` in `effecten.py` haalt van elk geluidje, en van elk zinnetje dierentaal, het deel tussen 2,5 en 6 kHz terug.
 - **Luistert het oor, dan is alles stil.** De hoofdkraan gaat in 0,3 s dicht, `brug.js` laat de microfoon pas na 0,45 s tellen
   (`Geluid.STIL_MS`), en daarna komt de laag in een seconde terug. Dat moet echt op nul: zie de meting hieronder.
-- **Samen onder 2,2 MB.** Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner.
+- **Zonder de dierentaal samen onder 2,2 MB.** Elk Ogg-bestand heeft een kop van 3,5 kB; een kort geluidje is dus nooit kleiner.
 
 ## Verder
 

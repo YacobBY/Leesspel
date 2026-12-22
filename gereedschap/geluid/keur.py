@@ -18,7 +18,7 @@ from klank import *
 
 HIER = os.path.dirname(os.path.abspath(__file__)); G = os.path.join(HIER, '../../spel/geluid')
 VEL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HIER, '../../tmp/geluid/vel')
-STEM = -20.0                    # LUFS van een dierenstem (gereedschap/stemmen/stem.py)
+STEM = -20.0                    # LUFS van een pratend dier (taal.DOEL) en van een los woord (gereedschap/stemmen/stem.py)
 TIKT = {'klok'}                 # de enige laag met een ritme: de eigenaar vroeg om een tikkende klok
 db = lambda v: 20 * np.log10(np.abs(v) + 1e-9)
 fouten = []
@@ -30,11 +30,6 @@ def spec(ax, x, titel, fmax=10000):
     ax.imshow(s[m], origin='lower', aspect='auto', extent=(0, len(x) / HZ, 0, fmax / 1000), vmin=s.max() - 65, vmax=s.max(), cmap='magma')
     a = ax.twinx(); k = max(1, len(x) // 800); e = np.abs(x[:len(x) // k * k]).reshape(-1, k).max(1); a.plot(np.linspace(0, len(x) / HZ, len(e)), e, 'c', lw=0.6); a.set_ylim(0, 2.5); a.axis('off')
     ax.set_title(titel, fontsize=7, pad=2); ax.tick_params(labelsize=5, length=2)
-
-def klikken(x):
-    """Sprongen in de golf die er niet horen: een enkele tel waar de golf veel harder knikt dan vlak ervoor en erna."""
-    d = np.abs(np.diff(x, 3)); om = uniform_filter1d(d, 441)
-    return np.nonzero((d > 14 * om) & (d > 0.02))[0] / HZ
 
 def achter_elkaar(delen, ronde, r, los=0.02):
     """Zoals het spel het doet: elke ronde een nieuwe start, tot 20 ms te laat."""
