@@ -419,8 +419,8 @@ static func hobbelpaard(p := {}) -> Array:
 	for q in [[-5, 17, 3], [-3, 13, 4], [3, 14, 4], [5, 18, 3], [-7, 14, 2], [1, 12, 4]]:
 		for i in range(n, v.size()):
 			if Vector3(v[i]["x"] - q[0], v[i]["y"] - q[1], (v[i]["z"] - q[2]) * 0.7).length() < 1.7: v[i]["k"] = Palet.LILA[1]
-	Vorm.ell(v, 15.6, 24, 0, 1.8, 2.2, 2.4, Palet.ROZE[1], {"e": 2.6})
-	Vorm.bx(v, 17, 23 if k == 3 else 24, 0, 1, 1, 2, Palet.ROZE[4])
+	Vorm.ell(v, 15.6, 24, 0, 1.8, 2.2, 2.4, Palet.LILA[1], {"e": 2.6})        # grijslila, geen roze neus
+	Vorm.bx(v, 15, 22, 2, 2, 1, 1, Palet.LILA[4])
 	for z in [-3, 2]:
 		Vorm.bx(v, 9, 28, z, 2, 3, 1, w[0])
 		if k == 3: Vorm.bx(v, 12, 26, z if z < 0 else z + 1, 2, 1, 1, OOG)
