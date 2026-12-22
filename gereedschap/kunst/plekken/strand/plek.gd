@@ -31,7 +31,7 @@ func gegevens() -> Dictionary:
 			{"id": "poel", "ding": "krab", "vlak": [260, 214, 104, 74], "geluid": "klik", "zin": "Kijken mag. Knijpen doe ik.",
 				"doet": [{"beeld": "krab#2", "ms": 240}, {"beeld": "krab#3", "ms": 130}, {"geluid": "klik"}, {"beeld": "krab#2", "ms": 140}, {"beeld": "krab#3", "ms": 130}, {"schuif": [10, 5], "ms": 260},
 					{"beeld": "krab#4", "ms": 220}, {"beeld": "krab#5", "ms": 120}, {"geluid": "klik"}, {"beeld": "krab#4", "ms": 140}, {"beeld": "krab#5", "ms": 120}, {"deeltjes": "druppel"}, {"beeld": "krab#0", "ms": 200}, {"schuif": [-10, -5], "ms": 260}]},
-			{"id": "wrakhout", "ding": "inktvis", "vlak": [62, 104, 122, 116], "geluid": "klop", "zin": "Stap in, wij varen zo weg!",
+			{"id": "wrakhout", "ding": "inktvis", "vlak": [62, 104, 122, 116], "geluid": "klop", "zin": "Stap in, we varen zo weg!",
 				"doet": [{"beeld": "inktvis#1", "ms": 140}, {"beeld": "inktvis#0", "ms": 340}, {"geluid": "plop"}, {"beeld": "inktvis#2", "ms": 380}, {"hop": 4}, {"beeld": "inktvis#3", "ms": 420}, {"geluid": "scheepshoorn"},
 					{"beeld": "inktvis#4", "ms": 260}, {"beeld": "inktvis#3", "ms": 200}, {"beeld": "inktvis#4", "ms": 600}, {"beeld": "inktvis#5", "ms": 600}, {"beeld": "inktvis#2", "ms": 260}, {"geluid": "bubbel"}, {"beeld": "inktvis#0", "ms": 100}]},
 			{"id": "kasteel", "ding": "kasteel", "geluid": "plof",
