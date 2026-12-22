@@ -30,14 +30,14 @@ func begin(_gegevens: Dictionary) -> void:
 	kop.text = "Voor grote mensen"
 	kop.theme_type_variation = "Kop"
 	kop.add_theme_font_size_override("font_size", 24)
-	kop.position = Vector2(16.0, v.position.y + 14.0)
+	kop.position = Vector2(_zij(), v.position.y + 14.0)
 	add_child(kop)
 	var dicht := Button.new()
 	dicht.name = "dicht"
 	dicht.text = "Klaar"
 	dicht.theme_type_variation = "Zacht"
 	dicht.size = Vector2(84.0, 48.0)
-	dicht.position = Vector2(size.x - 100.0, v.position.y + 8.0)
+	dicht.position = Vector2(size.x - _zij() - 84.0, v.position.y + 8.0)
 	dicht.pressed.connect(func() -> void:
 		Geluid.speel("tik")
 		terug())
@@ -51,13 +51,16 @@ func begin(_gegevens: Dictionary) -> void:
 	var marge := MarginContainer.new()
 	marge.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	marge.mouse_filter = Control.MOUSE_FILTER_PASS
-	for k: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + k, 16)
+	for k: String in ["left", "right"]: marge.add_theme_constant_override("margin_" + k, int(_zij()))
 	marge.add_theme_constant_override("margin_bottom", 28)
 	rol.add_child(marge)
 	_kolom.add_theme_constant_override("separation", 12)
 	_kolom.mouse_filter = Control.MOUSE_FILTER_PASS
 	marge.add_child(_kolom)
 	_vul()
+
+## Op een tablet staat alles in een kolom in het midden: anders worden de regels te lang.
+func _zij() -> float: return maxf(16.0, roundf((size.x - 520.0) * 0.5))
 
 func _vul() -> void:
 	var o := overzicht(Staat.boek)

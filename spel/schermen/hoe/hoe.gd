@@ -34,7 +34,7 @@ class Kaart extends Button:
 		set(w):
 			keus = w
 			_vak()
-	func _init(id: String) -> void:
+	func _init(id: String, breed: float) -> void:
 		name = "hoe_" + id
 		var k: Array = KAARTEN[id]
 		var rond := _Rond.new()
@@ -46,19 +46,19 @@ class Kaart extends Button:
 		kolom.alignment = BoxContainer.ALIGNMENT_CENTER
 		kolom.add_theme_constant_override("separation", 2)
 		add_child(kolom)
-		for r: Array in [[k[2], "Kop", 28], [k[3], "Dier", 18]]:
+		for r: Array in [[k[2], "Kop", 28], [k[3], "Dier", 18 if breed < 380.0 else 20]]:
 			var l := Label.new()
 			l.text = r[0]
 			l.theme_type_variation = r[1]
 			l.add_theme_font_size_override("font_size", r[2])
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.custom_minimum_size.x = BREED - 126.0          # anders rekent het zijn hoogte eerst zonder breedte uit
+			l.custom_minimum_size.x = breed - 126.0          # anders rekent het zijn hoogte eerst zonder breedte uit
 			l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			kolom.add_child(l)
 		resized.connect(func() -> void:
 			rond.position = Vector2(18.0, roundf((size.y - rond.size.y) * 0.5) - 2.0)
 			kolom.position = Vector2(rond.position.x + rond.size.x + 14.0, 8.0)
-			kolom.size = Vector2(BREED - 126.0, size.y - 20.0)
+			kolom.size = Vector2(breed - 126.0, size.y - 20.0)
 			pivot_offset = size * 0.5)
 		_vak()
 	func _vak() -> void:
@@ -123,7 +123,7 @@ func begin(g: Dictionary) -> void:
 	_pijl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pijl.hide()
 	for id: String in KAARTEN:
-		var k := Kaart.new(id)
+		var k := Kaart.new(id, vel(BREED))
 		_kaarten[id] = k
 		k.pressed.connect(_kies.bind(id))
 		hoog.add_child(k)
@@ -163,9 +163,10 @@ func _leg() -> void:
 	var v := veilig()
 	var komma := PratendPortret.GEZICHT * KOMMA_PX
 	var tekst := 0.0                                # de hoogste ballon: dan verspringt er niets
-	var links := roundf((size.x - BREED) * 0.5)
+	var vlak := vel(BREED)
+	var links := roundf((size.x - vlak) * 0.5)
 	var naast := links + PratendPortret.BREED * KOMMA_PX + 14.0
-	var breed := links + BREED - naast
+	var breed := minf(links + vlak - naast, 280.0)
 	for t: String in TEKST.values(): tekst = maxf(tekst, SpreekBallon.hoogte(t, breed))
 	var boven := maxf(komma, tekst + 14.0)
 	var hoog := clampf((v.size.y - boven - TUSSEN - 56.0) * 0.5, LAAGST, HOOGST)
@@ -175,7 +176,7 @@ func _leg() -> void:
 	_komma.position = Vector2(links + 4.0, y - komma).round()
 	for id: String in _kaarten:
 		_kaarten[id].position = Vector2(links, roundf(y))
-		_kaarten[id].size = Vector2(BREED, hoog)
+		_kaarten[id].size = Vector2(vlak, hoog)
 		y += hoog + TUSSEN
 	var h := SpreekBallon.hoogte(_ballon.tekst(), breed)
 	_ballon.size = Vector2(breed, h)

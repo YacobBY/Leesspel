@@ -121,10 +121,10 @@ func _maak_over() -> void:
 
 func _leg() -> void:
 	var v := veilig()
-	var breed := size.x - 24.0
+	var breed := size.x - 24.0 if not ruim() else vel()
 	var hoog := maxf(64.0, 28.0 + _hoogte_zin(breed - 74.0))
 	_strook.size = Vector2(breed, hoog)
-	_strook.position = Vector2(12.0, v.end.y - hoog - 14.0)
+	_strook.position = Vector2(roundf((size.x - breed) * 0.5), v.end.y - hoog - 14.0)
 	_zin.position = Vector2(18.0, 0.0)
 	_zin.size = Vector2(breed - 74.0, hoog - 4.0)
 	_pijl.size = Vector2(24, 24) * PixelVak.PX
@@ -134,7 +134,7 @@ func _leg() -> void:
 	# het naambord hangt links: rechtsboven staan straks de knoppen van het blad (twee van 46), en eerst Sla over
 	var top := v.position.y + (10.0 if size.y < 700.0 else 16.0)
 	var breed_naam := minf(v.end.x - 2.0 * 46.0 - 28.0, _over.position.x - 8.0) - v.position.x - 10.0
-	_naam.toon(_titel, breed_naam, clampf((WIEK - film.slot()) * size.x / _dal.BREED - top + 10.0, 84.0, 114.0))
+	_naam.toon(_titel, breed_naam, clampf((WIEK - film.slot()) * size.x / _dal.BREED - top + 10.0, 84.0, 114.0 if not ruim() else 150.0))
 	_naam.position = Vector2(v.position.x + 10.0, top)
 	if _plekje != null: _plekje.leg(size, v)
 

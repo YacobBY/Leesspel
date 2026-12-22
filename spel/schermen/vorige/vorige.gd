@@ -37,7 +37,9 @@ func begin(g: Dictionary) -> void:
 		af = true
 		nu()
 		return
-	_blad = Bladzij.maak(vorige, minf(size.x - 32.0, 344.0))
+	var breed := minf(size.x - 32.0, vel(344.0))
+	while breed > 344.0 and Bladzij.hoogte(vorige, breed) + 140.0 > v.size.y: breed -= 12.0
+	_blad = Bladzij.maak(vorige, breed)
 	add_child(_blad)
 	_blad.position = Vector2(roundf((size.x - _blad.size.x) * 0.5), minf(v.position.y + 64.0, v.end.y - _blad.size.y - 74.0))
 	_over.name = "overslaan"
@@ -52,8 +54,8 @@ func begin(g: Dictionary) -> void:
 	_verder.text = "Verder"
 	PixelIcoon.op(_verder, "verder")
 	_verder.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_verder.size = Vector2(size.x - 32.0, 54.0)
-	_verder.position = Vector2(16.0, v.end.y - 66.0)
+	_verder.size = Vector2(size.x - 32.0 if not ruim() else vel(), 54.0)
+	_verder.position = Vector2(roundf((size.x - _verder.size.x) * 0.5), v.end.y - 66.0)
 	_verder.pressed.connect(_volgende)
 	add_child(_verder)
 	gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _volgende())

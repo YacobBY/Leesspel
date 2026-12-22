@@ -188,6 +188,10 @@ func kijk(rij_: float, groot := 1.0, kolom := 0.0) -> void:
 func einder() -> float:
 	return position.y + (_dal.position.y + EINDER) * schaal
 
+## De rij waar de wieken boven beginnen, ook in eenheden van boven.
+func wiek() -> float:
+	return position.y + (_dal.position.y + 264.0) * schaal
+
 # ------------------------------------------------------------------ wind en nacht
 
 func zet_wind(sterk: float, in_s := 0.0) -> void:

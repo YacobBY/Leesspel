@@ -35,10 +35,10 @@ static func maak(afl_: String, breed: float, klad := false) -> Bladzij:
 	b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	return b
 
-## Zoveel eenheden per kunstpixel van de foto: een heel aantal schermpixels.
+## Zoveel eenheden per kunstpixel van de foto: een heel aantal schermpixels. Op een tablet is de bladzij breder, en de foto groter.
 static func _maat(breed: float) -> float:
 	var s := maxf(1.0, Hoofd.nu.get_viewport().get_final_transform().get_scale().x) if Hoofd.nu != null else 3.0
-	return maxf(1.0, floorf(minf(PX, (breed - 28.0) / FOTO.x) * s + 0.01)) / s
+	return maxf(1.0, floorf(minf(PX * maxf(1.0, breed / 380.0), (breed - 28.0) / FOTO.x) * s + 0.01)) / s
 
 static func _letter(breed: float) -> int:
 	return MAAT if breed > 220.0 else 16

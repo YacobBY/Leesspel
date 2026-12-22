@@ -11,10 +11,10 @@ const KOP := "Welk verhaal?"
 const NIET_HIER := "Dit verhaal ligt nog niet klaar."
 const RIJ := 78.0
 const TUSSEN := 8.0
-const BREED := 336.0
 const WOLK := ["......####......", ".....######.....", "..##.#######....", ".###########.##.", "################", "################", "################", ".##############."]
 
 var _verhalen: Array = []
+var _breed := 336.0
 var _kop := Label.new()
 var _rijen := {}                       ## id -> Button
 var _vakje: Control
@@ -36,8 +36,9 @@ func begin(g: Dictionary) -> void:
 	hoog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hoog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(hoog)
+	_breed = vel()
 	var v := veilig()
-	var links := roundf((size.x - BREED) * 0.5)
+	var links := roundf((size.x - _breed) * 0.5)
 	var top := v.position.y + 6.0
 	_knop(hoog, "dicht", "", "Rond", Rect2(links, top, 48.0, 48.0), terug)
 	PixelIcoon.op(find_child("dicht", true, false), "weg")
@@ -48,13 +49,13 @@ func begin(g: Dictionary) -> void:
 	_kop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_kop.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_kop.position = Vector2(links + 52.0, top - 6.0)
-	_kop.size = Vector2(BREED - 116.0, 60.0)
+	_kop.size = Vector2(_breed - 116.0, 60.0)
 	hoog.add_child(_kop)
-	_wie = _knop(hoog, "mijn_dier", "", "Rond", Rect2(links + BREED - 60.0, top - 2.0, 60.0, 56.0), _ander_dier)
+	_wie = _knop(hoog, "mijn_dier", "", "Rond", Rect2(links + _breed - 60.0, top - 2.0, 60.0, 56.0), _ander_dier)
 	_verhalen = g.get("verhalen", Hoofd.verhalen())
 	var rol := ScrollContainer.new()                        # zes verhalen passen op 640 hoog; op iets lagers schuift het
 	rol.position = Vector2(links, top + 56.0)
-	rol.size = Vector2(BREED, v.end.y - rol.position.y)
+	rol.size = Vector2(_breed, v.end.y - rol.position.y)
 	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	hoog.add_child(rol)
@@ -83,7 +84,7 @@ func _knop(waar: Control, id: String, tekst: String, soort: String, r: Rect2, do
 
 func _rij(waar: Control, a: Dictionary) -> void:
 	var id := str(a["id"])
-	var k := _knop(waar, "afl_" + id, "", "Zacht", Rect2(0, 0, BREED, RIJ), _tik.bind(id))
+	var k := _knop(waar, "afl_" + id, "", "Zacht", Rect2(0, 0, _breed, RIJ), _tik.bind(id))
 	k.mouse_filter = Control.MOUSE_FILTER_PASS
 	_rijen[id] = k
 	if Platen.heeft("kies", id):
@@ -102,11 +103,11 @@ func _rij(waar: Control, a: Dictionary) -> void:
 	t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	t.position = Vector2(82.0, 4.0)
-	t.size = Vector2(BREED - 82.0 - 56.0, RIJ - 14.0)
+	t.size = Vector2(_breed - 82.0 - 56.0, RIJ - 14.0)
 	k.add_child(t)
 	var teken := _Teken.new()
 	teken.name = "teken"
-	teken.position = Vector2(BREED - 54.0, 6.0)
+	teken.position = Vector2(_breed - 54.0, 6.0)
 	teken.size = Vector2(46.0, RIJ - 18.0)
 	k.add_child(teken)
 

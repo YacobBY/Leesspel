@@ -25,17 +25,17 @@ function gebaar() {
 for (const wat of ['pointerup', 'keydown']) addEventListener(wat, gebaar, { capture: true, passive: true });
 
 // --- Randen: links, boven, rechts, onder, in css-pixels; alleen wat er over de kolom van het spel heen valt.
-const maat = document.createElement('div');
-maat.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)';
-document.body.appendChild(maat);
+const meter = document.createElement('div');
+meter.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)';
+document.body.appendChild(meter);
 let vorige = '';
 function randen() {
-  const { x, b, w } = window.leesSchil.kolom, c = getComputedStyle(maat);
+  const { x, b, w } = window.leesSchil.kolom, c = getComputedStyle(meter);
   const [l, bo, r, o] = [c.paddingLeft, c.paddingTop, c.paddingRight, c.paddingBottom].map((v) => Math.round(parseFloat(v) || 0));
-  const vier = [Math.max(0, l - x), bo, Math.max(0, r - (w - x - b)), o], nu = vier + '|' + b;
+  const vier = [Math.max(0, l - x), bo, Math.max(0, r - (w - x - b)), o], maat = window.leesSchil.eenheden, nu = vier + '|' + b + '|' + maat;
   if (nu === vorige) return;
   vorige = nu;
-  meld('randen', { vier, breed: b });
+  meld('randen', { vier, breed: b, maat });
 }
 addEventListener('resize', () => { randen(); setTimeout(randen, 350); });
 randen();

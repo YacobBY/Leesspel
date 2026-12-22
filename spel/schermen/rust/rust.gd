@@ -18,16 +18,16 @@ func begin(_g: Dictionary) -> void:
 	var por := PratendPortret.new()
 	por.zet("komma", "blij")
 	if por.heeft():
-		por.maat(1.0)
+		por.maat(1.0 if not ruim() else PixelVak.PX)
 		var h := CenterContainer.new()
-		h.custom_minimum_size.y = PratendPortret.HOOG
+		h.custom_minimum_size.y = por.size.y
 		h.add_child(por)
 		por.custom_minimum_size = por.size
 		k.add_child(h)
 	var l := Label.new()
 	l.text = "Wat hebben we al veel gelezen! Zullen we even rusten?"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 268.0
+	l.custom_minimum_size.x = vel(268.0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	k.add_child(l)
 	for q: Array in [["verder_lezen", "Nog even door", ""], ["stoppen", "Tot straks", "Zacht"]]:

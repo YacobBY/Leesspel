@@ -111,7 +111,8 @@ func stand() -> Dictionary:
 func _leg() -> void:
 	var v := veilig()
 	var m := MAAT * PX
-	var s := minf(1.0, minf(v.size.x / m.x, v.size.y / m.y))
+	var s := minf(v.size.x / m.x, v.size.y / m.y)
+	s = minf(1.0, s) if not ruim() or s < 1.0 else heel(s)
 	_boek.scale = Vector2(s, s)
 	_boek.pivot_offset = Vector2(m.x * 0.5, m.y)
 	_boek.position = v.position + Vector2((v.size.x - m.x) * 0.5, v.size.y * 0.5 - m.y * (1.0 - s * 0.5)).round()

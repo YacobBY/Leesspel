@@ -35,6 +35,7 @@ const STAP := 69.0                 ## van vakje tot vakje, bij hoogstens vijf
 const STAP_VOL := 64.0             ## bij meer: dan steekt het zesde vakje er half uit en zie je dat er meer is
 const HOOG_GENOEG := 232.0         ## is er onder het toneel zoveel ruimte, dan staan `kijk` en het molentje op een eigen rij
 const LAAG := 150.0                ## minder ruimte dan dit neemt het paneel niet
+const BALK := 88.0                 ## maar op een staande tablet vult het toneel het scherm: dan is de tas een lage balk van rand tot rand over de onderkant
 const TEKST_S := 60.0              ## zo lang blijft een zin van het maatje hoogstens staan
 const KAST_S := 8.0                ## zo lang blijft de knop van de kast staan
 const RAMMEL_S := 2.6              ## s tussen twee keer rammelen
@@ -52,6 +53,7 @@ var hand := ""                     ## het voorwerp in de hand, of ""
 var _rand_y := 0.0                 ## de bovenrand van de tas
 var _tas_y := 0.0
 var _ruim := true
+var _balk := false
 var _namen: Array[String] = []     ## wat er in de vakjes zit, van links naar rechts
 var _schuif := 0.0                 ## hoever de rij vakjes naar links geschoven is
 var _druk := {}                    ## de vinger op de tas: {id, p, schuif, wat: "" | "rij" | "sleep"}
@@ -61,6 +63,8 @@ var _wip := false
 var _knik := 0.0                   ## s dat het maatje nog knikt
 var _tekst_tot := 0.0
 var _tekst_uit := 0.0              ## dan heeft ook een rustige lezer hem uit; een tik ruimt hem dan op
+var _zeg_x := 90.0
+var _zeg_boven := false
 var _blijft := false               ## de naam van wat je vasthoudt blijft staan
 
 var _tas := Control.new()
@@ -241,12 +245,14 @@ func _leg() -> void:
 	var eind := size.y - r[3]
 	var w := _wereld()
 	var top: float = w.call("onder").position.y if w != null and w.has_method("onder") else size.x * 4.0 / 3.0
-	top = minf(top, eind - LAAG)
-	_ruim = eind - top >= HOOG_GENOEG
-	_rand_y = roundf((top + (86.0 if _ruim else 72.0)) / PX) * PX
-	var tas_y := _rand_y + (20.0 if _ruim else 13.0)
+	_balk = size.x >= Scherm.TABLET and size.x < size.y and eind - top < LAAG
+	top = minf(top, eind - (BALK if _balk else LAAG))
+	_ruim = not _balk and eind - top >= HOOG_GENOEG
+	_rand_y = roundf((top + (0.0 if _balk else 86.0 if _ruim else 72.0)) / PX) * PX
+	var tas_y := _rand_y + (20.0 if _ruim else 13.0 if not _balk else maxf(18.0, 8.0 + (eind - _rand_y - VAK) * 0.5))
 	var midden := Vector2(size.x * 0.5, 0.0)
-	var breed := minf(size.x - 2.0 * MARGE, 5.0 * STAP - 9.0)     # 336 op een telefoon
+	var past := int((size.x - 2.0 * MARGE + 9.0 - (64.0 if _balk else 0.0)) / STAP)      # zoveel vakjes naast elkaar
+	var breed := minf(size.x - 2.0 * MARGE, past * STAP - 9.0 + (64.0 if _balk else 0.0)) if size.x >= Scherm.TABLET else minf(size.x - 2.0 * MARGE, 5.0 * STAP - 9.0)     # 336 op een telefoon
 	var links := midden.x - breed * 0.5
 	_tas.position = Vector2(0.0, _rand_y)
 	_tas.size = Vector2(size.x, size.y - _rand_y)
@@ -264,7 +270,7 @@ func _leg() -> void:
 	else:                                                         # weinig hoogte: het laatste vakje maakt plaats
 		_strook.size = Vector2(breed - 64.0, VAK + STEEK)
 		_kijk.position = Vector2(links + breed - 56.0, tas_y + 2.0)
-		_molen.position = Vector2(links + breed - 56.0, tas_y - 6.0)
+		_molen.position = Vector2(links + breed - 56.0, tas_y - (6.0 if not _balk else -2.0))
 	_kijk.size = Vector2(56, 56)
 	_molen.size = Vector2(56, 56)
 	_lampje.position = Vector2(r[0] + 58.0, r[1] + 10.0)             # het tikvlak is ruimer dan het rondje
@@ -273,8 +279,20 @@ func _leg() -> void:
 	_boven[1].position = Vector2(size.x - r[2] - 112.0, r[1] + 8.0)
 	_boven[2].position = Vector2(size.x - r[2] - 56.0, r[1] + 8.0)
 	_kast.position = Vector2(size.x - r[2] - 64.0, r[1] + 64.0)      # onder de knop van de kaart: daar ligt nooit iets overheen
-	_zeg.zet_plek(links + 78.0, size.x - MARGE - links - 78.0, _rand_y - 8.0)
+	_zeg_x = links + 78.0
+	_zeg_plek()
 	_bouw_rij()
+	_zeg_vrij()
+
+## De wereld wil weten tot waar het toneel vrij is.
+func _zeg_vrij() -> void:
+	var w := _wereld()
+	if w != null and w.has_method("zet_vrij"): w.call("zet_vrij", _rand_y if _balk else INF, _rand_y - 10.0 - _zeg.size.y if _balk and _zeg.visible and not _zeg_boven else INF)
+
+## Naast het maatje. Ligt de tas over het toneel heen, dan hangt de naam van de plek (of van een ding) boven in beeld, tussen de knoppen: daar staat niets.
+func _zeg_plek() -> void:
+	if _balk and _zeg_boven: _zeg.zet_plek(_lampje.position.x + 40.0, _boven[1].position.x - _lampje.position.x - 48.0, _boven[0].position.y, true)
+	else: _zeg.zet_plek(_zeg_x, minf(size.x - MARGE - _zeg_x, 380.0), _rand_y - 8.0)
 
 # ------------------------------------------------------------------ de tas
 
@@ -439,7 +457,10 @@ func tekst() -> String:
 	return _zeg.tekst
 
 func _zet(tekst_: String, wie: String, plaatje := "") -> void:
+	_zeg_boven = wie == "" and hand == ""
+	_zeg_plek()
 	_zeg.zet(tekst_, wie != "", plaatje)
+	_zeg_vrij()
 	_tekst_tot = INF if _blijft else _tijd + TEKST_S
 	_tekst_uit = _tijd + 1.5 + tekst_.split(" ").size()
 	if wie != "": _knik = 0.9
@@ -680,8 +701,10 @@ class Zegvak extends Control:
 	var _breed := 256.0
 	var _onder := 0.0
 	var _h := 0.0
+	var _hangt := false                  ## `onder` is de bovenkant, en het staat in het midden van `breed`
 
-	func zet_plek(x: float, breed: float, onder: float) -> void:
+	func zet_plek(x: float, breed: float, onder: float, hangt := false) -> void:
+		_hangt = hangt
 		_x = x
 		_breed = breed
 		_onder = onder
@@ -710,7 +733,7 @@ class Zegvak extends Control:
 		var b := minf(_breed, ceilf(Stijl.LEES.get_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x) + _in.x + 15.0 + naast)
 		_h = maxf(44.0 if naast == 0.0 else 56.0, ceilf(Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, b - _in.x - 12.0 - naast, maat).y) + _in.y * 2.0)
 		size = Vector2(b, _h)
-		position = Vector2(_x, _onder - _h - (0.0 if _ballon else 6.0))
+		position = Vector2(_x, _onder - _h - (0.0 if _ballon else 6.0)) if not _hangt else Vector2(roundf(_x + (_breed - b) * 0.5), _onder)
 		queue_redraw()
 
 	## Zo breed is het plaatje.

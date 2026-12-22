@@ -34,6 +34,7 @@ var _per_regel := []
 var _snoer: Snoer
 var _rug: Rug
 var _nadert := {}
+var _ballon_hoog := 0.0
 
 func _lees_in(g: Dictionary) -> void:
 	if g.has("figuren"): PratendPortret.figuren.merge(g["figuren"], true)
@@ -83,15 +84,24 @@ func _lees_in(g: Dictionary) -> void:
 		ronde.regel.connect(func(nr: int) -> void: _rug.stap(nr + 1))
 	if not _lied: _bord = LeesBord.maak(_soort, str(g.get("titel", "")), _blad, _teksten, Snoer.HOOG if _snoer != null else 0.0, str(g.get("leeg", "")) == "eerste")
 	if _bord != null:
-		var ballon := 0.0
-		for r in _regels: ballon = maxf(ballon, SpreekBallon.hoogte(r["tekst"], size.x - 2.0 * MARGE))
-		(_bord as LeesBord).krimp(veilig().size.y - LeesRonde.strook_hoogte() - 2.0 * MARGE - 30.0 - ballon)
+		for r in _regels: _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(r["tekst"], _kolombreed()))
+		_pas_bord()
 	elif _soort == "zak": _blad = LeesBord.maak(_soort, "", _blad, _teksten)
 	elif _snoer != null:                 # laag en donker: een donker vlak in het vel
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", PixelVak.maak(Color("4a4468"), Stijl.RAND, Vector2(8, 4), 0))
 		p.add_child(_blad)
 		_blad = p
+
+## Zo groot als het bord hier mag zijn: op een tablet groter, op een laag scherm met kleinere letters.
+func _pas_bord() -> void:
+	var ruimte := veilig().size.y - LeesRonde.strook_hoogte() - 2.0 * MARGE - 30.0 - _ballon_hoog
+	(_bord as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, ruimte - (90.0 if _rug == null else 150.0))
+	(_bord as LeesBord).krimp(ruimte)
+
+func _op_maat() -> void:
+	super()
+	if _bord != null and ruim() != ((_bord as LeesBord).px > PixelVak.PX): _pas_bord()
 
 func _bouw() -> void:
 	super._bouw()

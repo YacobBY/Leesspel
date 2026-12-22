@@ -15,6 +15,11 @@ const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/l
 // waar alles op moet passen; krap = kleiner dan we beloven
 const TOESTELLEN = { telefoon: [360, 780, 3], tabblad: [360, 660, 3], smal: [360, 640, 3], krap: [320, 640, 2], pixel7: [412, 915, 2.625], tablet: [800, 1280, 1.5],
   liggend: [780, 360, 3], laptop: [1366, 768, 1] };
+/** Een toestel uit de lijst, of een maat: 768x1024 of 768x1024@2 (dpr; anders 2 voor een tablet en 3 voor een telefoon). */
+function toestelmaat(naam) {
+  const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(naam);
+  return m ? [+m[1], +m[2], +(m[3] || (+m[1] < 560 ? 3 : 2))] : TOESTELLEN[naam];
+}
 const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms));
 for (const sein of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(sein, () => process.exit(143));      // Playwright ruimt bij `exit` zijn browsers op
 
@@ -35,7 +40,7 @@ async function start(o = {}) {
   if (chroom && o.mond) args.push('--autoplay-policy=no-user-gesture-required');
   // %noloop: anders begint de opname telkens opnieuw en wordt het nooit stil
   if (o.wav) args.push('--use-file-for-fake-audio-capture=' + path.resolve(o.wav) + '%noloop');
-  const [b, h, dpr] = TOESTELLEN[o.toestel || 'telefoon'], laptop = o.toestel === 'laptop';
+  const [b, h, dpr] = toestelmaat(o.toestel || 'telefoon'), laptop = o.toestel === 'laptop';
   const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: true, ...(o.browser === 'firefox' ? {} : { isMobile: !laptop }),
     ...(laptop || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
     permissions: o.mic === false || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };

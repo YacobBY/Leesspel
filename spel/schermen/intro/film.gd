@@ -27,6 +27,7 @@ const DICHTBIJ := 2.0                  ## van dichtbij is alles precies twee kee
 const MOLEN := 345.0                   ## de rij die daarbij midden in beeld komt
 const BIJ_JOU := 108.0                 ## de kolom links als we bij jou en je tas kijken
 const WOLKEN := [-24.0, 190.0, 128.0, 20.0, 176.0]      ## zo beginnen de wolken; als de wind op is hangt er geen voor de maan
+const WIEK := 254.0                    ## op een scherm van 3 bij 4 (een tablet): liever wat minder heuvel dan een molen zonder wieken
 const HOOG_IN := 118.0                 ## zoveel hoger begint de camera
 const PALEN := [Vector2(20, 513), Vector2(251, 509)]
 ## Per vlieger: het paaltje, waar hij neerploft, waar hij vliegt (x, en welk deel van de lucht), welk doek, hoeveel lintjes.
@@ -127,6 +128,9 @@ func leg(hoog: float) -> void:
 
 ## De bovenste rij van het slotbeeld. Op een heel hoog scherm liever meer lucht dan nog een stuk heuvel.
 func slot() -> float:
+	if dal._breed >= Scherm.TABLET:                          # het blad is hier hoger dan wat er onder 4/3 van de breedte over is: jij en je tas staan er net boven, als de molen dan ook nog past
+		var rij: float = HELD.y + 8.0 - (_hoog - 180.0 / dal.schaal)
+		if rij > SLOT and rij < 205.0: return rij
 	return minf(SLOT, dal.HEUVEL + dal.HEUVEL_HOOG - _hoog)
 
 ## De bovenste rij van de gewone camera: de heuvelrand net boven de strook met de zin.
@@ -142,7 +146,7 @@ func _bij_jou() -> float:
 	return HELD.y - (_hoog - STROOK) / DICHTBIJ * 0.70
 
 func _basis() -> float:
-	return 494.0 + ONDER + STROOK - _hoog
+	return minf(494.0 + ONDER + STROOK - _hoog, WIEK)
 
 func _lucht(deel: float) -> float:
 	return lerpf(_basis(), dal.EINDER, deel)

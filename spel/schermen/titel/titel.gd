@@ -13,6 +13,7 @@ const DIEREN := ["hond", "poes", "konijn", "vos"]
 const VRAAG := "Wil je dit spel bewaren?"
 const MijnSpellen := preload("res://schermen/spellen/spellen.gd")
 const KNOP_VOL := Vector2(58.0, 60.0)      ## zoveel ruimte neemt die knop in de hoek (web/shell.html, #vol)
+const MOLEN_RECHTS := 122.0              ## in kunstpixels: tot hier komen de wieken
 const FEEST := "aflevering1"             ## het strandfeest dat je nog eens mag bekijken
 
 var _dal: DalBeeld = DalBeeld.new()
@@ -53,7 +54,7 @@ func begin(_gegevens: Dictionary) -> void:
 		var v := _knop(_onder, "verder", "Verder als " + Staat.wie["naam"] if kiezen and Staat.wie.get("naam", "") != "" else "Verder spelen", "", 64.0, func() -> void: Hoofd.nu.begin_verhaal())
 		for maat in range(22, 14, -1):                                       # een lange naam wordt iets kleiner
 			v.add_theme_font_size_override("font_size", maat)
-			if v.get_combined_minimum_size().x <= 312.0: break
+			if v.get_combined_minimum_size().x <= vel(312.0): break
 	if naast != null:
 		naast.add_theme_constant_override("separation", 12)
 		naast.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,6 +83,18 @@ func begin(_gegevens: Dictionary) -> void:
 		var f := _knop(rij, "feest", "Het feest", "Zacht", 48.0, _naar_feest)
 		f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		f.add_theme_font_size_override("font_size", 16)
+	var los := _onder.get_node_or_null("kies") as Button
+	if ruim() and size.y < 800.0 and los != null and los.theme_type_variation == "Zacht" and _onder.get_child_count() > 2:      # een tablet is laag en breed: een rij minder, dan is er meer dal te zien
+		_onder.remove_child(los)
+		rij.add_child(los)
+		rij.move_child(los, 0)
+		los.custom_minimum_size.y = 52.0
+		los.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		los.add_theme_font_size_override("font_size", 16)
+		if rij.get_combined_minimum_size().x > vel(312.0):
+			rij.remove_child(los)
+			_onder.add_child(los)
+			_onder.move_child(los, rij.get_index())
 	_dal.vlaagt.connect(_naam.vlaag)
 	resized.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
@@ -103,18 +116,24 @@ func _knop(waar: Control, id: String, tekst: String, soort: String, hoog: float,
 
 func _leg() -> void:
 	var v := veilig()
-	_onder.size = Vector2(312.0, 0.0)
-	_onder.size = Vector2(312.0, _onder.get_combined_minimum_size().y)
-	_onder.position = Vector2(roundf((size.x - 312.0) * 0.5), v.end.y - _onder.size.y - 20.0)
+	var knop := vel(312.0)
+	_onder.size = Vector2(knop, 0.0)
+	_onder.size = Vector2(knop, _onder.get_combined_minimum_size().y)
+	_onder.position = Vector2(roundf((size.x - knop) * 0.5), v.end.y - _onder.size.y - 20.0)
 	_dal.leg(size.x, size.y, _onder.position.y - 74.0)
 	var top := v.position.y + (14.0 if size.y < 700.0 else 30.0)
-	var breed := minf(size.x - 24.0, 336.0)
-	_naam.toon(_titel, breed, clampf(_dal.einder() - top - 64.0, 84.0, 128.0))
+	var breed := minf(size.x - 24.0, vel())
+	var hoogst := 128.0 if not ruim() else 176.0
+	_naam.toon(_titel, breed, clampf(_dal.einder() - top - 64.0, 84.0, hoogst))
 	if _naam.eerste_regel() * 0.5 > size.x * 0.5 - KNOP_VOL.x and top < v.position.y + KNOP_VOL.y:      # rechtsboven legt de pagina haar knop "volledig scherm"
 		top = v.position.y + KNOP_VOL.y
-		_naam.toon(_titel, breed, clampf(_dal.einder() - top - 64.0, 84.0, 128.0))
+		_naam.toon(_titel, breed, clampf(_dal.einder() - top - 64.0, 84.0, hoogst))
 	_naam.wind = 1.0 if _dal.waait else 0.0
 	_naam.position = Vector2(roundf((size.x - _naam.size.x) * 0.5), top)
+	if ruim() and top + _naam.size.y > _dal.wiek() + 8.0:      # weinig lucht: dan staat de naam rechts van de molen
+		var links := MOLEN_RECHTS * _dal.schaal
+		_naam.toon(_titel, size.x - KNOP_VOL.x - links, clampf(_dal.einder() - top - 40.0, 84.0, 150.0))
+		_naam.position = Vector2(roundf(links + (size.x - KNOP_VOL.x - links - _naam.size.x) * 0.5), top)
 
 ## De dieren zitten in een groot vel. Eerst staat de titel er, dan pas halen wij dat op.
 func _haal_dieren(wie: String) -> void:

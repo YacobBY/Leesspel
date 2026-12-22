@@ -130,12 +130,11 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     } else sliep.forEach(function (c) { if (c.state !== 'closed') c.resume().catch(function () {}); });
   });
 }());
-// Waar het spel staat en hoe scherp het is. Godot volgt de maat die het canvas hier krijgt (canvasResizePolicy 0).
-//  - Een telefoon: het hele venster. Breder dan dat: een staande kolom van 360 x 780 eenheden, zo groot als de hoogte toelaat; is het
-//    venster laag, dan liever 360 x 640 en grotere letters.
-//  - Het canvas is een heel aantal keer 270 pixels breed (de wereld is 270 kunstpixels), dus elke kunstpixel is even groot; de browser
-//    zet het daarna met verzachten op maat. Op een scherm van 1080 breed is het precies een op een.
-//  - Hoogstens 3 pixels per css-pixel, en nooit breder dan 1080. ?scherp=2 is minder werk voor het toestel, en laat meer over voor het oor.
+// Waar het spel staat, hoe breed het is in eenheden (Hoofd neemt `eenheden` over) en hoe scherp. Godot volgt de maat van het canvas (canvasResizePolicy 0).
+//  - Rechtop: het hele venster. Een telefoon is 360 eenheden breed, een tablet (vanaf 560 css-pixels) 480, 540 of 600: dan past er meer naast elkaar.
+//  - Liggend of bijna vierkant: een staande kolom van 360 x 780 eenheden; is het venster laag, dan liever 360 x 640 en grotere letters.
+//  - Het canvas is `keer` x 270 kunstpixels breed, en ook een kunstpixel van een knop (4/3 eenheid) is een heel aantal: elke pixel is even groot.
+//  - Hoogstens 3 pixels per css-pixel en 3,6 miljoen in totaal. ?scherp=2 is minder werk voor het toestel.
 //  - Een liggende telefoon: de kaart "Draai je telefoon"; het spel houdt zijn maat.
 (function () {
   var c = document.getElementById('canvas'), wortel = document.documentElement;
@@ -148,18 +147,24 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       if (dwars && window.LeesBrug) LeesBrug.evenWeg();
     }
     if (dwars) { if (c.style.width) return; var t = w; w = h; h = t; }
-    var kolom = w > h * 0.6, b = kolom ? Math.floor(Math.max(h * 360 / 780, Math.min(360, h * 360 / 640))) : w;
-    var keer = Math.min(4, Math.max(1, Math.ceil(b * Math.min(grens, window.devicePixelRatio || 1) / 270 - 0.05))), pb = 270 * keer, ph = Math.round(h * pb / b);
+    var staand = w <= h, b = staand ? Math.min(w, Math.floor(h * 0.84)) : Math.floor(Math.max(h * 360 / 780, Math.min(360, h * 360 / 640)));
+    var kolom = b < w, echt = b * Math.min(grens, window.devicePixelRatio || 1), keer, breed = 360;
+    if (staand && b >= 560) {
+      keer = echt <= 900 ? 3 : echt <= 1300 && h * 480 / b >= 640 ? 4 : 1620 * 1620 * h / b <= 3.6e6 && echt > 1300 ? 6 : 5;
+      breed = { 3: 540, 4: 480, 5: 600, 6: 540 }[keer];
+    } else keer = Math.min(4, Math.max(1, Math.ceil(echt / 270 - 0.05)));
+    var pb = 270 * keer, ph = Math.round(h * pb / b);
     wortel.classList.toggle('kolom', kolom);
     c.style.left = Math.floor((w - b) / 2) + 'px'; c.style.top = '0px';
     c.style.width = b + 'px'; c.style.height = h + 'px';
     if (c.width !== pb || c.height !== ph) { c.width = pb; c.height = ph; }
     leesSchil.kolom = { x: Math.floor((w - b) / 2), b: b, h: h, w: w };
+    leesSchil.eenheden = breed;
     wortel.style.setProperty('--rand', (kolom ? leesSchil.kolom.x : 60) + 'px');
-    // het wachtvel: de heuvelrand komt waar titel.gd hem ook zet, boven twee knoppen
-    var v = document.getElementById('wacht').style, hoog = h * 270 / b;
+    // het wachtvel: de heuvelrand waar titel.gd hem zet, 218 eenheden van onder
+    var v = document.getElementById('wacht').style, hoog = h * 270 / b, een = 270 / Math.max(breed, 640 * b / h);
     v.setProperty('--a', b / 270); v.setProperty('--x', leesSchil.kolom.x + 'px'); v.setProperty('--b', b + 'px');
-    v.setProperty('--y', Math.min(0, Math.max(hoog - 760, Math.round(hoog - 163.5) - 494)));
+    v.setProperty('--y', Math.min(0, Math.max(hoog - 760, Math.round(hoog - 218 * een) - 494)));
   };
   leesSchil.leg();
   window.addEventListener('resize', function () { leesSchil.leg(); setTimeout(leesSchil.leg, 300); });       // iOS weet de nieuwe maat pas later

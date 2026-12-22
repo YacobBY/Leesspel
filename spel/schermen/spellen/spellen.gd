@@ -11,7 +11,6 @@ const Speldier := preload("res://schermen/spellen/speldier.gd")
 const TEKST := {"vanzelf": "Alles wordt vanzelf bewaard.", "acht": "Er zijn al acht spellen. Gooi er eerst een weg.", "toestel": "Dat past niet meer op dit toestel. Vraag een groot mens.",
 	"kopie": "De kopie staat erbij.", "weg": "Weg. Een groot mens kan het nog halen.", "leeg": "Er is nog geen spel.", "stuk": "Dit spel kan ik niet lezen.", "niet_hier": "Dat verhaal is hier nog niet.", "even": "Even wachten.",
 	"is_kopie": "Dit is een kopie. Speel je hier verder, dan gaat de kopie mee."}
-const BREED := 324.0
 
 var _lijst := ScrollContainer.new()
 var _kolom := VBoxContainer.new()
@@ -37,7 +36,11 @@ static func maak_nieuw() -> String:
 		return "toestel"
 	return "ja"
 
+## Zo breed is alles hier.
+var _breed := 324.0
+
 func begin(g: Dictionary) -> void:
+	_breed = vel(324.0)
 	var vel := Panel.new()
 	vel.add_theme_stylebox_override("panel", Gesprek.Vel.new())
 	vel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,26 +74,27 @@ func begin(g: Dictionary) -> void:
 	_zegt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_zegt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_zegt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_zegt.custom_minimum_size.x = BREED                         # anders rekent het zijn hoogte eerst zonder breedte uit
+	_zegt.custom_minimum_size.x = _breed                         # anders rekent het zijn hoogte eerst zonder breedte uit
 	add_child(_zegt)
 	resized.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	_toon_lijst(str(g.get("zeg", "")))
 
 func _leg() -> void:
+	_breed = vel(324.0)
 	var v := veilig()
-	var links := roundf((size.x - BREED) * 0.5)
+	var links := roundf((size.x - _breed) * 0.5)
 	_kop.position = Vector2(links, v.position.y + 12.0)
-	_kop.size = Vector2(BREED - 50.0, 36.0)
+	_kop.size = Vector2(_breed - 50.0, 36.0)
 	_dicht.position = Vector2(size.x - 54.0, v.position.y + 8.0)
-	_nieuw.size = Vector2(BREED, 58.0)
+	_nieuw.size = Vector2(_breed, 58.0)
 	_nieuw.position = Vector2(links, v.end.y - 58.0 - 14.0)
-	_zegt.size = Vector2(BREED, 44.0)
+	_zegt.size = Vector2(_breed, 44.0)
 	_zegt.position = Vector2(links, (_nieuw.position.y if _id == "" else v.end.y - 10.0) - 48.0)
 	_lijst.position = Vector2(links, v.position.y + 62.0)
-	_lijst.size = Vector2(BREED, _zegt.position.y - 4.0 - _lijst.position.y)
+	_lijst.size = Vector2(_breed, _zegt.position.y - 4.0 - _lijst.position.y)
 	_een.position = _lijst.position
-	_een.size = Vector2(BREED, 0.0)
+	_een.size = Vector2(_breed, 0.0)
 
 func _zeg(wat: String) -> void:
 	_zegt.text = TEKST.get(wat, "")

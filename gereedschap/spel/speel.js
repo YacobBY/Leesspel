@@ -136,6 +136,7 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
     if (vlag('alleen-eind')) await foto('eind');
   } catch (e) { reden = e.message.split('\n')[0]; await foto('FOUT').catch(() => {}); }
   if (!reden && spel.fouten.length) reden = `${spel.fouten.length} consolefouten, eerste: ${spel.fouten[0]}`;
+  if (!reden && spel.regels.some((x) => x.r.includes('melding=Het spel viel'))) reden = 'de grafische kaart liet los (te druk?): dit zijn geen foto\'s van het spel';
   await Promise.race([spel.sluit(), wacht(4000)]);
   console.log(reden ? `SPEEL FOUT: ${reden}` : 'SPEEL GOED');
   process.exit(reden ? 1 : 0);
