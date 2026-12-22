@@ -30,7 +30,7 @@
  ],
  "grapjes":[
   {"id":"kristal","ding":"kristal","geluid":"kristal","doet":[{"beeld":"kristal#1","ms":380},{"geluid":"kristal"},{"beeld":"kristal#2","ms":380},{"geluid":"kristal"},{"beeld":"kristal#3","ms":380},{"geluid":"tover"},{"deeltjes":"noot"},{"beeld":"kristal#4","ms":750},{"beeld":"kristal#0","ms":100}]},
-  {"id":"vleermuis","ding":"vleermuis","vlak":[78,20,98,44],"geluid":"vleugels","zin":"Hee, jij staat op je kop!","doet":[{"beeld":"vleermuis#2","ms":450},{"beeld":"vleermuis#3","ms":600},{"geluid":"giechel"},{"beeld":"vleermuis#5","ms":220},{"beeld":"vleermuis#3","ms":220},{"beeld":"vleermuis#5","ms":600},{"beeld":"vleermuis#4","ms":280},{"beeld":"vleermuis#2","ms":500},{"beeld":"vleermuis#0","ms":100}]},
+  {"id":"vleermuis","ding":"vleermuis","vlak":[78,20,98,44],"geluid":"vleugels","zin":"Hé, jij staat op je kop!","doet":[{"beeld":"vleermuis#2","ms":450},{"beeld":"vleermuis#3","ms":600},{"geluid":"giechel"},{"beeld":"vleermuis#5","ms":220},{"beeld":"vleermuis#3","ms":220},{"beeld":"vleermuis#5","ms":600},{"beeld":"vleermuis#4","ms":280},{"beeld":"vleermuis#2","ms":500},{"beeld":"vleermuis#0","ms":100}]},
   {"id":"tekening","ding":"tekening","geluid":"vlieger","doet":[{"beeld":"tekening#1","ms":260},{"beeld":"tekening#2","ms":220},{"beeld":"tekening#3","ms":220},{"beeld":"tekening#4","ms":240},{"beeld":"tekening#5","ms":480},{"beeld":"tekening#4","ms":240},{"beeld":"tekening#2","ms":200},{"geluid":"plof"},{"deeltjes":"stof"},{"beeld":"tekening#0","ms":100}]},
   {"id":"olm","ding":"olm","vlak":[104,174,40,36],"geluid":"bubbel","doet":[{"beeld":"olm#1","ms":350},{"schuif":[10,2],"ms":600},{"beeld":"olm#2","ms":260},{"beeld":"olm#3","ms":800},{"geluid":"spetter"},{"beeld":"olm#4","ms":450},{"deeltjes":"druppel"},{"geluid":"giechel"},{"beeld":"olm#5","ms":1000},{"beeld":"olm#2","ms":160},{"geluid":"plonsje"},{"beeld":"olm#1","ms":160},{"beeld":"olm#0","ms":100}]},
   {"id":"kopje","ding":"kopje","geluid":"pot","doet":[{"schud":1},{"beeld":"kopje#1","ms":500},{"beeld":"kopje#2","ms":300},{"schuif":[6,0],"ms":450},{"beeld":"kopje#3","ms":250},{"schuif":[6,0],"ms":450},{"beeld":"kopje#4","ms":700},{"geluid":"oei"},{"beeld":"kopje#5","ms":350},{"geluid":"pot"},{"beeld":"kopje#0","ms":600},{"beeld":"kopje#1","ms":100},{"schuif":[-12,0],"ms":900},{"beeld":"kopje#0","ms":100}]},
@@ -44,5 +44,5 @@
   {"id":"bij_de_gang","x":66,"z":22,"y":0,"achter":""},
   {"id":"bij_kopje","x":108,"z":126,"y":0,"achter":"kopje"}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[179,114,210],[179,166,96],[245,125,34],[113,56,22]]}
+ "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[179,114,210,"#c2e8d6"],[179,166,96,"#c2e8d6"],[245,125,34],[113,56,22]]}
 }

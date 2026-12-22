@@ -21,7 +21,7 @@ func gegevens() -> Dictionary:
 			{"id": "kristal", "ding": "kristal", "geluid": "kristal",
 				"doet": [{"beeld": "kristal#1", "ms": 380}, {"geluid": "kristal"}, {"beeld": "kristal#2", "ms": 380}, {"geluid": "kristal"}, {"beeld": "kristal#3", "ms": 380}, {"geluid": "tover"}, {"deeltjes": "noot"}, {"beeld": "kristal#4", "ms": 750}, {"beeld": "kristal#0", "ms": 100}]},
 			# wie hangt hier nu verkeerd om?
-			{"id": "vleermuis", "ding": "vleermuis", "vlak": [78, 20, 98, 44], "geluid": "vleugels", "zin": "Hee, jij staat op je kop!",
+			{"id": "vleermuis", "ding": "vleermuis", "vlak": [78, 20, 98, 44], "geluid": "vleugels", "zin": "Hé, jij staat op je kop!",
 				"doet": [{"beeld": "vleermuis#2", "ms": 450}, {"beeld": "vleermuis#3", "ms": 600}, {"geluid": "giechel"}, {"beeld": "vleermuis#5", "ms": 220}, {"beeld": "vleermuis#3", "ms": 220}, {"beeld": "vleermuis#5", "ms": 600}, {"beeld": "vleermuis#4", "ms": 280}, {"beeld": "vleermuis#2", "ms": 500}, {"beeld": "vleermuis#0", "ms": 100}]},
 			# de tekening leeft: de vlieger neemt het hondje mee
 			{"id": "tekening", "ding": "tekening", "geluid": "vlieger",
