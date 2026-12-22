@@ -24,15 +24,15 @@ computerstem die voorleest (`gereedschap/spel/bezoek.js`).
 
 | lijn | er is iets te zien | de titel staat er | het oor is wakker | het kind leest de eerste zin voor |
 |---|---|---|---|---|
-| 40 Mbit | 0,4 s | 7 s | 17 s | na 50 s, met de stem |
-| 10 Mbit | 0,3 s | 14 s | 48 s | na 57 s, met de stem |
-| 10 Mbit, film overgeslagen | 0,3 s | 14 s | 48 s | na 50 s, met de stem; eerst 20 s in het speelplekje |
+| 40 Mbit | 0,4 s | 8 s | 17 s | na 56 s, met de stem |
+| 10 Mbit | 0,6 s | 16 s | 50 s | na 64 s, met de stem |
+| 10 Mbit, film overgeslagen | 0,4 s | 16 s | 50 s | na 51 s, met de stem; eerst 15 s in het speelplekje |
 
 Door de automatische speler uitgespeeld, met het echte oor en kunstmatige
 stemmen. Sinds 22 december spelen er ook echte kinderen mee; wat zij merken wordt
 verwerkt. De keuze, de film en de dierentaal heeft nog geen kind geprobeerd.
 
-Het eerste bezoek haalt 12,6 MB op, met de spraakherkenning erbij 51,2 MB; een
+Het eerste bezoek haalt 12,6 MB op, met de spraakherkenning erbij 51,3 MB; een
 heel verhaal voegt daar 0,9 MB aan toe. Op de pc gebruikt het spel hoogstens 531 MB
 geheugen, met het oor 750 MB. Dat kan doordat het een eigen, kleinere bouw van Godot
 gebruikt. Het werkt in Chrome, Firefox en Safari, op telefoon, tablet en computer,

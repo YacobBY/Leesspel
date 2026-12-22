@@ -107,13 +107,13 @@ echte kinderen het die ochtend speelden. De keuringsopnames (12 andere kinderen)
 
 | | eerst | nu |
 |---|---|---|
-| **Een bord, het kind leest alleen het begin, regel 1, of regel 1 en 3.** Er kleurt een woord verderop dat het niet las: echte kinderen, afstellen / keuring | 65 / 67 % | AFST / 1 % |
+| **Een bord, het kind leest alleen het begin, regel 1, of regel 1 en 3.** Er kleurt een woord verderop dat het niet las: echte kinderen, afstellen / keuring | 65 / 67 % | 3 / 1 % |
 | ... de borden van aflevering 1, kunstmatige stemmen | 47 % | 2 van 154 |
 | ... het hele bord gelezen: afgerond voor het laatste woord, keuring | 31 % | 3 % |
 | **2, 3 of 4 s stil voor het laatste woord:** afgerond voor het dat las. Echte kinderen, keuring | 73 / 87 / 100 % | 8 / 11 / 18 % |
 | ... keuzezinnen van aflevering 1, kunstmatige stemmen | 79 / 100 / 100 % | 8 / 13 / 16 % |
 | ... het laatste woord komt nooit, en kleurt toch: keuring / kunstmatig | 15 / 11 % | 1 / 1 % |
-| **"het" gelezen waar "de" staat** (en zo voort): kleurt toch. Echte kinderen, afstellen / keuring | 88 / 93 % | LIDA / 10 % |
+| **"het" gelezen waar "de" staat** (en zo voort): kleurt toch. Echte kinderen, afstellen / keuring | 88 / 93 % | 15 / 10 % |
 | ... keuzezinnen van aflevering 1, kunstmatige stemmen | 100 % | 9 % |
 | **Gewoon gelezen:** woorden die kleuren, afstellen / keuring | 93,9 / 95,3 % | 94,8 / 95,0 % |
 | ... alleen de lidwoorden | 93 / 98,5 % | 91 / 93 % |
