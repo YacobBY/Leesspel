@@ -9,8 +9,8 @@ ander soort spel.
 https://yacobby.github.io/Leesspel/spel/ .** 24 plekken, vijftien sprekende
 dieren met een ingesproken stem, drie mogelijke daders en 384 varianten. Door
 de automatische speler uitgespeeld, met het echte oor en kunstmatige stemmen,
-en nagekeken door drie keurders. Nog niet op een telefoon en niet door een kind
-geprobeerd.
+en nagekeken door drie keurders. Sinds 22 december
+spelen er ook echte kinderen mee; wat zij merken wordt verwerkt.
 
 Het eerste bezoek haalt 10,9 MB op, met de spraakherkenning erbij 49,5 MB. Op
 de pc gebruikt het spel na de start 538 MB geheugen, met het oor 780 MB. Dat
