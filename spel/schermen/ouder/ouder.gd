@@ -70,10 +70,14 @@ func _vul() -> void:
 			lijn.punten = o["tempo"]
 			_tekst(a, "Woorden per minuut, per week. Alleen om je kind met zichzelf te vergelijken:")
 			a.add_child(lijn)
+	var w := _vak("Wat is dit voor spel?")
+	_tekst(w, "Een verhaal om hardop voor te lezen, voor kinderen van eind groep 4 (AVI E4) en iedereen die dat ongeveer leest.")
+	_tekst(w, "Een verhaal duurt ongeveer 20 tot 40 minuten. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")
 	var e := _vak("Instellingen")
 	for s: Array in SCHAKELS: _schakel(e, s[0], s[1], s[2])
 	var f := _vak("De microfoon")
 	_mic_tekst = _tekst(f, mic_uitleg())
+	_tekst(f, "Hoort het spel je kind niet goed? Een stille kamer helpt, en het toestel op een armlengte. Na twee keer gaat het verhaal vanzelf door, en een zin aantikken mag ook: na even wachten staat er een handje naast het oor.")
 	_knop(f, "microfoon_opnieuw", "Vraag het opnieuw", _mic_opnieuw)
 	if not o["woorden"].is_empty():
 		var b := _vak("Leuk om samen te lezen")
@@ -125,7 +129,7 @@ static func _zinnen(n: int) -> String:
 
 static func _zoveel(zinnen: int, s: int) -> String:
 	if zinnen == 0: return "nog niets"
-	return _zinnen(zinnen) + (", samen %d minuten" % roundi(s / 60.0) if s >= 90 else ", ongeveer een minuut" if s >= 30 else "")
+	return _zinnen(zinnen) + (", samen %d minuten voorlezen" % roundi(s / 60.0) if s >= 90 else ", ongeveer een minuut voorlezen" if s >= 30 else "")
 
 ## Woorden per minuut per week, oud naar nieuw. Leeg zolang er nog te weinig gelezen is om iets te zeggen.
 static func _tempo(dagen: Dictionary) -> Array[int]:
@@ -223,7 +227,7 @@ func _tik_wis() -> void:
 	if _wis.name == &"wis":
 		_wis.name = "wis_ja"
 		_wis.text = "Zeker weten? Tik nog eens."
-		_wis.add_theme_color_override("font_color", Stijl.GELEZEN)
+		_wis.add_theme_color_override("font_color", Stijl.LET_OP)
 		return
 	Staat.wis_alles()
 	Hoofd.nu.stop_verhaal()

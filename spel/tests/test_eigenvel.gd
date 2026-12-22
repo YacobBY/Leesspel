@@ -11,13 +11,15 @@ func _eigen(map: String) -> Array:
 	for f in DirAccess.get_files_at("res://beeld/" + map): if f.ends_with(".json"): uit.append(f.get_basename())
 	return uit
 
-func test_gewone_dieren_blijven_uit_het_gewone_vel_komen() -> void:
-	waar(Platen.dier("vos").tex.atlas.get_size() == Platen._textuur("res://beeld/dieren.png").get_size(), "de vos komt uit dieren.png")
+func test_elk_dier_in_een_pak_heeft_een_eigen_vel() -> void:
+	waar(Platen.heeft("dieren", "vos@schipper/rust/0") and Platen.dier("vos", "rust", 0, "schipper").tex.atlas != Platen.dier("vos").tex.atlas, "elk pak een eigen vel")
+	waar(Platen.dier("vos", "wuifA", 0, "zeemeermin") != null, "een pak dat er niet is: dan het dier zelf")
+	waar(Platen.heeft("dieren", "vlinder/vliegA/0") and Platen.plaat("dieren", "vlinder/vliegA/0").tex.atlas == Platen._textuur("res://beeld/dieren.png"), "de beestjes staan samen")
 	waar(not Platen.heeft("dieren", "eenhoorn/rust/0"), "wat niet bestaat blijft weg")
-	waar(Platen.loop("vos", [1, 2, 3]) == [1, 2, 3], "geen eigen vel: het tempo van dier.gd")
+	waar(Platen.loop("eenhoorn", [1, 2, 3]) == [1, 2, 3], "zonder vel: het tempo dat je meegeeft")
 
 func test_elk_eigen_vel_is_compleet() -> void:
-	for id: String in _eigen("dieren"):
+	for id: String in _eigen("dieren").filter(func(n: String) -> bool: return not n in ["hond", "poes", "konijn", "gans", "vos", "kangoeroe", "egel", "muis", "vogel", "uil"] and not n.contains("@")):
 		waar(not JSON.parse_string(FileAccess.get_file_as_string("res://beeld/dieren.json"))["platen"].has(id + "/rust/0"), id + " staat niet ook in dieren.png")
 		for h: String in HOUDINGEN: for r in 4: waar(Platen.heeft("dieren", "%s/%s/%d" % [id, h, r]), "%s: %s in richting %d" % [id, h, r])
 		waar(Platen.dier(id, "loopA", 3).tex.atlas != null, id + ": het beeld laadt")
@@ -31,4 +33,7 @@ func test_elk_eigen_vel_is_compleet() -> void:
 			waar(Platen.heeft("portretten", "%s/%s/%s" % [id, g, m]), "%s: portret %s %s" % [id, g, m])
 	Platen.vergeet_dieren()
 	waar(not Platen._atlassen.keys().any(func(k: String) -> bool: return k.begins_with("res://beeld/dieren/")), "eigen vellen gaan uit het geheugen")
-	waar(Platen.heeft("dieren", "vos/rust/0"), "de gewone dieren blijven")
+	waar(Platen.heeft("dieren", "vos/rust/0"), "en komen vanzelf terug")
+	Platen.dier("hond", "rust", 0, "speler")
+	Platen.vergeet_dieren(["hond@speler"])
+	waar(Platen._texturen.has("res://beeld/dieren/hond@speler.png") and not Platen._atlassen.has("res://beeld/dieren/vos"), "wie blijft staan houdt zijn vel")

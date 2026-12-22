@@ -20,6 +20,9 @@ var praat := false:
 	set(w):
 		if w and not praat: _mond = 0.0
 		praat = w
+## Het kind leest voor: het dier komt een stukje omhoog en houdt zijn ogen open.
+var luistert := false
+var _rek := 0.0                  ## kunstpixels omhoog, door luisteren
 var _plaat := TextureRect.new()
 var _tijd := 0.0
 var _mond := 0.0
@@ -69,7 +72,8 @@ func _process(delta: float) -> void:
 	_tijd += delta
 	_mond += delta
 	_knipper -= delta
-	if _knipper < -0.12: _knipper = randf_range(2.8, 4.8)
+	if _knipper < -0.12 or luistert and _knipper < 0.0: _knipper = randf_range(2.8, 4.8)
+	_rek = move_toward(_rek, 4.0 if luistert else 0.0, delta * 30.0)
 	_teken()
 
 func _teken() -> void:
@@ -85,4 +89,4 @@ func _teken() -> void:
 	_plaat.texture = q.tex
 	_plaat.size = q.maat() * _pixel
 	var adem := 1.0 if (stand is int and stand > 0) or (not praat and fmod(_tijd, 2.4) > 1.5) else 0.0
-	_plaat.position = Vector2(0, -roundf(_op + adem) * _pixel)
+	_plaat.position = Vector2(0, -roundf(_op + adem + _rek) * _pixel)

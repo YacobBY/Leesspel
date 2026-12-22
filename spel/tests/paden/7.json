@@ -73,19 +73,6 @@
   {
    "zet": "praat bol@bakkerij",
    "vlaggen": [
-    "raadsel_gelezen",
-    "spoor_afdruk",
-    "zak_neer"
-   ],
-   "tas": [
-    "emmer",
-    "meel"
-   ],
-   "gesprek": "bol.hub"
-  },
-  {
-   "zet": "kies bol.hub.geef",
-   "vlaggen": [
     "koek_klaar",
     "raadsel_gelezen",
     "regel1",
@@ -104,35 +91,6 @@
     "raadsel_gelezen",
     "regel1",
     "spoor_afdruk",
-    "zak_neer"
-   ],
-   "tas": [
-    "emmer"
-   ],
-   "gesprek": "roest.hub"
-  },
-  {
-   "zet": "weg roest",
-   "vlaggen": [
-    "koek_klaar",
-    "raadsel_gelezen",
-    "regel1",
-    "spoor_afdruk",
-    "zak_neer"
-   ],
-   "tas": [
-    "emmer"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "praat roest@haven",
-   "vlaggen": [
-    "koek_klaar",
-    "raadsel_gelezen",
-    "regel1",
-    "spoor_afdruk",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -143,27 +101,11 @@
   {
    "zet": "praat dommel@vuurtoren",
    "vlaggen": [
-    "koek_klaar",
-    "raadsel_gelezen",
-    "regel1",
-    "spoor_afdruk",
-    "vis_gekregen",
-    "zak_neer"
-   ],
-   "tas": [
-    "vis"
-   ],
-   "gesprek": "dommel.hub"
-  },
-  {
-   "zet": "kies dommel.hub.geef",
-   "vlaggen": [
     "fles_gepakt",
     "koek_klaar",
     "raadsel_gelezen",
     "regel1",
     "spoor_afdruk",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -179,7 +121,6 @@
     "raadsel_gelezen",
     "regel1",
     "spoor_afdruk",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -196,7 +137,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -213,7 +153,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -230,7 +169,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -247,7 +185,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -265,7 +202,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -283,7 +219,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -301,7 +236,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -320,7 +254,6 @@
     "regel1",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -340,7 +273,6 @@
     "regel3",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -361,7 +293,6 @@
     "regel3",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "zak_neer"
    ],
    "tas": [
@@ -382,7 +313,28 @@
     "regel3",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
+    "wind_terug",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "kies feest.roep.hoed",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "raadsel_gelezen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "riep",
+    "spoor_afdruk",
+    "spoor_getuige",
     "wind_terug",
     "zak_neer"
    ],
@@ -403,9 +355,9 @@
     "regel1",
     "regel2",
     "regel3",
+    "riep",
     "spoor_afdruk",
     "spoor_getuige",
-    "vis_gekregen",
     "wind_terug",
     "zak_neer"
    ],

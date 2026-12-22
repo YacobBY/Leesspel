@@ -18,6 +18,7 @@ const BREEKT: Array[String] = ["lees", "gesprek"]      ## hier kan het kind wegl
 const WIP_NA := 100.0             ## s zonder iets nieuws: het maatje wipt, hij weet wel iets
 const LOF_OM_DE := 5              ## na zoveel voorgelezen zinnen zegt het maatje er iets aardigs over
 const GRAPJE_MAX := 2.6           ## s: zo lang wacht een tekst hoogstens op het grapje van hetzelfde ding
+const RONDKIJKEN := 3500          ## ms: zo lang schuift een brede plek langs als het verhaal je er brengt
 ## Hoe het maatje kijkt bij een zin.
 const HOUDING := {"blij": "blij", "lacht": "juich", "schrik": "schrik", "sip": "sip", "denkt": "kijk", "neutraal": "praat"}
 
@@ -40,7 +41,7 @@ var _gelezen := 0
 var _tikte := false                ## er is getikt omdat het oor nog sliep
 var _stil_s := 0.0
 var _lied := false                 ## het windlied: de wereld waait mee met hoe hard het kind leest
-var _begon_ms := 0                 ## toen het oor begon te luisteren
+var _begon_ms := 0                 ## toen het oor het eerste woord van deze zin hoorde; nadenken telt niet mee als lezen
 var _boekblad := "watnu"           ## waar het boekje opengaat: bij wat er het laatst bij kwam
 var _tekst_nr := 0
 var _tik_nr := 0                   ## elke tik krijgt een nummer: wie nog op een grapje wacht en een ander nummer ziet, houdt op
@@ -90,6 +91,9 @@ func speel() -> void:
 		await doe(start.get("dan", []))
 		_onthoud("begonnen", true)
 		_stil_s = WIP_NA - 12.0                             # het kind is nu vrij: het maatje laat gauw zien dat hij helpen kan
+	elif afl.is_klaar():                                    # het verhaal is uit: het kind mag gewoon rondlopen
+		var h := _hint()
+		if not h.is_empty(): _zeg_los(h[0])
 	else: _zeg_vast("welkomterug")
 
 ## Wat andere onderdelen van deze aflevering moeten weten.
@@ -105,6 +109,7 @@ func _zet_klaar() -> void:
 	Staat.tas_veranderd.connect(_op_tas)
 	Oor.toestand.connect(_op_oor)
 	Oor.tussenstand.connect(func(s: Dictionary) -> void:
+		if _begon_ms == 0 and s["zinnen"].any(func(z: Dictionary) -> bool: return z["aantal"] > 0): _begon_ms = Time.get_ticks_msec()
 		if _lied and _wereld() != null and _wereld().has_method("waai"): _wereld().call("waai", clampf(float(s["sterkte"]) * 2.0, 0.0, 1.0)))
 
 func _onthoud(naam: String, w: Variant) -> void:
@@ -127,7 +132,7 @@ func naar(plek: String, staplek := "", van := "") -> void:
 	_onthoud("staplek", staplek)
 	var g := {"plek": plek, "dieren": afl.dieren(plek), "voorwerpen": afl.voorwerpen(plek), "toestanden": afl.toestanden(plek),
 		"tikbaar": afl.tikbaar(plek), "namen": afl.namen(plek), "dicht": afl.dicht(plek), "maatje": _plaat_van(_maatje),
-		"avond": afl.is_avond()}
+		"avond": afl.is_avond(), "ongelezen": _ongelezen(plek)}
 	for s: Dictionary in afl.gegevens["spelers"]:
 		if s["id"] == Staat.verhaal.get("speler", ""): g["speler"] = s["plaat"]
 	if staplek != "": g["staplek"] = staplek
@@ -138,6 +143,13 @@ func naar(plek: String, staplek := "", van := "") -> void:
 	Geluid.muziek("feest" if g["dieren"].size() > 2 else "vanzelf")         # zoveel dieren bij elkaar: dat is het feest
 	await Hoofd.nu.ga("wereld", g)
 
+## De borden en briefjes op deze plek die het kind nog niet las: die glinsteren.
+func _ongelezen(plek: String) -> Array[String]:
+	var uit: Array[String] = []
+	for ding in afl.tikbaar(plek):
+		for g: Array in afl.tik(plek, ding): if g[0] == "lees" and not Staat.heeft("las:" + str(g[1])): uit.append(ding)
+	return uit
+
 func _plaat_van(figuur: String) -> String:
 	return str(afl.gegevens["figuren"].get(figuur, {}).get("plaat", ""))
 
@@ -146,7 +158,7 @@ func _wereld() -> Scherm:
 
 ## Er hangt een nieuwe wereld: zet het paneel erop en luister.
 func _op_opgebouwd(s: Scherm) -> void:
-	if not s.has_signal("dier_getikt"): return
+	if nu != self or not s.has_signal("dier_getikt"): return      # een vorig verhaal dat nog niet weg is hangt er geen tweede paneel op
 	paneel = Paneel.new()
 	s.call("hang_op", paneel)
 	paneel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -156,6 +168,9 @@ func _op_opgebouwd(s: Scherm) -> void:
 	paneel.kaart.connect(_op_kaart)
 	paneel.boekje.connect(_op_boekje)
 	paneel.menu.connect(_naar_titel)
+	paneel.vast.connect(func(soort: String) -> void:
+		_tik_nr += 1
+		if _diep == 0: _zeg_vast(soort))
 	s.connect("getikt", _op_ding)
 	s.connect("dier_getikt", _op_dier)
 	s.connect("gebruikt", _op_gebruikt)
@@ -177,6 +192,7 @@ func _ververs() -> bool:
 	var g: Dictionary = w.get("gegevens")                   # de wereld leest deze lijsten bij elke tik
 	g["tikbaar"] = afl.tikbaar(plek)
 	g["dicht"] = afl.dicht(plek)
+	g["ongelezen"] = _ongelezen(plek)
 	for d: Dictionary in afl.dieren(plek):                  # het wolkje van wie uitgepraat is gaat weg
 		var n: Node2D = w.call("dier", d["id"])
 		if n != null and n.get("wacht_op_je") != d["wacht"]: n.call("zet_wolk", d["wacht"])
@@ -211,7 +227,10 @@ func _voer(gevolgen: Array) -> bool:
 			"kijk":
 				if _gesprek != "": _rij.append_array(_zinnen(g.slice(1)))
 				else: for z in _zinnen(g.slice(1)): _zeg_los(z)
-			"waai": wind(float(g[1]) if g.size() > 1 else 1.0)
+			"waai":
+				wind(float(g[1]) if g.size() > 1 else 1.0)
+				await _duik(900 + int(900.0 * (float(g[1]) if g.size() > 1 else 1.0)))
+			"beeld": await _toon_beeld(str(g[1]))
 			"gesprek":
 				if not await _spreek(): return false
 				var binnen := _gesprek != ""
@@ -222,7 +241,7 @@ func _voer(gevolgen: Array) -> bool:
 			"ga":
 				if not await _spreek(): return false
 				await naar(str(g[1]), str(g[2]) if g.size() > 2 else "")
-				await _wacht(1300)                          # eerst even rondkijken
+				await _kijk_rond()
 				if _met != "": _let_op(_met)
 			"hint": _rij.append_array(_hint())
 			"geluid": Geluid.speel(str(g[1]))
@@ -234,6 +253,32 @@ func _voer(gevolgen: Array) -> bool:
 				await _wacht(float(g[1]))
 			_: if not g[0] in DIRECT: push_error("Verhaal: onbekend gevolg %s" % [g])
 	return true
+
+## Midden in een gesprek ligt er nu even geen blad: het kind ziet de wereld doen wat het zei.
+func _duik(ms: int) -> void:
+	if _gesprek != "" and _wereld() != null and Hoofd.nu.blad() == null: await _wacht(ms)
+
+## Aangekomen: het kind kijkt eerst rustig rond. Een brede plek schuift langzaam langs, en komt dan terug bij het kind.
+func _kijk_rond() -> void:
+	var w := _wereld()
+	if w == null or Hoofd.rust or not w.has_method("_zicht") or w.get("plek")["maat"][0] <= float(w.call("_zicht")) + 60.0:
+		await _wacht(1300)
+		return
+	var thuis: float = w.get("_cam_doel")
+	var t := w.create_tween()
+	for x: float in [w.call("_klem", 0.0), w.call("_klem", 9999.0), thuis]:
+		t.tween_property(w, "_cam_doel", x, RONDKIJKEN / 3000.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _wacht(RONDKIJKEN + 100)
+
+## Een roep naar de wind op het feest: hoeden die wegwaaien, een kaas die aanrolt, de vlieger die stijgt (ui/roepbeeld.gd).
+func _toon_beeld(naam: String) -> void:
+	var w := _wereld()
+	if w == null: return
+	wind({"kaas": 0.6, "vlieger": 0.8}.get(naam, 1.0))
+	var b := RoepBeeld.new()
+	w.get("_toneel").add_child(b)
+	var ms := b.begin(naam, w)
+	await _duik(ms)
 
 ## Het windlied is uit. Even niets, een zuchtje, en dan waait alles.
 func _wind_op() -> void:
@@ -312,6 +357,8 @@ func _blad(naam: String, g: Dictionary) -> Dictionary:
 	if _aansluit == Engine.get_process_frames(): g["stil"] = true
 	if paneel != null and is_instance_valid(paneel): paneel.zet_tekst("")
 	_tekst_nr += 1
+	_begon_ms = 0
+	if _gesprek != "" and bool(afl.gegevens["gesprekken"].get(_gesprek.get_slice(".", 0), {}).get("licht", false)): g["licht"] = true
 	var u: Dictionary = await Hoofd.nu.vraag(naam, g)
 	_aansluit = Engine.get_process_frames()
 	return u
@@ -382,6 +429,7 @@ func _lees(id: String) -> bool:
 	_lied = false
 	var hoe: Array = u.get("hoe", [])
 	if hoe.is_empty(): return false
+	Staat.zet("las:" + id)
 	for i in mini(hoe.size(), regels.size()):
 		var r: Variant = regels[i]
 		_tel(str(hoe[i]), str(r["tekst"] if r is Dictionary else r[1]))
@@ -414,7 +462,7 @@ func _zeg_vast(soort: String) -> void:
 func _zeg_los(z: Dictionary) -> void:
 	if paneel == null or not is_instance_valid(paneel): return
 	_tekst_nr += 1
-	paneel.zet_tekst(z["tekst"], z["wie"])
+	paneel.zet_tekst(z["tekst"], z["wie"], str(z.get("plaat", "")))
 	Geluid.stem(z["id"])                                    # zonder stem is er alleen tekst
 	_maatje_doet(HOUDING.get(z["gevoel"], "praat"), 1100)
 
@@ -434,7 +482,7 @@ func _hint() -> Array[Dictionary]:
 func _tel(hoe: String, tekst: String) -> void:
 	if hoe == "": return
 	var woorden := tekst.split(" ").size()
-	Staat.tel_zin(hoe, woorden, clampf((Time.get_ticks_msec() - _begon_ms) / 1000.0 - 1.0, 0.0, 60.0) if _begon_ms > 0 else 0.0)
+	Staat.tel_zin(hoe, woorden, clampf((Time.get_ticks_msec() - _begon_ms) / 1000.0 + 0.5, 0.0, 60.0) if _begon_ms > 0 else 0.0)
 	_begon_ms = 0
 	if hoe == "getikt":
 		if Oor.nu == "laadt": _tikte = true
@@ -457,7 +505,6 @@ func _draai() -> void:
 	if nr == _tekst_nr and _vrij(): _zeg_vast("lof")
 
 func _op_oor(naam: String) -> void:
-	if naam == "luistert" and _begon_ms == 0: _begon_ms = Time.get_ticks_msec()
 	if naam == "klaar" and _tikte:                          # tot nu toe moest het kind tikken; nu kan het lezen
 		_tikte = false
 		while not _vrij():

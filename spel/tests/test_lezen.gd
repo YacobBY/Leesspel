@@ -336,3 +336,31 @@ func test_stukjes() -> void:
 	for paar: Array in [["vliegerfeest,", "vlie-ger-feest"], ["bakker", "bak-ker"], ["Vanavond", "va-na-vond"], ["lachen", "la-chen"], ["meisje", "mei-sje"], ["venster", "ven-ster"],
 			["bijen", "bij-en"], ["mooie", "mooi-e"], ["nieuwe", "nieu-we"], ["wind!", "wind"], ["paddenstoel", "pad-den-stoel"], ["ik", "ik"], ["eieren", "ei-e-ren"], ["sst", "sst"]]:
 		gelijk("-".join(Voorzeg.stukjes(paar[0])).to_lower(), str(paar[1]).to_lower(), paar[0])
+
+## Klaar staat waar net Verder stond. Wie doortikt zonder iets te zeggen heeft niets geprobeerd, en niemand zegt er iets van.
+func test_klaar_zonder_iets_te_zeggen_is_geen_poging() -> void:
+	var h := await hoofd()
+	var b := _lees(h, DRIE)
+	var tekst: String = b.stand()["tekst"]
+	for i in 3:
+		_luister(b)
+		await beelden(2)
+		waar(not h.stand()["knoppen"].has("klaar"), "Klaar is er nog niet")
+		b.ronde._tik_klaar()
+		oor_zegt("uitslag", [[false], [false], [false]], -1, "knop")
+	gelijk([b.get("pogingen"), b.get("fase"), b.stand()["tekst"]], [0, "klaar", tekst], "gewoon weer aan de beurt")
+	_luister(b)
+	oor_zegt("tussen", [[true, false, false, false, false], [false], [false]])
+	await beelden(2)
+	waar(h.stand()["knoppen"].has("klaar"), "er is iets gehoord: nu kan het af")
+	ruim_op()
+
+func test_een_blad_dat_weggaat_laat_het_volgende_luisteren() -> void:
+	var h := await hoofd()
+	_luister(_lees(h, EEN))
+	oor_zegt("uitslag", [[true, true, true, true, true]], 0)
+	var b := h.leg_op("lezen", {"zinnen": DRIE})
+	gelijk(b.get("fase"), "luistert", "vanzelf")
+	await beelden(3)
+	gelijk([b.get("fase"), Oor.bezig()], ["luistert", true], "en dat blijft zo als het oude blad weg is")
+	ruim_op()

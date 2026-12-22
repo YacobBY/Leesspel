@@ -126,3 +126,42 @@ func test_lange_zinnen_passen() -> void:
 			b.klaar.emit({})
 			ruim_op()
 	Staat.stel_in("grote_letters", false)
+
+## Een blad dat dichtgaat hangt er nog tot het eind van het beeld. Zijn afscheid mocht de stem van het volgende blad niet afbreken.
+func test_het_volgende_blad_houdt_zijn_stem() -> void:
+	var h := await hoofd()
+	Hoofd.rust = false
+	Geluid.stemmap = "res://verhaal/aflevering1/stemmen/"
+	var b := _open(h, {"zeg": [["", "komma", "blij", "Daar gaan we."]]})
+	b.klaar.connect(func(_u: Dictionary) -> void: _open(h, {"zeg": [["a1_dons_welkom_1", "dons", "blij", "Dag kuiken! Jij komt vast voor het vliegerfeest."]], "stil": true}), CONNECT_ONE_SHOT)
+	b.call("_verder")
+	await beelden(4)
+	gelijk(h.blad().stand()["wie"], "dons", "het volgende blad")
+	waar(Geluid.praat(), "Oma Dons praat door")
+	h.blad().call("_stop")
+	await beelden(2)
+	waar(not Geluid.praat(), "en wie weggaat hoort niets meer")
+	Geluid.stemmap = "res://stemmen/"
+	ruim_op()
+
+func test_een_spoor_staat_groot_in_beeld() -> void:
+	for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 640)]:
+		var h := await hoofd(maat)
+		var b := _open(h, {"zeg": [["", "komma", "blij", "Kijk, een afdruk!"], {"id": "", "wie": "komma", "gevoel": "neutraal", "tekst": "Twee lange voetjes, netjes naast elkaar.", "plaat": "bewijs/afdruk_knol"}, ["", "komma", "blij", "Een spoor!"]]})
+		waar(not b._kaartje.visible, "eerst niet")
+		b.call("_verder")
+		await beelden(3)
+		waar(b._kaartje.visible and not b._portretten["komma"].visible, "het kaartje in plaats van het dier")
+		var r: Rect2 = b._kaartje.get_global_rect()
+		waar(r.size.x > 90.0 and r.position.y >= 0.0 and r.end.y <= b._ballonrand.get_global_rect().position.y, "past boven de ballon op %s: %s" % [maat, r])
+		b.call("_verder")
+		await beelden(3)
+		waar(not b._kaartje.visible and b._portretten["komma"].visible, "en dan het dier weer")
+		b.klaar.emit({})
+		ruim_op()
+
+func test_op_het_feest_is_het_licht() -> void:
+	var h := await hoofd()
+	var b := _open(h, {"zin": "Hoera!", "wie": "dons", "licht": true})
+	waar(not b._sluier.visible, "geen schaduw over het strand")
+	ruim_op()

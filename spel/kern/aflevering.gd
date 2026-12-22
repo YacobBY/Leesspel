@@ -200,11 +200,13 @@ func is_avond() -> bool:
 
 # ------------------------------------------------------------------ zinnen en gevolgen
 
-## Z[] met `per` uitgewerkt: [{id, wie, gevoel, tekst}]. Wat al uitgewerkt is blijft zo.
+## Z[] met `per` uitgewerkt: [{id, wie, gevoel, tekst}], en `plaat` als de zin er een vijfde veld voor heeft. Wat al uitgewerkt is blijft zo.
 func zinnen(lijst_: Array) -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	for z: Variant in lijst_:
-		if z is Array: uit.append({"id": z[0], "wie": z[1], "gevoel": z[2], "tekst": z[3]})
+		if z is Array:
+			uit.append({"id": z[0], "wie": z[1], "gevoel": z[2], "tekst": z[3]})
+			if z.size() > 4: uit[-1]["plaat"] = z[4]                                     # een plaatje uit beeld/gemeen erbij
 		elif z.has("per"): uit.append_array(zinnen(z.get(waarde(z["per"]), z.get("anders", []))))
 		elif z.has("tekst"): uit.append(z)
 	return uit
@@ -452,6 +454,10 @@ func _leest_nog(k: Dictionary) -> bool:
 		for d: Array in gegevens["leesdingen"].get(g[1], {}).get("dan", []):
 			if d[0] == "zet" and not _aan(d[1]): return true
 	return false
+
+## Opent dit voorwerp een brief die nog niet gelezen is? Dan is een tik erop in de tas genoeg.
+func leest_nog(voorwerp: String) -> bool:
+	return _leest_nog({"dan": gegevens["voorwerpen"].get(voorwerp, {}).get("doe", [])})
 
 ## Is hier nog iets af te maken?
 func _is_open(gesprek: String, knoop_: String) -> bool:

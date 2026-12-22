@@ -19,7 +19,7 @@ class Vak extends PixelVak:
 
 var zin: LeesZin
 var plat := false
-var gehad := false                 ## deze vraag is al eens gesteld
+var gehad := false                 ## deze vraag is al eens gesteld: een grijzer kaartje, zonder vinkje (dat leest een kind als "goed")
 var stand := "rust":
 	set(w):
 		stand = w
@@ -62,7 +62,7 @@ func _naar(deel: float) -> bool:
 			groei = -2.0 * PixelVak.PX
 			zicht = 0.45
 		"tik": vul = TIK
-		_: if gehad: vul = Color("efe7ea")
+		_: if gehad: vul = Color("e6dde4")
 	if plat:
 		vul = Color(Stijl.GEEL, 1.0 if stand in ["voor", "tik"] else 0.0)
 		groei = 0.0
@@ -75,16 +75,6 @@ func _naar(deel: float) -> bool:
 	modulate.a = lerpf(modulate.a, zicht, deel)
 	_vak.emit_changed()
 	return absf(_vak.groei - groei) < 0.05 and absf(modulate.a - zicht) < 0.01 and absf(_vak.vul.b - vul.b) + absf(_vak.vul.a - vul.a) < 0.01
-
-## Al eens gevraagd: een klein vinkje op de hoek.
-func _draw() -> void:
-	if not gehad: return
-	var p := PixelVak.PX
-	var b := Vector2(roundf(size.x / p) - 10.0, -4.0) * p
-	PixelVak._vorm(get_canvas_item(), Rect2(b, Vector2(13, 11) * p), Stijl.RAND, 3)
-	PixelVak._vorm(get_canvas_item(), Rect2(b, Vector2(13, 11) * p).grow(-p), Stijl.GROEN, 2)
-	for s: Vector2 in [Vector2(3, 5), Vector2(4, 6), Vector2(5, 7), Vector2(6, 6), Vector2(7, 5), Vector2(8, 4), Vector2(9, 3)]:
-		draw_rect(Rect2(b + (s - Vector2(0, 1)) * p, Vector2(1, 2) * p), Stijl.INKT)
 
 func woord_op(punt: Vector2) -> int:
 	return zin.woord_op(punt - zin.position)

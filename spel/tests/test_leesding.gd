@@ -52,6 +52,28 @@ func test_twee_keer_niets_en_toch_verder() -> void:
 	gelijk(_uit, [{"hoe": ["vanzelf", "vanzelf", "vanzelf"]}], "vanzelf verder")
 	ruim_op()
 
+func test_wie_na_elke_regel_even_stopt_leest_zelf_verder() -> void:
+	var h := await hoofd()
+	var b := _open(h, {"regels": BORD["regels"] + [["r4", "Neem een warme jas mee."]]})
+	b.call("_begin_luisteren")
+	var nee7 := [false, false, false, false, false, false, false]
+	oor_zegt("uitslag", [JA + nee7 + NEE + NEE])
+	oor_zegt("uitslag", [NEE + [true, true, true, true, true, true, true] + NEE + NEE])
+	# twaalf van de tweeentwintig woorden: nog niet genoeg, en elke keer een regel verder is geen gemiste beurt
+	gelijk(_uit, [], "het spel leest de rest niet zelf")
+	gelijk(b.stand()["voor"], 2, "verder bij de derde regel")
+	oor_zegt("uitslag", [NEE + nee7 + NEE + NEE])
+	gelijk(_uit, [{"hoe": ["gelezen", "gelezen", "vanzelf", "vanzelf"]}], "komt er dan niets meer bij, dan gaat het verhaal door")
+	ruim_op()
+
+func test_losse_woorden_verderop_zijn_geen_gelezen_regel() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	b.call("_begin_luisteren")
+	for i in 2: oor_zegt("uitslag", [NEE + [false, false, false, false, false, false, false] + ([true, i == 1, false, false, false])])
+	gelijk(_uit.size(), 1, "na twee keer iets anders gaat het verhaal door")
+	ruim_op()
+
 func test_tikken_regel_voor_regel() -> void:
 	var h := await hoofd(Vector2i(360, 780), "geen")
 	Oor.reden = "microfoon"

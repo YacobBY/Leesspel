@@ -2,7 +2,6 @@
 // De pagina-kant van de brug (de Godot-kant is spel/kern/brug.gd). Zet window.LeesBrug neer voor Godot start.
 // Een JSON-tekst per bericht, in beide richtingen. De verstane tekst (`gehoord`) gaat er NIET overheen.
 //   ?oor=nep   het nep-oor (nep-oor.js), voor speel.js        ?oor=geen   doen alsof er geen oor is
-import { OOR } from './bestanden.js';          // './oor/oor.js' als dat er bij de export was, anders './oor-klein.js'
 
 /** Zo lang na de vraag is het spel stil (Geluid.STIL_MS in spel/kern/geluid.gd): pas daarna telt wat de microfoon hoort. */
 const STIL_MS = 450;
@@ -10,7 +9,7 @@ const kies = new URLSearchParams(location.search).get('oor');
 let Oor = null;                                // pas ophalen bij 'laad': een stuk oor houdt het spel niet tegen
 async function haalOor() {
   if (kies === 'geen') throw new Error('geen oor');
-  Oor ??= (await import(kies === 'nep' ? './nep-oor.js' : OOR)).Oor;
+  Oor ??= (await import(kies === 'nep' ? './nep-oor.js' : './oor/oor.js')).Oor;
   return Oor;
 }
 

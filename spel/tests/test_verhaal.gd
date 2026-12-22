@@ -456,6 +456,7 @@ func test_dicht_na_het_lied_en_na_het_feest() -> void:
 	await tik("dier:dons")
 	await verder()
 	waar(st()["verhaal"]["gesprek"].begins_with("feest"), "daar begint het feest")
+	geknald = false
 	await kies("klaar")
 	await slot()
 	gelijk(st()["scherm"], "einde", "het slotbeeld")
@@ -473,4 +474,54 @@ func test_dicht_na_het_lied_en_na_het_feest() -> void:
 		if st()["scherm"] == "einde": break
 		await beelden()
 	gelijk(st()["scherm"], "einde", "het slotbeeld komt alsnog")
+	sluit()
+
+# ------------------------------------------------------------------ na de keuring van 22 december
+
+## De fles: een tik in de tas en de brief ligt er.
+func test_de_fles_gaat_bij_een_tik_open() -> void:
+	await _sta({"fles": "poel"}, "strand", ["begin_klaar", "net_gekregen", "fles_gepakt"], ["fles"])
+	await tik("tas_fles")
+	await beelden(3)
+	gelijk(blad(), "leesding", "de brief")
+	await verder()
+	waar(Staat.heeft("regel2"), "de tweede regel")
+	sluit()
+
+func test_een_bord_glinstert_tot_het_gelezen_is() -> void:
+	await begin({})
+	await zet("weg begin")
+	waar(wereld().get("gegevens")["ongelezen"].has("feestbord") and wereld().get("gegevens")["ongelezen"].has("kraam"), "ongelezen: %s" % [wereld().get("gegevens")["ongelezen"]])
+	await tik("ding:feestbord")
+	await verder()
+	waar(not wereld().get("gegevens")["ongelezen"].has("feestbord"), "gelezen is gelezen")
+	waar(wereld().get("gegevens")["ongelezen"].has("kraam"), "de kraam nog niet")
+	sluit()
+
+## Wie het gevraagde al bij zich heeft hoeft niets nog eens te vragen, ook niet bij de eerste ontmoeting.
+func test_met_het_gevraagde_in_de_tas() -> void:
+	for q: Array in [["bol", "bakkerij", {"meel": "takel"}, "meel", "koek_klaar"], ["knol", "moestuin", {"meel": "ruil"}, "gieter", "meel_geruild"],
+			["roest", "haven", {"fles": "toren"}, "emmer", "vis_gekregen"], ["dommel", "vuurtoren", {"fles": "toren"}, "vis", "fles_gepakt"]]:
+		await _sta(q[2], q[1], ["begin_klaar"], [q[3]])
+		await tik("dier:" + q[0])
+		await beelden(3)
+		waar(Staat.heeft(q[4]), "%s ziet %s meteen" % [q[0], q[3]])
+		sluit()
+
+func test_op_het_feest_eerst_roepen_dan_klaar() -> void:
+	await _sta({"dader": "knol"}, "strand", ["begin_klaar", "regel1", "regel2", "regel3", "dader_bekend", "wind_terug"])
+	await tik("dier:dons")
+	await verder()
+	var k: Array = st()["verhaal"]["kaartjes"]
+	waar(k.size() == 3 and not k.has("klaar"), "drie keer roepen: %s" % [k])
+	await kies("hoed")
+	waar(st()["verhaal"]["kaartjes"].has("klaar"), "na een roep mag het feest uit")
+	await kies("klaar")
+	await slot()
+	gelijk(st()["scherm"], "einde", "het slotbeeld")
+	await tik("rond")
+	await verder()
+	gelijk(st()["scherm"], "wereld", "nog even rondlopen")
+	waar(str(st()["verhaal"]["paneel"]["paneel"]).begins_with("Alles is klaar"), "Komma zegt dat het klaar is: %s" % st()["verhaal"]["paneel"])
+	gelijk(wereld().get("_over").get_children().filter(func(n: Node) -> bool: return n is Paneel and not n.is_queued_for_deletion()).size(), 1, "een paneel, niet twee over elkaar")
 	sluit()

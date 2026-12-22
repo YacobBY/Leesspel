@@ -11,12 +11,14 @@ const KOMMA := "Kies maar! Ik pas op de tas."
 const STEM := {"hond": "woef", "poes": "miauw", "konijn": "snuif", "vos": "kef"}
 const VAK := Vector2(156, 180)
 const TUSSEN := 12.0
+const WACHT_MS := 450                   ## een dubbele tik op "Speel" of "Ja, opnieuw" kiest nog geen dier
 const GROOT := 2.0                      ## kunstpixels van het dier zijn hier twee keer zo groot
 const VLOER := [Color("bde09a"), Color("ffe9a0"), Color("fbcbd5"), Color("b5d8f2")]
 
 var _dieren := {}                      ## id -> Dier
 var _knoppen := {}
 var _gekozen := ""
+var _open_ms := Time.get_ticks_msec()
 
 func begin(g: Dictionary) -> void:
 	var dal: Node2D = Dal.new()
@@ -120,7 +122,7 @@ func _zet_dier(k: Button, s: Dictionary, i: int) -> void:
 	_dieren[s["id"]] = d
 
 func _kies(id: String) -> void:
-	if _gekozen != "": return
+	if _gekozen != "" or not Hoofd.rust and Time.get_ticks_msec() - _open_ms < WACHT_MS: return
 	_gekozen = id
 	Geluid.speel("kies")
 	Geluid.speel(STEM.get(id, "hee"))

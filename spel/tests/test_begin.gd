@@ -186,3 +186,27 @@ func test_ouder_instellingen_en_wissen() -> void:
 	Staat.instellingen = voor
 	Geluid.aan = true
 	ruim_op()
+
+## Oma Dons belooft het, dus het moet er zijn, wie het ook deed.
+func test_er_is_altijd_taart() -> void:
+	for dader: String in ["knol", "dommel", "bol"]:
+		var h := await hoofd()
+		await h.ga("einde", {"lintjes": 1, "dader": dader, "speler": "hond"})
+		await beelden(2)
+		var v: Dictionary = h.scherm.vlakken()
+		waar(v.has("taart") and v["taart"].size.x >= 44.0 and v["taart"].size.y >= 44.0, "taart bij %s" % dader)
+		h.scherm.call("_druk", v["taart"].get_center())
+		gelijk(h.scherm.stand()["hapjes"], 1, "aangesneden")
+		ruim_op()
+
+func test_dubbel_tikken_kiest_nog_geen_dier() -> void:
+	var h := await hoofd()
+	Hoofd.rust = false
+	var b := h.leg_op("kiesdier", {"spelers": _spelers()})
+	b.call("_kies", "poes")
+	gelijk(b.stand()["gekozen"], "", "de tweede tik van een dubbele tik")
+	b.set("_open_ms", Time.get_ticks_msec() - 1000)
+	b.call("_kies", "poes")
+	gelijk(b.stand()["gekozen"], "poes", "daarna wel")
+	b.free()
+	ruim_op()

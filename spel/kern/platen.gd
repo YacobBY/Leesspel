@@ -9,9 +9,9 @@ extends RefCounted
 ##   var q := Platen.ding("vijver", "eend#0")             # Plaat: .tex (AtlasTexture) en .schuif (Vector2)
 ##   sprite.texture = q.tex; sprite.centered = false; sprite.offset = q.schuif
 ##   sprite.position = Platen.op_plek(p, x, z, y)         # het voetpunt, in kunstpixels van het plekbeeld
-##   var d := Platen.dier("vos", "loopA", 3, "bakker")    # uit beeld/dieren.json: vos@bakker/loopA/3
-## Een nieuw dier heeft een eigen vel: staat een naam niet in beeld/dieren of beeld/portretten, dan zoeken plaat(), heeft(), dier() en
-## portret() in beeld/dieren/<soort> en beeld/portretten/<soort>. Dat vel wordt pas geladen als het dier in beeld komt.
+##   var d := Platen.dier("vos", "loopA", 3, "schipper")    # uit beeld/dieren/vos@schipper.png
+## Elk dier in een pak heeft een eigen vel, in beeld/dieren en in beeld/portretten; de kleine beestjes staan samen in beeld/dieren.png. Een vel
+## wordt pas geladen als het dier in beeld komt, en vergeet_dieren() ruimt op wie weg is. (Alles op een vel kostte steeds 58 MB.)
 ## Diepte: teken op volgorde van `diepte(x, z, d)`; "ver" komt eerst, direct na achter.png.
 ## Let op bij de export: .json gaat alleen mee als include_filter "*.json" heeft.
 
@@ -86,21 +86,22 @@ static func plaat(atlas: String, naam: String) -> Plaat:
 static func heeft(atlas: String, naam: String) -> bool:
 	return _atlas(_vel(atlas, naam)).has(naam)
 
-## In welk vel een naam staat: het gewone, of dat van het dier zelf.
+## In welk vel een naam staat: dat van het dier in dit pak, dat van het dier zelf, of het gewone (de beestjes).
 static func _vel(atlas: String, naam: String) -> String:
 	var pad := "res://beeld/" + atlas
-	if not atlas in ["dieren", "portretten"] or _atlas(pad).has(naam): return pad
-	var eigen := "%s/%s" % [pad, naam.get_slice("/", 0).get_slice("@", 0)]
-	return eigen if not _atlas(eigen).is_empty() else pad
+	if not atlas in ["dieren", "portretten"]: return pad
+	var wie := naam.get_slice("/", 0)
+	for eigen: String in [pad + "/" + wie, pad + "/" + wie.get_slice("@", 0)]: if _atlas(eigen).has(naam): return eigen
+	return pad
 
-## Tempo van lopen van een dier met een eigen vel: [voxels per tik, stap, wip]; `anders` als het geen eigen vel heeft.
+## Tempo van lopen van een dier: [voxels per tik, stap, wip]; `anders` als het geen vel heeft.
 static func loop(soort: String, anders: Array) -> Array:
 	var sleutel := "loop/" + soort
 	if not _atlassen.has(sleutel):
 		_atlassen[sleutel] = _json("res://beeld/dieren/%s.json" % soort).get("rollen", {}).get(soort, {})
 	return _atlassen[sleutel].get("loop", anders)
 
-## Vergeet de eigen vellen van dieren die niet in `houd` staan (geheugen vrij), bijvoorbeeld bij het wisselen van plek.
+## Vergeet de vellen en portretten van wie niet in `houd` staat ("hond@speler"), bij het wisselen van plek. Wat nog in beeld is blijft gewoon staan.
 static func vergeet_dieren(houd: Array = []) -> void:
 	for d: Dictionary in [_atlassen, _texturen]:
 		for k: String in d.keys():

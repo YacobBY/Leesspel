@@ -167,3 +167,37 @@ func _past_blad(van: Control, h: Hoofd, wat: String) -> void:
 	for c: Control in van.find_children("*", "Control", true, false):
 		if c.is_visible_in_tree() and (c is Label or c is BaseButton) and not alles.encloses(c.get_global_rect()):
 			fout("%s: '%s' valt buiten beeld: %s" % [wat, c.name, c.get_global_rect()])
+
+## De fles met de brief: een kind tikt erop en verwacht de brief.
+func test_een_brief_gaat_bij_de_eerste_tik_open() -> void:
+	await _paneel(Vector2i(360, 780), ["fles", "gieter"])
+	_knop("tas_fles").pressed.emit()
+	gelijk([kreeg, p.hand], [["kijk fles"], ""], "meteen lezen, niets in de hand")
+	Staat.zet("regel2")
+	_knop("tas_fles").pressed.emit()
+	gelijk(p.hand, "fles", "is hij gelezen, dan kun je hem gebruiken")
+	ruim_op()
+
+func test_het_molentje_en_het_oor_vertellen_wat_ze_zijn() -> void:
+	await _paneel()
+	var soorten := []
+	p.vast.connect(func(s: String) -> void: soorten.append(s))
+	for c: Control in [p._molen, p._lampje]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = true
+		c.gui_input.emit(e)
+	gelijk(soorten, ["molentje", "oor_oor"], "soorten")
+	waar(p.molentje_draait(), "en het molentje draait even")
+	for a in Aflevering.lijst():
+		if a["id"] == "aflevering1": for s: String in ["molentje", "oor_oor", "oor_laadt", "oor_hand"]: waar(Aflevering.laad(a["id"]).gegevens["vast"].has(s), "zin voor " + s)
+	ruim_op()
+
+func test_een_plaatje_bij_de_hint() -> void:
+	await _paneel()
+	p.zet_tekst("Er zit een gat in de takel. Daar hoort dit in.", "komma", "tas/zwengel")
+	var r := p._zeg.get_global_rect()
+	waar(p._zeg.plaatje == "tas/zwengel" and r.end.x <= 356.0 and r.position.y > 64.0, "past: %s" % r)
+	p.zet_tekst("Een zin.", "komma", "tas/bestaat_niet")
+	gelijk(p._zeg.plaatje, "", "een plaat die er niet is geeft niets")
+	ruim_op()

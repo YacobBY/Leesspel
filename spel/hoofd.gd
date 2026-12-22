@@ -12,7 +12,7 @@ signal gewisseld(naam: String)
 signal opgebouwd(scherm: Scherm)
 signal randen_veranderd()
 
-const OVERGANG := 0.14          ## s dicht en s open
+const OVERGANG := 0.11          ## s dicht en s open; laden kost er 0,03 tot 0,05 bij
 const STAPPEN := 4              ## in vier treden, dat past bij de pixels
 ## De regie die "Speel" start; de verhalen zelf zijn gegevens in spel/verhaal/<aflevering>/. ?verhaal=proef (debug) start het proefje.
 const VERHAAL := "res://kern/verhaal.gd"
@@ -23,6 +23,9 @@ static var nu: Hoofd
 static var randen: Array[float] = [0.0, 0.0, 0.0, 0.0]
 ## Zonder overgangen en wachttijden: voor tests en voor ?rust=1.
 static var rust := false
+## De automatische speler mag meekijken en de loting kiezen: altijd in een debug-export, met ?proef=1 ook in de gewone. Zo speelt hij wat het
+## kind krijgt. Een andere stand laden of een scherm openen van buiten kan alleen in een debug-export.
+static var proef := OS.is_debug_build()
 
 var scherm: Scherm
 var naam := ""
@@ -55,11 +58,16 @@ func _ready() -> void:
 	Brug.stand_van = stand
 	Brug.bericht.connect(_op_bericht)
 	rust = rust or Brug.uit_adres("rust") == "1"
+	proef = proef or Brug.uit_adres("proef") == "1"
 	if Brug.uit_adres("stil") == "1": Geluid.aan = false
-	if OS.is_debug_build() and Brug.uit_adres("lot") != "": Aflevering.dwing = lees_lot(Brug.uit_adres("lot"))
+	if proef and Brug.uit_adres("lot") != "": Aflevering.dwing = lees_lot(Brug.uit_adres("lot"))
 	var opslag := Brug.uit_adres("opslag").replace("-", "+").replace("_", "/") if OS.is_debug_build() else ""
 	if opslag != "" and not Staat.uit_tekst(Marshalls.base64_to_utf8(opslag + "=".repeat(posmod(-opslag.length(), 4)))):
 		push_error("Hoofd: ?opslag= is onleesbaar")
+	var afl := str(Staat.verhaal.get("aflevering", ""))
+	if afl != "" and not Aflevering.lijst().any(func(a: Dictionary) -> bool: return a["id"] == afl):
+		push_warning("Hoofd: aflevering '%s' is er niet (meer); anders deed Verder spelen niets" % afl)
+		Staat.begin_opnieuw()
 	await ga("titel")
 	print("[proef] spel staat versie=%s ms=%d" % [ProjectSettings.get_setting("application/config/version"), Time.get_ticks_msec()])
 	_alvast = load("res://schermen/wereld/wereld.tscn")
@@ -98,6 +106,7 @@ func ga(naam_: String, gegevens := {}) -> Scherm:
 	if scherm != null: _weg(scherm)
 	scherm = nieuw
 	naam = naam_
+	if naam_ != "wereld": Platen.vergeet_dieren()             # een plek ruimt zelf op en houdt wie er staat
 	_hang(_onder, nieuw)
 	nieuw.begin(gegevens)
 	opgebouwd.emit(nieuw)
@@ -154,9 +163,13 @@ func _trek(van: float, naar: float) -> void:
 	_doek.visible = true
 	_doek.mouse_filter = Control.MOUSE_FILTER_STOP
 	if not rust:
-		for i in STAPPEN + 1:
-			_doek.color.a = lerpf(van, naar, float(i) / STAPPEN)
-			await get_tree().create_timer(OVERGANG / (STAPPEN + 1)).timeout
+		# Op de klok, niet met een timer per trede: die ronden elk op een heel beeld af, en dan duurt een overgang de helft langer.
+		var t0 := Time.get_ticks_msec()
+		_doek.color.a = van
+		await get_tree().process_frame
+		while Time.get_ticks_msec() - t0 < OVERGANG * 1000.0:
+			_doek.color.a = lerpf(van, naar, floorf((Time.get_ticks_msec() - t0) / (OVERGANG * 1000.0) * (STAPPEN + 1)) / STAPPEN)
+			await get_tree().process_frame
 	_doek.color.a = naar
 	_doek.visible = naar > 0.0
 	_doek.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -175,12 +188,12 @@ func stop_verhaal() -> void:
 	if verhaal != null: verhaal.queue_free()
 	verhaal = null
 
-## Het zaadgetal voor een nieuw verhaal: willekeurig, of ?zaad=<getal> in een debug-export.
+## Het zaadgetal voor een nieuw verhaal: willekeurig, of ?zaad=<getal> (alleen in een proef).
 static func zaad() -> int:
-	var z := Brug.uit_adres("zaad") if OS.is_debug_build() else ""
+	var z := Brug.uit_adres("zaad") if proef else ""
 	return int(z) if z.is_valid_int() else randi()
 
-## "dader:knol,meel:ruil" -> {"dader": "knol", "meel": "ruil"}. Uit ?lot= in een debug-export; Aflevering.loot() houdt zich eraan.
+## "dader:knol,meel:ruil" -> {"dader": "knol", "meel": "ruil"}. Uit ?lot= in een proef; Aflevering.loot() houdt zich eraan.
 static func lees_lot(tekst: String) -> Dictionary:
 	var uit := {}
 	for deel in tekst.split(",", false):
@@ -223,7 +236,7 @@ func stand() -> Dictionary:
 	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt,
 		"oor": {"nu": Oor.nu, "draden": Oor.draden, "voortgang": Oor.voortgang, "reden": Oor.reden}, "knoppen": {},
 		"beeld_ms": {"midden": ms[ms.size() / 2], "p95": ms[int(ms.size() * 0.95)]} if not ms.is_empty() else {}}
-	if OS.is_debug_build() and verhaal != null and verhaal.has_method("stand"): uit["verhaal"] = verhaal.call("stand")
+	if proef and verhaal != null and verhaal.has_method("stand"): uit["verhaal"] = verhaal.call("stand")
 	if scherm != null: uit.merge(scherm.stand())
 	if top != null and top != scherm: uit.merge(top.stand(), true)
 	if top != null and not _wisselt:

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## De kaart van het dal, een vouwblad uit de tas. Waar je geweest bent kun je meteen weer heen: een tik, en de speld hupt erheen.
-## Over een plek waar je nog niet was hangt een wolkje; dat waait weg als je er geweest bent.
+## Over een plek waar je nog niet was hangt een wolkje; dat waait weg als je er geweest bent. Tik je op zo'n wolkje, dan zegt het maatje
+## dat jullie er eerst heen moeten lopen, en licht het pad op van waar je nu bent.
 ##   begin({"hier": plek})   klaar({"plek": id}) of klaar({}); {} ook na een tik op de plek waar je al bent
 ## Knoppen: plek_<id> (alleen waar je geweest bent), dicht. Een tik naast de kaart doet hem ook dicht.
 ## Het beeld en de plaats van elke plek komen uit beeld/kaart.png en kaart.json (gereedschap/kunst/onderdelen/kaart.gd).
@@ -10,6 +11,7 @@ const PX := PixelVak.PX
 const VOUW_S := 0.24
 const HUP_S := 0.17                  ## per sprong van de speld, van plek tot plek
 const SCHADUW := Color("b9a58c")
+const PAD_S := 4.5                   ## zo lang blijft het pad naar een wolkje te zien, met wat het maatje erover zegt
 const WAAI_S := 0.42                 ## zo lang doet een wolkje over wegwaaien
 
 ## Wat het kind de vorige keer al open zag liggen: wat er sindsdien bij kwam, waait nu open.
@@ -20,6 +22,7 @@ var _hier := ""
 var _plekken := {}                   ## uit kaart.json: id -> {x, y, wolk, vlak, top}
 var _open: Array[String] = []        ## waar het kind geweest is
 var _nieuw: Array[String] = []
+var _mee: Array = []                 ## de plekken van deze aflevering
 var _vlakbij: Array[String] = []     ## een stap verder dan waar het kind al was: daar schemert het plaatje door de wolk
 var _tijd := 0.0
 var _stap := 0
@@ -27,6 +30,10 @@ var _schud := {}                     ## id -> s dat het wolkje nog schudt
 var _speld := Vector2.INF            ## kunstpixels, de punt van de speld
 var _hoog := 0.0
 var _op_weg := ""
+var _pad: Array[Vector2] = []        ## het pad naar een wolkje: van midden tot midden, in kunstpixels
+var _pad_t := 0.0
+var _zegt := PanelContainer.new()
+var _zegt_l := Label.new()
 var _ingedrukt := ""
 
 var _sluier := ColorRect.new()
@@ -55,9 +62,9 @@ func begin(g: Dictionary) -> void:
 
 	var afl := Paneel.aflevering()
 	if afl != null:
-		var mee: Array = afl.gegevens["wereld"].get("plekken", []) + afl.gegevens["wereld"].get("uitstapjes", [])
+		_mee = afl.gegevens["wereld"].get("plekken", []) + afl.gegevens["wereld"].get("uitstapjes", [])
 		for w: Array in afl.gegevens["wereld"].get("wegen", []):
-			for i in 2: if w[i] in _open and not w[1 - i] in _open and w[1 - i] in mee and er_zijn.has(w[1 - i]): _vlakbij.append(w[1 - i])
+			for i in 2: if w[i] in _open and not w[1 - i] in _open and w[1 - i] in _mee and er_zijn.has(w[1 - i]): _vlakbij.append(w[1 - i])
 
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
@@ -97,6 +104,12 @@ func begin(g: Dictionary) -> void:
 	_naam.add_child(_naam_l)
 	_naam.hide()
 	_vel.add_child(_naam)
+	_zegt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zegt_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_zegt_l.custom_minimum_size.x = 236.0
+	_zegt.add_child(_zegt_l)
+	_zegt.hide()
+	_vel.add_child(_zegt)
 	if _plekken.has(_hier): _speld = _top(_hier)
 	resized.connect(_leg)
 	_leg()
@@ -110,7 +123,7 @@ func terug() -> bool:
 	return true
 
 func stand() -> Dictionary:
-	return {"hier": _hier, "open": _open}
+	return {"hier": _hier, "open": _open, "zegt": _zegt_l.text if _zegt.visible else "", "pad": _pad.size()}
 
 static func _als_set(l: Array) -> Dictionary:
 	var uit := {}
@@ -164,8 +177,8 @@ func _hup(deel: float, van: Vector2, naar: Vector2) -> void:
 	_hoog = roundf(sin(deel * PI) * 9.0)
 	_vel.queue_redraw()
 
-## Van hier naar daar langs de wegen waar het kind al liep; is die er niet, dan in een sprong.
-func _route(id: String) -> Array[String]:
+## Van hier naar daar langs de wegen waar het kind al liep; is die er niet, dan in een sprong. `overal`: ook langs plekken onder een wolkje.
+func _route(id: String, overal := false) -> Array[String]:
 	var afl := Paneel.aflevering()
 	var wegen: Array = afl.gegevens["wereld"].get("wegen", []) if afl != null else []
 	var van := {_hier: ""}
@@ -175,7 +188,7 @@ func _route(id: String) -> Array[String]:
 		for w: Array in wegen:
 			if not nu in w: continue
 			var ander: String = w[1] if w[0] == nu else w[0]
-			if van.has(ander) or not ander in _open: continue
+			if van.has(ander) or not (ander in _open or overal and ander in _mee): continue
 			van[ander] = nu
 			rij.append(ander)
 	var uit: Array[String] = [id]
@@ -191,14 +204,39 @@ func _toon_naam(id: String) -> void:
 	var p := _midden(id) * PX
 	_naam.position = Vector2(clampf(p.x - m.x * 0.5, 6.0, _vel.size.x - m.x - 6.0), p.y + 30.0 if p.y < _vel.size.y - 90.0 else p.y - 72.0 - m.y)
 
-## Een tik op een wolkje: het schudt even. Daar moet je eerst zelf heen lopen.
+## Een tik op een wolkje: het schudt, het maatje zegt dat je er eerst zelf heen moet lopen, en het pad licht op.
 func _op_tik(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT): return
 	for id: String in _plekken:
 		var v: Array = _plekken[id]["vlak"]
 		if not id in _open and Rect2(v[0], v[1], v[2], v[3]).has_point(e.position / PX):
-			_schud[id] = 0.4
+			_schud[id] = 0.8
 			Geluid.speel("zucht", -6.0)
+			_wijs(id)
+			return
+
+func _wijs(id: String) -> void:
+	_pad.clear()
+	_pad_t = 0.0
+	var kan := id in _mee and Platen.plekken().has(id)
+	if kan and _plekken.has(_hier):
+		_pad.append(_midden(_hier))
+		for p in _route(id, true): _pad.append(_midden(p))
+	var afl := Paneel.aflevering()
+	var z := afl.vaste_zin("eerstlopen" if kan else "later") if afl != null else {}
+	if z.is_empty(): return
+	Geluid.stem(z["id"])
+	_zegt_l.text = z["tekst"]
+	_zegt.show()
+	_zegt.reset_size()
+	var m := _zegt.get_combined_minimum_size()
+	var laagst := _midden(id).y * PX                    # boven aan de kaart, of onderaan als het pad daar loopt: je moet het kunnen zien
+	var hoogst := laagst
+	for p in _pad:
+		laagst = maxf(laagst, p.y * PX)
+		hoogst = minf(hoogst, p.y * PX)
+	var onder := hoogst < m.y + 40.0 and laagst < _vel.size.y - m.y - 40.0
+	_zegt.position = Vector2(12.0, _vel.size.y - m.y - 14.0 if onder else 12.0).round()
 
 # ------------------------------------------------------------------ tekenen
 
@@ -209,7 +247,13 @@ func _process(delta: float) -> void:
 		_schud[id] -= delta
 		if _schud[id] <= 0.0: _schud.erase(id)
 	if _tijd > VOUW_S and _dicht.modulate.a < 1.0: _dicht.modulate.a = 1.0
-	var druk := _tijd < VOUW_S + 0.1 or not _schud.is_empty() or (not _nieuw.is_empty() and _tijd < VOUW_S + 2.4)
+	if _zegt.visible:
+		_pad_t += delta
+		if _pad_t > PAD_S:
+			_zegt.hide()
+			_pad.clear()
+			_vel.queue_redraw()
+	var druk := not _pad.is_empty() or _tijd < VOUW_S + 0.1 or not _schud.is_empty() or (not _nieuw.is_empty() and _tijd < VOUW_S + 2.4)
 	var s := int(_tijd * 4.0)
 	if druk or s != _stap: _vel.queue_redraw()
 	_stap = s
@@ -248,8 +292,24 @@ func _teken() -> void:
 			var k := int((na - 0.2) / WAAI_S * 3.0)
 			_plak(_plekken[id]["wolk"] if na < 0.2 else "wolk/weg#%d" % clampi(k, 0, 2), p)
 		elif not id in _open:
-			var zij := roundf(sin(float(_schud[id]) * 40.0) * 3.0) if _schud.has(id) else 0.0
+			var zij := roundf(sin(float(_schud[id]) * 32.0) * 6.0) if _schud.has(id) else 0.0
 			var wieg := 1.0 if (_stap + int(p.x)) % 14 < 4 else 0.0
 			_plak(_plekken[id]["wolk"], p + Vector2(zij, wieg), Color(1, 1, 1, 0.8) if id in _vlakbij else Color.WHITE)
 		if (id in _nieuw and na > 0.6 and na < 2.4 and int(na * 4.0) % 2 == 0) or id == _ingedrukt or id == _op_weg: _plak("gloed", p)
+	_teken_pad()
 	if _speld != Vector2.INF: _plak("hier#%d" % (_stap % 2 if _op_weg == "" else 0), _speld - Vector2(0, _hoog))
+
+## Stippen die van hier naar het wolkje lopen, een voor een.
+func _teken_pad() -> void:
+	var af := 0.0
+	var tot := _pad_t * 130.0                   # kunstpixels per seconde
+	for i in _pad.size() - 1:
+		var van := _pad[i]
+		var lang := maxf(1.0, van.distance_to(_pad[i + 1]))
+		var d := 0.0
+		while d < lang and af + d < tot:
+			var p := van.lerp(_pad[i + 1], d / lang).round() * PX
+			_vel.draw_rect(Rect2(p - Vector2(3, 3) * PX, Vector2(6, 6) * PX), Stijl.RAND)
+			_vel.draw_rect(Rect2(p - Vector2(2, 2) * PX, Vector2(4, 4) * PX), Stijl.GEEL)
+			d += 9.0
+		af += lang

@@ -3,6 +3,8 @@
 import { GROOT } from './bestanden.js';     // door gereedschap/spel/export.sh gemaakt: { 'index.wasm': '<hash>', ... }
 
 const KAS = 'leesspel-bestanden';
+/** Zo lang wacht het begin hoogstens op een nieuwe versie. Is die dan nog niet binnen, dan start de oude; de rest komt onder het spelen. */
+const NIEUW_MS = 6000;
 const na = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const eens = (doel, wat) => new Promise((ok) => doel.addEventListener(wat, ok, { once: true }));
 
@@ -17,7 +19,8 @@ async function herlaad(reden) {
 
 /**
  * Vóór het spel begint: zorg dat de service worker de baas is (dan heeft de pagina de twee koppen en
- * mag tinyasr met meer draden rekenen) en neem een nieuwe versie nu in gebruik, niet midden in een verhaal.
+ * mag tinyasr met meer draden rekenen) en neem een nieuwe versie nu in gebruik, niet midden in een verhaal. sw.js
+ * meldt haar pas als ze helemaal binnen is.
  * Lukt het niet, dan gaat alles door: het oor rekent dan met één draad.
  */
 export async function waker() {
@@ -36,7 +39,8 @@ export async function waker() {
     }
     await Promise.race([reg.update().catch(() => {}), na(2500)]);   // zonder net meteen klaar
     const nieuw = reg.installing;
-    if (nieuw) await Promise.race([new Promise((ok) => { nieuw.onstatechange = () => { if (nieuw.state !== 'installing') ok(); }; }), na(8000)]);
+    if (nieuw) console.log('[proef] nieuwe versie komt binnen');
+    if (nieuw) await Promise.race([new Promise((ok) => { nieuw.onstatechange = () => { if (nieuw.state !== 'installing') ok(); }; }), na(NIEUW_MS)]);
     if (reg.waiting) {
       const wissel = eens(sw, 'controllerchange');
       reg.waiting.postMessage('wissel');
@@ -45,6 +49,15 @@ export async function waker() {
     }
     if (!self.crossOriginIsolated) await herlaad('koppen');
   } catch (e) { console.warn('zonder service worker:', e); }
+}
+
+/** Alleen met de goede inhoud: vlak na een uitgave kan een server nog het oude bestand geven, en dat bleef anders voorgoed staan. */
+async function bewaar(kas, url, antwoord, hash) {
+  try {
+    const som = new Uint8Array(await crypto.subtle.digest('SHA-256', await antwoord.clone().arrayBuffer()));
+    if ([...som].map((b) => b.toString(16).padStart(2, '0')).join('').startsWith(hash)) await kas?.put(url, antwoord);
+    else console.warn('niet bewaard, andere inhoud:', url);
+  } catch { /* vol, of geen opslag: dan de volgende keer weer van het net */ }
 }
 
 /**
@@ -63,7 +76,7 @@ export function grootUitKas() {
     console.log(`[proef] groot ${naam} ${ligt ? 'uit de kas' : 'van het net'}`);
     if (ligt) return ligt;
     const antwoord = await echt(url, { ...opties, cache: kas ? 'no-store' : 'default' });
-    if (antwoord.ok) kas?.put(url, antwoord.clone()).catch(() => {});
+    if (antwoord.ok) bewaar(kas, url, antwoord.clone(), GROOT[naam]);
     return antwoord;
   };
 }

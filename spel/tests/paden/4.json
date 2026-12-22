@@ -53,29 +53,6 @@
     "spoor_afdruk"
    ],
    "tas": [
-    "gieter"
-   ],
-   "gesprek": "knol.hub"
-  },
-  {
-   "zet": "weg knol",
-   "vlaggen": [
-    "raadsel_gelezen",
-    "spoor_afdruk"
-   ],
-   "tas": [
-    "gieter"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "praat knol@moestuin",
-   "vlaggen": [
-    "meel_geruild",
-    "raadsel_gelezen",
-    "spoor_afdruk"
-   ],
-   "tas": [
     "meel"
    ],
    "gesprek": ""
@@ -83,20 +60,7 @@
   {
    "zet": "praat bol@bakkerij",
    "vlaggen": [
-    "meel_geruild",
-    "raadsel_gelezen",
-    "spoor_afdruk"
-   ],
-   "tas": [
-    "meel"
-   ],
-   "gesprek": "bol.hub"
-  },
-  {
-   "zet": "kies bol.hub.geef",
-   "vlaggen": [
     "koek_klaar",
-    "meel_geruild",
     "raadsel_gelezen",
     "regel1",
     "spoor_afdruk"
@@ -108,7 +72,6 @@
    "zet": "praat roest@haven",
    "vlaggen": [
     "koek_klaar",
-    "meel_geruild",
     "raadsel_gelezen",
     "regel1",
     "spoor_afdruk"
@@ -120,7 +83,6 @@
    "zet": "kies roest.hub.regel",
    "vlaggen": [
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -135,7 +97,6 @@
    "zet": "kies roest.hub.zag",
    "vlaggen": [
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -151,7 +112,6 @@
    "zet": "weg roest",
    "vlaggen": [
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -168,7 +128,6 @@
    "vlaggen": [
     "fles_gepakt",
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -186,7 +145,6 @@
    "vlaggen": [
     "fles_gepakt",
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -204,7 +162,6 @@
    "vlaggen": [
     "fles_gepakt",
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -223,7 +180,6 @@
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -242,7 +198,6 @@
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -261,7 +216,6 @@
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -281,7 +235,6 @@
     "fles_gepakt",
     "koek_klaar",
     "ladder_neer",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -301,7 +254,6 @@
     "fles_gepakt",
     "koek_klaar",
     "ladder_neer",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -322,7 +274,6 @@
     "fles_gepakt",
     "koek_klaar",
     "ladder_neer",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
@@ -344,12 +295,34 @@
     "fles_gepakt",
     "koek_klaar",
     "ladder_neer",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
     "regel2",
     "regel3",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "wind_terug"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "kies feest.roep.hoed",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "net_gekregen",
+    "raadsel_gelezen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "riep",
     "spoor_afdruk",
     "spoor_getuige",
     "wind_terug"
@@ -368,12 +341,12 @@
     "fles_gepakt",
     "koek_klaar",
     "ladder_neer",
-    "meel_geruild",
     "net_gekregen",
     "raadsel_gelezen",
     "regel1",
     "regel2",
     "regel3",
+    "riep",
     "spoor_afdruk",
     "spoor_getuige",
     "wind_terug"

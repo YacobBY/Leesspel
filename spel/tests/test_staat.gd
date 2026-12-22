@@ -30,6 +30,36 @@ func test_kapotte_opslag_is_geen_ramp() -> void:
 
 const Ouder := preload("res://schermen/ouder/ouder.gd")
 
+func test_rare_waarden_vallen_weg() -> void:
+	var s := _los()
+	waar(s.uit_tekst('{"vlaggen":{"a":[1],"b":true,"c":null,"lot:dader":"knol"},"instellingen":{"geluid":[1],"muziek":false,"stemmen":"x"},'
+		+ '"verhaal":{"aflevering":"aflevering1","klaar":[2],"begonnen":"x"},"boek":{"klaar":{"aflevering1":{"lintjes":[3],"keer":2,"daders":"x"}},"dagen":{"2026-12-01":{"s":{},"gelezen":4}},"hulpwoorden":{"koek":[]}}}'), "leesbaar")
+	gelijk([s.vlaggen, s.instellingen, s.verhaal], [{"b": true, "lot:dader": "knol"}, {"muziek": false}, {"aflevering": "aflevering1"}], "alleen wat klopt blijft")
+	gelijk(s.boek, {"klaar": {"aflevering1": {"keer": 2}}, "dagen": {"2026-12-01": {"gelezen": 4}}, "hulpwoorden": {}}, "ook in het boek")
+	gelijk([s.heeft("a"), s.is_uit(), bool(s.instelling("geluid", true))], [false, false, true], "en niets struikelt erover")
+	waar(s.uit_tekst('{"boek":{"klaar":{"aflevering1":{"lot":{"meel":"ruil"},"daders":["bol"]}}}}'), "een opslag van voor 22 december")
+	gelijk(s.klaar_met("aflevering1"), {"daders": ["bol"], "laatste": {"meel": "ruil"}}, "de vorige loting heet nu laatste")
+	s.free()
+
+## De hele weg: rond_af schrijft, begin leest. (Ze gebruikten allebei een andere naam, en dan was elke zoektocht een muntworp.)
+func test_na_het_einde_komt_een_ander_verhaal() -> void:
+	Staat.boek = {}
+	var a := Aflevering.laad("aflevering1")
+	for zaad in 20:
+		Staat.boek = {}
+		var vorige := {}
+		var daders: Array[String] = []
+		for keer in 4:
+			a.begin("hond", zaad * 7 + keer)
+			for l: String in ["dader", "meel", "fles", "bos"]: waar(a.waarde(l) != vorige.get(l, ""), "zaad %d, verhaal %d: weer %s %s" % [zaad, keer + 1, l, vorige.get(l, "")])
+			for l: String in ["dader", "meel", "fles", "bos"]: vorige[l] = a.waarde(l)
+			if keer < 3: waar(not vorige["dader"] in daders, "een dader die het kind nog niet had")
+			daders.append(vorige["dader"])
+			Staat.rond_af(3)
+			Staat.uit_tekst(Staat.als_tekst())              # ook na sluiten en terugkomen
+	Staat.boek = {}
+	Staat.begin_opnieuw()
+
 func test_een_kapot_bestand_blijft_niet_in_de_weg() -> void:
 	var s := _los()
 	s.bestand = "user://kapot.json"
@@ -78,7 +108,7 @@ func test_boek_overleeft_een_nieuw_verhaal() -> void:
 	s.rond_af()
 	s.rond_af()
 	waar(s.is_uit() and s.bezig(), "uit, maar het kind mag nog rondlopen")
-	gelijk(s.klaar_met("aflevering1"), {"keer": 1, "lintjes": 3, "speler": "vos", "dader": "knol", "lot": {"dader": "knol"}, "daders": ["knol"]}, "een keer geteld")
+	gelijk(s.klaar_met("aflevering1"), {"keer": 1, "lintjes": 3, "speler": "vos", "dader": "knol", "laatste": {"dader": "knol"}, "daders": ["knol"]}, "een keer geteld")
 	s.stel_in("grote_letters", true)
 	s.begin_opnieuw()
 	gelijk([s.plek, s.tas, s.vlaggen, s.verhaal], ["", [], {}, {}], "verhaal leeg")

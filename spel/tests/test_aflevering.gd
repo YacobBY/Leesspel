@@ -287,7 +287,7 @@ func test_de_volgende_keer_is_anders() -> void:
 			for l: String in vorige: waar(vorige[l] != lot[l] or lot[l] == "", "%s is weer %s" % [l, lot[l]])
 			daders.append(lot["dader"])
 			vorige = lot
-			Staat.boek = {"klaar": {"aflevering1": {"keer": keer + 1, "daders": daders, "laatste": lot}}}      # zoals Verhaal._einde
+			Staat.boek = {"klaar": {"aflevering1": {"keer": keer + 1, "daders": daders, "laatste": lot}}}      # zoals Staat.rond_af
 	Staat.boek = {"klaar": [3]}
 	_begin()
 	Staat.boek = {"klaar": {"aflevering1": {"daders": 5, "laatste": "x"}}}

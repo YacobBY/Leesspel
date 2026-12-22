@@ -86,19 +86,6 @@
    "zet": "praat bol@bakkerij",
    "vlaggen": [
     "bijen_weg",
-    "regel3",
-    "spoor_afdruk",
-    "zak_neer"
-   ],
-   "tas": [
-    "meel"
-   ],
-   "gesprek": "bol.hub"
-  },
-  {
-   "zet": "kies bol.hub.geef",
-   "vlaggen": [
-    "bijen_weg",
     "koek_klaar",
     "regel1",
     "regel3",
@@ -312,6 +299,29 @@
    "gesprek": "feest.roep"
   },
   {
+   "zet": "kies feest.roep.hoed",
+   "vlaggen": [
+    "bijen_weg",
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "net_gekregen",
+    "regel1",
+    "regel2",
+    "regel3",
+    "riep",
+    "spoor_afdruk",
+    "spoor_getuige",
+    "wind_terug",
+    "zak_neer"
+   ],
+   "tas": [
+    "fles",
+    "schepnet"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
    "zet": "kies feest.roep.klaar",
    "vlaggen": [
     "bijen_weg",
@@ -323,6 +333,7 @@
     "regel1",
     "regel2",
     "regel3",
+    "riep",
     "spoor_afdruk",
     "spoor_getuige",
     "wind_terug",

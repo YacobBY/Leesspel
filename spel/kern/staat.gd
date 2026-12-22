@@ -31,7 +31,7 @@ var verhaal := {}:
 	set(w):
 		verhaal = w
 		_straks()
-## Wat over verhalen heen blijft: {"klaar": {aflevering: {keer, daders, lintjes, dader, speler, lot}}, "dagen": {datum: {gelezen, getikt, vanzelf,
+## Wat over verhalen heen blijft: {"klaar": {aflevering: {keer, daders, lintjes, dader, speler, laatste}}, "dagen": {datum: {gelezen, getikt, vanzelf,
 ## hulp, s, woorden}}, "hulpwoorden": {woord: keer}}. Er staat nooit in wat het oor verstond of miste.
 var boek := {}:
 	set(w):
@@ -126,8 +126,8 @@ func rond_af(lintjes := -1) -> void:
 	k["lintjes"] = maxi(int(k.get("lintjes", 0)), lintjes)
 	k["speler"] = str(verhaal.get("speler", ""))
 	k["dader"] = str(waarde("lot:dader", ""))
-	k["lot"] = {}                                       # de laatste loting, voor "de andere variant" de volgende keer
-	for v: String in vlaggen: if v.begins_with("lot:"): k["lot"][v.substr(4)] = vlaggen[v]
+	k["laatste"] = {}                                   # de loting van nu: Aflevering.begin() kiest de volgende keer iets anders
+	for v: String in vlaggen: if v.begins_with("lot:"): k["laatste"][v.substr(4)] = vlaggen[v]
 	var wie: Array = k.get_or_add("daders", [])
 	if k["dader"] != "" and not wie.has(k["dader"]): wie.append(k["dader"])
 	_straks()
@@ -135,7 +135,7 @@ func rond_af(lintjes := -1) -> void:
 func aantal_lintjes() -> int:
 	return vlaggen.keys().filter(func(v: String) -> bool: return v.begins_with("lint:") and heeft(v)).size()
 
-## {"keer", "daders", "lintjes", "dader", "speler", "lot"} van een verhaal dat al eens uit was; {} als dat nog niet zo is.
+## {"keer", "daders", "lintjes", "dader", "speler", "laatste"} van een verhaal dat al eens uit was; {} als dat nog niet zo is.
 func klaar_met(aflevering: String) -> Dictionary:
 	var alle = boek.get("klaar", {})
 	var k = alle.get(aflevering, {}) if alle is Dictionary else {}
@@ -169,23 +169,43 @@ func uit_tekst(tekst: String) -> bool:
 	var json := JSON.new()
 	if json.parse(tekst) != OK or not json.data is Dictionary: return false
 	var d: Dictionary = _heel(json.data)
-	var v = d.get("vlaggen")
-	vlaggen = v if v is Dictionary else {}
-	var i = d.get("instellingen")
-	instellingen = i if i is Dictionary else instellingen
-	var w = d.get("verhaal")
-	verhaal = w if w is Dictionary else {}
+	vlaggen = _plat(d.get("vlaggen"))
+	if d.get("instellingen") is Dictionary: instellingen = _plat(d["instellingen"], true)
+	var w := _plat(d.get("verhaal"))
+	for naam: String in ["klaar", "begonnen"]: if w.get(naam) is String: w.erase(naam)
+	verhaal = w
 	var b = d.get("boek")
 	boek = b if b is Dictionary else {}
 	for naam: String in ["klaar", "dagen", "hulpwoorden"]:
 		if not boek.get(naam, {}) is Dictionary: boek.erase(naam)
-		else: for sleutel in boek.get(naam, {}).keys(): if naam != "hulpwoorden" and not boek[naam][sleutel] is Dictionary: boek[naam].erase(sleutel)
+	for id in boek.get("klaar", {}).keys():
+		var k = boek["klaar"][id]
+		if not k is Dictionary:
+			boek["klaar"].erase(id)
+			continue
+		if k.has("lot"):                                    # zo heette `laatste` eerst; Aflevering zocht het daar niet
+			k.get_or_add("laatste", k["lot"])
+			k.erase("lot")
+		for naam: String in k.keys():
+			if naam == "daders" and k[naam] is Array or naam == "laatste" and k[naam] is Dictionary: continue
+			if k[naam] is Array or k[naam] is Dictionary or k[naam] == null or naam in ["daders", "laatste"]: k.erase(naam)
+	for dag in boek.get("dagen", {}).keys():
+		if boek["dagen"][dag] is Dictionary: boek["dagen"][dag] = _plat(boek["dagen"][dag], true)
+		else: boek["dagen"].erase(dag)
+	if boek.has("hulpwoorden"): boek["hulpwoorden"] = _plat(boek["hulpwoorden"], true)
 	tas = []
 	var t = d.get("tas")
 	if t is Array:
 		for x in t: tas.append(str(x))
 	plek = str(d.get("plek", ""))
 	return true
+
+## Alleen losse waarden: een lijst of niets op zo'n plaats komt uit een kapotte opslag, en bool() van een lijst is een fout.
+static func _plat(w: Variant, zonder_tekst := false) -> Dictionary:
+	var uit := {}
+	if w is Dictionary:
+		for k in w: if w[k] is bool or w[k] is int or w[k] is float or w[k] is String and not zonder_tekst: uit[k] = w[k]
+	return uit
 
 ## JSON kent alleen kommagetallen; een heel getal wordt hier weer een int, dan is 3 overal gewoon 3.
 static func _heel(w: Variant) -> Variant:

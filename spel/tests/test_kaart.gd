@@ -91,3 +91,21 @@ func _past_blad(van: Control, h: Hoofd, wat: String) -> void:
 	for c: Control in van.find_children("*", "Control", true, false):
 		if c.is_visible_in_tree() and (c is Label or c is BaseButton) and not alles.encloses(c.get_global_rect()):
 			fout("%s: '%s' valt buiten beeld: %s" % [wat, c.name, c.get_global_rect()])
+
+func test_een_wolkje_wijst_de_weg() -> void:
+	await _kaart()
+	var v: Array = k._plekken["haven"]["vlak"]
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = Vector2(v[0] + v[2] * 0.5, v[1] + v[3] * 0.5) * k.PX
+	k.call("_op_tik", e)
+	waar(k.stand()["zegt"] != "", "het maatje zegt dat je er eerst heen moet lopen")
+	gelijk(k.stand()["pad"], 3, "het pad: markt, vijver, haven")
+	gelijk(uit, [], "en je gaat nergens heen")
+	k._process(k.PAD_S + 0.1)
+	gelijk([k.stand()["zegt"], k.stand()["pad"]], ["", 0], "daarna is het weer rustig")
+	k.call("_wijs", "sneeuwtop")
+	gelijk(k.stand()["pad"], 0, "een plek van een later verhaal heeft geen pad")
+	waar(k.stand()["zegt"] != "", "maar wel een zin")
+	ruim_op()

@@ -11,7 +11,7 @@ signal stapt()                    ## een voet komt neer
 signal _er(gelukt: bool)
 
 const VOOR := 4000
-## voxels per tik (15 per s), staplengte, wip: hetzelfde als in dieren.json ("rollen"), dat hier niet nog eens gelezen wordt
+## voxels per tik (15 per s), staplengte, wip, voor de bekendste. Van een dier dat hier niet staat komt het uit zijn eigen vel (Platen.loop).
 const LOOP := {
 	"hond": [1.13, 0.35, 1.6], "poes": [1.13, 0.35, 1.6], "konijn": [1.3, 0.20, 3.8], "gans": [0.87, 0.45, 1.0], "vos": [1.21, 0.41, 1.2],
 	"kangoeroe": [1.04, 0.32, 4.5], "egel": [1.04, 0.22, 0.9], "muis": [1.3, 0.21, 1.4], "vogel": [1.21, 0.21, 2.3], "uil": [1.04, 0.26, 2.3],
@@ -22,7 +22,7 @@ const HOOGSTENS := 1.9            ## s: een lange weg gaat in draf
 const HARDST := 2.0
 const PAS := 1.35                 ## zoveel langer zijn de passen daarbij, anders trippelen ze
 ## Hoe lang een beeldje van een houding duurt (ms), voor houdingen met A en B
-const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90}
+const MS := {"kwispel": 150, "praat": 170, "wuif": 190, "blij": 170, "juich": 160, "schrik": 110, "slaapt": 900, "fladder": 90, "sluip": 220, "hap": 200, "vlieg": 90, "dut": 600}
 
 static var _schaduwen := {}
 
@@ -44,6 +44,7 @@ var licht := 0.0:                  ## 0 tot 1: ingedrukt
 		licht = w
 		_lijf.self_modulate = Color.WHITE.lerp(Color(1.28, 1.24, 1.14), w)
 
+var offset_lucht := Vector2.ZERO   ## zo ver hangt het nu van zijn plek in de lucht; de schaduw blijft op de grond
 var _plek := {}
 var _lijf := Sprite2D.new()
 var _schaduw := Sprite2D.new()
@@ -59,6 +60,7 @@ var _loopt := false
 var _v := 0.0
 var _vmax := 1.0
 var _gang := 0.0
+var _gangmaat: Array = LOOP["hond"]
 
 static func maak(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt_: int) -> Node2D:
 	var d := (load("res://schermen/wereld/dier.gd") as GDScript).new() as Node2D
@@ -71,11 +73,12 @@ func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt
 	plaat = plaat_
 	soort = plaat_.get_slice("@", 0)
 	pak = plaat_.get_slice("@", 1) if plaat_.contains("@") else ""
-	if not Platen.namen("dieren").is_empty() and not Platen.heeft("dieren", soort + "/rust/0"):
+	if not Platen.heeft("dieren", soort + "/rust/0"):
 		push_warning("wereld: dier '%s' staat niet in de atlas; er komt een hond" % plaat_)
 		soort = "hond"
 		pak = ""
 	_wie = plaat_ if Platen.heeft("dieren", plaat_ + "/rust/0") else soort
+	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(soort, LOOP["hond"])
 	name = wie_
 	_schaduw.texture = _maak_schaduw(soort in KLEIN)
 	_schaduw.z_as_relative = false
@@ -102,6 +105,10 @@ func vlak() -> Rect2:
 
 func loopt() -> bool:
 	return _loopt
+
+## Het plaatje zelf, om te kijken of een vinger het raakt.
+func lijf() -> Sprite2D:
+	return _lijf
 
 ## Alles in de plaat zelf: het materiaal voor de avond en dergelijke.
 func zet_materiaal(m: Material) -> void:
@@ -169,7 +176,7 @@ func _leef(delta: float) -> void:
 		if houding == "" and _klok > _volgende:
 			_volgende = _klok + randf_range(1.6, 4.2)
 			_iets()
-	_lijf.position = Vector2(0.0, -roundf(wip))
+	_lijf.position = Vector2(0.0, -roundf(wip)) + offset_lucht.round()
 	if _wolk != null: _wolk.position.y = vlak().position.y - position.y - 5.0 + (1.0 if fmod(_klok, 1.2) < 0.6 else 0.0)
 
 ## Wat een dier doet als het niets te doen heeft. Knipperen het meest; wie op je wacht, wuift.
@@ -195,6 +202,30 @@ func zet_wolk(ja: bool) -> void:
 		_wolk.position = Vector2(0.0, vlak().position.y - position.y - 5.0)
 		add_child(_wolk)
 
+# ------------------------------------------------------------------ vliegen
+
+## Komt van `van` (kunstpixels vanaf zijn plek) aanvliegen; wie niet kan vliegen springt het laatste stukje.
+func vlieg_in(van: Vector2, s: float) -> void:
+	_vlucht(van if _heeft("vliegA") else Vector2(0, -18), Vector2.ZERO, s if _heeft("vliegA") else 0.25, false)
+
+## Vliegt weg en is er dan niet meer.
+func vlieg_weg(naar: Vector2, s: float) -> void:
+	_vlucht(Vector2.ZERO, naar if _heeft("vliegA") else Vector2.ZERO, s, true)
+
+func _vlucht(van: Vector2, naar: Vector2, s: float, weg: bool) -> void:
+	houding = "vlieg" if _heeft("vliegA") else ""
+	var d := naar - van
+	if absf(d.x) > 1.0: draai(richting(Vector2(d.x, absf(d.y)), kijkt))
+	var vorm := func(deel: float) -> void:
+		offset_lucht = van.lerp(naar, deel)
+		modulate.a = 1.0 - deel if weg else minf(1.0, deel * 4.0)
+	vorm.call(0.0)
+	var t := create_tween()
+	t.tween_method(vorm, 0.0, 1.0, s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN if weg else Tween.EASE_OUT)
+	t.tween_callback(func() -> void:
+		if weg: queue_free()
+		else: houding = "")
+
 # ------------------------------------------------------------------ lopen
 
 func ga(punten: PackedVector2Array) -> bool:
@@ -210,7 +241,7 @@ func ga(punten: PackedVector2Array) -> bool:
 		_stop()
 		return true
 	_punten = punten
-	var basis: float = LOOP.get(soort, LOOP["hond"])[0] * 15.0 * TEMPO
+	var basis: float = _gangmaat[0] * 15.0 * TEMPO
 	_vmax = clampf(_rest() / HOOGSTENS, basis, basis * HARDST)
 	_loopt = true
 	return await _er
@@ -259,7 +290,7 @@ func _loop(delta: float) -> void:
 			voxel += weg / af * over
 			over = 0.0
 		kijk = weg if af > 0.01 else kijk
-	var maat: Array = LOOP.get(soort, LOOP["hond"])
+	var maat := _gangmaat
 	var basis: float = maat[0] * 15.0 * TEMPO
 	var vorige := int(_gang)
 	_gang += _v * delta / (maat[1] * 16.0 * PAS * sqrt(_vmax / basis))      # wie harder gaat, neemt grotere stappen

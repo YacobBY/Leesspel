@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## Het slotfeest: avond op het strand, heel Klaverdal danst, en jouw vlieger gaat op met een strik voor elk lintje dat je vond.
-## Je mag de vlieger met je vinger sturen, vuurpijlen maken door in de lucht te tikken, en iedereen laten springen. Bij elke dader
+## Er is altijd taart, en die mag jij aansnijden: tik erop. Je mag ook de vlieger met je vinger sturen, vuurpijlen maken door in de lucht te tikken, en iedereen laten springen. Bij elke dader
 ## staat er iets anders: Knols soep, het nest van Dommel, of de taart van Bol.
 ## Wie er komt en waar hij staat komt uit de aflevering: elke regel in `wonen` op deze plek met een staplek "feest_...". Kent de plek die
 ## staplek niet, dan staat hij op de "x" en "z" van die regel (de leeuw op de rots, de wasbeer in het schip).
 ##   begin({"lintjes": int, "tekst": [[zin-id, tekst] of tekst, ...]})
 ## Mag erbij: "speler" (id), "dader", "nogeens": true (van de titel, nog eens kijken: dan telt het niet mee).
 ## Wat er niet bij staat komt uit Staat. Het lopende verhaal wordt hier afgerond (Staat.rond_af).
-## Knoppen: nogeens (een nieuw verhaal), rond (terug naar het dal, nu met wind), titel. Vlakken: vlieger, lucht, en elk dier op zijn naam ("dons", "held", "komma").
+## Knoppen: nogeens (een nieuw verhaal), rond (terug naar het dal, nu met wind), titel. Vlakken: vlieger, lucht, taart, en elk dier op zijn naam ("dons", "held", "komma").
 
 const Dier := preload("res://schermen/wereld/dier.gd")
 const Deeltjes := preload("res://schermen/wereld/deeltjes.gd")
@@ -23,6 +23,8 @@ const TEKST := ["Einde van het eerste verhaal.", "Speel nog eens, dan zit alles 
 const STEM := {"gans": "gak", "kangoeroe": "kangoeroe", "konijn": "snuif", "poes": "miauw", "vos": "kef", "hond": "woef", "vogel": "tjilp", "muis": "piepmuis", "wasbeer": "treinfluit"}
 ## Wat er op het strand staat, naar het soort dier van de dader: [plaat, beeldjes, ms, x, z]
 const EXTRA := {"konijn": ["soeppan", 4, 210, 116.0, 58.0], "poes": ["postnest", 4, 620, 78.0, 28.0], "kangoeroe": ["taarttafel", 1, 0, 86.0, 46.0]}
+const TAART := ["taart", "taart_hap"]
+const TAART_BIJ := Vector2(15.0, 19.0)  ## voxels naast het kind
 const TEL := 0.5                        ## s: zo snel wisselt het dansen
 
 var _afl := {}                         ## de gegevens van de aflevering
@@ -48,6 +50,9 @@ var _tekst: Array[String] = []
 var _stuurt := false
 var _rust_over := 0.0                   ## s tot de vlieger weer zijn eigen weg gaat
 var _pijl_over := 6.0
+var _taart: Sprite2D
+var _hapjes := 0
+var _lonkt := 5.0                       ## s tot de taart weer glinstert
 
 func begin(g: Dictionary) -> void:
 	var nogeens: bool = g.get("nogeens", false)
@@ -111,8 +116,12 @@ func _bouw() -> void:
 	if kaas != null:
 		var k := _sprite(kaas.tex)
 		k.offset = kaas.schuif
-		k.position = Platen.op_plek(_plek, h[0] + 14.0, h[1] + 19.0)
-		k.z_index = Dier.laag(h[0] + h[1] + 33.0)
+		k.position = Platen.op_plek(_plek, h[0] + 38.0, h[1] + 52.0)
+		k.z_index = Dier.laag(h[0] + h[1] + 90.0)
+	_taart = _sprite(null)
+	_taart.position = Platen.op_plek(_plek, h[0] + TAART_BIJ.x, h[1] + TAART_BIJ.y)
+	_taart.z_index = Dier.laag(h[0] + h[1] + TAART_BIJ.x + TAART_BIJ.y)
+	_zet_taart()
 	_vuur.z_index = 1
 	_vuur.bodem = 120.0
 	_vlieger.z_index = Dier.VOOR + 2
@@ -141,6 +150,36 @@ func _licht() -> ShaderMaterial:
 	m.shader = AVOND
 	m.set_shader_parameter("tint", Vector3(0.86, 0.80, 0.86))
 	return m
+
+func _zet_taart() -> void:
+	var q := Platen.plaat("gemeen", TAART[mini(_hapjes % 4, 1)])
+	_taart.texture = q.tex
+	_taart.offset = q.schuif
+
+func _vlak_taart() -> Rect2:
+	return Rect2(_taart.position + _taart.offset, _taart.texture.get_size())
+
+## Aansnijden, en dan een hapje voor iedereen. Na drie hapjes staat er een nieuwe.
+func _snijd() -> void:
+	_hapjes += 1
+	_zet_taart()
+	Geluid.speel("hap" if _hapjes % 4 else "tover")
+	var m := _vlak_taart().get_center()
+	_deel.strooi("kruimel" if _hapjes % 4 else "ster", m, 7, 12.0)
+	for id: String in _dieren: _dieren[id].doe("juich" if _hapjes == 1 or id in ["held", "komma"] else "blij", 1100)
+	_dans = maxf(_dans, 4.0)
+	if Hoofd.rust or _hapjes % 4 == 0: return
+	var punt := Platen.plaat("gemeen", "taartpunt")          # een punt wipt naar het kind toe
+	var s := _sprite(punt.tex)
+	s.offset = punt.schuif
+	s.position = _taart.position
+	s.z_index = Dier.VOOR + 1
+	var t := s.create_tween()
+	t.tween_property(s, "position", _dieren["held"].position + Vector2(0, -34), 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_interval(0.35)
+	t.tween_callback(func() -> void:
+		_deel.strooi("hart", s.position, 4, 9.0)
+		s.queue_free())
 
 func _hand() -> Vector2:
 	return _dieren["held"].position + Vector2(-9, -26)
@@ -283,6 +322,10 @@ func _process(delta: float) -> void:
 	if tel != _tel:
 		_tel = tel
 		_dansje()
+	_lonkt -= delta
+	if _hapjes == 0 and _lonkt < 0.0:
+		_lonkt = 2.6
+		_deel.glans(_vlak_taart().get_center() + Vector2(randf_range(-14.0, 14.0), randf_range(-12.0, 2.0)))
 	_pijl_over -= delta
 	if _pijl_over < 0.0:
 		_pijl_over = randf_range(3.5, 7.0)
@@ -322,6 +365,9 @@ func _druk(p: Vector2) -> void:
 	var v := vlakken()
 	for id: String in _dieren: if v[id].has_point(p) and (raak == "" or _dieren[id].z_index > _dieren[raak].z_index): raak = id
 	var q := _naar_toneel(p)
+	if _vlak_taart().grow(5.0).has_point(q) and not v["vlieger"].has_point(p):
+		_snijd()
+		return
 	if raak != "" and not v["vlieger"].has_point(p):
 		_dieren[raak].doe("juich", 1000)
 		_deel.strooi(["hart", "noot", "ster"].pick_random(), _dieren[raak].position + Vector2(0, -42), 4, 10.0)
@@ -345,11 +391,12 @@ func _laat_los() -> void:
 	_rust_over = 4.0
 
 func stand() -> Dictionary:
-	return {"tekst": " ".join(_tekst), "lintjes": _lintjes, "dader": _dader}
+	return {"tekst": " ".join(_tekst), "lintjes": _lintjes, "dader": _dader, "hapjes": _hapjes}
 
 func vlakken() -> Dictionary:
 	var uit := {"lucht": Rect2(20.0, veilig().position.y + 20.0, 60.0, 60.0)}
 	for id: String in _dieren: uit[id] = _vlak(_dieren[id].vlak())
+	uit["taart"] = _vlak(_vlak_taart())
 	uit["vlieger"] = _vlak(_vlieger.vlak())
 	return uit
 

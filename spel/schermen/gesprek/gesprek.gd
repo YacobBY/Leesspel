@@ -11,7 +11,8 @@ extends Scherm
 ## `zeg` mag ook `zinnen` heten. Met de knop `weg` of de terugknop stopt het kind het gesprek: {"weg": true}, en is het kind aan de
 ## beurt {"weg": true, "keuze": -1}.
 ##
-## Een regel van `zeg` is [stem-id, wie, gevoel, tekst] of {"id", "wie", "gevoel", "tekst"}. Een zin van `kies` mag ook gewone tekst zijn.
+## Een regel van `zeg` is [stem-id, wie, gevoel, tekst] of {"id", "wie", "gevoel", "tekst"}, met `plaat` erbij als er iets te zien is (een
+## spoor): die staat dan groot op een kaartje boven de ballon, in plaats van het dier. `licht`: true = geen schaduw over de wereld (het feest). Een zin van `kies` mag ook gewone tekst zijn.
 ## De ballon ligt boven in het vel onder de wereld; het dier kijkt er met zijn schouders achter vandaan. Komen er kaartjes bij, dan groeit
 ## het vel naar boven zolang dat nodig is.
 ## `wie` is een figuur uit PratendPortret.figuren (door het verhaal gezet) of een naam uit portretten.json. Staan er twee in het gesprek,
@@ -21,6 +22,7 @@ extends Scherm
 const MARGE := 12.0
 const BOVEN_VEL := 25.0            ## ruimte boven de ballon in het vel: daar komt het naamkaartje
 const TUSSEN := 6.0
+const PLAAT := 3.0                 ## eenheden per kunstpixel van zo'n plaatje, ongeveer
 const SLUIT_AAN_MS := 120          ## een gesprek dat meteen op een ander volgt begint zonder overgang
 
 class Vel extends StyleBox:
@@ -40,6 +42,7 @@ class Vel extends StyleBox:
 				RenderingServer.canvas_item_add_rect(doek, Rect2(m + Vector2(-0.0, 4) * p, Vector2(1, 3) * p), KLAVER)
 
 static var _vorig_eind := -100000
+static var _laatste: Scherm        ## het gesprek van nu; een vorig blad dat aan het eind van het beeld weggaat laat zijn stem met rust
 
 var ronde: LeesRonde
 var fase: String:
@@ -53,6 +56,9 @@ var _i := 0
 var _in_ronde := false
 var _na_spreken := Callable()
 var _met := ""                     ## met wie het gesprek is
+var _licht := false
+var _plaat := ""                   ## wat er nu op het kaartje staat
+var _kaartje := Control.new()
 var _bord: Control                 ## alleen bij "lezen": waar het van voorgelezen wordt
 var _zacht_tot := 0
 var _tussendoor := false           ## de ballon vraagt nu iets over de microfoon
@@ -77,6 +83,8 @@ var _pixel := 2.0
 var _s := 1.0
 
 func begin(g: Dictionary) -> void:
+	_laatste = self
+	_licht = bool(g.get("licht", false))
 	_lees_in(g)
 	_bouw()
 	_volgende(0)
@@ -94,8 +102,9 @@ func _lees_in(g: Dictionary) -> void:
 		for r in _regels: if _met == "" or not _is_maatje(r["wie"]): _met = r["wie"]
 
 static func regel(r: Variant) -> Dictionary:
-	if r is Dictionary: return {"id": str(r.get("id", "")), "wie": str(r.get("wie", "")), "gevoel": str(r.get("gevoel", "neutraal")), "tekst": str(r.get("tekst", ""))}
-	if r is Array and r.size() >= 4: return {"id": str(r[0]), "wie": str(r[1]), "gevoel": str(r[2]), "tekst": str(r[3])}
+	if r is Dictionary: return {"id": str(r.get("id", "")), "wie": str(r.get("wie", "")), "gevoel": str(r.get("gevoel", "neutraal")), "tekst": str(r.get("tekst", "")),
+		"plaat": str(r.get("plaat", ""))}
+	if r is Array and r.size() >= 4: return {"id": str(r[0]), "wie": str(r[1]), "gevoel": str(r[2]), "tekst": str(r[3]), "plaat": str(r[4]) if r.size() > 4 else ""}
 	return {"id": "", "wie": "", "gevoel": "neutraal", "tekst": str(r)}
 
 static func keus(k: Variant) -> Dictionary:
@@ -125,11 +134,17 @@ func _bouw() -> void:
 	_alles.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sluier.color = Color(Stijl.INKT, 0.32)
 	_sluier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sluier.visible = not _licht
 	_alles.add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _bord != null: _alles.add_child(_bord)
 	if _met != "": _portret(_met, "neutraal")
 	for r in _regels: _portret(r["wie"], r["gevoel"])
+
+	_kaartje.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kaartje.hide()
+	_kaartje.draw.connect(_teken_kaartje)
+	_alles.add_child(_kaartje)
 
 	_kolom.add_theme_constant_override("separation", 10 if _bord != null else 0)
 	_kolom.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -260,6 +275,7 @@ func _boven() -> float:
 ## Het vel vult het lege stuk onder de plaat van de wereld (270 x 360), dan staat het dier in de wereld en verspringt er weinig.
 ## Hieronder dekt dit blad de wereld af. Staat het dier zelf groot in beeld, dan hoeft de wereld niet voor hem op te schuiven.
 func bovenkant() -> float:
+	if _plaat != "": return size.y
 	for wie: String in _portretten: if _portretten[wie].visible: return size.y
 	return _anker().global_position.y - global_position.y
 
@@ -295,7 +311,7 @@ func _plaats(deel: float) -> void:
 		var p: PratendPortret = _portretten[wie]
 		var maatje := twee and wie != _met
 		var px := maxf(1.0 / _s, roundf(_pixel * 0.72 * _s) / _s) if maatje else _pixel
-		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0)
+		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0) and _plaat == ""
 		p.maat(px)
 		var x := size.x * 0.5
 		if twee: x = size.x * 0.21 if maatje else size.x * 0.62
@@ -305,6 +321,8 @@ func _plaats(deel: float) -> void:
 		var doel := Vector2(x - PratendPortret.BREED * px * 0.5, y)
 		p.position = ((doel if deel >= 1.0 else p.position.lerp(doel, deel)) * _s).round() / _s
 		p.modulate = p.modulate.lerp(Color.WHITE if not twee or wie == vooraan or vooraan == "" else Color(0.86, 0.83, 0.9), deel)
+	if _plaat != "":
+		_kaartje.position = Vector2((size.x - _kaartje.size.x) * 0.5, maxf(boven, top - _kaartje.size.y - 40.0)).round()
 	if _portretten.has(_spreker):
 		var p: PratendPortret = _portretten[_spreker]
 		_ballon.punt = clampf((p.position.x + p.size.x * 0.5 - MARGE) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
@@ -313,9 +331,42 @@ func _plaats(deel: float) -> void:
 	var by := _ballonrand.global_position.y - (global_position.y if not _alles.top_level else 0.0)
 	_naam.position = Vector2(minf(MARGE + _ballon.punt * _ballon.size.x + 16.0, size.x - MARGE - 6.0 - _naam.size.x), by - _naam.size.y + 6.0)
 
+## Een spoor of een ding om goed naar te kijken.
+func _toon_plaat(naam: String) -> void:
+	naam = naam if Paneel.plaat(naam) != null else ""
+	var nieuw := naam != _plaat and naam != ""
+	_plaat = naam
+	_kaartje.visible = naam != ""
+	if naam == "": return
+	_kaartje.size = Paneel.plaat(naam).maat() * _plaatpixel() + Vector2(36, 32)
+	_kaartje.pivot_offset = _kaartje.size * 0.5
+	_kaartje.queue_redraw()
+	if nieuw and not Hoofd.rust:
+		Geluid.speel("spoor")
+		_kaartje.scale = Vector2(0.6, 0.6)
+		create_tween().tween_property(_kaartje, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _plaatpixel() -> float:
+	return maxf(1.0, roundf(PLAAT * _s)) / _s
+
+func _teken_kaartje() -> void:
+	if _plaat == "": return
+	var ci := _kaartje.get_canvas_item()
+	var r := Rect2(Vector2.ZERO, _kaartje.size)
+	PixelVak._vorm(ci, r, Stijl.RAND, 5)
+	PixelVak._vorm(ci, r.grow(-2.0 * PixelVak.PX), Stijl.PAPIER, 4)
+	var q := Paneel.plaat(_plaat)
+	var m := q.maat() * _plaatpixel()
+	_kaartje.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_kaartje.draw_texture_rect(q.tex, Rect2(((r.size - m) * 0.5).round(), m), false)
+
 func _process(delta: float) -> void:
 	_plaats(1.0 if Hoofd.rust else 1.0 - exp(-delta * 14.0))
-	for wie: String in _portretten: _portretten[wie].praat = wie == _spreker and _ballon.praat()
+	var luistert := fase == "luistert" and Oor.nu == "luistert"
+	var bij := _vooraan if _vooraan != "" else _spreker
+	for wie: String in _portretten:
+		_portretten[wie].praat = wie == _spreker and _ballon.praat()
+		_portretten[wie].luistert = luistert and wie == bij
 
 # ------------------------------------------------------------------ verloop
 
@@ -342,6 +393,7 @@ func _volgende(i: int) -> void:
 	var r := _regels[i]
 	var laatste := i == _regels.size() - 1
 	_knop.visible = not (laatste and ronde != null and not _in_ronde)
+	_toon_plaat(r.get("plaat", ""))
 	_spreek(r["wie"], r["gevoel"], r["tekst"], r["id"], _na_regels if laatste and ronde != null and not _in_ronde else Callable())
 
 func _op_uitgesproken() -> void:
@@ -405,14 +457,16 @@ func _op_gebeurt(wat: String) -> void:
 			_vaste("mag" if wat == "mag" else "toestaan")
 			_tussendoor = true
 		"wacht": _vaste("wacht")
+		"woord": if _portretten.has(wie): _portretten[wie].hop(2.0)      # elk woord komt aan: een knikje
 		"luistert":                      # de tussenvraag is beantwoord: wat het dier vroeg staat er weer, zonder geluid
 			if _tussendoor and _i < _regels.size(): _ballon.zeg(_regels[_i]["tekst"])
 			_tussendoor = false
+			if _portretten.has(wie) and _portretten[wie].gevoel in ["denkt", "sip", "schrik"]: _portretten[wie].zet(wie, "neutraal")
 		"tikken":                        # geen microfoon: de vraag van het dier staat er gewoon weer
 			if _i < _regels.size() and _ballon.tekst() != _regels[_i]["tekst"]:
 				var r := _regels[_i]
 				_spreek(r["wie"], r["gevoel"], r["tekst"], "", Callable())
-		"begint": if _portretten.has(wie) and _portretten[wie].gevoel in ["denkt", "sip"]: _portretten[wie].zet(wie, "neutraal")
+		"begint": if _portretten.has(wie): _portretten[wie].hop(4.0)
 		"goed":
 			if _portretten.has(wie):
 				_portretten[wie].zet(wie, "lacht")
@@ -434,7 +488,9 @@ func _sluit(uitkomst: Dictionary) -> void:
 	klaar.emit(uitkomst)
 
 func _exit_tree() -> void:
-	Geluid.zwijg()
+	if _laatste == self:                 # anders praat het volgende blad al
+		_laatste = null
+		Geluid.zwijg()
 	if not _grond.is_inside_tree(): _grond.queue_free()
 
 func terug() -> bool:

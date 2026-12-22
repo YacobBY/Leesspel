@@ -505,3 +505,91 @@ func test_lopen_zoals_de_dieren_gebakken_zijn() -> void:
 		if not rollen.has(r): continue
 		var a: Array = rollen[r]["loop"]
 		waar(range(3).all(func(i: int) -> bool: return absf(a[i] - Dier.LOOP[r][i]) < 0.011), "%s: %s, gebakken met %s" % [r, Dier.LOOP[r], a])
+
+## Waar je ook tikt: je dier blijft te zien. Het staat niet half buiten beeld en niet achter een kist of boom.
+func test_je_dier_blijft_in_beeld() -> void:
+	var h := await hoofd()
+	for id: String in Platen.plekken():
+		if Platen.plek(id)["vloer"].size() < 3: continue
+		var g := MET.duplicate()
+		g["plek"] = id
+		var w := await h.ga("wereld", g)
+		var l: Node2D = w.call("dier", "speler")
+		var mis := []
+		for y in range(230, 470, 24):
+			for x in range(6, 360, 24):
+				if w.call("_wat", Vector2(x, y)).begins_with("uitgang"): continue
+				w.call("tik", Vector2(x, y))
+				var p: Vector2 = l.voet()
+				if p.x < 26.0 or p.x > Platen.plek(id)["maat"][0] - 26.0 or w.call("_bedekt", p) > 0.5: mis.append([x, y, p, w.call("_bedekt", p)])
+		waar(mis.is_empty(), "%s: %d keer uit beeld, zoals %s" % [id, mis.size(), mis.slice(0, 3)])
+	ruim_op()
+
+func test_wat_alleen_mooi_is_doet_ook_iets() -> void:
+	var h := await hoofd()
+	var w := await h.ga("wereld", MET)
+	for d: String in ["vast_19", "vast_20", "vast_5"]:
+		var r: Rect2 = w.call("_naar_scherm", w.call("_vlak_ding", d))
+		var raak := ""
+		for i in 400:                                        # ergens op zijn eigen pixels, waar verder niets ligt
+			var p := r.position + r.size * Vector2((i % 20 + 0.5) / 20.0, (i / 20 + 0.5) / 20.0)
+			if w.call("_wat", p) == "" and w.call("_los_ding", w.call("_naar_px", p)) == d: raak = d
+		gelijk(raak, d, "%s is te raken" % d)
+	var bord: Dictionary = w.call("_weg_bij", Vector2(20, 280))
+	gelijk(bord["naar"], "markt", "de wegwijzer bij het pad naar de markt")
+	var weg := []
+	w.connect("uitgang", func(id: String) -> void: weg.append(id))
+	w.call("tik", Vector2(28, 362))
+	gelijk(weg, [], "een tik op het bord zelf: je blijft en leest waar het heen gaat")
+	w.call("tik", w.get("_pijlen")["dorp"].get_meta("px") * 360.0 / 270.0)
+	gelijk(weg, ["dorp"], "een tik op de pijl: je gaat")
+	ruim_op()
+
+## Je eigen dier en Komma staan vaak net voor degene die je bedoelt.
+func test_je_eigen_dier_vangt_geen_tik_voor_een_ander() -> void:
+	var h := await hoofd()
+	var g := MET.duplicate()
+	g["dieren"] = [{"id": "bol", "plaat": "kangoeroe@bakker", "staplek": "gast"}]
+	var w := await h.ga("wereld", g)
+	var b: Node2D = w.call("dier", "bol")
+	w.call("dier", "speler").zet_neer(b.voxel + Vector2(5, 5))
+	w.call("dier", "maatje").zet_neer(Vector2(98, 114))
+	gelijk(w.call("_wat", _in(w, "dier:bol")), "dier:bol", "bol gaat voor, ook met de hond ervoor")
+	var u: Dictionary = Platen.plek("vijver")["uitgangen"][1]
+	w.call("dier", "speler").zet_neer(Vector2(u["loop"][0], u["loop"][1]))
+	gelijk(w.call("_wat", _in(w, "uitgang:" + u["id"])), "uitgang:" + u["id"], "en de deur ook, als je er net voor staat")
+	ruim_op()
+
+func test_wie_praat_komt_erbij() -> void:
+	var h := await hoofd()
+	Staat.verhaal = {"aflevering": "aflevering1", "speler": "hond"}
+	var v := Verhaal.new()
+	v.afl = Aflevering.laad("aflevering1")
+	h.add_child(v)
+	var g := MET.duplicate()
+	g["plek"] = "bosrand"
+	var w := await h.ga("wereld", g)
+	w.call("let_op", "tjilp")
+	waar(w.call("dier", "tjilp") != null, "Tjilp is hier niet, maar hij praat wel: hij komt erbij")
+	waar(w.call("dier", "tjilp").voet().distance_to(w.call("dier", "speler").voet()) > 40.0, "en niet boven op je")
+	w.call("let_op", "tjilp")
+	w.call("let_op", "")
+	waar(w.call("dier", "tjilp") == null, "uitgepraat: weg")
+	w.call("let_op", "maatje")
+	waar(w.call("dier", "maatje") != null, "wie er woont blijft")
+	v.free()
+	ruim_op()
+
+func test_een_ongelezen_bord_schittert() -> void:
+	var h := await hoofd()
+	var g := MET.duplicate()
+	g["plek"] = "markt"
+	g["ongelezen"] = ["feestbord"]
+	var w := await h.ga("wereld", g)
+	Hoofd.rust = false
+	w.call("_wijs_borden", 9.0)
+	gelijk(w.get("_deel").aantal(), 3, "drie twinkelingen")
+	w.get("gegevens")["ongelezen"] = []
+	w.call("_wijs_borden", 9.0)
+	gelijk(w.get("_deel").aantal(), 3, "gelezen: stil")
+	ruim_op()

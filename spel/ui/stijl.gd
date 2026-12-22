@@ -20,7 +20,8 @@ const ROZE := Color("f7c6d0")
 const GROEN := Color("bfe0b4")
 const LUCHT := Color("cfe8ee")
 const RAND := Color("6b5876")
-const GELEZEN := Color("b3245f")       ## een gehoord woord; altijd samen met een streep eronder
+const GELEZEN := Color("1d5fae")       ## een gehoord woord; altijd samen met een streep eronder. Blauw: rood onderstreept is op school fout
+const LET_OP := Color("b3245f")        ## alleen voor grote mensen: hier gaat iets weg
 
 const MAAT_KIND := 24
 const MAAT_KIND_GROOT := 28

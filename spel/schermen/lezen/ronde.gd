@@ -16,14 +16,13 @@ extends VBoxContainer
 ## keuze = nummer van de zin (0 bij `samen`); hoe = "gelezen", "getikt" of "vanzelf".
 signal af(keuze: int, hoe: String)
 ## Voor wie erom heen staat: "vraagt" (de browser vraagt om de microfoon), "luistert", "nog_eens", "tik_maar", "begint" (het eerste woord is gehoord), "goed".
-## "regel" (een regel van een tekst is aangetikt), "mag" (Komma vraagt eerst zelf of hij mag luisteren), "wacht" (het kind zegt al een tijd niets), "tikken" (er wordt niet geluisterd).
+## "woord" (er kleurde een woord bij), "regel" (een regel van een tekst is aangetikt), "mag" (Komma vraagt eerst zelf of hij mag luisteren), "wacht" (het kind zegt al een tijd niets), "tikken" (er wordt niet geluisterd).
 signal gebeurt(wat: String)
 
 const GLOEI_NA := 5.0            ## zo lang geen nieuw woord: het volgende gloeit
 const GLOEI_KIES := 8.0          ## nog geen keuze: het eerste woord van elk kaartje gloeit
 const WACHT_NA := 20.0           ## nog niets gezegd: "Neem de tijd."
 const HANDJE_NA := 12.0          ## zo lang in een ronde: het handje (liever tikken) komt erbij
-const OOR_STIL := 7.0            ## zo lang stil na het praten: het oor rondt af
 const NIETS_NA := 3.5            ## er is gepraat, maar er was geen woord van ons bij, en nu is het stil: vraag het nog eens
 const KLONK := 1.0               ## ... zo lang moet er dan geluid geweest zijn; een klap of een kuch telt niet
 const ALLES_NA := 0.25           ## alle woorden gehoord: bijna meteen door
@@ -36,6 +35,7 @@ const MAX_LANGST := 75.0
 const OPEN_S := 12.0             ## de microfoon gaat niet open: dan tikken
 const UITSLAG_S := 5.0           ## het oor geeft geen uitslag: dan doen we het met wat er gehoord is
 const HOUD_S := 0.6              ## zo lang op een woord houden (als er getikt mag worden): voorzeggen
+const VRAAG_MS := 450            ## een dubbele tik op "Lees voor" is nog geen antwoord op de vraag die er dan komt
 const GAT := 2                   ## zoveel gemiste woorden tussen twee gehoorde kleuren vanzelf bij
 
 ## De vorige ronde is hardop gelezen: staat de microfoon dan nog open, dan luistert het spel de volgende keer vanzelf.
@@ -43,6 +43,7 @@ static var gewend := false
 ## De vaste zinnen van een aflevering (blok "vast"): soort -> [[stem, wie, gevoel, tekst], ...]. Wat ontbreekt komt uit VAST.
 static var vast := {}
 static var _beurt := {}
+static var _laatste: LeesRonde   ## de ronde die nu het oor heeft; een vorige die pas aan het eind van het beeld weggaat blijft eraf
 ## `wie` leeg = wie er al praat.
 const VAST := {
 	"nogeens": [["", "", "denkt", "Mag ik het nog een keer horen?"], ["", "", "denkt", "Er kriebelde iets in mijn oor. Lees je het nog een keer?"]],
@@ -91,7 +92,10 @@ var doek: Control
 var _kaarten: Array[LeesKaart] = []
 var _gehoord: Array[Array] = []      ## per zin wat het oor echt hoorde, over alle pogingen samen
 var _nu: Array[Array] = []           ## ... in deze beurt
+var _vraag_ms := 0                   ## toen er iets te vragen was (mag, vraagt)
 var _voor := -1                      ## de zin die het kind nu leest
+var _mis := 0                        ## beurten achter elkaar die niets opleverden
+var _van := 0                        ## van een tekst: zoveel regels waren er al gehoord toen deze beurt begon
 var _stil := 0.0                     ## s zonder geluid
 var _zonder := 0.0                   ## s zonder nieuw woord
 var _klonk := 0.0                    ## s geluid in deze beurt
@@ -173,6 +177,7 @@ func _leeg(k: LeesKaart) -> Array:
 
 func begin() -> void:
 	visible = true
+	_laatste = self
 	Oor.tussenstand.connect(_op_tussen)
 	Oor.uitslag.connect(_op_uitslag)
 	Oor.toestand.connect(_op_oor)
@@ -187,6 +192,8 @@ func _mag_lezen() -> bool:
 func _exit_tree() -> void:
 	if fase == "wacht": return
 	fase = "af"
+	if _laatste != self: return              # het volgende blad luistert al: niet afbreken
+	_laatste = null
 	Oor.stop()
 	Brug.stuur("wakker", {"aan": false})
 
@@ -206,11 +213,14 @@ func vraag_eerst() -> void:
 	gebeurt.emit("mag")
 
 func _zegt_ja() -> void:
-	if fase != "mag": return
+	if fase != "mag" or _te_vroeg(): return
 	Geluid.speel("tik")
 	Staat.stel_in("mic_gevraagd", true)
 	fase = "klaar"
 	luister()
+
+func _te_vroeg() -> bool:
+	return not Hoofd.rust and Time.get_ticks_msec() - _vraag_ms < VRAAG_MS
 
 ## Begin te luisteren. `verder` = na de hulp bij een woord: wat in deze beurt al gehoord was telt nog.
 func luister(verder := false) -> void:
@@ -227,6 +237,7 @@ func luister(verder := false) -> void:
 		_sprak = false
 		_klonk = 0.0
 	if samen: _voor = _eerste_open()
+	if not verder: _van = _regels_gehoord()
 	_stil = 0.0
 	_zonder = 0.0
 	_ruis = 1.0
@@ -234,7 +245,7 @@ func luister(verder := false) -> void:
 	_opent = 0.0
 	_vinger = -1
 	fase = "luistert"
-	if Oor.luister(teksten, {"stilteS": OOR_STIL, "maxS": minf(MAX_LANGST, MAX_VAST + WOORD_S * langst)}) > 0: _zet("luistert")
+	if Oor.luister(teksten, {"maxS": minf(MAX_LANGST, MAX_VAST + WOORD_S * langst)}) > 0: _zet("luistert")
 	else: _zet("tikken")
 
 func _tik_klaar() -> void:
@@ -247,6 +258,7 @@ func _rond_af() -> void:
 	Oor.klaar()
 
 func _wil_tikken() -> void:
+	if (fase == "mag" or fase == "luistert" and Oor.nu == "vraagt") and _te_vroeg(): return
 	_hulp_bij = false
 	fase = "tikken"          # eerst de fase: Oor.stop() meldt "klaar" en dat is dan geen afbreken
 	Oor.stop()
@@ -284,7 +296,7 @@ func _neem(zinnen: Array) -> void:
 	if not nieuw: return
 	_stil = 0.0
 	_zonder = 0.0
-	if not _sprak or _voor < 0: gebeurt.emit("begint")
+	gebeurt.emit("begint" if not _sprak or _voor < 0 else "woord")
 	_sprak = true
 	if _hulp != null and is_instance_valid(_hulp): _hulp.hide()
 	_kies_voor()
@@ -308,6 +320,10 @@ func _regel_af(i: int) -> bool:
 	if _kaarten[i].zin.raak().count(false) == 0 or (LeesRegels.genoeg(_gehoord[i]) and _gehoord[i][-1]): return true
 	for j in range(i + 1, _gehoord.size()): if _gehoord[j].count(true) >= 2: return true
 	return false
+
+## Zoveel regels zijn er echt gelezen. Strenger dan _regel_af: een paar losse woorden die toevallig verderop staan tellen niet.
+func _regels_gehoord() -> int:
+	return _gehoord.filter(func(a: Array) -> bool: return LeesRegels.genoeg(a)).size()
 
 func _eerste_open() -> int:
 	for i in _kaarten.size(): if not _regel_af(i): return i
@@ -352,11 +368,12 @@ func _op_uitslag(u: Dictionary) -> void:
 	if keuze >= 0:
 		_af(0 if samen else keuze, "gelezen")
 		return
-	if not _sprak and str(u.get("reden", "")) == "te lang":      # het kind zei niets: geen poging
+	if not _sprak and str(u.get("reden", "")) in ["te lang", "knop"]:      # het kind zei niets, ook als het op Klaar drukte: geen poging
 		_zet("klaar")
 		return
 	pogingen += 1
-	if pogingen < 2:
+	_mis = 1 if samen and _regels_gehoord() > _van else _mis + 1            # weer een regel verder in de tekst: dan begint het tellen opnieuw
+	if _mis < 2:
 		_zet("klaar")
 		gebeurt.emit("nog_eens")
 	elif samen or _kaarten.size() == 1: _af(0, "vanzelf")
@@ -381,9 +398,10 @@ func _op_oor(nu: String) -> void:
 				if nu == "luistert":
 					_stil = 0.0
 					_zonder = 0.0
+				elif nu == "vraagt": _vraag_ms = Time.get_ticks_msec()
 				gebeurt.emit(nu)
 				_toon()
-		"tikken": if nu == "klaar" and pogingen < 2 and _mag_lezen(): _zet("klaar")
+		"tikken": if nu == "klaar" and _mis < 2 and _mag_lezen(): _zet("klaar")
 		"klaar": if not Oor.kan(): _zet("tikken")
 	if fase == "tikken": _toon()
 
@@ -556,10 +574,11 @@ func hoe_per_regel(hoe: String) -> Array:
 
 func _zet(naam: String) -> void:
 	fase = naam
+	if naam == "mag": _vraag_ms = Time.get_ticks_msec()
 	if naam != "luistert":
 		_voor = -1
 		for k in _kaarten: k.zin.gloei = -1
-		if naam == "tikken" and pogingen < 2: gebeurt.emit("tikken")
+		if naam == "tikken" and _mis < 2: gebeurt.emit("tikken")
 	_toon()
 
 func _toon() -> void:
@@ -575,14 +594,15 @@ func _toon() -> void:
 		_: _kop.text = ""
 	_lees.visible = fase == "klaar" or (fase == "tikken" and Oor.kan())
 	_lees.theme_type_variation = "Zacht" if fase == "tikken" else ""
-	_klaar.visible = luistert and Oor.nu == "luistert"
+	var hoort := luistert and Oor.nu == "luistert"
+	_klaar.visible = hoort and (_sprak or _in_ronde >= HANDJE_NA)      # pas als er iets te horen was: hij staat waar net Verder stond
 	_ja.visible = fase == "mag"
 	var los := fase == "mag" or (luistert and Oor.nu == "vraagt")      # dan is tikken een gewone keus met tekst erop
-	_tik.visible = los or ((fase == "klaar" or _klaar.visible) and (pogingen > 0 or _in_ronde >= HANDJE_NA))
+	_tik.visible = los or ((fase == "klaar" or hoort) and (pogingen > 0 or _in_ronde >= HANDJE_NA))
 	_tik.text = "Liever tikken" if los else ""
 	_tik.size_flags_horizontal = Control.SIZE_EXPAND_FILL if los else Control.SIZE_SHRINK_END
 	_tik.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if los else HORIZONTAL_ALIGNMENT_CENTER
-	_meter.visible = _klaar.visible
+	_meter.visible = hoort
 	for i in _kaarten.size():
 		var k := _kaarten[i]
 		if samen:

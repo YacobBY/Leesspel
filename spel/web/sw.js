@@ -3,8 +3,10 @@
 //  1. de twee koppen (COOP/COEP) op de pagina en op werkers, want GitHub Pages kan ze niet zetten en
 //     tinyasr heeft SharedArrayBuffer nodig om met meer draden te rekenen;
 //  2. de kleine bestanden bewaren, zodat het spel zonder internet start;
-//  3. een nieuwe versie klaarzetten, die pas ingaat als de pagina 'wissel' zegt (waker.js).
-// De grote bestanden (Godot, het spraakmodel) laat hij met rust: die beheert de pagina zelf.
+//  3. een nieuwe versie klaarzetten, helemaal: ook de grote bestanden. Pas als alles er is gaat hij in, bij het openen van
+//     het spel ('wissel' van waker.js, of vanzelf als er geen pagina meer openstaat). Valt de lijn intussen weg, dan blijft
+//     de oude versie werken, ook zonder internet; wat al binnen was wordt de volgende keer niet opnieuw opgehaald.
+// De allereerste keer haalt de pagina de grote bestanden zelf (waker.js), met de voortgang in beeld. Het spraakmodel is van het oor.
 // gereedschap/spel/export.sh vult de lijsten in.  Verander je één bestand, dan verandert dit bestand mee en
 // ziet de browser een nieuwe versie.
 const KLEIN = /*KLEIN*/{};
@@ -13,15 +15,26 @@ const KAS = 'leesspel-bestanden';
 const MAP = new URL(self.registration.scope).pathname;
 const url = (naam, hash) => `${MAP}${naam}?h=${hash}`;
 
+/** Haalt een bestand op en bewaart het, als het er nog niet is. Alleen met de goede inhoud: vlak na een uitgave geeft een
+ *  server soms nog even het oude bestand, en dat zou hier voorgoed onder de nieuwe naam blijven staan. */
+async function haal(kas, naam, hash) {
+  if (await kas.match(url(naam, hash))) return;
+  const a = await fetch(url(naam, hash), { cache: 'no-store' });     // nooit een oude kopie uit de gewone cache
+  if (!a.ok) throw new Error(`${naam}: ${a.status}`);
+  const som = new Uint8Array(await crypto.subtle.digest('SHA-256', await a.clone().arrayBuffer()));
+  if (![...som].map((b) => b.toString(16).padStart(2, '0')).join('').startsWith(hash)) throw new Error(`${naam}: andere inhoud`);
+  await kas.put(url(naam, hash), a);
+}
+
 self.addEventListener('install', (e) => e.waitUntil((async () => {
-  const kas = await caches.open(KAS);
-  await Promise.all(Object.entries(KLEIN).map(async ([naam, hash]) => {
-    if (await kas.match(url(naam, hash))) return;
-    const a = await fetch(url(naam, hash), { cache: 'no-store' });   // nooit een oude kopie uit de gewone cache
-    if (!a.ok) throw new Error(`${naam}: ${a.status}`);
-    await kas.put(url(naam, hash), a);
-  }));
-  if (!self.registration.active) await self.skipWaiting();          // de allereerste keer: meteen aan het werk
+  const kas = await caches.open(KAS), eerste = !self.registration.active;
+  await Promise.all(Object.entries(KLEIN).map(([naam, hash]) => haal(kas, naam, hash)));
+  if (eerste) await self.skipWaiting();                              // de allereerste keer: meteen aan het werk
+  else {
+    // Godot zelf altijd; van de stemmen alleen de delen die dit toestel al had. De rest haalt het spel op als het kind er komt.
+    const had = new Set((await kas.keys()).map((k) => new URL(k.url).pathname.slice(MAP.length)));
+    for (const [naam, hash] of Object.entries(GROOT)) if (naam.startsWith('index.') || had.has(naam)) await haal(kas, naam, hash);
+  }
 })()));
 
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
