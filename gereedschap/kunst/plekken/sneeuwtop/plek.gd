@@ -37,7 +37,7 @@ func gegevens() -> Dictionary:
 			{"id": "slee", "ding": "slee", "geluid": "zoef", "zin": "Nog een keer! Nog een keer!",
 				"doet": [{"schuif": [96, 48], "ms": 700}, {"wacht": 700}, {"geluid": "schuif"}, {"beeld": "slee#1", "ms": 50}, {"schuif": [-96, -48], "ms": 1500}, {"beeld": "slee#1", "ms": 500}, {"schud": 2}, {"deeltjes": "sneeuw"}, {"geluid": "giechel"},
 					{"beeld": "slee#2", "ms": 260}, {"beeld": "slee#3", "ms": 900}, {"geluid": "zoef"}, {"schuif": [96, 48], "ms": 700}, {"wacht": 500}, {"beeld": "slee#0", "ms": 50}, {"terug": true}]},
-			{"id": "wak", "ding": "wak", "geluid": "bubbel", "zin": "Hee! Ik lig in mijn bed!",
+			{"id": "wak", "ding": "wak", "geluid": "bubbel", "zin": "Hé! Ik lig in mijn bed!",
 				"doet": b_("wak", [[1, 200], [0, 200], [1, 260], [2, 500]]) + [{"geluid": "plons"}, {"deeltjes": "druppel"}] + b_("wak", [[3, 700], [4, 900], [5, 1000], [4, 200]]) + [{"geluid": "plonsje"}] + b_("wak", [[6, 260], [0, 100]])},
 			{"id": "was", "ding": "was", "vlak": [124, 126, 94, 46], "geluid": "kristal",
 				"doet": b_("was", [[1, 160], [3, 160], [1, 160]]) + [{"geluid": "noot"}, {"deeltjes": "noot"}] + b_("was", [[4, 260], [5, 260], [4, 260], [5, 260], [6, 160], [4, 260], [5, 260], [6, 500], [2, 200]]) + [{"geluid": "kristal"}]},
