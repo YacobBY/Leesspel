@@ -272,7 +272,7 @@ static func _kras(v: Array, y: int, z: int, k: Color) -> void:
 
 # ------------------------------------------------------------------ de modder met een afdruk
 
-## wie: "" geen afdruk, "knol" twee lange voeten, "dommel" vier ronde pootjes, "bol" kleine hoefjes.
+## wie: "" geen afdruk, "knol" twee lange voeten, "dommel" vier ronde pootjes, "bol" twee heel grote voeten met de streep van zijn dikke staart ertussen.
 static func modder(p := {}) -> Art.Plaat:
 	var b := 62
 	var h := 30
@@ -293,7 +293,7 @@ static func modder(p := {}) -> Art.Plaat:
 	var druk: Array = {
 		"knol": [["..kkk.........", ".kkkkkk.......", "kkkkkkkkk.....", ".kkkkkkkkkk...", "...kkkkkkkkkk.", ".....kkkkkkkkk", "........kkkk.."], [[27, 5], [17, 14]]],
 		"dommel": [["..k.k..", "k.....k", "..kkk..", ".kkkkk.", ".kkkkk.", "..k.k.."], [[13, 4], [22, 9], [31, 14], [40, 18]]],
-		"bol": [[".kk.k..", "kkk.kk.", "kkk.kkk", "kkk.kkk", ".kk.kkk", ".....k."], [[17, 5], [31, 4], [22, 16], [36, 15]]]}.get(p.get("wie", ""), [[], []])
+		"bol": [_kangoeroevoeten(b, h), [[0, 0]]]}.get(p.get("wie", ""), [[], []])
 	for plek: Array in druk[1]:
 		var r: Array = druk[0]
 		for y in r.size():
@@ -302,6 +302,22 @@ static func modder(p := {}) -> Art.Plaat:
 				img.set_pixel(plek[0] + x, plek[1] + y, Palet.AARDE[4 if y > 0 and r[y - 1][x] == "k" else 5])
 				if y + 1 >= r.size() or r[y + 1][x] != "k": img.set_pixel(plek[0] + x, plek[1] + y + 1, Palet.AARDE[0])
 	return Art.Plaat.new(img, -b / 2, -h / 2)
+
+## De afdruk van een kangoeroe die naar rechtsonder hupt, over het hele vlak van b x h: twee lange voeten met een grote teen, en zijn staart.
+static func _kangoeroevoeten(b: int, h: int) -> Array:
+	var ov := func(x: float, z: float, mx: float, mz: float, rx: float, rz: float) -> bool: return Vector2((x - mx) / rx, (z - mz) / rz).length() <= 1.0
+	var uit: Array = []
+	for py in h:
+		var r := ""
+		for px in b:
+			var x := (py - h / 2 + (px - b / 2) / 2.0) / 2.0          # naar voren, in voxels
+			var z := (py - h / 2 - (px - b / 2) / 2.0) / 2.0          # opzij
+			var a := absf(z)
+			var raak: bool = ov.call(x, a, -0.6, 3.6, 3.9, 1.55) or ov.call(x, a, 4.9, 3.6, 1.35, 0.8) or ov.call(x, a, 3.5, 5.6, 1.1, 0.6)
+			if x > -9.0 and x < 0.5 and absf(z - sin(x * 0.5) * 0.35) < 0.75 + (x + 9.5) * 0.02: raak = true
+			r += "k" if raak else "."
+		uit.append(r)
+	return uit
 
 # ------------------------------------------------------------------ de klikgrapjes
 
