@@ -417,6 +417,14 @@
     "bos",
     "korf"
    ]
+  },
+  {
+   "id": "raadsel",
+   "uit": [
+    "hoed",
+    "schaduw",
+    "wind"
+   ]
   }
  ],
  "afgeleid": {
@@ -1353,7 +1361,45 @@
    "naam": "het bord",
    "doe": [
     {
+     "als": [
+      "lot",
+      "raadsel",
+      "schaduw"
+     ],
      "dan": [
+      [
+       "zet",
+       "raadsel_gezien"
+      ],
+      [
+       "lees",
+       "raadsel_schaduw"
+      ]
+     ]
+    },
+    {
+     "als": [
+      "lot",
+      "raadsel",
+      "wind"
+     ],
+     "dan": [
+      [
+       "zet",
+       "raadsel_gezien"
+      ],
+      [
+       "lees",
+       "raadsel_wind"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "zet",
+       "raadsel_gezien"
+      ],
       [
        "lees",
        "raadsel"
@@ -5406,7 +5452,15 @@
         "a1_ladder_woord_k_bezem",
         "Dat is een heks met een bezem!"
        ],
-       "als": "raadsel_gelezen",
+       "als": [
+        "en",
+        "raadsel_gezien",
+        [
+         "lot",
+         "raadsel",
+         "hoed"
+        ]
+       ],
        "zeg": [
         [
          "a1_ladder_woord_bezem_1",
@@ -5428,7 +5482,15 @@
         "a1_ladder_woord_k_goed",
         "Ik weet het, een paddenstoel!"
        ],
-       "als": "raadsel_gelezen",
+       "als": [
+        "en",
+        "raadsel_gezien",
+        [
+         "lot",
+         "raadsel",
+         "hoed"
+        ]
+       ],
        "zeg": [
         [
          "a1_ladder_woord_goed_1",
@@ -5452,12 +5514,146 @@
        "naar": "einde"
       },
       {
+       "id": "schaduw",
+       "zin": [
+        "a1_ladder_woord_k_schaduw",
+        "Dat is je eigen schaduw!"
+       ],
+       "als": [
+        "en",
+        "raadsel_gezien",
+        [
+         "lot",
+         "raadsel",
+         "schaduw"
+        ]
+       ],
+       "zeg": [
+        [
+         "a1_ladder_woord_schaduw_1",
+         "tjilp",
+         "blij",
+         "Ja ja, dat is het! Kom maar boven!"
+        ],
+        [
+         "a1_ladder_woord_schaduw_2",
+         "tjilp",
+         "neutraal",
+         "De ladder komt eraan, pas op je hoofd!"
+        ]
+       ],
+       "dan": [
+        [
+         "zet",
+         "ladder_neer"
+        ]
+       ],
+       "naar": "einde"
+      },
+      {
+       "id": "broertje",
+       "zin": [
+        "a1_ladder_woord_k_broertje",
+        "Ik weet het, een klein broertje!"
+       ],
+       "als": [
+        "en",
+        "raadsel_gezien",
+        [
+         "lot",
+         "raadsel",
+         "schaduw"
+        ]
+       ],
+       "zeg": [
+        [
+         "a1_ladder_woord_broertje_1",
+         "tjilp",
+         "lacht",
+         "Een broertje? Nee nee! Een broertje is nooit stil!"
+        ],
+        [
+         "a1_ladder_woord_broertje_2",
+         "tjilp",
+         "neutraal",
+         "Lees het raadsel nog maar eens."
+        ]
+       ]
+      },
+      {
+       "id": "draak",
+       "zin": [
+        "a1_ladder_woord_k_draak",
+        "Ik weet het, een boze draak!"
+       ],
+       "als": [
+        "en",
+        "raadsel_gezien",
+        [
+         "lot",
+         "raadsel",
+         "wind"
+        ]
+       ],
+       "zeg": [
+        [
+         "a1_ladder_woord_draak_1",
+         "tjilp",
+         "lacht",
+         "Een draak? Nee nee! Die heeft juist een grote mond!"
+        ],
+        [
+         "a1_ladder_woord_draak_2",
+         "tjilp",
+         "neutraal",
+         "Lees het raadsel nog maar eens."
+        ]
+       ]
+      },
+      {
+       "id": "wind",
+       "zin": [
+        "a1_ladder_woord_k_wind",
+        "Dat kan alleen de wind zijn!"
+       ],
+       "als": [
+        "en",
+        "raadsel_gezien",
+        [
+         "lot",
+         "raadsel",
+         "wind"
+        ]
+       ],
+       "zeg": [
+        [
+         "a1_ladder_woord_wind_1",
+         "tjilp",
+         "blij",
+         "Ja ja, dat is het! Kom maar boven!"
+        ],
+        [
+         "a1_ladder_woord_wind_2",
+         "tjilp",
+         "neutraal",
+         "De ladder komt eraan, pas op je hoofd!"
+        ]
+       ],
+       "dan": [
+        [
+         "zet",
+         "ladder_neer"
+        ]
+       ],
+       "naar": "einde"
+      },
+      {
        "id": "kaas",
        "zin": [
         "a1_ladder_woord_k_kaas",
         "Kaas, het is vast weer kaas!"
        ],
-       "als": "raadsel_gelezen",
+       "als": "raadsel_gezien",
        "zeg": [
         [
          "a1_ladder_woord_kaas_1",
@@ -5474,6 +5670,37 @@
        ]
       },
       {
+       "id": "weet",
+       "zin": [
+        "a1_ladder_woord_k_weet",
+        "Ik weet het woord al!"
+       ],
+       "als": [
+        "niet",
+        "raadsel_gezien"
+       ],
+       "zeg": [
+        [
+         "a1_ladder_woord_weet_1",
+         "tjilp",
+         "lacht",
+         "Ja ja, dat zegt iedereen!"
+        ],
+        [
+         "a1_ladder_woord_weet_2",
+         "tjilp",
+         "neutraal",
+         "Maar elke dag is er een nieuw woord."
+        ],
+        [
+         "a1_ladder_woord_weet_3",
+         "tjilp",
+         "blij",
+         "Lees eerst het raadsel op de open plek!"
+        ]
+       ]
+      },
+      {
        "id": "welk",
        "zin": [
         "a1_ladder_woord_k_welk",
@@ -5481,7 +5708,7 @@
        ],
        "als": [
         "niet",
-        "raadsel_gelezen"
+        "raadsel_gezien"
        ],
        "zeg": [
         [
@@ -5512,7 +5739,7 @@
        ],
        "als": [
         "niet",
-        "raadsel_gelezen"
+        "raadsel_gezien"
        ],
        "eens": true,
        "zeg": [
@@ -5532,7 +5759,7 @@
        ],
        "als": [
         "niet",
-        "raadsel_gelezen"
+        "raadsel_gezien"
        ],
        "sluit": true,
        "naar": "einde"
@@ -8505,6 +8732,98 @@
     ]
    ]
   },
+  "raadsel_schaduw": {
+   "soort": "bord",
+   "titel": "Het raadsel van de kring",
+   "regels": [
+    [
+     "a1_lees_raadsel_schaduw_1",
+     "Ik loop de hele dag met je mee."
+    ],
+    [
+     "a1_lees_raadsel_schaduw_2",
+     "Ik doe je na, maar ik zeg niets."
+    ],
+    [
+     "a1_lees_raadsel_schaduw_3",
+     "Doe het licht uit, en ik ben weg."
+    ]
+   ],
+   "na": [
+    [
+     "a1_lees_raadsel_schaduw_na_1",
+     "komma",
+     "denkt",
+     "Wie loopt er nou de hele dag mee? Ik niet, ik zit."
+    ],
+    [
+     "a1_lees_raadsel_schaduw_na_2",
+     "komma",
+     "neutraal",
+     "Kijk eens goed naar de grond."
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "raadsel_gelezen"
+    ]
+   ],
+   "voor": [
+    [
+     "a1_lees_raadsel_schaduw_voor_1",
+     "komma",
+     "blij",
+     "Een raadsel! Lees jij het voor, dan denk ik na."
+    ]
+   ]
+  },
+  "raadsel_wind": {
+   "soort": "bord",
+   "titel": "Het raadsel van de kring",
+   "regels": [
+    [
+     "a1_lees_raadsel_wind_1",
+     "Ik heb geen mond, maar ik blaas."
+    ],
+    [
+     "a1_lees_raadsel_wind_2",
+     "Ik heb geen hand, maar ik duw."
+    ],
+    [
+     "a1_lees_raadsel_wind_3",
+     "Als ik slaap, vliegt er niets."
+    ]
+   ],
+   "na": [
+    [
+     "a1_lees_raadsel_wind_na_1",
+     "komma",
+     "denkt",
+     "Blazen, duwen en slapen. Wie doet dat nou?"
+    ],
+    [
+     "a1_lees_raadsel_wind_na_2",
+     "komma",
+     "neutraal",
+     "Volgens mij zoeken wij hem al de hele dag."
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "raadsel_gelezen"
+    ]
+   ],
+   "voor": [
+    [
+     "a1_lees_raadsel_wind_voor_1",
+     "komma",
+     "blij",
+     "Een raadsel! Lees jij het voor, dan denk ik na."
+    ]
+   ]
+  },
   "prijsbord": {
    "soort": "bord",
    "titel": "Het bord van de bakker",
@@ -9939,7 +10258,7 @@
     ],
     [
      "niet",
-     "raadsel_gelezen"
+     "raadsel_gezien"
     ]
    ],
    "gebied": "bos",
@@ -9977,7 +10296,12 @@
      "niet",
      "regel3"
     ],
-    "raadsel_gelezen",
+    "raadsel_gezien",
+    [
+     "lot",
+     "raadsel",
+     "hoed"
+    ],
     [
      "niet",
      "ladder_neer"
@@ -9999,6 +10323,98 @@
     ],
     [
      "a1_hint_wachtwoord_3",
+     "komma",
+     "neutraal",
+     "Zeg het woord bij de ladder, aan de rand van het bos."
+    ]
+   ]
+  },
+  {
+   "id": "wachtwoord_schaduw",
+   "als": [
+    "en",
+    [
+     "lot",
+     "bos",
+     "hut"
+    ],
+    [
+     "niet",
+     "regel3"
+    ],
+    "raadsel_gezien",
+    [
+     "lot",
+     "raadsel",
+     "schaduw"
+    ],
+    [
+     "niet",
+     "ladder_neer"
+    ]
+   ],
+   "gebied": "bos",
+   "zeg": [
+    [
+     "a1_hint_wachtwoord_schaduw_1",
+     "komma",
+     "denkt",
+     "Hij loopt mee en doet ons na. Wie is dat?"
+    ],
+    [
+     "a1_hint_wachtwoord_schaduw_2",
+     "komma",
+     "neutraal",
+     "Kijk maar naar de grond, als de zon schijnt."
+    ],
+    [
+     "a1_hint_wachtwoord_schaduw_3",
+     "komma",
+     "neutraal",
+     "Zeg het woord bij de ladder, aan de rand van het bos."
+    ]
+   ]
+  },
+  {
+   "id": "wachtwoord_wind",
+   "als": [
+    "en",
+    [
+     "lot",
+     "bos",
+     "hut"
+    ],
+    [
+     "niet",
+     "regel3"
+    ],
+    "raadsel_gezien",
+    [
+     "lot",
+     "raadsel",
+     "wind"
+    ],
+    [
+     "niet",
+     "ladder_neer"
+    ]
+   ],
+   "gebied": "bos",
+   "zeg": [
+    [
+     "a1_hint_wachtwoord_wind_1",
+     "komma",
+     "denkt",
+     "Hij blaast en hij duwt. En nu slaapt hij."
+    ],
+    [
+     "a1_hint_wachtwoord_wind_2",
+     "komma",
+     "neutraal",
+     "Wij zoeken hem al de hele dag!"
+    ],
+    [
+     "a1_hint_wachtwoord_wind_3",
      "komma",
      "neutraal",
      "Zeg het woord bij de ladder, aan de rand van het bos."

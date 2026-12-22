@@ -8,7 +8,8 @@
   "plek_zwengel": "",
   "plek_gieter": "bosrand",
   "plek_emmer": "",
-  "plek_bloemen": ""
+  "plek_bloemen": "",
+  "raadsel": "wind"
  },
  "zetten": [
   {
@@ -28,7 +29,7 @@
   {
    "zet": "tik openplek/raadselbord",
    "vlaggen": [
-    "raadsel_gelezen"
+    "raadsel_gezien"
    ],
    "tas": [
     "gieter"
@@ -38,7 +39,7 @@
   {
    "zet": "tik molen/modder",
    "vlaggen": [
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "spoor_afdruk"
    ],
    "tas": [
@@ -49,7 +50,7 @@
   {
    "zet": "praat knol@moestuin",
    "vlaggen": [
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "spoor_afdruk"
    ],
    "tas": [
@@ -61,7 +62,7 @@
    "zet": "praat bol@bakkerij",
    "vlaggen": [
     "koek_klaar",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk"
    ],
@@ -72,7 +73,7 @@
    "zet": "praat roest@haven",
    "vlaggen": [
     "koek_klaar",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk"
    ],
@@ -84,7 +85,7 @@
    "vlaggen": [
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk"
    ],
@@ -98,7 +99,7 @@
    "vlaggen": [
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -113,7 +114,7 @@
    "vlaggen": [
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -129,7 +130,7 @@
     "fles_gepakt",
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -146,7 +147,7 @@
     "fles_gepakt",
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -163,7 +164,7 @@
     "fles_gepakt",
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -181,7 +182,7 @@
     "fles_gepakt",
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -199,7 +200,7 @@
     "fles_gepakt",
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -217,7 +218,7 @@
     "fles_gepakt",
     "koek_klaar",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -229,14 +230,14 @@
    "gesprek": "ladder.woord"
   },
   {
-   "zet": "kies ladder.woord.goed",
+   "zet": "kies ladder.woord.wind",
    "vlaggen": [
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
     "ladder_neer",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "spoor_afdruk",
     "spoor_getuige"
@@ -255,7 +256,7 @@
     "koek_klaar",
     "ladder_neer",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "regel3",
     "spoor_afdruk",
@@ -275,7 +276,7 @@
     "koek_klaar",
     "ladder_neer",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",
@@ -296,7 +297,7 @@
     "koek_klaar",
     "ladder_neer",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",
@@ -318,7 +319,7 @@
     "koek_klaar",
     "ladder_neer",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",
@@ -342,7 +343,7 @@
     "koek_klaar",
     "ladder_neer",
     "net_gekregen",
-    "raadsel_gelezen",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",

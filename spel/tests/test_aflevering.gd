@@ -315,11 +315,28 @@ func test_waar_alles_ligt() -> void:
 # ------------------------------------------------------------------ wat voor elke aflevering 1 geldt
 
 ## Bij iets wat het verhaal met een voorwerp of vlag doet mag in dezelfde regel geen leesding met gevolgen staan: gaat het kind daar
-## weg, dan is de helft gebeurd. In een gesprek mag het wel; dat pakt de draad weer op.
+## weg, dan is de helft gebeurd. In een gesprek mag het wel; dat pakt de draad weer op. Een vlag die eindigt op `_gezien` mag juist meteen:
+## het bord stond in beeld, en dat blijft waar als het kind het halverwege dichtdoet.
 func test_geen_halve_regels() -> void:
 	for d: String in a.gegevens["dingen"]:
 		for r: Dictionary in a.gegevens["dingen"][d].get("doe", []):
-			waar(not (a._doet(r["dan"], false) and a._doet(r["dan"].filter(a._is_lees))), d + ": eerst lezen, dan pas iets veranderen")
+			var dan: Array = r["dan"].filter(func(g: Array) -> bool: return g[0] != "zet" or not str(g[1]).ends_with("_gezien"))
+			waar(not (a._doet(dan, false) and a._doet(dan.filter(a._is_lees))), d + ": eerst lezen, dan pas iets veranderen")
+
+## Het wachtwoord van Tjilp. Wie het raadsel nog niet zag kan het woord niet zeggen (wel zeggen dat hij het weet); wie het zag wel, ook als hij
+## het bord halverwege dichtdeed. Bij elk raadsel liggen er drie kaartjes, en een ervan laat de ladder zakken.
+func test_het_wachtwoord() -> void:
+	for w: String in ["hoed", "schaduw", "wind"]:
+		_begin({"raadsel": w})
+		var ids := func() -> Array: return a.kaartjes("ladder", "woord").map(func(k: Dictionary) -> String: return k["id"])
+		gelijk(ids.call(), ["weet", "welk", "dag"], "nog niet gevonden")
+		weg_bij = "lees"                                                       # het kind doet het bord meteen weer dicht
+		_doe(a.tik("openplek", "raadselbord"))
+		waar(Staat.heeft("raadsel_gezien") and not Staat.heeft("raadsel_gelezen"), "gezien, niet uitgelezen")
+		var goed := []
+		for k: String in ids.call(): if "ladder_neer" in str(a.kies("ladder", "woord", k)): goed.append(k)
+		gelijk(ids.call().size(), 3, "drie kaartjes bij " + w)
+		gelijk(goed, [{"hoed": "goed", "schaduw": "schaduw", "wind": "wind"}[w]], "een goed woord bij " + w)
 
 func test_een_rustig_beeld() -> void:
 	for dader: String in ["knol", "dommel", "bol"]:

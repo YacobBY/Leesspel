@@ -11,6 +11,13 @@
 import fs from 'node:fs';
 import { toetsZin, toetsRonde, toetsTekst } from './toets_e4.mjs';
 
+// Kunnen twee voorwaarden nooit tegelijk kloppen? Kijkt naar wat er in elk geval moet gelden: twee waarden van een loting, of een vlag en juist niet die vlag.
+const moet = (v) => (Array.isArray(v) && v[0] === 'en' ? v.slice(1).flatMap(moet) : v == null ? [] : [v]);
+function nietSamen(v, w) {
+  const zelfde = (a, b) => JSON.stringify(a) === JSON.stringify(b), niet = (a, b) => Array.isArray(a) && a[0] === 'niet' && zelfde(a[1], b);
+  return moet(v).some((a) => moet(w).some((b) => niet(a, b) || niet(b, a) || (a[0] === 'lot' && b[0] === 'lot' && a[1] === b[1] && a[2] !== b[2])));
+}
+
 const args = process.argv.slice(2);
 const neem = (n) => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1]; };
 const plekmap = neem('--plekken'), stemmap = neem('--stemmen'), beeldmap = neem('--beeld'), lijst = args.includes('--lijst');
@@ -82,9 +89,10 @@ for (const [gid, g] of Object.entries(afl.gesprekken)) {
       if (c.eens && (c.naar || (c.dan || []).some((x) => ['lees', 'gesprek', 'ga', 'geef', 'neem'].includes(x[0])))) fout(`${waar}.${c.id}: een keuze met eens geeft alleen tekst (geen naar, lees, gesprek, ga, geef of neem)`);
       teksten.set(c.zin[1], (teksten.get(c.zin[1]) || []).concat(c.id));
     }
-    // Elke twee keuzes van een knoop kunnen samen in beeld staan (behalve twee met dezelfde tekst: dat zijn varianten per loting).
-    const uniek = [...teksten.keys()];
+    // Elke twee keuzes van een knoop kunnen samen in beeld staan, behalve twee met dezelfde tekst (varianten per loting) en twee waarvan de voorwaarden botsen.
+    const uniek = [...teksten.keys()], alsVan = (t) => k.kies.filter((c) => c.zin[1] === t).map((c) => c.als);
     for (let i = 0; i < uniek.length; i++) for (let j = i + 1; j < uniek.length; j++) {
+      if (alsVan(uniek[i]).every((v) => alsVan(uniek[j]).every((w) => nietSamen(v, w)))) continue;
       const r = toetsRonde([uniek[i], uniek[j]]);
       if (!r.goed) fout(`${waar}: "${uniek[i]}" en "${uniek[j]}": ${r.fouten.map((f) => f.replace(/zin \d en \d /, '')).join('; ')}`);
     }

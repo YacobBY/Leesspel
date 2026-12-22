@@ -4,11 +4,12 @@
   "dader": "dommel",
   "meel": "ruil",
   "fles": "toren",
-  "bos": "korf",
+  "bos": "hut",
   "plek_zwengel": "",
   "plek_gieter": "bijenwei",
-  "plek_emmer": "strand",
-  "plek_bloemen": "moestuin"
+  "plek_emmer": "markt",
+  "plek_bloemen": "",
+  "raadsel": "hoed"
  },
  "zetten": [
   {
@@ -26,7 +27,7 @@
    "gesprek": ""
   },
   {
-   "zet": "pak emmer@strand",
+   "zet": "pak emmer@markt",
    "vlaggen": [],
    "tas": [
     "emmer",
@@ -35,10 +36,11 @@
    "gesprek": ""
   },
   {
-   "zet": "pak bloemen@moestuin",
-   "vlaggen": [],
+   "zet": "tik openplek/raadselbord",
+   "vlaggen": [
+    "raadsel_gezien"
+   ],
    "tas": [
-    "bloemen",
     "emmer",
     "gieter"
    ],
@@ -47,32 +49,7 @@
   {
    "zet": "tik molen/modder",
    "vlaggen": [
-    "spoor_afdruk"
-   ],
-   "tas": [
-    "bloemen",
-    "emmer",
-    "gieter"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "gebruik bloemen op bijenwei/stronk",
-   "vlaggen": [
-    "bijen_weg",
-    "spoor_afdruk"
-   ],
-   "tas": [
-    "emmer",
-    "gieter"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "tik bijenwei/korf",
-   "vlaggen": [
-    "bijen_weg",
-    "regel3",
+    "raadsel_gezien",
     "spoor_afdruk"
    ],
    "tas": [
@@ -84,8 +61,7 @@
   {
    "zet": "praat knol@moestuin",
    "vlaggen": [
-    "bijen_weg",
-    "regel3",
+    "raadsel_gezien",
     "spoor_afdruk"
    ],
    "tas": [
@@ -97,10 +73,9 @@
   {
    "zet": "praat bol@bakkerij",
    "vlaggen": [
-    "bijen_weg",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk"
    ],
    "tas": [
@@ -111,10 +86,9 @@
   {
    "zet": "praat roest@haven",
    "vlaggen": [
-    "bijen_weg",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk"
    ],
    "tas": [
@@ -125,11 +99,10 @@
   {
    "zet": "praat dommel@vuurtoren",
    "vlaggen": [
-    "bijen_weg",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk"
    ],
    "tas": [
@@ -140,11 +113,10 @@
   {
    "zet": "praat roest@haven",
    "vlaggen": [
-    "bijen_weg",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk"
    ],
    "tas": [
@@ -155,11 +127,10 @@
   {
    "zet": "kies roest.hub.zag",
    "vlaggen": [
-    "bijen_weg",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk",
     "spoor_getuige"
    ],
@@ -171,11 +142,10 @@
   {
    "zet": "weg roest",
    "vlaggen": [
-    "bijen_weg",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk",
     "spoor_getuige"
    ],
@@ -187,11 +157,10 @@
   {
    "zet": "praat dommel@vuurtoren",
    "vlaggen": [
-    "bijen_weg",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk",
     "spoor_getuige"
    ],
@@ -203,11 +172,10 @@
   {
    "zet": "kies dommel.hub.was",
    "vlaggen": [
-    "bijen_weg",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk",
     "spoor_getuige"
    ],
@@ -219,12 +187,11 @@
   {
    "zet": "kies dommel.smoes.afdruk",
    "vlaggen": [
-    "bijen_weg",
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
     "regel1",
-    "regel3",
     "spoor_afdruk",
     "spoor_getuige"
    ],
@@ -236,10 +203,60 @@
   {
    "zet": "weg dommel",
    "vlaggen": [
-    "bijen_weg",
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
+    "raadsel_gezien",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "uitgang bosrand>boomhut",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "raadsel_gezien",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": "ladder.woord"
+  },
+  {
+   "zet": "kies ladder.woord.goed",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "raadsel_gezien",
+    "regel1",
+    "spoor_afdruk",
+    "spoor_getuige"
+   ],
+   "tas": [
+    "fles"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik boomhut/vlag",
+   "vlaggen": [
+    "dader_bekend",
+    "fles_gepakt",
+    "koek_klaar",
+    "ladder_neer",
+    "raadsel_gezien",
     "regel1",
     "regel3",
     "spoor_afdruk",
@@ -253,10 +270,11 @@
   {
    "zet": "bekijk fles",
    "vlaggen": [
-    "bijen_weg",
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
+    "ladder_neer",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",
@@ -271,10 +289,11 @@
   {
    "zet": "tik molen/slaapsteen",
    "vlaggen": [
-    "bijen_weg",
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
+    "ladder_neer",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",
@@ -290,10 +309,11 @@
   {
    "zet": "kies feest.roep.hoed",
    "vlaggen": [
-    "bijen_weg",
     "dader_bekend",
     "fles_gepakt",
     "koek_klaar",
+    "ladder_neer",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",
@@ -310,11 +330,12 @@
   {
    "zet": "kies feest.roep.klaar",
    "vlaggen": [
-    "bijen_weg",
     "dader_bekend",
     "feest_klaar",
     "fles_gepakt",
     "koek_klaar",
+    "ladder_neer",
+    "raadsel_gezien",
     "regel1",
     "regel2",
     "regel3",

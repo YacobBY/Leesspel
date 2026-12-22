@@ -2,13 +2,14 @@
  "aflevering": "aflevering1",
  "lot": {
   "dader": "bol",
-  "meel": "ruil",
+  "meel": "takel",
   "fles": "toren",
   "bos": "korf",
-  "plek_zwengel": "",
-  "plek_gieter": "haven",
-  "plek_emmer": "markt",
-  "plek_bloemen": "openplek"
+  "plek_zwengel": "vijver",
+  "plek_gieter": "",
+  "plek_emmer": "vijver",
+  "plek_bloemen": "bosrand",
+  "raadsel": "hoed"
  },
  "zetten": [
   {
@@ -18,29 +19,29 @@
    "gesprek": ""
   },
   {
-   "zet": "pak gieter@haven",
+   "zet": "pak zwengel@vijver",
    "vlaggen": [],
    "tas": [
-    "gieter"
+    "zwengel"
    ],
    "gesprek": ""
   },
   {
-   "zet": "pak emmer@markt",
+   "zet": "pak emmer@vijver",
    "vlaggen": [],
    "tas": [
     "emmer",
-    "gieter"
+    "zwengel"
    ],
    "gesprek": ""
   },
   {
-   "zet": "pak bloemen@openplek",
+   "zet": "pak bloemen@bosrand",
    "vlaggen": [],
    "tas": [
     "bloemen",
     "emmer",
-    "gieter"
+    "zwengel"
    ],
    "gesprek": ""
   },
@@ -52,7 +53,20 @@
    "tas": [
     "bloemen",
     "emmer",
-    "gieter"
+    "zwengel"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik zwengel op molenbinnen/takel",
+   "vlaggen": [
+    "spoor_afdruk",
+    "zak_neer"
+   ],
+   "tas": [
+    "bloemen",
+    "emmer",
+    "meel"
    ],
    "gesprek": ""
   },
@@ -60,11 +74,12 @@
    "zet": "gebruik bloemen op bijenwei/stronk",
    "vlaggen": [
     "bijen_weg",
-    "spoor_afdruk"
+    "spoor_afdruk",
+    "zak_neer"
    ],
    "tas": [
     "emmer",
-    "gieter"
+    "meel"
    ],
    "gesprek": ""
   },
@@ -73,20 +88,8 @@
    "vlaggen": [
     "bijen_weg",
     "regel3",
-    "spoor_afdruk"
-   ],
-   "tas": [
-    "emmer",
-    "gieter"
-   ],
-   "gesprek": ""
-  },
-  {
-   "zet": "praat knol@moestuin",
-   "vlaggen": [
-    "bijen_weg",
-    "regel3",
-    "spoor_afdruk"
+    "spoor_afdruk",
+    "zak_neer"
    ],
    "tas": [
     "emmer",
@@ -101,7 +104,8 @@
     "koek_klaar",
     "regel1",
     "regel3",
-    "spoor_afdruk"
+    "spoor_afdruk",
+    "zak_neer"
    ],
    "tas": [
     "emmer"
@@ -115,7 +119,8 @@
     "koek_klaar",
     "regel1",
     "regel3",
-    "spoor_afdruk"
+    "spoor_afdruk",
+    "zak_neer"
    ],
    "tas": [
     "vis"
@@ -130,7 +135,8 @@
     "koek_klaar",
     "regel1",
     "regel3",
-    "spoor_afdruk"
+    "spoor_afdruk",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -145,7 +151,8 @@
     "koek_klaar",
     "regel1",
     "regel3",
-    "spoor_afdruk"
+    "spoor_afdruk",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -161,7 +168,8 @@
     "regel1",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -177,7 +185,8 @@
     "regel1",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -193,7 +202,8 @@
     "regel1",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -209,7 +219,8 @@
     "regel1",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -226,7 +237,8 @@
     "regel1",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -243,7 +255,8 @@
     "regel1",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -261,7 +274,8 @@
     "regel2",
     "regel3",
     "spoor_afdruk",
-    "spoor_getuige"
+    "spoor_getuige",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -280,7 +294,8 @@
     "regel3",
     "spoor_afdruk",
     "spoor_getuige",
-    "wind_terug"
+    "wind_terug",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -300,7 +315,8 @@
     "riep",
     "spoor_afdruk",
     "spoor_getuige",
-    "wind_terug"
+    "wind_terug",
+    "zak_neer"
    ],
    "tas": [
     "fles"
@@ -321,7 +337,8 @@
     "riep",
     "spoor_afdruk",
     "spoor_getuige",
-    "wind_terug"
+    "wind_terug",
+    "zak_neer"
    ],
    "tas": [
     "fles"
