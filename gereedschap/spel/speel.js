@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// SPEEL het echte spel in een browser zonder scherm, stap voor stap, met na elke stap een foto en de stand van het spel.
+//   gereedschap/spel/export.sh debug && node gereedschap/spel/speel.js --doe "speel; verder; ding:eend; lees; lees 1; lees 3; verder"
+//
+// Stappen, gescheiden door ;
+//   <naam>  of  tik <naam>   tik op een knop of ding (de namen staan achter "knoppen" in de uitvoer). Wacht tot 5 s tot hij er is
+//   lees 2 0.3               het kind leest zin 2 voor en het oor verstaat 30 % (standaard: zin 1, alles). Tikt zelf eerst op "Lees voor"
+//   stil                     het kind zegt niets (tikt ook zelf eerst op "Lees voor")
+//   tot blad=lezen           wacht tot de stand dit zegt, ook met een punt: tot oor.nu=klaar      tot blad=  (geen blad)
+//   ga wereld {"plek":"x"}   spring naar een scherm         open lezen {"zinnen":["Ik zie een vis."]}   leg een blad op (alleen debug)
+//   veeg 300 200 60 200      een vinger schuift van x y naar x y (css-pixels)
+//   wacht 500 | terug (terugknop van de telefoon) | appweg (de app even weg en terug; `weg` ook, als er geen knop `weg` staat) | herlaad | netweg (geen internet meer) | foto naam
+//   js <code>                voer JavaScript uit in de pagina
+// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|laptop|liggend    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen    --wav BESTAND (bij --oor echt)
+//          --map EXPORTMAP   --url URL   --uit FOTOMAP   --vraag "rust=1&stil=1"   --opslag BESTAND.json (begin midden in het verhaal)
+//          --cpu 4 (trager)  --rem 1100000 (een lijn van 9 Mbit/s)  --geenmic (de browser weigert de microfoon)   --alleen-eind (een foto)   --praat (alle consoleregels)
+// Laatste regel: SPEEL GOED of SPEEL FOUT: <reden>. Ook een fout in de console is fout.
+'use strict';
+const fs = require('fs'), path = require('path');
+const { start, wacht } = require('./besturing.js');
+const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; }, vlag = (n) => argv.includes('--' + n);
+const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
+
+(async () => {
+  const toestel = opt('toestel', 'telefoon'), uit = path.resolve(opt('uit', path.join(__dirname, '../../tmp/spel/fotos')));
+  fs.mkdirSync(uit, { recursive: true });
+  const vraag = Object.fromEntries(new URLSearchParams(opt('vraag', '')));
+  if (opt('opslag')) vraag.opslag = Buffer.from(fs.readFileSync(opt('opslag'))).toString('base64url');
+  const oor = opt('oor', 'nep');
+  const spel = await start({ oor, wav: opt('wav'), toestel, map: opt('map'), url: opt('url'), cpu: +opt('cpu', 1), vraag, mic: !vlag('geenmic'),
+    rem: +opt('rem', 0), gzip: !!opt('rem'), praat: vlag('praat'), gl: opt('gl') });
+  let nr = 0, merk = 0, reden = null;
+  const foto = async (naam, plaatje = true) => {
+    const f = path.join(uit, `${toestel}-${String(++nr).padStart(2, '0')}-${naam.replace(/[^\w.-]+/g, '_').slice(0, 40)}.png`);
+    if (plaatje) await spel.page.screenshot({ path: f });
+    const s = await spel.stand();
+    const { scherm, blad, oor: o, knoppen = {}, beeld_ms, wisselt, raak, ...rest } = s || {};
+    console.log(`${nr}. ${naam}${plaatje ? '  ->  ' + path.relative(process.cwd(), f) : ''}\n   scherm=${scherm}${blad ? ' blad=' + blad : ''} oor=${o?.nu} knoppen=[${Object.keys(knoppen).join(' ')}] ${JSON.stringify(rest)}`
+      + (raak ? ' raak=' + raak.map((r) => `${r.filter(Boolean).length}/${r.length}`).join(' ') : ''));
+    for (const { r } of spel.regels.slice(merk).filter((x) => x.r.includes('[proef]'))) console.log('   ' + r);
+    merk = spel.regels.length;
+  };
+  const rustig = () => spel.tot((s) => !s.wisselt, 15000, 'de overgang is klaar');
+  const luister = async () => { if ((await spel.tot((s) => s.knoppen?.lees || s.oor.nu === 'luistert', 15000, 'het kind is aan de beurt')).knoppen.lees) await spel.tik('lees'); await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); };
+  try {
+    await spel.open();
+    await spel.begonnen();
+    if (oor === 'nep') await spel.tot((s) => s.oor.nu === 'klaar', 10000, 'het nep-oor is klaar');
+    if (!vlag('alleen-eind')) await foto('begin');
+    for (const stap of opt('doe', '').split(';').map((s) => s.trim()).filter(Boolean)) {
+      const [wat, a, ...meer] = stap.split(/\s+/), rest = meer.join(' ');
+      if (wat === 'wacht') await wacht(+a);
+      else if (wat === 'lees' && oor === 'nep') { await luister(); await spel.lees(+(a || 1), +(meer[0] || 1)); }
+      else if (wat === 'stil') { await luister(); await spel.stil(); }
+      else if (wat === 'tot') { const [pad, w = ''] = a.split('='); await spel.tot((s) => String(pak(s, pad) ?? '') === w, 60000, stap); }
+      else if (wat === 'ga' || wat === 'open') { await spel.meld(wat, { naam: a, gegevens: rest ? JSON.parse(rest) : {} }); await spel.tot((s) => (wat === 'ga' ? s.scherm : s.blad) === a, 5000, stap); }
+      else if (wat === 'herlaad') await spel.herlaad();
+      else if (wat === 'netweg') await spel.netWeg();
+      else if (wat === 'terug') await spel.terug();
+      else if (wat === 'veeg') await spel.veeg([+a, +meer[0]], [+meer[1], +meer[2]]);
+      else if (wat === 'js') console.log('   js ->', JSON.stringify(await spel.page.evaluate(stap.slice(3))));
+      else if (wat === 'appweg' || (wat === 'weg' && !(await spel.stand())?.knoppen?.weg)) await spel.weg();
+      else if (wat !== 'foto') await spel.tik(wat === 'tik' ? a : stap);
+      await wacht(350);
+      await rustig();
+      await foto(wat === 'foto' ? a : stap, !vlag('alleen-eind') || wat === 'foto');
+    }
+    if (vlag('alleen-eind')) await foto('eind');
+  } catch (e) { reden = e.message.split('\n')[0]; await foto('FOUT').catch(() => {}); }
+  if (!reden && spel.fouten.length) reden = `${spel.fouten.length} consolefouten, eerste: ${spel.fouten[0]}`;
+  await Promise.race([spel.sluit(), wacht(4000)]);
+  console.log(reden ? `SPEEL FOUT: ${reden}` : 'SPEEL GOED');
+  process.exit(reden ? 1 : 0);
+})();

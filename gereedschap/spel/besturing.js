@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Bestuurt de webexport in een browser zonder scherm: starten, kijken wat er in beeld is, tikken, voorlezen. Gebruikt door speel.js,
+// speler.js en meet.js.
+//
+// We lezen geen knopposities uit consoleregels (die verouderen), maar vragen het spel op het moment zelf wat er te zien is:
+// LeesBrug.stand(), gemaakt door `stand()` in spel/hoofd.gd.
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path');
+const { spawnSync } = require('child_process');
+const { serveer } = require('./serveer.js');
+const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || ['/home/pc/work/ergomouse/node_modules/playwright', path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
+  .find((p) => fs.existsSync(p)) || 'playwright';
+
+// breed, hoog, dpr. telefoon = het doel (360x780, dpr 3 zoals de S23); tabblad = dezelfde met de adresbalk van Chrome erbij; smal = het kleinste
+// waar alles op moet passen; krap = kleiner dan we beloven
+const TOESTELLEN = { telefoon: [360, 780, 3], tabblad: [360, 660, 3], smal: [360, 640, 3], krap: [320, 640, 2], pixel7: [412, 915, 2.625], tablet: [800, 1280, 1.5],
+  liggend: [780, 360, 3], laptop: [1366, 768, 1] };
+const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms));
+for (const sein of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(sein, () => process.exit(143));      // Playwright ruimt bij `exit` zijn browsers op
+
+/** Wie tekent: `soft` = de processor (overal gelijk, traag), `gpu` = de grafische kaart, `auto` = de kaart als die er is. SPEEL_GL zet het voor alles. */
+function tekenaar(gl) {
+  const wil = gl || process.env.SPEEL_GL || 'auto', mac = process.platform === 'darwin';
+  if (wil === 'soft' || (wil === 'auto' && !mac && !fs.existsSync('/dev/nvidia0'))) return ['--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader'];
+  return mac ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--ignore-gpu-blocklist'];
+}
+
+async function start(o = {}) {
+  const map = o.map || path.join(__dirname, '../../tmp/spel/debug');
+  const server = o.url ? null : await serveer({ map, koppen: o.koppen, gzip: o.gzip, rem: o.rem, kas: o.kas, log: o.serverlog });
+  const url = o.url || server.url;
+  const soort = require(PLAYWRIGHT)[o.browser || 'chromium'], chroom = (o.browser || 'chromium') === 'chromium';
+  const args = chroom ? [...tekenaar(o.gl), '--use-fake-device-for-media-stream'] : [];
+  if (chroom && o.mic !== false) args.push('--use-fake-ui-for-media-stream');
+  if (chroom && o.mond) args.push('--autoplay-policy=no-user-gesture-required');
+  // %noloop: anders begint de opname telkens opnieuw en wordt het nooit stil
+  if (o.wav) args.push('--use-file-for-fake-audio-capture=' + path.resolve(o.wav) + '%noloop');
+  const [b, h, dpr] = TOESTELLEN[o.toestel || 'telefoon'], laptop = o.toestel === 'laptop';
+  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: true, isMobile: !laptop,
+    ...(laptop || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
+    permissions: o.mic === false || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
+  let browser = null, ctx;
+  if (o.profiel) ctx = await soort.launchPersistentContext(o.profiel, { headless: !o.zichtbaar, args, ...opties });
+  else { browser = await soort.launch({ headless: !o.zichtbaar, args }); ctx = await browser.newContext(opties); }
+  if (o.mond) await ctx.addInitScript(nepMond);
+  const page = ctx.pages()[0] || await ctx.newPage();
+  const regels = [], fouten = [], t0 = Date.now(), eigen = new URL(url).origin;
+  const noteer = (r) => { regels.push({ t: Date.now() - t0, r }); if (o.praat) console.log(`${((Date.now() - t0) / 1000).toFixed(2).padStart(6)}s ${r}`); };
+  page.on('console', (m) => { noteer(m.text()); if (m.type() === 'error') fouten.push(m.text()); });
+  page.on('pageerror', (e) => { noteer('PAGINAFOUT ' + e.message); fouten.push(e.message); });
+  page.on('crash', () => fouten.push('de pagina is gecrasht'));
+  // Het geluid en de tekst blijven op het toestel: elk verzoek naar buiten, en elk verzoek dat iets meestuurt, is een fout.
+  ctx.on('request', (r) => {
+    if (/^(data|blob):/.test(r.url())) return;
+    if (new URL(r.url()).origin !== eigen) fouten.push('verzoek naar buiten: ' + r.url());
+    else if (r.method() !== 'GET') fouten.push(`verzoek dat iets verstuurt: ${r.method()} ${r.url()}`);
+  });
+  const cdp = chroom ? await ctx.newCDPSession(page) : null;
+  if (o.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: o.cpu });
+  const vraag = new URLSearchParams({ ...(o.oor === 'nep' || o.oor === 'geen' ? { oor: o.oor } : {}), ...(o.vraag || {}) }).toString();
+  const adres = url + (vraag ? '?' + vraag : '');
+
+  const spel = {
+    page, ctx, browser, server, url, adres, regels, fouten, t0, cdp, map,
+    async open() { await page.goto(adres, { waitUntil: 'commit' }); },
+    async herlaad() { await page.reload({ waitUntil: 'commit' }); await wacht(300); await spel.begonnen(); },
+    /** Het spel staat er, en het wachtvel van de pagina is weg. */
+    async begonnen(ms = 120000) {
+      await spel.tot((s) => s.scherm && !s.wisselt, ms, 'het spel is begonnen');
+      await page.waitForFunction(() => document.getElementById('wacht').hidden, null, { timeout: 20000 });
+    },
+    /** Wat er nu in beeld is, of null als Godot nog niet draait. */
+    stand: () => page.evaluate(() => { try { const s = window.LeesBrug?.stand(); return s && s.scherm ? s : null; } catch { return null; } }).catch(() => null),
+    /** Wacht tot `test(stand)` waar is. */
+    async tot(test, ms = 90000, wat = String(test)) {
+      const eind = Date.now() + ms;
+      for (;;) {
+        const s = await spel.stand();
+        if (s && test(s)) return s;
+        if (Date.now() > eind) throw new Error(`na ${ms} ms nog niet: ${wat}; stand=${JSON.stringify(s && { ...s, knoppen: Object.keys(s.knoppen || {}) })}`);
+        await wacht(60);
+      }
+    },
+    /** Een echte vingertik op iets wat er staat (of binnen 5 s komt te staan). Midden erop, of ernaast als daar een knop overheen ligt. */
+    async tik(id) {
+      let s = await spel.tot((t) => t.knoppen?.[id], 5000, `"${id}" is te tikken`);
+      for (let i = 0; i < 20; i++) {                                // schuift hij nog op zijn plaats? Zo snel tikt een kind niet
+        const oud = String(s.knoppen[id].map(Math.round));
+        await wacht(40);
+        const t = await spel.stand();
+        if (!t?.knoppen?.[id]) { s = await spel.tot((q) => q.knoppen?.[id], 5000, `"${id}" is te tikken`); continue; }
+        s = t;
+        if (String(t.knoppen[id].map(Math.round)) === oud) break;
+      }
+      const [x, y] = raakpunt(s.knoppen, id);
+      await page.touchscreen.tap(x, y);
+    },
+    tikOp: (x, y) => page.touchscreen.tap(x, y),
+    /** Een vinger die schuift, van [x, y] naar [x, y], in css-pixels. */
+    async veeg([x0, y0], [x1, y1], stappen = 8) {
+      const punt = (d) => [{ x: x0 + (x1 - x0) * d, y: y0 + (y1 - y0) * d }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: punt(0) });
+      for (let i = 1; i <= stappen; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: punt(i / stappen) }); await wacht(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
+    meld: (soort, g) => page.evaluate(([s, w]) => window.LeesBrug.meld(s, w), [soort, g]),
+    /** De terugknop van de telefoon. */
+    terug: () => page.evaluate(() => history.back()),
+    /** De app even weg (een andere app, scherm uit) en weer terug. */
+    weg: (ms = 500) => page.evaluate(async (duur) => {
+      const zet = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); };
+      zet('hidden'); await new Promise((ok) => setTimeout(ok, duur)); zet('visible');
+    }, ms),
+    foto: (bestand) => page.screenshot({ path: bestand, ...(bestand.endsWith('.jpg') ? { type: 'jpeg', quality: 78 } : {}) }),
+    /** De server weg: zo ziet het spel eruit zonder internet. */
+    async netWeg() { server.srv.closeAllConnections(); await new Promise((ok) => server.srv.close(ok)); },
+    /** Voorlezen met het nep-oor. */
+    lees: (welke = 1, deel = 1) => page.evaluate(([w, d]) => window.nepOor.lees(w, d), [welke, deel]),
+    stil: () => page.evaluate(() => window.nepOor.stil()),
+    /** Echt voorlezen: speelt een wav in de microfoon en wacht tot hij uit is (alleen met `mond: true`, en als er geluisterd wordt). */
+    spreek: (bestand) => page.evaluate((b) => window.nepMond.spreek(b), fs.readFileSync(bestand).toString('base64')),
+    async sluit() { await ctx.close().catch(() => {}); await browser?.close().catch(() => {}); server?.srv.closeAllConnections?.(); server?.srv.close(); },
+  };
+  return spel;
+}
+
+/** In de pagina: een microfoon waar wij zelf het geluid in stoppen, op het moment dat we willen. Er zit wat kamergeruis in. */
+function nepMond() {
+  let ctx, uit;
+  navigator.mediaDevices.getUserMedia = async () => {
+    ctx = new AudioContext(); uit = ctx.createMediaStreamDestination();
+    const ruis = ctx.createBufferSource(), b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() - 0.5) * 0.0012;
+    ruis.buffer = b; ruis.loop = true; ruis.connect(uit); ruis.start();
+    return uit.stream;
+  };
+  window.nepMond = {
+    async spreek(b64) {
+      if (!ctx) throw new Error('de microfoon is nog niet open');
+      const s = ctx.createBufferSource();
+      s.buffer = await ctx.decodeAudioData(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
+      s.connect(uit); s.start();
+      await new Promise((ok) => { s.onended = ok; });
+      return s.buffer.duration;
+    },
+  };
+}
+
+/** Waar tik je om `id` te raken? In de wereld liggen knoppen (zonder dubbele punt in de naam) over de dingen heen. */
+function raakpunt(knoppen, id) {
+  const [x, y, b, h] = knoppen[id], punten = [];
+  if (/^zin\d$/.test(id)) return [x + b / 2, y + h - Math.min(6, h / 4)];          // op de rand: midden op een zin ligt een woord, en dat kan hulp geven
+  const erover = id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : [];
+  for (const dy of [0, -0.25, 0.25, -0.4, 0.4]) for (const dx of [0, -0.25, 0.25, -0.4, 0.4]) punten.push([x + b * (0.5 + dx), y + h * (0.5 + dy)]);
+  return punten.find(([px, py]) => !erover.some((r) => px > r[0] - 2 && px < r[0] + r[2] + 2 && py > r[1] - 2 && py < r[1] + r[3] + 2)) || punten[0];
+}
+
+/** De gewone bestanden (JSON) uit index.pck: zo weet het gereedschap wat er ECHT in deze export zit, ook als iemand intussen verder werkt. */
+function uitPakket(map) {
+  const b = fs.readFileSync(path.join(map, 'index.pck')), uit = new Map();
+  let p = 4;
+  const u32 = () => { p += 4; return b.readUInt32LE(p - 4); }, u64 = () => { p += 8; return Number(b.readBigUInt64LE(p - 8)); };
+  if (b.toString('latin1', 0, 4) !== 'GDPC') throw new Error('index.pck is geen pakket van Godot');
+  const versie = u32(); p += 16;                                   // versie van Godot en vlaggen
+  const begin = u64(), lijst = versie >= 3 ? u64() : 0;
+  p = lijst || p + 64;
+  for (let n = u32(); n > 0; n--) {
+    const l = u32(), naam = b.toString('utf8', p, p + l).replace(/\0+$/, '').replace(/^res:\/\//, ''); p += l;
+    const waar = begin + u64(), groot = u64(); p += 20;               // md5 en vlaggen
+    uit.set(naam, () => b.subarray(waar, waar + groot));
+  }
+  return uit;
+}
+
+/** Draai een script van deze map op de MacBook (ssh macair; echte grafische kaart, ARM), met dezelfde opties. Alleen wat veranderd is gaat over
+ *  de lijn; paden naar bestanden gaan mee, en wat het script maakt (--uit, --foto) komt terug. Een proef tegelijk: het is de laptop van de eigenaar. */
+function opMac(script, argv) {
+  const daar = 'Documents/leesspel/meet', heen = ['--wav', '--stemmen', '--tegen'], terug = ['--uit', '--foto'], rest = [], haal = [];
+  const doe = (p, a) => { const r = spawnSync(p, a, { stdio: 'inherit' }); return r.status ?? 1; }, moet = (p, a) => { if (doe(p, a)) process.exit(1); };
+  let map = path.join(__dirname, '../../tmp/spel/debug');
+  moet('ssh', ['macair', `rm -rf ${daar}/uit; mkdir -p ${daar}/web ${daar}/gereedschap ${daar}/mee ${daar}/uit; [ -f ${daar}/web/index.wasm ] || cp Documents/leesspel/debug/index.wasm ${daar}/web/ 2>/dev/null; true`]);
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i], w = argv[i + 1];
+    if (a === '--mac') continue;
+    if (a === '--map') { map = w; i++; } else if (heen.includes(a)) {
+      const vol = path.resolve(w), m = fs.statSync(vol).isDirectory();
+      moet('rsync', ['-rz', vol + (m ? '/' : ''), `macair:${daar}/mee/${path.basename(vol)}${m ? '/' : ''}`]);
+      rest.push(a, `mee/${path.basename(vol)}`); i++;
+    } else if (terug.includes(a)) { rest.push(a, `uit/${path.basename(w)}`); haal.push([`uit/${path.basename(w)}`, path.resolve(w)]); i++; } else rest.push(a);
+  }
+  moet('rsync', ['-rzc', '--delete', '--timeout=120', path.resolve(map) + '/', `macair:${daar}/web/`]);
+  moet('rsync', ['-rz', ...fs.readdirSync(__dirname).filter((f) => /\.m?js$/.test(f)).map((f) => path.join(__dirname, f)), `macair:${daar}/gereedschap/`]);
+  const uit = doe('ssh', ['macair', `cd ${daar} && PATH=$HOME/Documents/leesspel/gereedschap/node/bin:$PATH node gereedschap/${script} --map web ${rest.map((a) => `'${a}'`).join(' ')}`]);
+  for (const [van, naar] of haal) { const m = !path.extname(naar); if (m) fs.mkdirSync(naar, { recursive: true }); doe('rsync', ['-rz', `macair:${daar}/${van}${m ? '/' : ''}`, naar + (m ? '/' : '')]); }
+  process.exit(uit);
+}
+module.exports = { start, wacht, raakpunt, uitPakket, opMac, TOESTELLEN };
