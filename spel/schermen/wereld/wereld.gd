@@ -48,6 +48,10 @@ const LOKT := [3.0, 5.5]           ## s tussen twee wiebels van een ding met een
 const LOKT_KEER := 4               ## en daarna is het stil tot de volgende tik
 const LEES_MIJ := [5.0, 7.5]       ## s tussen twee schitteringen van een bord dat nog niet gelezen is
 const RAND := 30.0                 ## kunstpixels: zo ver van de rand van het beeld blijft een dier staan, anders is het half weg
+const DICHT := 0.07                ## wie een plek zoekt, neemt er een waar hoogstens dit deel van een dier achter een ding staat
+const DICHT_MAG := 0.17            ## wie ergens al staat of heen wil, zoekt pas iets anders als er zoveel van hem weg is
+const NAAST := 34.0                ## kunstpixels: zo ver opzij staat het maatje minstens van je eigen dier, anders staat het ervoor of erachter
+const SCHIK := 0.35                ## s nadat iedereen stilstaat kijkt de wereld of je dier en het maatje goed te zien zijn
 ## Wat er gebeurt als je iets aantikt dat alleen maar mooi is: [geluid, deeltjes, wiebelt]. Op het begin van de naam van zijn plaat.
 const LOS := {
 	"loofboom": ["ritsel", "blad", true], "struik": ["ritsel", "blad", true], "riet": ["ritsel", "blad", true], "lavendel": ["ritsel", "blad", true],
@@ -107,6 +111,8 @@ var _cam := 0.0                    ## linkerkant van het beeld in kunstpixels, b
 var _cam_doel := 0.0
 var _opdracht := 0                 ## elke tik krijgt een nummer; wie wacht en een ander nummer ziet, houdt op
 var _bezig := ""
+var _vrij := Vector2.INF           ## hier gebeurt iets waar we naar kijken: daar gaat het maatje niet voor staan
+var _stil := -1.0                  ## s sinds de laatste stap; -1 = er is na de laatste stap al gekeken of iedereen goed staat
 var _speelt := {}                  ## grapjes die nu lopen
 var _druk := {}                    ## de vinger: {p, doel, t, cam, wat: "" tik | sleep | toon}
 var _ballon: Ballon
@@ -474,6 +480,7 @@ func _process(delta: float) -> void:
 			toon_alles()
 	var l := _leider()
 	if l != null and l.loopt(): _kijk_camera(l.voet().x)
+	_let_op_zicht(delta)
 	var til := _til_doel()
 	if absf(til - _til) > 0.3:
 		_til = lerpf(_til, til, 1.0 - exp(-9.0 * delta)) if not Hoofd.rust else til
@@ -834,36 +841,69 @@ func _route(n: Node2D, doel: Vector2) -> PackedVector2Array:
 		if a != n and a != _volger() and a != _leider(): druk.append(Rect2i(Vector2i(a.voxel.round()) - Vector2i(10, 10), Vector2i(20, 20)))
 	return _vloer.route(n.voxel, doel, druk)
 
-## Een vrije plek naast een punt: aan de kant waar je vandaan komt, op dezelfde rij, niet boven op een ander.
-func _plek_naast(px: Vector2, af: float, zonder: Array, vandaan: Vector2) -> Vector2:
+## Een vrije plek naast een punt: aan de kant waar je vandaan komt, op dezelfde rij, niet boven op een ander. Eerst dichtbij, dan verder weg;
+## is er nergens een plek waar je het dier goed ziet, dan de minst slechte. `opzij`: zoveel pixels opzij moet het minstens zijn.
+func _plek_naast(px: Vector2, af: float, zonder: Array, vandaan: Vector2, opzij := 0.0) -> Vector2:
+	var over: Array[Vector2] = []
 	for keer: float in [1.0, 1.35, 1.8, 2.4]:
-		var v := _zoek_naast(px, af * keer, zonder, vandaan)
+		var v := _zoek_naast(px, af * keer, zonder, vandaan, opzij, over)
 		if v != Vector2.INF: return v
-	return Platen.van_plek(plek, px)
+	for straal: float in [60.0, 85.0, 110.0]:                 # dan maar iets verder weg, aan welke kant ook
+		var best := Vector2.INF
+		for i in 16:
+			var p := px + Vector2.from_angle(i * TAU / 16.0) * Vector2(straal, straal * 0.7)
+			var v := Platen.van_plek(plek, p)
+			if p.distance_to(vandaan) < best.distance_to(vandaan) and absf(p.x - px.x) >= opzij and _vloer.vrij(v) and _goed(p, zonder, Vector2(RAND, plek["maat"][0] - RAND)): best = p
+		if best != Vector2.INF: return Platen.van_plek(plek, best)
+	var beste := _vloer.dichtbij(Platen.van_plek(plek, px), 90)
+	var grond := Platen.op_plek(plek, beste.x, beste.y)
+	if over.is_empty() and grond.distance_to(px) > 24.0: return _plek_naast(grond, af, zonder, vandaan, opzij)      # hij staat hoog, op een rots of een dak
+	var straf := INF
+	for i in over.size():
+		var p := Platen.op_plek(plek, over[i].x, over[i].y)
+		var buiten := maxf(0.0, maxf(_rand().x - p.x, p.x - _rand().y)) / 40.0 + maxf(0.0, p.y - HOOG + 6.0) / 40.0
+		var s := i * 0.004 + buiten + _bedekt(p) + (1.0 if _bezet(p, zonder) else 0.0) + (0.4 if absf(p.x - px.x) < opzij else 0.0)
+		if s < straf:
+			straf = s
+			beste = over[i]
+	return beste
 
 ## Staat er al iemand (te dicht bij) dit punt op het beeld? Naast elkaar, en ook recht achter elkaar: dan zie je er maar een.
 func _bezet(p: Vector2, zonder: Array) -> bool:
 	return _dieren.values().any(func(a: Node2D) -> bool:
 		var af: Vector2 = (a.voet() - p).abs()
-		return not a in zonder and (af.x < 44.0 and af.y < 24.0 or af.x < 32.0 and af.y < 46.0))
+		var dik := maxf(0.0, a.vlak().size.x * 0.5 - 27.0)      # een olifant is breder dan een hond
+		return not a in zonder and (af.x < 44.0 + dik and af.y < 24.0 or af.x < 32.0 + dik and af.y < 46.0))
 
-## Een plek op de vloer waar je het dier ook ziet: niet half buiten beeld en niet achter een kist. `v` zelf als daar niets mis mee is.
+## Hier staat een dier helemaal te kijk: in beeld, niet achter of voor een ander, niet in een deur en niet achter een ding.
+func _goed(p: Vector2, zonder: Array, rand := _rand()) -> bool:
+	if absf(p.x - _vrij.x) < 30.0 and p.y > _vrij.y - 6.0 and p.y < _vrij.y + 46.0: return false
+	return p.x >= rand.x and p.x <= rand.y and p.y <= HOOG - 6.0 and not _bezet(p, zonder) and not _in_de_deur(p) and not _verstopt(p)
+
+## Tussen deze twee kunstpixels is een dier in beeld.
+func _rand() -> Vector2:
+	return Vector2(_cam_doel + RAND, _cam_doel + _zicht() - RAND) if _zicht() < plek["maat"][0] else Vector2(RAND, plek["maat"][0] - RAND)
+
+func _over_elkaar(p: Vector2, q: Vector2) -> bool:
+	return absf(p.x - q.x) < NAAST - 4.0 and absf(p.y - q.y) < 44.0
+
+## Een plek op de vloer waar je het dier ook ziet: niet half buiten beeld en niet achter een kist. `v` zelf als daar niets ergs mee is.
 func _in_zicht(v: Vector2) -> Vector2:
-	var goed := func(q: Vector2) -> bool:
+	var goed := func(q: Vector2, mag := DICHT) -> bool:
 		var p := Platen.op_plek(plek, q.x, q.y)
-		return p.x >= RAND and p.x <= plek["maat"][0] - RAND and p.y < HOOG - 4.0 and not _verstopt(p)
-	if goed.call(v): return v
-	for straal: float in [8.0, 16.0, 24.0, 34.0, 46.0]:
+		return p.x >= RAND and p.x <= plek["maat"][0] - RAND and p.y < HOOG - 4.0 and not _bezet(p, [_leider(), _volger()]) and not _verstopt(p, mag)
+	if goed.call(v, DICHT_MAG): return v
+	for straal: float in [8.0, 16.0, 24.0, 34.0, 46.0, 62.0]:
 		var beste := Vector2.INF
 		for i in 12:
 			var q := v + Vector2.from_angle(i * TAU / 12.0) * straal
-			if _vloer.vrij(q) and goed.call(q) and v.distance_to(q) < v.distance_to(beste): beste = q
+			if _vloer.vrij(q) and v.distance_to(q) < v.distance_to(beste) and goed.call(q): beste = q
 		if beste != Vector2.INF: return beste
 	return v
 
 ## Zou een dier hier voor een flink deel achter een ding staan? Telt echte pixels: van een boom is maar een stukje dicht.
-func _verstopt(p: Vector2) -> bool:
-	return _bedekt(p) > 0.3
+func _verstopt(p: Vector2, mag := DICHT) -> bool:
+	return _bedekt(p) > (0.3 if _vlug else mag)
 
 func _bedekt(p: Vector2) -> float:
 	var v := Platen.van_plek(plek, p)
@@ -889,16 +929,16 @@ func _bedekt(p: Vector2) -> float:
 func _in_de_deur(p: Vector2) -> bool:
 	return plek.get("uitgangen", []).any(func(u: Dictionary) -> bool: return p.distance_to(Platen.op_plek(plek, u["loop"][0], u["loop"][1])) < 26.0)
 
-func _zoek_naast(px: Vector2, af: float, zonder: Array, vandaan: Vector2) -> Vector2:
+## Zet in `over` wat wel te belopen is maar niet goed genoeg.
+func _zoek_naast(px: Vector2, af: float, zonder: Array, vandaan: Vector2, opzij: float, over: Array[Vector2]) -> Vector2:
 	var kant := -1.0 if vandaan.x < px.x else 1.0
-	var rand := Vector2(_cam_doel + RAND, _cam_doel + _zicht() - RAND) if _zicht() < plek["maat"][0] else Vector2(RAND, plek["maat"][0] - RAND)
-	for ronde in 2:
-		for q: Vector2 in [Vector2(kant, 4), Vector2(kant, -8), Vector2(kant, 16), Vector2(-kant, 4), Vector2(-kant, -8), Vector2(-kant, 16),
-				Vector2(kant * 0.6, 24), Vector2(-kant * 0.6, 24), Vector2(kant * 0.6, -22), Vector2(-kant * 0.6, -22), Vector2(kant * 1.5, 10), Vector2(-kant * 1.5, 10)]:
-			var p := px + Vector2(q.x * af, q.y)
-			var v := Platen.van_plek(plek, p)
-			if not _vloer.vrij(v) or (ronde == 0 and (p.x < rand.x or p.x > rand.y or p.y > HOOG - 6.0)): continue
-			if not _bezet(p, zonder) and (ronde == 1 or not _verstopt(p) and not _in_de_deur(p)): return v
+	for q: Vector2 in [Vector2(kant, 4), Vector2(kant, -8), Vector2(kant, 16), Vector2(-kant, 4), Vector2(-kant, -8), Vector2(-kant, 16),
+			Vector2(kant * 0.6, 24), Vector2(-kant * 0.6, 24), Vector2(kant * 0.6, -22), Vector2(-kant * 0.6, -22), Vector2(kant * 1.5, 10), Vector2(-kant * 1.5, 10)]:
+		var p := px + Vector2(q.x * af, q.y)
+		var v := Platen.van_plek(plek, p)
+		if not _vloer.vrij(v): continue
+		if absf(p.x - px.x) >= opzij and _goed(p, zonder): return v
+		over.append(v)
 	return Vector2.INF
 
 ## Het maatje komt achter de speler aan en gaat ernaast staan.
@@ -907,11 +947,43 @@ func _volg(eind: Vector2, kijk: Vector2, o: int) -> void:
 	if m == null: return
 	if not await _wacht(170) or o != _opdracht or not is_instance_valid(m): return
 	if m.voet().distance_to(eind) < 52.0 and m.voet().distance_to(eind) > 24.0 and not _bezet(m.voet(), [m, _leider()]) \
-			and _in_zicht(m.voxel) == m.voxel and not _in_de_deur(m.voet()):                      # staat al goed
+			and not _over_elkaar(m.voet(), eind) and _in_zicht(m.voxel) == m.voxel and not _in_de_deur(m.voet()):                      # staat al goed
 		if not m.loopt(): m.kijk_naar(kijk)
 		return
-	var er: bool = await m.ga(_route(m, _plek_naast(eind, 42.0, [m, _leider()], m.voet())))
+	_vrij = kijk if kijk != eind else Vector2.INF
+	var naast := _plek_naast(eind, 42.0, [m, _leider()], m.voet(), NAAST)
+	_vrij = Vector2.INF
+	var er: bool = await m.ga(_route(m, naast))
 	if er and o == _opdracht: m.kijk_naar(kijk if kijk != eind else eind)
+
+## Staat iedereen stil, dan kijkt de wereld een keer of je eigen dier en het maatje goed te zien zijn: wie half achter iets of voor de ander is
+## blijven staan (onderweg gestopt, of net iets opgeraapt) doet een stap opzij.
+func _let_op_zicht(delta: float) -> void:
+	if _dieren.values().any(func(n: Node2D) -> bool: return n.loopt()):
+		_stil = 0.0
+		return
+	if _stil < 0.0 or _bezig != "" or not _speelt.is_empty() or not _druk.is_empty() or Hoofd.nu != null and Hoofd.nu.blad() != null: return
+	_stil += delta
+	if _stil < SCHIK: return
+	_stil = -1.0
+	_schik()
+
+func _schik() -> void:
+	var l := _leider()
+	var m := _volger()
+	if l == null: return
+	var o := _opdracht
+	var kijk: Vector2 = l.voet() + Vector2(40.0 if l.kijkt in [0, 1] else -40.0, 0.0)
+	var beter := _in_zicht(l.voxel)
+	if beter != l.voxel:
+		await l.ga(_route(l, beter))
+		if o != _opdracht or not is_instance_valid(l): return
+		l.kijk_naar(kijk)
+	if m != null and is_instance_valid(m) and (_over_elkaar(m.voet(), l.voet()) or _in_zicht(m.voxel) != m.voxel):
+		await m.ga(_route(m, _plek_naast(l.voet(), 42.0, [m, l], m.voet(), NAAST)))
+		if o != _opdracht or not is_instance_valid(m): return
+		m.kijk_naar(kijk)
+	_stil = -1.0                                         # deze stappen tellen niet: anders blijft het schuifelen
 
 ## Er gebeurt iets verderop: loop er wat dichter naartoe en kijk. Blijf op afstand, anders sta je ervoor.
 func _kom_kijken(r: Rect2) -> void:
@@ -1012,7 +1084,7 @@ func _kom_binnen(van: String, staplek: String) -> void:
 	var l := _leider()
 	if l == null: return
 	if _volger() != null and (staplek != "speler" or naast.is_empty()):
-		_volger().zet_neer(_plek_naast(l.voet(), 42.0, [l, _volger()], l.voet()))
+		_volger().zet_neer(_plek_naast(l.voet(), 42.0, [l, _volger()], l.voet(), NAAST))
 	_kijk_camera(l.voet().x)
 	if van == "": return
 	for u: Dictionary in plek.get("uitgangen", []):
@@ -1038,15 +1110,22 @@ func _kom_binnen(van: String, staplek: String) -> void:
 		var o := _nieuw("")
 		if _volger() != null:
 			_volger().zet_neer(_buiten(u))
-			if Hoofd.rust: _volger().zet_neer(_plek_naast(eind, 42.0, [l, _volger()], eind))
-			else: _volg_naar_binnen(deur, eind, o)
+			if Hoofd.rust: _volger().zet_neer(_plek_naast(eind, 42.0, [l, _volger()], eind, NAAST))
 		l.ga(weg)
+		if not Hoofd.rust: _verder_naar_binnen(deur, weg[-1], o)
 		return
 
-func _volg_naar_binnen(deur: Vector2, eind: Vector2, o: int) -> void:
+## De eerste stappen zijn gezet en het doek is open: nu mag precies kijken wel (zie _bedekt). Staat je dier straks half achter iets, dan loopt
+## het door naar een betere plek. Het maatje komt erachteraan.
+func _verder_naar_binnen(deur: Vector2, doel: Vector2, o: int) -> void:
+	var l := _leider()
 	var m := _volger()
-	if not await _wacht(260) or o != _opdracht or not is_instance_valid(m): return
+	if not await _wacht(260) or o != _opdracht or not is_instance_valid(l): return
+	var beter := _in_zicht(doel)
+	if beter != doel: l.ga(_route(l, beter))
+	if m == null or not is_instance_valid(m): return
 	await m.ga(PackedVector2Array([deur]))
+	var eind := Platen.op_plek(plek, beter.x, beter.y)
 	if o == _opdracht and is_instance_valid(m): _volg(eind, eind, o)
 
 # ------------------------------------------------------------------ grapjes

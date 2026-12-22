@@ -525,6 +525,29 @@ func test_je_dier_blijft_in_beeld() -> void:
 		waar(mis.is_empty(), "%s: %d keer uit beeld, zoals %s" % [id, mis.size(), mis.slice(0, 3)])
 	ruim_op()
 
+## Op elke plek, uit elke richting: na binnenkomen, na een praatje en na oprapen staat niemand half achter iets, en Komma niet voor je dier.
+func test_niemand_staat_half_achter_iets() -> void:
+	var h := await hoofd()
+	for id: String in Platen.plekken():
+		var plek := Platen.plek(id)
+		if not plek["staan"].has("gast"): continue
+		var mis := []
+		for u: Dictionary in plek["uitgangen"]:
+			for v: Dictionary in plek["verstop"]:
+				var g := {"plek": id, "speler": "hond", "maatje": "muis", "van": u["naar"], "dieren": [{"id": "gast", "plaat": "olifant", "staplek": "gast"}],
+					"voorwerpen": [{"id": "knoop", "verstop": v["id"]}]}
+				var w := await h.ga("wereld", g)
+				for wat: String in ["in", "dier:gast", "voorwerp:knoop"]:
+					if wat == "dier:gast": await w.call("_tik_dier", "gast")
+					elif wat != "in": await w.call("_tik_voorwerp", "knoop")
+					await w.call("_schik")                         # dat doet het spel zelf zodra iedereen stilstaat
+					var l: Node2D = w.call("dier", "speler")
+					var m: Node2D = w.call("dier", "maatje")
+					if maxf(w.call("_bedekt", l.voet()), w.call("_bedekt", m.voet())) > 0.25: mis.append([u["naar"], v["id"], wat, "achter iets", l.voet(), m.voet()])
+					if w.call("_over_elkaar", l.voet(), m.voet()): mis.append([u["naar"], v["id"], wat, "over elkaar", l.voet(), m.voet()])
+		waar(mis.is_empty(), "%s: %d keer, zoals %s" % [id, mis.size(), mis.slice(0, 3)])
+	ruim_op()
+
 func test_wat_alleen_mooi_is_doet_ook_iets() -> void:
 	var h := await hoofd()
 	var w := await h.ga("wereld", MET)
