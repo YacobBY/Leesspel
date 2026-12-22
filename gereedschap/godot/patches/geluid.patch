@@ -1,0 +1,170 @@
+--- a/platform/web/audio_driver_web.cpp
++++ b/platform/web/audio_driver_web.cpp
+@@ -237,22 +237,29 @@
+ 
+ 	double length = p_sample->stream->get_length();
+ 
+-	Vector<AudioFrame> frames;
++	// Leesspel: decode in small steps, so the whole sample is in the (never shrinking) heap once instead of twice.
+ 	int frames_total = mix_rate * length;
+-	{
+-		Ref<AudioStreamPlayback> stream_playback = p_sample->stream->instantiate_playback();
+-		frames.resize(frames_total);
+-		AudioFrame *frames_ptr = frames.ptrw();
+-		stream_playback->start();
+-		stream_playback->mix(frames_ptr, 1.0f, frames_total);
+-	}
+-
+ 	PackedFloat32Array data;
+ 	data.resize(frames_total * 2);
+ 	float *data_ptrw = data.ptrw();
+-	for (int i = 0; i < frames_total; i++) {
+-		data_ptrw[i] = frames[i].left;
+-		data_ptrw[i + frames_total] = frames[i].right;
++	{
++		constexpr int STEP = 4096;
++		Vector<AudioFrame> frames;
++		frames.resize(STEP);
++		AudioFrame *frames_ptr = frames.ptrw();
++		Ref<AudioStreamPlayback> stream_playback = p_sample->stream->instantiate_playback();
++		stream_playback->start();
++		for (int from = 0; from < frames_total; from += STEP) {
++			const int count = MIN(STEP, frames_total - from);
++			for (int i = 0; i < count; i++) {
++				frames_ptr[i] = AudioFrame(0, 0);
++			}
++			stream_playback->mix(frames_ptr, 1.0f, count);
++			for (int i = 0; i < count; i++) {
++				data_ptrw[from + i] = frames_ptr[i].left;
++				data_ptrw[from + i + frames_total] = frames_ptr[i].right;
++			}
++		}
+ 	}
+ 
+ 	godot_audio_sample_register_stream(
+--- a/platform/web/js/libs/library_godot_audio.js
++++ b/platform/web/js/libs/library_godot_audio.js
+@@ -124,7 +124,11 @@
+ 	 * @returns {AudioBuffer}
+ 	 */
+ 	getAudioBuffer() {
+-		return this._duplicateAudioBuffer();
++		// Leesspel: one buffer may feed any number of source nodes (Web Audio spec), so no copy per playback.
++		if (this._audioBuffer == null) {
++			throw new Error('null audioBuffer');
++		}
++		return this._audioBuffer;
+ 	}
+ 
+ 	/**
+@@ -144,31 +148,6 @@
+ 		this.setAudioBuffer(null);
+ 		GodotAudio.Sample.delete(this.id);
+ 	}
+-
+-	/**
+-	 * Returns a duplicate of the stored audio buffer.
+-	 * @returns {AudioBuffer}
+-	 */
+-	_duplicateAudioBuffer() {
+-		if (this._audioBuffer == null) {
+-			throw new Error('couldn\'t duplicate a null audioBuffer');
+-		}
+-		/** @type {Array<Float32Array>} */
+-		const channels = new Array(this._audioBuffer.numberOfChannels);
+-		for (let i = 0; i < this._audioBuffer.numberOfChannels; i++) {
+-			const channel = new Float32Array(this._audioBuffer.getChannelData(i));
+-			channels[i] = channel;
+-		}
+-		const buffer = GodotAudio.ctx.createBuffer(
+-			this.numberOfChannels,
+-			this._audioBuffer.length,
+-			this._audioBuffer.sampleRate
+-		);
+-		for (let i = 0; i < channels.length; i++) {
+-			buffer.copyToChannel(channels[i], i, 0);
+-		}
+-		return buffer;
+-	}
+ }
+ 
+ /**
+@@ -197,6 +176,13 @@
+ 
+ 		/** @type {ChannelSplitterNode} */
+ 		this._channelSplitter = GodotAudio.ctx.createChannelSplitter(NUMBER_OF_WEB_CHANNELS);
++		// Leesspel: turns a mono sample back into two equal channels; a stereo sample passes unchanged.
++		/** @type {GainNode} */
++		this._input = GodotAudio.ctx.createGain();
++		this._input.channelCount = 2;
++		this._input.channelCountMode = 'explicit';
++		this._input.channelInterpretation = 'speakers';
++		this._input.connect(this._channelSplitter);
+ 		/** @type {GainNode} */
+ 		this._l = GodotAudio.ctx.createGain();
+ 		/** @type {GainNode} */
+@@ -263,7 +249,7 @@
+ 	 * @returns {AudioNode}
+ 	 */
+ 	getInputNode() {
+-		return this._channelSplitter;
++		return this._input;
+ 	}
+ 
+ 	/**
+@@ -299,6 +285,8 @@
+ 	 */
+ 	clear() {
+ 		this._bus = null;
++		this._input.disconnect();
++		this._input = null;
+ 		this._channelSplitter.disconnect();
+ 		this._channelSplitter = null;
+ 		this._l.disconnect();
+@@ -1642,7 +1630,6 @@
+ 		const BYTES_PER_FLOAT32 = 4;
+ 		const streamObjectId = GodotRuntime.parseString(streamObjectIdStrPtr);
+ 		const loopMode = GodotRuntime.parseString(loopModeStrPtr);
+-		const numberOfChannels = 2;
+ 		const sampleRate = GodotAudio.ctx.sampleRate;
+ 
+ 		/** @type {Float32Array} */
+@@ -1654,13 +1641,26 @@
+ 			framesTotal
+ 		);
+ 
++		// Leesspel: a mono stream arrives as two equal channels; keep one (SampleNodeBus makes it two again).
++		let numberOfChannels = 1;
++		for (let i = 0; i < framesTotal; i++) {
++			if (subLeft[i] !== subRight[i]) {
++				numberOfChannels = 2;
++				break;
++			}
++		}
++
+ 		const audioBuffer = GodotAudio.ctx.createBuffer(
+ 			numberOfChannels,
+ 			framesTotal,
+ 			sampleRate
+ 		);
+-		audioBuffer.copyToChannel(new Float32Array(subLeft), 0, 0);
+-		audioBuffer.copyToChannel(new Float32Array(subRight), 1, 0);
++		// The copy to a plain array is only needed when the heap is shared (threads).
++		const plain = (sub) => (sub.buffer instanceof ArrayBuffer ? sub : new Float32Array(sub));
++		audioBuffer.copyToChannel(plain(subLeft), 0, 0);
++		if (numberOfChannels === 2) {
++			audioBuffer.copyToChannel(plain(subRight), 1, 0);
++		}
+ 
+ 		GodotAudio.Sample.create(
+ 			{
+@@ -2018,7 +2018,8 @@
+ 							tot_sent - pending_samples
+ 						);
+ 					}
+-					port.postMessage({ 'cmd': 'chunk', 'data': wbuf.subarray(0, tot_sent) });
++					// Leesspel: slice, not subarray. A view is posted with its whole buffer, 375 times a second: megabytes of garbage.
++					port.postMessage({ 'cmd': 'chunk', 'data': wbuf.slice(0, tot_sent) });
+ 					wpos += pending_samples;
+ 					pending_samples = 0;
+ 				}

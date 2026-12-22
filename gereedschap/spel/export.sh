@@ -23,7 +23,16 @@ if [ "$SOORT" = release ]; then "$HIER/verhaal.sh"; else "$HIER/verhaal.sh" || e
 exec 9>"$KLAD/slot"; flock 9                              # nooit tegelijk met een import of de proeven
 timeout 300 "$GODOT" --headless --import --path "$PROJ" > "$WERK/import.log" 2>&1 || { tail -20 "$WERK/import.log"; exit 1; }
 poort "$WERK/import.log"
-timeout 300 "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
+# De eigen, kleine Godot (gereedschap/godot/LEESMIJ.md), als die er is; anders de gewone sjablonen. LEES_SJABLOON=gewoon dwingt de gewone af.
+SJABLONEN="${LEES_SJABLOON:-$WORTEL/gereedschap/godot/sjabloon}"; ZIP="web_nothreads_$SOORT.zip"
+VERSIE="$("$GODOT" --version | grep -oE '^[0-9.]+\.[a-z]+[0-9]*' || true)"
+if [ -s "$SJABLONEN/$ZIP" ] && [ "$(cat "$SJABLONEN/versie.txt" 2>/dev/null)" = "$VERSIE" ]; then
+  mkdir -p "$WERK/data/godot/export_templates/$VERSIE"; cp "$SJABLONEN/$ZIP" "$WERK/data/godot/export_templates/$VERSIE/"
+  SJABLOON=(env "XDG_DATA_HOME=$WERK/data"); echo "sjabloon: eigen Godot ($SJABLONEN)"
+  if grep -rnwFf "$WORTEL/gereedschap/godot/weg.txt" "$PROJ" --include=*.gd --include=*.tscn --include=*.tres --exclude-dir=tests --exclude-dir=.godot | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | sed 's/#.*//' | grep -wFf "$WORTEL/gereedschap/godot/weg.txt"; then
+    echo "EXPORT FOUT: deze klassen zitten niet in onze eigen Godot; zie gereedschap/godot/LEESMIJ.md"; exit 1; fi
+else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
+timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
 poort "$WERK/export.log"
 for m in "$PROJ"/verhaal/*/stemmen; do          # de stemmen zijn per aflevering een los pakket, dat het spel na de start ophaalt
   [ -d "$m" ] || continue; n="$(basename "$(dirname "$m")")"
@@ -38,6 +47,7 @@ cp "$PROJ"/web/{waker,brug,toestel,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"
 cp "$PROJ/icoon.svg" "$UIT/icoon.svg"
 cp "$PROJ/letters/Leesletter-Regular.ttf" "$UIT/Leesletter.ttf"; cp "$PROJ/letters/Nunito-Bold.ttf" "$UIT/Knopletter.ttf"
 mkdir -p "$UIT/licenties"; cp "$PROJ"/letters/OFL-*.txt "$UIT/licenties/"; cp "$WORTEL/LICENSE" "$UIT/licenties/GPL-3.0.txt"
+cp "$WORTEL/gereedschap/godot/LICENTIE-Godot.txt" "$UIT/licenties/Godot-MIT.txt"
 "$WORTEL/oor/zet-klaar.sh" "$UIT/oor"                      # het luisteren: tinyasr en het model
 python3 - "$UIT" "$PROJ/web/sw.js" <<'PY'
 import hashlib, json, os, sys

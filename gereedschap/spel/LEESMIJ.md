@@ -56,6 +56,8 @@ Werk je met meer agents tegelijk: geef export een eigen map en speel daaruit (`e
 - **Maten:** 1 eenheid = 1 css-pixel op 360 breed. Alles moet passen op 360 x 640. Een kunstpixel is 4/3 eenheid (`PixelVak.PX`).
 - **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()`, eigen toestand in `stand()`.
 - **Platen:** nieuwe png's krijgen vanzelf `fix_alpha_border=false` (project.godot); dat scheelde 2,3 MB en is bij harde pixels niet nodig.
+- **Godot in de browser** is een eigen, kleine bouw zonder 3D, physics, deeltjes, RegEx en meer (`gereedschap/godot/LEESMIJ.md`). Gebruik je een klasse die er
+  niet in zit, dan stopt de export en zegt welke. Fouten in functies ziet alleen een debug-export die je speelt.
 - **Dieren:** elk dier in een pak heeft een eigen vel (`beeld/dieren/hond@speler.png`, `beeld/portretten/...`), geladen als het in beeld komt. Vraag ze
   met `Platen.dier()` en `Platen.portret()`; `Platen.vergeet_dieren()` ruimt op bij elke andere plek.
 - **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.

@@ -45,7 +45,7 @@ func toon(tekst_: String, breed: float, hoog: float) -> void:
 	size = Vector2(breed, (stap * regels.size() + RAND * 2 + DIEP) * PixelVak.PX)
 	_beeld = SubViewport.new()
 	_beeld.transparent_bg = true
-	_beeld.disable_3d = true
+	_beeld.set("disable_3d", true)      # met set(): de eigen Godot (gereedschap/godot) heeft geen 3D, en dus deze knop niet
 	_beeld.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(_beeld)
 	var v := _Vel.new()
