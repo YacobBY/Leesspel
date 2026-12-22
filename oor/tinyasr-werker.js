@@ -26,12 +26,24 @@ function duw(sessie, pcm) {
 }
 
 // ------------------------------------------------------------------ meer draden
-const SPIN = 2000;
+// Zo lang (ms) blijft een draad wakker op het volgende stapje wachten. Er zijn er duizenden per tel, en in slaap vallen en gewekt worden duurt langer dan zo een
+// stapje zelf: met 3 ms rekent Chromium 3 tot 4 keer zo vlug en Firefox 2 keer (gemeten op een AMD-machine, ook met maar 4 kernen; een M1: 1,2 keer). Een tijd en geen aantal
+// rondjes, want Firefox draait die veel vlugger. WebKit (Safari, en elke browser op een iPad) wordt er juist trager van, tot 7 keer: daar kort draaien en dan slapen.
+const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrom/.test(navigator.userAgent), WAKKER_MS = WEBKIT ? 0 : 3;
+const WACHT = `(ctl, plek, was, ms, slaapMs) => {
+  for (let k = 1, tot = 0; Atomics.load(ctl, plek) === was; k++) {
+    if (k & 255) continue;
+    const t = performance.now();
+    if (!tot) tot = t + ms; else if (t > tot) Atomics.wait(ctl, plek, was, slaapMs);
+  }
+}`;
+const wachtOp = new Function(`return ${WACHT}`)();
 function parallel_for(n, task, ctx) {
   ctl[1] = n; ctl[4] = task; ctl[5] = ctx; Atomics.store(ctl, 2, 0); Atomics.store(ctl, 3, 0);
   Atomics.add(ctl, 0, 1); Atomics.notify(ctl, 0);
   for (;;) { const i = Atomics.add(ctl, 2, 1); if (i >= n) break; runTask(task, ctx, i); }
-  for (let k = 0, done; (done = Atomics.load(ctl, 3)) < H; k++) if (k > SPIN) Atomics.wait(ctl, 3, done, 1);
+  if (WAKKER_MS) for (let af; (af = Atomics.load(ctl, 3)) < H;) wachtOp(ctl, 3, af, WAKKER_MS, 1);
+  else for (let k = 0, af; (af = Atomics.load(ctl, 3)) < H; k++) if (k > 2000) Atomics.wait(ctl, 3, af, 1);
 }
 // Een hulpdraad: dezelfde module op hetzelfde geheugen, met een eigen stapel.
 const HULP = `onmessage = ev => {
@@ -39,9 +51,10 @@ const HULP = `onmessage = ev => {
   const e = new WebAssembly.Instance(w.mod, { env: { memory: w.memory, now: () => performance.now() / 1000, parallel_for: () => { throw new Error("nested parallel step"); } } }).exports;
   e.__stack_pointer.value = w.top; e.__wasm_init_tls(w.tls);
   postMessage("up");
-  const ctl = w.ctl, runTask = e.tinyasr_web_task; let seen = 0;
+  const ctl = w.ctl, runTask = e.tinyasr_web_task, wachtOp = ${WACHT}; let seen = 0;
   for (;;) {
-    for (let k = 0; Atomics.load(ctl, 0) === seen; k++) if (k > w.spin) Atomics.wait(ctl, 0, seen);
+    if (w.ms) wachtOp(ctl, 0, seen, w.ms, Infinity);
+    else for (let k = 0; Atomics.load(ctl, 0) === seen; k++) if (k > 2000) Atomics.wait(ctl, 0, seen);
     seen = Atomics.load(ctl, 0);
     const n = ctl[1], task = ctl[4], ctx = ctl[5];
     for (;;) { const i = Atomics.add(ctl, 2, 1); if (i >= n) break; runTask(task, ctx, i); }
@@ -68,7 +81,7 @@ async function metDraden(code, draden) {
         hulp.push(w);
         w.onerror = w.onmessageerror = (e) => { e.preventDefault?.(); mis(new Error(e.message || 'een hulpdraad start niet')); };
         w.onmessage = () => { if (++op === draden - 1) ok(); };
-        w.postMessage({ mod, memory: MEM, ctl, top: ex.tinyasr_alloc(STAPEL) + STAPEL, tls: ex.tinyasr_alloc(ex.__tls_size.value), spin: SPIN });
+        w.postMessage({ mod, memory: MEM, ctl, top: ex.tinyasr_alloc(STAPEL) + STAPEL, tls: ex.tinyasr_alloc(ex.__tls_size.value), ms: WAKKER_MS });
       }
     });
     for (const w of hulp) w.onerror = w.onmessageerror = w.onmessage = null;

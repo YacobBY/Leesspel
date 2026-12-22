@@ -98,7 +98,8 @@ Snelheid, een korte zin in Chromium, rekendraad nagebootst trager dan de ontwikk
 | vier draden: gewoon / 4x / 6x trager | 0,5 / 1,0 / 1,8 s | 0,3 / 1,0 / 1,6 s |
 | een draad: gewoon / 4x trager | 0,5 / 1,9 s | 0,3 / 2,3 s |
 
-Niet gemeten: een echte telefoon, Firefox en Safari. Zwak punt: drie heel korte zinnen (2 tot 4 woorden) bij elkaar; zet die niet samen
+Een gewone Firefox 162 rekent met vier draden 0,4 keer de tijd van het geluid (stroompas), WebKit op een M1 0,13, Chromium 0,12 tot 0,3.
+Niet gemeten: een echte telefoon. Zwak punt: drie heel korte zinnen (2 tot 4 woorden) bij elkaar; zet die niet samen
 op het scherm. Zinnen die maar een woord schelen zijn ook niet te kiezen.
 
 ## Licentie

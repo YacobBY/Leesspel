@@ -50,6 +50,17 @@ const proeven = {
     assert.deepEqual(duur('de hond naar het park'), ['stilte', 1]);
     assert.deepEqual(duur('de hond rent naar het park'), ['alles', 0.3]);
   },
+  'volg: een woord dat twee keer op het bord staat hoort bij de eerste'() {
+    const bord = 'Vanavond is het grote feest! Kom met je vlieger naar het strand. De wind doet de rest.', bij = (g) => volg(bord, g).raak.flatMap((r, i) => (r ? [i] : []));
+    assert.deepEqual(bij('vanavond is het'), [0, 1, 2]); assert.deepEqual(bij('de'), [12]);
+    assert.deepEqual(bij('kom met je vlieger naar het strand'), [5, 6, 7, 8, 9, 10, 11]);           // een regel overslaan mag
+  },
+  'volg: een kort woord na een lang woord krijg je niet cadeau, een samengesteld woord telt wel'() {
+    const raak = (z, g) => volg(z, g).raak;
+    assert.deepEqual(raak('Wie wil er nu een vlieger de lucht in?', 'wie wil er nu een vlieger').slice(-3), [false, false, false]);
+    assert.deepEqual(raak('Ik weet het woord al!', 'ik weet het woord'), [true, true, true, true, false]);
+    assert.ok(raak('Wil jij buitenspelen?', 'wil jij buiten spelen').every(Boolean)); assert.ok(raak('Wil jij buiten spelen?', 'wil jij buitenspelen').every(Boolean));
+  },
   'beurt: een woord dat er even stond maakt de zin niet af, maar blijft wel gekleurd'() {
     const b = new Beurt({ zinnen: ['De hond rent.'] }), zeg = (t) => b.hoor([{ type: 'partial', open: t.split(' ').map((text) => ({ text, start: 0, end: 0 })), tail: [] }]);
     b.geluid(PRAAT); zeg('de hond rent'); zeg('de hond');

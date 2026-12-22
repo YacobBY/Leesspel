@@ -37,6 +37,10 @@ export function lijkt(a, b) {
   return ja;
 }
 
+/** Is `heel` de twee woorden aan elkaar ("buiten" + "spelen")? Het moet echt allebei zijn: "strand" lijkt ook op "strand" + "de", en zo kreeg een kind
+ *  dat korte woord erachter vroeger cadeau. */
+const aaneen = (een, twee, heel) => lijkt(een + twee, heel) && afstand(een + twee, heel) < Math.min(afstand(een, heel), afstand(twee, heel));
+
 /**
  * Welke woorden van de zin zijn gehoord, in volgorde (de langste gemeenschappelijke rij)? Aan elkaar of los geschreven mag ook:
  * "buiten spelen" telt voor "buitenspelen", en andersom.
@@ -49,9 +53,10 @@ export function volg(zin, gehoord) {
   const stap = (i, j) => {
     let beste = Math.max(t[i + 1][j], t[i][j + 1]), soort = 0;
     const kan = (n, s, ja) => { if (n > beste && ja()) { beste = n; soort = s; } };
-    kan(t[i + 1][j + 1] + 1, 1, () => z[i] !== '' && lijkt(z[i], g[j]));
-    if (j + 1 < g.length && z[i].length > 4) kan(t[i + 1][j + 2] + 1, 2, () => lijkt(z[i], g[j] + g[j + 1]));
-    if (i + 1 < z.length && g[j].length > 4 && z[i] && z[i + 1]) kan(t[i + 2][j + 1] + 2, 3, () => lijkt(z[i] + z[i + 1], g[j]));
+    // Ook bij gelijke stand: staat een woord twee keer in de tekst, dan is het kind bij de eerste en niet al halverwege het bord.
+    if (t[i + 1][j + 1] + 1 >= beste && z[i] !== '' && lijkt(z[i], g[j])) { beste = t[i + 1][j + 1] + 1; soort = 1; }
+    if (j + 1 < g.length && z[i].length > 4) kan(t[i + 1][j + 2] + 1, 2, () => aaneen(g[j], g[j + 1], z[i]));
+    if (i + 1 < z.length && g[j].length > 4 && z[i] && z[i + 1]) kan(t[i + 2][j + 1] + 2, 3, () => aaneen(z[i], z[i + 1], g[j]));
     return [beste, soort];
   };
   for (let i = z.length - 1; i >= 0; i--) for (let j = g.length - 1; j >= 0; j--) t[i][j] = stap(i, j)[0];
