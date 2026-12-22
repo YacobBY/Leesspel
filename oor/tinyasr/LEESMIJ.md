@@ -11,7 +11,12 @@ het niets. Voor een leesspel moeten juist alle woorden van de zinnen op het sche
 - `sentences`: de zinnen, met `\n` ertussen; samen hoogstens 128 woorden, de rest telt niet mee. `strength` 0 = de afgestelde sterkte.
 - Een woord uit de zinnen krijgt een steuntje bij het zoeken, het woord dat aan de beurt is het meest. Andere spraak wordt nog
   steeds herkend. Hoofdletters, accenten en leestekens doen er niet toe.
-- Een woord dat pas na het echte geluid zou beginnen krijgt niets: anders leest de herkenner zelf verder in de stilte.
+- In de zelfgemaakte stilte na het geluid krijgt een woord niets. In een stilte in de opname wel, en dan schrijft de herkenner na een paar tellen soms zelf
+  het volgende woord op. Dat vangt `../beurt.js` af. In de herkenner zelf (geen steun waar de spraakmelder niemand hoort) kan ook, maar die mist korte losse
+  woorden: een kind dat woord voor woord las moest dan vaker opnieuw (gemeten 22 december 2026).
+- Waar een lidwoord staat (de, het, een, die, dat, dit, deze) krijgen ze alle zeven evenveel, en wie een ander leest is daarna op dezelfde plek in de
+  zin. Zo beslist het geluid welk het was, en niet de verwachting. Zinnen met de andere lidwoorden erbij geven kan ook, maar dan verwacht hij na
+  een verwisseling ook de rest van die andere zin, en het kost woorden van de 128.
 - Zonder verwachte tekst is alles precies zoals het was (nagegaan: 596 van 596 opnames gelijk).
 - Afgesteld en gemeten met `beam` 2. Het nieuwe deel staat in `src/volg.rs`, met eigen eenheidstoetsen.
 
@@ -19,6 +24,8 @@ het niets. Voor een leesspel moeten juist alle woorden van de zinnen op het sche
 |---|---|---|
 | gelezen woorden die kleuren | 75,8 % | 90,7 % |
 | woorden die kleuren terwijl het kind iets anders leest | 4,4 % | 6,7 % |
+
+Dat was nog zonder de gelijke lidwoorden; wat die doen staat in `../LEESMIJ.md` onder Gemeten.
 
 ## Opnieuw bouwen
 

@@ -60,7 +60,7 @@ export function serveer(o = {}, poort = 0) {
 }
 
 // ------------------------------------------------------------------ de browser
-const PLAYWRIGHT = [process.env.PLAYWRIGHT_PAD, '/home/pc/work/ergomouse/node_modules/playwright', path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
+const PLAYWRIGHT = [process.env.PLAYWRIGHT_PAD, (process.env.HOME + '/.cache/leesspel/playwright'), path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
   .find((p) => p && fs.existsSync(p)) || 'playwright';
 export async function browser({ wav, mag = true, apparaat = true, profiel }) {
   let pw;

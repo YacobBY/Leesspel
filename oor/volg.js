@@ -22,11 +22,18 @@ function afstand(a, b) {
   return rij[b.length];
 }
 
+/** Lidwoorden en wat erop lijkt: een kind leest makkelijk het ene voor het andere. Dezelfde rij staat in tinyasr/verwacht.patch. */
+export const LID = new Set(['de', 'het', 'een', 'die', 'dat', 'dit', 'deze']);
+/** Wat de herkenner anders schrijft, maar wat hetzelfde woord is: een langzaam gelezen "een" wordt "één", een vlugge "het" wordt "'t". */
+const ZELFDE = { één: 'een', eén: 'een', n: 'een', t: 'het', k: 'ik', m: 'hem', "z'n": 'zijn', zn: 'zijn', "m'n": 'mijn', mn: 'mijn' };
+const zelfde = (w) => ZELFDE[w] ?? w;
+
 const onthouden = new Map();                     // tien keer per seconde dezelfde woorden: niet elke keer opnieuw rekenen
 /** Twee woorden tellen als hetzelfde bij een kleine afwijking: een letter vanaf vier letters, twee vanaf zeven. */
 export function lijkt(a, b) {
+  a = zelfde(a); b = zelfde(b);
   if (a === b) return true;
-  const lang = Math.max(a.length, b.length), mag = lang >= 7 ? 2 : lang >= 4 ? 1 : 0;
+  const lang = Math.max(a.length, b.length), mag = lang >= 7 ? 2 : lang >= 4 && !LID.has(a) && !LID.has(b) ? 1 : 0;      // "een" is geen "eens"
   if (Math.abs(a.length - b.length) > mag || !mag) return false;
   const sleutel = a + ' ' + b;
   let ja = onthouden.get(sleutel);
@@ -41,38 +48,92 @@ export function lijkt(a, b) {
  *  dat korte woord erachter vroeger cadeau. */
 const aaneen = (een, twee, heel) => lijkt(een + twee, heel) && afstand(een + twee, heel) < Math.min(afstand(een, heel), afstand(twee, heel));
 
+/** Zoveel ongelezen woorden mag een kind overslaan zonder dat we eraan twijfelen. */
+const VER = 3;
+/** Wie de rest van een zin en de punt overslaat begint met de volgende: dat telt als zoveel woorden extra. */
+const PUNT = 3;
+/** Een woord van zoveel letters is ook alleen genoeg bewijs dat het kind verderop leest. */
+const LANG = 5;
+/** Zoveel woorden voor het laatste woord van de tekst mag het kind altijd overslaan, ook over een punt heen: "Daag. Doei." is met "doei" uit. */
+const EIND = 2;
+/** Klonk een woord al bij een van de laatste zoveel gelezen woorden, dan zegt het kind dat nog eens. Is het het laatste woord van de zin, dan alleen
+ *  als het er net voor stond: "Kaas, het is vast weer kaas!" is uit. */
+const HERHAAL = 4, HERHAAL_EIND = 2;
+/** Zoveel woorden achter elkaar na een sprong: dan is het kind daar echt. */
+const REEKS = 4;
+
 /**
- * Welke woorden van de zin zijn gehoord, in volgorde (de langste gemeenschappelijke rij)? Aan elkaar of los geschreven mag ook:
- * "buiten spelen" telt voor "buitenspelen", en andersom.
- * @returns {{raak: boolean[], bij: number[], aantal: number, totaal: number}} `raak` loopt gelijk met zin.split(' ');
+ * Welke woorden van de zin zijn gehoord, in volgorde? De langste gemeenschappelijke rij, en bij gelijke stand de eerste plek. Een kind leest op
+ * volgorde; een los woordje dat verderop nog eens staat ("het", "de") zegt niet dat het daar al is. Een woord verder dan VER ongelezen woorden, of
+ * een woord dat het kind net al las, telt pas met steun: het woord erna klonk ook. Een lang woord heeft voor een sprong geen steun nodig.
+ * Aan elkaar of los geschreven mag ook: "buiten spelen" telt voor "buitenspelen", en andersom.
+ * @param {number} vanaf zoveel woorden van de zin waren er al gelezen voor dit geluid begon
+ * @returns {{raak: boolean[], anders: boolean[], sprong: boolean[], bij: number[], aantal: number, totaal: number}} loopt gelijk met zin.split(' ').
+ *   `anders` = daar klonk een ander lidwoord; `sprong` = het woord hoort bij een stukje na een sprong, korter dan REEKS;
  *   `bij[i]` = het nummer van het (laatste) gehoorde woord dat bij woord i hoorde, of -1
  */
-export function volg(zin, gehoord) {
-  const z = plekken(zin), g = Array.isArray(gehoord) ? gehoord : woorden(gehoord);
-  const t = Array.from({ length: z.length + 2 }, () => new Array(g.length + 3).fill(0));
-  const stap = (i, j) => {
-    let beste = Math.max(t[i + 1][j], t[i][j + 1]), soort = 0;
-    const kan = (n, s, ja) => { if (n > beste && ja()) { beste = n; soort = s; } };
-    // Ook bij gelijke stand: staat een woord twee keer in de tekst, dan is het kind bij de eerste en niet al halverwege het bord.
-    if (t[i + 1][j + 1] + 1 >= beste && z[i] !== '' && lijkt(z[i], g[j])) { beste = t[i + 1][j + 1] + 1; soort = 1; }
-    if (j + 1 < g.length && z[i].length > 4) kan(t[i + 1][j + 2] + 1, 2, () => aaneen(g[j], g[j + 1], z[i]));
-    if (i + 1 < z.length && g[j].length > 4 && z[i] && z[i + 1]) kan(t[i + 2][j + 1] + 2, 3, () => aaneen(z[i], z[i + 1], g[j]));
-    return [beste, soort];
+export function volg(zin, gehoord, vanaf = 0) {
+  const ruw = zin.split(' '), g = Array.isArray(gehoord) ? gehoord : woorden(gehoord);
+  const z = [], plek = [], diep = [0];           // alleen de echte woorden: een los streepje leest niemand voor
+  plekken(zin).forEach((w, i) => { if (w) { z.push(w); plek.push(i); diep.push(diep.at(-1) + 1 + (/[.!?…]\W*$/.test(ruw[i]) ? PUNT : 0)); } });
+  const af = plek.filter((i) => i < vanaf).length;
+  const past = [];                               // elke plek waar iets past: woord i tot en met i2 van de zin, j tot en met j2 van wat er klonk
+  z.forEach((w, i) => g.forEach((h, j) => {
+    if (lijkt(w, h)) past.push({ i, i2: i, j, j2: j, n: LID.has(w) ? 0.95 : 1, gok: zelfde(w) !== zelfde(h) });      // bij gelijke stand gaat "strand" voor "het"
+    else if (w.length > 4 && j + 1 < g.length && aaneen(h, g[j + 1], w)) past.push({ i, i2: i, j, j2: j + 1, n: 1 });
+    else if (h.length > 4 && i + 1 < z.length && aaneen(w, z[i + 1], h)) past.push({ i, i2: i + 1, j, j2: j, n: 2 });
+  }));
+  const steun = (k) => (k.steun ??= k.i2 > k.i || past.some((m) => m.i === k.i2 + 1 && m.j > k.j2 && m.j <= k.j2 + 2));
+  const klopt = (i, j) => i >= 0 && j >= 0 && i < z.length && j < g.length && lijkt(z[i], g[j]);
+  /** Hoeveel woorden achter elkaar passen er rond woord i van de zin en woord j van wat er klonk? */
+  const rij = (i, j) => { let n = 1; for (let t = 1; klopt(i + t, j + t); t++) n++; for (let t = 1; klopt(i - t, j - t); t++) n++; return n; };
+  /** Zei het kind dit woord net al? Klonk het precies, dan telt een woord dat er alleen op lijkt niet: "haar" na "daar" is geen herhaling. */
+  const alGezegd = (p, k) => z.slice(Math.max(0, p + 1 - (k.i === z.length - 1 && p === k.i - 2 && k.j2 === g.length - 1 ? HERHAAL_EIND : HERHAAL)), p + 1)
+    .some((w) => lijkt(w, z[k.i]) && (zelfde(g[k.j]) !== zelfde(z[k.i]) || zelfde(w) === zelfde(z[k.i])));
+  /** Waar stond dit woord het eerst, met buren die beter passen (`even`: minstens zo goed)? Is het kind daar al voorbij, dan leest het dat stuk nog
+   *  eens. Beginnen twee regels gelijk ("Ik heb een ..."), dan is het na een sprong dus pas bij de tweede als het verder leest dan de eerste ook past. */
+  const eerder = (k, even) => {
+    k.eerder ??= [1, 0].map((meer) => {
+      const n = rij(k.i, k.j) + meer, i = z.findIndex((w, i) => i < k.i && w === z[k.i] && klopt(i, k.j) && rij(i, k.j) >= n);
+      return i < 0 ? Infinity : i;
+    });
+    return k.eerder[+even];
   };
-  for (let i = z.length - 1; i >= 0; i--) for (let j = g.length - 1; j >= 0; j--) t[i][j] = stap(i, j)[0];
-  const bij = z.map(() => -1);
-  for (let i = 0, j = 0; i < z.length && j < g.length;) {
-    const [, soort] = stap(i, j);
-    if (soort === 1) bij[i++] = j++;
-    else if (soort === 2) { bij[i++] = j + 1; j += 2; }
-    else if (soort === 3) { bij[i] = bij[i + 1] = j++; i += 2; }
-    else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++;
+  const uit = (p, k) => k.i === z.length - 1 && k.j2 === g.length - 1 && k.i - p - 1 <= EIND && !LID.has(z[k.i]);
+  /** Wat kost het om na woord p (-1 = het begin) bij k te komen? */
+  const kost = (p, k) => {
+    const over = diep[k.i] - diep[p + 1];
+    if (over <= 0) return 0;
+    if ((over > VER && z[k.i].length < LANG && !uit(p, k) || alGezegd(p, k)) && !steun(k) || p >= eerder(k, over > VER)) return Infinity;
+    return 0.01 * over + (over > VER ? 0.5 : 0);
+  };
+  let top = null;                                // k.s = de stand tot en met k, k.van = het woord ervoor, k.na = het hoeveelste woord na een sprong
+  for (const k of past) {
+    const neem = (p, s, gat) => {                // liever dichtbij, ook in wat er klonk
+      if (s + k.n <= k.s) return;
+      const c = kost(Math.max(p ? p.i2 : -1, af - 1), k), t = s + k.n - c - 0.001 * gat;
+      if (t > k.s + 1e-9) { k.s = t; k.van = p; k.na = c >= 0.5 || c > 0 && k.gok ? 1 : p?.na && p.na + 1; }
+    };
+    k.s = -Infinity;
+    neem(null, 0, k.j);
+    for (const p of past) { if (p.i >= k.i) break; if (p.i2 < k.i && p.j2 < k.j) neem(p, p.s, k.j - p.j2 - 1); }
+    if (k.s > (top ? top.s + 1e-9 : 0)) top = k;
   }
-  // een los streepje leest niemand voor: het gaat mee met het woord ervoor (of erna, vooraan in de zin)
-  z.forEach((w, i) => { if (!w && i > 0) bij[i] = bij[i - 1]; });
-  for (let i = z.length - 2; i >= 0; i--) if (!z[i] && bij[i] < 0) bij[i] = bij[i + 1];
+  const bij = ruw.map(() => -1), anders = ruw.map(() => false), sprong = ruw.map(() => false), waar = z.map(() => -1);
+  for (let k = top, reeks = 0; k; k = k.van) {
+    reeks = Math.max(reeks, k.na || 0);
+    for (let i = k.i; i <= k.i2; i++) { waar[i] = bij[plek[i]] = k.j2; sprong[plek[i]] = k.na > 0 && reeks < REEKS; }
+    if (k.na === 1) reeks = 0;
+  }
+  // Klonk er naast een gehoorde buur een ander lidwoord dan er staat? Dan las het kind dat.
+  const ander = (w, j) => LID.has(zelfde(g[j])) && !waar.includes(j) && !lijkt(g[j], w);
+  z.forEach((w, i) => { if (waar[i] < 0 && LID.has(zelfde(w))) anders[plek[i]] = waar[i - 1] >= 0 && ander(w, waar[i - 1] + 1) || waar[i + 1] >= 0 && ander(w, waar[i + 1] - 1); });
+  // een los streepje gaat mee met het woord ervoor (of erna, vooraan in de zin)
+  const streep = (i) => !plek.includes(i);
+  ruw.forEach((_, i) => { if (i > 0 && streep(i)) bij[i] = bij[i - 1]; });
+  for (let i = ruw.length - 2; i >= 0; i--) if (streep(i) && bij[i] < 0) bij[i] = bij[i + 1];
   const raak = bij.map((j) => j >= 0);
-  return { raak, bij, aantal: raak.filter(Boolean).length, totaal: z.length };
+  return { raak, anders, sprong, bij, aantal: raak.filter(Boolean).length, totaal: ruw.length };
 }
 
 /** Welk deel van de woorden is gehoord (0..1)? */

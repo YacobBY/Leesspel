@@ -49,11 +49,11 @@ async function meet() {
 }
 
 // ------------------------------------------------------------------ een beurt
-function luister(zinnen, { opTussen, opKlaar, stilteS, maxS } = {}) {
+function luister(zinnen, { opTussen, opKlaar, stilteS, maxS, vanaf } = {}) {
   if (!werker) throw new Error('eerst Oor.laad()');
   if (!Array.isArray(zinnen) || !zinnen.length || !zinnen.every((z) => typeof z === 'string' && z.trim())) throw new Error('geef 1 tot 3 zinnen');
   stop();
-  const b = new Beurt({ nr: ++teller, zinnen, ...(stilteS > 0 && { stilteS }), ...(maxS > 0 && { maxS }) });
+  const b = new Beurt({ nr: ++teller, zinnen, ...(stilteS > 0 && { stilteS }), ...(maxS > 0 && { maxS }), ...(Array.isArray(vanaf) && { vanaf }) });
   const mijn = beurt = { b, opTussen, opKlaar, af: false, meting: null, zonder: 0, hersteld: false };
   werker.postMessage({ soort: 'begin', nr: b.nr, zinnen });
   mic.open().catch(() => { if (beurt === mijn && !document.hidden) rond('fout'); });       // meestal is hij al open

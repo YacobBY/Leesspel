@@ -30,8 +30,9 @@ const GELUID = {
   laat: plak(stilte(4.5), oren),
   half: plak(stilte(VOOR), knip(haarspeld, 0, 1.25)),                                   // "Probeer het eens"
   pauze: plak(stilte(VOOR), knip(oren, 0, 0.84), stilte(2.2), knip(oren, 0.84, 9)),     // "Je oren ... worden helemaal rood"
+  denk: plak(stilte(VOOR), knip(oren, 0, 1.62), stilte(4), knip(oren, 1.62, 9)),        // "Je oren worden helemaal ... rood"
 };
-const EIND = { haarspeld: 2.22, tent: 2, oren: 1.99, vogels: 2.17, half: 1.23, pauze: 1.99 + 2.2 };     // einde van het laatste woord in de opname
+const EIND = { haarspeld: 2.22, tent: 2, oren: 1.99, vogels: 2.17, half: 1.23, pauze: 1.99 + 2.2, denk: 1.99 + 4 };     // einde van het laatste woord in de opname
 
 // ------------------------------------------------------------------ de proeven
 const map = fs.mkdtempSync(path.join(os.tmpdir(), 'oor-proef-')), pad = (n) => path.join(map, n + '.wav');
@@ -90,6 +91,10 @@ try {
     eis(r.ms > 1000 * (VOOR + EIND.half + 2.5), 'brak te vroeg af'); return r;
   });
   await proef('nadenken midden in de zin (pauze 2,2 s)', { wav: 'pauze' }, async ({ beurt }) => gelezen(await beurt(OREN), 2, 0.8));
+  await proef('nadenken voor het laatste woord (pauze 4 s)', { wav: 'denk' }, async ({ beurt }) => {
+    const r = gelezen(await beurt(OREN), 2, 1); eis(r.kleur[2].at(-1) > 1000 * (VOOR + 1.62 + 4), `het laatste woord kleurde al na ${r.kleur[2].at(-1)} ms`); return r; });
+  await proef('een ander lidwoord', { wav: 'haarspeld' }, async ({ beurt }) => {
+    const r = gelezen(await beurt([HAARSPELD.replace(' een ', ' de ')]), 0, 0.8), z = r.zinnen[0]; eis(!z.raak[4] && z.anders[4], 'er klonk "een", maar "de" kleurde; gehoord: ' + r.gehoord); eis(r.reden === 'alles', 'reden ' + r.reden); return r; });
   await proef('knop Klaar', { wav: 'half' }, async ({ beurt }) => { const r = await beurt([HAARSPELD], { bij: { ms: 2600, doe: 'Oor.klaar()' } }); nooitTerug(r); eis(r.reden === 'knop', 'reden ' + r.reden); eis(r.zinnen[0].aantal >= 2, 'gehoord: ' + r.gehoord); return r; });
   await proef('stop geeft geen uitslag; daarna gewoon verder', { wav: 'stilte' }, ({ page }) => page.evaluate(async () => {
     await Oor.open();
@@ -116,6 +121,14 @@ try {
   const weiger = ({ page }) => page.evaluate(() => Oor.open().then(() => 'open', (e) => `${e.soort} (${e.name})`));
   await proef('toestemming geweigerd', { mag: false, geladen: false }, async (b) => { const s = await weiger(b); eis(s.startsWith('geweigerd'), s); return s; });
   await proef('geen microfoon', { apparaat: false, geladen: false }, async (b) => { const s = await weiger(b); eis(s.startsWith('geen microfoon'), s); return s; });
+  const LASTIG = (doe) => `{ const m = navigator.mediaDevices, g = m.getUserMedia.bind(m); window.keer = 0; m.getUserMedia = (w) => { keer++; ${doe}; return g(w); }; }`;
+  const BEZET = (n) => LASTIG(`if (keer <= ${n}) return Promise.reject(new DOMException('bezet', 'NotReadableError'))`);
+  await proef('een keer bezet: nog eens proberen', { wav: 'oren', vooraf: BEZET(1), geladen: false }, async (b) => { const s = await weiger(b); eis(s === 'open', s); return s; });
+  await proef('bezet en het blijft bezet', { wav: 'oren', vooraf: BEZET(9), geladen: false }, async (b) => { const s = await weiger(b); eis(s.startsWith('bezet'), s); eis(await b.page.evaluate(() => keer) === 2, 'niet twee keer gevraagd'); return s; });
+  await proef('een poging die hangt houdt de volgende niet op', { wav: 'oren', vooraf: LASTIG('if (keer === 1) return new Promise(() => {})'), geladen: false }, async ({ page }) => {
+    const ms = await page.evaluate(async () => { Oor.open().catch(() => {}); await new Promise((ok) => { setTimeout(ok, 300); }); Oor.sluit(); const t = performance.now(); await Oor.open(); return Math.round(performance.now() - t); });
+    eis(ms < 1500, `pas na ${ms} ms`); return `open na ${ms} ms`;
+  });
   const HAAK = `{ const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.stromen = []; navigator.mediaDevices.getUserMedia = async (w) => { const s = await g(w); stromen.push(s); return s; };
     const Echt = AudioContext; window.contexten = []; window.AudioContext = class extends Echt { constructor(o) { super(o); contexten.push(this); } }; }`;
   await proef('naar de achtergrond en terug', { wav: 'oren', vooraf: HAAK }, async ({ page, beurt }) => {

@@ -22,6 +22,11 @@ export class MicrofoonFout extends Error {
 const SOORT = { NotAllowedError: 'geweigerd', SecurityError: 'geweigerd', NotFoundError: 'geen microfoon', OverconstrainedError: 'geen microfoon',
   NotReadableError: 'bezet', AbortError: 'bezet' };
 
+/** Een poging die al opgegeven is krijgt nog zo lang om af te lopen; dan vragen we het gewoon opnieuw. Zo telt de tik van het kind nog. */
+const LAAT_MS = 250;
+/** Heeft iets anders de microfoon net vast, dan na zo lang nog een keer. */
+const BEZET_MS = 400;
+
 const wacht = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
 
 export class Microfoon {
@@ -45,9 +50,9 @@ export class Microfoon {
   open() {
     if (this._opent && this._opentVoor === this._beurt) return this._opent;
     if (!this._opent && !this.weg) return this.wek();
-    // Gesloten terwijl hij nog openging, en nu toch weer open: eerst het oude openen laten aflopen.
+    // Gesloten terwijl hij nog openging, en nu toch weer open: eerst het oude openen laten aflopen, maar daar niet op blijven wachten.
     const eerder = this._opent, mijn = this._opentVoor = ++this._beurt;
-    const p = (eerder ? eerder.catch(() => {}) : Promise.resolve()).then(() => this._open(mijn)).finally(() => { if (this._opent === p) this._opent = null; });
+    const p = (eerder ? Promise.race([eerder.catch(() => {}), wacht(LAAT_MS)]) : Promise.resolve()).then(() => this._open(mijn)).finally(() => { if (this._opent === p) this._opent = null; });
     return this._opent = p;
   }
 
@@ -55,8 +60,14 @@ export class Microfoon {
     if (mijn !== this._beurt) throw new MicrofoonFout('kan niet', 'de microfoon is alweer gesloten');
     if (!navigator.mediaDevices?.getUserMedia) throw new MicrofoonFout('kan niet', 'deze pagina mag de microfoon niet gebruiken (geen https?)');
     let stroom;
-    try { stroom = await navigator.mediaDevices.getUserMedia(WENS); }
-    catch (e) { throw new MicrofoonFout(SOORT[e?.name] || 'kan niet', e); }
+    for (let keer = 1; !stroom; keer++) {
+      try { stroom = await navigator.mediaDevices.getUserMedia(WENS); }
+      catch (e) {
+        const soort = SOORT[e?.name] || 'kan niet';
+        if (soort !== 'bezet' || keer > 1 || mijn !== this._beurt) throw new MicrofoonFout(soort, e);
+        await wacht(BEZET_MS);
+      }
+    }
     try {
       if (mijn === this._beurt) await this._sluitAan(stroom);
       if (mijn !== this._beurt) throw new MicrofoonFout('kan niet', 'de microfoon is alweer gesloten');

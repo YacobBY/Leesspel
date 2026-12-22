@@ -529,10 +529,10 @@ index d245158..e76f126 100644
          let start = n.saturating_sub(3);
 diff --git a/src/volg.rs b/src/volg.rs
 new file mode 100644
-index 0000000..bb32aa6
+index 0000000..8233244
 --- /dev/null
 +++ b/src/volg.rs
-@@ -0,0 +1,599 @@
+@@ -0,0 +1,639 @@
 +//! Expected text ("steun"): a bonus for the words of a few known sentences while searching, e.g. the lines a child is
 +//! reading aloud.
 +//!
@@ -562,6 +562,9 @@ index 0000000..bb32aa6
 +pub fn beeldje(frame: u32, einde: u32) -> u32 {
 +    if frame >= einde { NA_AFLOOP } else { frame }
 +}
++/// Short words that readers swap and this model mixes up when it expects one of them. Where the sentence has one, each
++/// of them gets the same bonus: then the audio decides which it was, not the expectation.
++const LID: [&str; 7] = ["de", "het", "een", "die", "dat", "dit", "deze"];
 +const WORTEL: u16 = 0;
 +const DOOD: u16 = u16::MAX;
 +/// Run length from which the bonus is at its highest.
@@ -628,7 +631,8 @@ index 0000000..bb32aa6
 +}
 +
 +struct Soort {
-+    plek: u128,
++    plek: u128, // 0: a word of `LID` that is not in the sentences itself
++    lid: bool,
 +    letters: f32,
 +    stukken: f32, // pieces of its shortest split
 +}
@@ -650,6 +654,7 @@ index 0000000..bb32aa6
 +    sw: Vec<Soort>,
 +    begin: u128, // first words of the sentences
 +    eind: u128,  // last words
++    lid: u128,   // words of `LID`
 +    nieuw: Vec<(u32, u16)>, // pieces that start a word (▁ + letters): (output index, node)
 +    soort: Vec<u8>, // per output index
 +    s: Steun,
@@ -678,7 +683,7 @@ index 0000000..bb32aa6
 +    /// `pieces`: the model's vocabulary; `ids`: the pieces of the output rows. None if there is no word in `zinnen`.
 +    pub fn new(pieces: &[String], ids: &[u32], zinnen: &[&str], steun: Steun) -> Option<Volg> {
 +        let leeg = |diep| Knoop { kind: Vec::new(), woord: DOOD, diep, onder: Vec::new(), verder: Vec::new() };
-+        let mut v = Volg { kn: vec![leeg(0)], sw: Vec::new(), begin: 0, eind: 0, nieuw: Vec::new(), soort: Vec::new(), s: steun };
++        let mut v = Volg { kn: vec![leeg(0)], sw: Vec::new(), begin: 0, eind: 0, lid: 0, nieuw: Vec::new(), soort: Vec::new(), s: steun };
 +        let bpe = crate::context::BpeEncoder::new(pieces, ids);
 +        let mut n = 0;
 +        for z in zinnen {
@@ -688,30 +693,11 @@ index 0000000..bb32aa6
 +                if n == MAX_WOORDEN || v.kn.len() + w.len() >= DOOD as usize {
 +                    break;
 +                }
-+                let mut k = 0;
-+                for c in w.chars() {
-+                    k = match v.kind(k, c) {
-+                        Some(j) => j,
-+                        None => {
-+                            let (j, diep) = (v.kn.len() as u16, v.kn[k as usize].diep + 1);
-+                            v.kn.push(leeg(diep));
-+                            v.kn[k as usize].kind.push((c, j));
-+                            j
-+                        }
-+                    };
-+                }
-+                if v.kn[k as usize].woord == DOOD {
-+                    v.kn[k as usize].woord = v.sw.len() as u16;
-+                    let stukken = bpe.encode_word(w).map_or(2, |x| x.len()) as f32;
-+                    v.sw.push(Soort { plek: 0, letters: w.chars().count() as f32, stukken });
-+                    let (t, mut k) = (v.sw.len() as u16 - 1, 0);
-+                    for c in w.chars() {
-+                        k = v.kind(k, c).unwrap_or(0);
-+                        v.kn[k as usize].onder.push(t);
-+                    }
-+                }
-+                let t = v.kn[k as usize].woord as usize;
++                let t = v.woord(&bpe, w);
 +                v.sw[t].plek |= 1 << n;
++                if v.sw[t].lid {
++                    v.lid |= 1 << n;
++                }
 +                n += 1;
 +            }
 +            if n > van {
@@ -721,6 +707,11 @@ index 0000000..bb32aa6
 +        }
 +        if n == 0 {
 +            return None;
++        }
++        if v.lid != 0 && v.kn.len() + 24 < DOOD as usize {
++            for w in LID {
++                v.woord(&bpe, w);
++            }
 +        }
 +        for (i, &id) in ids.iter().enumerate() {
 +            let p = pieces.get(id as usize).map_or("", |s| s.as_str());
@@ -743,6 +734,40 @@ index 0000000..bb32aa6
 +            }
 +        }
 +        Some(v)
++    }
++
++    /// The word's index in `sw`; new words go into the trie.
++    fn woord(&mut self, bpe: &crate::context::BpeEncoder, w: &str) -> usize {
++        let mut k = 0;
++        for c in w.chars() {
++            k = match self.kind(k, c) {
++                Some(j) => j,
++                None => {
++                    let (j, diep) = (self.kn.len() as u16, self.kn[k as usize].diep + 1);
++                    self.kn.push(Knoop { kind: Vec::new(), woord: DOOD, diep, onder: Vec::new(), verder: Vec::new() });
++                    self.kn[k as usize].kind.push((c, j));
++                    j
++                }
++            };
++        }
++        if self.kn[k as usize].woord == DOOD {
++            let t = self.sw.len() as u16;
++            self.kn[k as usize].woord = t;
++            let stukken = bpe.encode_word(w).map_or(2, |x| x.len()) as f32;
++            self.sw.push(Soort { plek: 0, lid: LID.contains(&w), letters: w.chars().count() as f32, stukken });
++            let mut k = 0;
++            for c in w.chars() {
++                k = self.kind(k, c).unwrap_or(0);
++                self.kn[k as usize].onder.push(t);
++            }
++        }
++        self.kn[k as usize].woord as usize
++    }
++
++    /// The places word `t` fits: its own, or for a word of `LID` those of all of them.
++    fn past(&self, t: u16) -> u128 {
++        let w = &self.sw[t as usize];
++        if w.lid { self.lid } else { w.plek }
 +    }
 +
 +    fn kind(&self, k: u16, c: char) -> Option<u16> {
@@ -771,8 +796,8 @@ index 0000000..bb32aa6
 +
 +    /// The bonus per piece of word `t` after state `s`.
 +    fn gewicht(&self, s: &Stand, t: u16) -> f32 {
-+        let p = self.sw[t as usize].plek;
-+        let mut b = self.s.los;
++        let (p, eigen) = (self.past(t), self.sw[t as usize].plek);
++        let mut b = if eigen == 0 { 0.0 } else { self.s.los };
 +        if s.plek == 0 {
 +            return if p & self.begin != 0 { b.max(self.s.begin) } else { b };
 +        }
@@ -783,7 +808,7 @@ index 0000000..bb32aa6
 +        } else if p & twee != 0 {
 +            b = b.max(volg * self.s.sla);
 +        }
-+        if p & (s.plek | (s.plek & !self.begin) >> 1) != 0 {
++        if eigen & (s.plek | (s.plek & !self.begin) >> 1) != 0 {
 +            b = b.max(self.s.terug);
 +        }
 +        b
@@ -840,21 +865,22 @@ index 0000000..bb32aa6
 +            return *s;
 +        }
 +        let t = if s.knoop == DOOD { DOOD } else { self.kn[s.knoop as usize].woord };
-+        if t == DOOD {
++        let (een, twee) = self.verderop(s.plek);
++        let past = if t == DOOD { 0 } else { self.past(t) };
++        if t == DOOD || self.sw[t as usize].plek == 0 && past & if s.plek == 0 { self.begin } else { een | twee } == 0 {
 +            // a word that is not in the sentences: the place stays for as many words as were followed
 +            return Stand { plek: if s.reeks == 0 { 0 } else { s.plek }, reeks: s.reeks.saturating_sub(1), knoop: WORTEL, ..*s };
 +        }
 +        let p = self.sw[t as usize].plek;
-+        let (een, twee) = self.verderop(s.plek);
 +        let terug = s.plek | (s.plek & !self.begin) >> 1;
-+        let (plek, reeks) = if p & een != 0 {
-+            (p & een, (s.reeks + 1).min(REEKS))
-+        } else if p & twee != 0 {
-+            (p & twee, s.reeks)
++        let (plek, reeks) = if past & een != 0 {
++            (past & een, (s.reeks + 1).min(REEKS))
++        } else if past & twee != 0 {
++            (past & twee, s.reeks)
 +        } else if p & terug != 0 {
 +            (p & terug, s.reeks)
 +        } else {
-+            (p, (p & self.begin != 0) as u8)
++            (p | past & self.begin, (past & self.begin != 0) as u8)
 +        };
 +        Stand { plek, reeks, knoop: WORTEL, ..*s }
 +    }
@@ -998,6 +1024,20 @@ index 0000000..bb32aa6
 +        }
 +        // a hyphen is a word boundary, as in the page's words()
 +        assert!(loop_(&v, Stand::default(), &["▁zee", "-", "egel"]).0 > loop_(&v, Stand::default(), &["▁zee"]).0 + 1.0);
++    }
++
++    #[test]
++    fn een_ander_lidwoord_krijgt_op_die_plek_evenveel() {
++        let v = maak(&["Hond rent de kat."]);
++        let (_, na) = loop_(&v, Stand::default(), &["▁h", "ond", "▁rent"]);
++        assert_eq!(v.gewicht(&na, v.kn[v.loop_af(WORTEL, "de").unwrap() as usize].woord), v.gewicht(&na, v.kn[v.loop_af(WORTEL, "het").unwrap() as usize].woord));
++        // and the reader is at the same place after it
++        let (de, het) = (v.lees(na, "▁de▁", 40), v.lees(na, "▁het▁", 40));
++        assert_eq!((de.plek, de.reeks), (het.plek, het.reeks));
++        // elsewhere a word that is not in the sentences gets nothing
++        assert_eq!(v.gewicht(&Stand::default(), v.kn[v.loop_af(WORTEL, "het").unwrap() as usize].woord), 0.0);
++        // no such word on the screen: they are not followed at all
++        assert!(maak(&["Hond rent."]).loop_af(WORTEL, "het").is_none());
 +    }
 +
 +    #[test]
