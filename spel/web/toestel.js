@@ -51,6 +51,26 @@ async function pak() {
 document.addEventListener('visibilitychange', pak);
 window.leesToestel = { wakker(aan) { wil = !!aan; if (wil) pak(); else slot?.release?.(); } };
 
+// --- Volledig scherm. De knop is van de pagina en niet van Godot: een browser staat het alleen toe vanuit de tik zelf (Safari is daar streng in).
+// Een iPhone kan het niet; daar blijft de knop weg. Weer eruit kan ook met Escape, en op een tablet met een veeg of de terugknop.
+const vol = document.getElementById('vol'), blad = document.documentElement, wilVol = blad.requestFullscreen || blad.webkitRequestFullscreen;
+const isVol = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (vol && wilVol && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+  const toon = () => {
+    vol.classList.toggle('aan', isVol());
+    vol.title = isVol() ? 'Volledig scherm uit' : 'Volledig scherm';
+    vol.setAttribute('aria-label', vol.title);
+    window.leesSchil.leg(); setTimeout(window.leesSchil.leg, 300);            // niet elke browser meldt de nieuwe maat op tijd
+  };
+  vol.addEventListener('click', () => {
+    const p = isVol() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : wilVol.call(blad, { navigationUI: 'hide' });
+    p?.catch?.((e) => console.log('[proef] volledig scherm gaat niet: ' + e.message));
+    document.getElementById('canvas').focus({ preventScroll: true });
+  });
+  for (const wat of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(wat, toon);
+  vol.hidden = false;
+}
+
 // --- ?meet=1: getallen in een hoek, om van een echte telefoon over te typen.
 if (new URLSearchParams(location.search).get('meet') === '1') {
   const vak = document.createElement('pre');

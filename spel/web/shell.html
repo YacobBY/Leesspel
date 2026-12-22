@@ -42,11 +42,21 @@ body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; ove
 @keyframes overeind { 0%, 45% { transform: rotate(-90deg); } 57%, 90% { transform: none; } 100% { transform: rotate(-90deg); } }
 .dwars #draai { display: flex; }
 .vel small { font-size: 14px; color: #6b5876; }
+/* Volledig scherm. Op tablet en laptop staat de knop op het papier naast de kolom; op een telefoon is er alleen bij de titel plaats (toestel.js). */
+#vol { position: fixed; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); padding: 0; margin: 0;
+  width: clamp(32px, calc(var(--rand, 60px) - 16px), 52px); aspect-ratio: 1; border: 3px solid #6b5876; border-radius: 6px; background: #fffaf0; box-shadow: inset 0 -5px #e4d8cc;
+  cursor: pointer; touch-action: manipulation; }
+#vol:active { box-shadow: inset 0 4px #e4d8cc; }
+#vol[hidden], #vol .uit, #vol.aan .in { display: none; }
+#vol.aan .uit { display: inline; }
+#vol svg { display: block; width: 74%; margin: auto; fill: #4b3f52; shape-rendering: crispEdges; transform: translateY(-2px); }
+html:not(.kolom):not([data-scherm="titel"]) #vol { display: none; }
 </style>
 $GODOT_HEAD_INCLUDE
 </head>
 <body>
 <canvas id="canvas"></canvas>
+<button type="button" id="vol" title="Volledig scherm" aria-label="Volledig scherm" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="in" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/><path class="uit" d="M5 2h2v5H2V5h3zM9 2h2v3h3v2H9zM2 9h5v5H5v-3H2zM9 9h5v2h-3v3H9z"/></svg></button>
 <div class="vel" id="wacht"><img src="icoon-128.png" alt=""><div class="balk"><i id="balk"></i></div><p id="wachtzin">Het verhaal komt eraan.</p></div>
 <div class="vel" id="melding" role="alert" hidden><img src="icoon-128.png" alt=""><p id="meldzin"></p><button type="button" onclick="location.reload()">Nog een keer</button><small id="meldklein"></small></div>
 <div class="vel" id="draai"><div><img src="icoon-komma.png" alt=""></div><p>Draai je telefoon.</p></div>
@@ -103,6 +113,7 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     c.style.width = b + 'px'; c.style.height = h + 'px';
     if (c.width !== pb || c.height !== ph) { c.width = pb; c.height = ph; }
     leesSchil.kolom = { x: Math.floor((w - b) / 2), b: b, h: h, w: w };
+    wortel.style.setProperty('--rand', (kolom ? leesSchil.kolom.x : 60) + 'px');
   };
   leesSchil.leg();
   window.addEventListener('resize', function () { leesSchil.leg(); setTimeout(leesSchil.leg, 300); });       // iOS weet de nieuwe maat pas later

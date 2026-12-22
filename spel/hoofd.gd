@@ -108,6 +108,7 @@ func ga(naam_: String, gegevens := {}) -> Scherm:
 	naam = naam_
 	if naam_ != "wereld": Platen.vergeet_dieren()             # een plek ruimt zelf op en houdt wie er staat
 	_hang(_onder, nieuw)
+	_meld_scherm()
 	nieuw.begin(gegevens)
 	opgebouwd.emit(nieuw)
 	await _trek(1.0, 0.0)
@@ -123,8 +124,10 @@ func leg_op(naam_: String, gegevens := {}) -> Scherm:
 	var onder := blad()
 	if onder != null: onder.hide()
 	_hang(_boven, b)
+	_meld_scherm()
 	b.klaar.connect(func(_u: Dictionary) -> void:
 		_weg(b)
+		_meld_scherm()
 		if blad() != null: blad().show()
 	, CONNECT_ONE_SHOT)
 	b.begin(gegevens)
@@ -148,6 +151,10 @@ func blad() -> Scherm:
 	for i in range(_boven.get_child_count() - 1, -1, -1):
 		if not _boven.get_child(i).is_queued_for_deletion(): return _boven.get_child(i)
 	return null
+
+## Wat er nu staat, voor de pagina: op een telefoon is er alleen bij de titel plaats voor haar knop "volledig scherm".
+func _meld_scherm() -> void:
+	Brug.stuur("scherm", {"naam": naam if blad() == null else "blad"})
 
 func _hang(onder: Control, s: Scherm) -> void:
 	s.mouse_filter = Control.MOUSE_FILTER_STOP

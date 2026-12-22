@@ -60,6 +60,8 @@ Werk je met meer agents tegelijk: geef export een eigen map en speel daaruit (`e
   niet in zit, dan stopt de export en zegt welke. Fouten in functies ziet alleen een debug-export die je speelt.
 - **Dieren:** elk dier in een pak heeft een eigen vel (`beeld/dieren/hond@speler.png`, `beeld/portretten/...`), geladen als het in beeld komt. Vraag ze
   met `Platen.dier()` en `Platen.portret()`; `Platen.vergeet_dieren()` ruimt op bij elke andere plek.
+- **Browsers:** Chromium, Firefox en WebKit (Safari) doen het alle drie. Playwright hangt aan Firefox een debugger, en dan rekent het oor daar 5 keer te traag: meet snelheid in
+  een gewone Firefox. `speler.js --browser firefox` speelt er een heel verhaal in; `knopproef.js` toetst de knop "volledig scherm" op zes maten.
 - **Online zetten** eindigt met `online.js`: die probeert de echte site als een kind dat er voor het eerst komt. Alleen `ONLINE GOED` telt; proeven
   op deze pc zien niet wat het publiceren met de bestanden doet.
 - **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.

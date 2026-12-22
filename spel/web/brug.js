@@ -64,6 +64,7 @@ const doe = {
   sluit() { Oor?.sluit(); },
   zeg(b) { zegVoor(b.tekst); },
   wakker(b) { window.leesToestel?.wakker(b.aan); },
+  scherm(b) { document.documentElement.dataset.scherm = b.naam; },
   pong(b) { window.LeesBrug.pong?.(b.nr); },
 };
 

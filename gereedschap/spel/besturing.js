@@ -36,7 +36,7 @@ async function start(o = {}) {
   // %noloop: anders begint de opname telkens opnieuw en wordt het nooit stil
   if (o.wav) args.push('--use-file-for-fake-audio-capture=' + path.resolve(o.wav) + '%noloop');
   const [b, h, dpr] = TOESTELLEN[o.toestel || 'telefoon'], laptop = o.toestel === 'laptop';
-  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: true, isMobile: !laptop,
+  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: true, ...(o.browser === 'firefox' ? {} : { isMobile: !laptop }),
     ...(laptop || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
     permissions: o.mic === false || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
   let browser = null, ctx;

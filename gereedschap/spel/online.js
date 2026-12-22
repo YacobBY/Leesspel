@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Controleert het spel zoals het ECHT online staat, als een kind dat er voor het eerst komt: gaat de service worker aan, krijgt de pagina de
 // koppen die het oor nodig heeft, luistert het oor, en start het spel daarna ook zonder internet? Een proef op deze pc ziet dit niet.
-//   node gereedschap/spel/online.js [adres] [--webkit]        laatste regel: ONLINE GOED of ONLINE FOUT
+//   node gereedschap/spel/online.js [adres] [--webkit|--firefox]        laatste regel: ONLINE GOED of ONLINE FOUT
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
 const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || ['/home/pc/work/ergomouse/node_modules/playwright', path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
   .find((p) => fs.existsSync(p)) || 'playwright';
 const adres = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'https://yacobby.github.io/Leesspel/spel/';
-const webkit = process.argv.includes('--webkit');
+const webkit = process.argv.includes('--webkit'), soort = webkit ? 'webkit' : process.argv.includes('--firefox') ? 'firefox' : 'chromium';
 
 (async () => {
-  const browser = await require(PLAYWRIGHT)[webkit ? 'webkit' : 'chromium'].launch();
+  const browser = await require(PLAYWRIGHT)[soort].launch();
   const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true });
   const p = await context.newPage(), regels = [];
   p.on('console', (m) => regels.push(m.text())); p.on('pageerror', (e) => regels.push('FOUT ' + e.message));

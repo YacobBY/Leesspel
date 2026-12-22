@@ -14,7 +14,9 @@ geprobeerd.
 
 Het eerste bezoek haalt 10,9 MB op, met de spraakherkenning erbij 49,5 MB. Op
 de pc gebruikt het spel na de start 538 MB geheugen, met het oor 780 MB. Dat
-kan doordat het spel een eigen, kleinere bouw van Godot gebruikt.
+kan doordat het spel een eigen, kleinere bouw van Godot gebruikt. Het werkt in
+Chrome, Firefox en Safari, op telefoon, tablet en computer, met een knop voor
+volledig scherm (een iPhone laat dat niet toe).
 
 | map | wat |
 |---|---|

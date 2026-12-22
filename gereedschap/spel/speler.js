@@ -23,6 +23,7 @@
 //   --oor nep|geen   --doof      --toestel telefoon|smal|tablet|...   --gl auto|soft|gpu   --echt (met overgangen en wachttijden)
 //   --map EXPORT --uit MAP --verhaal aflevering2 --aflevering BESTAND --geenfoto --weinig (alleen foto's van plekken, titel, einde en fouten) --stil     --mooi (met --echt: wacht met elke foto tot de zin er helemaal staat)     --traag 3 (drie keer zo lang wachten voor hij opgeeft)
 //   --mac                        op de MacBook spelen (echte grafische kaart en een vrije processor; goed voor --oor echt)
+//   --browser firefox|webkit     in een andere browser (nodig: Playwright met die browser)
 //   --url https://...            speelt op die site; --map blijft nodig, voor het verhaal (dezelfde versie)
 //   --droog                      zonder browser, tegen een nagemaakt spel (droogspel.js): toetst de speler zelf, een paar seconden
 // Uitkomst: <uit>/index.html (alle foto's op volgorde), <uit>/verslag.json, en als laatste regel SPELER GOED of SPELER FOUT.
@@ -681,7 +682,7 @@ async function hoofd() {
     let spel;
     if (droog) spel = require('./droogspel.js').maak({ afl, P, lot: run.lot, plekken, oor: run.oor });
     else {
-      spel = await start({ map, url: opt('url'), oor: run.oor, toestel: run.toestel, gl: opt('gl'), mond: run.oor === 'echt', vraag: { lot, stil: 1, proef: 1, ...(vlag('echt') ? {} : { rust: 1 }) } });
+      spel = await start({ map, url: opt('url'), browser: opt('browser'), oor: run.oor, toestel: run.toestel, gl: opt('gl'), mond: run.oor === 'echt', vraag: { lot, stil: 1, proef: 1, ...(vlag('echt') ? {} : { rust: 1 }) } });
       await spel.open(); await spel.begonnen();
       if (run.oor === 'echt') await spel.tot((s) => s.oor.nu === 'klaar', 180000, 'het echte oor is geladen');
       if (run.oor === 'nep') await spel.tot((s) => s.oor.nu === 'klaar', 15000, 'het nep-oor is klaar');
