@@ -116,6 +116,7 @@ exports.maak = function maak({ afl, P, lot, plekken, oor }) {
       if (id === 'speel') { scherm = 'wereld'; leg({ naam: 'kiesdier' }).then(() => { plek = afl.wereld.start.plek; werk(() => doe(afl.wereld.start.dan)); }); return; }
       if (id === 'verder') { scherm = 'wereld'; return; }
       if (id === 'kaart' || id === 'boekje') { leg({ naam: id }); return; }
+      if (id.startsWith('tas_') && afl.voorwerpen[id.slice(4)].doe?.[0]?.[0] === 'lees' && afl.leesdingen[afl.voorwerpen[id.slice(4)].doe[0][1]].dan.some((g) => g[0] === 'zet' && !st.v.has(g[1]))) { const v = afl.voorwerpen[id.slice(4)]; hand = ''; werk(() => doe(v.doe)); return; }
       if (id.startsWith('tas_')) { hand = hand === id.slice(4) ? '' : id.slice(4); return; }
       if (id === 'kijk') { const v = afl.voorwerpen[hand]; hand = ''; werk(() => (v.doe ? doe(v.doe) : zeg(v.kijk))); return; }
       const met = hand; hand = '';

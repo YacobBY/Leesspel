@@ -5,7 +5,7 @@
 //   node gereedschap/spel/meet.js --map tmp/x/web --cpu 4               een telefoon: de processor vier keer zo traag
 //   node gereedschap/spel/meet.js --map tmp/x/web --oor echt --wav a.wav   met het echte oor erbij (tekenen en luisteren tegelijk)
 // Opties:  --browser chromium|webkit (webkit = Safari; dan alleen --oor nep of geen)   --gl auto|soft|gpu   --toestel telefoon|...   --zichtbaar
-//          --rem 1100000 (een lijn van 9 Mbit/s)   --wissels 30   --uit meting.json   --foto map   --keer 1
+//          --rem 1100000 (een lijn van 9 Mbit/s)   --scherp 2 (minder pixels)   --wissels 30   --uit meting.json   --foto map   --keer 1
 // Op de MacBook (echte grafische kaart, ARM):  gereedschap/spel/meet.js --mac [zelfde opties] zet deze map en de export daar neer, meet daar
 //          en toont hier de uitkomst. Alleen wat veranderd is gaat over de lijn.
 // De beeldtijd komt van requestAnimationFrame in de pagina: een browser zonder scherm loopt op hoogstens 60 per seconde. Grenzen: PLAN.md, keurmoment 6.
@@ -67,7 +67,7 @@ function maten(map) {
   const m = { machine: `${os.hostname()} ${os.cpus()[0].model} (${os.cpus().length})`, browser, cpu: +opt('cpu', 1), oor, map, datum: new Date().toISOString().slice(0, 16), belasting: os.loadavg()[0].toFixed(1) };
   m.maten = maten(map);
   let bytes = 0;
-  const spel = await start({ map, oor, wav: opt('wav'), browser, toestel: opt('toestel'), gl: opt('gl'), cpu: +opt('cpu', 1), rem: +opt('rem', 0), gzip: true, kas: 600, zichtbaar: vlag('zichtbaar'), vraag: { stil: 1, lot: 'dader:knol' },
+  const spel = await start({ map, oor, wav: opt('wav'), browser, toestel: opt('toestel'), gl: opt('gl'), cpu: +opt('cpu', 1), rem: +opt('rem', 0), gzip: true, kas: 600, zichtbaar: vlag('zichtbaar'), vraag: { stil: 1, lot: 'dader:knol', ...(opt('scherp') ? { scherp: opt('scherp') } : {}) },
     serverlog: (r) => { bytes += r.bytes; } });
   const { page } = spel, klok = async (f) => { const t = Date.now(); await f(); return Date.now() - t; };
   const kiek = (n) => foto && spel.foto(path.join(foto, n + '.png'));
@@ -123,7 +123,7 @@ function maten(map) {
       const open = async () => {
         if (!(await spel.stand()).blad) { await spel.meld('open', { naam: 'lezen', gegevens: { zinnen: ['Ik kom voor het grote feest.', 'Waarom is de molen zo stil?', 'Dag, ik kom zo terug.'], vraag: 'Wat wil jij weten?', wie: 'gans' } }); await spel.tot((s) => s.knoppen.lees || s.oor.nu === 'luistert', 15000, 'er mag gelezen worden'); }
         const s = await spel.stand();
-        if (s.oor.nu !== 'luistert' && s.knoppen.lees) { await spel.tik('lees'); await wacht(100); if ((await spel.stand()).knoppen?.ja) await spel.tik('ja'); await spel.tot((q) => q.oor.nu === 'luistert' || !q.blad, 15000, 'het oor luistert'); }
+        if (s.oor.nu !== 'luistert' && s.knoppen.lees) { await spel.tik('lees'); await wacht(700); if ((await spel.stand()).knoppen?.ja) await spel.tik('ja'); await spel.tot((q) => q.oor.nu === 'luistert' || !q.blad, 15000, 'het oor luistert'); }
       };
       await open(); await kiek('luisteren');
       m['beeld ms'].luisteren = await beelden(spel, oor === 'nep' ? 5000 : 8000, async () => { if (oor === 'nep') await spel.lees(2, 1).catch(() => {}); await wacht(200); await open().catch(() => {}); });

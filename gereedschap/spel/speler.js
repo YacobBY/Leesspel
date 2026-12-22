@@ -3,6 +3,7 @@
 // De AUTOMATISCHE SPELER: speelt een hele aflevering uit in een browser zonder scherm, met echte vingertikken en het nep-oor. Hij maakt van
 // alles wat hij voor het eerst ziet een foto, en meldt waar hij bleef steken en wat hem opviel.
 //   gereedschap/spel/export.sh debug tmp/x/web && node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler
+// Een gewone export kan ook (hij speelt met ?proef=1), maar die zwijgt over fouten in GDScript.
 //
 // Hij kent het verhaal uit aflevering.json (die in de export zit). Voor elke stap leest hij de stand van het spel, vraagt toets_puzzels.mjs om de kortste weg naar
 // het einde VANAF DAAR, en doet de eerste zet. Zo kan hij afdwalen, iets anders lezen of herladen en toch verder. Na elke zet moet de weg
@@ -77,7 +78,7 @@ class Speler {
     if (['boekje', 'kaart', 'ouder'].includes(s.blad)) return 'blad';
     if (s.blad) {
       if (s.fase === 'mag') return 'mag';
-      if (['klaar', 'luistert', 'tikken'].includes(s.fase) && s.zinnen?.length && (heeft('lees') || heeft('klaar') || Object.keys(k).some((n) => /^zin\d$/.test(n)))) return 'lezen';
+      if (['klaar', 'luistert', 'tikken'].includes(s.fase) && s.zinnen?.length && (heeft('lees') || heeft('klaar') || s.fase === 'luistert' && s.oor?.nu === 'luistert' || Object.keys(k).some((n) => /^zin\d$/.test(n)))) return 'lezen';
       return heeft('verder') ? 'verder' : null;
     }
     if (s.scherm === 'einde' || s.scherm === 'titel') return s.scherm;
@@ -279,8 +280,12 @@ class Speler {
     else if ((m = z.match(/^geef (\w+) aan (\w+)@(\w+)$/))) { if (!await this.ga(m[3], s)) return false; await this.uitTas(m[1]); await this.raak('dier:' + m[2], z); }
     else if ((m = z.match(/^praat (\w+)@(\w+)$/))) { if (!await this.ga(m[2], s)) return false; await this.raak('dier:' + m[1], z); }
     else if ((m = z.match(/^uitgang (\w+)>(\w+)$/))) { if (!await this.ga(m[1], s)) return false; await this.raak('uitgang:' + this.uitgangen(m[1]).find((u) => u.naar === m[2])?.id, z); }
-    else if ((m = z.match(/^bekijk (\w+)$/))) { await this.uitTas(m[1]); await this.raak('kijk', z); }
-    else throw new Vast(`de zet "${z}" past hier niet`);
+    else if ((m = z.match(/^bekijk (\w+)$/))) {      // een brief die nog niet gelezen is (de fles) gaat bij de eerste tik in de tas al open
+      const s0 = await this.spel.stand();
+      if (!s0.knoppen['tas_' + m[1]]) throw new Vast(`"${m[1]}" zit niet in de tas`);
+      if (this.afl.voorwerpen[m[1]].doe?.[0]?.[0] === 'lees') await this.raak('tas_' + m[1], z);
+      else { await this.uitTas(m[1]); await this.raak('kijk', z); }
+    } else throw new Vast(`de zet "${z}" past hier niet`);
     return true;
   }
   /** Naar de plek van een zet; false als we er nog niet (rustig) staan: dan eerst opnieuw kijken. */
@@ -317,7 +322,7 @@ class Speler {
     try { await this.spel.lees(bord ? 1 : n, this.run.doof && pogingen < 2 ? 0.3 : 1); } catch (e) { if (!/luistert niet/.test(e.message)) throw e; }
     await this.totAnders(voor, 8000, 'voorlezen');
     // tot de ronde om is, of een nieuwe poging begint
-    await this.spel.tot((q) => !q.blad || q.fase !== 'luistert' || (q.pogingen || 0) > pogingen, 9000 * this.run.traag, 'de ronde is om na het voorlezen').catch((e) => { throw new Vast(e.message); });
+    await this.spel.tot((q) => !q.blad || q.fase !== 'luistert' || (q.pogingen || 0) > pogingen || String(q.zinnen) !== String(t.zinnen), 9000 * this.run.traag, 'de ronde is om na het voorlezen').catch((e) => { throw new Vast(e.message); });
   }
 
   /** Met het echte oor: een opname van precies deze zin in de microfoon (--stemmen map met <zin-id>.wav), en kijken of het spel hem kiest. */
@@ -472,11 +477,11 @@ class Speler {
       }
       case 'dier': {
         const alle = Object.keys(s.knoppen).filter((n) => n.startsWith('dier_')), id = alle[(this.run.nr || 0) % (alle.length || 1)] || 'dicht';
-        await this.noteer('dier', id, s, 'kiesdier');
+        await this.noteer('dier', id, s, 'kiesdier'); await wacht(this.spel.droog ? 0 : 500);      // de eerste halve seconde telt een tik niet (dubbel tikken)
         await this.tik(id);
         return this.totAnders(voor, 15000, 'een dier kiezen');
       }
-      case 'mag': await this.noteer('mag', s.tekst, s, 'mag'); await this.tik(s.knoppen.mag_ja ? 'mag_ja' : 'ja'); return this.totAnders(voor, 8000, 'de microfoon mag');
+      case 'mag': await this.noteer('mag', s.tekst, s, 'mag'); await wacht(this.spel.droog ? 0 : 500); await this.tik(s.knoppen.mag_ja ? 'mag_ja' : 'ja'); return this.totAnders(voor, 8000, 'de microfoon mag');
       case 'blad': await this.noteer('blad', s.blad, s, 'blad-' + s.blad); await this.tik('dicht'); return this.totAnders(voor, 8000, s.blad + ' sluiten');
       case 'verder':
         await this.noteer('zegt', `${s.wie}: ${s.tekst}`, s, `zegt-${s.wie}-${s.tekst}`);
@@ -568,7 +573,7 @@ class Speler {
     }
   }
   async keurLoting(s) {
-    if (!s.verhaal) throw new Vast('stand().verhaal ontbreekt: is dit wel een debug-export?');
+    if (!s.verhaal) throw new Vast('stand().verhaal ontbreekt: ?proef=1 werkt hier niet');
     const over = Object.entries(this.lot).filter(([k, w]) => w && s.verhaal.lot[k] !== w);
     if (over.length) throw new Vast(`het spel lootte iets anders dan gevraagd: ${over.map(([k]) => `${k}=${s.verhaal.lot[k]}`)}`);
   }
@@ -675,7 +680,7 @@ async function hoofd() {
     let spel;
     if (droog) spel = require('./droogspel.js').maak({ afl, P, lot: run.lot, plekken, oor: run.oor });
     else {
-      spel = await start({ map, oor: run.oor, toestel: run.toestel, gl: opt('gl'), mond: run.oor === 'echt', vraag: { lot, stil: 1, ...(vlag('echt') ? {} : { rust: 1 }) } });
+      spel = await start({ map, oor: run.oor, toestel: run.toestel, gl: opt('gl'), mond: run.oor === 'echt', vraag: { lot, stil: 1, proef: 1, ...(vlag('echt') ? {} : { rust: 1 }) } });
       await spel.open(); await spel.begonnen();
       if (run.oor === 'echt') await spel.tot((s) => s.oor.nu === 'klaar', 180000, 'het echte oor is geladen');
       if (run.oor === 'nep') await spel.tot((s) => s.oor.nu === 'klaar', 15000, 'het nep-oor is klaar');

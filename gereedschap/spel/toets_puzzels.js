@@ -146,7 +146,7 @@ function maakSpel(afl, lot) {
       const g = l[i];
       if (g[0] === 'lees') { af.push(dicht_(s)); if (voerUit(afl.leesdingen[g[1]].dan, s, af)) return true; }
       else if (g[0] === 'gesprek') { begin(g[1], g[2], s, af); return true; }
-      // zeg, kijk, ga, hint, geluid, grapje, wacht, waai: geen logica
+      // zeg, kijk, ga, hint, geluid, grapje, wacht, waai, beeld: geen logica
     }
     return false;
   }
@@ -219,7 +219,8 @@ function maakSpel(afl, lot) {
       if (!w.gesprek || !plekken.has(w.plek) || !gesprekDoet(afl.gesprekken[w.gesprek])) continue;
       doe(`praat ${w.figuur}@${w.plek}`, (n, af) => begin(w.gesprek, null, n, af));
       // de eerste keer gaat een begroeting (`eens`) voor: dan kom je ergens anders uit, met misschien al iets in de tas
-      for (const r of afl.gesprekken[w.gesprek].start) if (r.eens && waar(r.als, s)) doe(`praat ${w.figuur}@${w.plek}${GROET}`, (n, af) => ga(w.gesprek, r.naar, n, af, 0));
+      // (staat er een gewone regel voor die al klopt, dan wint die: wie het gevraagde bij zich heeft wordt meteen begrepen)
+      for (const r of afl.gesprekken[w.gesprek].start) { if (!waar(r.als, s)) continue; if (!r.eens) break; doe(`praat ${w.figuur}@${w.plek}${GROET}`, (n, af) => ga(w.gesprek, r.naar, n, af, 0)); }
       for (const v of s.t) {
         const r = (afl.gesprekken[w.gesprek].geef || []).find((x) => x.met === v && waar(x.als, s));
         if (r) doe(`geef ${v} aan ${w.figuur}@${w.plek}`, (n, af) => ga(w.gesprek, r.naar, n, af, 0));
@@ -324,7 +325,7 @@ export function voluit(afl, lot, pad) {
 // Regels waar het model op steunt; een aflevering die ze breekt, wordt afgekeurd.
 export function vormfouten(afl) {
   const uit = [];
-  const regie = (l) => (l || []).filter((g) => !TOESTAND.has(g[0]) && !['zeg', 'kijk', 'geluid', 'grapje', 'wacht', 'waai', 'hint'].includes(g[0]));
+  const regie = (l) => (l || []).filter((g) => !TOESTAND.has(g[0]) && !['zeg', 'kijk', 'geluid', 'grapje', 'wacht', 'waai', 'beeld', 'hint'].includes(g[0]));
   for (const [id, g] of Object.entries(afl.gesprekken)) for (const [kn, k] of Object.entries(g.knopen)) for (const c of k.kies || []) {
     if (c.eens && (c.naar || regie(c.dan).length)) uit.push(`${id}.${kn}.${c.id}: een keuze met eens mag geen naar en geen lees, gesprek of ga hebben`);
   }

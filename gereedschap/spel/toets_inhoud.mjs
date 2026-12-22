@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const neem = (n) => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1]; };
 const plekmap = neem('--plekken'), stemmap = neem('--stemmen'), beeldmap = neem('--beeld'), lijst = args.includes('--lijst');
 const SOORTEN = ['bord', 'brief', 'steen', 'koek', 'vlag', 'lied', 'korf'];       // beeld/leesding.png heeft ze voor een, twee en drie regels
-const GEVOLGEN = ['zet', 'wis', 'geef', 'neem', 'zeg', 'kijk', 'gesprek', 'lees', 'ga', 'hint', 'geluid', 'grapje', 'wacht', 'waai'];
+const GEVOLGEN = ['zet', 'wis', 'geef', 'neem', 'zeg', 'kijk', 'gesprek', 'lees', 'ga', 'hint', 'geluid', 'grapje', 'wacht', 'waai', 'beeld'];
 const afl = JSON.parse(fs.readFileSync(args.find((a) => !a.startsWith('--')) || new URL('../../spel/verhaal/aflevering1/aflevering.json', import.meta.url), 'utf8'));
 const fouten = [], letOp = [], dier = [], kind = [], kijk = [], hint = [], ids = new Map();
 const fout = (t) => fouten.push(t);
@@ -146,12 +146,11 @@ if (beeldmap) {
   const kaart = `${beeldmap}/kaart.json`;
   if (fs.existsSync(kaart)) { const k = JSON.parse(fs.readFileSync(kaart, 'utf8')).plekken; for (const p of alle) if (!k[p]) fout(`kaart.json: ${p} heeft geen plaats`); }
   const atlas = (n) => (fs.existsSync(`${beeldmap}/${n}.json`) ? JSON.parse(fs.readFileSync(`${beeldmap}/${n}.json`, 'utf8')).platen || {} : null);
-  const eigen = (map, naam) => (atlas(`${map}/${naam.split(/[@/]/)[0]}`) || {})[naam];             // een nieuw dier heeft een eigen vel
-  const dieren = atlas('dieren'), portretten = atlas('portretten'), gemeen = atlas('gemeen');
+  const eigen = (map, naam) => [naam.split('/')[0], naam.split(/[@/]/)[0]].some((wie) => (atlas(`${map}/${wie}`) || {})[naam]);      // elk dier in een pak heeft een eigen vel
+  const dieren = atlas('dieren'), portretten = {}, gemeen = atlas('gemeen');
   if (!dieren) letOp.push('beeld/dieren.json is er nog niet');
   else for (const f of [...Object.values(afl.figuren), ...afl.spelers]) if (!dieren[`${f.plaat}/rust/0`] && !eigen('dieren', `${f.plaat}/rust/0`)) fout(`dieren.json mist ${f.plaat}/rust/0`);
-  if (!portretten) letOp.push('beeld/portretten.json is er nog niet');
-  else for (const f of Object.values(afl.figuren)) for (const g of ['neutraal', 'blij', 'sip', 'schrik']) if (!portretten[`${f.portret}/${g}/0`] && !eigen('portretten', `${f.portret}/${g}/0`)) fout(`portretten.json mist ${f.portret}/${g}/0`);
+  for (const f of Object.values(afl.figuren)) for (const g of ['neutraal', 'blij', 'sip', 'schrik']) if (!portretten[`${f.portret}/${g}/0`] && !eigen('portretten', `${f.portret}/${g}/0`)) fout(`portretten.json mist ${f.portret}/${g}/0`);
   if (!gemeen) letOp.push('beeld/gemeen.json is er nog niet');
   else {
     for (const v of [...Object.entries(afl.voorwerpen).map(([id, d]) => d.plaat || id), 'lint']) for (const n of [v, 'tas/' + v]) if (!gemeen[n]) fout(`gemeen.json mist ${n}`);

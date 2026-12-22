@@ -7,7 +7,7 @@
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
-PROJ="${LEES_PROJ:-$WORTEL/spel}"; PROEF="$WORTEL/proef"; KLAD="$WORTEL/tmp/spel"; mkdir -p "$KLAD"
+PROJ="${LEES_PROJ:-$WORTEL/spel}"; KLAD="$WORTEL/tmp/spel"; mkdir -p "$KLAD"
 SOORT=release; NAAM=gewoon
 if [ "${1:-}" = debug ]; then SOORT=debug; NAAM=debug; shift; fi
 DOEL="${1:-$KLAD/$NAAM}"; mkdir -p "$DOEL"; DOEL="$(cd "$DOEL" && pwd)"
@@ -38,25 +38,14 @@ cp "$PROJ"/web/{waker,brug,toestel,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"
 cp "$PROJ/icoon.svg" "$UIT/icoon.svg"
 cp "$PROJ/letters/Leesletter-Regular.ttf" "$UIT/Leesletter.ttf"; cp "$PROJ/letters/Nunito-Bold.ttf" "$UIT/Knopletter.ttf"
 mkdir -p "$UIT/licenties"; cp "$PROJ"/letters/OFL-*.txt "$UIT/licenties/"; cp "$WORTEL/LICENSE" "$UIT/licenties/GPL-3.0.txt"
-TINYASR=27a9038                                           # dezelfde versie als in proef/bouw.sh
-if [ -f "$WORTEL/oor/oor.js" ]; then
-  OOR=./oor/oor.js
-  if [ -x "$WORTEL/oor/zet-klaar.sh" ]; then "$WORTEL/oor/zet-klaar.sh" "$UIT/oor"     # mag zelf kiezen wat er mee moet
-  else rsync -a --exclude node_modules --exclude 'test*' --exclude '*.md' --exclude '*.sh' --exclude '.*' "$WORTEL/oor/" "$UIT/oor/"; fi
-else
-  OOR=./oor-klein.js
-  cp "$PROJ/web/oor-klein.js" "$PROEF"/{tinyasr-werker,opname-worklet}.js "$PROEF"/src/{microfoon,vergelijk}.js "$UIT/"
-  mkdir -p "$UIT/lib/tinyasr/$TINYASR" "$UIT/modellen/$TINYASR"
-  cp "$PROEF"/lib/tinyasr/*.wasm "$UIT/lib/tinyasr/$TINYASR/"
-  cp "$PROEF"/modellen/{nl-sv-no-da-is-af.tzf.gz,silero_vad.onnx.gz} "$UIT/modellen/$TINYASR/"
-fi
-python3 - "$UIT" "$PROJ/web/sw.js" "$OOR" "$TINYASR" <<'PY'
+"$WORTEL/oor/zet-klaar.sh" "$UIT/oor"                      # het luisteren: tinyasr en het model
+python3 - "$UIT" "$PROJ/web/sw.js" <<'PY'
 import hashlib, json, os, sys
-uit, sw, oor, tiny = sys.argv[1:]
+uit, sw = sys.argv[1:]
 def h(n): return hashlib.sha256(open(os.path.join(uit, n), 'rb').read()).hexdigest()[:12]
 groot = {n: h(n) for n in ['index.wasm', 'index.pck'] + sorted(n for n in os.listdir(uit) if n.startswith('stemmen-'))}
 open(os.path.join(uit, 'bestanden.js'), 'w').write(
-    '// Gemaakt door gereedschap/spel/export.sh\nexport const GROOT = %s;\nexport const OOR = %s;\nexport const TINYASR = %s;\n' % (json.dumps(groot), json.dumps(oor), json.dumps(tiny)))
+    '// Gemaakt door gereedschap/spel/export.sh\nexport const GROOT = %s;\n' % json.dumps(groot))
 klein = {}
 for map_, _, namen in os.walk(uit):
     for n in namen:
@@ -73,4 +62,4 @@ print('klein: %d bestanden, %.2f MB' % (len(klein), sum(os.path.getsize(os.path.
 PY
 rsync -a --delete "$UIT/" "$DOEL/"
 for f in index.wasm index.pck; do echo "$f $(stat -c%s "$DOEL/$f") B, ingepakt $(gzip -6 -c "$DOEL/$f" | wc -c) B"; done
-echo "EXPORT GOED: $DOEL ($SOORT, oor: $OOR)"
+echo "EXPORT GOED: $DOEL ($SOORT)"

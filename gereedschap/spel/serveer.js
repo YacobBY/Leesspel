@@ -13,6 +13,7 @@ const ingepakt = new Map();
 function serveer({ map, poort = 0, koppen = false, gzip = false, rem = 0, kas = 0, log = null }) {
   map = path.resolve(map);
   const srv = http.createServer((vraag, uit) => {
+    if (srv.grijp?.(vraag, uit)) return;                // voor proeven: een lijn die wegvalt, of een server die iets anders geeft
     let naam; try { naam = decodeURIComponent(vraag.url.split('?')[0]); } catch { uit.writeHead(400).end(); return; }
     if (naam.endsWith('/')) naam += 'index.html';
     const pad = path.join(srv.map || map, path.normalize(naam));
