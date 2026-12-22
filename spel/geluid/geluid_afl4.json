@@ -1,0 +1,105 @@
+{
+ "geluiden": {
+  "neurie": [
+   "ver",
+   2
+  ],
+  "sloef": [
+   "stap",
+   2
+  ],
+  "graaf_weg": [
+   "dier",
+   1
+  ],
+  "berg_snurk": [
+   "ver",
+   1
+  ],
+  "wiel_val": [
+   "ding",
+   1
+  ],
+  "kijker_draai": [
+   "ding",
+   1
+  ],
+  "ster_schuif": [
+   "natuur",
+   1
+  ],
+  "gloed_1": [
+   "natuur",
+   1
+  ],
+  "gloed_2": [
+   "natuur",
+   1
+  ],
+  "gloed_3": [
+   "natuur",
+   1
+  ],
+  "gloed_4": [
+   "natuur",
+   1
+  ],
+  "klop_lucht": [
+   "ding",
+   1
+  ],
+  "zon_binnen": [
+   "natuur",
+   1
+  ],
+  "blaas_bloem": [
+   "grap",
+   1
+  ]
+ },
+ "sfeer": {},
+ "muziek": {
+  "slaaplied": {
+   "duur": 17.14,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  }
+ },
+ "plekken": {},
+ "weer": {
+  "nacht": {
+   "sfeer": "sneeuw",
+   "los": [
+    "uil",
+    "snurk",
+    "uil",
+    "krak"
+   ]
+  }
+ },
+ "zonder_trein": {},
+ "bestanden": [
+  "neurie_1.ogg",
+  "neurie_2.ogg",
+  "sloef_1.ogg",
+  "sloef_2.ogg",
+  "graaf_weg.ogg",
+  "berg_snurk.ogg",
+  "wiel_val.ogg",
+  "kijker_draai.ogg",
+  "ster_schuif.ogg",
+  "gloed_1.ogg",
+  "gloed_2.ogg",
+  "gloed_3.ogg",
+  "gloed_4.ogg",
+  "klop_lucht.ogg",
+  "zon_binnen.ogg",
+  "blaas_bloem.ogg",
+  "muziek/slaaplied_a.ogg",
+  "muziek/slaaplied_b.ogg",
+  "muziek/slaaplied_c.ogg"
+ ]
+}

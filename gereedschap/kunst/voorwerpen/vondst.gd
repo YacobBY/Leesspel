@@ -2,6 +2,7 @@
 extends RefCounted
 ## Alles wat je kunt oppakken, zoals het in de wereld ligt (de naam is dezelfde als het tasplaatje in tas/tas.gd). Iets groter dan
 ## echt, dan zie je het op een telefoon. Voetpunt in het midden. In een plek leg je ze niet neer: het spel zet ze op een verstopplek.
+const Afl6 := preload("res://tas/afl6.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -29,7 +30,12 @@ static func tabel() -> Dictionary:
 		"veer": veer, "schelp": schelp, "parel": parel, "glinster_blauw": glinster_blauw, "glinster_roze": glinster_roze, "glinster_groen": glinster_groen,
 		"bloem": bloem, "paraplu": paraplu, "ballon": ballon, "fluit": fluit, "belletje": belletje, "muziekblad": muziekblad, "hoed": hoed, "sjaal": sjaal,
 		"bril": bril, "vlieger": vlieger, "medaille": medaille, "knoop": knoop, "bolwol": bolwol, "kussen": kussen, "kroon": kroon, "strandbal": strandbal, "tuingieter": tuingieter,
-		"zwengel": zwengel, "meel": meel}
+		"zwengel": zwengel, "meel": meel, "kaartje": kaartje, "stopbord": stopbord, "steen_door": func(_p := {}): return woordsteen([[-4, -2], [0, 1], [3, 4]]),
+		"steen_buiten": func(_p := {}): return woordsteen([[-5, -4], [-2, -1], [1, 2], [4, 5]]), "blikje": blikje,
+		"glas": func(_p := {}): return load("res://tas/afl4.gd").glas_v(), "kussen_ster": func(_p := {}): return load("res://tas/afl4.gd").kussen_ster_v(), "steen_later": func(_p := {}): return woordsteen([[-4, -3], [-1, 0], [2, 4]]),
+		"steen_bericht": func(_p := {}): return load("res://tas/afl5.gd").steen_v(), "steen_bericht_thee": func(_p := {}): return load("res://tas/afl5.gd").steen_v(true),
+		"brief_s": func(_p := {}): return load("res://tas/afl5.gd").brief_s_v(), "draad": func(_p := {}): return load("res://tas/afl5.gd").draad_v(),
+		"groetstenen": func(p := {}): return Afl6.groetstenen_v(p), "lade": func(p := {}): return Afl6.lade_v(p), "postbrief": func(p := {}): return Afl6.postbrief_v(p)}
 
 ## Een tekening van letters (Palet.LETTERS) als voxels. as "x": staat rechtop en kijkt naar rechts; "z": naar links; "y": ligt plat.
 ## (x, y, z) = het midden onderaan (staand) of het midden (plat). dik = voxels naar achteren (plat: omlaag).
@@ -724,4 +730,58 @@ static func meel(_p := {}) -> Array:
 	Vorm.cil(v, 0, 13, 0, 3.2, 1, r[2])
 	for q in [[3, 0], [0, 3], [-3, 0], [0, -3], [2, 2], [-2, -2], [2, -2], [-2, 2]]: Vorm.bx(v, q[0], 13, q[1], 1, 2 if (q[0] + q[1]) % 2 else 1, 1, r[0])
 	for q in [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [4, 1], [4, -1], [6, 1], [6, -1], [7, 0]]: Vorm.oog(v, q[0], q[1], 1, Palet.GEEL[4])
+	return v
+
+# ------------------------------------------------------------------ aflevering 2
+
+## Het kaartje van Dons: wit met een gouden rand, een veertje eraan.
+static func kaartje(_p := {}) -> Array:
+	var v: Array = []
+	Vorm.bx(v, -6, 0, -4, 13, 1, 9, Palet.GEEL[3])
+	Vorm.verf(v, -5, 5, 0, 0, -3, 3, PAPIER[0])
+	for q in [[-2, 3], [0, 2], [2, 0]]: Vorm.verf(v, -4, q[1], 0, 0, q[0], q[0], Palet.LILA[3])
+	for i in 7: Vorm.bx(v, 3 + i / 2, 1, 5 - i, 2 if i in [0, 6] else 3, 1, 1, Palet.WITHOUT[1 if i % 2 else 0])
+	for i in 7: Vorm.verf(v, 4 + i / 2, 4 + i / 2, 1, 1, 5 - i, 5 - i, Palet.WITHOUT[3])
+	Vorm.bx(v, 3, 1, 3, 1, 1, 1, Palet.GEEL[2])
+	return v
+
+## Het ronde bord van Tinus op zijn korte steel.
+static func stopbord(_p := {}) -> Array:
+	var v: Array = []
+	Vorm.bx(v, 0, 0, 0, 2, 8, 2, Palet.HOUT[3])
+	for y in range(-7, 8):
+		for z in range(-7, 8):
+			var d := Vector2(y, z).length()
+			if d > 7.4: continue
+			var k: Color = Palet.WITHOUT[0] if d > 6.1 else Palet.ROOD[2]
+			if d < 5.2 and ((y == 2 and absi(z) < 4) or (y == 0 and absi(z) < 3) or (y == -2 and z > -2 and z < 4)): k = Palet.WITHOUT[0]
+			v.append({"x": 2, "y": 13 + y, "z": z + 1, "k": k})
+			if d > 5.0: v.append({"x": 1, "y": 13 + y, "z": z + 1, "k": Palet.WITHOUT[2]})
+	return v
+
+## Een platte steen met krassen; `letters` = [[van, tot], ...] langs x.
+static func woordsteen(letters: Array) -> Array:
+	var v: Array = []
+	Vorm.ell(v, 0, 0.6, 0, 7.4, 2.0, 5.6, Palet.STEEN[3], {"e": 2.6, "ymin": 0})
+	for q in v: if q["y"] == 2: q["k"] = Palet.STEEN[1]
+	var top := 0
+	for q in v: top = maxi(top, q["y"])
+	for l in letters:
+		Vorm.verf(v, l[0], l[1], top, top, 1, 1, Palet.STEEN[5])
+		Vorm.verf(v, l[0], l[0], top, top, -1, 1, Palet.STEEN[5])
+		Vorm.verf(v, l[1], l[1], top, top, 0, 1, Palet.STEEN[5])
+	return v
+
+## Een blikje op zijn kant, met een eind draad.
+static func blikje(_p := {}) -> Array:
+	var v: Array = []
+	for x in range(-5, 5):
+		for y in range(-4, 5):
+			for z in range(-4, 5):
+				var d := Vector2(y, z).length()
+				if d > 4.2 or (x == 4 and d < 3.0) or (x < 4 and x > -5 and d < 3.0): continue
+				var k: Color = Palet.STEEN[1] if x in [-5, 4] or d < 3.0 else (Palet.WITHOUT[0] if x in [-1, 0] else Palet.ROZE[2])
+				v.append({"x": x, "y": y + 4, "z": z, "k": k})
+	for y in range(-2, 3): for z in range(-2, 3): v.append({"x": 2, "y": y + 4, "z": z, "k": Palet.GROT[4]})
+	for q in [[-6, 4, 0], [-7, 2, 0], [-7, 1, 1], [-7, 0, 2], [-6, 0, 3], [-5, 0, 4], [-4, 0, 5], [-3, 0, 6], [-2, 0, 6], [-1, 0, 7], [0, 0, 7], [1, 0, 7], [2, 0, 6], [3, 0, 6], [4, 0, 7]]: Vorm.bx(v, q[0], q[1], q[2], 1, 1, 1, Palet.HOUT[2])
 	return v

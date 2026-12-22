@@ -75,6 +75,7 @@ func bouw() -> void:
 	for q in [[47, 12], [49, 22], [54, 31]]: zet("spoor", q[0], q[1], {"ver": true, "p": {"richting": 3}})
 	zet("stokkenbak", 116, 74)
 	ding("stok", "stok", 116, 74, 5, {"d": 1, "lus": false, "blok": false})
+	beeldje("stok_leeg", "stokkenbak", {"leeg": true})                 # aflevering 2: hij nam ze allemaal mee; de bak zelf (vast_8) staat dan in erbij/post.gd onder WEG
 	# --- vooraan
 	zet("brievenkar", 73, 120)
 	ding("bootje", "papierboot", 76, 117, 6, {"als": "bootje", "d": 12, "lus": false, "schaduw": false, "blok": false})

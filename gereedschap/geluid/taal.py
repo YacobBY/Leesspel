@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Dierentaal: zinnetjes die je hoort maar niet verstaat, uit echte dieropnames (opname/, gemaakt door knip.py).
 
-    taal.py                    alles -> spel/geluid/taal.bin en taal.json        taal.py komma dons     alleen deze opnieuw
+    taal.py                    alles -> spel/geluid/taal.bin en taal.json (en taal_<pakket>)        taal.py komma dons     alleen deze opnieuw
     taal.py --los <map>        ook elk zinnetje als los .ogg-bestand, om te beluisteren of te meten (taalkeur.py)
 
 Hoe een zinnetje ontstaat: een paar roepjes van hetzelfde dier achter elkaar, in het ritme en de melodie van een zin. Het gevoel kiest de melodie
@@ -22,7 +22,7 @@ LANGST = 1.95                            # s
 MATEN = {'kort': (1, 0.55), 'middel': (3, 1.1), 'lang': (5, 1.65)}       # hoeveel roepjes ongeveer, en hoeveel seconden
 
 # groep: van welk dier in opname/; hz: de toon waar hij omheen praat; k, l: hoe lang een kort en een lang roepje; wijd: hoe groot de melodie; dof: demp boven (Hz);
-# vol: boventonen erbij, anders is een lage stem op een telefoon niet te horen; weinig: lange roepen, dus minder achter elkaar; eigen: elk roepje blijft zoveel halve tonen bij zijn eigen toon
+# meet: taalkeur.py zoekt de toon tot zoveel keer hz; vol: boventonen erbij, anders is een lage stem op een telefoon niet te horen; weinig: lange roepen, dus minder achter elkaar; eigen: elk roepje blijft zoveel halve tonen bij zijn eigen toon; spin_onder: van het gespin blijft over wat hoger is (Hz)
 FIGUUR = {
     'komma':     dict(groep='muis', hz=1720, k=0.12, l=0.25, tempo=1.05, wijd=0.8, onder=600, dof=5000),
     'dons':      dict(groep='gans', hz=640, k=0.22, l=0.60, tempo=0.95, wijd=0.8, onder=250, weinig=True, eigen=3),
@@ -39,6 +39,25 @@ FIGUUR = {
     'pinguin':   dict(groep='pinguin', hz=500, k=0.20, l=0.9, tempo=0.85, wijd=0.9, onder=200, dof=6000, weinig=True, eigen=3),
     'leeuw':     dict(groep='leeuw', hz=265, k=0.28, l=0.80, tempo=0.85, wijd=1.2, onder=110, dof=2800, weinig=True, vol=3),
     'wasbeer':   dict(groep='wasbeer', hz=1300, k=0.15, l=0.34, tempo=1.2, wijd=0.9, onder=300, dof=6000),
+    # Vanaf hier alleen in een later pakket (pak). `dal`: wie in meer dan een latere aflevering praat; dat pakket gaat altijd voor dat van de aflevering open.
+    # Kluit, snel geknaag met een tik van zijn tanden; Dot, de zus van Wolle: lager, trager en vlakker, en na elke zin tikken haar naalden; de molenaar: korte rollende roepjes boven zijn gespin, en af en toe een nies van het meel
+    'konijn@schatzoeker': dict(groep='konijn', hz=585, k=0.13, l=0.21, tempo=1.6, wijd=1.1, onder=300, dof=5000, knaag=0.9, slot='tand', pak='dal'),
+    'dot':       dict(groep='schaap', hz=265, k=0.24, l=0.62, tempo=0.88, wijd=0.75, onder=130, dof=2000, vol=1.6, weinig=True, eigen=10, meet=1.5, slot='naald', pak='dal'),
+    'poes@molenaar': dict(groep='poes', hz=680, k=0.17, l=0.38, tempo=1.0, wijd=1.0, onder=260, dof=4200, brom=0.22, weinig=True, eigen=7, spin=0.18, spin_onder=280, slot='nies', pak='dal'),
+    # Tuur, een traag oehoe dat in een gaap eindigt; de draak, zacht gesis met een kuchje erachteraan; het kleintje, gesnuffel en een tikje tegen zijn helm; en Boem van het koor, laag, rond en traag
+    'uil@sterrenkijker': dict(groep='uil', hz=430, k=0.20, l=0.62, tempo=0.75, wijd=0.8, onder=200, dof=2600, weinig=True, vol=2.5, slot='gaap', ruim=1.4, pak='dal'),
+    'draak':     dict(groep='gekko', hz=205, k=0.17, l=0.42, tempo=0.9, wijd=1.4, onder=170, dof=4200, weinig=True, vol=1.5, sis=0.5, slot='kuch', ruim=1.15, pak='dal'),
+    'mol':       dict(groep='mol', hz=500, k=0.08, l=0.36, tempo=0.85, wijd=0.7, onder=300, dof=4200, eigen=4, slot='helm', ruim=1.3, pak='dal'),
+    'boem':      dict(groep='boem', hz=132, k=0.24, l=0.60, tempo=0.75, wijd=1.1, onder=90, dof=2000, vol=3, weinig=True, eigen=6, kwaak=0.6, ruim=1.2, pak='dal'),
+    # aflevering 2: Rem, laag gebrom met een pufje stoom erachteraan
+    'das':       dict(groep='das', hz=225, k=0.17, l=0.50, tempo=0.95, wijd=0.7, onder=120, dof=2800, vol=1.8, brom=0.25, slot='puf', pak='afl2'),
+    # aflevering 5: Hik, kort en omhoog, als een hik; Piep, hoog en helder; en de imker: zacht gespin met een bij erdoor
+    'hik':       dict(groep='hik', hz=720, k=0.16, l=0.34, tempo=1.25, wijd=1.0, onder=300, dof=4200, octaaf=2, schiet=5, stotter=0.3, pak='afl5'),
+    'piep':      dict(groep='piep', hz=2370, k=0.16, l=0.34, tempo=1.05, wijd=0.36, onder=800, dof=4500, pak='afl5'),
+    'poes@imker': dict(groep='poes', hz=430, k=0.24, l=0.62, tempo=0.72, wijd=0.8, onder=150, dof=2600, brom=0.1, weinig=True, eigen=6, spin=0.33, slot='zoem', ruim=1.2, pak='afl5'),
+    # aflevering 6: Stoer wakker, dezelfde stem als het slapende kleintje maar vlot en stellig; en Stoer onder de lampenkap: gedempt en lager
+    'mol@wakker': dict(groep='mol', hz=585, k=0.09, l=0.33, tempo=1.1, wijd=1.25, onder=280, dof=4200, eigen=10, slot='helm', ruim=1.2, pak='afl6'),
+    'mol@lamp':  dict(groep='mol', hz=465, k=0.08, l=0.33, tempo=0.95, wijd=0.8, onder=260, dof=1300, eigen=5, slot='helm', ruim=1.2, pak='afl6'),
     'speler_hond':   dict(groep='puppy', hz=900, k=0.15, l=0.40, tempo=1.1, wijd=1.1, onder=300, dof=5000),
     'speler_poes':   dict(groep='kitten', hz=740, k=0.22, l=0.60, tempo=1.0, wijd=1.0, onder=300, dof=3000, weinig=True, eigen=7),
     'speler_konijn': dict(groep='konijn', hz=1000, k=0.14, l=0.25, tempo=1.05, wijd=1.2, onder=350),
@@ -50,11 +69,32 @@ AANTAL = {f: dict(GEWOON) for f in FIGUUR}
 AANTAL['komma'] = {'neutraal': (2, 5, 6), 'blij': (1, 3, 4), 'vraag': (1, 2, 3), 'denkt': (1, 2, 2), 'sip': (1, 1, 2), 'schrik': (1, 1, 2)}
 for f in ('roest', 'beer', 'schaap', 'schildpad', 'leeuw', 'wasbeer', 'tjilp'): AANTAL[f]['lacht'] = (0, 1, 0)
 for f in ('schildpad', 'wasbeer'): AANTAL[f]['denkt'] = (0, 0, 1)
+AANTAL['konijn@schatzoeker'] = {'neutraal': (1, 2, 2), 'blij': (1, 2, 1), 'vraag': (0, 1, 0), 'sip': (0, 1, 0), 'schrik': (0, 1, 0)}
+AANTAL['dot'] = {'neutraal': (1, 2, 3), 'blij': (0, 1, 1), 'vraag': (0, 1, 0), 'sip': (0, 1, 0), 'schrik': (0, 1, 0)}
+AANTAL['poes@molenaar'] = {'neutraal': (1, 2, 2), 'blij': (0, 1, 1), 'vraag': (0, 1, 0), 'schrik': (0, 1, 0)}
+AANTAL['uil@sterrenkijker'] = {'neutraal': (1, 3, 3), 'blij': (1, 1, 1), 'sip': (0, 1, 1), 'slaap': (0, 1, 1)}
+AANTAL['draak'] = {'neutraal': (1, 3, 2), 'blij': (1, 1, 1), 'vraag': (0, 1, 0), 'sip': (0, 1, 1), 'schrik': (0, 1, 0)}
+AANTAL['mol'] = {'slaap': (2, 3, 2)}                 # hij slaapt de hele tijd
+AANTAL['boem'] = {'neutraal': (1, 3, 2), 'blij': (1, 1, 1), 'vraag': (0, 1, 0), 'sip': (0, 1, 0), 'denkt': (0, 1, 0)}
+AANTAL['das'] = {'neutraal': (1, 3, 3), 'blij': (1, 1, 1), 'vraag': (0, 1, 0), 'sip': (0, 1, 0), 'schrik': (0, 1, 0), 'denkt': (0, 1, 0), 'lacht': (0, 1, 0)}
+AANTAL['hik'] = {'neutraal': (1, 2, 2), 'blij': (1, 2, 1), 'vraag': (0, 1, 1), 'sip': (0, 1, 0), 'denkt': (0, 1, 0), 'lacht': (0, 1, 0)}
+AANTAL['piep'] = {'neutraal': (1, 2, 2), 'blij': (1, 2, 1), 'vraag': (0, 1, 0), 'sip': (0, 1, 0), 'schrik': (0, 1, 0)}
+AANTAL['poes@imker'] = {'neutraal': (1, 2, 2), 'blij': (0, 1, 1), 'sip': (0, 1, 0)}
+AANTAL['mol@wakker'] = {'neutraal': (3, 4, 4), 'blij': (2, 2, 2), 'vraag': (0, 1, 1), 'sip': (1, 2, 1), 'schrik': (1, 1, 0), 'denkt': (0, 1, 1), 'lacht': (0, 1, 0)}
+AANTAL['mol@lamp'] = {'neutraal': (4, 1, 2), 'schrik': (1, 1, 0)}          # hij zegt bijna altijd een woord
+# andere namen voor dezelfde figuur, in `dier` van het pakket
+OOK = {'dal': {'kluit': 'konijn@schatzoeker', 'schaap@dot': 'dot', 'molenaar': 'poes@molenaar', 'uil': 'uil@sterrenkijker', 'tuur': 'uil@sterrenkijker', 'kleintje': 'mol', 'kikker': 'boem'}, 'afl2': {'rem': 'das'}, 'afl5': {'imker': 'poes@imker'}}
+HEET = {'mol@wakker': 'mol'}          # onder die naam zoekt het spel hem in zijn pakket; dat gaat voor op de slapende mol van `dal`
 for f in FIGUUR:
     if f.startswith('speler_'): AANTAL[f] = {'neutraal': (1, 2, 2), 'blij': (1, 2, 2), 'vraag': (0, 1, 1), 'schrik': (1, 0, 0)}
 
 # Een zinnetje waarin Whisper of tinyasr een woord hoorde (gereedschap/stemmen/taaloor.py) wordt opnieuw gegooid: naam -> de hoeveelste worp.
-OPNIEUW = {'bol_blij_middel_2': 2, 'dommel_blij_lang_1': 2, 'dommel_sip_lang_2': 2, 'dommel_vraag_middel_1': 2, 'flap_blij_kort_1': 3, 'flap_blij_lang_1': 3, 'flap_neutraal_kort_1': 2, 'flap_neutraal_lang_1': 6, 'flap_neutraal_lang_2': 2, 'flap_neutraal_middel_1': 3, 'flap_sip_lang_1': 2, 'flap_sip_lang_2': 2, 'flap_vraag_middel_1': 6, 'leeuw_sip_lang_2': 2, 'leeuw_sip_middel_1': 2, 'schildpad_neutraal_lang_3': 4, 'schildpad_sip_lang_1': 2, 'schildpad_sip_middel_1': 2, 'schildpad_vraag_middel_1': 2, 'speler_hond_neutraal_lang_2': 2, 'speler_hond_neutraal_middel_1': 2, 'bol_blij_kort_1': 2, 'bol_blij_lang_1': 2, 'flap_schrik_lang_1': 2, 'pinguin_neutraal_kort_1': 2, 'schildpad_neutraal_middel_2': 2, 'wasbeer_lacht_middel_1': 3}
+OPNIEUW = {'bol_blij_middel_2': 2, 'dommel_blij_lang_1': 2, 'dommel_sip_lang_2': 2, 'dommel_vraag_middel_1': 2, 'flap_blij_kort_1': 3, 'flap_blij_lang_1': 3, 'flap_neutraal_kort_1': 2, 'flap_neutraal_lang_1': 6, 'flap_neutraal_lang_2': 2, 'flap_neutraal_middel_1': 3, 'flap_sip_lang_1': 2, 'flap_sip_lang_2': 2, 'flap_vraag_middel_1': 6, 'leeuw_sip_lang_2': 2, 'leeuw_sip_middel_1': 2, 'schildpad_neutraal_lang_3': 4, 'schildpad_sip_lang_1': 2, 'schildpad_sip_middel_1': 2, 'schildpad_vraag_middel_1': 2, 'speler_hond_neutraal_lang_2': 2, 'speler_hond_neutraal_middel_1': 2, 'bol_blij_kort_1': 2, 'bol_blij_lang_1': 2, 'flap_schrik_lang_1': 2, 'pinguin_neutraal_kort_1': 2, 'schildpad_neutraal_middel_2': 2, 'wasbeer_lacht_middel_1': 3,
+    'das_blij_kort_1': 5, 'das_blij_lang_1': 2, 'das_blij_middel_1': 4, 'das_sip_middel_1': 3, 'das_lacht_middel_1': 2, 'das_neutraal_kort_1': 4, 'das_neutraal_lang_1': 2, 'das_neutraal_lang_3': 3, 'das_neutraal_middel_2': 5, 'das_schrik_middel_1': 5,
+    # bij deze twee koos CLAP uit acht worpen: wat het meest een schaap of een poes is, en het minst een kikker of een monster
+    'dot_neutraal_kort_1': 7, 'dot_neutraal_lang_2': 3, 'dot_schrik_middel_1': 3, 'dot_sip_middel_1': 7, 'dot_vraag_middel_1': 5, 'poes@molenaar_blij_lang_1': 5, 'poes@molenaar_blij_middel_1': 3, 'poes@molenaar_neutraal_kort_1': 7, 'poes@molenaar_neutraal_lang_2': 4, 'poes@molenaar_neutraal_middel_1': 3, 'poes@molenaar_schrik_middel_1': 3, 'poes@molenaar_vraag_middel_1': 2,
+    'draak_blij_lang_1': 2, 'draak_blij_middel_1': 2, 'draak_neutraal_lang_2': 2, 'draak_sip_lang_1': 2,
+    'piep_blij_middel_1': 5, 'piep_blij_middel_2': 3, 'piep_schrik_middel_1': 3, 'hik_blij_middel_2': 3, 'hik_neutraal_middel_2': 3, 'boem_vraag_middel_1': 3, 'poes@imker_neutraal_lang_1': 2, 'poes@imker_neutraal_lang_2': 5, 'poes@imker_neutraal_middel_1': 3, 'poes@imker_neutraal_middel_2': 4, 'poes@imker_sip_middel_1': 3}
 
 # ------------------------------------------------------------------ de roepjes
 
@@ -80,12 +120,44 @@ def roepjes(groep):
     return _roep[groep]
 
 def zing(roep, hz, buig, duur):
-    """Een roepje op een toon (Hz), met een buiging in halve tonen (begin, eind), hoogstens duur s."""
+    """Een roepje op een toon (Hz), met een buiging in halve tonen (begin, eind, of meer punten), hoogstens duur s."""
     x, eigen = roep; st = np.clip(12 * np.log2(hz / eigen), -11, 9); n = int(len(x) / 2 / 2 ** ((st - 4) / 12)) + 10
-    stap = 2 ** ((st + np.interp(np.arange(n) / HZ, [0, min(duur, len(x) / 2 / HZ / 2 ** (st / 12))], buig)) / 12); plek = (np.cumsum(stap) - stap[0]) * 2; plek = plek[plek < len(x) - 2]
+    stap = 2 ** ((st + np.interp(np.arange(n) / HZ, np.linspace(0, min(duur, len(x) / 2 / HZ / 2 ** (st / 12)), len(buig)), buig)) / 12); plek = (np.cumsum(stap) - stap[0]) * 2; plek = plek[plek < len(x) - 2]
     y = map_coordinates(x, [plek], order=3, mode='constant')
     if len(y) > n_(duur): y = y[:n_(duur)].copy(); m = n_(min(0.09, duur * 0.45)); y[-m:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, m))
     return y / (np.sqrt(uniform_filter1d(y * y, n_(0.05)).max()) + 1e-9) * 0.2
+
+def knaag(x, st, r, F):
+    """Onder een kort roepje: een paar happen van scherpe tandjes, even hoog of laag als de melodie."""
+    G = roepjes('knager')['k']; uit = np.zeros(len(x) + n_(0.05)); leg(uit, x, 0, 0.3); t = 0.0
+    while t < len(x) / HZ: g, eigen = G[int(r.integers(len(G)))]; y = zing((g, eigen), eigen * 2 ** ((st * 0.6 - 3) / 12), (0, 0), 0.075); leg(uit, y, t, F['knaag'] * r.uniform(0.7, 1)); t += r.uniform(0.062, 0.078)
+    return uit
+
+def sis(x, r, F):
+    """Over een roepje: de adem van een blazende kat, laag en zacht, zolang het roepje duurt."""
+    g, _ = roepjes('sis')['l'][int(r.integers(4))]; d = len(x) / HZ + 0.10; y = zing((g, 1000), 1000 * 2 ** (r.uniform(-6, -4) / 12), (-1.5, 1.0, -2.5), d)
+    y = filter_(filter_(y, 'low', 3600, 1), 'high', 1000); y = y[:n_(d)] * bol(min(d, len(y) / HZ), 0.3, 0.5)[:len(y)]; uit = np.zeros(max(len(y), n_(d))); leg(uit, y, 0, F['sis']); leg(uit, x, 0.05, 0.75); return uit
+
+def slot(soort, r, maat='middel', F=None, st=0.0):
+    """Wat er na elke zin komt: het pufje van Rem, de tanden van Kluit, de naalden van Dot, de nies van de molenaar, de gaap van Tuur, het kuchje van de draak, het tikje tegen de helm, de bij van de imker."""
+    if soort == 'gaap':
+        d = 0.42 if maat == 'kort' else 0.72; g = roepjes('uil')['l'][-1 - int(r.integers(2))]; y = zing(g, F['hz'], (-3, 3, 4, 0, -5, -9), d); d = len(y) / HZ
+        return 0.7 * y * bol(d, 0.35, 0.5) + 0.09 * ruisglij(d, r, glij(d, (0, 700), (0.35, 1500), (1, 500)), 0.6)[:len(y)] * bol(d, 0.4, 0.5)
+    if soort == 'zoem':                  # een bij vliegt langs
+        g = roepjes('zoem')['l'][int(r.integers(4))]; d = 0.3 if maat == 'kort' else 0.5; y = zing(g, 178, (2, 3, 0, -2.5), d); return 0.5 * filter_(y, 'low', 2600, 1) * bol(len(y) / HZ, 0.35, 0.5)[:len(y)]
+    if soort == 'kuch':
+        G = roepjes('kuch')['k']; g = G[int(r.integers(len(G)))]; y = zing(g, g[1] * 2 ** ((5 + st) / 12), (1, -2), 0.10); return rij(0.34, (y, 0.05, 0.7), (y, 0.19, 0.5), (ruis(0.09, r, 500, 3000, -2) * omhul(0.09, 0.004, 0.1), 0.05, 0.25))
+    if soort == 'helm': return rij(0.3, *[(staven(0.12, [(h, 1, 0.10), (h * 2.31, 0.45, 0.05), (h * 3.87, 0.15, 0.03)]), t, a * 0.3) for t, a, h in ((0.05, 1, 860), (0.17, 0.6, 845))])
+    if soort == 'naald': tik = lambda h: staven(0.07, [(h, 1, 0.06), (h * 2.3, 0.35, 0.03)]) + rij(0.07, (effecten.hout_(h * 0.55, 0.06, r), 0, 0.5)); return rij(0.36, (tik(1180), 0.03, 0.07), (tik(1390), 0.13, 0.055), (tik(1180), 0.27, 0.065))
+    if soort == 'nies': return rij(0.52, (ruisglij(0.13, r, glij(0.13, 900, 1700), 0.5) * bol(0.13, 0.6, 0.2), 0.02, 0.22), (ruis(0.2, r, 700, 4200, -1) * omhul(0.2, 0.004, 0.2), 0.2, 0.8), (stem(glij(0.24, 560, 300), [(0, (350, 1700, 2700)), (1, U_)], schor=0.5, r=r) * omhul(0.24, 0.006), 0.21, 0.5))
+    if soort == 'puf': return ruis(0.24, r, 420, 3400, -2) * omhul(0.24, 0.016, 0.26) * 0.42
+    G = roepjes('tand')['k']; tik = zing((G[0][0], G[0][1]), G[0][1] * 0.8, (0, 0), 0.05); return rij(0.16, (tik, 0, 1.1), (effecten.hout_(1050, 0.05, r), 0, 0.12), (tik, 0.075, 0.7))
+
+def gespin(d, r, F):
+    """Een echte spinnende kat, iets sneller afgespeeld, onder de hele zin door."""
+    G = roepjes('spin')['l']; x = G[int(r.integers(len(G)))][0]; plek = np.arange(int(len(x) / 2.6)) * 2.6; y = map_coordinates(x, [plek], order=3); lap = n_(0.12); uit = np.zeros(n_(d) + len(y)); y[:lap] *= np.sin(np.linspace(0, np.pi / 2, lap)); y[-lap:] *= np.cos(np.linspace(0, np.pi / 2, lap)); t = 0
+    while t < n_(d): uit[t:t + len(y)] += y; t += len(y) - lap
+    uit = filter_(uit[:n_(d)], 'high', F.get('spin_onder', 160)); uit = np.tanh(uit / (np.std(uit) * 2.2)); return uit / (np.sqrt(np.mean(uit * uit)) + 1e-9) * 0.2 * F['spin'] * bol(d, 0.12, 0.25)
 
 # ------------------------------------------------------------------ de melodie
 
@@ -107,6 +179,9 @@ def melodie(gevoel, n, r, F):
     elif gevoel == 'sip':
         P = {1: ['l'], 3: ['l', 'l'], 5: ['l', 'k', 'l']}[n]
         for i, s in enumerate(P): u = i / max(1, len(P) - 1); Z.append([s, -0.8 - 2.6 * u + wip(0.5), (1.2, -2.8), 0.85 - 0.2 * u, r.uniform(0.12, 0.2), 1.3])
+    elif gevoel == 'slaap':              # laag en ver uit elkaar, en alles zakt weg: snuffel, snuffel, pfoe
+        P = {1: ['l'], 3: ['k', 'l'], 5: ['l', 'k', 'l']}[n] if F.get('weinig') else {1: ['k', 'l'], 3: ['k', 'k', 'l'], 5: ['k', 'k', 'l', 'k', 'k', 'l']}[n]
+        for i, s in enumerate(P): u = i / max(1, len(P) - 1); Z.append([s, -1.6 - 1.8 * u + wip(0.6), (0.6, -2.2) if s == 'l' else (0, 0), 0.9 - 0.25 * u if s == 'l' else 0.6, r.uniform(0.09, 0.13) if s == 'k' else r.uniform(0.16, 0.24), 1.2])
     elif gevoel == 'schrik':
         Z = [['l', 4.5 + wip(0.6), (-3.0, 2.0), 1, 0.14, 0.8]] + [['k', 2.6 + wip(0.8) - 0.8 * i, (0, -0.6), 0.45, 0.05, 0.9] for i in range({1: 0, 3: 2, 5: 3}[n])]
     elif gevoel == 'denkt':
@@ -118,7 +193,7 @@ def melodie(gevoel, n, r, F):
     return Z
 
 def zinnetje(fig, gevoel, maat, i):
-    F = FIGUUR[fig]; naam = '%s_%s_%s_%d' % (fig, gevoel, maat, i + 1); r = toeval('%s %d' % (naam, OPNIEUW.get(naam, 1))); n, s = MATEN[maat]; R = roepjes(F['groep']); Z = melodie(gevoel, n, r, F)
+    F = FIGUUR[fig]; naam = '%s_%s_%s_%d' % (fig, gevoel, maat, i + 1); r = toeval('%s %d' % (naam, OPNIEUW.get(naam, 1))); n, s = MATEN[maat]; s *= F.get('ruim', 1); R = roepjes(F['groep']); Z = melodie(gevoel, n, r, F)
     if maat == 'lang' and i % 2 == 0 and gevoel in ('neutraal', 'blij', 'vraag') and not F.get('weinig'):          # een zin met een komma erin: eerst een aanloopje dat omhoog blijft hangen
         A = melodie('neutraal', 3, r, F); A[-1][2:] = [(-0.4, 1.4), A[-1][3], 0.13, 1]; Z = A + Z
     rek = 1 / F['tempo']; vorige = {}; keus = []
@@ -128,8 +203,17 @@ def zinnetje(fig, gevoel, maat, i):
     for _ in range(4):                   # past het niet in de tijd, dan alles wat vlotter
         uit = np.zeros(n_(6)); t = 0.0
         for (soort, st, b, a, stil, lang), (roep, wat) in zip(Z, keus):
+            if 'octaaf' in F: roep = (signal.resample_poly(roep[0], F['octaaf'], 1), roep[1] / F['octaaf'])
+            if F.get('schiet') and soort == 'l' and gevoel != 'sip': b = (b[0], b[0], b[1] + F['schiet'])          # Hik: het eind schiet omhoog
             hz = (roep[1] * 2 ** (np.clip(12 * np.log2(F['hz'] / roep[1]), -F['eigen'], F['eigen']) / 12) if 'eigen' in F else F['hz']) * 2 ** (st * F['wijd'] / 12)          # eigen: elk roepje blijft dicht bij zijn eigen toon
-            y = zing(roep, hz, [q * F['wijd'] for q in b], F[soort] * lang * wat * rek ** 0.7); leg(uit, y, t, a); t += len(y) / HZ + stil * rek
+            y = zing(roep, hz, [q * F['wijd'] for q in b], F[soort] * lang * wat * rek ** 0.7)
+            if 'brom' in F: y = y * (1 - F['brom'] * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(np.repeat(r.uniform(19, 31, len(y) // 2000 + 1), 2000)[:len(y)]) / HZ)) ** 2)          # de grom van een das: nooit twee keer even snel
+            if 'kwaak' in F: tt = np.arange(len(y)) / HZ; y = y * (1 - F['kwaak'] * (0.5 + 0.5 * np.cos(2 * np.pi * np.cumsum(np.interp(tt, [0, tt[-1]], [34, 24]) * r.uniform(0.95, 1.05)) / HZ)) ** 1.5)          # de ribbel van een kwaak
+            if 'knaag' in F and soort == 'k': y = knaag(y, st, r, F)
+            if 'sis' in F: y = sis(y, r, F)
+            leg(uit, y, t, a); t += len(y) / HZ + stil * rek
+        if 'spin' in F: t += 0.18; leg(uit, gespin(t, r, F), 0)
+        if 'slot' in F and (F['slot'] != 'nies' or gevoel == 'schrik' or maat == 'lang' and i % 2 == 0): y = slot(F['slot'], r, maat, F, float(np.clip(Z[-1][1], -4, 4))); leg(uit, y, t); t += len(y) / HZ
         if t < min(LANGST, s * 1.18): break
         rek *= max(0.6, min(LANGST, s * 1.1) / t)
     x = uit[:n_(t + 0.05)]
@@ -157,14 +241,21 @@ if __name__ == '__main__':
     nieuw = [w for w in werk if not wil or w[0] in wil]
     with Pool() as p: klaar = {w: (b, d) for w, b, d in p.map(bak, nieuw, 2)}
     for w in werk:
-        if w not in klaar: pad = '%s/%s_%s_%s_%d.ogg' % (los, *w[:3], w[3] + 1); klaar[w] = (open(pad, 'rb').read(), len(lees(pad)) / HZ)
-    kop = paginas(klaar[werk[0]][0])[0]; uit = bytearray(kop); stem = {}
-    for w in werk:
-        k, b = paginas(klaar[w][0]); assert k == kop, w
-        stem.setdefault(w[0], {}).setdefault(w[1], {}).setdefault(w[2], []).append([len(uit), len(b)]); uit += b
-    dier = {}
-    for f in FIGUUR: dier.setdefault(FIGUUR[f]['groep'], f)
-    dier.update({'puppy': 'speler_hond', 'kitten': 'speler_poes'})
-    for naam, inhoud in (('taal.bin', bytes(uit)), ('taal.json', json.dumps({'kop': len(kop), 'stem': stem, 'dier': dier}, separators=(',', ':')).encode())):
-        open(os.path.join(UIT, naam + '.half'), 'wb').write(inhoud); os.replace(os.path.join(UIT, naam + '.half'), os.path.join(UIT, naam))
-    d = [klaar[w][1] for w in werk]; print('%d zinnetjes van %d figuren, %.2f tot %.2f s, samen %.0f s; taal.bin %.2f MB' % (len(werk), len(FIGUUR), min(d), max(d), sum(d), len(uit) / 1e6))
+        if w not in klaar and any(FIGUUR[w[0]].get('pak') == FIGUUR[n[0]].get('pak') for n in nieuw): pad = '%s/%s_%s_%s_%d.ogg' % (los, *w[:3], w[3] + 1); klaar[w] = (open(pad, 'rb').read(), len(lees(pad)) / HZ)
+    for pak in dict.fromkeys(FIGUUR[w[0]].get('pak') for w in nieuw):          # het eerste pakket (None) in taal.bin, de rest in taal_<pakket>.bin
+        deze = [w for w in werk if FIGUUR[w[0]].get('pak') == pak]; kop = paginas(klaar[deze[0]][0])[0]; uit = bytearray(kop); stem = {}
+        for w in deze:
+            k, b = paginas(klaar[w][0]); assert k == kop, w
+            stem.setdefault(w[0], {}).setdefault(w[1], {}).setdefault(w[2], []).append([len(uit), len(b)]); uit += b
+        if pak == FIGUUR['mol']['pak']: stem['mol']['neutraal'] = stem['mol']['slaap']          # welk gevoel de ballon ook heeft: hij slaapt
+        for f, n in HEET.items():
+            if f in stem: stem[n] = stem[f]
+        dier = {}
+        for f in filter(FIGUUR.get, stem):
+            if FIGUUR[f]['groep'] not in dier and (not pak or FIGUUR[f]['groep'] == f): dier[FIGUUR[f]['groep']] = f          # een konijn zonder naam blijft klinken als Knol
+        dier.update({'puppy': 'speler_hond', 'kitten': 'speler_poes'} if not pak else OOK.get(pak, {})); naam = 'taal' + ('_' + pak if pak else '')
+        for soort, inhoud in (('.bin', bytes(uit)), ('.json', json.dumps({'kop': len(kop), 'stem': stem, 'dier': dier}, separators=(',', ':')).encode())):
+            open(os.path.join(UIT, naam + soort + '.half'), 'wb').write(inhoud); os.replace(os.path.join(UIT, naam + soort + '.half'), os.path.join(UIT, naam + soort))
+        d = [klaar[w][1] for w in deze]; print('%d zinnetjes van %d figuren, %.2f tot %.2f s, samen %.0f s; %s.bin %.0f kB' % (len(deze), len(stem), min(d), max(d), sum(d), naam, len(uit) / 1e3))
+    for b in os.listdir(UIT):            # een pakket waar niemand meer in praat
+        if b.startswith('taal_') and b[5:].split('.')[0] not in {F.get('pak') for F in FIGUUR.values()}: os.remove(os.path.join(UIT, b)); print('weg:', b)

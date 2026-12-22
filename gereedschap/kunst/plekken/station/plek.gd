@@ -8,9 +8,9 @@ const X := 40                       ## het midden van het spoor
 
 func gegevens() -> Dictionary:
 	return {
-		"naam": "Het station", "gebied": "feest", "geluid": "trein", "avond": true,
+		"naam": "Het perron", "gebied": "feest", "geluid": "trein", "avond": true,
 		"vloer": [[56, 0], [64, 0], [120, 57], [150, 92], [104, 142], [92, 126], [89, 112], [86, 102], [78, 94], [70, 86], [62, 78], [56, 70]],
-		"staan": {"speler": [96, 103, 0], "maatje": [124, 107, 3], "gast": [88, 66, 3]},
+		"staan": {"speler": [96, 103, 0], "maatje": [124, 107, 3], "gast": [95, 64, 3], "gast2": [71, 81, 1]},
 		"uitgangen": [
 			{"id": "tunnel", "naar": "tunnel", "vlak": [200, 74, 56, 66], "loop": [59, 6], "richting": "achter"},
 			{"id": "kermis", "naar": "kermis", "vlak": [208, 196, 62, 100], "loop": [112, 58], "richting": "rechts"}],
@@ -89,7 +89,9 @@ func bouw() -> void:
 	ding("rook", "rook", X, 73, 8, {"y": 32, "d": -28, "ms": 230, "blok": false, "schaduw": false})
 	ding("wissel", "wisselstand", 74, 102, 5, {"als": "wissel", "lus": false, "y": -3, "blok": [69, 97, 80, 108]})
 	ding("koffers", "koffers", 102, 148, 6, {"lus": false})
-	_schaduw_en_blok("locovorm", X, 61, {"y": -2, "blok": false}, {})
+	_terug()
+	for k in 4: beeldje("ballonnen_twee#%d" % k, "ballonnen", {"beeld": k, "n": 2})                         # Ebbe hield er een vast (aflevering 2)
+	if not "loco" in zonder_dingen: _schaduw_en_blok("locovorm", X, 61, {"y": -2, "blok": false}, {})
 	_schaduw_en_blok("wisselvorm", 74, 102, {"y": -3, "blok": false}, {})
 	_schaduw_en_blok("bordvorm", 98, 47, {"blok": false}, {})
 	ding("tulpen", "tulpenbak", 143, 92, 6, {"als": "tulpen", "lus": false})
@@ -107,6 +109,12 @@ func bouw() -> void:
 	_gloed("klok", "klokplaat", {"beeld": 0}, Vector3(13, 40, 36))
 	_gloed("loco", "loco", {"beeld": 0}, Vector3(X, 89, 12))
 	_gloed("wagon", "wagon", {"beeld": 0, "nacht": true}, Vector3.ZERO)
+	for n in ["loco#0", "wagon#0"]: verschoven(n.replace("#", "_terug#") + "@avond", n + "@avond", Vector2i(6, -3))
+
+## De trein een stukje terug, 6 pixels naar de tunnel: loco_terug#0.., wagon_terug#0.. en rook_terug#0.. zijn dezelfde platen, verschoven (aflevering 2).
+func _terug() -> void:
+	for n: String in platen.keys():
+		if n.get_slice("#", 0) in ["loco", "wagon", "rook"]: verschoven(n.replace("#", "_terug#"), n, Vector2i(6, -3))
 
 func _bij(px: float, py: float) -> Vector2: return voxel(px, py)
 

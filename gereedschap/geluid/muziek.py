@@ -49,6 +49,8 @@ def deken(h, d, v, r):
 def schud(r, v): return ruis(0.07, r, 4200, 9500) * bol(0.07, 0.35, 0.6) * v
 def blok(r, v, h=820): return F.hout_(h, 0.08, r) * v
 def pauk(r, v): return toon(glij(0.16, 130, 78), (1, 0.35)) * omhul(0.16, 0.003, 0.22) * v
+def sleebellen(r, v): return staven(0.2, [(h * r.uniform(0.985, 1.015), a, q) for h, a, q in ((1760, 1, 0.16), (2217, 0.7, 0.13), (2637, 0.45, 0.1), (3520, 0.18, 0.07))], 0.006) * 0.45 * v
+def puf(r, v): return ruis(0.2, r, 220, 2400, -3) * omhul(0.2, 0.014, 0.24) * v                  # een zuchtje stoom
 
 # ------------------------------------------------------------------ noten lezen
 
@@ -90,8 +92,9 @@ BEGELEIDING = {
     'stil': [(0, 'bas', 5, .9), (0, 0, 3, .4), (2, 1, 3, .4), (4, 2, 3, .4)],
 }
 
-def stuk(naam, uitleg, maat, tempo, melodie, begeleiding, toon_, delen, dubbel=None, slag=None, deken_=0.0, rond=62, swing=0.0, gebied=None):
+def stuk(naam, uitleg, maat, tempo, melodie, begeleiding, toon_, delen, dubbel=None, slag=None, deken_=0.0, rond=62, swing=0.0, gebied=None, pak=None):
     """tempo: kwartnoten per minuut. delen: {'a': (akkoorden, wijsje), ...}"""
+    if pak: PAK['muziek/' + naam] = pak
     STUKKEN[naam] = dict(locals())
 
 def duur(naam):
@@ -127,7 +130,7 @@ def maak(naam, deel):
                 L = s['maat'] / len(delen_)
                 for k in ligging(akkoord(naam_)[1][:3], s['rond']): leg(beg, deken(hz(k), L * achtste, s['deken_'] * (1.3 if ademt else 1), r), bij(m, i * L))
         if s['slag'] and not ademt:
-            for t, wat, v in s['slag']: leg(vuil, {'s': schud, 'b': blok, 'p': pauk}[wat](r, v * r.uniform(0.8, 1.1)), bij(m, t))
+            for t, wat, v in s['slag']: leg(vuil, {'s': schud, 'b': blok, 'p': pauk, 'f': puf, 'r': sleebellen}[wat](r, v * r.uniform(0.8, 1.1)), bij(m, t))
     e = lambda x: np.sqrt(np.mean(x * x)) + 1e-9
     x = mel / e(mel) * 1.0 + beg / e(beg) * (0.62 if not ademt else 0.9) + vuil * 0.9
     x = galm(x, 0.22, 0.9, 3800, 0); x = filter_(x, 'high', 70)

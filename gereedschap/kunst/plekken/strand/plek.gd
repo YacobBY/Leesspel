@@ -104,6 +104,9 @@ func bouw() -> void:
 	_lus("inktvis", [0, 0, 0, 0, 0, 1], 420)
 	_lus("parasol", [0, 1], 900)
 	_lus("krab", [0, 0, 0, 0, 0, 0, 1], 300)
+	# het feest: een klein leeg stoeltje voor wie nooit komt (toestand "stoeltje_s"; anders is er niets te zien)
+	ding("stoeltje_s", "leeg", 74, 60, 1, {"als": "stoeltje_weg", "blok": false, "schaduw": false})
+	beeldje("stoeltje_s", "stoeltje_s")
 	# het feest: vliegers in de lucht als de wind terug is (toestand "vliegers_op"), en 's avonds een snoer lampions
 	for k in 4: beeldje("vliegers_op#%d" % k, "vliegers", {"beeld": k})
 	if avond: zet("lampions", -11.5, 1.5, {"d": 100, "y": 0, "p": {"breed": 144, "val": 6, "zak": 36, "n": 8}})

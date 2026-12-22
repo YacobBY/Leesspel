@@ -14,6 +14,7 @@
  ],
  "blok":[[95,38,104,51],[59,126,80,143]],
  "dingen":[
+  {"id":"sjaal","plaat":"sjaal#0","x":19.0,"z":0.0,"y":27,"d":0,"ver":false,"beeld":["sjaal#0"],"ms":120,"lus":false},
   {"id":"slang","plaat":"slang#0","x":32.0,"z":0.0,"y":26,"d":0,"ver":false,"beeld":["slang#0"],"ms":120,"lus":false},
   {"id":"tunnelbord","plaat":"wijzer#0","x":4.0,"z":4.0,"y":0,"d":0,"ver":false,"beeld":["wijzer#0"],"ms":120,"lus":false},
   {"id":"lamp","plaat":"lamp_t#0","x":-46.0,"z":-46.0,"y":0,"d":200,"ver":false,"beeld":["lamp_t#0","lamp_t#1","lamp_t#2","lamp_t#3"],"ms":460,"lus":true},
@@ -24,9 +25,9 @@
   {"id":"wortels","plaat":"wortels#0","x":-40.0,"z":-67.0,"y":0,"d":0,"ver":true,"beeld":["wortels#0"],"ms":120,"lus":false},
   {"id":"fonkel","plaat":"fonkel#0","x":15.0,"z":-19.0,"y":0,"d":0,"ver":true,"beeld":["fonkel#0","fonkel#1","fonkel#2","fonkel#3"],"ms":340,"lus":true},
   {"id":"donker","plaat":"donker#0","x":60.0,"z":60.0,"y":0,"d":3000,"ver":false,"beeld":["donker#0"],"ms":120,"lus":false},
-  {"id":"vast_4","plaat":"stootblok","x":95.0,"z":44.0,"y":0,"d":0,"ver":false,"beeld":["stootblok"],"ms":0,"lus":false},
-  {"id":"vast_6","plaat":"pijpje","x":129.0,"z":83.0,"y":0,"d":0,"ver":false,"beeld":["pijpje"],"ms":0,"lus":false},
-  {"id":"vast_7","plaat":"houweel","x":69.0,"z":132.0,"y":0,"d":0,"ver":false,"beeld":["houweel"],"ms":0,"lus":false}
+  {"id":"vast_3","plaat":"stootblok","x":95.0,"z":44.0,"y":0,"d":0,"ver":false,"beeld":["stootblok"],"ms":0,"lus":false},
+  {"id":"vast_5","plaat":"pijpje","x":129.0,"z":83.0,"y":0,"d":0,"ver":false,"beeld":["pijpje"],"ms":0,"lus":false},
+  {"id":"vast_6","plaat":"houweel","x":69.0,"z":132.0,"y":0,"d":0,"ver":false,"beeld":["houweel"],"ms":0,"lus":false}
  ],
  "grapjes":[
   {"id":"kar","ding":"kar","geluid":"toeter","zin":"Tuut! Wie wil er mee?","doet":[{"beeld":"kar#wakker","ms":500},{"beeld":"kar#aan","ms":350},{"schud":1},{"geluid":"karretje"},{"beeld":"kar#weg0","ms":170},{"beeld":"kar#weg1","ms":150},{"beeld":"kar#weg2","ms":130},{"beeld":"kar#weg3","ms":120},{"beeld":"kar#weg4","ms":120},{"beeld":"kar#weg5","ms":140},{"beeld":"kar#weg6","ms":160},{"beeld":"kar#weg7","ms":260},{"beeld":"kar#leeg","ms":700},{"geluid":"bonk"},{"wacht":700},{"geluid":"karretje"},{"beeld":"kar#terug7","ms":190},{"beeld":"kar#terug6","ms":190},{"beeld":"kar#terug5","ms":190},{"beeld":"kar#terug4","ms":190},{"beeld":"kar#terug3","ms":190},{"beeld":"kar#terug2","ms":190},{"beeld":"kar#terug1","ms":190},{"beeld":"kar#terug0","ms":190},{"beeld":"kar#gast","ms":300},{"geluid":"hee"},{"hop":3},{"beeld":"kar#gast","ms":1500},{"beeld":"kar#duik","ms":300},{"geluid":"plop"},{"beeld":"kar#wakker","ms":700},{"beeld":"kar#0","ms":100}]},

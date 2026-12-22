@@ -60,10 +60,13 @@ const TAKKEN := [Color("#FFFFFF"), Color("#FAFCFE"), Color("#EDF2F9"), Color("#C
 const STRO := [Color("#FFFDF6"), Color("#F3E8D2"), Color("#E3D0B0"), Color("#CDB491"), Color("#AF9678"), Color("#8F7968"), Color("#75635D")]
 const DENWIT := [Color("#FFFFFF"), Color("#EDF4F6"), Color("#8DB3A2"), Color("#64938A"), Color("#4D7A7A"), Color("#406770")]
 const GRAS_H := [Color("#EFE8A6"), Color("#DEDB8E"), Color("#C9CF7E"), Color("#B0BF72"), Color("#94A96A"), Color("#778F63"), Color("#5D745B")]
-const GOUD := [Color("#FFF0B4"), Color("#FBDE8C"), Color("#F4C76C"), Color("#E3AA58"), Color("#C38A50"), Color("#9C6C4C"), Color("#7A5548")]
-const ORANJE := [Color("#FFE2A0"), Color("#FBC67C"), Color("#F0A666"), Color("#DB855A"), Color("#BC6A55"), Color("#985553"), Color("#77474E")]
-const ROOD := [Color("#FFCFA6"), Color("#F6AB84"), Color("#E6866C"), Color("#CB665A"), Color("#A75154"), Color("#844450"), Color("#693B4B")]
-const GEELGROEN := [Color("#F0EDA6"), Color("#DFDD8C"), Color("#C8CA7A"), Color("#AEB56E"), Color("#909E68"), Color("#738561"), Color("#5B6D5B")]
+static var GOUD := [Color("#FFF0B4"), Color("#FBDE8C"), Color("#F4C76C"), Color("#E3AA58"), Color("#C38A50"), Color("#9C6C4C"), Color("#7A5548")]
+static var ORANJE := [Color("#FFE2A0"), Color("#FBC67C"), Color("#F0A666"), Color("#DB855A"), Color("#BC6A55"), Color("#985553"), Color("#77474E")]
+static var ROOD := [Color("#FFCFA6"), Color("#F6AB84"), Color("#E6866C"), Color("#CB665A"), Color("#A75154"), Color("#844450"), Color("#693B4B")]
+static var GEELGROEN := [Color("#F0EDA6"), Color("#DFDD8C"), Color("#C8CA7A"), Color("#AEB56E"), Color("#909E68"), Color("#738561"), Color("#5B6D5B")]
+## De vier rijen hierboven zijn blad: gereedschap/kunst/erbij/masker.gd bakt een plek nog eens met een andere kleur erin en ziet zo waar blad zit.
+const PLANT := [Color("#F0EDA6"), Color("#DFDD8C"), Color("#C8CA7A"), Color("#AEB56E"), Color("#909E68"), Color("#738561"), Color("#5B6D5B")]      ## sla en wortels: dezelfde kleuren als GEELGROEN, maar geen blad van een boom
+static var BLADHOOP := [Palet.HERFST[1], Palet.HERFST[2], Palet.HERFST[3], Palet.GEEL[2], Palet.GEEL[3], Palet.ROOD[2]]
 const GRAS_L := [Color("#EAF9A8"), Color("#D6F191"), Color("#C2E983"), Color("#AADC78"), Color("#8DCB70"), Color("#6FB069"), Color("#559364")]
 const RIET_H := [Color("#FBE9B4"), Color("#EFD596"), Color("#DDBC7C"), Color("#C4A06A"), Color("#A3845C"), Color("#826A54"), Color("#69574E")]
 const BLAD_L := [Color("#F1F8BA"), Color("#DEF09E"), Color("#C6E48B"), Color("#A9D47D"), Color("#8ABE74"), Color("#6DA46C"), Color("#568965")]

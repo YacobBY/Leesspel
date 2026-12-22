@@ -91,5 +91,5 @@ van een plek veranderen, anders loopt de eend door een muur.
 ## Weer
 
 De wereld leest uit haar gegevens `"jaargetijde"` (`lente zomer herfst winter`) en `"weer"`: `""` `"regen"` `"motregen"` `"sneeuw"` `"mist"` `"blad"` `"bui_ver"` of `"buien"` (regen, zon met een
-regenboog, een poos droog, en opnieuw). Zegt niemand iets, dan geldt `weer` onderin `leven.json` voor dat jaargetijde. Midden in een verhaal: `scherm._leven.zet_weer("regen", 8.0)`.
+regenboog, een poos droog, en opnieuw). In latere afleveringen ook `"grijs"` (een wolkendek zonder vlok), `"sneeuw_stil"` (vlokken die blijven hangen) en `"post"` (brieven dwarrelen). Zegt niemand iets, dan geldt `weer` onderin `leven.json` voor dat jaargetijde. Midden in een verhaal: `scherm._leven.zet_weer("regen", 8.0)`.
 Op plekken uit `koud` is het nooit "na de regen". Pootafdrukken in de sneeuw komen alleen als de winterplaat van de plek in beeld is.

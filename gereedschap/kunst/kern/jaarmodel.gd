@@ -90,7 +90,7 @@ static func _verkleur(naam: String, p: Dictionary, v: Array) -> void:
 			"loof", "herfst", "bloesem", "wilg":
 				if bloei: k = Jaar.uit(bloei if Ruis.punt(x >> 1, (y >> 1) * 37 + (z >> 1), 8) < 0.86 else Jaar.BLAD_L, f[1])
 				elif halm: k = Jaar.riet(f[1])
-				elif not boom and Jaar.nu == "herfst": k = Jaar.uit(Jaar.GEELGROEN, f[1])       # sla, wortels: geen boom, dus geen vlammend rood
+				elif not boom and Jaar.nu == "herfst": k = Jaar.uit(Jaar.PLANT, f[1])       # sla, wortels: geen boom, dus geen vlammend rood
 				elif boom and Jaar.nu == "lente" and Ruis.vlek(x + y * 0.6, z - y * 0.5, 5.0, welk % 50) > 0.60: k = Jaar.uit(Jaar.ROZEBLOEI if welk % 2 else Jaar.WITBLOEI, f[1])
 				else: k = Jaar.uit(Jaar.blad(welk, Ruis.vlek(x + y * 0.6, z - y * 0.5, 7.0, welk % 50)), f[1] + (0.7 if Jaar.nu == "winter" else 0.0))
 			"naald": if Jaar.nu == "winter": k = Jaar.uit(Jaar.DENWIT, maxf(2.0, f[1]))

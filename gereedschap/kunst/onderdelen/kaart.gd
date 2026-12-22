@@ -27,6 +27,10 @@ const PLEKKEN := {
 	"bakkerij": [12, 55], "zolder": [31, 52], "post": [44, 56], "markt": [27, 64], "vijver": [57, 63], "haven": [80, 59],
 	"strand": [66, 75], "vuurtoren": [90, 70], "grot": [84, 88], "tunnel": [53, 90], "station": [19, 90], "kermis": [28, 77],
 }
+## Plekken die er pas later bij komen: ze staan NIET op het blad (`dal`), het spel zet hun plaatje er zelf bij als de aflevering ze kent.
+const LATER := {"wagon": [10, 80], "hol": [43, 73]}
+## Bij zo'n plek hoort haar weg in het plaatje zelf: pootjes van de tunnel naar het hol, in pixels vanaf het midden.
+const LATER_WEG := {"hol": [[7, 23], [10, 29], [16, 34], [17, 41], [23, 45], [24, 52]]}
 ## De paden: van, naar en tussenpunten in pixels.
 const WEGEN := [
 	["markt", "bakkerij", []], ["markt", "post", [[104, 288]]], ["markt", "vijver", [[112, 304]]], ["markt", "molen", [[58, 270], [56, 236]]],
@@ -59,9 +63,23 @@ static func bak(uit: String) -> void:
 		plek[id] = {"x": int(m.x), "y": int(m.y), "wolk": "wolk/%d" % (i % 3), "vlak": [v.position.x, v.position.y, v.size.x, v.size.y],
 			"top": [int(m.x), int(m.y) - 16], "procent": PLEKKEN[id]}
 		i += 1
+	for id: String in LATER:
+		platen["plek/" + id] = _later(id)
+		var m := Vector2(roundf(LATER[id][0] * B / 100.0), roundf(LATER[id][1] * H / 100.0))
+		plek[id] = {"x": int(m.x), "y": int(m.y), "wolk": "wolk/0", "vlak": [int(m.x) - 17, int(m.y) - 17, 34, 34], "top": [int(m.x), int(m.y) - 16], "procent": LATER[id], "later": true}
 	var at := Teken.atlas(platen, 512)
 	Teken.bewaar(at[0], uit + "/kaart.png")
 	load("res://kern/bak.gd")._schrijf(uit + "/kaart.json", {"platen": at[1], "maat": [B, H], "plekken": plek})
+
+static func _later(id: String) -> Art.Plaat:
+	var kern := Plekjes.teken(id)
+	if not LATER_WEG.has(id): return Art.Plaat.new(kern, -23, -23)
+	var img := Image.create_empty(54, 80, false, Image.FORMAT_RGBA8)
+	img.blit_rect(kern, Rect2i(0, 0, 46, 46), Vector2i.ZERO)
+	for q: Array in LATER_WEG[id]:
+		var pas := Teken.vel(["d.d.", ".ddd", "dddd", ".dd."], {"d": Palet.AARDE[3]}).img
+		img.blend_rect(pas, Rect2i(0, 0, 4, 4), Vector2i(23 + q[0] - 2, 23 + q[1] - 2))
+	return Art.Plaat.new(img, -23, -23)
 
 ## Vlakken van 33 tot 46 breed en hoog die elkaar niet raken. Past het niet, dan is dat een fout: schuif de plekken uit elkaar.
 static func tikvlakken() -> Dictionary:

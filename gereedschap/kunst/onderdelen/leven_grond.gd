@@ -23,7 +23,7 @@ const SOORT := {
 ## de eigen texturen van een plek, op naam of <plek>/<naam>; wat hier niet staat wordt "e", en bak.sh meldt het
 const EIGEN := {"weide": "g", "plaggen": "g", "lavendel": "b", "bloemzee": "b", "klaproos": "b", "meer": "w", "thee": "w", "zand": "z", "sneeuw": "s", "sneeuwtop/pad": "s", "pad": "p",
 	"ijs": "i", "dek": "h", "kade": "h", "ringen": "h", "loper": "k", "plein": "t", "kermis/plein": "p", "stoep": "t", "zaal": "t", "perron": "t", "terras": "t", "spoor": "r",
-	"vloer": "h", "bakkerij/vloer": "t", "post/vloer": "t", "grot/vloer": "t", "tunnel/vloer": "m"}
+	"vloer": "h", "bakkerij/vloer": "t", "post/vloer": "t", "grot/vloer": "t", "tunnel/vloer": "m", "leem": "m", "kleed": "k"}
 
 static func bak(uit: String) -> void:
 	var alles := {}

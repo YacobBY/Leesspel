@@ -90,6 +90,7 @@ static func alle() -> Dictionary:
 	for k in 9: uit["walvis#%d" % k] = _penseel(walvis(k), 24, 40)
 	for k in 4: uit["valster#%d" % k] = _valster(k)
 	for k in 3: for i in 4: uit["bladgroot%d#%d" % [k, i]] = _vel(BLADVORM[i], _kl(BLAD[k]), false)
+	for k in 2: uit["bladbeest#%d" % k] = _vel(BLADBEEST[k], {"o": Color("#FAD27A"), "O": Color("#E5AE55"), "R": Color("#AE7A3E"), "r": Color("#DE5F56"), "x": X, "w": Color("#FFFDF6")}, false)
 	for k in 2: uit["ballon#%d" % k] = _penseel(ballon(k), 8, 26)
 	for k in 2: uit["luchtballon#%d" % k] = _penseel(luchtballon(k), 14, 38)
 	for k in 3: uit["wolkwalvis#%d" % k] = _penseel(wolkwalvis(k), 36, 24)
@@ -237,6 +238,10 @@ const BLAD := [{"o": "#F4AE68", "O": "#DE8850", "R": "#A85B3C"}, {"o": "#E4745F"
 ## Een herfstblad van dichtbij, 9 x 8: vier standen terwijl het tuimelt.
 const BLADVORM := [["....o....", ".o.ooo.o.", ".ooooooo.", "ooooOoooo", ".ooOooOR.", "..OooOR..", ".R.RRR...", "R........"], [".........", "..oooo...", ".oooooooo", "oOOOOOoR.", ".RRRRR..."],
 	[".o.o.....", ".oooooo..", "oooOooooo", ".oooOooo.", ".OoooOoR.", "..ROooOR.", "...RRR.R.", "........R"], [".....oo", "..oooOR", "ooOOR..", "RR....."]]
+
+## Een blad met een lieveheersbeestje erop dat meereist (aflevering 2). Het zwaait met een pootje.
+const BLADBEEST := [["....rrr.....", "...rxrrxx...", "o.orrrxrwx.o", ".oooxoxooooo", "oOoooooooOo.", ".oOOooooOO.R", "..RROOOOR...", ".R..RRR....."],
+	["....rrr...x.", "...rrxrxx.x.", ".ooxrrrrwxo.", "ooooxoxoooo.", ".oOooooooOoo", "..OOOoooOO..", "..RRROOR....", ".R...RR....."]]
 
 const WOLK := [Color("#FFFFFF"), Color("#FFFFFF"), Color("#F6FAFD"), Color("#E3ECF6"), Color("#CFDDEC")]
 

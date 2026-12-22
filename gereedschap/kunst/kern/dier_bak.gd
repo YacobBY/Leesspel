@@ -40,12 +40,12 @@ static func dier(id: String, map: String) -> void:
 
 static func portret(id: String, map: String) -> void:
 	var at := Atlas.new()
-	for g: String in Portret.GEVOEL:
+	for g: String in Portret.gevoelens(id):
 		var al := {}
 		for m in ["0", "1", "2", "dicht"]:
 			var img: Image = Portret.maak_dier(id, {"gevoel": g, "mond": int(m) if m != "dicht" else 0, "dicht": m == "dicht"})
 			var s := img.get_data().hex_encode().hash()
-			if al.has(s) and not (g == "lacht" and m == "dicht"): print("MELDING LET OP: portret %s: mond %s is hetzelfde als %s" % [g, m, al[s]])
+			if al.has(s) and not (g in ["lacht", "slaap"] and m == "dicht"): print("MELDING LET OP: portret %s: mond %s is hetzelfde als %s" % [g, m, al[s]])
 			al[s] = m
 			at.zet("%s/%s/%s" % [id, g, m], img, -44, -96)
 	at.bewaar(map, id, 88 * 7 + 8)

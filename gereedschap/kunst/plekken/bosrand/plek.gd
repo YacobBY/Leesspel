@@ -20,7 +20,7 @@ static func schuil(id_: String, px: float, py: float, achter := "") -> Dictionar
 func gegevens() -> Dictionary:
 	return {"naam": "De bosrand", "gebied": "bos", "geluid": "bos", "avond": true,
 		"vloer": vv([[4, 282], [66, 262], [84, 236], [112, 214], [146, 187], [173, 185], [181, 206], [182, 240], [264, 252], [264, 300], [204, 316], [204, 354], [60, 354], [4, 316]]),
-		"staan": {"speler": v(128, 304) + [0], "maatje": v(76, 324) + [0], "gast": v(206, 284) + [3], "ladder": v(116, 233) + [2]},
+		"staan": {"gast2": [88, 58, 0], "speler": v(128, 304) + [0], "maatje": v(76, 324) + [0], "gast": v(206, 284) + [3], "ladder": v(116, 233) + [2]},
 		"uitgangen": [
 			{"id": "bijenwei", "naar": "bijenwei", "vlak": [0, 264, 34, 60], "loop": v(20, 298), "richting": "links"},
 			{"id": "openplek", "naar": "openplek", "vlak": [140, 112, 42, 60], "loop": v(159, 192), "richting": "achter"},
@@ -147,7 +147,7 @@ func bouw() -> void:
 	beeldje("ladder_neer", "ladder", {"neer": true})
 	los("raam", "raam", 91, 110, 8, {"lus": false})
 	# --- de berg van de konijnen
-	los("holen", "holen", 211, 232, 8, {"lus": false, "blok": false, "y": 0})
+	los("holen", "holen", 211, 232, 11, {"lus": false, "blok": false, "y": 0})
 	los("deur", "deur", 250, 236, 4, {"lus": false, "y": 0})
 	los("wortel", "wortels", 230, 214, 6, {"lus": false})
 	neer("pijp", 258, 206, {"los": false})

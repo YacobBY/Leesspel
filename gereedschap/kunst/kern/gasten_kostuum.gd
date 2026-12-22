@@ -53,6 +53,7 @@ const PAK := {
 	# aflevering 1
 	"komma": [["halsdoek", {"kl": GEEL}], ["riem", {"kl": LEER}], ["knapzak", {}], ["potlood", {}]],
 	"dons": [["omslagdoek", {"kl": LILA, "franje": Color("#E9DDF6")}], ["parels", {}], ["bril_op", {"kl": Color("#8A6BA8")}]],
+	"dons_bril": [["omslagdoek", {"kl": LILA, "franje": Color("#E9DDF6")}], ["parels", {}], ["bril", {"kl": Color("#8A6BA8")}]],
 	"dommel": [["sjaal", {"kl": MINT, "streep": CREME}], ["wolmuts", {"kl": MARINE, "boord": HEMEL}]],
 	"knol": [["trui", {"kl": Color("#BFE0A6"), "streep": Color("#A3CE8A")}], ["tuinbroek", {"kl": Color("#7C9CCB")}], ["strohoed", {"lint": GROEN_D, "bloem": Color("#F0966A")}]],
 	"speler": [["halsdoek", {"kl": Color("#6E9BDC"), "stip": WIT}], ["riem", {"kl": LEER}], ["reistas", {}]],

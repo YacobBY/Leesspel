@@ -1,13 +1,13 @@
 {
  "id":"station",
- "naam":"Het station",
+ "naam":"Het perron",
  "gebied":"feest",
  "binnen":false,
  "maat":[270,360],
  "oorsprong":[135,96],
  "geluid":"trein",
  "vloer":[[56,0],[64,0],[120,57],[150,92],[104,142],[92,126],[89,112],[86,102],[78,94],[70,86],[62,78],[56,70]],
- "staan":{"speler":[96,103,0],"maatje":[124,107,3],"gast":[88,66,3]},
+ "staan":{"speler":[96,103,0],"maatje":[124,107,3],"gast":[95,64,3],"gast2":[71,81,1]},
  "uitgangen":[
   {"id":"tunnel","naar":"tunnel","vlak":[200,74,56,66],"loop":[59,6],"richting":"achter"},
   {"id":"kermis","naar":"kermis","vlak":[208,196,62,100],"loop":[112,58],"richting":"rechts"}

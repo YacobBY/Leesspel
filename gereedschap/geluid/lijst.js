@@ -592,6 +592,266 @@ window.LIJST = {
   "einde": [
    "deun",
    1
+  ],
+  "lampjes": [
+   "grap",
+   1
+  ],
+  "lijn_bobbel": [
+   "grap",
+   2
+  ],
+  "lijn_aan": [
+   "ding",
+   1
+  ],
+  "hoorn_hapert": [
+   "ding",
+   1
+  ],
+  "hoorn_zucht": [
+   "ding",
+   1
+  ],
+  "steen_in_hoorn": [
+   "ding",
+   1
+  ],
+  "kleurgolf": [
+   "natuur",
+   1
+  ],
+  "boom_til": [
+   "ding",
+   1
+  ],
+  "rem_los": [
+   "ding",
+   1
+  ],
+  "wagon_rolt": [
+   "ding",
+   1
+  ],
+  "kwast": [
+   "ding",
+   1
+  ],
+  "bladvlaag": [
+   "natuur",
+   1
+  ],
+  "slee_glij": [
+   "ver",
+   2
+  ],
+  "slee_rijp": [
+   "ver",
+   2
+  ],
+  "slee_hang": [
+   "grap",
+   1
+  ],
+  "slee_hop": [
+   "grap",
+   1
+  ],
+  "slee_rem": [
+   "ding",
+   1
+  ],
+  "sleebel": [
+   "grap",
+   1
+  ],
+  "brul": [
+   "dier",
+   1
+  ],
+  "brul_ver": [
+   "natuur",
+   1
+  ],
+  "ijs_kraak": [
+   "natuur",
+   1
+  ],
+  "ijs_smelt": [
+   "natuur",
+   1
+  ],
+  "afwas": [
+   "grap",
+   1
+  ],
+  "sneeuwkudde": [
+   "natuur",
+   1
+  ],
+  "ovenzucht": [
+   "grap",
+   1
+  ],
+  "mus_land": [
+   "dier",
+   1
+  ],
+  "draak_lacht": [
+   "grap",
+   1
+  ],
+  "poollicht": [
+   "ver",
+   1
+  ],
+  "neurie": [
+   "ver",
+   2
+  ],
+  "sloef": [
+   "stap",
+   2
+  ],
+  "graaf_weg": [
+   "dier",
+   1
+  ],
+  "berg_snurk": [
+   "ver",
+   1
+  ],
+  "wiel_val": [
+   "ding",
+   1
+  ],
+  "kijker_draai": [
+   "ding",
+   1
+  ],
+  "ster_schuif": [
+   "natuur",
+   1
+  ],
+  "gloed_1": [
+   "natuur",
+   1
+  ],
+  "gloed_2": [
+   "natuur",
+   1
+  ],
+  "gloed_3": [
+   "natuur",
+   1
+  ],
+  "gloed_4": [
+   "natuur",
+   1
+  ],
+  "klop_lucht": [
+   "ding",
+   1
+  ],
+  "zon_binnen": [
+   "natuur",
+   1
+  ],
+  "blaas_bloem": [
+   "grap",
+   1
+  ],
+  "noot_l": [
+   "dier",
+   1
+  ],
+  "noot_m": [
+   "dier",
+   1
+  ],
+  "noot_h": [
+   "dier",
+   1
+  ],
+  "pff": [
+   "grap",
+   1
+  ],
+  "lelie_tik": [
+   "ding",
+   1
+  ],
+  "bus_boert": [
+   "grap",
+   1
+  ],
+  "gat_echo": [
+   "grap",
+   1
+  ],
+  "wol_zoef": [
+   "grap",
+   1
+  ],
+  "pot_niest": [
+   "grap",
+   1
+  ],
+  "koord_klik": [
+   "ding",
+   2
+  ],
+  "eerste_drup": [
+   "natuur",
+   1
+  ],
+  "raket_weg": [
+   "grap",
+   1
+  ],
+  "sop_bruist": [
+   "grap",
+   1
+  ],
+  "brief_land": [
+   "natuur",
+   2
+  ],
+  "st_leg": [
+   "ding",
+   1
+  ],
+  "st_letter": [
+   "knop",
+   5
+  ],
+  "lampje": [
+   "knop",
+   12
+  ],
+  "helm_tik": [
+   "ding",
+   2
+  ],
+  "kap_valt": [
+   "ding",
+   1
+  ],
+  "sleutel_past": [
+   "ding",
+   1
+  ],
+  "lichtjes": [
+   "grap",
+   1
+  ],
+  "zwerm": [
+   "natuur",
+   1
+  ],
+  "wind_ligt": [
+   "natuur",
+   1
   ]
  },
  "luidheid": {
@@ -829,9 +1089,29 @@ window.LIJST = {
    "sfeer": "moeras",
    "los": [
     "plonsje",
-    "bubbel"
+    "bubbel",
+    "druppel"
+   ]
+  },
+  "wagon": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "vogel",
+    "tjilp",
+    "blaadjes"
+   ]
+  },
+  "hol": {
+   "grond": "zand",
+   "sfeer": "hol",
+   "los": [
+    "krak",
+    "ritsel",
+    "vogel"
    ],
-   "eigen": "kikkerpraat"
+   "luw": true
   }
  },
  "sfeer": {
@@ -853,7 +1133,11 @@ window.LIJST = {
   "kermis": 16.0,
   "trein": 15.0,
   "molen": 16.0,
-  "sneeuw": 9.0
+  "sneeuw": 9.0,
+  "regen": 9.0,
+  "herfst": 9.0,
+  "binnensneeuw": 8.0,
+  "hol": 17.0
  },
  "muziek": {
   "titel": {
@@ -868,6 +1152,38 @@ window.LIJST = {
    "delen": [
     "a",
     "b"
+   ]
+  },
+  "stoomwals": {
+   "duur": 13.85,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "sleebellen": {
+   "duur": 13.33,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "slaaplied": {
+   "duur": 17.14,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  },
+  "koor": {
+   "duur": 12.86,
+   "delen": [
+    "a",
+    "b",
+    "c"
    ]
   }
  },
@@ -1935,6 +2251,484 @@ window.LIJST = {
     "einde"
    ]
   ],
+  "lijn_bobbel": [
+   "grap",
+   "de zin bobbelt door de draad; speel hem om de 0,45 s zolang de bobbel loopt",
+   [
+    "lijn_bobbel_1",
+    "lijn_bobbel_2"
+   ]
+  ],
+  "lijn_aan": [
+   "ding",
+   "een blikken tik: de zin komt aan in het blikje",
+   [
+    "lijn_aan"
+   ]
+  ],
+  "hoorn_hapert": [
+   "ding",
+   "de zieke hoorn: hij roept, er valt een gat, en hij weet het niet meer",
+   [
+    "hoorn_hapert"
+   ]
+  ],
+  "hoorn_zucht": [
+   "ding",
+   "de grote hoorn zakt met een zucht recht",
+   [
+    "hoorn_zucht"
+   ]
+  ],
+  "steen_in_hoorn": [
+   "ding",
+   "de steen valt op zijn plaats, en het koper zingt even mee",
+   [
+    "steen_in_hoorn"
+   ]
+  ],
+  "kleurgolf": [
+   "natuur",
+   "een golf van kleur rolt over het perron: blad dat meegaat, en klokjes omhoog",
+   [
+    "kleurgolf"
+   ]
+  ],
+  "boom_til": [
+   "ding",
+   "Ebbe tilt de boom op en zet hem rechtop: kraak, geritsel, plof",
+   [
+    "boom_til"
+   ]
+  ],
+  "rem_los": [
+   "ding",
+   "Rem laat na drie jaar de rem los: een klak, en alle lucht eruit",
+   [
+    "rem_los"
+   ]
+  ],
+  "wagon_rolt": [
+   "ding",
+   "de laatste wagon rolt het zijspoor op, steeds trager, en tikt tegen het stootblok",
+   [
+    "wagon_rolt"
+   ]
+  ],
+  "lampjes": [
+   "grap",
+   "duizend lampjes gaan aan, de een na de ander",
+   [
+    "lampjes"
+   ]
+  ],
+  "kwast": [
+   "ding",
+   "Tinus verft een naam op de wagon: drie streken",
+   [
+    "kwast"
+   ]
+  ],
+  "bladvlaag": [
+   "natuur",
+   "een vlaag tilt een hoop blad op en legt hem weer neer",
+   [
+    "bladvlaag"
+   ]
+  ],
+  "slee_glij": [
+   "ver",
+   "de slee glijdt over de sneeuw; start er elke 0,8 s een zolang hij glijdt",
+   [
+    "slee_glij_1",
+    "slee_glij_2"
+   ]
+  ],
+  "slee_rijp": [
+   "ver",
+   "de slee glijdt over de rijp: droger en hoger; elke 0,8 s",
+   [
+    "slee_rijp_1",
+    "slee_rijp_2"
+   ]
+  ],
+  "slee_hang": [
+   "grap",
+   "de slee hangt op het randje en wiebelt: kriek, krak, kriek",
+   [
+    "slee_hang"
+   ]
+  ],
+  "slee_hop": [
+   "grap",
+   "hup, de slee springt van de bobbel en ploft zacht neer",
+   [
+    "slee_hop"
+   ]
+  ],
+  "slee_rem": [
+   "ding",
+   "de slee schraapt en staat stil",
+   [
+    "slee_rem"
+   ]
+  ],
+  "sleebel": [
+   "grap",
+   "twee belletjes aan de slee, bij elke hop",
+   [
+    "sleebel"
+   ]
+  ],
+  "brul": [
+   "dier",
+   "Krul brult: vol, warm en vlakbij; hij zwelt aan, en is van 0,6 tot 1,6 s op zijn hardst",
+   [
+    "brul"
+   ]
+  ],
+  "brul_ver": [
+   "natuur",
+   "dezelfde brul rolt de berg op, en komt twee keer terug",
+   [
+    "brul_ver"
+   ]
+  ],
+  "ijs_kraak": [
+   "natuur",
+   "het ijs barst, en springt op 0,75 s van het bord",
+   [
+    "ijs_kraak"
+   ]
+  ],
+  "ijs_smelt": [
+   "natuur",
+   "heet brood op het ijs: het sist, en dan drupt het",
+   [
+    "ijs_smelt"
+   ]
+  ],
+  "afwas": [
+   "grap",
+   "Krul wast honderd borden: klotsen en rinkelen; op 2,55 s breekt er een",
+   [
+    "afwas"
+   ]
+  ],
+  "sneeuwkudde": [
+   "natuur",
+   "twee deuren klappen open en de sneeuw stuift naar buiten, als een kudde schapen",
+   [
+    "sneeuwkudde"
+   ]
+  ],
+  "ovenzucht": [
+   "grap",
+   "de oven zucht een wolkje: hij is blij",
+   [
+    "ovenzucht"
+   ]
+  ],
+  "mus_land": [
+   "dier",
+   "een mus fladdert aan, landt op een hoofd en tjilpt",
+   [
+    "mus_land"
+   ]
+  ],
+  "draak_lacht": [
+   "grap",
+   "de draak lacht in zijn slaap, en er plopt een bloem uit zijn neus",
+   [
+    "draak_lacht"
+   ]
+  ],
+  "poollicht": [
+   "ver",
+   "het licht danst boven de berg: hoog en zacht gezoem",
+   [
+    "poollicht"
+   ]
+  ],
+  "neurie": [
+   "ver",
+   "een slaper neuriet voor een hindernis: drie lage tonen; na 2,4 s weer, zolang hij wacht",
+   [
+    "neurie_1",
+    "neurie_2"
+   ]
+  ],
+  "sloef": [
+   "stap",
+   "twee sloffen schuiven door de sneeuw",
+   [
+    "sloef_1",
+    "sloef_2"
+   ]
+  ],
+  "graaf_weg": [
+   "dier",
+   "het kleintje zakt in de grond: graven, steeds dieper, en dan is hij weg",
+   [
+    "graaf_weg"
+   ]
+  ],
+  "berg_snurk": [
+   "ver",
+   "heel in de verte snurkt de berg terug",
+   [
+    "berg_snurk"
+   ]
+  ],
+  "wiel_val": [
+   "ding",
+   "het tandwiel valt uit de armen van Brom: kloink, en het wiebelt uit",
+   [
+    "wiel_val"
+   ]
+  ],
+  "kijker_draai": [
+   "ding",
+   "de grote kijker draait: hij kraakt, de tandjes tikken, en op 2,15 s klikt hij vast",
+   [
+    "kijker_draai"
+   ]
+  ],
+  "ster_schuif": [
+   "natuur",
+   "de sterren schuifelen op hun plek: belletjes die verschuiven, en stil staan",
+   [
+    "ster_schuif"
+   ]
+  ],
+  "gloed_1": [
+   "natuur",
+   "regel 1 van het zonrijm is gelezen: een warme toon",
+   [
+    "gloed_1"
+   ]
+  ],
+  "gloed_2": [
+   "natuur",
+   "regel 2 van het zonrijm is gelezen: een warme toon, weer een trede hoger",
+   [
+    "gloed_2"
+   ]
+  ],
+  "gloed_3": [
+   "natuur",
+   "regel 3 van het zonrijm is gelezen: een warme toon, weer een trede hoger",
+   [
+    "gloed_3"
+   ]
+  ],
+  "gloed_4": [
+   "natuur",
+   "regel 4 van het zonrijm is gelezen: een warme toon, weer een trede hoger",
+   [
+    "gloed_4"
+   ]
+  ],
+  "klop_lucht": [
+   "ding",
+   "er klopt iemand op de lucht: drie doffe kloppen op iets groots en hols",
+   [
+    "klop_lucht"
+   ]
+  ],
+  "zon_binnen": [
+   "natuur",
+   "de zon stapt binnen: een akkoord gaat open van laag naar hoog, en dan de eerste vogels",
+   [
+    "zon_binnen"
+   ]
+  ],
+  "blaas_bloem": [
+   "grap",
+   "de draak blaast: een zucht warme lucht, en er gaat een bloem van licht open",
+   [
+    "blaas_bloem"
+   ]
+  ],
+  "noot_l": [
+   "dier",
+   "Boem zingt zijn noot: een lage, ronde kwaak (g)",
+   [
+    "noot_l"
+   ]
+  ],
+  "noot_m": [
+   "dier",
+   "Hik zingt zijn noot: een korte kwaak die omhoog schiet en blijft hangen (b)",
+   [
+    "noot_m"
+   ]
+  ],
+  "noot_h": [
+   "dier",
+   "Piep zingt haar noot: een hoog, helder piepje (d)",
+   [
+    "noot_h"
+   ]
+  ],
+  "pff": [
+   "grap",
+   "Piep laat lucht los en zakt een stap: pff, met een dun piepje dat omlaag gaat",
+   [
+    "pff"
+   ]
+  ],
+  "lelie_tik": [
+   "ding",
+   "een lelie wipt om naar zijn volgende stand: een nat tikje op een blad",
+   [
+    "lelie_tik"
+   ]
+  ],
+  "bus_boert": [
+   "grap",
+   "de brievenbus schudt, boert en spuugt een natte brief uit; op 1,25 s ligt hij op de stoep",
+   [
+    "bus_boert"
+   ]
+  ],
+  "gat_echo": [
+   "grap",
+   "heel diep onder de grond zegt iemand een woord na; je verstaat het niet, en er tikt iets tegen een helm",
+   [
+    "gat_echo"
+   ]
+  ],
+  "wol_zoef": [
+   "grap",
+   "Flap rent en de draad loopt uit: hij zoeft, en zoeft, en zoeft; op 2,6 s floept het laatste eind los",
+   [
+    "wol_zoef"
+   ]
+  ],
+  "pot_niest": [
+   "grap",
+   "de theepot: ha... ha... en op 1,3 s tsjoe; het deksel rinkelt na en er valt iets zachts",
+   [
+    "pot_niest"
+   ]
+  ],
+  "koord_klik": [
+   "ding",
+   "Piep trekt aan het koord van de wereld: _1 is klik uit, _2 is klik aan",
+   [
+    "koord_klik_1",
+    "koord_klik_2"
+   ]
+  ],
+  "eerste_drup": [
+   "natuur",
+   "tik, een drup op het water; op 1,1 s nog een; vanaf 2 s alles tegelijk, en dan neemt de regen het over",
+   [
+    "eerste_drup"
+   ]
+  ],
+  "raket_weg": [
+   "grap",
+   "de raket op de plank sist, gaat, en wordt een streep licht tot bij de maan",
+   [
+    "raket_weg"
+   ]
+  ],
+  "sop_bruist": [
+   "grap",
+   "de pan met sop schuimt over: het bruist, bobbelt en klotst op het pad",
+   [
+    "sop_bruist"
+   ]
+  ],
+  "brief_land": [
+   "natuur",
+   "een brief dwarrelt omlaag, klapt als een vogel zijn vleugels open en ligt",
+   [
+    "brief_land_1",
+    "brief_land_2"
+   ]
+  ],
+  "st_leg": [
+   "ding",
+   "de poot van Stoer legt een steen: een zachte plof, en een tikje van zijn helm",
+   [
+    "st_leg"
+   ]
+  ],
+  "st_letter": [
+   "knop",
+   "een lettersteen klikt op zijn plaats; st_letter_1 tot _5, elk een toon hoger",
+   [
+    "st_letter_1",
+    "st_letter_2",
+    "st_letter_3",
+    "st_letter_4",
+    "st_letter_5"
+   ]
+  ],
+  "lampje": [
+   "knop",
+   "een lampje aan het snoer; lampje_1 tot _12, elk een toon hoger",
+   [
+    "lampje_1",
+    "lampje_2",
+    "lampje_3",
+    "lampje_4",
+    "lampje_5",
+    "lampje_6",
+    "lampje_7",
+    "lampje_8",
+    "lampje_9",
+    "lampje_10",
+    "lampje_11",
+    "lampje_12"
+   ]
+  ],
+  "helm_tik": [
+   "ding",
+   "Stoer tikt op zijn helm: tik tik, en er dwarrelt wat aarde af",
+   [
+    "helm_tik_1",
+    "helm_tik_2"
+   ]
+  ],
+  "kap_valt": [
+   "ding",
+   "de lampenkap glijdt van hem af, ploft in elkaar, en de rand draait nog een keer rond",
+   [
+    "kap_valt"
+   ]
+  ],
+  "sleutel_past": [
+   "ding",
+   "het slot gaat na jaren open: het stroeft, klik, en de deksel zucht omhoog",
+   [
+    "sleutel_past"
+   ]
+  ],
+  "lichtjes": [
+   "grap",
+   "overal in het donker gaan lichtjes aan: gewemel van kleine klokjes, en de lantaarn van de kikker",
+   [
+    "lichtjes"
+   ]
+  ],
+  "zwerm": [
+   "natuur",
+   "de zak springt open en alle woorden vliegen uit, over de daken naar huis: papier en vleugels, vijf tellen",
+   [
+    "zwerm"
+   ]
+  ],
+  "wind_ligt": [
+   "natuur",
+   "de wind gaat liggen: een lange vlaag die uitademt, de wieken kraken en staan stil, en ver weg zakt een vlieger in het koren",
+   [
+    "wind_ligt"
+   ]
+  ],
   "sfeer/bos": [
    "sfeer",
    "blaadjes die zacht bewegen",
@@ -2068,6 +2862,34 @@ window.LIJST = {
     "sfeer/sneeuw"
    ]
   ],
+  "sfeer/regen": [
+   "sfeer",
+   "regen op de bladeren",
+   [
+    "sfeer/regen"
+   ]
+  ],
+  "sfeer/herfst": [
+   "sfeer",
+   "wind door kale takken, en blad dat over de grond schuift",
+   [
+    "sfeer/herfst"
+   ]
+  ],
+  "sfeer/binnensneeuw": [
+   "sfeer",
+   "sneeuw in huis: alles is gedempt, en af en toe valt er een hoopje op hout",
+   [
+    "sfeer/binnensneeuw"
+   ]
+  ],
+  "sfeer/hol": [
+   "sfeer",
+   "een kleine ronde kamer van aarde: bijna stil, een drup, en heel ver boven je de markt",
+   [
+    "sfeer/hol"
+   ]
+  ],
   "muziek/titel": [
    "muziek",
    "het titelwijsje: ocarina, klokspel en gitaar",
@@ -2082,6 +2904,42 @@ window.LIJST = {
    [
     "muziek/feest_a",
     "muziek/feest_b"
+   ]
+  ],
+  "muziek/stoomwals": [
+   "muziek",
+   "aan tafel en in de ochtend: een rustige wals op een puffend treintje",
+   [
+    "muziek/stoomwals_a",
+    "muziek/stoomwals_b",
+    "muziek/stoomwals_c"
+   ]
+  ],
+  "muziek/sleebellen": [
+   "muziek",
+   "op de lange slee en in de ochtend: een lichte draf, met belletjes en een warme bas",
+   [
+    "muziek/sleebellen_a",
+    "muziek/sleebellen_b",
+    "muziek/sleebellen_c"
+   ]
+  ],
+  "muziek/slaaplied": [
+   "muziek",
+   "de nacht van drie dagen: een trage speeldoos in drie tellen, met een lage brom eronder",
+   [
+    "muziek/slaaplied_a",
+    "muziek/slaaplied_b",
+    "muziek/slaaplied_c"
+   ]
+  ],
+  "muziek/koor": [
+   "muziek",
+   "onder het wijsje van het kind, na het rijm: getokkelde druppels en een zachte lage toon",
+   [
+    "muziek/koor_a",
+    "muziek/koor_b",
+    "muziek/koor_c"
    ]
   ]
  }

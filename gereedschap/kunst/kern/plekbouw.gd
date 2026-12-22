@@ -39,6 +39,8 @@ var platen := {}                 ## naam -> Plaat voor dingen.png
 var lichtjes: Array = []
 var blok: Array = []             ## [x0, z0, x1, z1] waar iets staat (vanzelf, uit de onderste voxels)
 var meldingen: Array = []
+var aliassen := {}               ## naam -> [plaat, verschuiving], zie verschoven()
+var zonder_dingen: Array = []    ## ids van dingen die er even niet zijn: geen schaduw en geen spiegelbeeld in de achtergrond (erbij/_bouw.gd)
 
 var _kl := PackedInt32Array()
 var _laag := PackedByteArray()
@@ -540,6 +542,7 @@ func _plaat(naam: String, p: Dictionary) -> Art.Plaat:
 ## blok (false = je kunt erdoorheen lopen, of [x0, z0, x1, z1]), los (true/false: zelf kiezen of het ook als los ding
 ## in het spel komt; gewoonlijk gebeurt dat vanzelf als er een dier achterlangs kan).
 func zet(naam: String, x: float, z: float, opties := {}) -> void:
+	if "model/" + naam in zonder_dingen: return              # iets vasts dat er even niet is, met zijn schaduw (de wagon die nog moet komen)
 	opties = _op_hoogte(x, z, opties)
 	_spullen.append([naam, x, z, opties])
 	_schaduw_en_blok(naam, x, z, opties, opties.get("p", {}))
@@ -599,7 +602,9 @@ func ding(ding_id: String, naam: String, x: float, z: float, beeld := 1, opties 
 			platen[n] = Art.Plaat.new(q.img, q.dx, q.dy + gang[k])
 	var d := {"id": ding_id, "plaat": namen[0], "x": x, "z": z, "y": opties.get("y", 0), "d": opties.get("d", 0),
 		"ver": opties.get("ver", false), "beeld": namen if opties.get("lus", true) or dn > 0 else [namen[0]], "ms": opties.get("ms", 120), "lus": opties.get("lus", true) and namen.size() > 1 or dn > 0}
+	if opties.has("ster"): d["ster"] = opties["ster"]          # een raam: daar hangt 's avonds het sterrenbeeld van het kind in
 	dingen.append(d)
+	if ding_id in zonder_dingen: return
 	if Jaar.nu != "" and ding_id in Jaar.regels.get("uit", []): return           # die is er nu niet: ook geen schaduw of spiegelbeeld
 	if opties.get("spiegel", dn > 0): _drijvers.append([naam, x, z, opties])
 	var pp := p0.duplicate()
@@ -611,6 +616,19 @@ func ding(ding_id: String, naam: String, x: float, z: float, beeld := 1, opties 
 ## Een extra beeldje voor een grapje (bijvoorbeeld een luikje dat opengaat), zonder het neer te zetten: "naam#k".
 func beeldje(als: String, naam: String, p := {}) -> void:
 	platen[als] = _plaat(naam, p)
+
+## Dezelfde plaat een paar pixels verder (px, naar rechts en omlaag), voor een ding dat ergens anders staat: kost geen beeld, alleen een naam.
+func verschoven(als: String, van: String, px: Vector2i) -> void:
+	aliassen[als] = [van, px]
+
+## De namen uit verschoven() bij de rechthoeken van een atlas; bak.gd roept dit aan.
+func met_aliassen(rechthoeken: Dictionary) -> Dictionary:
+	for n: String in aliassen:
+		var q: Dictionary = rechthoeken[aliassen[n][0]].duplicate()
+		q.dx += aliassen[n][1].x
+		q.dy += aliassen[n][1].y
+		rechthoeken[n] = q
+	return rechthoeken
 
 ## Iets helemaal vooraan (takken, hoog gras), in schermpixels; het valt over de dieren heen. Komt in voor.png.
 func vooraan(naam: String, px: int, py: int, p := {}) -> void:
@@ -960,6 +978,7 @@ func _wandschaduw(pl: Art.Plaat, p: Vector2i) -> void:
 			_kl[i] = Art._donker(_kl[i], Vector3(0.88, 0.86, 0.92))
 
 const AVONDTINT := Vector3(0.50, 0.59, 0.86)
+var tint := AVONDTINT            ## een plek mag in bouw() een andere kleur donker kiezen (het hol: bruin); komt in plek.json en het spel doet hem na
 
 var _gloei := {}
 
@@ -974,7 +993,7 @@ func _avondkleur(c: int, x: int, y: int) -> int:
 		for k in Palet.GLOEI:
 			for f in [Art._licht(Art.rgb(k), Art.P_TOP), Art._donker(Art.rgb(k), Art.P_RECHTS), Art._donker(Art.rgb(k), Art.P_LINKS), Art.rgb(k)]: _gloei[f] = true
 	if _gloei.has(c): return c
-	var d := Art._donker(c, AVONDTINT) + 0x0A0818
+	var d := Art._donker(c, tint) + 0x0A0818
 	var t := 0.0
 	var warm := Palet.LICHT_D
 	for l in lichtjes:

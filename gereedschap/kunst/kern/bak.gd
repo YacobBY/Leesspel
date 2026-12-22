@@ -49,15 +49,16 @@ static func plek(id: String, uit: String) -> void:
 	if not p.platen.is_empty():
 		var at := Teken.atlas(p.platen)
 		Teken.bewaar(at[0], uit + "/dingen.png")
-		_schrijf(uit + "/dingen.json", {"platen": at[1]})
+		_schrijf(uit + "/dingen.json", {"platen": p.met_aliassen(at[1])})
 	var j := {"id": id, "naam": geg.get("naam", id), "gebied": geg.get("gebied", ""), "binnen": geg.get("binnen", false),
 		"maat": [p.b, p.h], "oorsprong": [p.o.x, p.o.y], "geluid": geg.get("geluid", ""), "vloer": geg.get("vloer", []),
 		"staan": geg.get("staan", {}), "uitgangen": geg.get("uitgangen", []), "blok": _blokken(p.blok, geg.get("vloer", [])),
 		"dingen": p.dingen, "grapjes": geg.get("grapjes", []), "verstop": geg.get("verstop", [])}
+	if geg.has("eigen_zit"): j["eigen_zit"] = geg.eigen_zit             # staplekken die dicht bij een andere mogen liggen (kern/keur.mjs)
 	if av != null:
 		var li := []
 		for l in av.lichtjes: li.append([l[0].x, l[0].y, l[1]] + ([] if l[2] == Bouw.Palet.LICHT_D else ["#" + (l[2] as Color).to_html(false)]))
-		j["avond"] = {"tint": [Bouw.AVONDTINT.x, Bouw.AVONDTINT.y, Bouw.AVONDTINT.z], "lichtjes": li}
+		j["avond"] = {"tint": [snappedf(av.tint.x, 0.01), snappedf(av.tint.y, 0.01), snappedf(av.tint.z, 0.01)], "lichtjes": li}
 	_schrijf(uit + "/plek.json", j)
 	# staat de loopvloer overal op hoogte 0, en niet in het water?
 	var scheef := []
@@ -106,7 +107,7 @@ static func jaar(id: String, uit: String) -> void:
 	z.naar_voren(geg.get("vloer", []), zav)
 	var vel: Array = Teken.atlas(z.platen) if not z.platen.is_empty() else [null, {}]
 	zomer["dingen"] = vel[0]
-	_schrijf(uit + "/zomer.json", {"platen": vel[1]})                 # de rechthoeken waar dit op past; keur.sh jaar vergelijkt ze met die in het spel
+	_schrijf(uit + "/zomer.json", {"platen": z.met_aliassen(vel[1])})                 # de rechthoeken waar dit op past; keur.sh jaar vergelijkt ze met die in het spel
 	var weg := {}
 	for j: String in Jaar.ALLE:
 		Jaar.zet(j, map, geg.get("binnen", false))

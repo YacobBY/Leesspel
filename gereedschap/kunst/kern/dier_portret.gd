@@ -34,8 +34,10 @@ static func maak_dier(id: String, o := {}) -> Image:
 	p.gevoel = str(o.get("gevoel", "neutraal"))
 	p.mond = int(o.get("mond", 0))
 	p.dicht = bool(o.get("dicht", false))
+	p._in_slaap()
 	p.oor = STAND[p.gevoel]["oor"]
 	p.open_ = ([3.0, 6.0, 8.5] if p.gevoel == "lacht" else [0.0, 3.5, 7.0])[p.mond]
+	if p.slaapt: p.open_ = [0.0, 1.8, 3.4][p.mond]
 	p._bouw([p.kleren], float(STAND[p.gevoel]["dy"]))
 	return p.d.beeld()
 

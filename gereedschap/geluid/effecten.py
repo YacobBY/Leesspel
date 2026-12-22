@@ -13,9 +13,10 @@ LUIDHEID = {"knop": -30.0, "grap": -23.0, "dier": -23.0, "ding": -24.0, "natuur"
 SCHERP = {False: -28.0, True: -30.5}          # LUFS in 2,5 tot 6 kHz; strenger voor een toon (True) dan voor geruis
 LIJST = {}          # naam -> (soort, uitleg, keer, functie)
 
-def klank(naam, soort, uitleg, keer=1):
+def klank(naam, soort, uitleg, keer=1, pak=None):
     def zet(f):
         assert naam not in LIJST, naam
+        if pak: PAK["geluid/" + naam] = pak
         LIJST[naam] = (soort, uitleg, keer, f)
         return f
     return zet

@@ -15,7 +15,8 @@ LAP = 1.5
 LUID = -24.0
 LIJST = {}          # naam -> (uitleg, ronde in s, functie van toeval en duur, LUFS)
 
-def laag(naam, uitleg, ronde=9.0, zachter=0.0):
+def laag(naam, uitleg, ronde=9.0, zachter=0.0, pak=None):
+    if pak: PAK["sfeer/" + naam] = pak
     def zet(f): LIJST[naam] = (uitleg, ronde, f, LUID - zachter); return f
     return zet
 
@@ -141,5 +142,5 @@ def _(r, D):
     return strooi(uit, r, 0.4, lambda: filter_(F.LIJST["krak"][3](r), 'low', 1300, 1), 0.06, 0.22)
 @laag("sneeuw", "sneeuw dempt alles", 9.0, 6.0)
 def _(r, D): return ruis(D, r, 280, 1200, -4) * traag(r, D, 0.6, 1, 2)
-@laag("regen", "regen op de bladeren", 11.0)
+@laag("regen", "regen op de bladeren", 9.0)
 def _(r, D): return strooi(0.4 * ruis(D, r, 500, 3000, -3) * traag(r, D, 0.8, 1), r, 40, lambda: F.tikje(r, 0.008, 700, 3000), 0.05, 0.4)

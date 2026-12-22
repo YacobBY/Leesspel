@@ -6,6 +6,7 @@ const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
+const Helm := preload("res://kern/mol_helm.gd")
 const Ruis := preload("res://kern/ruis.gd")
 
 const INKT := Color("#5B4A55")
@@ -663,8 +664,9 @@ static func mol(p := {}) -> Array:
 		Vorm.oog(m, 6 + y + int(k >= 6), z - signi(z), 2 if k != 5 else 1)
 	if k >= 3:
 		for z in [-7, 5]: Vorm.bx(m, 3, 4 + (1 if k == 5 else 0), z, 3, 2, 3, Palet.ROZE[1])
-	# de hoed, met aan de achterkant het netje van de imker
-	var o := y + 1
+	# de hoed over zijn helm, met aan de achterkant het netje van de imker
+	Helm.vox(m, -0.4, 10 + y, 0, 4.4, false)
+	var o := y + 4
 	Vorm.cil(m, 0, 9 + o, 0, 5.6, 1, Palet.ZAND[1])
 	Vorm.cil(m, 0, 10 + o, 0, 3.6, 3, Palet.ZAND[1])
 	Vorm.cil(m, 0, 10 + o, 0, 3.8, 1, HONING[3])
@@ -672,7 +674,7 @@ static func mol(p := {}) -> Array:
 		for x in range(-7, 8):
 			for z in range(-7, 8):
 				var a := Vector2(x, z).length()
-				if a > 4.8 and a <= 5.7 and (x < 1 or z < -4) and posmod(h + x - z, 2) == 0: m.append({"x": x, "y": h + o, "z": z, "k": Palet.WITHOUT[1]})
+				if a > 4.8 and a <= 5.7 and (x < 0 or z < -5) and posmod(h + x - z, 2) == 0 and a > (5.5 if h < 7 else 0.0) - 0.7: m.append({"x": x, "y": h + o, "z": z, "k": Palet.WITHOUT[1]})
 	if k >= 6: _bij(m, 0, 15.5 + o + int(k == 7), 0, {"dik": 1.0, "oog": "open", "vleugel": int(k == 7), "mond": true})
 	if k == 4: m = Vorm.draai(m)
 	for q in m: if q["y"] >= 4: v.append(q)

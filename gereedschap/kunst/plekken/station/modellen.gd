@@ -629,12 +629,12 @@ static func kermisbord(p := {}) -> Art.Plaat:
 			img.set_pixel(px, py, c)
 	return _samen([[Art.bak(_bordvorm(p)), 0, 0], [Art.Plaat.new(img, -26, -32), -6, 3 - 28]])
 
-## Drie ballonnen aan touwtjes, 4 beeldjes.
+## Drie ballonnen aan touwtjes, 4 beeldjes. n: 2 = er is er een weg.
 static func ballonnen(p := {}) -> Art.Plaat:
 	var t := int(p.get("beeld", 0)) / 4.0 * TAU
 	var img := Image.create_empty(64, 60, false, Image.FORMAT_RGBA8)
 	var lijst: Array = []
-	for i in 3:
+	for i in int(p.get("n", 3)):
 		var kl: Array = [Palet.ROZE, Palet.BLAUW, Palet.GEEL][i]
 		var m := Vector2([-13, 1, 15][i] + sin(t + i) * 1.5, [-20, -33, -18][i] + cos(t + i * 2) * 1.2).round()
 		for j in 40:
@@ -645,4 +645,5 @@ static func ballonnen(p := {}) -> Art.Plaat:
 		Vorm.ell(v, 2, 7, 0, 1.5, 1.5, 1.5, kl[0], {"e": 2.2})
 		Vorm.bx(v, 0, 0, 0, 1, 1, 1, kl[3])
 		lijst.append([Art.bak(v), int(m.x), int(m.y)])
+	if lijst.size() < 3: return _samen([[Art.Plaat.new(img, -32, -58), 0, 0], lijst[0], lijst[1]])
 	return _samen([[Art.Plaat.new(img, -32, -58), 0, 0], lijst[0], lijst[2], lijst[1]])

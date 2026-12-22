@@ -16,6 +16,7 @@ const ROLLEN := {
 	"vos@speler": {"vacht": "vos_pool", "doet": "speler"},
 	"muis@komma": {"doet": "maatje"},
 	"gans@dons": {"trek": ["wimper", "blos"]},
+	"gans@dons_bril": {"trek": ["wimper", "blos"]},                          # aflevering 6, de ochtend erna: haar bril op haar neus
 	"kangoeroe@bakker": {"trek": ["blos"], "doet": "bakker"},
 	"hond@postbode": {"trek": ["vlek", "sproet", "tong"]},
 	"vos@schipper": {"trek": ["baard", "wenkbrauw", "grijs"]},
@@ -24,7 +25,7 @@ const ROLLEN := {
 	# voor de andere plekken: elk een eigen vacht en gezicht
 	"poes@molenaar": {"vacht": "poes_wit", "trek": ["wenkbrauw", "effen"], "doet": "weinig"},
 	"vos@boswachter": {"vacht": "vos_zilver", "trek": ["wenkbrauw", "bles"], "doet": "weinig"},
-	"uil@sterrenkijker": {"doet": "weinig"},
+	"uil@sterrenkijker": {"doet": "dut"},
 	"kangoeroe@kermisbaas": {"vacht": "kangoeroe_grijs", "trek": ["krulsnor"], "doet": "weinig"},
 	"hond@stationschef": {"vacht": "hond_zwart", "trek": ["snor", "bles"], "doet": "weinig"},
 	"konijn@schatzoeker": {"vacht": "konijn_grijs", "trek": ["vlek", "tand"], "doet": "weinig"},
@@ -49,6 +50,8 @@ const WEINIG := ["rust", "knipper", "loopA", "loopM", "loopB", "praatA", "wuifA"
 const BAKKER := ["kwispelA", "kwispelB", "blijA", "blijB", "sjokA", "sjokB", "draagtA", "draagtM", "draagtB", "snuif", "hap1", "hap2"]
 ## Een bijfiguur heeft van achteren (richting 1 en 2) alleen deze; Platen.dier pakt bij de rest vanzelf `rust`.
 const ACHTER := ["rust", "knipper", "loopA", "loopM", "loopB", "kijk", "praatA", "draagt"]
+## Tuur valt midden in een zin in slaap: doe("dut").
+const DUT := ["dutA", "dutB"]
 const BUIDEL := ["buidelA", "buidelM", "buidelB"]
 const EXTRA := {"kangoeroe": BUIDEL, "gans": ["fladderA", "fladderB"], "uil": ["fladderA", "fladderB", "vliegA", "vliegB"], "vogel": ["fladderA", "fladderB", "vliegA", "vliegB"]}
 ## Andere namen voor dezelfde plaat.
@@ -71,6 +74,6 @@ static func alles() -> Array:
 	for n: String in ROLLEN:
 		var r: Dictionary = ROLLEN[n]
 		var q := n.split("@")
-		var h: Array = {"speler": SPELER, "maatje": MAAT, "weinig": WEINIG, "bakker": BIJ + BAKKER + BUIDEL}.get(r.get("doet", ""), BIJ)
+		var h: Array = {"speler": SPELER, "maatje": MAAT, "weinig": WEINIG, "bakker": BIJ + BAKKER + BUIDEL, "dut": BIJ + DUT}.get(r.get("doet", ""), BIJ)
 		uit.append([n, q[0], q[1], r.get("vacht", ""), r.get("trek", []), h, h if r.get("doet", "") in ["speler", "maatje"] else ACHTER])
 	return uit

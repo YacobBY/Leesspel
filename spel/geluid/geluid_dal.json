@@ -1,0 +1,41 @@
+{
+ "geluiden": {
+  "lampjes": [
+   "grap",
+   1
+  ]
+ },
+ "sfeer": {
+  "regen": 9.0
+ },
+ "muziek": {},
+ "plekken": {
+  "wagon": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "vogel",
+    "blaadjes",
+    "vleugels"
+   ]
+  }
+ },
+ "weer": {
+  "regen": {
+   "sfeer": "regen",
+   "los": [
+    "druppel",
+    "druppel",
+    "plonsje"
+   ]
+  }
+ },
+ "zonder_trein": {
+  "station": "weide"
+ },
+ "bestanden": [
+  "lampjes.ogg",
+  "sfeer/regen.ogg"
+ ]
+}

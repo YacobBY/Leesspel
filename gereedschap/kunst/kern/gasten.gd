@@ -236,6 +236,8 @@ const POSE_EXTRA := {
 	"sjouwA":   {"hx": 1, "hy": -1, "oor": "rust", "staart": "l", "mond": 0, "oog": 0, "stap": 1, "zit": 0, "lig": 0, "last": 1},
 	"sjouwM":   {"zweef": 1, "hx": 1, "hy": 0, "oor": "rust", "staart": "mid", "mond": 0, "oog": 0, "stap": 0, "zit": 0, "lig": 0, "last": 1},
 	"sjouwB":   {"hx": 1, "hy": -1, "oor": "rust", "staart": "r", "mond": 0, "oog": 0, "stap": 2, "zit": 0, "lig": 0, "last": 1},
+	"dutA":     {"hx": 0, "hy": -2, "oor": "hang", "staart": "laag", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 0, "dut": 1},
+	"dutB":     {"hx": 1, "hy": -4, "oor": "hang", "staart": "laag", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 0, "dut": 2},
 	"slaaptA":  {"hx": 0, "hy": -3, "oor": "hang", "staart": "laag", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 1},
 	"slaaptB":  {"hx": 0, "hy": -3, "oor": "hang", "staart": "laag", "mond": 0, "oog": 3, "stap": 0, "zit": 0, "lig": 1, "adem": 1},
 	# alleen de kangoeroe: iets uit de buidel halen en er weer in stoppen (A M B M A)

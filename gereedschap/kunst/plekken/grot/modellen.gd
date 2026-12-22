@@ -5,6 +5,7 @@ const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
+const Helm := preload("res://kern/mol_helm.gd")
 const Ruis := preload("res://kern/ruis.gd")
 
 const OOG := Color("#4A3F47")
@@ -525,12 +526,15 @@ static func _mol(img: Image, x: int, y: int, k: int) -> void:
 		_streep(img, Vector2(x + 4, y - 24), Vector2(x + 8, y - 25), LIJN)
 		_vlakje(img, x - 2, y - 14, 5, 3, Color("#8A4A60"))
 		_vlakje(img, x - 1, y - 12, 3, 1, Palet.ROZE[3])
-	# slaapmuts, de punt valt opzij
+	# onder de slaapmuts zit zijn helm; de punt van de muts valt opzij
+	Helm.px(img, x + 0.5, y - 24, 11.0, 0.45)
+	y -= 4
 	_veel(img, [Vector2(x - 10, y - 25), Vector2(x - 5, y - 35), Vector2(x + 6, y - 36), Vector2(x + 14, y - 27), Vector2(x + 10, y - 25)], Palet.ROOD[2])
 	for q in [[-7, -30, 15], [-4, -33, 11]]: _vlakje(img, x + q[0], y + q[1], q[2], 2, Palet.WITHOUT[0])
 	_vlakje(img, x - 11, y - 27, 23, 4, LIJN)
 	_vlakje(img, x - 10, y - 26, 21, 2, Palet.WITHOUT[0])
 	_bol(img, x + 14, y - 23, 3, 3, [WIT, WIT, Palet.WITHOUT[2]])
+	y += 4
 	if k == 3:                                          # kaars op een schoteltje
 		_bol(img, x - 11, y - 9, 3, 2.6, vm)
 		_vlakje(img, x - 17, y - 12, 9, 3, LIJN)

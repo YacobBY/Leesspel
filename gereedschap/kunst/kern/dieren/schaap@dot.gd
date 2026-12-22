@@ -1,0 +1,102 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends "res://kern/dieren/schaap.gd"
+## DOT, de zus van Wolle, boven op de berg: zelfde lijf, maar lichtgrijze wol, een donkergrijze kop en poten, en alles netjes. Ze staat breed. Op haar
+## kop een rode gebreide muts met een omslag en een witte pluim, en daarin twee naalden, recht naast elkaar. Geen draad en geen bol: die liggen in de mand.
+## Alleen bij doe("brei") heeft ze ze voor: ze breit rood met wit, voor de schoorsteen. Zelfde houdingen als Wolle (ook brei1 en brei2).
+
+const GRIJS := [Color("#EFEEF2"), Color("#DCDBE3"), Color("#C1BFCE"), Color("#A3A0B6")]
+const KOP := [Color("#8E8C99"), Color("#777582"), Color("#63616F"), Color("#524F5E")]
+const POOT := [Color("#716F7E"), Color("#615F6D"), Color("#524F5E"), Color("#444150")]
+const HOEFJE := [Color("#565363"), Color("#484554"), Color("#3E3B49"), Color("#363340")]
+const OORTJE := [Color("#777582"), Color("#676573"), Color("#575463"), Color("#494655")]
+const MUTS := [Color("#F08C7C"), Color("#DF6B62"), Color("#C25156"), Color("#9E434F")]
+const MUTS2 := [Color("#E27468"), Color("#CB5A58"), Color("#AC474F"), Color("#8E3C49")]
+const OMSLAG := [Color("#F8AFA0"), Color("#EC8478"), Color("#CF605F"), Color("#A94A54")]
+const PLUIM := [Color("#FFFFFF"), Color("#F8F3EE"), Color("#E4D9E2"), Color("#CBBDD0")]
+const KNOP := Color("#7FA3D8")
+const EIGEN_DAS := [Color("#DF6B62"), Color("#FFF6EA"), Color("#DF6B62"), Color("#FFF6EA"), Color("#DF6B62"), Color("#FFF6EA")]
+
+func gegevens() -> Dictionary:
+	var g := super()
+	g["kleuren"] = {"b": Color("#7F7D8A"), "d": Color("#676573"), "e": Color("#DDA3AC"), "l": Color("#9C9AA8"), "h": Color("#484554"),
+		"w": Color("#E6E5EB"), "g": MUTS[1], "s": KNOP}
+	g["plek"] = "sneeuwtop"
+	return g
+
+func krul(x: float, y: float, z: float, r: float, o := {}) -> void:
+	var rij: Array = o.get("rij", WOL)
+	super(x, y, z, r, o.merged({"rij": {WOL: GRIJS, SNOET: KOP, BEEN: POOT, HOEF: HOEFJE, OOR: OORTJE}.get(rij, rij)}, true))
+
+## Breed: elke poot een eindje naar buiten, en recht eronder.
+func _poten(brei: int) -> void:
+	if brei:
+		super(brei)
+		return
+	var duw := Gasten.duwen(int(p["stap"]))
+	for i in 4:
+		var x: float = [3.6, 15.4][i / 2] + int(duw[i]) * 2
+		if i == 3 and p.get("poot", 0) and not p.get("steiger", 0):
+			_arm(int(p["poot"]))
+			continue
+		var y := 1.0 if int(duw[i]) > 0 or p.get("zweef", 0) and i in [0, 3] else 0.0
+		var z: float = [4.2, 10.8][i % 2]
+		for h in 5: krul(x + 1, y + 2.6 + h * 1.5, z, 1.5, {"groep": "poot", "rij": BEEN})
+		krul(x + 1.2, y + 0.9, z, 1.8, {"groep": "poot", "rij": HOEF})
+
+## De kop van Wolle met minder kuif, en daar de muts overheen.
+func _kop() -> void:
+	super()
+	var x := 22.4 + hx
+	var y := 17.0 + hy
+	if p.get("poot", 0) == 1: y += 1.6
+	if p.get("brei", 0):
+		x -= 2.0
+		y -= 3.0
+	krullen = krullen.filter(func(k: Dictionary) -> bool: return k["groep"] != "kop")
+	for q in [[-4.0, 1.6, 0.0, 3.6], [-3.0, 2.2, -2.8, 2.6], [-3.0, 2.2, 2.8, 2.6]]: krul(x + q[0], y + q[1], 7.5 + q[2], q[3], {"groep": "kop"})
+	var c := Vector3(x - 1.3, y + 5.6, 7.5)
+	krul(c.x, c.y + 1.3, c.z, 4.35, {"groep": "muts", "rij": MUTS, "hoog": 0.95})
+	krul(c.x - 0.3, c.y + 3.0, c.z, 3.7, {"groep": "muts", "rij": MUTS, "hoog": 0.9})
+	for i in 16:                                      # de omslag: ribbels om en om
+		var a := TAU * i / 16.0
+		krul(c.x + cos(a) * 4.0, c.y - 0.9, c.z + sin(a) * 4.2, 1.3, {"groep": "omslag", "rij": OMSLAG if i % 2 else MUTS2, "hoog": 1.35})
+	krul(c.x - 0.5, c.y + 7.4, c.z, 2.3, {"groep": "pluim", "rij": PLUIM})
+	for q in v: if q.get("merk", []) == ["pen"]: v.erase(q); break
+	v.append({"x": roundi(c.x), "y": roundi(c.y + 1.4), "z": 11, "k": C["w"], "merk": ["pen"]})
+
+func ankers() -> Dictionary:
+	var a := super()
+	a["kop"] = [21 + hx, 27 + hy, 4.4, 5.0]
+	a["hoed"] = 27 + hy
+	return a
+
+func _das(lang: int) -> Array:
+	return super(lang).map(func(q: Dictionary) -> Dictionary: return q.merged({"k": EIGEN_DAS[DAS.find(q["k"])]}, true) if DAS.find(q["k"]) != 1 else q.merged({"k": EIGEN_DAS[1]}, true))
+
+func plaat(naam: String, rot: int) -> Art.Plaat:
+	var m := _bouw(naam)
+	p = houding(naam)
+	hx = int(p["hx"])
+	hy = int(p["hy"])
+	var brei := int(p.get("brei", 0))
+	var lijst := krullen.map(func(k: Dictionary) -> Dictionary: return {"c": m["merken"][k["m"]] + k["rest"], "r": k["r"], "groep": k["groep"],
+		"rij": OORTJE if rot in [1, 2] and k["rij"] == ROZE else k["rij"]})
+	var bal := _bal()
+	if brei: lijst.append(bal)
+	var bak := Doek3.new(rot, Maat.punt(Vector3(Art.DIER_ANKER.x, 0, Art.DIER_ANKER.y)))
+	if brei: bak.voxels(_das(brei))
+	bak.bollen(lijst)
+	bak.lijn_om()
+	if brei: bak.draad_diep([bal["c"] + Vector3(0, 1.6, 0), Vector3(5, 3.4, 13.4), Vector3(13, 5.2, 11.6), m["merken"]["handen"]], MUTS[2])
+	if rot in [0, 3]: _gezicht(bak, m["merken"])
+	if not brei: _naalden(bak, bak.punt(m["merken"]["pen"]), 1 if rot in [0, 2] else -1)
+	elif rot in [0, 3]:
+		var h := bak.punt(m["merken"]["handen"])
+		var t := 2 if p.get("tik", 0) else 0
+		bak.pen(h + Vector2i(1, -3 - t), h + Vector2i(11, 4 - t), KNOP)
+		bak.pen(h + Vector2i(-1, -5 + t), h + Vector2i(-11, 2 + t), KNOP)
+	return bak.plaat()
+
+## Twee gelijke naalden, netjes naast elkaar in de omslag.
+func _naalden(bak: Doek3, k: Vector2i, s: int) -> void:
+	for i in 2: bak.pen(k + Vector2i(s * (0 - i * 5), 2 + i), k + Vector2i(s * (-5 - i * 5), -12 + i), KNOP)

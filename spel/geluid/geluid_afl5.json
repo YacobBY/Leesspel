@@ -1,0 +1,123 @@
+{
+ "geluiden": {
+  "noot_l": [
+   "dier",
+   1
+  ],
+  "noot_m": [
+   "dier",
+   1
+  ],
+  "noot_h": [
+   "dier",
+   1
+  ],
+  "pff": [
+   "grap",
+   1
+  ],
+  "lelie_tik": [
+   "ding",
+   1
+  ],
+  "bus_boert": [
+   "grap",
+   1
+  ],
+  "gat_echo": [
+   "grap",
+   1
+  ],
+  "wol_zoef": [
+   "grap",
+   1
+  ],
+  "pot_niest": [
+   "grap",
+   1
+  ],
+  "koord_klik": [
+   "ding",
+   2
+  ],
+  "eerste_drup": [
+   "natuur",
+   1
+  ],
+  "raket_weg": [
+   "grap",
+   1
+  ],
+  "sop_bruist": [
+   "grap",
+   1
+  ],
+  "brief_land": [
+   "natuur",
+   2
+  ]
+ },
+ "sfeer": {},
+ "muziek": {
+  "koor": {
+   "duur": 12.86,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  }
+ },
+ "plekken": {
+  "wagon": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "vogel",
+    "blaadjes",
+    "vleugels"
+   ]
+  },
+  "moeras": {
+   "grond": "water",
+   "sfeer": "moeras",
+   "los": [
+    "plonsje",
+    "bubbel",
+    "druppel"
+   ]
+  }
+ },
+ "weer": {
+  "post": {
+   "los": [
+    "brief_land",
+    "papier",
+    "vogel"
+   ]
+  }
+ },
+ "zonder_trein": {},
+ "bestanden": [
+  "noot_l.ogg",
+  "noot_m.ogg",
+  "noot_h.ogg",
+  "pff.ogg",
+  "lelie_tik.ogg",
+  "bus_boert.ogg",
+  "gat_echo.ogg",
+  "wol_zoef.ogg",
+  "pot_niest.ogg",
+  "koord_klik_1.ogg",
+  "koord_klik_2.ogg",
+  "eerste_drup.ogg",
+  "raket_weg.ogg",
+  "sop_bruist.ogg",
+  "brief_land_1.ogg",
+  "brief_land_2.ogg",
+  "muziek/koor_a.ogg",
+  "muziek/koor_b.ogg",
+  "muziek/koor_c.ogg"
+ ]
+}

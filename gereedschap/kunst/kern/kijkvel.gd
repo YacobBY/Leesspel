@@ -191,6 +191,7 @@ func _plek(achter: Image, voor: Image, met: bool, avond := false) -> Image:
 func _tint(q: Image, hoek: Vector2i) -> Image:
 	if avondlicht == null:
 		avondlicht = Bouw.new()
+		avondlicht.tint = Vector3(j.avond.tint[0], j.avond.tint[1], j.avond.tint[2])
 		for l in j.avond.lichtjes: avondlicht.lichtjes.append([Vector2i(l[0], l[1]), l[2], Color(l[3]) if l.size() > 3 else Bouw.Palet.LICHT_D])
 	return avondlicht.uitsnede(Art.Plaat.new(q, 0, 0), hoek).img
 

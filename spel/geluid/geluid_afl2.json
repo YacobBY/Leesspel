@@ -1,0 +1,103 @@
+{
+ "geluiden": {
+  "lijn_bobbel": [
+   "grap",
+   2
+  ],
+  "lijn_aan": [
+   "ding",
+   1
+  ],
+  "hoorn_hapert": [
+   "ding",
+   1
+  ],
+  "hoorn_zucht": [
+   "ding",
+   1
+  ],
+  "steen_in_hoorn": [
+   "ding",
+   1
+  ],
+  "kleurgolf": [
+   "natuur",
+   1
+  ],
+  "boom_til": [
+   "ding",
+   1
+  ],
+  "rem_los": [
+   "ding",
+   1
+  ],
+  "wagon_rolt": [
+   "ding",
+   1
+  ],
+  "kwast": [
+   "ding",
+   1
+  ],
+  "bladvlaag": [
+   "natuur",
+   1
+  ]
+ },
+ "sfeer": {
+  "herfst": 9.0
+ },
+ "muziek": {
+  "stoomwals": {
+   "duur": 13.85,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  }
+ },
+ "plekken": {
+  "wagon": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "vogel",
+    "bladvlaag",
+    "vleugels"
+   ]
+  }
+ },
+ "weer": {
+  "blad": {
+   "sfeer": "herfst",
+   "los": [
+    "bladvlaag",
+    "vogel",
+    "blaadjes",
+    "windvlaag"
+   ]
+  }
+ },
+ "zonder_trein": {},
+ "bestanden": [
+  "lijn_bobbel_1.ogg",
+  "lijn_bobbel_2.ogg",
+  "lijn_aan.ogg",
+  "hoorn_hapert.ogg",
+  "hoorn_zucht.ogg",
+  "steen_in_hoorn.ogg",
+  "kleurgolf.ogg",
+  "boom_til.ogg",
+  "rem_los.ogg",
+  "wagon_rolt.ogg",
+  "kwast.ogg",
+  "bladvlaag.ogg",
+  "sfeer/herfst.ogg",
+  "muziek/stoomwals_a.ogg",
+  "muziek/stoomwals_b.ogg",
+  "muziek/stoomwals_c.ogg"
+ ]
+}

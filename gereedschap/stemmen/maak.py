@@ -51,13 +51,14 @@ def maak_woorden(S, M, T, anker, E):
     K = {r["id"]: [] for r in T}; op = {r["id"]: r for r in T}; af = set(); keer = {i: 0 for i in K}
     def sluit(i):
         af.add(i); k = K[i]; b = max(k, key=lambda q: (q["tiny"] == 0, q["punt"])); u = bewaar(op[i], b, pogingen=keer[i], eerste=None, tiny1=b["tiny"], tijden=[[0, round(1000 * b["duur"])]])
-        if len(af) % 25 == 0: print(f"  {len(af)}/{len(T)} woorden", flush=True)
+        if (len(af) - len(hulp)) % 25 == 0: print(f"  {len(af) - len(hulp)}/{len(T)} woorden", flush=True)
+    hulp = {"hulp/" + w: T[0] | dict(tekst=w) for w in ("huis", "kaas", "wind", "fles")}; op |= hulp; af |= set(hulp); keer |= dict.fromkeys(hulp, 0)       # duidelijke buren voor wie lastig is
     for ronde in range(MAX_LOS):
         rest = sorted(i for i in K if i not in af); np.random.default_rng(ronde).shuffle(rest)
         if not rest: break
-        vul = [i for i in K if i not in rest]                                                     # te weinig over voor een rijtje: doe er bekende woorden bij
-        for n in range(0, len(rest), 4):
-            rij = rest[n:n + 4]; rij += [x for x in np.random.default_rng(n + ronde).permutation(vul or list(K)) if x not in rij][:4 - len(rij)]
+        stap = 4 if ronde < 6 else 1                                                              # wat dan nog niet lukt krijgt een rijtje met alleen duidelijke buren
+        for n in range(0, len(rest), stap):
+            rij = rest[n:n + stap]; rij += [str(x) for x in np.random.default_rng(n + ronde).permutation(list(hulp))][:4 - len(rij)]; p = 1 + ronde % 2; rij = rij if stap > 1 else rij[1:1 + p] + rij[:1] + rij[1 + p:]
             los = lambda i: UITSPRAAK["los"].get(op[i]["tekst"], op[i]["tekst"]) if ronde % 2 else op[i]["tekst"]
             tekst = " ".join(spreek(los(i))[0].upper() + spreek(los(i))[1:] + "." for i in rij); w = S.zeg(tekst, anker, FIGUREN[op[rij[0]]["wie"]]["anker"], 40 + ronde * 100 + n % 97)
             for i in rij: keer[i] += 1

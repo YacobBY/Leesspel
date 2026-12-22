@@ -1,0 +1,57 @@
+{
+ "id":"hol",
+ "naam":"Het hol",
+ "gebied":"diep",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,138],
+ "geluid":"hol",
+ "vloer":[[23,63],[23,46],[31,32],[44,23],[60,19],[76,19],[90,27],[100,40],[105,54],[106,72],[102,88],[93,101],[80,114],[64,114],[44,102],[29,85]],
+ "staan":{"speler":[57,89,0],"maatje":[68,109,0],"gast":[36,68,0],"lamp":[100,47,3],"rug":[100,79,3],"steen":[80,44,0]},
+ "uitgangen":[
+  {"id":"tunnel","naar":"tunnel","vlak":[22,142,48,70],"loop":[26,64],"richting":"deur"}
+ ],
+ "blok":[[25,38,49,61],[25,77,53,112],[56,53,81,73],[91,92,104,108]],
+ "dingen":[
+  {"id":"bed_tekening","plaat":"tekening#0","x":-1.75,"z":59.75,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false},
+  {"id":"lichtje","plaat":"kaarsnis#0","x":-28.5,"z":32.5,"y":0,"d":0,"ver":true,"beeld":["kaarsnis#0","kaarsnis#1","kaarsnis#2","kaarsnis#3"],"ms":320,"lus":true},
+  {"id":"planken","plaat":"planken#0","x":15.5,"z":34.5,"y":0,"d":0,"ver":true,"beeld":["planken#0"],"ms":120,"lus":false},
+  {"id":"mooiste","plaat":"mooiste_koek#0","x":-17.75,"z":-4.25,"y":0,"d":0,"ver":true,"beeld":["mooiste_koek#0"],"ms":120,"lus":false},
+  {"id":"bezem","plaat":"bezem#0","x":-31.75,"z":-2.25,"y":0,"d":0,"ver":true,"beeld":["bezem#0"],"ms":120,"lus":false},
+  {"id":"kast","plaat":"kast#0","x":35.75,"z":17.25,"y":0,"d":0,"ver":true,"beeld":["kast#0"],"ms":120,"lus":false},
+  {"id":"haak_1","plaat":"haak_leeg#0","x":-1.5,"z":-6.5,"y":0,"d":0,"ver":true,"beeld":["haak_leeg#0"],"ms":120,"lus":false,"vlak":[129,124,33,33]},
+  {"id":"haak_2","plaat":"haak_leeg#0","x":6.5,"z":-14.5,"y":0,"d":0,"ver":true,"beeld":["haak_leeg#0"],"ms":120,"lus":false,"vlak":[161,124,33,33]},
+  {"id":"haak_3","plaat":"haak_leeg#0","x":14.5,"z":9.5,"y":0,"d":0,"ver":true,"beeld":["haak_leeg#0"],"ms":120,"lus":false,"vlak":[129,156,33,33]},
+  {"id":"haak_4","plaat":"haak_leeg#0","x":22.5,"z":1.5,"y":0,"d":0,"ver":true,"beeld":["haak_leeg#0"],"ms":120,"lus":false,"vlak":[161,156,33,33]},
+  {"id":"haak_5","plaat":"haak_leeg#0","x":20.0,"z":-19.0,"y":0,"d":0,"ver":true,"beeld":["haak_leeg#0"],"ms":120,"lus":false,"vlak":[197,133,33,33]},
+  {"id":"blikje","plaat":"blikje#0","x":5.75,"z":-35.75,"y":0,"d":0,"ver":true,"beeld":["blikje#0"],"ms":120,"lus":false},
+  {"id":"putwand","plaat":"putwand#0","x":83.75,"z":16.25,"y":0,"d":0,"ver":true,"beeld":["putwand#0"],"ms":120,"lus":false},
+  {"id":"gat_dak","plaat":"gat_dak#0","x":-46.25,"z":-54.75,"y":0,"d":0,"ver":true,"beeld":["gat_dak#0"],"ms":120,"lus":false,"avond":"gat_dak#0"},
+  {"id":"theepot","plaat":"theepot#0","x":35.25,"z":50.25,"y":10,"d":2,"ver":false,"beeld":["theepot#0","theepot#1","theepot#2","theepot#3"],"ms":340,"lus":true},
+  {"id":"kopje2","plaat":"kopje#0","x":41.75,"z":45.25,"y":10,"d":3,"ver":false,"beeld":["kopje#0"],"ms":120,"lus":false},
+  {"id":"plankje","plaat":"plankje_letters#0","x":47.25,"z":31.75,"y":0,"d":0,"ver":false,"beeld":["plankje_letters#0"],"ms":120,"lus":false},
+  {"id":"bed","plaat":"bed#0","x":38.5,"z":93.5,"y":0,"d":0,"ver":false,"beeld":["bed#0"],"ms":120,"lus":false},
+  {"id":"zak","plaat":"zak_dicht#0","x":65.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["zak_dicht#0"],"ms":120,"lus":false},
+  {"id":"doos","plaat":"doos_dicht#0","x":96.25,"z":99.75,"y":0,"d":0,"ver":false,"beeld":["doos_dicht#0"],"ms":120,"lus":false},
+  {"id":"kap_los","plaat":"kap_los#0","x":122.5,"z":70.5,"y":0,"d":0,"ver":false,"beeld":["kap_los#0"],"ms":120,"lus":false},
+  {"id":"straal","plaat":"straal","x":0,"z":0,"y":0,"d":124,"ver":false,"beeld":["straal"],"ms":0,"lus":false,"avond":"straal@avond"},
+  {"id":"stofjes","plaat":"stofjes#0","x":-46.25,"z":-54.75,"y":0,"d":260,"ver":false,"beeld":["stofjes#0","stofjes#1","stofjes#2","stofjes#3"],"ms":420,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"theepot","ding":"theepot","geluid":"stoom","zin":"Pff. Ik trek nog. Niet storen.","doet":[{"schud":1},{"beeld":"theepot#4","ms":260},{"beeld":"theepot#5","ms":420},{"beeld":"theepot#6","ms":700},{"beeld":"theepot#0","ms":100}],"derde_zin":"Hij weet het niet. Sst.","derde":[{"schud":1},{"geluid":"klik"},{"beeld":"theepot#7","ms":450},{"geluid":"plonsje"},{"beeld":"theepot#8","ms":800},{"beeld":"theepot#9","ms":300},{"beeld":"theepot#8","ms":260},{"beeld":"theepot#9","ms":900},{"beeld":"theepot#7","ms":260},{"geluid":"klik"},{"beeld":"theepot#0","ms":100}]},
+  {"id":"gat_dak","ding":"gat_dak","geluid":"piep","zin":"Hallo daar beneden! Is er post?","doet":[{"beeld":"gat_dak#1","ms":420},{"beeld":"gat_dak#2","ms":260},{"beeld":"gat_dak#3","ms":260},{"beeld":"gat_dak#2","ms":260},{"beeld":"gat_dak#3","ms":1000},{"beeld":"gat_dak#1","ms":260},{"beeld":"gat_dak#0","ms":100}],"derde_zin":"Zo. Dus hier woont het tikje.","derde":[{"geluid":"krak"},{"beeld":"gat_dak#4","ms":500},{"beeld":"gat_dak#5","ms":700},{"geluid":"tok"},{"beeld":"gat_dak#6","ms":200},{"beeld":"gat_dak#5","ms":260},{"beeld":"gat_dak#6","ms":200},{"beeld":"gat_dak#5","ms":1100},{"beeld":"gat_dak#4","ms":260},{"deeltjes":"stof"},{"beeld":"gat_dak#0","ms":100}]},
+  {"id":"putwand","ding":"putwand","vlak":[232,88,38,150],"geluid":"klop","zin":"Wie woont er naast mijn zee?","doet":[{"beeld":"putwand#1","ms":130},{"beeld":"putwand#0","ms":260},{"geluid":"klop"},{"beeld":"putwand#1","ms":130},{"beeld":"putwand#0","ms":500},{"geluid":"druppel"},{"beeld":"putwand#2","ms":900},{"beeld":"putwand#0","ms":100}],"derde_zin":"Mag ik een klontje lenen, buur?","derde":[{"geluid":"klop"},{"beeld":"putwand#1","ms":160},{"geluid":"krak"},{"beeld":"putwand#2","ms":450},{"beeld":"putwand#3","ms":350},{"geluid":"plop"},{"beeld":"putwand#4","ms":500},{"beeld":"putwand#5","ms":280},{"beeld":"putwand#4","ms":280},{"beeld":"putwand#5","ms":900},{"beeld":"putwand#3","ms":220},{"beeld":"putwand#0","ms":100}]},
+  {"id":"bed","ding":"bed","geluid":"ritsel","zin":"Ik lag er het eerst.","doet":[{"beeld":"bed#1","ms":240},{"beeld":"bed#2","ms":240},{"beeld":"bed#1","ms":240},{"geluid":"plop"},{"beeld":"bed#3","ms":500},{"beeld":"bed#4","ms":1300},{"beeld":"bed#3","ms":260},{"beeld":"bed#0","ms":100}],"derde_zin":"Au. Dat is een hard woord.","derde":[{"beeld":"bed#3","ms":350},{"geluid":"schuiffluit_neer"},{"beeld":"bed#5","ms":140},{"beeld":"bed#6","ms":140},{"beeld":"bed#7","ms":140},{"beeld":"bed#8","ms":140},{"geluid":"bonk"},{"beeld":"bed#9","ms":600},{"beeld":"bed#10","ms":1500},{"beeld":"bed#7","ms":200},{"beeld":"bed#6","ms":200},{"beeld":"bed#5","ms":200},{"beeld":"bed#0","ms":100}]},
+  {"id":"kast","ding":"kast","geluid":"kraak","zin":"Vijf haakjes. Nul hoeden. Ik tel elke dag.","doet":[{"beeld":"kast#1","ms":260},{"beeld":"kast#2","ms":500},{"geluid":"kraak"},{"beeld":"kast#1","ms":260},{"beeld":"kast#0","ms":700}],"derde_zin":"Deze is van mij. Niet te leen.","derde":[{"beeld":"kast#3","ms":500},{"beeld":"kast#4","ms":600},{"geluid":"plop"},{"beeld":"kast#5","ms":900},{"beeld":"kast#6","ms":220},{"beeld":"kast#5","ms":220},{"beeld":"kast#6","ms":900},{"beeld":"kast#3","ms":300},{"beeld":"kast#0","ms":100}]},
+  {"id":"kap_los","ding":"kap_los","geluid":"zwiep","zin":"Ik ben een kap. Zonder lamp. Ook goed.","doet":[{"beeld":"kap_los#1","ms":160},{"beeld":"kap_los#2","ms":160},{"beeld":"kap_los#1","ms":160},{"geluid":"plof"},{"beeld":"kap_los#0","ms":100}],"derde_zin":"Ik ben een lamp. Let maar niet op mij.","derde":[{"beeld":"kap_los#2","ms":260},{"geluid":"piep"},{"beeld":"kap_los#3","ms":800},{"beeld":"kap_los#4","ms":200},{"beeld":"kap_los#3","ms":260},{"beeld":"kap_los#4","ms":200},{"beeld":"kap_los#3","ms":1200},{"geluid":"giechel"},{"beeld":"kap_los#2","ms":200},{"beeld":"kap_los#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_zak","x":73,"z":55,"y":0,"achter":"zak"},
+  {"id":"onder_tafel","x":45,"z":38,"y":0,"achter":"theepot"},
+  {"id":"bij_bed","x":47,"z":87,"y":0,"achter":""},
+  {"id":"bij_gang","x":38,"z":57,"y":0,"achter":""},
+  {"id":"onder_plank","x":26,"z":41,"y":0,"achter":""}
+ ],
+ "eigen_zit":["rug","steen"],
+ "avond":{"tint":[0.55,0.47,0.5],"lichtjes":[[140,260,88],[144,188,40],[152,43,50],[38,178,44,"#c2e8d6"]]}
+}

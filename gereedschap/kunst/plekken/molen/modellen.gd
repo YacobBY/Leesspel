@@ -7,6 +7,7 @@ const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
+const Helm := preload("res://kern/mol_helm.gd")
 
 const OOG := Color("#4A3F47")
 const HOUT: Array = Palet.HOUT
@@ -374,7 +375,7 @@ static func windhaan(p := {}) -> Art.Plaat:
 	if k == 2: return Teken.vel((kop + lijf).map(func(t: String) -> String: return t.reverse()) + paal, goud, -10, -19)
 	return Teken.vel((kraai if k == 5 else kop) + lijf + paal, echt if k > 3 else goud, -10, -19)
 
-## Een molshoop. 0 hoop, 1 bult die beeft, 2 neus en handen, 3 mol met een helm met een lampje, 4 kijkt de andere kant op.
+## Een molshoop. 0 hoop, 1 bult die beeft, 2 neus en handen, 3 mol met zijn blauwe helm, 4 kijkt de andere kant op.
 static func molshoop(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -391,18 +392,15 @@ static func molshoop(p := {}) -> Array:
 	else: Vorm.bx(v, 7, y, -1, 2, 2, 2, Palet.ROZE[3])
 	for q in [[5, -5], [4, 4]]: Vorm.bx(v, q[0], 5, q[1], 2, 3, 3, Palet.ROZE[1])
 	if k == 2: return v
-	# een ronde bril, en een gele helm met een lampje
-	for a in [-4, 1]:
+	# oogjes, en de helm
+	for a in [-3, 2]:
 		if links:
-			Vorm.bx(v, a, y + 1, 5, 3, 2, 1, WIT[0])
-			Vorm.bx(v, a + 1, y + 1, 5, 1, 1, 1, OOG)
+			Vorm.bx(v, a, y + 1, 5, 2, 3, 1, WIT[0])
+			Vorm.bx(v, a + (0 if a < 0 else 1), y + 1, 5, 1, 2, 1, OOG)
 		else:
-			Vorm.bx(v, 5, y + 1, a, 1, 2, 3, WIT[0])
-			Vorm.bx(v, 5, y + 1, a + 1, 1, 1, 1, OOG)
-	Vorm.ell(v, 0, y + 4, 0, 5.0, 4.0, 5.0, Palet.GEEL[2], {"e": 2.5, "ymin": y + 4})
-	Vorm.verf(v, -6, 6, y + 4, y + 4, -6, 6, Palet.GEEL[3])
-	if links: Vorm.bx(v, -1, y + 5, 5, 3, 3, 1, Palet.LICHT)
-	else: Vorm.bx(v, 5, y + 5, -1, 1, 3, 3, Palet.LICHT)
+			Vorm.bx(v, 5, y + 1, a, 1, 3, 2, WIT[0])
+			Vorm.bx(v, 5, y + 1, a + (0 if a > 0 else 1), 1, 2, 1, OOG)
+	Helm.vox(v, -0.4, y + 5, -0.4, 4.6)
 	return v
 
 ## Een molentje in het gras. Of is het een slak? 0 molentje, 1 en 2 oogjes erbij en de wieken draaien, 3 .. 6 wieken op volle kracht, plat boven op het dak.

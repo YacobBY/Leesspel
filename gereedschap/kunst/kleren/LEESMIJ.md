@@ -1,22 +1,21 @@
 # Kleren
 
-Wat het kind kan verdienen en aantrekken: 50 stukken voor de vier spelersdieren en voor Komma, bijna allemaal in een paar kleuren.
+Wat het kind kan verdienen en aantrekken: 71 stukken voor de vier spelersdieren en voor Komma, bijna allemaal in een paar kleuren.
 
 ```bash
 cd gereedschap/kunst/kleren
 ./kleren.sh kijk ../../../tmp/keur/proef.png 0 hond,muis rust/0,rust/1,juichA/0 strohoed,cape+sjaal 3 1   # alleen kijken (paar seconden)
 ./kleren.sh bak strohoed cape                       # deze stukken naar spel/beeld/kleren (rond 20 s)
-./kleren.sh bak                                     # alles; KLEREN_OP=pc@192.168.100.1 ./kleren.sh bak = op de AMD-machine, 3 minuten
+./kleren.sh bak                                     # alles; KLEREN_OP=<machine> ./kleren.sh bak = op de AMD-machine, 3 minuten
 python3 overzicht.py                                # vellen in tmp/keur/kleren: per dier, portret, kast, kleuren en combinaties
 ```
 
 | bestand | wat |
 |---|---|
 | `lijst.gd` | wat er is: naam (E4), soort, voor wie, grap, de verf per kleur, en als je wilt een `wenk`: hoe je eraan komt (E4), voor wie in de kast op het lege vak tikt |
-| `stukken.gd` | hoe elk stuk gebouwd is, een keer voor alle dieren; bovenin staat wat `d`, `k` en `m` zijn |
+| `stukken.gd` | hoe elk stuk gebouwd is, een keer voor alle dieren; bovenin staat wat `d`, `k` en `m` zijn; `stukken3.gd`, `stukken5.gd` en `stukken6.gd` zijn die van aflevering 3, 5 en 6 |
 | `dieren/<dier>.gd` | het dier uit `kern/gast/`, met waar hoed, hals en rug zitten in elke houding |
 | `naald.gd` | haalt het stuk als losse laag van het dier af, en maakt de lijst van kleur naar kleur |
-| `pakket.gd` | maakt `kleren-hond.pck.gz` en zo voort: de kleren van een spelersdier, of van Komma, los naast het spel (`spel/kern/kleren_pakket.gd` haalt ze op) |
 | `pop.gd`, `plaatje.gd`, `komma_portret.gd` | het plaatje voor de kast en het stuk op het portret van Komma |
 
 **Een nieuw stuk**: een regel in `lijst.gd`, een functie in `stukken.gd` en een tak in `_doe`. Gebruik alleen de verf uit `k`, nooit `darkened()`: anders kan

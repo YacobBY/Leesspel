@@ -78,7 +78,7 @@ static func bladerhoop(p := {}) -> Array:
 	var v: Array = []
 	var m: float = p.get("maat", 1.0)
 	var zaad: int = p.get("zaad", 1)
-	var k := [Palet.HERFST[1], Palet.HERFST[2], Palet.HERFST[3], Palet.GEEL[2], Palet.GEEL[3], Palet.ROOD[2]]
+	var k: Array = Jaar.BLADHOOP
 	var r := 9.0 * m
 	for x in range(-ceili(r) - 2, ceili(r) + 3):
 		for z in range(-ceili(r) - 2, ceili(r) + 3):

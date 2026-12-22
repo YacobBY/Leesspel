@@ -203,8 +203,9 @@ func uil() -> void:
 	_blad(Vector3(-4.6, 3.6 - laag * 0.4, 0) + st, st, Vector3(0, 0, 1), Vector3(2.3, 1.6, 0.8), C["d"], "staart")
 	_vleugels(Vector3(0.0, 10.4 - laag, 4.6), 4.2, 2.6, Doek.NACHT_D if jas else C["d"])
 	# de kop
-	var km := Vector3(0.8 + hx * 0.4, 15.4 + hy * 0.8 - laag * 1.35, 0)
-	_deel(km, 0.12 if p["oog"] == 2 else 0.0, 0.66 if not achter else 1.9, 0.2 if doet == "kijk" else 0.0)
+	var dut := float(p.get("dut", 0))                               # hij valt staand in slaap: zijn kop zakt voorover
+	var km := Vector3(0.8 + hx * 0.4 + dut * 0.7, 15.4 + hy * 0.8 - laag * 1.35, 0)
+	_deel(km, 0.12 if p["oog"] == 2 else dut * 0.20, 0.66 if not achter else 1.9, 0.2 if doet == "kijk" else dut * 0.05)
 	_bol(Vector3.ZERO, Vector3(5.0, 4.6, 5.9), C["b"], "kop", 1.0)
 	_paar(func(s: float): _kleur(Vector3(3.6, -0.2, s * 2.6), Vector3(3.0, 3.3, 3.0), C["l"], "kop"))
 	var gil: bool = p["mond"] == 3 and int(p["oog"]) == 4          # schrik: de snavel staat wijd open
@@ -216,7 +217,7 @@ func uil() -> void:
 	_punt["bek"] = _T * Vector3(5.8, -2.6, 0)
 	if achter:                                # een uil kijkt je over zijn schouder aan: ogen als vlekken, want die in pixels zijn er alleen van voren
 		_paar(func(s: float):
-			if lag: _kleur(Vector3(4.6, -0.2, s * 2.6), Vector3(2.0, 0.5, 1.5), X, "kop"); return      # dicht
+			if lag or dut > 0.0: _kleur(Vector3(4.6, -0.2, s * 2.6), Vector3(2.0, 0.5, 1.5), X, "kop"); return      # dicht
 			_kleur(Vector3(4.4, 0.7, s * 2.7), Vector3(2.0, 2.15, 2.1), PAL["uil"]["i"], "kop")
 			_kleur(Vector3(4.6, 0.7, s * 2.6), Vector3(2.0, 1.35, 1.3), X, "kop")
 			_kleur(Vector3(4.8, 1.3, s * 2.6 + 0.4), Vector3(1.8, 0.55, 0.5), GLANS, "kop"))

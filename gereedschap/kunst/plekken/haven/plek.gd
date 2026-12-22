@@ -9,7 +9,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De haven", "gebied": "water", "geluid": "zee", "avond": true,
 		"vloer": [[47, 40], [66, 22], [96, 22], [113, 40], [113, 100], [104, 150], [70, 150], [47, 118]],
-		"staan": {"speler": [88, 92, 0], "maatje": [88, 117, 0], "gast": [72, 52, 3]},
+		"staan": {"speler": [88, 92, 0], "maatje": [88, 117, 0], "gast": [72, 52, 3], "gast2": [60, 82, 0]},
 		"uitgangen": [
 			{"id": "vijver", "naar": "vijver", "vlak": [0, 262, 34, 86], "loop": [74, 120], "richting": "links"},
 			{"id": "strand", "naar": "strand", "vlak": [236, 186, 34, 72], "loop": [93, 38], "richting": "rechts"}],

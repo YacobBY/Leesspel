@@ -107,6 +107,7 @@ func bouw() -> void:
 	ding("jut", "jut", JUT[0], JUT[1], 10, {"lus": false, "d": 8, "blok": false})
 	# --- vooraan: de suikerspinwagen, het bord, de egel
 	ding("kermisbord", "kermisbord", BORD[0], BORD[1], 1, {"p": {"om": true}})
+	beeldje("kermisbord_licht", "kermisbord", {"om": true, "licht": true})                     # aflevering 2: Ebbe stootte ertegen, er viel iets af, en nu brandt het
 	zet("suikerwagen", WAGEN[0], WAGEN[1], {"p": {"nacht": n}})
 	ding("suikerspin", "suikerspin", WAGEN[0] - 1, WAGEN[1], 6, {"y": 32, "d": 4, "lus": false, "blok": false, "schaduw": false})
 	zet("kistje", EGEL[0], EGEL[1])
@@ -180,4 +181,5 @@ func _avondplaten() -> void:
 		var q: Art.Plaat = platen[naam]
 		if d.id in ["draaimolen", "reuzenrad"]: q = _plaat(d.id, {"beeld": 0, "nacht": true})
 		platen[naam + "@avond"] = uitsnede(q, pixel(d.x, d.z, d.y))
+		if d.id == "kermisbord": platen["kermisbord_licht@avond"] = uitsnede(platen["kermisbord_licht"], pixel(d.x, d.z, d.y))
 		d["avond"] = naam + "@avond"

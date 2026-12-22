@@ -69,7 +69,7 @@ func bouw() -> void:
 	zet("stut", 0, 0, {"p": {"paal": 74, "lang": 86, "hoog": 46, "draai": 3}, "d": -20, "blok": false, "los": false, "schaduw": false})
 	zet("stut", 0, 0, {"p": {"paal": 47, "lang": 58, "hoog": 33}, "d": -20, "blok": false, "los": false, "schaduw": false})
 	zet("hoekpaal", 0, 0, {"d": -10, "los": false})
-	zet("sjaal", 19, 0, {"y": 27, "p": {"lang": 11}, "schaduw": false, "blok": false, "los": false})
+	ding("sjaal", "sjaal", 19, 0, 1, {"y": 27, "p": {"lang": 11}, "schaduw": false, "blok": false, "lus": false})      # los: in aflevering 6 heeft de slang hem om
 	ding("slang", "slang", 32, 0, 4, {"y": 26, "lus": false, "schaduw": false, "blok": false})
 	ding("tunnelbord", "borden", 4, 4, 6, {"als": "wijzer", "lus": false, "schaduw": false, "blok": false})
 	zet("stootblok", 95, 44)

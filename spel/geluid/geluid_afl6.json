@@ -1,0 +1,96 @@
+{
+ "geluiden": {
+  "st_leg": [
+   "ding",
+   1
+  ],
+  "st_letter": [
+   "knop",
+   5
+  ],
+  "lampje": [
+   "knop",
+   12
+  ],
+  "helm_tik": [
+   "ding",
+   2
+  ],
+  "kap_valt": [
+   "ding",
+   1
+  ],
+  "sleutel_past": [
+   "ding",
+   1
+  ],
+  "lichtjes": [
+   "grap",
+   1
+  ],
+  "zwerm": [
+   "natuur",
+   1
+  ],
+  "wind_ligt": [
+   "natuur",
+   1
+  ]
+ },
+ "sfeer": {
+  "hol": 17.0
+ },
+ "muziek": {},
+ "plekken": {
+  "hol": {
+   "grond": "zand",
+   "sfeer": "hol",
+   "los": [
+    "krak",
+    "ritsel",
+    "vogel"
+   ],
+   "luw": true
+  },
+  "wagon": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "vogel",
+    "tjilp",
+    "blaadjes"
+   ]
+  }
+ },
+ "weer": {},
+ "zonder_trein": {},
+ "bestanden": [
+  "st_leg.ogg",
+  "st_letter_1.ogg",
+  "st_letter_2.ogg",
+  "st_letter_3.ogg",
+  "st_letter_4.ogg",
+  "st_letter_5.ogg",
+  "lampje_1.ogg",
+  "lampje_2.ogg",
+  "lampje_3.ogg",
+  "lampje_4.ogg",
+  "lampje_5.ogg",
+  "lampje_6.ogg",
+  "lampje_7.ogg",
+  "lampje_8.ogg",
+  "lampje_9.ogg",
+  "lampje_10.ogg",
+  "lampje_11.ogg",
+  "lampje_12.ogg",
+  "helm_tik_1.ogg",
+  "helm_tik_2.ogg",
+  "kap_valt.ogg",
+  "sleutel_past.ogg",
+  "lichtjes.ogg",
+  "zwerm.ogg",
+  "wind_ligt.ogg",
+  "sfeer/hol.ogg"
+ ]
+}

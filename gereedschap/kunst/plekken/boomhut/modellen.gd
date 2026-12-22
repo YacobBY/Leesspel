@@ -6,6 +6,7 @@ const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
+const Helm := preload("res://kern/mol_helm.gd")
 
 const OOG := Color("#4A3F47")
 const TOUW := [Color("#EBD3A4"), Color("#D3B384"), Color("#B08F68")]
@@ -638,7 +639,7 @@ static func _eekhoorn(k: int) -> Image:
 		_punten(img, [[19, 20], [19, 21], [19, 22]], Palet.WITHOUT[0])
 	return _rand(img)
 
-## De bloembak onder het raam, langs x. 0 stil, 1 scheef, 2 aarde vliegt op, 3 een helm, 4 de mol, 5 de mol zwaait.
+## De bloembak onder het raam, langs x. 0 stil, 1 scheef, 2 aarde vliegt op, 3 een blauwe helm, 4 de mol, 5 de mol zwaait.
 static func bloembak(p := {}):
 	var v: Array = []
 	var voor: Array = []
@@ -679,7 +680,7 @@ static func _tulp(v: Array, x: int, z: int, hoog: int, scheef: int, kl: Array) -
 	Vorm.bx(v, bx - 1, 5 + hoog, z - 1, 3, 2, 3, kl[2])
 	for q in [[-1, -1], [1, 1], [-1, 1], [1, -1]]: Vorm.bx(v, bx + q[0], 7 + hoog, z + q[1], 1, 1, 1, kl[1])
 
-## De mol, van voren getekend: een gele helm met een lamp, een bril, en een tulp op zijn hoofd. 0 alleen de helm, 1 kijkt, 2 lacht en zwaait.
+## De mol, van voren getekend: zijn blauwe helm met een deuk, en een tulp op zijn hoofd. 0 alleen de helm, 1 kijkt, 2 lacht en zwaait.
 static func _mol(k: int) -> Image:
 	var img := Image.create_empty(36, 48, false, Image.FORMAT_RGBA8)
 	var y := 18 if k == 0 else 0
@@ -688,27 +689,16 @@ static func _mol(k: int) -> Image:
 		_bol(img, 17.5, 42, 10.4, 12.0, vacht[1])
 		_bol(img, 17.5, 28, 10.8, 10.0, vacht[1])
 		_bol(img, 17.5, 34.5, 7.0, 4.8, vacht[0])
-		# mollen zien niet veel: een bril met dikke glazen
-		for cx: float in [11.5, 23.5]:
-			_bol(img, cx, 26.0, 5.0, 5.0, OOG)
-			_bol(img, cx, 26.0, 4.0, 4.0, Palet.WITHOUT[0])
-			_bol(img, cx + (0.6 if cx < 17 else -0.6), 26.6, 2.0, 2.2, OOG)
+		for cx: float in [12.5, 22.5]:
+			_bol(img, cx, 26.5, 2.0, 2.6, OOG)
 			img.set_pixel(int(cx), 25, Palet.WITHOUT[0])
-		_punten(img, [[17, 25], [16, 25], [18, 25]], OOG)
 		_bol(img, 17.5, 31.6, 3.2, 2.4, Palet.ROZE[3])
 		_punten(img, [[16, 30], [17, 30]], Palet.ROZE[1])
 		if k == 1: _punten(img, [[14, 36], [15, 37], [16, 37], [17, 37], [18, 37], [19, 37], [20, 36]], OOG)
 		else:
 			for x in range(14, 21): img.set_pixel(x, 36, Palet.ROOD[4])
 			for x in range(15, 20): img.set_pixel(x, 37, Palet.ROZE[3])
-	# de helm: een halve bol met een rand
-	var helm := Image.create_empty(36, 48, false, Image.FORMAT_RGBA8)
-	_bol(helm, 17.5, 19 + y, 11.4, 11.0, Palet.GEEL[2])
-	_bol(helm, 13.5, 14 + y, 4.6, 3.0, Palet.GEEL[1])
-	img.blend_rect(helm, Rect2i(0, 0, 36, 19 + y), Vector2i.ZERO)
-	img.fill_rect(Rect2i(5, 19 + y, 26, 2), Palet.GEEL[4])
-	_bol(img, 17.5, 15.0 + y, 3.4, 3.4, Palet.STEEN[4])
-	_bol(img, 17.5, 15.0 + y, 2.4, 2.4, Palet.LICHT)
+	Helm.px(img, 18.0, 20 + y, 11.5)
 	# de tulp staat er nog op
 	img.fill_rect(Rect2i(17, 6 + y, 2, 3), Palet.GRAS[4])
 	img.fill_rect(Rect2i(14, 2 + y, 8, 4), Palet.ROOD[2])

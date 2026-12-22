@@ -93,6 +93,7 @@ func bouw() -> void:
 	zet("lantaarn", 100, 60)                            # naast de brug, niet voor wie er staat
 	zet("boomstam", 168, 116, {"p": {"lang": 30, "zaad": 2}})
 	ding("stronk", "stronk_egel", 138, 104, 4, {"lus": false})
+	for k in 5: beeldje("stronk_blad#%d" % k, "stronk_blad", {"beeld": k})                                     # aflevering 2: een hoop blad, en daar zit iemand in
 	zet("struik", 118, 160, {"p": {"zaad": 9, "bloem": Palet.GEEL[1]}})
 	zet("bloempol", 114, 140, {"p": {"zaad": 3, "kleur": Palet.LILA[2]}, "blok": false})      # het midden blijft vrij
 	zet("bloempol", 66, 142, {"p": {"zaad": 5}, "blok": false})

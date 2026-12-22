@@ -14,7 +14,7 @@ const LEUN := 0.10                     ## zo scheef (radialen) ligt het wrak, va
 const LEVEND := ["inktvis", "meeuw", "krab", "vliegers", "leeg"]
 
 static func tabel() -> Dictionary:
-	return {"wrak": wrak, "inktvis": inktvis, "meeuw": meeuw, "krab": krab, "poel": poel, "poel_glans": poel_glans, "kasteel": kasteel,
+	return {"stoeltje_s": func(_p := {}) -> Array: return preload("res://erbij/markt.gd").stoeltje({"letter": true}), "wrak": wrak, "inktvis": inktvis, "meeuw": meeuw, "krab": krab, "poel": poel, "poel_glans": poel_glans, "kasteel": kasteel,
 		"zonnebader": zonnebader, "walvis": walvis, "vuurtoren": vuurtoren, "grotmond": grotmond, "krabbord": krabbord, "helm": helm,
 		"lampions": lampions, "vliegers": vliegers, "leeg": leeg, "glinster": glinster}
 

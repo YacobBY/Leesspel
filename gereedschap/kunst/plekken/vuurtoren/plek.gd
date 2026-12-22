@@ -20,7 +20,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De vuurtoren", "gebied": "water", "binnen": true, "geluid": "zee", "avond": true,
 		"vloer": [[12, 58], [24, 52], [38, 53], [58, 44], [60, 28], [78, 22], [94, 34], [104, 52], [106, 70], [98, 88], [84, 100], [72, 100], [64, 92], [52, 80], [40, 70], [28, 68], [16, 66]],
-		"staan": {"speler": [68, 83, 0], "maatje": [92, 78, 3], "gast": [76, 45, 3]},
+		"staan": {"speler": [68, 83, 0], "maatje": [92, 78, 3], "gast": [76, 45, 3], "gast2": [46, 56, 0]},
 		"uitgangen": [{"id": "deur", "naar": "strand", "vlak": [6, 148, 46, 74], "loop": [16, 62], "richting": "deur"}],
 		"grapjes": [
 			# De eerste twee keer lijkt het gewoon een lamp. Elke derde tik (`derde`, met `derde_zin`) zie je wie er in woont.
@@ -91,6 +91,7 @@ func bouw() -> void:
 	for k in 3: beeldje("vlucht#%d" % k, "meeuw", {"beeld": 4 + k})
 	for k in 2: beeldje("plat#%d" % k, "meeuw", {"beeld": 7 + k})
 	_plat("nest", "nest", 30, 118, 5, {"lus": false})
+	beeldje("nest_leeg", "nest", {"leeg": true})                      # aflevering 2: ze zijn naar het zuiden; er ligt een briefje
 	vooraan("visjes", 236, 0)
 	# --- 's avonds brandt de lamp
 	lichtje(TOREN.x, TOREN.y, LAMP_Y + 12, 200)

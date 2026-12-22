@@ -6,6 +6,7 @@ const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
+const Helm := preload("res://kern/mol_helm.gd")
 const Bomen := preload("res://voorwerpen/bomen.gd")
 
 const OOG := Color("#4A3F47")
@@ -521,7 +522,7 @@ static func _ogen(v: Array, y: int, z: int, uit: int, van: int, dicht := false) 
 				Vorm.oog(v, y, zz, 3, Color("#FFFDF6"), van)
 				if w == 0: Vorm.oog(v, y, zz, 2, OOG, van)
 
-## De mol, kijkt naar rechts; y = midden van zijn kop.
+## De mol met zijn helm, kijkt naar rechts; y = midden van zijn kop.
 static func _mol(v: Array, x: float, y: float, z: float, ogen: String, vanaf := 3) -> void:
 	var n := v.size()
 	Vorm.ell(v, x, y - 2.0, z, 4.4, 6.6, 5.0, MOL[1], {"e": 2.7, "ymin": vanaf})
@@ -530,6 +531,7 @@ static func _mol(v: Array, x: float, y: float, z: float, ogen: String, vanaf := 
 	_ogen(v, int(y), int(z), 2, n, ogen == "dicht")
 	Vorm.ell(v, x + 4.6, y - 2.4, z, 2.4, 1.4, 1.8, MOL[0], {"e": 2.4})
 	Vorm.bx(v, x + 7, y - 2, z - 1, 1, 2, 2, Palet.ROZE[2])
+	Helm.vox(v, x, int(y) + 4, z, 4.5)
 
 ## Zeven wortels op een rij, langs x. 0 rust, 1 een wortel komt omhoog, 2 er zit een mol onder, 3 de mol ziet jou, 4 weg: een gat,
 ## 5 er komt alweer een sprietje.
@@ -547,8 +549,8 @@ static func wortelbed(p := {}) -> Array:
 				2, 3:
 					_mol(v, x, 9, 0, "dicht" if k == 2 else "open")
 					for zz in [-5, 4]: Vorm.bx(v, x + 1, 3, zz, 4, 2, 2, Palet.ROZE[1])
-					_wortel(v, x - 1, 19, 0, 7)
-					_wortelloof(v, x - 1, 19, 0, i)
+					_wortel(v, x - 1, 23, 0, 7)
+					_wortelloof(v, x - 1, 23, 0, i)
 				4:
 					for a in range(-2, 3): for b in range(-2, 3): if absi(a) + absi(b) < 4: Vorm.bx(v, x + a, 2, b, 1, 1, 1, DONKER)
 					for q in [[-4, 1], [3, -2], [2, 3], [-3, -3]]: Vorm.bx(v, x + q[0], 2, q[1], 2, 2, 2, Palet.AARDE[2])
@@ -656,9 +658,9 @@ static func molshoop(p := {}) -> Array:
 			Vorm.verf(v, 0, 1, h, h + 1, 4, 4, OOG)
 	if k >= 5:
 		_mol(v, 0, 11, 0, "open" if k == 5 else "dicht", 4)
-		# een alpinopet en een kopje thee
-		Vorm.ell(v, -0.6, 16, 0, 4.6, 1.8, 5.0, Palet.ROOD[1], {"e": 2.4, "ymin": 15})
-		Vorm.bx(v, 0, 18, 0, 1, 1, 1, Palet.ROOD[3])
+		# een alpinopet boven op zijn helm, en een kopje thee
+		Vorm.ell(v, -0.8, 20, 0, 4.2, 1.8, 4.4, Palet.ROOD[1], {"e": 2.4, "ymin": 19})
+		Vorm.bx(v, 0, 22, 0, 1, 1, 1, Palet.ROOD[3])
 		var ky := 6 if k == 5 else 9
 		for y in 4: Vorm.cil(v, 8, ky + y, 4, 1.7 + y * 0.25, 1, Palet.BLAUW[2] if y == 1 else Palet.WITHOUT[0])
 		Vorm.cil(v, 8, ky + 3, 4, 1.4, 1, Palet.HOUT[4])

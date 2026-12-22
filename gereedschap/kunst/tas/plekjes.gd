@@ -146,6 +146,25 @@ static func station(t: Penseel) -> void:
 		t.ov(q[0], q[1], q[2], q[2], Palet.STEEN, {"toon": 5})
 		t.ov(q[0], q[1], q[2] - 2.2, q[2] - 2.2, [Palet.GEEL[2]], {"lijn": false})
 
+static func wagon(t: Penseel) -> void:
+	# jouw wagon: een zijwand open, een gouden deur, en een lampje aan
+	t.st([[2, 41], [44, 41]], 1.6, Palet.STEEN, {"toon": 4})
+	for x in range(4, 44, 5): t.bk(x, 41, x + 2.4, 43.6, HOUT, {"toon": 4})
+	t.ov(36, 12, 7, 6, Palet.LOOF, {"toon": 2, "bol": true})
+	t.bk(7, 8, 10, 15, Palet.STEEN, {"toon": 5})
+	t.bk(5, 18, 41, 36, WIT, {"toon": 0})
+	t.bk(7.4, 20, 30, 33.4, HOUT, {"toon": 1, "lijn": false})
+	t.bk(9, 27, 19, 32, Palet.ROZE, {"toon": 1, "rond": 1})
+	t.bk(9, 25.6, 12.6, 28.6, WIT, {"toon": 0, "rond": 1, "lijn": false})
+	t.bk(21, 22, 26, 32.6, Palet.BLAUW, {"toon": 1, "rond": 2})
+	t.ov(16, 22.4, 1.9, 1.9, [Palet.LICHT_D], {"lijn": false})
+	_deur(t, 32.4, 35, 6.4, 14, Palet.GEEL)
+	t.vh([[2, 18.6], [5, 13], [41, 13], [44, 18.6]], Palet.MINT, {"toon": 1})
+	t.bk(4, 34.4, 42, 36.6, Palet.MINT, {"toon": 3})
+	for x in [11.0, 20.0, 34.0]:
+		t.ov(x, 38, 4, 4, Palet.GEEL, {"toon": 3})
+		t.ov(x, 38, 1.6, 1.6, [Palet.GEEL[1]], {"lijn": false})
+
 # ------------------------------------------------------------------ water
 
 static func vijver(t: Penseel) -> void:
@@ -216,6 +235,24 @@ static func grot(t: Penseel) -> void:
 	for q in [[18, 42, 26, 3.4, Palet.MINT], [27.6, 42, 24, 4.0, Palet.WATER], [23, 42, 32, 3.0, Palet.ROZE]]:
 		t.vh([[q[0] - q[3], q[1]], [q[0] - q[3], q[2] + 4], [q[0], q[2]], [q[0] + q[3], q[2] + 4], [q[0] + q[3], q[1]]], q[4], {"toon": 2})
 		t.st([[q[0] + 1, q[2] + 4], [q[0] + 1, q[1] - 3]], 1.0, [q[4][0]], {"lijn": false})
+
+static func hol(t: Penseel) -> void:
+	# een kamer onder de grond: een straal licht op een bolle zak, en rechts een blauwe helm
+	t.ov(23, 23, 19, 19, Palet.GEEL, {"toon": 3})
+	t.ov(23, 23, 16.4, 16.4, Palet.AARDE, {"toon": 4})
+	t.vh([[8, 31], [38, 31], [34, 36], [23, 39.4], [12, 36]], Palet.AARDE, {"toon": 1, "op": true, "lijn": false})
+	t.st([[12, 32], [13, 20], [20, 9]], 2.4, HOUT, {"toon": 3, "op": true, "lijn": false})
+	t.st([[35, 31], [33, 20], [26, 9]], 2.4, HOUT, {"toon": 3, "op": true, "lijn": false})
+	t.vh([[19, 9], [26, 9], [31, 33], [13, 33]], [Color("#C7A075")], {"op": true, "lijn": false, "glad": true, "toon": 0})
+	t.vh([[20.4, 9], [24.6, 9], [28, 33], [16, 33]], [Palet.GEEL[1]], {"op": true, "lijn": false, "glad": true, "toon": 0})
+	t.ov(22.6, 9.6, 4.6, 2.4, Palet.WATER, {"toon": 0})
+	t.ov(22, 30, 5.6, 5.2, Palet.ZAND, {"toon": 3, "bol": true})
+	t.bk(20, 23, 24.4, 25, Palet.BLAUW, {"toon": 3})
+	t.vh([[18.6, 20.6], [25.8, 20.6], [24, 23.4], [20.4, 23.4]], Palet.ZAND, {"toon": 2})
+	t.ov(33, 27.6, 3.4, 3.2, Palet.BLAUW, {"toon": 2, "bol": true})
+	t.bk(29.4, 28.4, 36.6, 30, Palet.BLAUW, {"toon": 4})
+	t.ov(33, 31.6, 2.6, 2.2, Palet.GROT, {"toon": 1})
+	t.stip([[32, 31], [34, 31]], DONKER)
 
 static func tunnel(t: Penseel) -> void:
 	t.vh([[1, 42], [5, 26], [14, 13], [24, 9], [34, 14], [42, 27], [45, 42]], Palet.GRAS, {"toon": 4})

@@ -47,6 +47,10 @@ static func _doe(d, stuk: String, k: Array, m: Dictionary) -> void:
 		"theemuts": _theemuts(d, k, m)
 		"bloempot": _bloempot(d, k)
 		"wasknijper": _wasknijper(d, k, m)
+		"oren_mol": _oren_mol(d, k, m)
+		"k_dop": _dop(d, k)
+		"das_lang": _das_lang(d, k, m)
+		"fluitje": _fluitje(d, k, m)
 		"sjaal": _sjaal(d, k, m)
 		"vlinderdas": _vlinderdas(d, k, m)
 		"das": _das(d, k, m)
@@ -68,6 +72,16 @@ static func _doe(d, stuk: String, k: Array, m: Dictionary) -> void:
 		"vlieger": _vlieger(d, k, m)
 		"opwinder": _opwinder(d, k)
 		"raket": _raket(d, k, m)
+		"muts_ster": _muts_ster(d, k)
+		"hoed_kijker": _hoed_kijker(d, k)
+		"kroon_papier": _kroon_papier(d, k)
+		"lantaarn": _lantaarn(d, k, m)
+		"sloffen": _sloffen(d, k, m)
+		"staart_draak": _staart_draak(d, k, m)
+		"mantel_ster": _mantel_ster(d, k, m)
+		"mus", "broek_kop", "k_want", "sjaal_mouw": load("res://kleren/stukken3.gd").doe(d, stuk, k, m)
+		"laarzen", "hoed_imker", "sjaal_muts", "pompon", "k_tulp": load("res://kleren/stukken5.gd").doe(d, stuk, k, m)
+		"k_komma": load("res://kleren/stukken6.gd").komma(d, k, m)
 
 static func rond(i: int, n: int, r: float, y := 0.0) -> Vector3:
 	var a := TAU * i / n
@@ -269,6 +283,36 @@ static func _wasknijper(d, k: Array, m: Dictionary) -> void:
 		d._staf(p + uit * 2.6 + w * 0.95, p + uit * 6.0 + w * 2.0, 0.9, 0.85, k[0], "knijper%d" % s)
 	d._staf(p + uit * 2.4 - opzij * 2.1, p + uit * 2.4 + opzij * 2.1, 0.95, 0.95, k[1], "veer")
 
+## Twee nepoortjes van karton aan een band: lang als van een konijn, en eentje is geknakt.
+static func _oren_mol(d, k: Array, m: Dictionary) -> void:
+	d._T = m["kop"]
+	var c: Vector3 = m["hc"]
+	var r: Vector3 = m["hr"]
+	var vorig := Vector3.ZERO
+	for i in 9:
+		var a := PI * (i / 8.0)
+		var q := c + Vector3(1.0, 0.9 + sin(a) * (r.y + 0.3), cos(a) * (r.z + 0.3))
+		if i > 0: d._staf(vorig, q, 0.8, 0.8, k[2], "band", 0.2)
+		vorig = q
+	for s: float in [-1.0, 1.0]:
+		var v := c + Vector3(1.0, 0.7 + r.y, s * r.z * 0.42)
+		var op := Vector3(0, 1, s * 0.22).normalized()
+		var g := "nepoor%d" % s
+		var lang := 4.4 if s > 0.0 else 3.0
+		d._blad(v + op * lang * 0.95, op, Vector3(0, 0, 1), Vector3(lang, 1.9, 0.75), k[0], g)
+		d._kleur(v + op * lang * 0.95 + Vector3(1.0, 0, 0), Vector3(1.0, lang * 0.66, 1.0), k[1], g)
+		if s < 0.0:                                    # de knak: de punt hangt naar voren
+			var t := v + op * lang * 1.85
+			d._blad(t + Vector3(1.7, 0.1, -0.5), Vector3(1, -0.25, -0.25), Vector3(0, 0, 1), Vector3(2.6, 1.7, 0.7), k[0], g, 0.6)
+
+## De dop van een fles: een plat rond hoedje met ribbels, een beetje scheef.
+static func _dop(d, k: Array) -> void:
+	d._T = d._T * d._stelsel(Vector3(0.2, 0.4, 0.4), -0.06, 0.0, 0.14)
+	d._bus(Vector3(0, 1.3, 0), 1.9, 4.6, 4.3, k[0], "dop", 0.6)
+	for i in 14: d._kleur(rond(i, 14, 4.8, 0.9), Vector3(0.9, 1.6, 0.5), k[1], "dop", Vector3(0, -TAU * i / 14.0, 0))
+	d._kleur(Vector3(0, 3.6, 0), Vector3(3.0, 0.9, 3.0), k[2], "dop")
+	d._kleur(Vector3(0, 3.8, 0), Vector3(2.0, 1.4, 2.0), k[0], "dop")
+
 # -------------------------------------------------------------------------------- hals
 
 ## Een ring om de hals.
@@ -296,6 +340,46 @@ static func _sjaal(d, k: Array, m: Dictionary) -> void:
 	var e := a + h * l + Vector3(0.4, 0, 0.8) * l / 6.0
 	for i in 4: d._staf(a.lerp(e, i / 4.0), a.lerp(e, (i + 1) / 4.0), 1.55, 1.6, k[1] if i == 2 else k[0], "slip", 0.2)
 	d._staf(e, e + h * 0.6, 1.5, 1.3, k[1], "slip")
+
+## De das van Wolle: drie keer om de hals, en dan nog een eind dat achter hem aan over de grond sleept.
+static func _das_lang(d, k: Array, m: Dictionary) -> void:
+	for j in 3: d._bol(Vector3(0.3 - j * 0.1, -1.7 + j * 1.9, 0), Vector3(6.5 - j * 0.35, 1.5, 6.5 - j * 0.35), k[j], "das%d" % j)
+	var a: Vector3 = d._T * Vector3(-0.6, -0.8, 5.2)
+	if m.get("kort", 1.0) < 1.0:                       # op het portret: een eind recht naar beneden
+		a = Vector3(3.6, -0.6, 4.2)
+		var h: Vector3 = m["hang"]
+		for i in 4: d._staf(a + h * i * 1.6, a + h * (i + 1) * 1.6, 1.6, 1.6, k[(i + 1) % 3], "slip", 0.1)
+		return
+	if a.y > 34.0:                                     # in de kast: hij hangt, met een krul onderaan
+		var s := [Vector3(4.4, -1.6, 2.4), Vector3(5.0, -6.6, 2.8), Vector3(5.0, -11.4, 2.0), Vector3(3.6, -13.2, -2.0), Vector3(3.4, -10.6, -5.0)]
+		for i in 4: d._staf(s[i], s[i + 1], 1.8, 1.8, k[(i + 1) % 3], "slip", 0.1)
+		return
+	d._T = Transform3D.IDENTITY
+	var l := [a, a + Vector3(-1.4, -3.4, 1.6), Vector3(a.x - 4.0, 1.0, a.z + 2.6), Vector3(a.x - 9.0, 0.9, a.z + 4.0), Vector3(a.x - 14.6, 0.9, a.z + 2.4)]
+	if a.y < 5.0: l[1] = Vector3(a.x - 1.6, minf(a.y, 2.0), a.z + 1.6)
+	var n := 0
+	for i in 4:
+		for j in 3:
+			var u: float = j / 3.0
+			var p: Vector3 = (l[i] as Vector3).cubic_interpolate(l[i + 1], l[maxi(i - 1, 0)], l[mini(i + 2, 4)], u)
+			var q: Vector3 = (l[i] as Vector3).cubic_interpolate(l[i + 1], l[maxi(i - 1, 0)], l[mini(i + 2, 4)], u + 1.0 / 3.0)
+			p.y = maxf(p.y, 0.9)
+			q.y = maxf(q.y, 0.9)
+			d._staf(p, q, 1.5, 1.5, k[n / 2 % 3], "slip", 0.1)
+			n += 1
+
+## Een zilveren fluitje aan een rood koord.
+static func _fluitje(d, k: Array, m: Dictionary) -> void:
+	_ring(d, k[0], "koord", 4.8, 0.6)
+	var h: Vector3 = m["hang"]
+	var klein: bool = m.get("kort", 1.0) < 1.0
+	var q := _borst(m, 0.0)
+	var p := q + h * (3.2 * _past(d, m, q, 6.4) if not klein else 0.4)
+	for s: float in [-1.0, 1.0]: d._staf(Vector3(4.2, 0, s * 2.6 + 0.6), p, 0.65, 0.65, k[0], "koord")
+	var o := p + h * 1.6 + Vector3(0.7, 0, 0.5)
+	d._bol(o, Vector3(1.5, 2.1, 2.1), k[1], "fluit")
+	d._staf(o + h * -1.0 + Vector3(0, 0, -0.4), o + h * -1.0 + Vector3(0, 0, -3.8), 1.0, 0.9, k[1], "fluit", 0.3)
+	d._kleur(o + Vector3(1.5, 0, 0), Vector3.ONE * 0.95, k[2], "fluit")
 
 static func _vlinderdas(d, k: Array, m: Dictionary) -> void:
 	_ring(d, k[1], "band", 4.8, 0.7)
@@ -569,3 +653,128 @@ static func _raket(d, k: Array, m: Dictionary) -> void:
 	d._kleur(Vector3(1.4, 0, 0), Vector3(0.6, 20, 20), k[4], "lijf")
 	d._kleur(Vector3(-3.4, 0, 0), Vector3(0.6, 20, 20), k[4], "lijf")
 
+# --------------------------------------------------------------------------------- aflevering 4
+
+## De slaapmuts van Tuur: nachtblauw met sterretjes, en aan de punt een grote gele ster in plaats van een bol.
+static func _muts_ster(d, k: Array) -> void:
+	d._bus(Vector3(0, 0.1, 0), 1.1, 5.2, 5.0, k[1], "boord", 1.0)
+	var l := [Vector3(0, 1.4, 0), Vector3(-0.8, 5.2, 1.0), Vector3(-3.0, 7.0, 4.2), Vector3(-4.6, 4.8, 7.4)]
+	var r := [4.6, 3.6, 2.4, 1.3]
+	for i in 3: d._staf(l[i], l[i + 1], r[i], r[i + 1], k[0], "muts", 1.0)
+	for q in [Vector3(3.6, 3.4, 1.2), Vector3(1.2, 4.6, 3.4), Vector3(1.8, 6.4, -1.2), Vector3(-1.6, 8.0, 3.6), Vector3(-3.6, 5.0, -1.0)]: d._kleur(q, Vector3.ONE * 0.9, k[2], "muts")
+	var u := Vector3(1, 0, -1).normalized()                       # plat naar de kijker toe
+	for i in 5:
+		var a := TAU * i / 5.0
+		d._staf(Vector3(-4.8, 2.0, 8.2), Vector3(-4.8, 2.0, 8.2) + u * sin(a) * 2.3 + Vector3.UP * cos(a) * 2.5, 1.2, 0.5, k[2], "ster", 0.2)
+
+## Door Komma gevouwen: een band wit papier met scherpe punten, en daarop met potlood twee strepen en in elke punt een rondje.
+static func _kroon_papier(d, k: Array) -> void:
+	d._bus(Vector3(0, 1.0, 0), 1.9, 4.9, 5.1, k[0], "kroon", 0.25)
+	d._kleur(Vector3(0, 3.4, 0), Vector3(4.2, 1.4, 4.2), k[2], "kroon")
+	for i in 7:
+		var q := rond(i, 7, 5.0, 2.0)
+		var om := Vector3(-q.z, 0, q.x).normalized()
+		for j in 5:                                # een punt van stroken, elke strook smaller
+			var h := Vector3(q.x * 0.03 * j, 1.05 * j, q.z * 0.03 * j)
+			d._staf(q + h - om * (2.0 - j * 0.46), q + h + om * (2.0 - j * 0.46), 0.55, 0.55, k[0], "punt%d" % i, 0.5)
+		d._kleur(q * Vector3(1.13, 1, 1.13) + Vector3(0, 1.6, 0), Vector3(0.85, 0.85, 0.85), k[1], "punt%d" % i)
+	for y: float in [0.0, 1.9]: d._kleur(Vector3(0, y, 0), Vector3(9, 0.36, 9), k[1], "kroon")
+
+## Een vilten hoed met op de rand een koperen kijkertje. Loopt hij, dan schuift het uit.
+static func _hoed_kijker(d, k: Array) -> void:
+	d._bus(Vector3(0, 0, 0), 0.55, 7.2, 6.8, k[0], "rand", 0.45)
+	d._bus(Vector3(-0.2, 2.6, 0), 2.6, 4.7, 3.7, k[0], "bol", 1.6)
+	d._kleur(Vector3(0, 1.2, 0), Vector3(9, 0.9, 9), k[1], "bol")
+	d._kleur(Vector3(-0.2, 5.6, 0), Vector3(1.4, 1.0, 2.6), k[1], "bol")
+	var uit: float = 1.0 if int(d.p.get("stap", 0)) > 0 or d.p.get("zweef", 0) else 0.0
+	var a := Vector3(1.0, 2.2, 5.6)
+	var r := Vector3(1.0, 0.16, 0.10).normalized()
+	d._staf(a - r * 2.0, a + r * 2.0, 1.7, 1.8, k[2], "kijker")
+	d._staf(a + r * 2.0, a + r * (4.2 + uit * 3.6), 1.45, 1.45, k[2], "kijker2")
+	d._kleur(a + r * 2.2, Vector3(0.6, 3, 3), k[3], "kijker")
+	d._bol(a + r * (4.8 + uit * 3.6), Vector3(0.9, 1.9, 1.9), k[3], "kijkrand")
+	d._kleur(a + r * (6.0 + uit * 3.6), Vector3(1.0, 1.35, 1.35), k[4], "kijkrand")
+
+## Waar omlaag en naar achteren is, in het stelsel van zijn rug.
+static func _wereld(d, v: Vector3) -> Vector3: return (d._T.basis.inverse() * v).normalized()
+
+## Een stok over zijn schouder met een stallantaarn eraan. Het licht zelf maakt het spel.
+static func _lantaarn(d, k: Array, m: Dictionary) -> void:
+	var op: bool = m["op"]
+	var laag := _wereld(d, Vector3(0, -1, 0))
+	var a := Vector3(m["l"] * 0.9, 0.4, 2.8)
+	var b := Vector3(-m["s"] * 0.95, 8.4, 3.6)
+	if op: a = Vector3(m["l"] * 0.7, 2.0, 4.4); b = Vector3(m["l"] + 4.6, 8.2, 5.2)
+	if m["lig"]: a = Vector3(m["l"], 0.6, 2.8); b = Vector3(-m["s"] * 0.8, 3.4, 3.6)
+	d._staf(a, b, 0.62, 0.55, k[0], "stok")
+	var h := b + laag * 1.6
+	if m["lig"]: h = b + laag * 0.4
+	d._staf(b, h, 0.45, 0.45, k[1], "haak")
+	var t: Transform3D = d._T
+	d._T = Transform3D(Basis.IDENTITY, t * h)
+	d._bus(Vector3(0, -0.6, 0), 0.9, 2.5, 1.0, k[1], "kap", 0.4)
+	d._bus(Vector3(0, -3.4, 0), 2.1, 2.3, 2.3, k[2], "glas", 0.5)
+	d._kleur(Vector3(0, -3.9, 0), Vector3(3, 1.0, 3), k[3], "glas")
+	for i in 4: d._staf(rond(i, 4, 2.3, -1.4), rond(i, 4, 2.3, -5.4), 0.28, 0.28, k[1], "spijl%d" % i)
+	d._bus(Vector3(0, -5.8, 0), 0.6, 2.7, 2.7, k[1], "voet", 0.3)
+	d._T = t
+
+## Twee geruite sloffen aan een touwtje over zijn rug: een grote en een kleine, ze horen niet bij elkaar.
+static func _sloffen(d, k: Array, m: Dictionary) -> void:
+	var R: float = m["R"]
+	var laag := _wereld(d, Vector3(0, -1, 0))
+	var voor := _wereld(d, Vector3(1, 0, 0.25))
+	d._kleur(Vector3(-0.6, 0, 0), Vector3(0.55, 20, 20), k[3], "lijf")
+	d._staf(Vector3(-0.6, 0.6, -1.6), Vector3(-0.6, 0.6, 1.6), 0.9, 0.9, k[3], "knoop")
+	for i in 2:
+		var g := 1.20 if i == 0 else 0.84
+		var x := -4.0 if i == 0 else 3.4
+		var a := Vector3(-0.6, 0.5, 1.4 if i == 0 else 1.0)
+		var q := Vector3(x, -R * (0.70 if i == 0 else 0.25), R + (2.4 if i == 0 else 1.6))
+		if m["op"]: q = Vector3(-1.8 if i == 0 else 2.4, -R * 0.30, R + 2.2)
+		d._staf(a, q - laag * 0.6, 0.45, 0.45, k[3], "touwtje%d" % i)
+		var n := "slof%d" % i
+		var t: Transform3D = d._T
+		d._T = Transform3D(d._vlak(t.basis * voor, t.basis * -laag), t * (q + laag * 1.6 * g))
+		d._staf(Vector3(-2.0, -0.5, 0) * g, Vector3(2.2, -0.5, 0) * g, 1.7 * g, 1.9 * g, k[0], n, 0.4)
+		d._bol(Vector3(1.6, 0.7, 0) * g, Vector3(2.8, 2.0, 2.2) * g, k[0], n, 0.5)
+		d._bol(Vector3(-1.7, 1.3, 0) * g, Vector3(1.9, 0.9, 1.9) * g, k[1], n + "boord")                 # een lichte rand om de opening
+		d._kleur(Vector3(-1.7, 2.2, 0) * g, Vector3(1.1, 0.9, 1.1) * g, k[4], n + "boord")
+		for x2: float in [0.8, 3.0]: d._kleur(Vector3(x2 * g, 0, 0), Vector3(0.45, 9, 9), k[2], n)          # ruiten, in een donkerder rood
+		d._kleur(Vector3(0, 0.7 * g, 0), Vector3(9, 0.45, 9), k[2], n)
+		d._kleur(Vector3(0, -2.3 * g, 0), Vector3(9, 0.9, 9), k[1], n)
+		d._T = t
+
+## Een drakenstaart van stof aan een lint om zijn middel: hij krult naast zijn eigen staart omlaag en weer op, met gele stekels.
+static func _staart_draak(d, k: Array, m: Dictionary) -> void:
+	var s: float = m["s"]
+	var x := -s * 0.62
+	d._kleur(Vector3(x, 0, 0), Vector3(0.85, 30, 30), k[2], "lijf")
+	for z: float in [-1.0, 1.0]: d._bol(Vector3(x, 0.8, z * 1.5), Vector3(1.0, 0.8, 1.4), k[2], "strik")
+	var a: Vector3 = d._T * Vector3(-s * 0.95, -0.6 if not m["op"] else 0.6, 1.6)
+	d._T = Transform3D.IDENTITY
+	var vrij := a.y - 1.8                                         # zoveel ruimte is er tot de grond
+	if a.y > 30.0: vrij = 5.0
+	var f: float = 0.80 if m["R"] > 3.9 else 0.70
+	var l := [a, a + Vector3(-3.2, -minf(vrij, 2.0), 1.6) * f, a + Vector3(-6.8, -minf(vrij, 4.2), 2.8) * f, a + Vector3(-10.2, -minf(vrij, 2.4), 3.2) * f, a + Vector3(-11.6, 2.4, 3.4) * f]
+	var r := [2.6, 2.3, 1.8, 1.3, 0.8].map(func(q: float) -> float: return q * (f + 0.12))
+	for i in 4: d._staf(l[i], l[i + 1], r[i], r[i + 1], k[0], "drakenstaart", 1.0)
+	for i in 4:
+		var q: Vector3 = (l[i] as Vector3).lerp(l[i + 1], 0.55)
+		var w: float = lerpf(r[i], r[i + 1], 0.55)
+		var n: Vector3 = Vector3(-0.35, 1, 0) if i < 3 else Vector3(-1, 0.3, 0)
+		d._staf(q + n.normalized() * w * 0.6, q + n.normalized() * (w + 1.9), 1.15, 0.3, k[1], "stekel%d" % i)
+	var e: Vector3 = l[4]
+	d._blad(e + Vector3(-0.2, 1.4, 0), Vector3(-0.2, 1, 0), Vector3(1, 0, -0.6), Vector3(1.9, 1.7, 0.8), k[1], "punt")
+
+## De mantel, met sterren erop.
+static func _mantel_ster(d, k: Array, m: Dictionary) -> void:
+	var t: Transform3D = d._T
+	_cape(d, [k[0], k[1]], m)
+	d._T = t
+	var l: float = m["l"]
+	var s: float = m["s"]
+	var R: float = m["R"] + (1.4 if not m["op"] else 2.4)
+	for q in [[l * 0.45, -0.5], [l * 0.35, 0.42], [-s * 0.1, 0.0], [-s * 0.32, 0.72], [-s * 0.36, -0.62], [-s * 0.66, 0.24], [-s * 0.95, 0.80], [-s * 0.98, -0.36]]:
+		var a: float = q[1] * (1.0 if not m["op"] else 1.4)
+		d._kleur(Vector3(q[0], -m["R"] + cos(a) * R, sin(a) * R), Vector3(0.85, 1.5, 0.85), k[2], "cape")

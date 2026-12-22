@@ -1,0 +1,187 @@
+{"dal": {
+  "markt": {
+   "dingen": [
+    {"van":5,"id":"dierhoed","atlas":"dal5","plaat":"dierhoed_{dier.3#}","x":105,"z":54,"y":0,"d":0,"ver":false,"beeld":["dierhoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[233,214,37,64]},
+    {"van":5,"id":"uit_buik","atlas":"dal5","plaat":"uit_{buik#}","x":105.5,"z":62.5,"y":0,"d":2,"ver":false,"beeld":["uit_{buik#}"],"ms":200,"lus":false,"vlak":[219,252,34,34]}],
+   "grapjes": [
+    {"van":5,"id":"uit_zaadje","ding":"uit_buik","als":["dal","buik","zaadje"],"geluid":"tinkel","zin":"Ik was een zaadje. In een buik van sneeuw.","doet":[{"schud":1},{"beeld":"uit_zaadje#1","ms":260},{"beeld":"uit_zaadje","ms":220},{"beeld":"uit_zaadje#1","ms":260},{"beeld":"uit_zaadje","ms":220},{"beeld":"uit_zaadje#1","ms":700},{"beeld":"uit_zaadje","ms":100}],"atlas":"dal5","vlak":[219,252,34,34]},
+    {"van":5,"id":"uit_bel","ding":"uit_buik","als":["dal","buik","bel"],"geluid":"bel","zin":"Ting! Wij leren luiden. Het gaat al.","doet":[{"schud":1},{"beeld":"uit_bel#1","ms":260},{"beeld":"uit_bel","ms":220},{"beeld":"uit_bel#1","ms":260},{"beeld":"uit_bel","ms":220},{"beeld":"uit_bel#1","ms":700},{"beeld":"uit_bel","ms":100}],"atlas":"dal5","vlak":[219,252,34,34]},
+    {"van":5,"id":"uit_koek","ding":"uit_buik","als":["dal","buik","koek"],"geluid":"tjilp","zin":"Er lag koek. Toen zijn we gebleven.","doet":[{"schud":1},{"beeld":"uit_koek#1","ms":260},{"beeld":"uit_koek","ms":220},{"beeld":"uit_koek#1","ms":260},{"beeld":"uit_koek","ms":220},{"beeld":"uit_koek#1","ms":700},{"beeld":"uit_koek","ms":100}],"atlas":"dal5","vlak":[219,252,34,34]}]},
+  "moeras": {
+   "dingen": [
+    {"van":5,"id":"potbuik","atlas":"dal5","plaat":"potbuik","x":69,"z":33,"y":0,"d":3,"ver":false,"beeld":["potbuik"],"ms":200,"lus":false,"avond":"potbuik@avond","vlak":[169,121,55,24],"als":"muts_af"},
+    {"van":5,"id":"lelies","atlas":"dal5","plaat":"lelies","x":122.5,"z":68.5,"y":-3,"d":-6,"ver":false,"beeld":["lelies"],"ms":200,"lus":false,"vlak":[208,276,62,33]}]},
+  "moestuin": {
+   "dingen": [
+    {"van":5,"id":"soepbord","atlas":"dal5","plaat":"soepbord","x":73.25,"z":84.75,"y":0,"d":0,"ver":false,"beeld":["soepbord"],"ms":200,"lus":false,"vlak":[97,196,38,63]}],
+   "blok": [[73,83,76,87]]},
+  "wagon": {
+   "dingen": [
+    {"van":5,"id":"tekening_steen","atlas":"dal5","plaat":"tekening_heel","x":32,"z":58,"y":26,"d":2,"ver":false,"beeld":["tekening_heel"],"ms":200,"lus":false,"vlak":[66,106,34,34]},
+    {"van":5,"id":"lelieblad","atlas":"dal5","plaat":"lelieblad","x":34,"z":55.5,"y":27,"d":9,"ver":false,"beeld":["lelieblad"],"ms":200,"lus":false,"vlak":[87,122,11,11],"als":"bord_klaar"},
+    {"van":5,"id":"bord_d","atlas":"dal5","plaat":"bord_d#0","x":144,"z":85,"y":0,"d":0,"ver":false,"beeld":["bord_d#0","bord_d#1","bord_d#2"],"ms":900,"lus":true,"vlak":[236,287,28,44],"als":"bord_klaar"},
+    {"van":5,"id":"waskom","atlas":"dal5","plaat":"waskom#0","x":61,"z":61,"y":8,"d":5,"ver":false,"beeld":["waskom#0"],"ms":200,"lus":false,"vlak":[120,175,30,35],"als":["of","regel_bad",["en",["dal","bord5"],["dal","bord5","bad"]]]},
+    {"van":5,"id":"kuilen","atlas":"dal5","plaat":"kuil5_a","x":121.75,"z":76.25,"y":0,"d":-8,"ver":false,"beeld":["kuil5_a"],"ms":200,"lus":false,"vlak":[191,260,74,47],"als":["of","regel_schat",["en",["dal","bord5"],["dal","bord5","schat"]]]},
+    {"van":5,"id":"kuil_2","atlas":"dal5","plaat":"kuil5_b","x":105.75,"z":124.25,"y":0,"d":-8,"ver":false,"beeld":["kuil5_b"],"ms":200,"lus":false,"vlak":[63,292,74,47],"als":["of","regel_schat",["en",["dal","bord5"],["dal","bord5","schat"]]]},
+    {"van":5,"id":"kuil_3","atlas":"dal5","plaat":"kuil5_c","x":122.25,"z":118.75,"y":0,"d":-8,"ver":false,"beeld":["kuil5_c"],"ms":200,"lus":false,"vlak":[107,303,74,47],"als":["of","regel_schat",["en",["dal","bord5"],["dal","bord5","schat"]]]}],
+   "grapjes": [
+    {"van":5,"id":"waskom","ding":"waskom","geluid":"kwaak","zin":"Dit bad is bezet.","doet":[{"beeld":"waskom#1","ms":500},{"beeld":"waskom#0","ms":160},{"geluid":"kwak"},{"beeld":"waskom#1","ms":400},{"beeld":"waskom#0","ms":100}],"derde_zin":"Ik ben nu een fontein.","derde":[{"beeld":"waskom#2","ms":500},{"geluid":"plonsje"},{"beeld":"waskom#3","ms":220},{"beeld":"waskom#4","ms":220},{"beeld":"waskom#3","ms":220},{"deeltjes":"druppel"},{"beeld":"waskom#4","ms":500},{"beeld":"waskom#0","ms":100}],"atlas":"dal5","vlak":[120,175,30,35]},
+    {"van":5,"id":"kuilen","ding":"kuilen","geluid":"graaf","zin":"Hier lag de schat. Bijna.","doet":[{"beeld":"kuil5_schep","ms":300},{"beeld":"kuil5_a","ms":200},{"beeld":"kuil5_schep","ms":300},{"deeltjes":"stof"},{"beeld":"kuil5_a","ms":100}],"atlas":"dal5","vlak":[191,260,74,47]}]}},
+ "afl5": {
+  "bakkerij": {
+   "dingen": [
+    {"id":"postkoek","atlas":"afl5","plaat":"postkoek_{ster#}","x":113,"z":52,"y":11,"d":16,"ver":false,"beeld":["postkoek_{ster#}"],"ms":200,"lus":false,"vlak":[212,262,36,36]}],
+   "grapjes": [
+    {"id":"postkoek","ding":"postkoek","geluid":"slurp","zin":"Niet likken. Ik plak.","doet":[{"schud":1},{"beeld":"postkoek_{ster#}#1","ms":700},{"beeld":"postkoek_{ster#}#2","ms":900},{"beeld":"postkoek_{ster#}#1","ms":300},{"beeld":"postkoek_{ster#}","ms":100}],"atlas":"afl5","vlak":[212,262,36,36]}]},
+  "bijenwei": {
+   "staan": {"gast2":[71,95,0]},
+   "grapjes": [
+    {"id":"mol","ding":"mol","geluid":"grind","zin":"Zijn de bijen al weg?","doet":[{"beeld":"mol#1","ms":200},{"beeld":"mol#0","ms":150},{"beeld":"mol#1","ms":200},{"beeld":"mol_kaal#0","ms":450},{"beeld":"mol_kaal#1","ms":900},{"beeld":"mol_kaal#2","ms":700},{"geluid":"oei"},{"beeld":"mol_kaal#0","ms":200},{"beeld":"mol#0","ms":100}],"derde_zin":"Ik ben ook een imker. Vandaag zonder hoed.","derde":[{"beeld":"mol#1","ms":200},{"beeld":"mol_kaal#0","ms":400},{"beeld":"mol_kaal#1","ms":700},{"geluid":"klop"},{"beeld":"mol_kaal#3","ms":260},{"beeld":"mol_kaal#1","ms":260},{"beeld":"mol_kaal#3","ms":1300},{"beeld":"mol_kaal#0","ms":160},{"geluid":"poef"},{"deeltjes":"stof"},{"beeld":"mol#0","ms":100}],"atlas":"afl5"}]},
+  "bosrand": {
+   "dingen": [
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":69.5,"z":88.5,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[69,240,54,28],"als":["niet","dag_klaar"]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":87.25,"z":78.75,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[127,245,50,34],"als":"rijm_goed"},
+    {"id":"woldraad","atlas":"afl5","plaat":"woldraad_bosrand","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["woldraad_bosrand"],"ms":200,"lus":false,"vlak":[164,161,29,199],"als":["en","muts_af",["lot","muts","draad"]]}],
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[69,240,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[127,245,50,34]}],
+   "toestanden": {"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "haven": {
+   "dingen": [
+    {"id":"boem","atlas":"kikkers","plaat":"boem/kop#0","x":113,"z":97,"y":13,"d":3,"ver":false,"beeld":["boem/kop#0"],"ms":200,"lus":false,"vlak":[147,250,40,34],"als":["en",["lot","water","haven"],["niet","boem_mee"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":105.5,"z":123.5,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[71,311,54,28],"als":["niet","dag_klaar"]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":84.25,"z":62.75,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[153,226,50,34],"als":"rijm_goed"}],
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[71,311,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[153,226,50,34]}],
+   "toestanden": {"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "markt": {
+   "dingen": [
+    {"id":"antwoord","atlas":"afl5","plaat":"antwoord","x":88,"z":140,"y":0,"d":8,"ver":false,"beeld":["antwoord"],"ms":200,"lus":false,"vlak":[36,288,34,34],"als":["dal","bril","bil"]},
+    {"id":"bloempot","atlas":"kikkers","plaat":"bloempot#0","x":69,"z":79,"y":0,"d":0,"ver":false,"beeld":["bloempot#0"],"ms":200,"lus":false,"vlak":[113,226,34,38],"als":["en","maan_klaar",["niet","pot_gepakt"]]},
+    {"id":"boem","atlas":"kikkers","plaat":"boem/kop#0","x":59.6,"z":65.6,"y":15,"d":0,"ver":false,"beeld":["boem/kop#0"],"ms":200,"lus":false,"vlak":[118,180,40,34],"als":["en",["lot","water","markt"],["niet","boem_mee"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":109,"z":123,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[94,330,54,28],"als":["niet","dag_klaar"]},
+    {"id":"woldraad","atlas":"afl5","plaat":"woldraad_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["woldraad_markt"],"ms":200,"lus":false,"vlak":[188,144,82,150],"als":["en","muts_af",["lot","muts","draad"]]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":111,"z":107,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[133,313,50,34],"als":"rijm_goed"}],
+   "blok": [[102,51,108,57]],
+   "staan": {"hoed":[99,66,3]},
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[94,330,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[133,313,50,34]},
+    {"id":"brievenbus","ding":"brievenbus","als":["niet","bus_leeg"],"geluid":"bus_boert","zin":"Burp. Pardon.","doet":[{"schud":2},{"beeld":"bus_dik#1","ms":500},{"beeld":"bus_dik#2","ms":260},{"beeld":"bus_dik#3","ms":900},{"beeld":"brievenbus#0","ms":100}],"atlas":"afl5"},
+    {"id":"put","ding":"put","als":["niet",["en",["lot","water","markt"],["niet","boem_mee"]]],"geluid":"plons","zin":"Post! Acht brieven. Ik lees met elke arm.","doet":[{"beeld":"put#1","ms":260},{"beeld":"put#2","ms":300},{"beeld":"put_brieven#2","ms":420},{"beeld":"put_brieven#0","ms":420},{"geluid":"papier"},{"beeld":"put_brieven#1","ms":420},{"beeld":"put_brieven#0","ms":420},{"beeld":"put_brieven#1","ms":900},{"beeld":"put_brieven#2","ms":300},{"beeld":"put#1","ms":260},{"beeld":"put#0","ms":100}],"atlas":"afl5"},
+    {"id":"bus_lucht","ding":"brievenbus","als":"bus_leeg","geluid":"bus_boert","zin":"Burp. Pardon. Dat lucht op.","doet":[{"beeld":"brievenbus#1","ms":300},{"beeld":"brievenbus#5","ms":700},{"beeld":"bus_dik#3","ms":1100},{"beeld":"brievenbus#0","ms":100}],"atlas":"afl5"},
+    {"id":"bus_ijzer","ding":"brievenbus","geluid":"klik","zin":"Ik eet geen ijzer.","doet":[{"beeld":"brievenbus#1","ms":500},{"schud":2},{"beeld":"brievenbus#1","ms":900},{"beeld":"brievenbus#0","ms":100}],"atlas":"afl5"},
+    {"id":"bloempot","ding":"bloempot","geluid":"ritsel","zin":"Ik ben een plant.","doet":[{"beeld":"bloempot#1","ms":900},{"beeld":"bloempot#0","ms":1200},{"beeld":"bloempot#2","ms":500},{"beeld":"bloempot#3","ms":200}],"atlas":"afl5","vlak":[113,226,34,38]}],
+   "toestanden": {"brievenbus":[{"als":["niet","bus_leeg"],"beeld":"bus_dik"}],"hoopje":[{"als":["en","brief_bezorgd",["niet","dag_klaar"]],"beeld":"hoopje_{hoopje#}"}],"bloempot":[{"als":["grapje","markt/bloempot"],"beeld":"pot_leeg"},{"beeld":"bloempot#0"}],"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "moeras": {
+   "weg": ["koor"],
+   "dingen": [
+    {"id":"lapje_moeras5","atlas":"afl5","plaat":"lapje_moeras5","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["lapje_moeras5"],"ms":0,"lus":false,"avond":"lapje_moeras5@avond"},
+    {"id":"natte_poten","atlas":"afl5","plaat":"natte_poten","x":69,"z":33,"y":0,"d":1,"ver":false,"beeld":["natte_poten"],"ms":200,"lus":false,"vlak":[172,201,80,34],"als":["niet","rijm_goed"]},
+    {"id":"pompon","atlas":"afl5","plaat":"pompon","x":69,"z":33,"y":0,"d":2,"ver":false,"beeld":["pompon"],"ms":200,"lus":false,"vlak":[174,57,34,33],"als":["en","muts_af",["lot","muts","draad"]]},
+    {"id":"bladen","atlas":"afl5","plaat":"bladen","x":99.25,"z":44.75,"y":-3,"d":-8,"ver":false,"beeld":["bladen"],"ms":200,"lus":false,"vlak":[194,228,76,48]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":79.75,"z":30.25,"y":12,"d":24,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[206,168,54,28],"als":["niet","dag_klaar"]},
+    {"id":"draadje","atlas":"afl5","plaat":"draadje#0","x":69,"z":33,"y":0,"d":6,"ver":false,"beeld":["draadje#0","draadje#1"],"ms":420,"lus":true,"vlak":[134,178,34,44],"als":["en",["lot","muts","draad"],["niet","draad_gepakt"],["niet","muts_af"]]},
+    {"id":"veer","atlas":"afl5","plaat":"veer","x":79.25,"z":90.75,"y":0,"d":0,"ver":false,"beeld":["veer"],"ms":200,"lus":false,"vlak":[96,246,34,34],"als":"veer_ligt"},
+    {"id":"woldraad","atlas":"afl5","plaat":"woldraad_moeras","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["woldraad_moeras"],"ms":200,"lus":false,"vlak":[17,179,142,181],"als":["en","muts_af",["lot","muts","draad"]]},
+    {"id":"muts_wilg","atlas":"afl5","plaat":"muts_wilg","x":7.75,"z":-43.75,"y":0,"d":420,"ver":false,"beeld":["muts_wilg"],"ms":200,"lus":false,"vlak":[205,0,65,55],"als":["en","muts_af",["lot","muts","kriebel"]]},
+    {"id":"natte_rand","atlas":"afl5","plaat":"natte_rand","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["natte_rand"],"ms":200,"lus":false,"vlak":[0,232,270,109],"als":["niet","rijm_goed"]},
+    {"id":"boem","atlas":"kikkers","plaat":"boem/zit#0","x":99.25,"z":44.75,"y":-2,"d":0,"ver":false,"beeld":["boem/zit#0"],"ms":200,"lus":false,"vlak":[224,204,42,40],"als":"boem_thuis"},
+    {"id":"hik","atlas":"kikkers","plaat":"hik/zit#0","x":100.25,"z":61.75,"y":-2,"d":0,"ver":false,"beeld":["hik/zit#0"],"ms":200,"lus":false,"vlak":[194,228,36,34],"als":"hik_thuis"},
+    {"id":"piep","atlas":"kikkers","plaat":"piep/hangt#0","x":53,"z":51,"y":53,"d":905,"ver":false,"beeld":["piep/hangt#0","piep/hangt#1","piep/hangt#2","piep/hangt#1"],"ms":420,"lus":true,"vlak":[122,90,36,42]},
+    {"id":"piep_zit","atlas":"kikkers","plaat":"piep/knop@r#0","x":122.5,"z":68.5,"y":-2,"d":2,"ver":false,"beeld":["piep/knop@r#0"],"ms":200,"lus":false,"vlak":[226,256,36,36],"als":"piep_geland"}],
+   "grapjes": [
+    {"id":"hut","ding":"hut","vlak":[146,66,122,158],"als":["niet","muts_af"],"geluid":"klop","zin":"Het regende post. Ik trok de muts omlaag.","doet":[{"wacht":250},{"geluid":"deur"},{"beeld":"hut_laag#1","ms":700},{"beeld":"hut_laag#2","ms":1900},{"beeld":"hut_laag#1","ms":260},{"geluid":"deur_dicht"},{"beeld":"hut_laag","ms":100}],"derde_zin":"Nu zit hij klem. Ik trok te hard.","derde":[{"beeld":"hut_laag#1","ms":300},{"beeld":"hut_laag#3","ms":420},{"geluid":"touw"},{"beeld":"hut_laag#4","ms":420},{"beeld":"hut_laag#3","ms":300},{"geluid":"touw"},{"beeld":"hut_laag#4","ms":500},{"schud":2},{"geluid":"boing"},{"beeld":"hut_laag#2","ms":1300},{"beeld":"hut_laag#1","ms":200},{"beeld":"hut_laag","ms":100}],"atlas":"afl5"},
+    {"id":"hut","ding":"hut","vlak":[146,66,122,158],"als":"muts_af","geluid":"klop","zin":"Mmm! Het moeras smaakt goed.","doet":[{"wacht":250},{"geluid":"deur"},{"beeld":"hut_kaal#1","ms":350},{"beeld":"hut_kaal#2","ms":600},{"beeld":"hut_kaal#3","ms":600},{"geluid":"slurp"},{"beeld":"hut_kaal#4","ms":900},{"beeld":"hut_kaal#5","ms":900},{"beeld":"hut_kaal#2","ms":400},{"geluid":"deur_dicht"},{"beeld":"hut_kaal#1","ms":250},{"beeld":"hut_kaal","ms":100}],"atlas":"afl5"},
+    {"id":"reiger","ding":"reiger","geluid":"zwiep","zin":"Wat kijk je? Het is een warme sok.","doet":[{"beeld":"reiger_sok#0","ms":500},{"geluid":"zwiep"},{"beeld":"reiger_sok#1","ms":1900},{"geluid":"zwiep"},{"beeld":"reiger#1","ms":400},{"beeld":"reiger#0","ms":100}],"derde":[{"beeld":"reiger_sok#0","ms":300},{"geluid":"schuiffluit_op"},{"beeld":"reiger#3","ms":800},{"beeld":"reiger#4","ms":500},{"geluid":"schuiffluit_neer"},{"schuif":[0,22],"ms":240},{"geluid":"plons"},{"beeld":"reiger#5","ms":10},{"schuif":[0,-22],"ms":10},{"deeltjes":"druppel"},{"wacht":280},{"beeld":"reiger#6","ms":1100},{"geluid":"vleugels"},{"beeld":"reiger_veer#0","ms":500},{"beeld":"reiger_veer#1","ms":500},{"beeld":"reiger#0","ms":100}],"atlas":"afl5"},
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[206,168,54,28]},
+    {"id":"koord_hang","ding":"koord","vlak":[122,60,34,32],"als":["niet","piep_geland"],"geluid":"touw","zin":"Niet trekken! Ik hang eraan!","doet":[{"beeld":"koord#1","ms":200},{"geluid":"boing"},{"beeld":"koord#0","ms":160},{"schud":2}],"atlas":"afl5"},
+    {"id":"hut_klem","ding":"hut","geluid":"touw","zin":"Nu zit hij klem. Ik trok te hard.","doet":[{"beeld":"hut_laag#3","ms":420},{"beeld":"hut_laag#4","ms":420},{"geluid":"touw"},{"beeld":"hut_laag#3","ms":300},{"beeld":"hut_laag#4","ms":500},{"geluid":"boing"},{"beeld":"hut_laag#2","ms":1300},{"beeld":"hut_laag#1","ms":200},{"beeld":"hut_laag","ms":100}],"atlas":"afl5"},
+    {"id":"hut_ha","ding":"hut","geluid":"snuif","zin":"Ha! Ha!","doet":[{"schud":1},{"beeld":"hut_niest#0","ms":1100},{"schud":1},{"geluid":"pot_niest"},{"beeld":"hut_niest#1","ms":420},{"beeld":"hut_niest#2","ms":420},{"deeltjes":"druppel"},{"beeld":"hut_kaal","ms":100}],"atlas":"afl5"},
+    {"id":"hut_huis","ding":"hut","geluid":"deur","zin":"Gezondheid. O, dat was mijn huis.","doet":[{"beeld":"hut_kaal#1","ms":500},{"beeld":"hut_kaal#2","ms":1900},{"beeld":"hut_kaal#1","ms":300},{"geluid":"deur_dicht"},{"beeld":"hut_kaal","ms":100}],"atlas":"afl5"},
+    {"id":"hut_draad","ding":"hut","geluid":"deur","zin":"Mijn huis is nu een draad. De pompon bleef over.","doet":[{"beeld":"hut_kaal#1","ms":500},{"beeld":"hut_kaal#2","ms":1900},{"beeld":"hut_kaal#1","ms":300},{"geluid":"deur_dicht"},{"beeld":"hut_kaal","ms":100}],"atlas":"afl5"},
+    {"id":"hut_dak","ding":"hut","geluid":"druppel","zin":"Die is nu mijn dak. Het lekt wel.","doet":[{"beeld":"hut_kaal#3","ms":700},{"deeltjes":"druppel"},{"beeld":"hut_kaal#5","ms":1500},{"beeld":"hut_kaal#1","ms":250},{"beeld":"hut_kaal","ms":100}],"atlas":"afl5"}],
+   "toestanden": {"hut":[{"als":"muts_af","beeld":"hut_kaal"},{"beeld":"hut_laag"}],"potbuik":[{"als":"steen_erin","beeld":"potbuik_gloeit","lus":true},{"beeld":"potbuik"}],"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}],"koord":[{"als":"slot_klaar","beeld":"koordbord"},{"als":["en","piep_geland",["niet","klik_klaar"]],"beeld":"koord_strak"}],"kopje":[{"als":["niet","rijm_goed"],"beeld":"kopje_brief"}]}},
+  "moestuin": {
+   "dingen": [
+    {"id":"kookvuur","atlas":"afl5","plaat":"kookvuur#0","x":60,"z":92,"y":0,"d":0,"ver":false,"beeld":["kookvuur#0","kookvuur#1","kookvuur#2"],"ms":240,"lus":true,"avond":"kookvuur#0@avond","vlak":[48,211,46,51],"als":["niet",["dal","dader","knol"]]},
+    {"id":"sop","atlas":"afl5","plaat":"sop#0","x":60,"z":92,"y":0,"d":2,"ver":false,"beeld":["sop#0","sop#1","sop#2"],"ms":320,"lus":true,"vlak":[49,208,125,69],"als":["en","sop_gelezen",["niet","dag_klaar"]]},
+    {"id":"boem","atlas":"kikkers","plaat":"boem/kop#0","x":72.4,"z":62.4,"y":18,"d":2,"ver":false,"beeld":["boem/kop#0"],"ms":200,"lus":false,"vlak":[135,168,40,34],"als":["en",["lot","water","moestuin"],["niet","boem_mee"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":116.25,"z":70.75,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[198,269,54,28],"als":["niet","dag_klaar"]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":100.75,"z":82.25,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[147,262,50,34],"als":"rijm_goed"}],
+   "blok": [[54,85,68,100]],
+   "staan": {"gast2":[120,124,3]},
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[198,269,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[147,262,50,34]},
+    {"id":"sla","ding":"sla","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Wij lezen. Het wordt net spannend.","doet":[{"beeld":"sla_leest#1","ms":500},{"geluid":"papier"},{"beeld":"sla_leest#2","ms":700},{"beeld":"sla_leest#1","ms":400},{"beeld":"sla_leest","ms":100}],"atlas":"afl5"}],
+   "toestanden": {"soepbord":[{"als":["niet","hoed_gekregen"],"beeld":"soepbord_hoed"},{"beeld":"soepbord"}],"sla":[{"als":["niet","rijm_goed"],"beeld":"sla_leest"},{"als":["niet","dag_klaar"],"beeld":"sla_schuilt"}],"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "openplek": {
+   "dingen": [
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":69.75,"z":74.25,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[98,222,54,28],"als":["niet","dag_klaar"]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":110.75,"z":99.25,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[133,285,50,34],"als":"rijm_goed"},
+    {"id":"woldraad","atlas":"afl5","plaat":"woldraad_openplek","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["woldraad_openplek"],"ms":200,"lus":false,"vlak":[140,115,61,245],"als":["en","muts_af",["lot","muts","draad"]]}],
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[98,222,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[133,285,50,34]}],
+   "toestanden": {"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "post": {
+   "dingen": [
+    {"id":"das_trap","atlas":"afl5","plaat":"das_trap5","x":0,"z":0,"y":0,"d":66,"ver":false,"beeld":["das_trap5"],"ms":200,"lus":false,"vlak":[34,49,85,171]},
+    {"id":"postberg","atlas":"afl5","plaat":"postberg","x":56,"z":40,"y":0,"d":-9,"ver":false,"beeld":["postberg"],"ms":200,"lus":false,"vlak":[104,176,92,60]},
+    {"id":"postberg_voor","atlas":"afl5","plaat":"postberg_voor","x":56,"z":40,"y":0,"d":9,"ver":false,"beeld":["postberg_voor"],"ms":200,"lus":false,"vlak":[106,226,88,34]},
+    {"id":"maanzak","atlas":"afl5","plaat":"maanzak","x":101.5,"z":40.5,"y":14,"d":14,"ver":false,"beeld":["maanzak"],"ms":200,"lus":false,"vlak":[221,219,38,43],"als":["niet","maan_klaar"]},
+    {"id":"woldraad","atlas":"afl5","plaat":"woldraad_post","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["woldraad_post"],"ms":200,"lus":false,"vlak":[140,178,73,65],"als":["en","muts_af",["lot","muts","draad"]]}],
+   "grapjes": [
+    {"id":"vakkenkast","ding":"vakkenkast","vlak":[58,92,44,108],"geluid":"ritsel","zin":"Ik heb vrij. De post vliegt vandaag zelf.","doet":[{"beeld":"vakkenkast#1","ms":350},{"beeld":"vakkenkast#4","ms":220},{"geluid":"plonsje"},{"beeld":"duif_teil#0","ms":900},{"beeld":"duif_teil#1","ms":500},{"geluid":"vogel"},{"beeld":"duif_teil#2","ms":900},{"beeld":"duif_teil#1","ms":500},{"beeld":"duif_teil#0","ms":700},{"beeld":"vakkenkast#4","ms":160},{"beeld":"vakkenkast#7","ms":200}],"atlas":"afl5"},
+    {"id":"postberg","ding":"postberg_voor","geluid":"papier","zin":"Pas op! Ik zit onder de rekening.","doet":[{"beeld":"postberg_voor#1","ms":700},{"beeld":"postberg_voor#2","ms":1100},{"beeld":"postberg_voor#1","ms":400},{"beeld":"postberg_voor","ms":100}],"atlas":"afl5","vlak":[106,226,88,34]},
+    {"id":"maanzak","ding":"maanzak","geluid":"zucht","zin":"Morgen vlieg ik. Nu lig ik.","doet":[{"beeld":"maanzak#1","ms":500},{"beeld":"maanzak#2","ms":900},{"beeld":"maanzak#1","ms":400},{"beeld":"maanzak","ms":100}],"atlas":"afl5","vlak":[221,219,38,43]}],
+   "toestanden": {"postberg":[{"als":"dag_klaar","beeld":"postberg_klein"},{"beeld":"postberg"}],"postberg_voor":[{"als":"dag_klaar","beeld":"postberg_klein_voor"},{"beeld":"postberg_voor"}],"das_trap":[{"als":"dag_klaar","beeld":"das_brieven"},{"beeld":"das_trap5"}]}},
+  "ruine": {
+   "dingen": [
+    {"id":"rek","atlas":"afl5","plaat":"rek5","x":38,"z":48,"y":6,"d":6.5,"ver":false,"beeld":["rek5"],"ms":200,"lus":false,"vlak":[88,136,76,76]},
+    {"id":"teil","atlas":"afl5","plaat":"teil#0","x":39,"z":47,"y":14,"d":20,"ver":false,"beeld":["teil#0","teil#1","teil#2"],"ms":520,"lus":true,"vlak":[102,146,36,38]},
+    {"id":"hik","atlas":"kikkers","plaat":"hik/kop_sop#0","x":41.4,"z":49.4,"y":19,"d":22,"ver":false,"beeld":["hik/kop_sop#0"],"ms":200,"lus":false,"vlak":[101,138,36,34],"als":["en",["lot","water_hik","ruine"],["niet","hik_mee"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":72,"z":74,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[103,242,54,28],"als":["niet","dag_klaar"]}],
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[103,242,54,28]},
+    {"id":"teil","ding":"teil","geluid":"plonsje","zin":"Blub. Nog een bord. En nog een.","doet":[{"beeld":"teil_bel#0","ms":420},{"beeld":"teil_bel#1","ms":500},{"beeld":"teil_bel#2","ms":1300},{"geluid":"plop"},{"deeltjes":"druppel"},{"beeld":"teil#0","ms":100}],"atlas":"afl5","vlak":[102,146,36,38]}],
+   "toestanden": {"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "station": {
+   "dingen": [
+    {"id":"kaart_giraf","atlas":"afl5","plaat":"kaart_giraf","x":98,"z":47,"y":0,"d":6,"ver":false,"beeld":["kaart_giraf"],"ms":200,"lus":false,"vlak":[234,196,36,36]},
+    {"id":"tulp_los","atlas":"afl5","plaat":"tulp_los","x":139,"z":103,"y":0,"d":0,"ver":false,"beeld":["tulp_los"],"ms":200,"lus":false,"vlak":[189,314,36,34],"als":["en","tulp_los",["niet","tulp_gevonden"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":117,"z":122,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[97,321,54,28],"als":["niet","dag_klaar"]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":99.75,"z":81.25,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[147,260,50,34],"als":"rijm_goed"}],
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[97,321,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[147,260,50,34]},
+    {"id":"kaart_giraf","ding":"kaart_giraf","geluid":"papier","zin":"Hoi! Hier boven is het mooi.","doet":[{"beeld":"kaart_giraf#1","ms":900},{"beeld":"kaart_giraf","ms":100}],"atlas":"afl5","vlak":[234,196,36,36]}],
+   "toestanden": {"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "sterrenwacht": {
+   "dingen": [
+    {"id":"raket_vliegt","atlas":"afl5","plaat":"leeg5","x":120,"z":120,"y":0,"d":400,"ver":false,"beeld":["leeg5"],"ms":200,"lus":false,"vlak":[200,60,50,50]}],
+   "toestanden": {"raket":[{"als":"maan_klaar","beeld":"raket_weg"}]}},
+  "strand": {
+   "dingen": [
+    {"id":"hik","atlas":"kikkers","plaat":"hik/kop#0","x":117.5,"z":58.5,"y":0,"d":8,"ver":false,"beeld":["hik/kop#0"],"ms":200,"lus":false,"vlak":[300,246,36,34],"als":["en",["lot","water_hik","strand"],["niet","hik_mee"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":107.5,"z":80.5,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[226,270,54,28],"als":["niet","dag_klaar"]}],
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[226,270,54,28]}],
+   "toestanden": {"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}},
+  "wagon": {
+   "weg": ["hoopje"],
+   "dingen": [
+    {"id":"brief_boem","atlas":"afl5","plaat":"brief_stoep","x":66,"z":98,"y":0,"d":-4,"ver":false,"beeld":["brief_stoep"],"ms":200,"lus":false,"vlak":[54,243,34,34],"als":["niet","dag_klaar"]},
+    {"id":"brief_hik","atlas":"afl5","plaat":"brief_stoep_b","x":108.25,"z":86.75,"y":0,"d":-4,"ver":false,"beeld":["brief_stoep_b"],"ms":200,"lus":false,"vlak":[161,275,34,34],"als":["niet","dag_klaar"]},
+    {"id":"hoopje","atlas":"afl5","plaat":"hoopje_trede","x":104,"z":69,"y":0,"d":0,"ver":false,"beeld":["hoopje_trede"],"ms":200,"lus":false,"vlak":[184,253,44,29]},
+    {"id":"bloem_deur","atlas":"afl5","plaat":"bloem_deur","x":97.5,"z":57,"y":8,"d":40,"ver":false,"beeld":["bloem_deur"],"ms":200,"lus":false,"vlak":[211,220,10,17],"als":["dal","geheim","zwijg"]},
+    {"id":"pan","atlas":"afl5","plaat":"pan#0","x":59.25,"z":72.75,"y":0,"d":0,"ver":false,"beeld":["pan#0","pan#1","pan#2"],"ms":300,"lus":true,"vlak":[93,179,31,57],"als":["en",["dal","bord2","soep"],["niet","slot_klaar"]]},
+    {"id":"brievenhoop","atlas":"afl5","plaat":"brievenhoop","x":107.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["brievenhoop"],"ms":200,"lus":false,"vlak":[76,313,54,28],"als":["niet","dag_klaar"]},
+    {"id":"plas","atlas":"leven","plaat":"plas#0","x":121.25,"z":81.75,"y":0,"d":0,"ver":true,"beeld":["plas#0"],"ms":200,"lus":false,"vlak":[189,282,50,34],"als":"rijm_goed"}],
+   "staan": {"mat":[92,80,3]},
+   "grapjes": [
+    {"id":"brievenhoop","ding":"brievenhoop","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Het wordt net spannend.","doet":[{"beeld":"brievenhoop#2","ms":300},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":260},{"beeld":"brievenhoop#1","ms":900},{"beeld":"brievenhoop#2","ms":200},{"beeld":"brievenhoop","ms":100}],"derde_zin":"Ik bezorg mij zelf wel.","derde":[{"beeld":"brievenhoop#3","ms":420},{"geluid":"papier"},{"beeld":"brievenhoop#4","ms":300},{"geluid":"vleugels"},{"beeld":"brievenhoop#5","ms":200},{"beeld":"brievenhoop#6","ms":260},{"wacht":500},{"geluid":"papier"},{"beeld":"brievenhoop","ms":100}],"atlas":"afl5","vlak":[76,313,54,28]},
+    {"id":"plas","ding":"plas","als":"rijm_goed","geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}],"atlas":"afl5","vlak":[189,282,50,34]}],
+   "toestanden": {"brief_boem":[{"als":"las_boem","beeld":"brief_stoep_open"}],"brief_hik":[{"als":"las_hik","beeld":"brief_stoep_b_open"}],"tekening_steen":[{"als":"steen_gezet","beeld":"tekening_heel"},{"beeld":"tekening_steen"}],"brievenhoop":[{"als":"rijm_goed","beeld":"brievenpap"},{"beeld":"brievenhoop"}]}}}}

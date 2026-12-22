@@ -18,7 +18,7 @@ const K := {
 	"x": Color("#4A3F47"), "0": Color("#7D5F55"), "1": Color("#EBD3B5"), "2": Color("#D2AF8E"), "3": Color("#B78F72"),
 	"4": Color("#FBEBD8"), "5": Color("#F3A9BA"), "6": Color("#E0879E"), "n": Color("#5F5068"), "N": Color("#7E6C88"), "M": Color("#9A88A3"),
 	"q": Color("#5B4A55"), "h": Color("#54403F"), "D": Color("#5D9E8D"), "d": Color("#7ABCA6"), "f": Color("#9DD5BF"), "F": Color("#4B7F77"),
-	"L": Palet.LICHT, "l": Palet.LICHT_D, "u": Color("#A9763F"), "U": Color("#7A5B45"), "j": Color("#D0A87A"), "J": Color("#B98F62"),
+	"7": Palet.BLAUW[2], "8": Palet.BLAUW[3], "9": Palet.BLAUW[5], "L": Palet.LICHT, "l": Palet.LICHT_D, "u": Color("#A9763F"), "U": Color("#7A5B45"), "j": Color("#D0A87A"), "J": Color("#B98F62"),
 }
 
 ## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
@@ -288,10 +288,13 @@ const MEV := [
 const MEV_ZEGT := [
 	"...656.656.656...", "...5w5.5w5.5w5...", "...656.656.656...", "....222222222....", "..0202222222020..", ".022220222022220.", ".0520xx222xx0250.", ".0520xw222wx0250.", ".052022666220250.", ".00.021xxx120.00.", "....021x6x120....",
 	"...05551115550...", "..0555w555w5550..", "..05w555w555w50..", "..0555w555w5550..", "..05w555w555w50..", "..0555w555w5550..", "..05w555w555w50.."]
-## De mol die ook graag een konijn wil zijn: kartonnen oren op een band, en een brilletje.
+## De mol die ook graag een konijn wil zijn: kartonnen oren op een band, over zijn blauwe helm. MOL_KAAL is hij zonder oren (vanaf aflevering 2).
+const MOL_LIJF := [
+	"NNNNNNNNNNNNN", "NNwwNNNNNwwNN", "NNwxNNNNNxwNN", "NNNNN555NNNNN", "NNNNN565NNNNN", ".NNNNNNNNNNN.", ".MNNxxxxxNNM.", "..NNNNNNNNN..", ".NNNMMMMMNNN.", "NNNMMMMMMMNNN", "NNNMMMMMMMNNN", "NNNMMMMMMMNNN"]
 const MOL := [
-	".ww.......ww.", "wwww.....wwww", "w55w.....w55w", "w55w.....w55w", "w55w.....w55w", "w55w.....w55w", ".w5w.....w5w.", ".jjjjjjjjjjj.", "..NNNNNNNNN..", ".NNNNNNNNNNN.", "NyyyNNNNNyyyN", "NywxyyyyyxwyN",
-	"NyxxyNNNyxxyN", "NNyyN555NyyNN", "NNNNN565NNNNN", ".NNNNNNNNNNN.", ".MNNxwwwxNNM.", "..NNNNNNNNN..", ".NNNMMMMMNNN.", "NNNMMMMMMMNNN", "NNNMMMMMMMNNN", "NNNMMMMMMMNNN"]
+	".ww.......ww.", "wwww.....wwww", "w55w.....w55w", "w55w.....w55w", "w55w.....w55w", "w55w.....w55w", ".w5w88777w5w.", ".jjjjjjjjjjj.", ".88889988877.", "8888879888887", "9999999999999"] + MOL_LIJF
+const MOL_KAAL := [
+	"....88777....", "..888888777..", ".88999888877.", ".88879988877.", "8888877888887", "9999999999999"] + MOL_LIJF
 
 static func _gat(img: Image, cx: int, cy: int, rx: float, ry: float) -> void:
 	for y in range(-ceili(ry) - 2, ceili(ry) + 3):
@@ -314,7 +317,7 @@ static func _uit_gat(img: Image, cx: int, cy: int, rx: float, ry: float, rijen: 
 	_leg(img, q, cx - q.get_width() / 2, bodem - op, func(x: int, y: int) -> bool: return y < bodem and (y < cy or absf(x - cx) < rx))
 
 ## Twee gaten. 0 leeg, 1 oren links, 2 kop links, 3 oren rechts, 4 kop rechts, 5 weer oren links, en rechts heel witte oren,
-## 6 dat is een mol, 7 de mol zwaait.
+## 6 dat is een mol, 7 de mol zwaait, 8 rechts een blauwe helm, 9 de mol zonder oren, 10 en hij zwaait.
 static func holen(p := {}) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
 	var img := _doek(58, 50)
@@ -323,11 +326,14 @@ static func holen(p := {}) -> Art.Plaat:
 	_gat(img, L[0], L[1], L[2], L[3])
 	_gat(img, R[0], R[1], R[2], R[3])
 	if k in [1, 5]: _uit_gat(img, L[0], L[1], L[2], L[3], KONIJN, 8)
-	if k in [2, 6, 7]: _uit_gat(img, L[0], L[1], L[2], L[3], KONIJN, 19)
+	if k == 8: _uit_gat(img, L[0], L[1], L[2], L[3], KONIJN, 8)
+	if k in [2, 6, 7, 9, 10]: _uit_gat(img, L[0], L[1], L[2], L[3], KONIJN, 19)
 	if k in [3, 5]: _uit_gat(img, R[0], R[1], R[2], R[3], KONIJN if k == 3 else MOL, 8)
 	if k == 4: _uit_gat(img, R[0], R[1], R[2], R[3], KONIJN, 20)
-	if k in [6, 7]: _uit_gat(img, R[0], R[1], R[2], R[3], MOL, 23)
-	if k == 7: _leg(img, _figuur(["5.5.", "555.", ".NN.", "..NN"]), R[0] - 13, R[1] - 7)
+	if k in [6, 7]: _uit_gat(img, R[0], R[1], R[2], R[3], MOL, 24)
+	if k == 8: _uit_gat(img, R[0], R[1], R[2], R[3], MOL_KAAL, 8)
+	if k in [9, 10]: _uit_gat(img, R[0], R[1], R[2], R[3], MOL_KAAL, 19)
+	if k in [7, 10]: _leg(img, _figuur(["5.5.", "555.", ".NN.", "..NN"]), R[0] - 13, R[1] - 7)
 	return _knip(img, -28, -48)
 
 ## De voordeur. 0 dicht, 1 op een kier, 2 open: mevrouw Konijn met krulspelden, 3 ze praat, 4 dicht en het licht is uit.

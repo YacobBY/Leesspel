@@ -5,6 +5,7 @@
  "bosrand":{"naam":"De bosrand","gebied":"bos","binnen":false,"maat":[270,360],"uitgangen":["bijenwei","openplek","boomhut","vijver"],"avond":true,"voor":true,"dingen":true},
  "grot":{"naam":"De glinstergrot","gebied":"diep","binnen":true,"maat":[270,360],"uitgangen":["strand","tunnel"],"avond":true,"voor":true,"dingen":true},
  "haven":{"naam":"De haven","gebied":"water","binnen":false,"maat":[270,360],"uitgangen":["vijver","strand"],"avond":true,"voor":true,"dingen":true},
+ "hol":{"naam":"Het hol","gebied":"diep","binnen":true,"maat":[270,360],"uitgangen":["tunnel"],"avond":true,"voor":true,"dingen":true},
  "holleboom":{"naam":"De holle boom","gebied":"bos","binnen":true,"maat":[270,360],"uitgangen":["openplek"],"avond":true,"voor":true,"dingen":true},
  "kermis":{"naam":"De kermis","gebied":"feest","binnen":false,"maat":[270,360],"uitgangen":["markt","station"],"avond":true,"voor":true,"dingen":true},
  "markt":{"naam":"De markt","gebied":"dorp","binnen":false,"maat":[270,360],"uitgangen":["molen","bakkerij","post","vijver","kermis"],"avond":true,"voor":false,"dingen":true},
@@ -16,11 +17,12 @@
  "post":{"naam":"Het postkantoor","gebied":"dorp","binnen":true,"maat":[270,360],"uitgangen":["markt","zolder"],"avond":true,"voor":true,"dingen":true},
  "ruine":{"naam":"Het oude kasteel","gebied":"hoog","binnen":false,"maat":[270,360],"uitgangen":["molen","sneeuwtop","sterrenwacht"],"avond":true,"voor":true,"dingen":true},
  "sneeuwtop":{"naam":"De sneeuwtop","gebied":"hoog","binnen":false,"maat":[270,360],"uitgangen":["ruine"],"avond":true,"voor":true,"dingen":true},
- "station":{"naam":"Het station","gebied":"feest","binnen":false,"maat":[270,360],"uitgangen":["tunnel","kermis"],"avond":true,"voor":true,"dingen":true},
+ "station":{"naam":"Het perron","gebied":"feest","binnen":false,"maat":[270,360],"uitgangen":["tunnel","kermis"],"avond":true,"voor":true,"dingen":true},
  "sterrenwacht":{"naam":"De sterrenwacht","gebied":"hoog","binnen":false,"maat":[270,360],"uitgangen":["ruine"],"avond":false,"voor":true,"dingen":true},
  "strand":{"naam":"Het strand","gebied":"water","binnen":false,"maat":[405,360],"uitgangen":["haven","grot","vuurtoren"],"avond":true,"voor":true,"dingen":true},
  "tunnel":{"naam":"De oude tunnel","gebied":"diep","binnen":true,"maat":[270,360],"uitgangen":["station","grot"],"avond":false,"voor":true,"dingen":true},
  "vijver":{"naam":"De vijver","gebied":"water","binnen":false,"maat":[270,360],"uitgangen":["markt","bosrand","haven"],"avond":true,"voor":true,"dingen":true},
  "vuurtoren":{"naam":"De vuurtoren","gebied":"water","binnen":true,"maat":[270,360],"uitgangen":["strand"],"avond":true,"voor":true,"dingen":true},
+ "wagon":{"naam":"De wagon","gebied":"dorp","binnen":false,"maat":[270,360],"uitgangen":["station"],"avond":true,"voor":true,"dingen":true},
  "zolder":{"naam":"De rommelzolder","gebied":"dorp","binnen":true,"maat":[270,360],"uitgangen":["post"],"avond":true,"voor":true,"dingen":true}
 }}

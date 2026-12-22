@@ -529,6 +529,12 @@ static func nest(p := {}) -> Art.Plaat:
 	for i in 3:
 		var x: int = [22, 13, 31][i]
 		var wakker: bool = i < n
+		if p.get("leeg", false):
+			if i == 0:
+				d.vak(17, 17, 11, 13, Palet.PLEISTER[0])
+				d.vak(17, 17, 11, 1, Palet.PLEISTER[3])
+				for r in 3: d.vak(19, 20 + r * 3, 7 - r % 2 * 2, 1, Palet.LILA[4])
+			continue
 		var y := (16 if i == 0 else 18) if wakker else 28
 		if wakker: d.ei(x, y + 7, 4.6, 5.0, Palet.PLEISTER[1])
 		d.ei(x, y, 5.0 if wakker else 4.0, 5.0 if wakker else 4.4, BLAUW[4])

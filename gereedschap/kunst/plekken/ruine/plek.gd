@@ -40,7 +40,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "Het oude kasteel", "gebied": "hoog", "geluid": "wind", "avond": true,
 		"vloer": rij([[2, 268], [34, 262], [62, 246], [86, 234], [118, 230], [158, 208], [166, 218], [212, 242], [246, 226], [258, 214], [268, 222], [268, 292], [240, 304], [226, 326], [226, 350], [64, 350], [52, 324], [2, 306]]),
-		"staan": {"speler": sta(96, 292, 0), "maatje": sta(142, 330, 3), "gast": sta(180, 284, 3)},
+		"staan": {"gast2": [72, 58, 0], "speler": sta(96, 292, 0), "maatje": sta(142, 330, 3), "gast": sta(180, 284, 3)},
 		"uitgangen": [
 			{"id": "molen", "naar": "molen", "vlak": [104, 324, 70, 36], "loop": g(138, 344), "richting": "voor"},
 			{"id": "sneeuwtop", "naar": "sneeuwtop", "vlak": [0, 254, 36, 52], "loop": g(18, 286), "richting": "links"},
@@ -62,7 +62,7 @@ func gegevens() -> Dictionary:
 				"derde": _klim(4, 220) + [{"beeld": "kuiken#3", "ms": 400}, {"geluid": "plop"}, {"beeld": "kuiken_paraplu#0", "ms": 300}, {"hop": 8}, {"schuif": [14, 12], "ms": 420}, {"beeld": "kuiken_paraplu#1", "ms": 40}, {"schuif": [6, 30], "ms": 520}, {"beeld": "kuiken_paraplu#0", "ms": 40}, {"schuif": [14, 28], "ms": 520}, {"beeld": "kuiken_paraplu#1", "ms": 40}, {"schuif": [4, 32], "ms": 520}, {"beeld": "kuiken_paraplu#0", "ms": 40}, {"schuif": [13, 30], "ms": 520}, {"geluid": "gelukt"}, {"deeltjes": "ster"}, {"wacht": 900}, {"weg": true}]},
 			{"id": "harnas", "ding": "harnas", "geluid": "rinkel", "zin": "Kwaak! Ik ben een ridder.",
 				"doet": [{"schud": 2}, {"beeld": "harnas#1", "ms": 350}, {"geluid": "piep"}, {"beeld": "harnas#2", "ms": 700}, {"geluid": "kwaak"}, {"beeld": "harnas#3", "ms": 500}, {"beeld": "harnas#2", "ms": 600}, {"geluid": "bonk"}, {"beeld": "harnas#0", "ms": 100}],
-				"derde_zin": "Oeps! Mijn hoed zit fout.",
+				"derde_zin": "Oeps! Mijn hoed zit scheef.",
 				"derde": [{"schud": 3}, {"geluid": "boing"}, {"beeld": "harnas#4", "ms": 220}, {"beeld": "harnas#5", "ms": 900}, {"geluid": "kwaak"}, {"beeld": "harnas#4", "ms": 160}, {"geluid": "bonk"}, {"beeld": "harnas#6", "ms": 1200}, {"schud": 3}, {"geluid": "rinkel"}, {"beeld": "harnas#0", "ms": 100}]},
 			{"id": "spin", "ding": "spin", "vlak": [52, 172, 42, 50], "geluid": "noot", "zin": "Luister! Ik speel op mijn harp.",
 				"doet": [{"beeld": "spin#1", "ms": 200}, {"deeltjes": "noot"}, {"geluid": "noot"}, {"beeld": "spin#2", "ms": 200}, {"geluid": "noot"}, {"beeld": "spin#1", "ms": 160}, {"geluid": "noot"}, {"beeld": "spin#2", "ms": 260}, {"geluid": "tring"}, {"beeld": "spin#0", "ms": 300}, {"beeld": "spin#3", "ms": 1000}, {"beeld": "spin#0", "ms": 100}]},

@@ -4,7 +4,8 @@
   "markt":["vlinder"],
   "moestuin":["koolwit"],
   "molen":["vlinder","vlinder_blauw"],
-  "vijver":["libel"]
+  "vijver":["libel"],
+  "wagon":["vlinder"]
  },
  "winter":{
   "bijenwei":["bijen","bij1","bij2","vlinder"],
@@ -14,7 +15,8 @@
   "moeras":["koor"],
   "moestuin":["koolwit","bij","druppel"],
   "molen":["vlinder","vlinder_blauw"],
-  "vijver":["vlinder","libel","kikker","vis","rimpel0","rimpel1","rimpel2","rimpel3"]
+  "vijver":["vlinder","libel","kikker","vis","rimpel0","rimpel1","rimpel2","rimpel3"],
+  "wagon":["vlinder"]
  },
  "lente":{
   "bijenwei":["appel"],

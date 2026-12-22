@@ -7,6 +7,7 @@ const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
+const Helm := preload("res://kern/mol_helm.gd")
 const Rijden := preload("res://voorwerpen/rijden.gd")
 
 const OOG := Color("#4A3F47")
@@ -18,7 +19,7 @@ const LEVEND := ["duif", "vlag", "slinger", "rook", "vlinder", "ballonnen", "mol
 static func tabel() -> Dictionary:
 	return {"gevel": gevel, "luiken": luiken, "marktput": marktput, "haan": haan, "kraam": kraam, "kazen": kazen, "hoedenkar": hoedenkar,
 		"feestbord": feestbord, "gulzig": gulzig, "duif": duif, "vlag": vlag, "slinger": slinger, "rook": rook, "drup": drup,
-		"vlinder": vlinder, "ballonnen": ballonnen, "molentje": molentje}
+		"vlinder": vlinder, "ballonnen": ballonnen, "molentje": molentje, "hoopje": preload("res://erbij/_modellen.gd").hoopje}
 
 static func _om(v: Array, p: Dictionary) -> Array:
 	return Vorm.draai(v) if p.get("om", false) else v
@@ -500,7 +501,7 @@ static func hoedenkar(p := {}) -> Array:
 		_hoed(v, -1, 11 + k * 5, 1, "feest")
 		_hoed(v, 5, 12, 2, "zon")
 		return _om(v, p)
-	# een mol met een grote neus en een brilletje
+	# een mol met een grote neus; onder elke hoed zit zijn blauwe helm
 	var y := 13
 	var m: Array = Palet.GROT
 	Vorm.ell(v, -1, y, 0, 4.4, 6.0, 4.4, m[2], {"e": 2.6, "ymin": 9})
@@ -511,7 +512,8 @@ static func hoedenkar(p := {}) -> Array:
 	_ogen(v, 4, -3, 4, y + 7, 4, 2 if schrik else 1, -1)
 	if schrik: Vorm.bx(v, 2, y + 3, 5, 2, 2, 1, Palet.ROOD[3])
 	for q in [[4, -4], [-5, 5]]: Vorm.ell(v, q[0], y + (5 if schrik else 0), q[1], 1.6, 1.6, 1.6, Palet.ROZE[1], {"e": 2.4})
-	_hoed(v, -1, y + 11 + (5 if schrik else 0), 0, ["hoog", "feest", "pot", "pot"][k - 2])
+	Helm.vox(v, -1.4, y + 12, -0.4, 4.2, schrik)
+	_hoed(v, -1, y + 15 + (6 if schrik else 0), 0, ["hoog", "feest", "pot", "pot"][k - 2])
 	return _om(v, p)
 
 # ------------------------------------------------------------------ op het plein

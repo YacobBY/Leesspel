@@ -2,6 +2,8 @@
 extends RefCounted
 ## Eigen modellen van de vijver: de dieren en dingen van de klikgrapjes. `beeld` kiest het bewegingsplaatje.
 const Vorm := preload("res://kern/vorm.gd")
+const Ruis := preload("res://kern/ruis.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
@@ -16,7 +18,7 @@ const VACHT := [Color("#C9A184"), Color("#AD8467"), Color("#8D6752")]
 const LEVEND := ["eend", "kikker", "vis", "libel", "rimpel", "glans", "vlinder"]
 
 static func tabel() -> Dictionary:
-	return {"eend": func(p := {}): return _klein(eend(p)), "kikker": kikker, "vis": vis, "otterboot": otterboot, "schildpad": schildpad, "stronk_egel": stronk_egel,
+	return {"eend": func(p := {}): return _klein(eend(p)), "kikker": kikker, "vis": vis, "otterboot": otterboot, "schildpad": schildpad, "stronk_egel": stronk_egel, "stronk_blad": stronk_blad,
 		"libel": libel, "rimpel": rimpel, "glans": glans, "vlinder": vlinder}
 
 ## De eend is even veel kleiner als de dieren van het spel.
@@ -132,6 +134,27 @@ static func schildpad(p := {}) -> Array:
 	return v
 
 ## Holle stronk waar een egel uit komt. 0 leeg, 1 stekels, 2 snuit, 3 helemaal.
+## De stronk onder een hoop blad (aflevering 2). 0 stil, 1 twee oogjes, 2 hij knippert, 3 de hoop staat op en heeft pootjes en een neus, 4 hij schudt.
+static func stronk_blad(p := {}) -> Array:
+	var k := int(p.get("beeld", 0))
+	var v: Array = []
+	var op: int = 3 if k >= 3 else 0
+	for x in range(-9, 10):
+		for z in range(-9, 10):
+			var d := Vector2(x, z).length() / 8.6
+			var h := roundi((1.0 - d * d) * 14.0 + (Ruis.punt(x, z, 6) - 0.5) * 2.6)
+			if d > 1.0: h = 1 if op == 0 and Ruis.punt(x, z, 9) < 0.3 else 0
+			for y in range(maxi(0, h - 4), h): v.append({"x": x, "y": y + op, "z": z, "k": Jaar.BLADHOOP[Ruis.heel((x + (1 if k == 4 else 0)) >> 1, (z >> 1) + y * 7, 3) % 6]})
+	if k == 0: return v
+	for z in [-2, 3]:                                          # oogjes, naar ons toe
+		if k != 2: Vorm.bx(v, 7, 5 + op, z, 1, 2, 1, OOG)
+		else: Vorm.bx(v, 7, 5 + op, z, 1, 1, 1, OOG)
+	if op > 0:
+		Vorm.ell(v, 7.6, 4 + op, 0.5, 2.4, 1.9, 2.2, Palet.PLEISTER[1], {"e": 2.4})
+		Vorm.bx(v, 10, 4 + op, 0, 1, 1, 2, OOG)
+		for q in [[4, 5], [4, -5], [-4, 5], [-4, -4]]: Vorm.bx(v, q[0], 0, q[1], 2, 4, 2, Palet.PLEISTER[3])
+	return v
+
 static func stronk_egel(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var v := Natuur.stronk({})

@@ -6,7 +6,7 @@ Ontbrekend, onleesbaar, vorm, volume, lange stilte, afgekapt, ritme, woorden (Wh
 import sys, os, json, re, subprocess, collections, queue, concurrent.futures, numpy as np
 from stem import *; from ritme import *
 NAMEN = "Komma Dons Bol Flap Roest Soes Knol Tjilp Brom Wolle Schildje Oli Pim Krul Tinus Klaverdal Vliegers slaapsteen windlied".split()
-mp, regels, uit = sys.argv[1:4]; R = json.load(open(regels)); G = json.load(open(HIER + "/gemaakt/aflevering1.json")) if os.path.exists(HIER + "/gemaakt/aflevering1.json") else {}; M = Meter(); K, mist = [], []; naam = {n: collections.Counter() for n in NAMEN}
+mp, regels, uit = sys.argv[1:4]; R = json.load(open(regels)); G = {i: g for f in glob.glob(HIER + "/gemaakt/*.json") for i, g in json.load(open(f)).items()}; M = Meter(); K, mist = [], []; naam = {n: collections.Counter() for n in NAMEN}
 def lees(p, los):
     w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"], capture_output=True, check=True).stdout, "<f4"); a = naar16(w)
     return w, np.concatenate([np.zeros(4800, np.float32), a, np.zeros(8000, np.float32)]) if los else a

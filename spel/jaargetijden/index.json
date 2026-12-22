@@ -25,6 +25,7 @@
   "tunnel":["achter"],
   "vijver":["achter","avond","dingen","voor"],
   "vuurtoren":["achter"],
+  "wagon":["achter","avond","dingen","voor"],
   "zolder":["achter"]
  },
  "winter":{
@@ -45,7 +46,6 @@
   "openplek":["achter","avond","dingen","voor"],
   "post":["achter","avond"],
   "ruine":["achter","avond","dingen","voor"],
-  "sneeuwtop":[],
   "station":["achter","avond","dingen","voor"],
   "sterrenwacht":["achter","dingen","voor"],
   "strand":["achter","avond","dingen","voor"],
@@ -53,6 +53,7 @@
   "tunnel":["achter"],
   "vijver":["achter","avond","dingen","voor"],
   "vuurtoren":["achter"],
+  "wagon":["achter","avond","dingen","voor"],
   "zolder":["achter","avond"]
  },
  "lente":{
@@ -81,6 +82,7 @@
   "tunnel":["achter"],
   "vijver":["achter","avond","dingen","voor"],
   "vuurtoren":["achter"],
+  "wagon":["achter","avond","dingen","voor"],
   "zolder":["achter"]
  }
 }

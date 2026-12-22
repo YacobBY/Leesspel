@@ -28,10 +28,23 @@ const VONDSTEN := {
 	"paraplu": "de paraplu", "ballon": "de ballon", "fluit": "de fluit", "belletje": "de bel", "muziekblad": "het blad met muziek", "hoed": "de hoed",
 	"sjaal": "de sjaal", "bril": "de bril", "bal": "de bal", "vlieger": "de vlieger", "medaille": "de medaille", "knoop": "de knoop",
 	"bolwol": "de bol wol", "kussen": "het kussen", "kroon": "de kroon", "lint": "het lintje",
+	# aflevering 2
+	"kaartje": "het kaartje van Dons", "stopbord": "het bord van Tinus", "steen_door": "de steen met door", "steen_buiten": "de steen met buiten",
+	"blikje": "het blikje",
+	# aflevering 3 (tas/afl3.gd)
+	"doek": "de doek van Krul", "borden": "de borden van Krul", "schoormuts": "de muts van de schoorsteen", "brood_warm": "het hete brood", "slee": "de slee",
+	"steen_binnen": "de steen met binnen",
+	# aflevering 4 (tas/afl4.gd)
+	"vos": "de knuffel Vos", "glas": "het glas van de kijker", "steen_later": "de steen met later", "kussen_ster": "het kussen van Tuur",
+	# aflevering 5 (tas/afl5.gd)
+	"steen_bericht": "de steen met bericht", "steen_bericht_thee": "de steen met bericht", "emmer_boem": "de emmer met Boem",
+	"emmer_hik": "de emmer met Hik", "emmer_koor": "de emmer met twee kikkers", "brief_s": "de brief voor S", "draad": "de draad",
+	# aflevering 6 (tas/afl6.gd)
+	"groetstenen": "de drie stenen", "lade": "de la", "postbrief": "de brief van Stoer",
 }
 
 ## Waar het model anders heet dan de vondst (de naam was al van iets anders).
-const MODEL := {"bal": "strandbal", "gieter": "tuingieter"}
+const MODEL := {"bal": "strandbal", "gieter": "tuingieter", "slee": "slee_klein"}
 
 const GOUD: Array = Palet.GEEL
 const IJZER: Array = Palet.STEEN
@@ -46,6 +59,8 @@ const WIT := Color("#FFFDF6")
 static func beeld(naam: String) -> Image:
 	var t := Penseel.new()
 	var ik = load("res://tas/tas.gd")
+	for f in ["afl3", "afl5"]:                         # een aflevering met een eigen bestand
+		if naam in load("res://tas/%s.gd" % f).get_script_method_list().map(func(m: Dictionary) -> String: return m["name"]): ik = load("res://tas/%s.gd" % f)
 	ik.call(naam, t)
 	return t.klaar()
 
@@ -680,6 +695,74 @@ static func lint(t: Penseel) -> void:
 	t.bk(12.6, 10.4, 19.4, 17.8, r, {"rond": 2, "toon": 1})
 	t.stip([[24, 8], [25, 7], [7, 8]], r[0])
 
+# ------------------------------------------------------------------ aflevering 2
+
+## Wit kaartje met een gouden rand, scheef, met een veertje van Dons eraan.
+static func kaartje(t: Penseel) -> void:
+	t.bk(2.4, 7.4, 25.6, 24.6, GOUD, {"rond": 2, "toon": 3, "hoek": -7})
+	t.bk(4.0, 9.0, 24.0, 23.0, PAPIER, {"rond": 1, "toon": 0, "hoek": -7, "lijn": false})
+	for q in [[6.6, 13.8, 20.6], [6.9, 17.0, 17.4], [7.2, 20.2, 14.0]]: t.st([[q[0], q[1]], [q[2], q[1] - (q[2] - q[0]) * 0.123]], 1.2, [Palet.LILA[4]], {"lijn": false})
+	# het veertje
+	t.vh([[29.6, 8.6], [30.4, 14], [28.4, 21], [23.6, 27.4], [19.6, 28.6], [19.4, 24.4], [21.4, 17.6], [25.4, 11.6]], Palet.WITHOUT, {"toon": 1})
+	t.vh([[29.6, 8.6], [30.4, 14], [28.4, 21], [23.6, 27.4], [20, 28.4]], Palet.WITHOUT, {"toon": 3, "lijn": false})
+	t.st([[17, 31], [21, 25.6], [28.6, 11]], 1.4, [Palet.WITHOUT[0]], {"lijn": false})
+	for q in [[28.6, 18.4, 25.8, 17.6], [26.4, 23, 23.6, 21.8], [22, 16.8, 24.4, 18.6]]: t.st([[q[0], q[1]], [q[2], q[3]]], 1.0, [Palet.WITHOUT[4]], {"op": true, "glad": true})
+	t.ov(20.6, 22.6, 2.2, 2.2, GOUD, {"toon": 2, "bol": true})
+
+## Rond rood bord met een witte rand, op een korte steel.
+static func stopbord(t: Penseel) -> void:
+	t.bk(14.2, 20, 18.0, 31, HOUT, {"rond": 1, "toon": 2})
+	t.ov(16, 13.2, 12.8, 12.6, Palet.WITHOUT, {"toon": 0})
+	t.ov(16, 13.2, 10.8, 10.6, Palet.ROOD, {"toon": 2, "lijn": false})
+	t.ov(18.4, 10.6, 6.0, 5.4, [Palet.ROOD[1].lerp(Palet.ROOD[2], 0.5)], {"lijn": false})
+	for q in [[9.6, 10.4, 22.4], [11.6, 14.0, 20.4], [9.6, 17.4, 16.6]]: t.st([[q[0], q[1]], [q[2], q[1]]], 1.8, [WIT], {"lijn": false})
+
+## De letters van een woordsteen, 5 hoog (de d, b en t steken uit, de p en g hangen).
+const KRAS := {
+	"b": ["x..", "x..", "xx.", "x.x", "xx."], "c": ["...", "...", ".xx", "x..", ".xx"], "d": ["..x", "..x", ".xx", "x.x", ".xx"], "e": ["...", ".x.", "x.x", "xx.", ".xx"],
+	"h": ["x..", "x..", "xx.", "x.x", "x.x"], "i": ["x", ".", "x", "x", "x"], "l": ["x", "x", "x", "x", "x"], "n": ["...", "...", "xx.", "x.x", "x.x"], "o": ["...", "...", ".x.", "x.x", ".x."],
+	"r": ["..", "..", "xx", "x.", "x."], "t": [".x.", "xxx", ".x.", ".x.", ".xx"], "u": ["...", "...", "x.x", "x.x", ".xx"], "a": ["...", ".xx", "x.x", "x.x", ".xx"],
+}
+
+## Een platte steen, zo groot als een koek, met een woord erin gekrast. Voor elke steen van het jaar.
+static func woordsteen(t: Penseel, woord: String, zaad := 0) -> void:
+	var r: Array = IJZER
+	t.vh([[3.4, 12], [8, 6.6], [16, 5], [24.4, 6.4], [29.4, 12], [30, 19], [26.4, 25.4], [18, 28.4], [9, 27.4], [2.8, 22]], r, {"toon": 4})
+	t.vh([[3.4, 11], [8, 5.6], [16, 4], [24.4, 5.4], [29.4, 11], [29.8, 16.6], [26, 22.4], [18, 25], [9, 24.2], [3, 18.6]], r, {"toon": 2})
+	t.vh([[5.4, 11.6], [9.4, 7.6], [16, 6.2], [23.4, 7.4], [27.4, 11.8], [27.6, 16], [24.4, 20.6], [17.4, 22.8], [9.8, 22], [5, 17.8]], [r[1]], {"lijn": false})
+	var plek: Array = [[[8, 8], [9, 8], [23, 9], [22, 21], [10, 21], [11, 21]], [[20, 8], [21, 8], [7, 18], [8, 19], [24, 19], [14, 7]]][zaad % 2]
+	t.stip(plek, r[3])
+	t.st([[25.4, 8.6], [23.6, 10.4], [24.4, 12]] if zaad % 2 == 0 else [[6.4, 11], [8.6, 10.4], [9, 9]], 1.0, [r[4]], {"lijn": false})
+	var b := -1
+	for c in woord: b += (KRAS[c][0] as String).length() + 1
+	var x := 16 - (b + 1) / 2
+	for c in woord:
+		t.zet(x, 12, KRAS[c], {"x": Color("#5C5570")})
+		for j in 5:                                    # een licht randje onder elke kras
+			for i in (KRAS[c][j] as String).length():
+				if KRAS[c][j][i] == "x" and (j == 4 or KRAS[c][j + 1][i] != "x"): t.stip([[x + i, 13 + j]], r[0])
+		x += (KRAS[c][0] as String).length() + 1
+
+static func steen_door(t: Penseel) -> void: woordsteen(t, "door", 0)
+static func steen_buiten(t: Penseel) -> void: woordsteen(t, "buiten", 1)
+static func steen_later(t: Penseel) -> void: woordsteen(t, "later", 1)
+
+# aflevering 4: tas/afl4.gd
+static func vos(t: Penseel) -> void: load("res://tas/afl4.gd").vos(t)
+static func glas(t: Penseel) -> void: load("res://tas/afl4.gd").glas(t)
+static func kussen_ster(t: Penseel) -> void: load("res://tas/afl4.gd").kussen_ster(t)
+
+## Een blikje aan een draad: hierin praat je.
+static func blikje(t: Penseel) -> void:
+	t.slinger([[15, 17], [22, 21], [28, 17], [26, 9], [30, 3]], 1.4, Palet.ZAND, {"toon": 2})
+	t.vh([[3.4, 8], [20.6, 8], [20.6, 26], [16, 28.6], [8, 28.6], [3.4, 26]], IJZER, {"toon": 2})
+	t.vh([[3.4, 12.4], [8, 14.4], [16, 14.4], [20.6, 12.4], [20.6, 22.4], [16, 24.6], [8, 24.6], [3.4, 22.4]], Palet.ROZE, {"toon": 2, "lijn": false})
+	t.vh([[3.4, 16.4], [8, 18.4], [16, 18.4], [20.6, 16.4], [20.6, 19], [16, 21], [8, 21], [3.4, 19]], [WIT], {"lijn": false})
+	t.ov(12, 8, 8.8, 3.6, IJZER, {"toon": 1})
+	t.ov(12, 8.3, 6.8, 2.4, [IJZER[5]], {"lijn": false})
+	t.ov(12, 9.4, 5.2, 1.2, [Palet.GROT[3]], {"lijn": false})
+	t.st([[18, 11], [18, 26]], 1.4, [IJZER[0]], {"op": true, "glad": true})
+
 ## Een klein strikje, plat van voren: zo hangt een lintje in een plek (20 x 17) en aan de staart van de vlieger.
 static func strikje(r: Array) -> Image:
 	var t := Penseel.new(21, 18)
@@ -690,3 +773,8 @@ static func strikje(r: Array) -> Image:
 	t.stip([[4, 6], [4, 7], [5, 7], [4, 8], [16, 6], [16, 7], [15, 7], [16, 8]], r[4])
 	t.bk(8, 5.6, 13, 11, r, {"rond": 1.4, "toon": 1})
 	return t.klaar()
+
+# aflevering 6: tas/afl6.gd
+static func groetstenen(t: Penseel) -> void: load("res://tas/afl6.gd").groetstenen(t)
+static func lade(t: Penseel) -> void: load("res://tas/afl6.gd").lade(t)
+static func postbrief(t: Penseel) -> void: load("res://tas/afl6.gd").postbrief(t)

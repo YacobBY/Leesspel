@@ -111,6 +111,14 @@ om. Wat licht geeft maak je met `Palet.LICHT`, `LICHT_D` of `VUUR` (die blijven 
 - **Bakken geeft FOUT**: de eerste regels van de melding noemen bestand en regel. Er is dan niets overschreven.
 - `maat` onder 0,5 of boven 1,3 maakt een model korrelig of traag.
 
+## De mol, en los beeld per aflevering
+
+- De mol heeft overal dezelfde helm: blauw, een deuk, geen lamp. `kern/mol_helm.gd`: `Helm.vox()` voor een model, `Helm.px()` voor een tekening. In een vermomming zit de andere hoed er bovenop. Geen bril.
+- Hij is één figuur: `mol` (Stoer, wakker, aflevering 6), `mol@slaap` (hetzelfde lijf, met slaapmuts en nachthemd, ogen dicht: aflevering 4) en `mol@lamp` (onder de kap). Zijn portret `mol` heeft
+  alle gevoelens; `slaap` is dat van aflevering 4. Verander je iets aan `kern/dieren/mol.gd` of `mol_portret.gd`, bak ze dan alle drie. Wat hij opheeft staat in `kern/mol_dracht.gd`.
+- `kern/figuren2.gd` tot `figuren6.gd`: per aflevering wat er los getekend is (Rem in het raam van de loc, het kuiken met de rugzak, de knuffel Vos, de kikkers, de stoet). Wat erin zit staat bovenaan.
+  Doe in een plek `.merged(Fig.tabel())`. Zo ook `tas/afl2.gd` tot `afl6.gd` (atlas `gemeen`) en `voorwerpen/afl3.gd`.
+
 ## Vondsten, sporen en deeltjes (atlas `gemeen`)
 
 - Wat je kunt oppakken staat in `tas/tas.gd` (`VONDSTEN`, plaatjes in `lijst/tas.png`). **Leg een vondst niet zelf neer**: geef verstopplekken,
@@ -135,13 +143,18 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 | `kaart` | `dal` (het blad, 270 x 465), `wolk/0..2`, `wolk/weg#0..2`, `hier#0..1`, `gloed`, `plek/<id>` (46 x 46); in `plekken` per id het midden, het tikvlak, het wolkje en `procent` voor `wereld.kaart` | `onderdelen/kaart.gd`, `tas/plekjes.gd` |
 | `boekje` | `blad` (270 x 465), `tab/<naam>#0` dicht en `#1` open, `foto`, `foto_leeg`, `strik_leeg`, `streepjes`, `kopje/<naam>`; in `vlak` waar alles komt | `onderdelen/boekje.gd` |
 | `leven` | klein leven en weer: beestjes als `mus/pik/0` (0 = rechts, 3 = links), dingen als `hoed#0`, `plas#0..2`, `regenboog`, witte `spoor/<soort>/<r>`; regels in `spel/leven/LEESMIJ.md`. `leven_grond.json` (`bak.sh leven_grond`, een minuut): per plek waarop je kijkt en hoe ver de lucht loopt | `onderdelen/leven.gd`, `kern/klein/leven.gd`, `kern/klein/leven_plat.gd`, `onderdelen/leven_grond.gd` |
-| `leesding` | `<soort>#<n>`: bord brief koek steen vlag lied korf, elk voor 1, 2 of 3 regels, 252 breed; in `vlak` het lichte stuk voor de tekst | `onderdelen/leesding.gd` |
+| `leesding` | `<soort>#<n>`, n = 1, 2 of 3 regels, 252 breed; in `vlak` het lichte stuk voor de tekst. Soorten: bord brief koek steen vlag lied korf hoorn rijm4 pot brief_nat steenrij donker rug zak maan. `rijm4` is voor een rijm van vier regels (tekstvlak 126, 194 of 262 hoog); op `donker` zijn de letters licht; bij `steenrij` staat in `stenen` waar elk woord komt en ligt `steen_licht#0..2` over een gelezen woord. `woordsteen#0..4` een losse steen achter het laatste woord, `woordijs#0..4` ijs eroverheen | `onderdelen/leesding.gd`, `leesding5/`, `leesding6/` |
+| `plakboek`, `plakboek_beestjes`, `plakboek_platen` | het tabje "Mijn jaar": vijf smalle tabjes, fotolijst, vakjes, losse letters, per plek een beestje in potlood en in kleur, en de vaste foto per aflevering | `onderdelen/plakboek.gd`, `plakboek_platen.gd` |
+| `kijkrond` | wat je door de kijker van Tuur ziet, 96 x 96 rond: `sterren sok pan oma zon_wacht zon_klopt zon_binnen`, `rand`, `klein/*`; onder `sterrenbeeld` de stippen en lijnen op 48 x 40 | `onderdelen/kijkrond.gd` |
+| `kikkers` | het kikkerkoor in alle standen (`boem/zit#0`, `@r` = naar rechts) en de bloempot met de helm | `onderdelen/kikkers.gd` |
+| `lijn`, `slee`, `slaap`, `koor`, `stenen` | het beeld van de speelvormen van aflevering 2 tot 6; van wie de speelvorm bouwt | `onderdelen/<naam>.gd` met de map `<naam>/` |
+| `dal`, `dal3` .. `dal6` en `afl2` .. `afl6` | wat er per aflevering op de plekken bij komt: zie onder | `erbij*.sh` |
 
 - **Kaart:** teken `dal`, dan per plek waar het kind nog niet was `wolk` op (x, y), dan de speld `hier#0` op `top`. Tikken gaat op `vlak`:
   die overlappen nergens. Zet je een plek te dicht op een ander, dan geeft `bak.sh kaart` een fout.
 - **Een nieuwe plek op de kaart:** een functie in `tas/plekjes.gd`, een regel in `PLEKKEN` en in `WEGEN`, en `procent` naar de JSON van de aflevering.
 - **Leesding kiezen:** neem van een soort de kleinste `#n` waarvan het `vlak` hoog genoeg is voor je tekst (n is alleen een maat: 70, 138 of 206 hoog).
-- **Een nieuw leesding:** een functie in `onderdelen/leesding.gd` die `[penseel, tekstvlak]` geeft, en de naam in `SOORTEN`. Hou het tekstvlak
+- **Een nieuw leesding:** een functie in `onderdelen/leesding.gd` die `[penseel, tekstvlak]` geeft, en de naam in `SOORTEN` (en in `SOORTEN` van `spel/schermen/leesding/leesbord.gd`). Het komt in `dal_leesding` (pakket `p-dal`); alleen wat in `EERST` staat zit in `leesding`, dat elk kind bij het eerste bezoek ophaalt. Hou het tekstvlak
   licht en stil: `INKT` en `GELEZEN` moeten er 4,5 : 1 op halen.
 - **Tekenen** gaat met `tas/penseel.gd`: `Penseel.new(breed, hoog)`, vormen met een rij uit het palet, `verf()` voor nerf en vlekken.
 
@@ -195,6 +208,23 @@ naast de loopvloer. Staat het erop, dan zegt `let op` waar.
 **Uitkomst:** `spel/jaargetijden/<jaargetijde>/<plek>/{achter,voor,dingen,avond}.png`, alleen wat van de zomer verschilt. Zelfde maten, zelfde namen en dezelfde rechthoeken: `plek.json` en `dingen.json` van de zomer
 blijven gelden. `index.json` zegt welke plaatjes er zijn, `zomer.json` op welke zomer ze passen. Ook `titel/` (dal, heuvel, dingen, nacht, film) en `kaart/kaart.png` staan erbij. **Bak je een plek opnieuw, bak
 dan ook `bak.sh jaar <id>`**: anders kloppen de rechthoeken niet meer. `keur.sh jaar <id>` geeft dan een fout.
+
+## Wat er in een latere aflevering bij komt (`erbij/` tot `erbij6/`)
+
+```bash
+./erbij.sh markt station         # bakt die plekken (30 s), maakt de atlassen, keurt met keur.mjs, en maakt tmp/keur/aflevering2/<plek>.png (met wie er dan zijn) en <plek>-vel.png
+ERBIJ_SNEL=ja ./erbij.sh markt   # alleen de herfst, zonder blad-masker: om snel te kijken
+./erbij.sh masker alles          # waar blad zit, voor de kleur van de herfst: na elke `bak.sh jaar <plek>` opnieuw
+```
+
+De plek zelf blijft zoals ze is. In `erbij/<plek>.gd` staat wat erbij komt; boven in `erbij/_bouw.gd` staat hoe. De platen gaan naar `spel/beeld/dal.png` (blijft; ook `dal_herfst`, `dal_winter`,
+`dal_lente`, zelfde rechthoeken) en `spel/beeld/afl2.png` (alleen herfst). `erbij/erbij.json` is de uitkomst in het formaat van `dal.json` en `wereld.erbij`. Een ander beeld van iets dat al op de plek
+staat (een lege stokkenbak, een wagon die 6 pixels terug staat) is een `beeldje()` of `verschoven()` in de plek zelf. Schaduw zit doorschijnend in de plaat; waar iets wegging ligt een `lapje_<plek>`.
+
+Zo ook `erbij3.sh` tot `erbij6.sh`, elk met een eigen map, een vel dat blijft (`dal3` .. `dal6`, vier jaargetijden) en een vel voor nu (`afl3` .. `afl6`); hun `_bouw.gd` bouwt voort op `erbij/_bouw.gd` en
+zegt wat er anders is. De uitkomst staat in `erbij3/erbij3.json`, `erbij4/erbij.json`, `erbij5/erbij5.json` en `erbij6/erbij.json`. Een kijkvel toont ook wat uit eerdere afleveringen blijft staan, en
+aflevering 6 krast in borden van aflevering 2 tot 5: verander je iets in een, draai dan ook de latere (`alles` duurt een paar minuten per aflevering). `erbij3.sh sneeuw alles` bakt de sneeuw binnen,
+`erbij5.sh bloesem alles` waar bloesem zit.
 
 ## Een dier maken
 

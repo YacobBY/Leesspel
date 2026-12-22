@@ -1,0 +1,135 @@
+{
+ "geluiden": {
+  "slee_glij": [
+   "ver",
+   2
+  ],
+  "slee_rijp": [
+   "ver",
+   2
+  ],
+  "slee_hang": [
+   "grap",
+   1
+  ],
+  "slee_hop": [
+   "grap",
+   1
+  ],
+  "slee_rem": [
+   "ding",
+   1
+  ],
+  "sleebel": [
+   "grap",
+   1
+  ],
+  "brul": [
+   "dier",
+   1
+  ],
+  "brul_ver": [
+   "natuur",
+   1
+  ],
+  "ijs_kraak": [
+   "natuur",
+   1
+  ],
+  "ijs_smelt": [
+   "natuur",
+   1
+  ],
+  "afwas": [
+   "grap",
+   1
+  ],
+  "sneeuwkudde": [
+   "natuur",
+   1
+  ],
+  "ovenzucht": [
+   "grap",
+   1
+  ],
+  "mus_land": [
+   "dier",
+   1
+  ],
+  "draak_lacht": [
+   "grap",
+   1
+  ],
+  "poollicht": [
+   "ver",
+   1
+  ]
+ },
+ "sfeer": {
+  "binnensneeuw": 8.0
+ },
+ "muziek": {
+  "sleebellen": {
+   "duur": 13.33,
+   "delen": [
+    "a",
+    "b",
+    "c"
+   ]
+  }
+ },
+ "plekken": {
+  "wagon": {
+   "grond": "gras",
+   "sfeer": "weide",
+   "los": [
+    "vogel",
+    "vogel",
+    "blaadjes",
+    "vleugels"
+   ]
+  }
+ },
+ "weer": {
+  "sneeuw": {
+   "sfeer": "sneeuw",
+   "los": [
+    "poef",
+    "vogel"
+   ]
+  },
+  "binnensneeuw": {
+   "sfeer": "binnensneeuw",
+   "los": [
+    "poef",
+    "krak",
+    "druppel"
+   ]
+  }
+ },
+ "zonder_trein": {},
+ "bestanden": [
+  "slee_glij_1.ogg",
+  "slee_glij_2.ogg",
+  "slee_rijp_1.ogg",
+  "slee_rijp_2.ogg",
+  "slee_hang.ogg",
+  "slee_hop.ogg",
+  "slee_rem.ogg",
+  "sleebel.ogg",
+  "brul.ogg",
+  "brul_ver.ogg",
+  "ijs_kraak.ogg",
+  "ijs_smelt.ogg",
+  "afwas.ogg",
+  "sneeuwkudde.ogg",
+  "ovenzucht.ogg",
+  "mus_land.ogg",
+  "draak_lacht.ogg",
+  "poollicht.ogg",
+  "sfeer/binnensneeuw.ogg",
+  "muziek/sleebellen_a.ogg",
+  "muziek/sleebellen_b.ogg",
+  "muziek/sleebellen_c.ogg"
+ ]
+}

@@ -59,8 +59,29 @@ CC BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC0 1.0: https://creat
 | 273911 | goat.aif | beskhu | CC0 1.0 | schaap | https://freesound.org/s/273911/ |
 | 266688 | baby lamb calling his mother2.WAV | EduFigg | CC0 1.0 | schaap | https://freesound.org/s/266688/ |
 | 380042 | Sheeplings.wav | edsward | CC0 1.0 | schaap | https://freesound.org/s/380042/ |
+| 128132 | Boris Moan 1.wav | be-steele | CC BY 3.0 | das | https://freesound.org/s/128132/ |
+| 128130 | Boris Morning Moan 2.aif | be-steele | CC BY 3.0 | das | https://freesound.org/s/128130/ |
+| 128137 | Boris Morning Moan 3.aif | be-steele | CC BY 3.0 | das | https://freesound.org/s/128137/ |
+| 128136 | Boris Short Moan 1.aif | be-steele | CC BY 3.0 | das | https://freesound.org/s/128136/ |
+| 143250 | rat gnawing a rusk.wav | Zabuhailo | CC0 1.0 | knager, tand | https://freesound.org/s/143250/ |
+| 398734 | owl.wav | Anthousai | CC0 1.0 | uil | https://freesound.org/s/398734/ |
+| 415153 | Owl Hooting.mp3 | howebzar | CC0 1.0 | uil | https://freesound.org/s/415153/ |
+| 351301 | gekko.mp3 | mopedmetzger | CC0 1.0 | gekko, kuch | https://freesound.org/s/351301/ |
+| 146960 | catHisses.wav | Zabuhailo | CC0 1.0 | sis | https://freesound.org/s/146960/ |
+| 146961 | catHisses3.wav | Zabuhailo | CC0 1.0 | sis | https://freesound.org/s/146961/ |
+| 146962 | catHisses2.wav | Zabuhailo | CC0 1.0 | sis | https://freesound.org/s/146962/ |
+| 146963 | catHisses1.wav | Zabuhailo | CC0 1.0 | sis | https://freesound.org/s/146963/ |
+| 118965 | Dog Sniffing.wav | esperri | CC0 1.0 | mol | https://freesound.org/s/118965/ |
+| 181426 | hamster.mp3 | Olivaque | CC0 1.0 | mol | https://freesound.org/s/181426/ |
+| 376392 | Alfred Purr.wav | taure | CC0 1.0 | spin | https://freesound.org/s/376392/ |
+| 126151 | Purr2a.wav | Buskieboy | CC0 1.0 | spin | https://freesound.org/s/126151/ |
+| 393510 | Toad Thailand single CROAK 2 | rubekolo | CC BY 3.0 | boem | https://freesound.org/s/393510/ |
+| 393509 | Toad Thailand single CROAK | rubekolo | CC BY 3.0 | boem | https://freesound.org/s/393509/ |
+| 251495 | kc_animal_frog-lakeside-penticton-2013.wav | kayceemixer | CC0 1.0 | hik | https://freesound.org/s/251495/ |
+| 162442 | river.mp3 | zendry423 | CC0 1.0 | piep | https://freesound.org/s/162442/ |
+| 328398 | insect_bee_fly_buzz.wav | bajko | CC0 1.0 | zoem | https://freesound.org/s/328398/ |
 
-Voor de aftiteling, wie genoemd moet worden: 18hiltc, arundasstp, Benchill, blimp66, CGEffex, ConnorM94, dobroide, InspectorJ, Kyster, Piink_Aces, soundbytez, SquaredGlasses, tberger2168.
+Voor de aftiteling, wie genoemd moet worden: 18hiltc, arundasstp, be-steele, Benchill, blimp66, CGEffex, ConnorM94, dobroide, InspectorJ, Kyster, Piink_Aces, rubekolo, soundbytez, SquaredGlasses, tberger2168.
 
 ## Welk stuk
 
@@ -235,3 +256,91 @@ Voor de aftiteling, wie genoemd moet worden: 18hiltc, arundasstp, Benchill, blim
 | schaap_l6 | 380042 | .95 - 1.55 s |
 | schaap_l7 | 200333 | 6.1 - 6.7 s |
 | schaap_l8 | 200333 | 1.42 - 2.12 s |
+| das_k1 | 128132 | 4.36 - 4.76 s |
+| das_k2 | 128130 | 11.46 - 11.92 s |
+| das_k3 | 128130 | 3.76 - 4.16 s |
+| das_k4 | 128137 | .44 - .84 s |
+| das_k5 | 128137 | 6.72 - 7.10 s |
+| das_k6 | 128132 | 20.74 - 21.20 s |
+| das_l1 | 128132 | 4.28 - 5.20 s |
+| das_l2 | 128132 | 7.86 - 8.96 s |
+| das_l3 | 128130 | 14.42 - 15.60 s |
+| das_l4 | 128130 | 8.40 - 9.60 s |
+| das_l5 | 128132 | 12.68 - 13.90 s |
+| das_l6 | 128137 | 4.78 - 5.90 s |
+| das_l7 | 128136 | .82 - 1.90 s |
+| knager_k1 | 143250 | 1.485 - 1.60 s |
+| knager_k2 | 143250 | 1.825 - 1.93 s |
+| knager_k3 | 143250 | 2.105 - 2.25 s |
+| knager_k4 | 143250 | 6.20 - 6.30 s |
+| knager_k5 | 143250 | 8.205 - 8.27 s |
+| knager_k6 | 143250 | 8.355 - 8.41 s |
+| knager_k7 | 143250 | 8.885 - 8.98 s |
+| knager_k8 | 143250 | 11.30 - 11.42 s |
+| tand_k1 | 143250 | 11.548 - 11.60 s |
+| tand_k2 | 143250 | 8.215 - 8.26 s |
+| uil_k1 | 398734 | 1.12 - 1.27 s |
+| uil_k2 | 398734 | 2.37 - 2.56 s |
+| uil_k3 | 398734 | 3.06 - 3.24 s |
+| uil_k4 | 415153 | 3.09 - 3.34 s |
+| uil_l1 | 398734 | 1.42 - 1.90 s |
+| uil_l2 | 398734 | 2.37 - 2.74 s |
+| uil_l3 | 398734 | 3.06 - 3.40 s |
+| uil_l4 | 415153 | .47 - 1.42 s |
+| uil_l5 | 415153 | 3.83 - 5.10 s |
+| gekko_k1 | 351301 | 1.47 - 1.68 s |
+| gekko_k2 | 351301 | 4.12 - 4.33 s |
+| gekko_k3 | 351301 | 6.76 - 6.98 s |
+| gekko_l1 | 351301 | 1.47 - 1.94 s |
+| gekko_l2 | 351301 | 4.12 - 4.70 s |
+| gekko_l3 | 351301 | 6.76 - 7.44 s |
+| kuch_k1 | 351301 | 1.145 - 1.30 s |
+| kuch_k2 | 351301 | 3.785 - 3.94 s |
+| kuch_k3 | 351301 | 6.40 - 6.57 s |
+| sis_l1 | 146960 | 1.30 - 2.07 s |
+| sis_l2 | 146961 | .72 - 1.62 s |
+| sis_l3 | 146962 | .16 - 1.14 s |
+| sis_l4 | 146963 | .30 - 1.20 s |
+| mol_k1 | 118965 | .59 - .67 s |
+| mol_k2 | 118965 | 1.01 - 1.08 s |
+| mol_k3 | 118965 | 1.21 - 1.29 s |
+| mol_k4 | 118965 | 1.43 - 1.50 s |
+| mol_k5 | 118965 | 1.63 - 1.70 s |
+| mol_k6 | 118965 | 2.05 - 2.12 s |
+| mol_l1 | 181426 | 7.38 - 7.86 s |
+| mol_l2 | 181426 | 10.00 - 10.50 s |
+| mol_l3 | 181426 | 11.35 - 11.88 s |
+| mol_l4 | 181426 | 13.91 - 14.40 s |
+| mol_l5 | 181426 | 15.18 - 15.68 s |
+| mol_l6 | 181426 | 17.80 - 18.25 s |
+| spin_l1 | 376392 | 5.25 - 6.95 s |
+| spin_l2 | 376392 | 11.75 - 13.05 s |
+| spin_l3 | 126151 | 1.25 - 2.75 s |
+| boem_k1 | 393510 | .42 - .66 s |
+| boem_k2 | 393510 | .74 - .98 s |
+| boem_k3 | 393510 | 1.02 - 1.24 s |
+| boem_k4 | 393509 | .30 - .54 s |
+| boem_l1 | 393509 | .16 - .84 s |
+| boem_l2 | 393510 | .16 - .92 s |
+| boem_l3 | 393510 | .60 - 1.40 s |
+| hik_k1 | 251495 | 1.52 - 1.655 s |
+| hik_k2 | 251495 | 4.68 - 4.81 s |
+| hik_k3 | 251495 | 6.23 - 6.36 s |
+| hik_k4 | 251495 | 9.22 - 9.35 s |
+| hik_l1 | 251495 | 1.52 - 1.80 s |
+| hik_l2 | 251495 | 4.68 - 4.96 s |
+| hik_l3 | 251495 | 6.23 - 6.51 s |
+| hik_l4 | 251495 | 7.77 - 8.04 s |
+| hik_l5 | 251495 | 9.22 - 9.50 s |
+| piep_k1 | 162442 | 5.09 - 5.23 s |
+| piep_k2 | 162442 | 5.80 - 5.94 s |
+| piep_k3 | 162442 | 10.31 - 10.45 s |
+| piep_k4 | 162442 | 11.14 - 11.28 s |
+| piep_l1 | 162442 | 6.49 - 6.67 s |
+| piep_l2 | 162442 | 7.30 - 7.47 s |
+| piep_l3 | 162442 | 9.74 - 9.93 s |
+| piep_l4 | 162442 | 12.34 - 12.53 s |
+| zoem_l1 | 328398 | .60 - .92 s |
+| zoem_l2 | 328398 | 1.19 - 1.60 s |
+| zoem_l3 | 328398 | 2.18 - 2.56 s |
+| zoem_l4 | 328398 | 3.04 - 3.36 s |

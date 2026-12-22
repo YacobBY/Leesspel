@@ -1,0 +1,143 @@
+{"dal": {
+  "bakkerij": {
+   "dingen": [
+    {"id":"sneeuwplek","atlas":"dal3","plaat":"sneeuwkast","x":0,"z":48,"y":0,"d":1,"ver":false,"beeld":["sneeuwkast"],"ms":200,"lus":false,"vlak":[0,102,77,126],"als":["dal","sneeuw","kast"],"van":4},
+    {"id":"sneeuwwolk","atlas":"dal3","plaat":"sneeuwwolk_kast#0","x":6,"z":48,"y":52,"d":2,"ver":false,"beeld":["sneeuwwolk_kast#0","sneeuwwolk_kast#1","sneeuwwolk_kast#2"],"ms":420,"lus":true,"vlak":[8,101,36,66],"als":["dal","sneeuw","kast"],"van":4}]},
+  "kermis": {
+   "dingen": [
+    {"id":"sneeuwplek","atlas":"dal3","plaat":"sneeuwtent","x":22,"z":-12,"y":0,"d":0.5,"ver":false,"beeld":["sneeuwtent"],"ms":200,"lus":false,"vlak":[136,0,134,137],"als":["dal","sneeuw","tent"],"van":4},
+    {"id":"sneeuwwolk","atlas":"dal3","plaat":"sneeuwwolk_tent#0","x":14,"z":-10,"y":50,"d":6,"ver":false,"beeld":["sneeuwwolk_tent#0","sneeuwwolk_tent#1","sneeuwwolk_tent#2"],"ms":420,"lus":true,"vlak":[171,3,46,74],"als":["dal","sneeuw","tent"],"van":4}]},
+  "markt": {
+   "dingen": [
+    {"id":"sneeuwdier","atlas":"dal3","plaat":"lijf_{dier.2#}","x":93,"z":67,"y":0,"d":0,"ver":false,"beeld":["lijf_{dier.2#}"],"ms":200,"lus":false,"vlak":[171,222,70,70],"blok":[85,58,105,77],"van":4},
+    {"id":"sneeuwdier_kop","atlas":"dal3","plaat":"kop_{dier.1#}","x":93,"z":67,"y":0,"d":0.2,"ver":false,"beeld":["kop_{dier.1#}"],"ms":200,"lus":false,"vlak":[161,158,66,84],"van":4},
+    {"id":"sneeuwdier_hoed","atlas":"dal3","plaat":"hoed_{dier.3#}","x":93,"z":67,"y":0,"d":0.4,"ver":false,"beeld":["hoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[183,179,38,40],"van":4},
+    {"id":"sneeuwdier_buik","atlas":"dal3","plaat":"buik_{buik#}","x":93,"z":67,"y":0,"d":0.3,"ver":false,"beeld":["buik_{buik#}"],"ms":200,"lus":false,"vlak":[207,257,10,9],"van":4}],
+   "grapjes": [
+    {"id":"sneeuwdier","ding":"sneeuwdier_kop","geluid":"tinkel","zin":"Ik sta heel stil. Dat kan ik goed.","doet":[{"wacht":500},{"beeld":"kop_{dier.1#}_knipoog","ms":420},{"beeld":"kop_{dier.1#}","ms":200},{"deeltjes":"sneeuw"}],"vlak":[161,158,66,84],"van":4}]},
+  "molen": {
+   "dingen": [
+    {"id":"mutsbord","atlas":"dal3","plaat":"mutsbord","x":99,"z":57,"y":0,"d":0,"ver":false,"beeld":["mutsbord"],"ms":200,"lus":false,"vlak":[192,206,56,65],"blok":[96,48,104,68],"van":4}]},
+  "wagon": {
+   "dingen": [
+    {"id":"bord_b","atlas":"dal3","plaat":"bord_b#0","x":130,"z":99,"y":0,"d":0,"ver":false,"beeld":["bord_b#0","bord_b#1","bord_b#2"],"ms":520,"lus":true,"vlak":[180,287,28,44],"van":4},
+    {"id":"steen_b","atlas":"dal3","plaat":"plank_steen_binnen","x":34,"z":60,"y":27,"d":3,"ver":false,"beeld":["plank_steen_binnen"],"ms":200,"lus":false,"vlak":[74,123,18,18],"van":4},
+    {"id":"scherf","atlas":"dal3","plaat":"plank_scherf","x":35,"z":65,"y":27,"d":3,"ver":false,"beeld":["plank_scherf"],"ms":200,"lus":false,"vlak":[68,130,14,17],"van":4},
+    {"id":"bed_uit","atlas":"dal3","plaat":"bed_uit","x":42,"z":56,"y":8,"d":14,"ver":false,"beeld":["bed_uit"],"ms":200,"lus":false,"vlak":[38,144,98,85],"als":["dal","bord3","bed"],"van":4},
+    {"id":"theepot","atlas":"dal3","plaat":"theepot#0","x":117,"z":131,"y":0,"d":0,"ver":false,"beeld":["theepot#0","theepot#1","theepot#2"],"ms":340,"lus":true,"vlak":[78,302,58,58],"als":["dal","bord3","thee"],"van":4}],
+   "grapjes": [
+    {"id":"theepot","ding":"theepot","geluid":"stoom","zin":"Fluit! Ik ben klaar. Alweer.","doet":[{"hop":3},{"geluid":"stoom"},{"schud":2}],"vlak":[78,302,58,58],"van":4}]},
+  "zolder": {
+   "dingen": [
+    {"id":"sneeuwplek","atlas":"dal3","plaat":"sneeuwkist","x":55,"z":12,"y":0,"d":1,"ver":false,"beeld":["sneeuwkist"],"ms":200,"lus":false,"vlak":[139,162,86,98],"als":["dal","sneeuw","kist"],"van":4},
+    {"id":"sneeuwwolk","atlas":"dal3","plaat":"sneeuwwolk_kist#0","x":56,"z":11,"y":42,"d":2,"ver":false,"beeld":["sneeuwwolk_kist#0","sneeuwwolk_kist#1","sneeuwwolk_kist#2"],"ms":420,"lus":true,"vlak":[169,156,34,56],"als":["dal","sneeuw","kist"],"van":4}]}},
+ "afl3": {
+  "bakkerij": {
+   "dingen": [
+    {"id":"ovenbed","atlas":"afl3","plaat":"ovenbed","x":14,"z":21,"y":0,"d":0.6,"ver":false,"beeld":["ovenbed"],"ms":200,"lus":false,"vlak":[103,146,52,44],"als":["niet","sneeuw_buiten"]},
+    {"id":"sneeuwhoop","atlas":"afl3","plaat":"sneeuwhoop","x":32,"z":43,"y":0,"d":0,"ver":false,"beeld":["sneeuwhoop"],"ms":200,"lus":false,"vlak":[52,203,72,46],"als":["niet","sneeuw_buiten"]},
+    {"id":"sneeuwplek","atlas":"dal3","plaat":"sneeuwkast","x":0,"z":48,"y":0,"d":1,"ver":false,"beeld":["sneeuwkast"],"ms":200,"lus":false,"vlak":[0,102,77,126],"als":["en","sneeuw_buiten",["dal","sneeuw","kast"]]},
+    {"id":"sneeuwwolk","atlas":"dal3","plaat":"sneeuwwolk_kast#0","x":6,"z":48,"y":52,"d":2,"ver":false,"beeld":["sneeuwwolk_kast#0","sneeuwwolk_kast#1","sneeuwwolk_kast#2"],"ms":420,"lus":true,"vlak":[8,101,36,66],"als":["en","sneeuw_buiten",["dal","sneeuw","kast"]]}],
+   "grapjes": [
+    {"id":"oven","ding":"oven","vlak":[62,100,88,50],"geluid":"kristal","zin":"Kijk! Een pegel aan mijn neus. Die had ik nog nooit.","doet":[{"beeld":"oven_kijkt","ms":900},{"schud":1},{"beeld":"oven_kijkt","ms":700},{"beeld":"oven_pegel","ms":100}],"derde_zin":"Koud! Dat ken ik niet. Nog een keer.","derde":[{"beeld":"oven_kijkt","ms":400},{"geluid":"slurp"},{"beeld":"oven_likt","ms":700},{"geluid":"oei"},{"schud":3},{"beeld":"oven_kijkt","ms":600},{"beeld":"oven_likt","ms":500},{"beeld":"oven_pegel","ms":100}]}]},
+  "haven": {
+   "dingen": [
+    {"id":"kussen","atlas":"afl3","plaat":"kussen","x":95,"z":66,"y":0,"d":-14,"ver":false,"beeld":["kussen"],"ms":200,"lus":false,"vlak":[150,231,84,49],"als":["niet","sneeuw_buiten"]},
+    {"id":"ruimsneeuw","atlas":"afl3","plaat":"ruimsneeuw#0","x":21,"z":49,"y":-7,"d":0.5,"ver":false,"beeld":["ruimsneeuw#0","ruimsneeuw#1","ruimsneeuw#2","ruimsneeuw#3"],"ms":520,"lus":true,"vlak":[12,165,58,34],"als":["niet","sneeuw_buiten"]}],
+   "staan": {"kussen":[95,66,3]},
+   "grapjes": [
+    {"id":"ruimsneeuw","ding":"ruimsneeuw","geluid":"plof","zin":"Er ligt sneeuw in mijn buik. Dat kietelt.","doet":[{"schud":2},{"deeltjes":"sneeuw"},{"wacht":300},{"deeltjes":"sneeuw"},{"schud":1}],"vlak":[12,165,58,34]}]},
+  "kermis": {
+   "dingen": [
+    {"id":"feestlampjes","atlas":"afl3","plaat":"feestlampjes3#0","x":21,"z":63,"y":0,"d":60,"ver":false,"beeld":["feestlampjes3#0","feestlampjes3#1"],"ms":520,"lus":true,"avond":"feestlampjes3#0@avond","vlak":[21,90,249,144]},
+    {"id":"sneeuwplek","atlas":"dal3","plaat":"sneeuwtent","x":22,"z":-12,"y":0,"d":0.5,"ver":false,"beeld":["sneeuwtent"],"ms":200,"lus":false,"vlak":[136,0,134,137],"als":["en","sneeuw_buiten",["dal","sneeuw","tent"]]},
+    {"id":"sneeuwwolk","atlas":"dal3","plaat":"sneeuwwolk_tent#0","x":14,"z":-10,"y":50,"d":6,"ver":false,"beeld":["sneeuwwolk_tent#0","sneeuwwolk_tent#1","sneeuwwolk_tent#2"],"ms":420,"lus":true,"vlak":[171,3,46,74],"als":["en","sneeuw_buiten",["dal","sneeuw","tent"]]}],
+   "staan": {"gast":[75,83,3],"gast2":[74,54,3]},
+   "grapjes": [
+    {"id":"tent","ding":"tentdeur","vlak":[176,58,64,92],"geluid":"trommel","zin":"Hier komt de sterke reus! Met een sjaal om.","doet":[{"beeld":"tentdeur#1","ms":700},{"beeld":"tentdeur#2","ms":500},{"beeld":"tentdeur#3","ms":800},{"geluid":"piep"},{"beeld":"tentdeur#4","ms":700},{"geluid":"toeter"},{"beeld":"tentdeur#5","ms":600},{"beeld":"tentdeur#6","ms":260},{"beeld":"tentdeur#5","ms":500},{"deeltjes":"ster"},{"beeld":"tentdeur#7","ms":900},{"beeld":"tentdeur#1","ms":200},{"beeld":"tentdeur#0","ms":100}]}]},
+  "markt": {
+   "weg": ["feestbord","ballonnen"],
+   "dingen": [
+    {"id":"lapje_markt","atlas":"dal3","plaat":"lapje_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["lapje_markt"],"ms":0,"lus":false,"avond":"lapje_markt@avond"},
+    {"id":"kleden","atlas":"afl3","plaat":"kleden","x":65,"z":91,"y":0,"d":0,"ver":true,"beeld":["kleden"],"ms":200,"lus":false,"vlak":[53,242,92,49],"als":["niet","sneeuw_buiten"]},
+    {"id":"kleed_blauw","atlas":"afl3","plaat":"kleed_blauw","x":78,"z":62,"y":0,"d":0,"ver":true,"beeld":["kleed_blauw"],"ms":200,"lus":false,"vlak":[147,231,72,39],"als":["niet","sneeuw_buiten"]},
+    {"id":"schemerlamp","atlas":"afl3","plaat":"schemerlamp","x":45,"z":79,"y":0,"d":0,"ver":false,"beeld":["schemerlamp"],"ms":200,"lus":false,"avond":"schemerlamp@avond","vlak":[65,180,34,63],"als":["niet","sneeuw_buiten"]},
+    {"id":"leunstoel","atlas":"afl3","plaat":"leunstoel","x":64,"z":91,"y":0,"d":-8,"ver":false,"beeld":["leunstoel"],"ms":200,"lus":false,"vlak":[61,203,68,75],"als":["niet","sneeuw_buiten"]},
+    {"id":"leunstoel_voor","atlas":"afl3","plaat":"leunstoel_voor","x":64,"z":91,"y":0,"d":8,"ver":false,"beeld":["leunstoel_voor"],"ms":200,"lus":false,"vlak":[63,251,78,40],"als":["niet","sneeuw_buiten"]},
+    {"id":"kampvuur","atlas":"afl3","plaat":"kampvuur#0","x":93,"z":67,"y":0,"d":0,"ver":false,"beeld":["kampvuur#0","kampvuur#1","kampvuur#2"],"ms":190,"lus":true,"avond":"kampvuur#0@avond","vlak":[173,208,72,79],"blok":[85,57,104,76],"als":["niet","sneeuw_buiten"]},
+    {"id":"sorteerkast","atlas":"afl3","plaat":"sorteerkast","x":52,"z":4,"y":1.5,"d":0,"ver":false,"beeld":["sorteerkast"],"ms":200,"lus":false,"vlak":[221,117,48,67],"als":["niet","sneeuw_buiten"]},
+    {"id":"deursneeuw","atlas":"afl3","plaat":"deursneeuw#0","x":7,"z":30,"y":0,"d":0,"ver":false,"beeld":["deursneeuw#0","deursneeuw#1"],"ms":300,"lus":true,"vlak":[74,133,58,33],"als":["niet","sneeuw_buiten"]},
+    {"id":"sneeuwkudde","atlas":"afl3","plaat":"leeg","x":0,"z":0,"y":0,"d":400,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[150,112,0,0],"als":"rijm_goed"},
+    {"id":"sneeuwdier","atlas":"dal3","plaat":"lijf_{dier.2#}","x":93,"z":67,"y":0,"d":0,"ver":false,"beeld":["lijf_{dier.2#}"],"ms":200,"lus":false,"vlak":[171,222,70,70],"blok":[85,58,105,77],"als":"bord_gekozen"},
+    {"id":"sneeuwdier_kop","atlas":"dal3","plaat":"kop_{dier.1#}","x":93,"z":67,"y":0,"d":0.2,"ver":false,"beeld":["kop_{dier.1#}"],"ms":200,"lus":false,"vlak":[161,158,66,84],"als":"bord_gekozen"},
+    {"id":"sneeuwdier_hoed","atlas":"dal3","plaat":"hoed_{dier.3#}","x":93,"z":67,"y":0,"d":0.4,"ver":false,"beeld":["hoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[183,179,38,40],"als":"bord_gekozen"},
+    {"id":"sneeuwdier_buik","atlas":"dal3","plaat":"buik_{buik#}","x":93,"z":67,"y":0,"d":0.3,"ver":false,"beeld":["buik_{buik#}"],"ms":200,"lus":false,"vlak":[207,257,10,9],"als":"bord_gekozen"}],
+   "staan": {"vuur":[109,63,3]},
+   "uitgangen": [{"id":"vijver","naar":"vijver","vlak":[234,246,36,56],"loop":[104,46],"richting":"rechts"}],
+   "grapjes": [
+    {"id":"leunstoel","ding":"leunstoel","geluid":"poef","zin":"Zucht. Ik ben moe van het zitten.","doet":[{"schud":1},{"beeld":"leunstoel_puf","ms":700},{"deeltjes":"stof"},{"beeld":"leunstoel","ms":100}],"vlak":[61,203,68,75]},
+    {"id":"sorteerkast","ding":"sorteerkast","geluid":"papier","zin":"Hatsjoe! Alles door elkaar.","doet":[{"beeld":"sorteerkast#1","ms":300},{"beeld":"sorteerkast#2","ms":300},{"geluid":"nies"},{"beeld":"sorteerkast#1","ms":260},{"beeld":"sorteerkast","ms":100}],"derde":[{"beeld":"sorteerkast#2","ms":500},{"geluid":"nies"},{"schud":2},{"deeltjes":"stof"},{"beeld":"sorteerkast#1","ms":300},{"beeld":"sorteerkast","ms":100}],"derde_zin":"Ik weet het weer: alles is voor jou!","vlak":[221,117,48,67]},
+    {"id":"sneeuwdier","ding":"sneeuwdier_kop","geluid":"tinkel","zin":"Ik sta heel stil. Dat kan ik goed.","doet":[{"wacht":500},{"beeld":"kop_{dier.1#}_knipoog","ms":420},{"beeld":"kop_{dier.1#}","ms":200},{"deeltjes":"sneeuw"}],"vlak":[161,158,66,84]}]},
+  "molen": {
+   "dingen": [
+    {"id":"mutsbord","atlas":"dal3","plaat":"mutsbord_hoed","x":99,"z":57,"y":0,"d":0,"ver":false,"beeld":["mutsbord_hoed"],"ms":200,"lus":false,"vlak":[192,206,56,65],"blok":[96,48,104,68]},
+    {"id":"mussen_bord","atlas":"afl3","plaat":"leeg","x":99,"z":57,"y":0,"d":1,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[219,266,0,0]},
+    {"id":"mussen_wiek","atlas":"afl3","plaat":"leeg","x":58.5,"z":70,"y":0,"d":9,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[112,239,0,0]},
+    {"id":"mussen_steen","atlas":"afl3","plaat":"leeg","x":75,"z":125.5,"y":0,"d":1,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[34,311,0,0]}],
+   "staan": {"gast":[95,82.5,3]}},
+  "post": {
+   "dingen": [
+    {"id":"helling","atlas":"afl3","plaat":"helling","x":0,"z":0,"y":0,"d":61,"ver":false,"beeld":["helling"],"ms":200,"lus":false,"vlak":[0,53,149,169],"als":["niet","sneeuw_buiten"]},
+    {"id":"slee_trap","atlas":"afl3","plaat":"leeg","x":0,"z":0,"y":0,"d":240,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[118,140,0,0]}],
+   "grapjes": [
+    {"id":"helling","ding":"helling","geluid":"zoef","zin":"Glad! Hier bleef geen trede over.","doet":[{"schud":1},{"deeltjes":"sneeuw"},{"beeld":"helling_spoor","ms":900},{"beeld":"helling","ms":100}],"vlak":[0,53,149,169]}]},
+  "ruine": {
+   "dingen": [
+    {"id":"stapel","atlas":"afl3","plaat":"stapel","x":65,"z":111,"y":0,"d":0,"ver":false,"beeld":["stapel"],"ms":200,"lus":false,"vlak":[0,144,92,170],"als":["niet","weg_vrij"]},
+    {"id":"rek","atlas":"afl3","plaat":"leeg","x":38,"z":48,"y":6,"d":6.5,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[115,184,0,0]},
+    {"id":"doeklijn","atlas":"afl3","plaat":"doeklijn","x":91,"z":40,"y":0,"d":0,"ver":false,"beeld":["doeklijn"],"ms":200,"lus":false,"vlak":[202,184,58,73]},
+    {"id":"draaknaam","atlas":"afl3","plaat":"draaknaam#0","x":71,"z":18,"y":45,"d":0,"ver":true,"beeld":["draaknaam#0","draaknaam#1","draaknaam#2"],"ms":420,"lus":true,"vlak":[233,98,17,18],"als":"slot_klaar"}],
+   "grapjes": [
+    {"id":"stapel","ding":"stapel","geluid":"rinkel","zin":"Niet ademen, graag. Wij staan net.","doet":[{"schud":1},{"beeld":"stapel_kiept","ms":700},{"geluid":"rinkel"},{"beeld":"stapel","ms":260},{"beeld":"stapel_kiept","ms":200},{"beeld":"stapel","ms":100}],"vlak":[0,144,92,170]},
+    {"id":"doeklijn","ding":"doeklijn","geluid":"klop","zin":"Klop maar. Ik ben nu een deur.","doet":[{"schud":1},{"geluid":"klop"},{"beeld":"doeklijn#1","ms":900},{"deeltjes":"sneeuw"},{"beeld":"doeklijn","ms":100}],"vlak":[202,184,58,73]}]},
+  "sneeuwtop": {
+   "dingen": [
+    {"id":"hoopje","atlas":"afl3","plaat":"sneeuwhoopje","x":137.5,"z":111.5,"y":0,"d":0,"ver":false,"beeld":["sneeuwhoopje"],"ms":200,"lus":false,"vlak":[166,329,44,29],"blok":[130,104,144,119]},
+    {"id":"schors","atlas":"afl3","plaat":"schors","x":141,"z":107,"y":0,"d":2,"ver":false,"beeld":["schors"],"ms":200,"lus":false,"vlak":[195,322,19,26]},
+    {"id":"pop2","atlas":"afl3","plaat":"pop2#0","x":52,"z":83,"y":0,"d":0,"ver":false,"beeld":["pop2#0"],"ms":200,"lus":false,"vlak":[54,186,44,53]},
+    {"id":"pakjes","atlas":"afl3","plaat":"pakjes_2","x":55,"z":65,"y":0,"d":0,"ver":false,"beeld":["pakjes_2"],"ms":200,"lus":false,"vlak":[90,181,46,47],"als":["niet","pakjes_klaar"]},
+    {"id":"bakblik","atlas":"afl3","plaat":"bakblik#0","x":142,"z":92,"y":0,"d":1,"ver":false,"beeld":["bakblik#0"],"ms":200,"lus":false,"vlak":[194,295,76,56],"als":"slee_geleerd"},
+    {"id":"stoet","atlas":"afl3","plaat":"stoet#0","x":15,"z":-7,"y":0,"d":0,"ver":true,"beeld":["stoet#0","stoet#1","stoet#2"],"ms":380,"lus":true,"avond":"stoet#0","vlak":[141,145,78,37],"als":["en","sneeuw_buiten",["niet","slot_klaar"]]}],
+   "staan": {"gast":[90,74,3],"deur":[62,75,3],"gast2":[112,58,3]},
+   "grapjes": [
+    {"id":"pop2","ding":"pop2","geluid":"kristal","zin":"Ik ben een pop van sneeuw. Die zeggen niets.","doet":[{"beeld":"pop2#2","ms":700},{"beeld":"pop2#0","ms":100}],"derde_zin":"Dat was geen poot. Dat was een tak. Kijk maar niet.","derde":[{"beeld":"pop2#2","ms":400},{"geluid":"schuif"},{"beeld":"pop2#1","ms":900},{"beeld":"pop2#2","ms":500},{"geluid":"schuiffluit_neer"},{"beeld":"pop2#3","ms":900},{"beeld":"pop2#0","ms":100}],"vlak":[54,186,44,53]},
+    {"id":"bakblik","ding":"bakblik","geluid":"tjilp","zin":"Vandaag glijden wij. Ja ja!","doet":[{"beeld":"bakblik#1","ms":260},{"beeld":"bakblik#0","ms":160},{"beeld":"bakblik#1","ms":260},{"beeld":"bakblik#2","ms":260},{"beeld":"bakblik#0","ms":100}],"derde_zin":"Vandaag vallen wij ook. Maar zacht.","derde":[{"beeld":"bakblik#2","ms":200},{"geluid":"zoef"},{"schuif":[70,35],"ms":420},{"wacht":700},{"geluid":"plof"},{"deeltjes":"sneeuw"},{"beeld":"bakblik#1","ms":40},{"schuif":[-70,-35],"ms":1300},{"beeld":"bakblik#0","ms":100},{"terug":true}],"vlak":[194,295,76,56]}]},
+  "station": {
+   "dingen": [
+    {"id":"wachtkamer","atlas":"afl3","plaat":"wachtkamer#0","x":12,"z":40,"y":0,"d":0,"ver":true,"beeld":["wachtkamer#0","wachtkamer#1","wachtkamer#2"],"ms":360,"lus":true,"vlak":[66,106,42,55],"als":["niet","sneeuw_buiten"]},
+    {"id":"bank","atlas":"afl3","plaat":"bank","x":61,"z":42,"y":0,"d":0,"ver":false,"beeld":["bank"],"ms":200,"lus":false,"vlak":[146,156,56,57],"als":["en",["dal","baan","sjouwer"],["niet","sneeuw_buiten"]]},
+    {"id":"kaart","atlas":"afl3","plaat":"kaart","x":98,"z":47,"y":0,"d":0.5,"ver":false,"beeld":["kaart"],"ms":200,"lus":false,"vlak":[231,201,20,23]}],
+   "grapjes": [
+    {"id":"bank","ding":"bank","geluid":"piep","zin":"Hoera, frisse lucht! Ga maar zitten.","doet":[{"schud":1},{"beeld":"bank#1","ms":700},{"geluid":"piep"},{"beeld":"bank","ms":100}],"vlak":[146,156,56,57]}]},
+  "wagon": {
+   "dingen": [
+    {"id":"kuil","atlas":"afl3","plaat":"kuil","x":130,"z":75,"y":0,"d":0,"ver":false,"beeld":["kuil"],"ms":200,"lus":false,"vlak":[212,255,58,66]},
+    {"id":"hoopje","atlas":"","plaat":"hoopje#0","x":118,"z":67,"y":0,"d":0,"ver":false,"beeld":["hoopje#0"],"ms":200,"lus":false},
+    {"id":"bord_b","atlas":"dal3","plaat":"bord_b#0","x":130,"z":99,"y":0,"d":0,"ver":false,"beeld":["bord_b#0","bord_b#1","bord_b#2"],"ms":520,"lus":true,"vlak":[180,287,28,44],"als":"bord_gekozen"},
+    {"id":"steen_b","atlas":"dal3","plaat":"plank_steen_binnen","x":34,"z":60,"y":27,"d":3,"ver":false,"beeld":["plank_steen_binnen"],"ms":200,"lus":false,"vlak":[74,123,18,18],"als":"sleep_klaar"},
+    {"id":"scherf","atlas":"dal3","plaat":"plank_scherf","x":35,"z":65,"y":27,"d":3,"ver":false,"beeld":["plank_scherf"],"ms":200,"lus":false,"vlak":[68,130,14,17],"als":"sleep_klaar"},
+    {"id":"stoeppak","atlas":"afl3","plaat":"stoeppak","x":93,"z":81,"y":0,"d":0,"ver":false,"beeld":["stoeppak"],"ms":200,"lus":false,"vlak":[142,245,34,34],"als":["en","sleep_klaar",["niet","pak_gelezen"]]},
+    {"id":"bed_uit","atlas":"dal3","plaat":"bed_uit","x":42,"z":56,"y":8,"d":14,"ver":false,"beeld":["bed_uit"],"ms":200,"lus":false,"vlak":[38,144,98,85],"als":["en","bord_gekozen",["dal","bord3","bed"]]},
+    {"id":"theepot","atlas":"dal3","plaat":"theepot#0","x":117,"z":131,"y":0,"d":0,"ver":false,"beeld":["theepot#0","theepot#1","theepot#2"],"ms":340,"lus":true,"vlak":[78,302,58,58],"als":["en","bord_gekozen",["dal","bord3","thee"]]}],
+   "grapjes": [
+    {"id":"kuil","ding":"kuil","geluid":"plop","zin":"Hier ligt vast iets. Of iemand.","doet":[{"schud":1},{"deeltjes":"stof"},{"wacht":300},{"deeltjes":"stof"}],"vlak":[212,255,58,66]},
+    {"id":"theepot","ding":"theepot","geluid":"stoom","zin":"Fluit! Ik ben klaar. Alweer.","doet":[{"hop":3},{"geluid":"stoom"},{"schud":2}],"vlak":[78,302,58,58]}]},
+  "zolder": {
+   "dingen": [
+    {"id":"logeerbed","atlas":"afl3","plaat":"logeerbed3","x":109,"z":41,"y":0,"d":-6,"ver":false,"beeld":["logeerbed3"],"ms":200,"lus":false,"vlak":[193,293,77,58],"blok":[97,27,122,56],"als":["niet","sneeuw_buiten"]},
+    {"id":"rode_draad","atlas":"afl3","plaat":"rode_draad","x":54,"z":0,"y":0,"d":30,"ver":false,"beeld":["rode_draad"],"ms":200,"lus":false,"vlak":[192,184,34,104]},
+    {"id":"sneeuwplek","atlas":"dal3","plaat":"sneeuwkist","x":55,"z":12,"y":0,"d":1,"ver":false,"beeld":["sneeuwkist"],"ms":200,"lus":false,"vlak":[139,162,86,98],"als":["en","sneeuw_buiten",["dal","sneeuw","kist"]]},
+    {"id":"sneeuwwolk","atlas":"dal3","plaat":"sneeuwwolk_kist#0","x":56,"z":11,"y":42,"d":2,"ver":false,"beeld":["sneeuwwolk_kist#0","sneeuwwolk_kist#1","sneeuwwolk_kist#2"],"ms":420,"lus":true,"vlak":[169,156,34,56],"als":["en","sneeuw_buiten",["dal","sneeuw","kist"]]}],
+   "grapjes": [
+    {"id":"spin","ding":"spin","vlak":[64,98,42,42],"geluid":"touw","zin":"Ik brei een want. Met acht duimen.","doet":[{"beeld":"spin_want#1","ms":260},{"beeld":"spin_want#3","ms":260},{"beeld":"spin_want#1","ms":260},{"beeld":"spin_want#3","ms":700},{"beeld":"spin_want#0","ms":100}],"derde_zin":"Nu nog zeven wanten. Dan ben ik klaar.","derde":[{"beeld":"spin_want#3","ms":400},{"hop":4},{"beeld":"spin_want#1","ms":900},{"beeld":"spin_want#0","ms":100}]},
+    {"id":"rode_draad","ding":"rode_draad","vlak":[198,184,22,76],"geluid":"touw","zin":"Kriebel! Er trekt iemand aan mij.","doet":[{"schud":2},{"wacht":400},{"schud":1}]}]}}}

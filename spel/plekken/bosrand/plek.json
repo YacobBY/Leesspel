@@ -7,7 +7,7 @@
  "oorsprong":[135,96],
  "geluid":"bos",
  "vloer":[[60,126],[66,100],[57,83],[53,65],[48,43],[54,35],[67,44],[84,60],[110,46],[134,70],[127,93],[146,112],[110,148],[77,143]],
- "staan":{"speler":[102,106,0],"maatje":[99,129,0],"gast":[112,76,3],"ladder":[64,73,2]},
+ "staan":{"gast2":[88,58,0],"speler":[102,106,0],"maatje":[99,129,0],"gast":[112,76,3],"ladder":[64,73,2]},
  "uitgangen":[
   {"id":"bijenwei","naar":"bijenwei","vlak":[0,264,34,60],"loop":[72,130],"richting":"links"},
   {"id":"openplek","naar":"openplek","vlak":[140,112,42,60],"loop":[54,42],"richting":"achter"},

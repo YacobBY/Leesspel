@@ -27,6 +27,7 @@
   {"id":"vliegers","plaat":"leeg#0","x":-28.0,"z":-28.0,"y":0,"d":0,"ver":true,"beeld":["leeg#0"],"ms":120,"lus":false},
   {"id":"poelglans","plaat":"poel_glans#0","x":114.0,"z":58.0,"y":2,"d":6,"ver":false,"beeld":["poel_glans#0","poel_glans#1","poel_glans#2","poel_glans#3"],"ms":460,"lus":true},
   {"id":"grotglans","plaat":"glinster#0","x":50.0,"z":12.0,"y":9,"d":0,"ver":false,"beeld":["glinster#0","glinster#1","glinster#2","glinster#3"],"ms":520,"lus":true},
+  {"id":"stoeltje_s","plaat":"stoeltje_weg#0","x":74.0,"z":60.0,"y":0,"d":0,"ver":false,"beeld":["stoeltje_weg#0"],"ms":120,"lus":false},
   {"id":"branding","plaat":"branding#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["branding#0","branding#1","branding#2","branding#3","branding#4","branding#5","branding#6","branding#7"],"ms":330,"lus":true},
   {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":420,"lus":true},
   {"id":"vast_2","plaat":"helm~2","x":128.0,"z":36.0,"y":2.0,"d":0,"ver":false,"beeld":["helm~2"],"ms":0,"lus":false},

@@ -20,6 +20,9 @@ const TONG := Color("#EE93A0")
 const BLOS := Color("#F4A3AB")
 
 const GEVOEL := ["neutraal", "blij", "sip", "schrik", "denkt", "boos", "lacht"]
+## Wie er in zijn slaap praat (aflevering 4) heeft een achtste gevoel, `slaap`: de kop van `neutraal`, ogen dicht, een klein mondje.
+const SLAAP := ["gans@dons", "kangoeroe@bakker", "konijn@knol", "hond@postbode", "vos@schipper", "poes@dommel", "beer", "beer@wiel", "wasbeer", "olifant", "leeuw",
+	"schaap", "schaap@dot", "konijn@schatzoeker", "poes@molenaar", "uil@sterrenkijker", "mol"]
 ## Per gevoel: hoeveel de kop zakt, wat de oren doen.
 const STAND := {
 	"neutraal": {"dy": 0, "oor": "rust"}, "blij": {"dy": -1, "oor": "perk"}, "sip": {"dy": 3, "oor": "hang"},
@@ -48,6 +51,7 @@ var mond := 0
 var dicht := false
 var trek: Array = []
 var oor := "rust"
+var slaapt := false
 var open_ := 0.0                             ## hoeveel pixels de mond open is
 
 static func maak(kind_: String, o := {}) -> Image:
@@ -60,11 +64,20 @@ static func maak(kind_: String, o := {}) -> Image:
 	p.mond = int(o.get("mond", 0))
 	p.dicht = bool(o.get("dicht", false))
 	p.trek = o.get("trek", [])
+	p._in_slaap()
 	p.oor = STAND[p.gevoel]["oor"]
 	p.open_ = [0.0, 3.5, 7.0][p.mond]
 	if p.gevoel == "lacht": p.open_ = [3.0, 6.0, 8.5][p.mond]
+	if p.slaapt: p.open_ = [0.0, 1.8, 3.4][p.mond]
 	p._bouw(Kleren.stukken(str(o.get("pak", ""))), float(STAND[p.gevoel]["dy"]))
 	return p.d.beeld()
+
+## Slapen is neutraal met de ogen dicht.
+func _in_slaap() -> void:
+	slaapt = gevoel == "slaap"
+	if slaapt: gevoel = "neutraal"; dicht = true
+
+static func gevoelens(wie: String) -> Array: return GEVOEL + ["slaap"] if wie in SLAAP else GEVOEL
 
 func _bouw(kleren: Array, zak: float) -> void:
 	var m: Dictionary = MATEN[kind]
@@ -520,7 +533,10 @@ func _mond_zelf(m: Dictionary, laag: float) -> void:
 		var van: float = {"hond": 67.0, "vos": 66.5, "poes": 66.5, "konijn": 67.0, "muis": 69.5, "kangoeroe": 69.0}[kind]
 		d.lijn(43.2, van, 43.2, y, k)
 		d.lijn(44.2, van, 44.2, y, k)
-	match gevoel:
+	match gevoel if not slaapt else "slaap":
+		"slaap":
+			if mond == 0: d.boog(x, y + 0.5, 3.0, -1.4, k)
+			else: d.stip(x, y + 1.6, 1.8 + mond * 0.6, 1.0 + mond * 0.9, MOND_D)
 		"schrik":
 			d.stip(x, y + 1.5 + mond * 0.8, 3.0 + mond, 2.5 + mond * 1.6, MOND_D)
 			if mond > 0: d.stip(x, y + 3.0 + mond * 1.8, 1.5 + mond, 1.0 + mond * 0.4, TONG)
@@ -556,6 +572,11 @@ func _mond_zelf(m: Dictionary, laag: float) -> void:
 		for iy in 2 + mond / 2:
 			for ix in 4:
 				if ix != 1 or iy == 0 or kind == "muis" : d.px(42 + ix, ty + iy, WIT)
+	if kind == "konijn" and heeft("tand") and gevoel != "schrik":          # Kluit: twee grote tanden, ook met zijn mond dicht
+		var ty := int(y + d.dy + (1 if mond == 0 and gevoel != "lacht" else (-1 if gevoel in ["blij", "lacht"] else 0)))
+		for iy in 4:
+			for ix in 7:
+				d.px(41 + ix, ty + iy, Color("#B9A9B4") if ix == 3 or iy == 3 else WIT)
 	if kind == "hond" and heeft("tong") and mond == 0 and gevoel in ["neutraal", "blij"]:
 		d.bol(44 + 2, y + 3.5, 2.6, 4.0, TONG, {"toon": Doek.VLAK})
 

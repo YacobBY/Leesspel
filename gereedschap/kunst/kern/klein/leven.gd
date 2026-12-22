@@ -95,7 +95,8 @@ func mol() -> void:
 	_bol(Vector3.ZERO, Vector3(3.5, 3.2, 3.3), vel, "lijf", 1.0)
 	_staf(Vector3(1.8, -0.2, 0), Vector3(4.2, 0.2, 0), 2.1, 1.2, vel, "lijf", 1.2)
 	_bol(Vector3(5.2, 0.4, 0), Vector3(1.25, 1.15, 1.3), r, "neus")
-	_kijkers(Vector3(2.8, 1.5, 1.7), "dicht" if doet != "wuif" else "blij")
+	_kijkers(Vector3(3.1, 0.8, 1.9), "dicht" if doet != "wuif" else "blij")
+	_helm()
 	_terug()
 	if doet == "piep":
 		_paar(func(s: float): _bol(Vector3(2.6, 2.9, s * 3.6), Vector3(1.3, 0.9, 1.3), r, "hand"))
@@ -107,6 +108,13 @@ func mol() -> void:
 		else:
 			_staf(Vector3(0.6, 4.2, s * 2.7), Vector3(2.2, 3.3, s * 4.0), 1.2, 1.0, vel, "arm")
 			_bol(Vector3(2.9, 2.9, s * 4.4), Vector3(1.4, 0.9, 1.5), r, "hand"))
+
+## Zijn blauwe helm met een deuk, zonder lamp (zie ook kern/mol_helm.gd).
+func _helm() -> void:
+	var b: Array = preload("res://kern/palet.gd").BLAUW
+	_bol(Vector3(-0.8, 3.4, 0), Vector3(3.2, 3.0, 3.2), b[3], "helm")
+	_bus(Vector3(-0.8, 3.0, 0), 0.4, 3.8, 3.8, b[4], "helm", 0.35)
+	_kleur(Vector3(1.0, 5.2, 1.7), Vector3(1.0, 0.9, 1.2), b[5], "helm")
 
 # ------------------------------------------------------------------------- egeltje
 

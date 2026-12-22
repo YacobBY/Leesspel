@@ -42,7 +42,7 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "duif#3", "ms": 160}, {"beeld": "duif#4", "ms": 60}, {"schuif": [-26, -60], "ms": 420}, {"weg": true}, {"wacht": 700}, {"beeld": "duif#5", "ms": 60}, {"terug": true}, {"wacht": 900}, {"geluid": "hap"}, {"beeld": "duif#6", "ms": 700}, {"geluid": "hik"}, {"beeld": "duif#7", "ms": 180}, {"hop": 5}, {"beeld": "duif#6", "ms": 500}, {"beeld": "duif#0", "ms": 100}]}],
 		"verstop": [
 			{"id": "bij_put", "x": 70, "z": 66, "y": 0, "achter": ""},
-			{"id": "bij_kaas", "x": 44, "z": 90, "y": 0, "achter": ""},
+			{"id": "bij_kaas", "x": 50, "z": 99, "y": 0, "achter": ""},
 			{"id": "onder_bord", "x": 98, "z": 140, "y": 0, "achter": ""},
 			{"id": "bij_hoeden", "x": 78, "z": 58, "y": 0, "achter": ""},
 			{"id": "bij_kar", "x": 112, "z": 100, "y": 0, "achter": "kar"},
@@ -89,6 +89,7 @@ func bouw() -> void:
 	ding("feestbord", "feestbord", 88, 140, 1, {"p": {"om": true}})
 	ding("ballonnen", "ballonnen", 88, 151, 4, {"y": 33, "d": 2, "ms": 480, "blok": false, "schaduw": false})     # hierlangs naar de kermis
 	ding("brievenbus", "gulzig", 40, 6, 6, {"als": "brievenbus", "lus": false})
+	ding("hoopje", "hoopje", 46, 92, 5, {"als": "hoopje", "lus": false})                # een rond hoopje met een gat erin; niemand zegt van wie. Het puft: hoopje#1 tot #3, hoopje#4 kijkt
 	# --- aan de gevels
 	ding("luik", "luiken", 2, 46, 5, {"als": "luik", "y": 29, "ver": true, "lus": false, "p": {"om": true, "luik": Palet.BLAUW}})
 	ding("vlag", "vlag", 1, 18, 1, {"als": "vlag_slap", "y": 42, "d": 12, "blok": false, "schaduw": false})

@@ -25,6 +25,7 @@
   {"id":"feestbord","plaat":"feestbord#0","x":88.0,"z":140.0,"y":0,"d":0,"ver":false,"beeld":["feestbord#0"],"ms":120,"lus":false,"avond":"feestbord#0@avond"},
   {"id":"ballonnen","plaat":"ballonnen#0","x":88.0,"z":151.0,"y":33,"d":2,"ver":false,"beeld":["ballonnen#0","ballonnen#1","ballonnen#2","ballonnen#3"],"ms":480,"lus":true},
   {"id":"brievenbus","plaat":"brievenbus#0","x":40.0,"z":6.0,"y":0,"d":0,"ver":false,"beeld":["brievenbus#0"],"ms":120,"lus":false,"avond":"brievenbus#0@avond"},
+  {"id":"hoopje","plaat":"hoopje#0","x":46.0,"z":92.0,"y":0,"d":0,"ver":false,"beeld":["hoopje#0"],"ms":120,"lus":false},
   {"id":"luik","plaat":"luik#0","x":2.0,"z":46.0,"y":29,"d":0,"ver":true,"beeld":["luik#0"],"ms":120,"lus":false,"avond":"luik#0@avond"},
   {"id":"vlag","plaat":"vlag_slap#0","x":1.0,"z":18.0,"y":42,"d":12,"ver":false,"beeld":["vlag_slap#0"],"ms":120,"lus":false},
   {"id":"duif","plaat":"duif#0","x":21.0,"z":77.0,"y":32,"d":24,"ver":false,"beeld":["duif#0","duif#1","duif#2"],"ms":420,"lus":true},
@@ -45,7 +46,7 @@
  ],
  "verstop":[
   {"id":"bij_put","x":70,"z":66,"y":0,"achter":""},
-  {"id":"bij_kaas","x":44,"z":90,"y":0,"achter":""},
+  {"id":"bij_kaas","x":50,"z":99,"y":0,"achter":""},
   {"id":"onder_bord","x":98,"z":140,"y":0,"achter":""},
   {"id":"bij_hoeden","x":78,"z":58,"y":0,"achter":""},
   {"id":"bij_kar","x":112,"z":100,"y":0,"achter":"kar"},

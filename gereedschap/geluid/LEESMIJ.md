@@ -4,12 +4,13 @@ Hier wordt alles gemaakt wat klinkt, behalve de losse woorden (`gereedschap/stem
 geen samples, geen muziek van anderen. De dierentaal komt uit echte dieropnames; zie hieronder. Nodig: Python 3 met numpy, scipy en matplotlib, en ffmpeg
 met libvorbis.
 
-    gereedschap/geluid/maak.sh               # alles opnieuw, en nameten; anderhalve minuut
+    gereedschap/geluid/maak.sh               # alles opnieuw, en nameten; twee minuten
     gereedschap/geluid/maak.py plop bos      # alleen deze -> spel/geluid/; twee keer maken geeft dezelfde bestanden
     gereedschap/geluid/keur.py               # meet de gemaakte bestanden na en tekent ze (tmp/geluid/vel/)
     gereedschap/geluid/taal.py dons          # de dierentaal, hier alleen die van Oma Dons -> spel/geluid/taal.bin en taal.json
     gereedschap/geluid/taalkeur.py           # meet de dierentaal na en tekent haar
     gereedschap/geluid/taalvoorbeeld.py      # tmp/luister/dierentaal.ogg en dierentaal-gesprek.ogg, met een lijstje wat wanneer klinkt
+    gereedschap/geluid/pakluister.py 3       # tmp/luister/aflevering3.ogg, met een lijstje wat wanneer klinkt; zonder nummer aflevering 2 tot en met 6
     gereedschap/geluid/luister.html          # openen in een browser: een mens luistert naar de geluidjes en geeft een oordeel
     gereedschap/geluid/voorbeeld.py <map>    # zes plekken, acht tellen elk
 
@@ -20,6 +21,12 @@ met libvorbis.
 | `sfeer.py` | de lagen die rondlopen: het geluid van een plek |
 | `plekken.py` | **wat je waar hoort**, en hoe hard: per plek de laag, de losse geluidjes, iets eigens, de voetstap |
 | `muziek.py` | de muziek in notenschrift, de instrumenten en de korte deuntjes |
+| `dal.py` | wat meer dan een latere aflevering nodig heeft (pakket `dal`): de regen, de lampjes, de wagon |
+| `afl2.py` | aflevering 2: de praatlijn, de grote hoorn, de laag `herfst` en de `stoomwals` |
+| `afl3.py` | aflevering 3: de slee, de brul, het ijs, `sleebellen` en sneeuw in huis |
+| `afl4.py` | aflevering 4: de slapers, de kijker, de zon en het `slaaplied` |
+| `afl5.py` | aflevering 5: de drie noten van het kikkerkoor, de muziek `koor`, en de geluidjes van post en regen |
+| `afl6.py` | aflevering 6: de woordstenen, de tunnel, het hol, de zwerm en de wind |
 | `knip.py` | haalt dieropnames op, knipt er roepjes uit en schrijft op van wie ze zijn: `opname/`, met `opname/HERKOMST.md` |
 | `taal.py` | maakt van de roepjes zinnetjes. **Hoe een figuur praat staat hier**: `FIGUUR` |
 
@@ -31,7 +38,7 @@ roepje krijgt zijn toon door het sneller of trager af te spelen, met een buiging
 
 - **Een zin in het verhaal** krijgt vanzelf een zinnetje: `Geluid.stem("<zin-id>")` zoekt op wie hem zegt, met welk gevoel en hoeveel woorden, en neemt om de beurt een ander
   zinnetje van die soort. Dezelfde zin klinkt altijd hetzelfde. Er hoeft niets gemaakt te worden als er een zin bij komt of verandert.
-- **Een nieuwe figuur:** een regel in `FIGUUR`, `taal.py <naam>`, `taalkeur.py`. Zonder regel klinkt een dier van dezelfde soort; is dat er ook niet, dan is er alleen tekst
+- **Een nieuwe figuur:** een regel in `FIGUUR`, `taal.py <naam>`, en in `PAREN` in `taalkeur.py` op wie hij niet mag lijken. Zonder regel klinkt een dier van dezelfde soort; is dat er ook niet, dan is er alleen tekst
   (`toets_inhoud.mjs` meldt het). **Een nieuw dier:** eerst roepjes in `STUKKEN` in `knip.py`. Alleen CC0, publiek domein of CC BY; `knip.py` weigert iets anders. Wie CC BY gaf staat
   in `HERKOMST.md`, dat met het spel meegaat (`licenties/Dierengeluiden.txt`), en in de aftiteling (`ouder.gd`): komt er een maker bij, zet hem ook daar.
 - **Welk dier welke opname?** Waar geen goede vrije opname van was: konijn is een cavia, wasbeer een palmeekhoorn en een zachte kip, kangoeroe een klokkende kip en een berenzucht,
@@ -69,6 +76,33 @@ Waarom deze manier (gemeten 22 december met vier figuren op vier manieren; AST e
 - **Rondlopen doet het spel, niet het bestand.** Een deel klinkt langer dan zijn ronde; het volgende begint terwijl het nog
   uitklinkt. Een gewone `loop` geeft in de browser een gat (zie boven in `spel/kern/geluid.gd`).
 - **Welke geluiden vragen de plekken die er niet zijn?** `gereedschap/spel/test.sh geluid`.
+
+## Een later pakket
+
+Wat pas bij een latere aflevering hoort zit niet in `lijst.json` en `taal.bin`, maar in `geluid_<pakket>.json`, `taal_<pakket>.json` en `taal_<pakket>.bin` (`Geluid.erbij`). Zet het recept in `afl<nr>.py`, of
+`pak='afl<nr>'` bij een figuur (`FIGUUR` in `taal.py`); `maak.py`, `taal.py`, `keur.py` en `taalkeur.py` doen de rest. `maak.py afl2` maakt alleen dat pakket. Een pakket blijft met de dierentaal onder 400 kB en heeft
+hoogstens een stuk muziek. In `geluid_<pakket>.json` staat onder `bestanden` wat erin moet; `weer` en `zonder_trein` zeggen welke laag dan klinkt.
+
+Heeft een andere aflevering het ook nodig, dan hoort het in `dal`: een regel in `dal.py`, of `pak='dal'` bij de figuur (en de naam onder `dal` in `OOK`). `dal` gaat altijd voor het pakket van de aflevering open; een
+aflevering kan niet bij wat in het pakket van een andere zit. `keur.py` let daarop bij de plekken en het weer; wat het verhaal zelf noemt keurt `gereedschap/spel/toets_pakketten.mjs`.
+
+| wie | pakket | waarvan |
+|---|---|---|
+| Kluit | `dal` | een cavia met de tanden van een rat die op een beschuit knaagt |
+| Dot | `dal` | Wolle, lager, trager en vlakker, met tikkende naalden na elke zin; `taalkeur.py` meet haar toon zonder die tikken |
+| de molenaar | `dal` | dezelfde poes als Soes met een rollende r erin, boven een echte spinnende kat (`spin`); de nies is uitgerekend |
+| Tuur | `dal` | een echte uil, met een gaap die van een lange roep gemaakt is |
+| de draak | `dal` | een gekko onder het zachte blazen van een kat; zijn kuchje is dezelfde gekko |
+| het kleintje | `dal` | snuffelt als een hond en snurkt als een hamster; het tikje tegen zijn helm is uitgerekend. Wie altijd slaapt heeft alleen het gevoel `slaap`; `taal.py` zet dat ook onder `neutraal` |
+| Boem | `dal` | een Thaise pad met een ribbel erin |
+| Rem | `afl2` | een malamute die moppert, trager afgespeeld, met een uitgerekend pufje stoom. Een echte das met een vrije licentie is niet gevonden, en een grommende hond klonk voor CLAP als een varken |
+| Hik, Piep | `afl5` | een boomkikker een octaaf lager (`octaaf`) met een eind dat omhoog schiet (`schiet`); een fluitkikkertje |
+| de imker | `afl5` | dezelfde poes als Soes, lager, boven een spinnende kat, met een vliegende bij na elke zin (`zoem`) |
+| Stoer | `afl6` | het kleintje, maar wakker: vlotter. `mol@lamp` is hem nog eens, gedempt en lager |
+
+Stoer heet in `taal.py` `mol@wakker`, want `mol` is het slapende kleintje; `HEET` geeft hem in `taal_afl6.json` de naam `mol`, en dat gaat voor zodra dat pakket open is.
+
+`noot_l`, `noot_m` en `noot_h` zijn precies g, b en d; de muziek `koor` blijft op G en Em, dus elk wijsje past er op elk moment overheen.
 
 ## Waarom het stil moet zijn als het kind leest (gemeten 22 december)
 

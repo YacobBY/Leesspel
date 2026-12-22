@@ -476,7 +476,7 @@ static func _afdruk(v: Array, x: int) -> void:
 
 # ------------------------------------------------------------------ de stokken van Flap
 
-static func stokkenbak(_p := {}) -> Array:
+static func stokkenbak(p := {}) -> Array:
 	var v: Array = []
 	Vorm.cil(v, 0, 0, 0, 5.0, 11, Palet.BLAUW[3], 6.2)
 	Vorm.verf(v, -8, 8, 9, 10, -8, 8, Palet.GEEL[2])
@@ -485,6 +485,12 @@ static func stokkenbak(_p := {}) -> Array:
 	# een bot op de bak: deze is van Flap
 	Vorm.bx(v, 6, 4, -2, 1, 2, 6, PAPIER)
 	for z in [-3, 3]: Vorm.bx(v, 6, 3, z, 1, 4, 2, PAPIER)
+	if p.get("leeg", false):                               # alleen een briefje op de rand, en een blaadje
+		Vorm.bx(v, -1, 9, 6, 6, 7, 1, PAPIER)
+		for q in [[13, 4], [11, 3]]: Vorm.bx(v, 0, q[0], 7, q[1], 1, 1, Palet.LILA[4])
+		Vorm.bx(v, -2, 11, -1, 3, 1, 2, Palet.HERFST[2])
+		Vorm.bx(v, 1, 11, 0, 1, 1, 1, Palet.HERFST[4])
+		return v
 	# een bal en een paar dunne stokken
 	Vorm.ell(v, 3, 12, 3, 2.6, 2.6, 2.6, Palet.WEI[1], {"e": 2.2, "ymin": 10})
 	_tak(v, Vector3(-2, 10, -3), Vector3(-7, 27, -4), Palet.HOUT[3])

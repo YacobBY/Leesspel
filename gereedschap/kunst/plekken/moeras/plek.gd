@@ -33,7 +33,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "Het moeras", "gebied": "bos", "geluid": "nacht", "avond": true, "vloer_op_water": true,
 		"vloer": _rond(w([[138, 249], [160, 254], [196, 262], [206, 290], [210, 326], [196, 356], [20, 356], [20, 310], [44, 280], [70, 266], [112, 252]])),
-		"staan": {"speler": _sta(124, 326, 0), "maatje": _sta(76, 292, 0), "gast": _sta(168, 288, 3)},
+		"staan": {"gast2": [72, 88, 0], "speler": _sta(124, 326, 0), "maatje": _sta(76, 292, 0), "gast": _sta(168, 288, 3)},
 		"uitgangen": [{"id": "openplek", "naar": "openplek", "vlak": [6, 318, 74, 42], "loop": v(42, 342), "richting": "voor"}],
 		"grapjes": [
 			{"id": "hut", "ding": "hut", "vlak": [150, 58, 118, 166], "geluid": "klop", "zin": "Mmm! Het moeras smaakt goed.",

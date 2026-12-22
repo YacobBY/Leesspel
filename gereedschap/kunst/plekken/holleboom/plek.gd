@@ -16,7 +16,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De holle boom", "gebied": "bos", "binnen": true, "geluid": "binnen", "avond": true,
 		"vloer": _vloer(),
-		"staan": {"speler": [55, 77, 0], "maatje": [86, 90, 3], "gast": [81, 63, 3]},
+		"staan": {"speler": [55, 77, 0], "maatje": [86, 90, 3], "gast": [81, 63, 3], "gast2": [54, 46, 0]},
 		"uitgangen": [{"id": "deur", "naar": "openplek", "vlak": [38, 130, 46, 74], "loop": [28, 58], "richting": "deur"}],
 		"grapjes": [
 			# "derde" en "derde_zin": bij elke derde tik in plaats van "doet" en "zin"; dan barst de kast open

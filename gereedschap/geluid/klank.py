@@ -10,6 +10,7 @@ from scipy import signal
 from scipy.ndimage import maximum_filter1d, uniform_filter1d
 
 HZ = 44100
+PAK = {}          # wat pas met een latere aflevering meekomt: 'geluid/plop', 'sfeer/regen', 'muziek/dorp' of 'stem/das' -> naam van het pakket (afl2.py)
 
 def toeval(naam):
     return np.random.default_rng(zlib.crc32(naam.encode()))
@@ -204,9 +205,10 @@ def schrijf(pad, x, hz=32000, kwaliteit=1.0):
         g = np.gcd(hz, HZ); x = signal.resample_poly(x, hz // g, HZ // g, window=('kaiser', 8.0))
     os.makedirs(os.path.dirname(pad), exist_ok=True)
     p = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(hz), '-ac', '1', '-i', '-', '-map_metadata', '-1',
-        '-c:a', 'libvorbis', '-q:a', str(kwaliteit), '-fflags', '+bitexact', '-flags:a', '+bitexact', '-f', 'ogg', pad],
+        '-c:a', 'libvorbis', '-q:a', str(kwaliteit), '-fflags', '+bitexact', '-flags:a', '+bitexact', '-f', 'ogg', pad + '.half'],
         input=np.clip(x, -1, 1).astype('<f4').tobytes(), capture_output=True)
     if p.returncode: raise RuntimeError(p.stderr.decode())
+    os.replace(pad + '.half', pad)            # nooit een half bestand in het spel
 
 def lees(pad):
     """Een Ogg weer als rij op HZ."""

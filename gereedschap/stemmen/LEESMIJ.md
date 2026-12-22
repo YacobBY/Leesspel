@@ -10,6 +10,7 @@ geschiedenis van git; `ankers/`, `figuren.json`, `ritme.py` en `ankers.py` zijn 
     gereedschap/stemmen/inrichten.sh         # een keer: Python-omgeving en modellen, ongeveer 18 GB in tmp/stemmen/werk (buiten git)
     gereedschap/stemmen/maak.sh lijst        # wat ontbreekt er, of welke tekst veranderde?
     gereedschap/stemmen/maak.sh              # maak precies dat, en zet het in spel/verhaal/aflevering1/stemmen/
+    gereedschap/stemmen/maak.sh aflevering4  # hetzelfde voor een andere aflevering; meer mag ook, en `alles` = elke aflevering
     gereedschap/stemmen/maak.sh keur         # luister alles nog eens na zoals het in het spel zit
     ... --ver                                # hetzelfde, maar rekenen op een andere machine (STEMMEN_MACHINE, een ssh-naam)
     ver.sh start <eenheid> herkans.py lijst.json   # op die machine: meer pogingen voor de paar zinnen die de keuring niet goed vindt
@@ -21,7 +22,8 @@ ankerstem), en alleen woorden met een ander kenmerk worden opnieuw gemaakt. Oude
 
 ## Wat er gebeurt
 
-1. `regels.py` haalt elk woord uit de zinnen die het kind leest (`woord/<woord>`). Met `BALLON = 5` ook de woorden van vijf letters of meer uit de
+1. `regels.py` haalt elk woord uit de zinnen die het kind leest (`woord/<woord>`). Welke dat zijn staat in `schermen.py`: kaartjes, leesdingen, de titel, het plakboek, en wat de
+   speelvormen zelf maken; namen die het kind kiest worden met elke waarde uit `dal.json` ingevuld. Komt er een speelvorm bij die zinnen maakt, zet hem dan daar bij. Met `BALLON = 5` ook de woorden van vijf letters of meer uit de
    ballonnen van de dieren: die kan het kind ook vasthouden, maar daar is nu geen opname van (dan helpt de stem van het toestel, of het woord in stukjes).
 2. `maak.py` spreekt elke zin een paar keer in. Elke poging wordt eerst afgewerkt (geen aanloop, een te lange pauze korter, volume op
    -20 LUFS) en dan teruggeluisterd door Whisper large-v3. Schoon is: elk woord terug gehoord, niet afgekapt, geen los geluid ervoor of
@@ -32,7 +34,8 @@ ankerstem), en alleen woorden met een ander kenmerk worden opnieuw gemaakt. Oude
 3. Daarna luistert tinyasr, het oor van het spel, dat de zin niet kent. Zijn eerste oordeel (`tiny1`) telt als eerlijke tweede meting; hoort
    hij iets anders, dan mag een andere schone poging het overnemen (`tiny`).
 4. Losse woorden gaan in rijtjes van vier ("Wind. Kaas. Bij. Huis."), daarna geknipt op de stiltes. Helemaal alleen zegt het model een woord
-   minder vast, en dan weet ook de luisteraar de taal niet (hij hoort "bay" voor bij). Lukt een woord in veertien rijtjes niet, dan komt er
+   minder vast, en dan weet ook de luisteraar de taal niet (hij hoort "bay" voor bij). Vanaf het zevende rijtje staat een woord dat niet lukt alleen
+   tussen duidelijke buren ("Huis. Te. Kaas."). Lukt een woord in veertien rijtjes niet, dan komt er
    geen bestand: liever geen stem dan een verkeerd woord.
 5. `pak.py` maakt er Ogg Vorbis van (24 kHz, mono). Alles wordt eerst klaargezet en dan in een keer verwisseld: wie het spel intussen bouwt treft nooit een half
    brok. In `gemaakt/<aflevering>.json` staat per woord het kenmerk en alles wat er gemeten is.
@@ -86,12 +89,14 @@ schrijfwijzen hetzelfde klinken. De tekst in beeld verandert daar niet door.
 
 ## Een los pakket
 
-De woorden zitten niet in de `.pck`. `export.sh` laat `pakket.gd` er een pakket van maken (`woorden-<aflevering>.pck.gz`), en `spel/kern/stemmen.gd` haalt dat op als het verhaal begint.
+De woorden zitten niet in de `.pck`. `export.sh` maakt er een pakket van (`woorden-aflevering1.pck.gz`; `spel/pakketten.json` zegt wat waarin zit), en `spel/kern/verhaal.gd` haalt dat op als het verhaal begint (`Pakket.zorg`).
+De nieuwe woorden van een latere aflevering zitten in haar eigen pakket (`p-afl2`); wat al bij aflevering 1 hoort hoeft er daar niet nog eens in, want `Geluid` zoekt ook daar.
+Het zoekt niet in andere afleveringen: een woord dat in 2 en in 4 nieuw is ligt dus bij allebei (het wordt een keer ingesproken).
 Daarna staat het in de opslag van de browser, dus het werkt ook zonder internet. Aflevering 1: 380 woorden, 2,1 MB los, 0,9 MB als pakket.
 
 ## Valkuilen
 
-- `HTTPRequest.download_file` schrijft in de browser niets (Godot 4.7.2). Vandaar dat `stemmen.gd` het antwoord zelf wegschrijft.
+- `HTTPRequest.download_file` schrijft in de browser niets (Godot 4.7.2). Vandaar dat `pakket.gd` het antwoord zelf wegschrijft.
 - `AudioStreamPlayer.get_playback_position()` loopt in de browser tot een seconde achter; het geluid zelf begint binnen 0,06 s (gemeten).
 - Whisper en tinyasr schrijven soms iets anders op dan er klinkt ("Soes" wordt "Zoes"). Kijk in `gemaakt/` naar `gehoord` voor je denkt dat
   een zin fout is, en luister zelf.

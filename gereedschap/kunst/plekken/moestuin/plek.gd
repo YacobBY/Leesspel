@@ -23,7 +23,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De moestuin", "gebied": "heuvels", "geluid": "weide", "avond": true,
 		"vloer": vloer,
-		"staan": {"speler": _vx(100, 294) + [0], "gast": _vx(208, 270) + [3], "maatje": _vx(150, 260) + [3]},
+		"staan": {"gast2": [120, 124, 2], "speler": _vx(100, 294) + [0], "gast": _vx(208, 270) + [3], "maatje": _vx(150, 260) + [3]},
 		"uitgangen": [
 			{"id": "molen", "naar": "molen", "vlak": [0, 196, 36, 60], "loop": _vx(22, 234), "richting": "links"},
 			{"id": "bijenwei", "naar": "bijenwei", "vlak": [234, 244, 36, 60], "loop": _vx(248, 280), "richting": "rechts"}],

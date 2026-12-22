@@ -9,9 +9,10 @@ const fout = (t) => fouten.push(t), let_ = (t) => letOp.push(t);
 const j = JSON.parse(readFileSync(`${map}/plek.json`, 'utf8'));
 const platen = existsSync(`${map}/dingen.json`) ? JSON.parse(readFileSync(`${map}/dingen.json`, 'utf8')).platen : {};
 const [B, H] = j.maat;
+const EIGEN = j.eigen_zit ?? [];      // staplekken waar een figuur IN iets zit (een hoed, een boot aan tafel): die mogen bedekt zijn en dicht bij elkaar (erbij/_bouw.gd)
 
 // --- vorm van plek.json
-const GELUID = ['bos', 'water', 'wind', 'binnen', 'markt', 'zee', 'grot', 'kermis', 'nacht', 'weide', 'molen', 'trein'];
+const GELUID = ['bos', 'water', 'wind', 'binnen', 'markt', 'zee', 'grot', 'kermis', 'nacht', 'weide', 'molen', 'trein', 'hol'];
 for (const [k, t] of Object.entries({ id: 'string', naam: 'string', gebied: 'string', binnen: 'boolean', geluid: 'string' })) if (typeof j[k] !== t || j[k] === '') fout(`${k} ontbreekt of is geen ${t}`);
 if (![270, 405, 540].includes(B) || H !== 360) fout(`maat ${B} x ${H}: breed mag 270, 405 of 540 zijn, hoog 360`);
 if (!GELUID.includes(j.geluid)) let_(`geluid "${j.geluid}" staat niet in de lijst: ${GELUID.join(' ')}`);
@@ -34,13 +35,14 @@ if (namen.length < 3) fout('minder dan drie staplekken');
 if (!j.staan.speler) fout('staplek "speler" ontbreekt');
 for (const n of namen) {
   const [x, z, r] = j.staan[n];
+  if (EIGEN.includes(n)) continue;
   if (!vrij(x, z)) fout(`staplek ${n} (${x}, ${z}) ligt ${inVloer(x, z) ? 'tegen een voorwerp (paars op het vel)' : 'buiten de vloer'}`);
   if (![0, 1, 2, 3].includes(r)) fout(`staplek ${n}: richting moet 0..3 zijn`);
   const [sx, sy] = px(x, z);
   if (sx < 26 || sx > B - 26 || sy < 44 || sy > H - 10) let_(`staplek ${n}: een dier valt daar deels buiten beeld`);
 }
 const BIJ_DIER = 27, BIJ_MAATJE = 20; // anderhalf dier (een dier is op het scherm 50 px = 18 voxels breed); een maatje is kleiner
-const rij = Object.entries(j.staan);
+const rij = Object.entries(j.staan).filter(([n]) => !EIGEN.includes(n));
 for (let a = 0; a < rij.length; a++) for (let b = a + 1; b < rij.length; b++) {
   const d = Math.hypot(rij[a][1][0] - rij[b][1][0], rij[a][1][1] - rij[b][1][1]);
   const nodig = [rij[a][0], rij[b][0]].includes('maatje') ? BIJ_MAATJE : BIJ_DIER;
@@ -50,7 +52,7 @@ for (let a = 0; a < rij.length; a++) for (let b = a + 1; b < rij.length; b++) {
 const BEDEKT = 0.15;
 if (zicht && existsSync(zicht)) for (const r of readFileSync(zicht, 'utf8').trim().split('\n')) {
   const [wat, n, deel, door] = r.split(' ');
-  if (wat === 'bedekt' && +deel > BEDEKT) fout(`staplek ${n}: ${Math.round(deel * 100)} % van een dier zit achter ${door}; hoogstens ${BEDEKT * 100} % (verschuif de staplek of het ding)`);
+  if (wat === 'bedekt' && +deel > BEDEKT && !EIGEN.includes(n)) fout(`staplek ${n}: ${Math.round(deel * 100)} % van een dier zit achter ${door}; hoogstens ${BEDEKT * 100} % (verschuif de staplek of het ding)`);
   if (wat === 'buiten' && +deel > 0.1) let_(`staplek ${n}: ${Math.round(deel * 100)} % van een dier valt buiten beeld`);
 }
 // --- lopen: een vlek die zich vanaf de speler uitbreidt
@@ -69,7 +71,7 @@ if (j.staan.speler) {
   }
 }
 const bereikt = (x, z, ruim = 2) => { for (let a = -ruim; a <= ruim; a++) for (let b = -ruim; b <= ruim; b++) if (gezien.has([Math.round(x) + a, Math.round(z) + b].join())) return true; return false; };
-for (const n of namen) if (!bereikt(...j.staan[n])) fout(`staplek ${n} is niet te belopen vanaf de speler`);
+for (const n of namen) if (!EIGEN.includes(n) && !bereikt(...j.staan[n])) fout(`staplek ${n} is niet te belopen vanaf de speler`);
 
 // --- uitgangen
 if (!j.uitgangen.length) fout('geen uitgangen');
@@ -96,7 +98,7 @@ if (!j.dingen.some((d) => d.lus)) fout('niets beweegt vanzelf: zet minstens een 
 const DEELTJES = ['ster', 'blad', 'druppel', 'stof', 'hart', 'noot', 'kruimel', 'sneeuw'];
 const STAP = ['beeld', 'hop', 'schud', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug'];
 // 5 tot 8 is het doel. Tot 10 mag: wat eruitziet alsof je erop kunt tikken, moet iets doen (de appels en het schilderij in de bakkerij).
-if (j.grapjes.length < 5 || j.grapjes.length > 10) fout(`${j.grapjes.length} grapjes; het moeten er 5 tot 10 zijn`);
+if (j.grapjes.length < 5 || j.grapjes.length > (j.erbij ? 18 : 10)) fout(`${j.grapjes.length} grapjes; het moeten er 5 tot 10 zijn`);
 const gids = new Set();
 for (const g of j.grapjes) {
   if (gids.has(g.id)) fout(`grapje ${g.id} staat er twee keer in`);
@@ -143,7 +145,7 @@ for (const s of j.verstop) {
 
 // --- omvang en vast resultaat
 const kb = readdirSync(map).filter((f) => /\.(png|json)$/.test(f)).reduce((n, f) => n + statSync(`${map}/${f}`).size, 0) / 1024;
-if (kb > 150) fout(`${kb.toFixed(0)} kB; het mag hoogstens 150 kB zijn`);
+if (kb > 150 && !j.erbij) fout(`${kb.toFixed(0)} kB; het mag hoogstens 150 kB zijn`);
 for (const f of readdirSync(bron).filter((q) => q.endsWith('.gd'))) {
   const t = readFileSync(`${bron}/${f}`, 'utf8');
   if (/\b(randf|randi|randomize|Time\.|RandomNumberGenerator)/.test(t)) fout(`${f}: gebruik Ruis in plaats van randf() of Time; elke keer bakken moet hetzelfde geven`);

@@ -56,10 +56,15 @@ if __name__ == '__main__':
     os.makedirs(VEL, exist_ok=True); r = toeval('keur')
     namen = [n if s[2] == 1 else '%s_%d' % (n, i + 1) for n, s in effecten.LIJST.items() for i in range(s[2])]
     LAGEN = [n for n in sfeer.LIJST if 'sfeer/' + n not in maak.THUIS]; MUZIEK = {n: s for n, s in muziek.STUKKEN.items() if 'muziek/' + n not in maak.THUIS}
+    eerst = lambda soort, L: {n for n in L if soort + '/' + n not in PAK}                    # wat in het eerste pakket zit
+    PLEKKEN = [*plekken.PLEKKEN.items(), *(q for m in maak.PAKKETTEN.values() for q in m.PLEKKEN.items())]
     namen += ['sfeer/' + n for n in LAGEN] + ['muziek/%s_%s' % (n, d) for n, s in MUZIEK.items() for d in s['delen']]
     with Pool() as p: X = dict(p.map(lees_, namen))
-    print('bestanden: %d, samen %.2f MB' % (len(X), sum(os.path.getsize(os.path.join(G, n + '.ogg')) for n in X) / 1e6))
-    eis(sum(os.path.getsize(os.path.join(G, n + '.ogg')) for n in X) < 2.2e6, 'samen meer dan 2,2 MB')
+    maat = {None: 0, **{p: 0 for p in maak.PAKKETTEN}}
+    for w in maak.werk(): maat[maak.pakket(w)] += os.path.getsize(os.path.join(G, w[0] + '.ogg'))
+    print('bestanden: %d, eerste pakket %.2f MB' % (len(X), maat.pop(None) / 1e6), *['%s %.0f kB' % (p, v / 1e3) for p, v in maat.items()], sep=', ')
+    eis(sum(os.path.getsize(os.path.join(G, w[0] + '.ogg')) for w in maak.werk() if not maak.pakket(w)) < 2.2e6, 'samen meer dan 2,2 MB')
+    for p, v in maat.items(): eis(v + sum(os.path.getsize(q) for q in ['%s/taal_%s.bin' % (G, p)] if os.path.exists(q)) < 400e3, '%s: meer dan 400 kB met de dierentaal erbij' % p)
     for n, x in X.items():
         eis(np.abs(x).max() < 0.95, '%s: piek %.2f' % (n, np.abs(x).max())); eis(abs(x.mean()) < 0.003, n + ': niet rond nul')
         eis(abs(x[:2]).max() < 0.11 * np.abs(x).max() and abs(x[-20:]).max() < 0.02, n + ': begint of eindigt niet op nul')
@@ -100,7 +105,7 @@ if __name__ == '__main__':
     fig.tight_layout(pad=0.4); fig.savefig(VEL + '/sfeer.png', dpi=80); plt.close(fig)
     # ---- wat waar klinkt
     eis(max(plekken.LOS + [plekken.EIGEN]) <= STEM - 12, 'losse geluidjes te dicht bij een stem')
-    for id_, p in plekken.PLEKKEN.items():
+    for id_, p in PLEKKEN:
         for n in p['los'] + p.get('los_stil', []) + [p[k] for k in ('eigen',) if k in p]: eis(effecten.LIJST[n][0] != 'deun', '%s: %s is muziek' % (id_, n))
         for n in p['los'] + p.get('los_stil', []) + [p[k] for k in ('eigen',) if k in p]:
             for q in [X[m] for m in X if m == n or (m.startswith(n + '_') and m[len(n) + 1:].isdigit())]:
@@ -108,8 +113,13 @@ if __name__ == '__main__':
         for k in ('sfeer', 'windstil'): eis(k not in p or p[k] in LAGEN, '%s: laag %s is er niet' % (id_, p.get(k)))
         # het hardste losse geluidje mag maar weinig boven de zachtste laag van die plek uitkomen
         eis(plekken.EIGEN - min(IN[p[k]] for k in ('sfeer', 'windstil') if k in p) < 14, '%s: een los geluidje springt eruit' % id_)
-    eis(3 <= sum('eigen' in p for p in plekken.PLEKKEN.values()) <= 5, 'drie tot vijf plekken krijgen iets eigens'); eis(set(MUZIEK) == {'titel', 'feest'}, 'muziek alleen op de titel en bij het slotfeest')
-    eis(set(LAGEN) == {p[k] for p in plekken.PLEKKEN.values() for k in ('sfeer', 'windstil') if k in p}, 'een laag die nergens klinkt')
+    eis(3 <= sum('eigen' in p for p in plekken.PLEKKEN.values()) <= 5, 'drie tot vijf plekken krijgen iets eigens'); eis(eerst('muziek', MUZIEK) == {'titel', 'feest'}, 'muziek alleen op de titel en bij het slotfeest')
+    eis(eerst('sfeer', LAGEN) == {p[k] for p in plekken.PLEKKEN.values() for k in ('sfeer', 'windstil') if k in p}, 'een laag die nergens klinkt')
+    for pak, m in maak.PAKKETTEN.items():
+        E = maak.lijst_van(pak); eis(len(E['muziek']) <= 1, pak + ': hoogstens een stuk muziek'); eis(all(w.get('sfeer') in (None, *LAGEN) and all(n in effecten.LIJST for n in w['los']) for w in m.WEER.values()) and all(l in LAGEN for l in m.ZONDER_TREIN.values()), pak + ': weer noemt iets dat er niet is')
+        eis(set(E['sfeer']) <= {w.get('sfeer') for w in m.WEER.values()} | {q['sfeer'] for q in m.PLEKKEN.values()}, pak + ': een laag die nergens klinkt')
+        vraagt = {'sfeer/' + w['sfeer'] for w in [*m.WEER.values(), *m.PLEKKEN.values()] if 'sfeer' in w} | {'geluid/' + n for w in [*m.WEER.values(), *m.PLEKKEN.values()] for n in w['los']} | {'sfeer/' + l for l in m.ZONDER_TREIN.values()}
+        for n in vraagt: eis(PAK.get(n) in (None, 'dal', pak), '%s: %s zit in %s, en dat hoeft niet open te zijn' % (pak, n, PAK.get(n)))
     # ---- muziek
     for n in ('vondst', 'gelukt', 'lint', 'spoor'): eis(len(X[n]) / HZ < 2.2, '%s: %.1f s is geen heel kort deuntje' % (n, len(X[n]) / HZ))
     fig, ax = plt.subplots(len(MUZIEK), 1, figsize=(15, 1.7 * len(MUZIEK))); L = {}

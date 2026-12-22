@@ -732,6 +732,10 @@ static func kermisbord(p := {}) -> Array:
 	for x in range(-11, 12):
 		for z in range(-2, 5):
 			Vorm.bx(v, x, 26 - maxi(0, absi(z - 1) - 1), z, 1, 1, 1, Palet.LILA[2] if x % 4 else Palet.LILA[3])
+	if p.get("licht", false):                                # lampjes om de rand, en een half rondje dat op de grond viel
+		for i in 9: for q in [[-8 + i * 2, 23], [-8 + i * 2, 6]]: Vorm.bx(v, q[0], q[1], 2, 1, 1, 1, Palet.LICHT if i % 2 else Palet.LICHT_D)
+		for y in range(8, 23, 2): for x in [-8, 8]: Vorm.bx(v, x, y, 2, 1, 1, 1, Palet.LICHT if y % 4 else Palet.LICHT_D)
+		for q in [[-3, 0], [-2, 0], [-1, 0], [0, 1], [0, 2], [-1, 3], [-2, 3], [-3, 3]]: Vorm.bx(v, q[0], 0, 6 + q[1], 1, 1, 1, GOUD[3])
 	return Vorm.draai(v) if p.get("om", false) else v
 
 # ------------------------------------------------------------------ lampjes aan een draad (in pixels)
