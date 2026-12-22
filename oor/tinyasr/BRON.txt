@@ -1,0 +1,23 @@
+De spraakherkenning van het leesspel is tinyasr, met een wijziging.
+
+  tinyasr      https://github.com/dkaraush/tinyasr   versie 27a9038d667b49350b529dfcadb45c210f98be75
+               Copyright van de makers van tinyasr. GNU General Public License, versie 3 of later (GPL-3.0-or-later).
+               Bestanden: lib/tinyasr*.wasm (door ons gebouwd, gewijzigd december 2026), modellen/nl-sv-no-da-is-af.tzf.gz (ongewijzigd).
+  wijziging    De zinnen op het scherm wegen mee bij het zoeken (tinyasr_session_set_expected). Zelfde licentie.
+               De wijziging (verwacht.patch) en het bouwscript: https://github.com/YacobBY/Leesspel, map oor/tinyasr/
+  model        Getraind door de makers van tinyasr, vooral op YODAS v3 (ESPnet, CC BY 3.0, https://huggingface.co/datasets/espnet/yodas3).
+  Silero VAD   https://github.com/snakers4/silero-vad   MIT-licentie, Copyright (c) 2020-present Silero Team.
+               Bestand: modellen/silero_vad.onnx.gz (ongewijzigd, uit tinyasr).
+
+De tekst van de GPL: https://www.gnu.org/licenses/gpl-3.0.html, en LICENSE in de bron van het leesspel.
+Er is geen enkele garantie.
+
+MIT-licentie van Silero VAD:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to
+the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions
+of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

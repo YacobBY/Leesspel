@@ -1,0 +1,1134 @@
+diff --git a/include/tinyasr.h b/include/tinyasr.h
+index 852050d..2e92ada 100644
+--- a/include/tinyasr.h
++++ b/include/tinyasr.h
+@@ -137,6 +137,12 @@ const char *tinyasr_session_lang(const tinyasr_session *s); /* the current langu
+  * score <= 0 uses the default (1.5). Passing all NULL/empty clears biasing. */
+ void tinyasr_session_set_context(tinyasr_session *s, const char *title, const char *description,
+                                  const char *caption, float score);
++/* Expected text: the sentences the speaker is probably reading one of, separated by '\n' (at most 128 words together;
++ * NULL or empty: none). Their words get a bonus, the next word in line most, in the full-context passes (any beam, also
++ * 1) and in the live words; other speech is still recognized. Capitals, accents and punctuation do not matter.
++ * strength: 1 is the tuned bonus, 0.5 half of it, 2 twice; <= 0: 1. Tuned and measured with beam 2. Words that would begin
++ * after the audio heard so far get no bonus. Call it right after tinyasr_session_new, or later. */
++void tinyasr_session_set_expected(tinyasr_session *s, const char *sentences, float strength);
+ void tinyasr_session_free(tinyasr_session *s);
+ 
+ /* A recorded file, fed in chunks (16 kHz mono float; langs and beam as for sessions): only the full-context pass,
+diff --git a/src/context.rs b/src/context.rs
+index b207410..f34d048 100644
+--- a/src/context.rs
++++ b/src/context.rs
+@@ -225,14 +225,14 @@ fn find_edge(edges: &[(u32, u16)], tok: u32) -> Option<u16> {
+ 
+ /// Optimal SentencePiece BPE encoder (minimum pieces, tie-broken by lowest piece-ID sum = highest
+ /// training frequency) restricted to one language's allowed token IDs.
+-struct BpeEncoder<'a> {
++pub(crate) struct BpeEncoder<'a> {
+     pieces: &'a [String],
+     allowed: Vec<u32>,
+     vocab_size: usize,
+ }
+ 
+ impl<'a> BpeEncoder<'a> {
+-    fn new(pieces: &'a [String], allowed_ids: &[u32]) -> Self {
++    pub(crate) fn new(pieces: &'a [String], allowed_ids: &[u32]) -> Self {
+         let mut allowed: Vec<u32> = allowed_ids
+             .iter()
+             .copied()
+@@ -249,7 +249,7 @@ impl<'a> BpeEncoder<'a> {
+ 
+     /// Encode a single word (prepends SentencePiece `▁`) using DP to find the minimum-piece,
+     /// highest-frequency segmentation. Returns `None` if any byte cannot be covered.
+-    fn encode_word(&self, word: &str) -> Option<Vec<u32>> {
++    pub(crate) fn encode_word(&self, word: &str) -> Option<Vec<u32>> {
+         if word.is_empty() {
+             return None;
+         }
+diff --git a/src/ffi.rs b/src/ffi.rs
+index ccb2ec4..7b202ef 100644
+--- a/src/ffi.rs
++++ b/src/ffi.rs
+@@ -500,6 +500,20 @@ pub unsafe extern "C" fn tinyasr_session_set_context(
+     s.s.set_context(&sources, score);
+ }
+ 
++/// Expected text for a live session: the sentences the speaker is probably reading one of, separated by newlines (at
++/// most 128 words together; NULL or empty: none). Their words get a bonus, the next word in line most, in the
++/// full-context passes (any beam, also 1) and in the live words. Capitals, accents and punctuation do not matter.
++/// `strength`: 1 is the tuned bonus, 0.5 half of it, 2 twice; <= 0 or not a number: 1.
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn tinyasr_session_set_expected(s: *mut CSession, sentences: *const c_char, strength: f32) {
++    // SAFETY: s is null or came from tinyasr_session_new; sentences is null or NUL-terminated.
++    let Some(s) = (unsafe { s.as_mut() }) else {
++        return;
++    };
++    let zinnen: Vec<&str> = unsafe { text(sentences) }.split('\n').map(str::trim).filter(|z| !z.is_empty()).collect();
++    s.s.set_expected(&zinnen, crate::Steun::default().maal(strength));
++}
++
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn tinyasr_session_free(s: *mut CSession) {
+     if !s.is_null() {
+diff --git a/src/file.rs b/src/file.rs
+index 51d27a5..7184e7e 100644
+--- a/src/file.rs
++++ b/src/file.rs
+@@ -343,7 +343,7 @@ impl Transcription<'_> {
+                 }
+                 None => {
+                     let (x, map) = compress(self.audio_slice(a, b), self.vf_slice(a, b), a as i64);
+-                    let (tk, picked) = self.m.full(&x, &self.langs, self.beam, false, &self.ctx_graphs);
++                    let (tk, picked) = self.m.full(&x, &self.langs, self.beam, false, &self.ctx_graphs, &[], crate::volg::Stand::default(), 0);
+                     (tk, picked, map)
+                 }
+             };
+diff --git a/src/lib.rs b/src/lib.rs
+index a08306e..14d5fc5 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -55,6 +55,7 @@ mod session;
+ mod text;
+ mod tinypar;
+ mod vad;
++mod volg;
+ mod zapformer;
+ 
+ use alloc::boxed::Box;
+@@ -65,6 +66,7 @@ pub use context::DEFAULT_CONTEXT_SCORE;
+ pub use file::Transcription;
+ pub use session::Session;
+ pub use vad::{Vad, VadState};
++pub use volg::Steun;
+ 
+ /// Sample rate of all audio in and out (mono f32 in [-1, 1]).
+ pub const SAMPLE_RATE: u32 = 16_000;
+@@ -222,15 +224,17 @@ impl Models {
+ 
+     /// The full-context pass in the one of `langs` the model is most sure of (mean token log-probability): (tokens,
+     /// that language; None if it wrote nothing). `serial_dec`: as `model::Model::full`.
+-    fn full(&self, x: &[f32], langs: &[usize], beam: usize, serial_dec: bool, ctx: &[Option<context::ContextGraph>]) -> (Vec<crate::model::Token>, Option<usize>) {
++    fn full(&self, x: &[f32], langs: &[usize], beam: usize, serial_dec: bool, ctx: &[Option<context::ContextGraph>], volg: &[Option<alloc::sync::Arc<volg::Volg>>], stand: volg::Stand, einde: u32) -> (Vec<crate::model::Token>, Option<usize>) {
+         if let [l] = langs {
+             let cg = ctx.get(*l).and_then(|c| c.as_ref());
+-            return (self.asr.full(x, *l, beam, serial_dec, cg), Some(*l));
++            let v = volg.get(*l).and_then(|v| v.as_deref()).map(|v| (v, stand, einde));
++            return (self.asr.full(x, *l, beam, serial_dec, cg, v), Some(*l));
+         }
+         let mut best: Option<(f32, Vec<crate::model::Token>, usize)> = None;
+         for &l in langs {
+             let cg = ctx.get(l).and_then(|c| c.as_ref());
+-            let t = self.asr.full(x, l, beam, serial_dec, cg);
++            let v = volg.get(l).and_then(|v| v.as_deref()).map(|v| (v, stand, einde));
++            let t = self.asr.full(x, l, beam, serial_dec, cg, v);
+             let sc = if t.is_empty() { -1e9 } else { t.iter().map(|k| k.logp).sum::<f32>() / t.len() as f32 };
+             if best.as_ref().is_none_or(|b| sc > b.0) {
+                 best = Some((sc, t, l));
+diff --git a/src/model.rs b/src/model.rs
+index d4b0651..7749737 100644
+--- a/src/model.rs
++++ b/src/model.rs
+@@ -17,6 +17,7 @@ use alloc::vec::Vec;
+ use crate::compat::F32Ext;
+ use crate::fbank::{BINS, Fbank};
+ use crate::pool::{copy, give, zeros};
++use crate::volg::{Stand, Volg};
+ use crate::kernels::{Linear, Packed, Quant, QuantF, Weight, exp, gemm_attn_qk, gemm_attn_wv, ln, sigmoid, tanh};
+ 
+ // ---------------------------------------------------------------------------------------------- weights
+@@ -1311,6 +1312,7 @@ pub struct Hyp {
+     toks: Vec<Token>,
+     pending: bool, // TDT beam: the last token is not yet in `dec` (advanced only if the hypothesis survives pruning)
+     ctx: u16,      // Aho-Corasick context biasing state (0 when unused)
++    volg: Stand,   // place in the expected text (unused without one)
+ }
+ 
+ struct DecConv2 {
+@@ -2096,30 +2098,45 @@ impl Model {
+     }
+ 
+     /// Greedy RNN-T over encoder frames, continuing from `dec`.
+-    fn greedy(&self, enc: &[f32], t: usize, lang: usize, dec: &mut Decoding, frame0: u32) -> Vec<Token> {
++    fn greedy(&self, enc: &[f32], t: usize, lang: usize, dec: &mut Decoding, frame0: u32, volg: Option<(&Volg, u32)>) -> Vec<Token> {
+         self.ensure_lang(dec, lang);
+         if let Some(dur) = &self.dur {
+-            return self.greedy_tdt(dur, enc, t, lang, dec, frame0);
++            return self.greedy_tdt(dur, enc, t, lang, dec, frame0, volg);
+         }
+         let ep = self.joiner.enc.apply(enc, t);
+         let jd = self.joiner.enc.n();
+         let (out, ids) = &self.joiner.out[lang];
+         let mut toks = Vec::new();
+         let mut h = vec![0.0; jd];
++        let mut tab: Option<(crate::volg::Sleutel, crate::volg::Tabel)> = None;
+         for i in 0..t {
+             // up to max_symbols() tokens per 40 ms frame (fast speech needs more than one)
+             for _ in 0..max_symbols() {
+                 let e = &ep[i * jd..(i + 1) * jd];
+                 crate::kernels::vector(#[inline(always)] || h.iter_mut().zip(e).zip(&dec.out).for_each(|((v, e), o)| *v = tanh(e + o)));
+                 let logit = out.apply(&h, 1);
+-                let (best, &m) = logit.iter().enumerate().fold((0, &f32::MIN), |a, b| if b.1 > a.1 { b } else { a });
++                if let Some((v, einde)) = volg {
++                    let nu = crate::volg::beeldje(frame0 + i as u32, einde);
++                    let sleutel = v.sleutel(&dec.volg, nu);
++                    if tab.as_ref().is_none_or(|t| t.0 != sleutel) {
++                        tab = Some((sleutel, v.tabel(&dec.volg, nu, false)));
++                    }
++                }
++                let (mut best, &m) = logit.iter().enumerate().fold((0, &f32::MIN), |a, b| if b.1 > a.1 { b } else { a });
++                if let (Some((v, _)), Some((_, tab))) = (volg, &tab) {
++                    best = v.kies(tab, &logit, best, ids.iter().position(|&i| i == 0).unwrap_or(0));
++                }
+                 let id = ids[best];
+                 if id == 0 {
+                     break;
+                 }
+                 let lse = crate::kernels::log_sum_exp(&logit, m);
+-                toks.push(Token { id, frame: frame0 + i as u32, logp: m - lse });
++                toks.push(Token { id, frame: frame0 + i as u32, logp: logit[best] - lse });
+                 self.advance(dec, id);
++                if let Some((v, einde)) = volg {
++                    dec.volg = v.stap(dec.volg, &self.pieces[id as usize], crate::volg::beeldje(frame0 + i as u32, einde));
++                    tab = None;
++                }
+             }
+         }
+         toks
+@@ -2137,6 +2154,12 @@ impl Model {
+         crate::context::ContextGraph::from_phrases(&self.pieces, ids, phrases, score)
+     }
+ 
++    /// The automaton of expected text for a language ([`crate::volg`]).
++    pub fn build_volg(&self, lang: usize, zinnen: &[&str], steun: crate::volg::Steun) -> Option<Volg> {
++        let (_, ids) = self.joiner.out.get(lang)?;
++        Volg::new(&self.pieces, ids, zinnen, steun)
++    }
++
+     /// modified_beam_search (icefall beam_search.py): per frame, every hypothesis is extended by its log-softmax over the
+     /// language's tokens; the `beam` best (hypothesis, token) pairs survive, blank keeping the text; at most one token
+     /// per frame; hypotheses with the same tokens are merged (log-add). Continues from `hyps`.
+@@ -2221,6 +2244,7 @@ impl Model {
+         lang: usize,
+         beam: usize,
+         ctx: Option<&crate::context::ContextGraph>,
++        volg: Option<(&Volg, Stand, u32)>,
+     ) -> Vec<Token> {
+         let ep = self.joiner.enc.apply(enc, t);
+         let mut ihc = IhCache::default();
+@@ -2252,6 +2276,12 @@ impl Model {
+         let mut top: Vec<(f32, usize)> = Vec::with_capacity(beam + 1);
+         let mut cand: Vec<(f32, usize, usize)> = Vec::with_capacity(beam + 1);
+         buckets[0] = self.start_beam(lang);
++        // expected text: the bonuses of every state met so far (few: a state changes only with a token)
++        let mut tabs: Vec<(crate::volg::Sleutel, crate::volg::Tabel)> = Vec::new();
++        let mut met: Vec<f32> = Vec::new();
++        if let Some((_, s, _)) = volg {
++            buckets[0][0].volg = s;
++        }
+         for i in 0..t {
+             let mut cur = core::mem::take(&mut buckets[i]);
+             for _round in 0..=TDT_MAX_SYM {
+@@ -2287,7 +2317,19 @@ impl Model {
+                     // this hypothesis' best `beam` (token, duration) pairs
+                     let kk = beam.min(lt.len());
+                     top.clear();
+-                    for (idx, &val) in lt.iter().enumerate() {
++                    let bron: &[f32] = if let Some((v, _, einde)) = volg {
++                        let nu = crate::volg::beeldje(i as u32, einde);
++                        let sleutel = v.sleutel(&hy.volg, nu);
++                        let k = tabs.iter().rposition(|t| t.0 == sleutel).unwrap_or_else(|| {
++                            tabs.push((sleutel, v.tabel(&hy.volg, nu, true)));
++                            tabs.len() - 1
++                        });
++                        v.tel_op(&tabs[k].1, &lt, &mut met);
++                        &met
++                    } else {
++                        &lt
++                    };
++                    for (idx, &val) in bron.iter().enumerate() {
+                         let biased = if let Some(cg) = ctx {
+                             let id = ids[idx];
+                             if id != 0 { val + cg.delta(hy.ctx, id) } else { val }
+@@ -2326,6 +2368,9 @@ impl Model {
+                             if let Some(cg) = ctx {
+                                 nh.ctx = cg.step(nh.ctx, id).0;
+                             }
++                            if let Some((v, _, einde)) = volg {
++                                nh.volg = v.stap(nh.volg, &self.pieces[id as usize], crate::volg::beeldje(i as u32, einde));
++                            }
+                             nh.toks.push(Token { id, frame: i as u32, logp: lt[k] });
+                             nh.pending = true;
+                         }
+@@ -2354,11 +2399,16 @@ impl Model {
+                 h.logp += cg.finalize(h.ctx);
+             }
+         }
++        if let Some((v, _, _)) = volg {
++            for h in &mut done {
++                h.logp += v.slot(&h.volg);
++            }
++        }
+         Model::best(&done)
+     }
+ 
+     fn start_beam(&self, lang: usize) -> Vec<Hyp> {
+-        vec![Hyp { dec: Decoding::new(self, lang), logp: 0.0, toks: Vec::new(), pending: false, ctx: 0 }]
++        vec![Hyp { dec: Decoding::new(self, lang), logp: 0.0, toks: Vec::new(), pending: false, ctx: 0, volg: Stand::default() }]
+     }
+ 
+     fn best(hyps: &[Hyp]) -> Vec<Token> {
+@@ -2368,7 +2418,7 @@ impl Model {
+     /// TDT greedy (tdt_decode.py): after a token or blank the frame pointer moves on by the predicted duration (a blank
+     /// by at least 1; after TDT_MAX_SYM zero-duration tokens in a row by 1). A jump past this chunk's last frame is
+     /// carried into the next chunk (`dec.skip`).
+-    fn greedy_tdt(&self, dur: &Linear, enc: &[f32], t: usize, lang: usize, dec: &mut Decoding, frame0: u32) -> Vec<Token> {
++    fn greedy_tdt(&self, dur: &Linear, enc: &[f32], t: usize, lang: usize, dec: &mut Decoding, frame0: u32, volg: Option<(&Volg, u32)>) -> Vec<Token> {
+         let ep = self.joiner.enc.apply(enc, t);
+         let jd = self.joiner.enc.n();
+         let (out, ids) = &self.joiner.out[lang];
+@@ -2376,12 +2426,25 @@ impl Model {
+         let mut h = vec![0.0; jd];
+         let argmax = |v: &[f32], from: usize| (from..v.len()).fold(from, |a, j| if v[j] > v[a] { j } else { a });
+         let mut i = dec.skip;
++        let stil = ids.iter().position(|&i| i == 0).unwrap_or(0);
++        let mut tab: Option<(crate::volg::Sleutel, crate::volg::Tabel)> = None;
+         while i < t {
+             let e = &ep[i * jd..(i + 1) * jd];
+             crate::kernels::vector(#[inline(always)] || h.iter_mut().zip(e).zip(&dec.out).for_each(|((v, e), o)| *v = tanh(e + o)));
+             let logit = out.apply(&h, 1);
++            if let Some((v, einde)) = volg {
++                let nu = crate::volg::beeldje(frame0 + i as u32, einde);
++                let sleutel = v.sleutel(&dec.volg, nu);
++                if tab.as_ref().is_none_or(|t| t.0 != sleutel) {
++                    tab = Some((sleutel, v.tabel(&dec.volg, nu, false)));
++                }
++            }
+             let dl = dur.apply(&h, 1);
+-            let best = argmax(&logit, 0);
++            let top = argmax(&logit, 0);
++            let best = match (volg, &tab) {
++                (Some((v, _)), Some((_, tab))) => v.kies(tab, &logit, top, stil),
++                _ => top,
++            };
+             let id = ids[best];
+             let mut d;
+             if id == 0 {
+@@ -2389,10 +2452,13 @@ impl Model {
+                 dec.run = 0;
+             } else {
+                 d = argmax(&dl, 0);
+-                let m = logit[best];
+-                let lse = crate::kernels::log_sum_exp(&logit, m);
+-                toks.push(Token { id, frame: frame0 + i as u32, logp: m - lse });
++                let lse = crate::kernels::log_sum_exp(&logit, logit[top]);
++                toks.push(Token { id, frame: frame0 + i as u32, logp: logit[best] - lse });
+                 self.advance(dec, id);
++                if let Some((v, einde)) = volg {
++                    dec.volg = v.stap(dec.volg, &self.pieces[id as usize], crate::volg::beeldje(frame0 + i as u32, einde));
++                    tab = None;
++                }
+                 dec.run = if d == 0 { dec.run + 1 } else { 0 };
+                 if dec.run >= TDT_MAX_SYM {
+                     d = 1;
+@@ -2411,9 +2477,11 @@ impl Model {
+     /// this thread alone (the encoder still on all): its steps are small, and the other threads sleep through it
+     /// instead of spinning between them (live re-decodes on a phone: ~10% fewer cycles, words ~7 ms later). The same
+     /// results either way.
+-    pub fn full(&self, audio: &[f32], lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>) -> Vec<Token> {
++    /// `volg`: expected text ([`crate::volg`]), the place in it the reader had reached before this audio, and the length of
++    /// the audio itself in frames of 40 ms (after it comes silence of our own making).
++    pub fn full(&self, audio: &[f32], lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>, volg: Option<(&Volg, Stand, u32)>) -> Vec<Token> {
+         match self.encode_audio(audio, lang) {
+-            Some((enc, te)) => self.search(&enc, te, lang, beam, serial_dec, ctx),
++            Some((enc, te)) => self.search_volg(&enc, te, lang, beam, serial_dec, ctx, volg),
+             None => Vec::new(),
+         }
+     }
+@@ -2430,10 +2498,15 @@ impl Model {
+ 
+     /// The decoding of an encoder output (`te` frames): beam search, or greedy for `beam` 1.
+     pub fn search(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>) -> Vec<Token> {
++        self.search_volg(enc, te, lang, beam, serial_dec, ctx, None)
++    }
++
++    fn search_volg(&self, enc: &[f32], te: usize, lang: usize, beam: usize, serial_dec: bool, ctx: Option<&crate::context::ContextGraph>, volg: Option<(&Volg, Stand, u32)>) -> Vec<Token> {
+         let search = || {
+-            if beam > 1 {
++            // the RNN-T beam (older model files) does not follow expected text: greedy does
++            if beam > 1 && (volg.is_none() || self.dur.is_some()) {
+                 if let Some(dur) = &self.dur {
+-                    return self.beam_tdt(dur, enc, te, lang, beam, ctx);
++                    return self.beam_tdt(dur, enc, te, lang, beam, ctx, volg);
+                 }
+                 let mut hyps = self.start_beam(lang);
+                 self.beam_rnnt(enc, te, lang, &mut hyps, 0, beam, ctx);
+@@ -2445,7 +2518,10 @@ impl Model {
+                 return Model::best(&hyps);
+             }
+             let mut dec = Decoding::new(self, lang);
+-            self.greedy(enc, te, lang, &mut dec, 0)
++            if let Some((_, s, _)) = volg {
++                dec.volg = s;
++            }
++            self.greedy(enc, te, lang, &mut dec, 0, volg.map(|v| (v.0, v.2)))
+         };
+         if serial_dec { crate::par::serial(search) } else { search() }
+     }
+@@ -2471,7 +2547,7 @@ impl Model {
+         }
+         let enc = &enc[..te * d];
+         let mut dec = Decoding::new(self, lang);
+-        let toks = self.greedy(enc, te, lang, &mut dec, 0);
++        let toks = self.greedy(enc, te, lang, &mut dec, 0, None);
+         let p = self.head.as_ref().map(|h| {
+             let n = te.min(HEAD_K);
+             let mut last = vec![0.0; HEAD_K * d];
+@@ -2513,6 +2589,7 @@ pub struct Decoding {
+     lang: usize, // tinyasr 4: the language its decoder output is for (lang_dec)
+     skip: usize, // TDT: frames of the next chunk already jumped over
+     run: usize,  // TDT: zero-duration tokens in a row on the current frame
++    volg: Stand, // greedy: place in the expected text
+ }
+ 
+ impl Decoding {
+@@ -2524,7 +2601,7 @@ impl Decoding {
+             l.step(&m.dec_emb.row(0), &mut h, &mut c);
+         }
+         let out = m.decoder_out(&ctx, &h, lang);
+-        Decoding { ctx, out, h, c, lang, skip: 0, run: 0 }
++        Decoding { ctx, out, h, c, lang, skip: 0, run: 0, volg: Stand::default() }
+     }
+ }
+ 
+@@ -2551,6 +2628,8 @@ pub struct Stream<'m> {
+     pub keep_enc: bool,
+     pub enc: Vec<f32>,
+     zap_feats: Vec<f32>, // sliding fbank window for Zapformer live streaming
++    /// Expected text for the live words.
++    volg: Option<alloc::sync::Arc<Volg>>,
+ }
+ 
+ impl<'m> Stream<'m> {
+@@ -2591,9 +2670,16 @@ impl<'m> Stream<'m> {
+             keep_enc: false,
+             enc: Vec::new(),
+             zap_feats: Vec::new(),
++            volg: None,
+         }
+     }
+ 
++    /// Follow expected text from here on, from place `s` (None: stop).
++    pub fn set_volg(&mut self, volg: Option<alloc::sync::Arc<Volg>>, s: Stand) {
++        self.volg = volg;
++        self.dec.volg = s;
++    }
++
+     pub fn window(&self) -> usize {
+         2 * self.m.chunk + 13
+     }
+@@ -2669,7 +2755,7 @@ impl<'m> Stream<'m> {
+                 self.enc.extend_from_slice(slice);
+             }
+             let frame0 = (self.chunks * out_step) as u32;
+-            return m.greedy(slice, take, self.lang, &mut self.dec, frame0);
++            return m.greedy(slice, take, self.lang, &mut self.dec, frame0, self.volg.as_deref().map(|v| (v, u32::MAX)));
+         }
+         let Some(emb) = &m.embed else {
+             return Vec::new();
+@@ -2693,7 +2779,7 @@ impl<'m> Stream<'m> {
+             self.enc.extend_from_slice(&enc);
+         }
+         let frame0 = (self.chunks * t / 2) as u32;
+-        m.greedy(&enc, te, self.lang, &mut self.dec, frame0)
++        m.greedy(&enc, te, self.lang, &mut self.dec, frame0, self.volg.as_deref().map(|v| (v, u32::MAX)))
+     }
+ }
+ 
+diff --git a/src/session.rs b/src/session.rs
+index d245158..e76f126 100644
+--- a/src/session.rs
++++ b/src/session.rs
+@@ -18,6 +18,8 @@ use crate::model::Token;
+ use crate::compat::F64Ext;
+ use crate::text::{W, balance_quotes, cap, end_mark, is_end, norm, show_quotes, spans, trim_trail, units, words};
+ use crate::vad::{CHUNK, VadState};
++use crate::volg::{Stand, Steun, Volg};
++use alloc::sync::Arc;
+ use crate::{Event, Models, Options, Word, allowed};
+ 
+ pub(crate) const SR: i64 = 16000;
+@@ -84,6 +86,8 @@ pub struct Session<'m> {
+     last_frozen: Vec<(f64, String)>, // last few frozen words (end s, norm) to dedup late stream tail after freeze
+     committed: Vec<Vec<Word>>, // kept only when tinypar is set, to format with full context at finish()
+     ctx_graphs: Vec<Option<crate::context::ContextGraph>>, // per-language context biasing graphs for full-context re-decodes
++    volg: Vec<Option<Arc<Volg>>>, // per language: the expected text (empty: none)
++    volg_stand: Stand,            // the place in it after the frozen words
+ }
+ 
+ impl<'m> Session<'m> {
+@@ -136,9 +140,30 @@ impl<'m> Session<'m> {
+             last_frozen: Vec::new(),
+             committed: Vec::new(),
+             ctx_graphs: Vec::new(),
++            volg: Vec::new(),
++            volg_stand: Stand::default(),
+         }
+     }
+ 
++    /// Expected text: the sentences the speaker is probably reading one of (empty: none). Their words get a bonus in
++    /// the full-context re-decodes (any beam width) and in the live words; anything else can still be recognized.
++    /// May be called at any time; a new text starts without a place in it.
++    pub fn set_expected(&mut self, zinnen: &[&str], steun: Steun) {
++        self.volg_stand = Stand::default();
++        self.volg = if zinnen.iter().all(|z| z.trim().is_empty()) {
++            Vec::new()
++        } else {
++            let asr = &self.m.asr;
++            (0..asr.langs.len()).map(|l| if self.langs.contains(&l) { asr.build_volg(l, zinnen, steun).map(Arc::new) } else { None }).collect()
++        };
++        self.stream.set_volg(self.volg_nu(), Stand::default());
++    }
++
++    /// The expected text in the current language.
++    fn volg_nu(&self) -> Option<Arc<Volg>> {
++        self.volg.get(self.lang).cloned().flatten()
++    }
++
+     /// Bias full-context re-decodes toward rare / OOV words automatically extracted from prioritized raw text sources
+     /// `(text, weight)`. Pass `score <= 0.0` for [`crate::DEFAULT_CONTEXT_SCORE`], or empty `sources` to clear.
+     pub fn set_context(&mut self, sources: &[(&str, f32)], score: f32) {
+@@ -289,6 +314,7 @@ impl<'m> Session<'m> {
+             return;
+         }
+         self.stream = self.m.asr.stream(self.lang);
++        self.stream.set_volg(self.volg_nu(), self.volg_stand);
+         if self.pos > from {
+             let x = self.audio(from, self.pos).to_vec();
+             self.stoks = self.stream.accept(&x);
+@@ -380,7 +406,7 @@ impl<'m> Session<'m> {
+         // the search on this thread: other threads sleep through its small steps (fewer cycles, a few ms later);
+         // in low_cpu mode, mid-sentence live refreshes use greedy (beam 1), while sentence-end / finish use opt.beam
+         let beam = if self.opt.low_cpu && !final_pass { 1 } else { self.opt.beam };
+-        let (tk, picked) = self.m.full(&x, &self.langs, beam, true, &self.ctx_graphs);
++        let (tk, picked) = self.m.full(&x, &self.langs, beam, true, &self.ctx_graphs, &self.volg, self.volg_stand, map.len() as u32);
+         if let Some(l) = picked.filter(|&l| l != self.lang) {
+             // the model picked another language: the stream follows
+             self.lang = l;
+@@ -441,6 +467,12 @@ impl<'m> Session<'m> {
+         if self.m.para.is_some() {
+             self.committed.push(words.clone());
+         }
++        if let Some(v) = self.volg_nu() {
++            for w in &words {
++                self.volg_stand = v.lees(v.lees(self.volg_stand, "▁", 0), &w.text, 0);
++            }
++            self.volg_stand = v.opnieuw(v.lees(self.volg_stand, "▁", 0));
++        }
+         self.ev.push(Event::Commit(words));
+         self.ended = is_end(&self.open[n - 1].w, &self.m.asr.langs[self.lang]);
+         let start = n.saturating_sub(3);
+diff --git a/src/volg.rs b/src/volg.rs
+new file mode 100644
+index 0000000..bb32aa6
+--- /dev/null
++++ b/src/volg.rs
+@@ -0,0 +1,599 @@
++//! Expected text ("steun"): a bonus for the words of a few known sentences while searching, e.g. the lines a child is
++//! reading aloud.
++//!
++//! Unlike [`crate::context`] (rare words, one fixed BPE split per word) this follows the sentences themselves:
++//! - every word takes part, also short ones and words of a single piece;
++//! - words are matched letter by letter in a trie, so any split into pieces, capitals and punctuation match;
++//! - the state remembers *where* in the sentences the reader can be (a set of places: "de" may occur in all three) and
++//!   how many words were followed. The next word in line gets the largest bonus, growing with the run; skipping a word
++//!   or two, repeating one, or starting anywhere again stays possible for a smaller one.
++//!
++//! The bonus is a potential over the letters of a word: a hypothesis that leaves a word half way gives it back (beam
++//! search). Greedy search has nothing to compare with later, so it never takes a bonus back; instead only a part of the
++//! bonus counts against the blank.
++
++use alloc::string::String;
++use alloc::vec;
++use alloc::vec::Vec;
++
++/// Most words of all sentences together that are followed (places are bits of a u128); later words are ignored.
++pub const MAX_WOORDEN: usize = 128;
++/// The frame of everything after the end of the audio.
++pub const NA_AFLOOP: u32 = u32::MAX;
++
++/// A frame as the bonuses see it: [`NA_AFLOOP`] once the audio itself (`einde` frames) is over.  A full pass gets 0.8 s
++/// of silence of our own making after it; a word that would begin in there was not said yet, so it gets no bonus.
++/// (With one, "thank you very much" came out of a breath and a word more than was read lit up.)
++pub fn beeldje(frame: u32, einde: u32) -> u32 {
++    if frame >= einde { NA_AFLOOP } else { frame }
++}
++const WORTEL: u16 = 0;
++const DOOD: u16 = u16::MAX;
++/// Run length from which the bonus is at its highest.
++const REEKS: u8 = 3;
++
++/// The bonuses, in log-probability per piece of a word (natural log), before the overall strength.
++#[derive(Clone, Copy, Debug, PartialEq)]
++pub struct Steun {
++    /// first word of a sentence while no place is known
++    pub begin: f32,
++    /// any word of the sentences, anywhere
++    pub los: f32,
++    /// the next word after a place, with nothing followed yet
++    pub volg: f32,
++    /// the same after a run of three or more words
++    pub volg_max: f32,
++    /// one or two words skipped: this part of the bonus of the next word
++    pub sla: f32,
++    /// the same word again, or one just before it (stumbling, starting again)
++    pub terug: f32,
++    /// greedy search: the part of the bonus that counts against the blank (0: only which word, not whether)
++    pub stil: f32,
++    /// frames of 40 ms a letter takes at least: a word that comes sooner after the one before gets less bonus, or none
++    /// (0: no such brake).  Searching with a strong bonus otherwise reads the whole sentence out of one syllable, a word
++    /// per frame.
++    pub tempo: f32,
++}
++
++impl Default for Steun {
++    fn default() -> Steun {
++        Steun { begin: 3.0, los: 1.65, volg: 3.1, volg_max: 4.6, sla: 0.7, terug: 2.0, stil: 0.5, tempo: 1.5 }
++    }
++}
++
++impl Steun {
++    /// The same bonuses `sterkte` times as strong (<= 0 or not finite: unchanged; at most 10).
++    pub fn maal(self, sterkte: f32) -> Steun {
++        let f = if sterkte.is_finite() && sterkte > 0.0 { sterkte.min(10.0) } else { 1.0 };
++        Steun { begin: self.begin * f, los: self.los * f, volg: self.volg * f, volg_max: self.volg_max * f, terug: self.terug * f, ..self }
++    }
++}
++
++/// Where a hypothesis is: the places the last matched word can have, the run of words followed, the trie node inside
++/// the current word.
++#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
++pub struct Stand {
++    plek: u128,
++    reeks: u8,
++    knoop: u16,
++    rem: u8,      // quarters taken off the bonus of the current word (too soon after the one before)
++    letters: u8,  // of the current or last word
++    sinds: u32,   // frame it began at
++}
++
++/// All of a state that its bonuses depend on.
++pub type Sleutel = (u128, u8, u16, u8, u8);
++
++struct Knoop {
++    kind: Vec<(char, u16)>,
++    woord: u16, // the word that ends here, or DOOD
++    diep: u16,  // letters so far
++    onder: Vec<u16>, // words that pass through or end here
++    verder: Vec<(u32, u16)>, // pieces without a word start that go on from here: (output index, node)
++}
++
++struct Soort {
++    plek: u128,
++    letters: f32,
++    stukken: f32, // pieces of its shortest split
++}
++
++/// Kinds of output rows, for the pieces that match nothing.
++const VRIJ: u8 = 0; // blank, marks of the model
++const GRENS: u8 = 1; // begins with a word start or a punctuation mark: ends the current word
++const LETTER: u8 = 2; // goes on in the current word
++
++/// The bonuses of one state: per kind for every row, and extra for the rows that match.
++#[derive(Clone, Debug, Default)]
++pub struct Tabel {
++    pub basis: [f32; 3],
++    pub raak: Vec<(u32, f32)>, // (output index, bonus instead of the kind's)
++}
++
++pub struct Volg {
++    kn: Vec<Knoop>,
++    sw: Vec<Soort>,
++    begin: u128, // first words of the sentences
++    eind: u128,  // last words
++    nieuw: Vec<(u32, u16)>, // pieces that start a word (▁ + letters): (output index, node)
++    soort: Vec<u8>, // per output index
++    s: Steun,
++}
++
++/// One letter as the trie knows it; None: a word boundary.
++fn letter(c: char) -> Option<char> {
++    if c == '’' {
++        return Some('\'');
++    }
++    if !(c.is_alphanumeric() || c == '\'') {
++        return None;
++    }
++    let c = c.to_lowercase().next().unwrap_or(c);
++    Some(match c {
++        'à' | 'á' | 'â' | 'ä' => 'a',
++        'è' | 'é' | 'ê' | 'ë' => 'e',
++        'ì' | 'í' | 'î' | 'ï' => 'i',
++        'ò' | 'ó' | 'ô' | 'ö' => 'o',
++        'ù' | 'ú' | 'û' | 'ü' => 'u',
++        c => c,
++    })
++}
++
++impl Volg {
++    /// `pieces`: the model's vocabulary; `ids`: the pieces of the output rows. None if there is no word in `zinnen`.
++    pub fn new(pieces: &[String], ids: &[u32], zinnen: &[&str], steun: Steun) -> Option<Volg> {
++        let leeg = |diep| Knoop { kind: Vec::new(), woord: DOOD, diep, onder: Vec::new(), verder: Vec::new() };
++        let mut v = Volg { kn: vec![leeg(0)], sw: Vec::new(), begin: 0, eind: 0, nieuw: Vec::new(), soort: Vec::new(), s: steun };
++        let bpe = crate::context::BpeEncoder::new(pieces, ids);
++        let mut n = 0;
++        for z in zinnen {
++            let gewoon: String = z.chars().map(|c| letter(c).unwrap_or(' ')).collect();
++            let van = n;
++            for w in gewoon.split(' ').map(|w| w.trim_matches('\'')).filter(|w| !w.is_empty()) {
++                if n == MAX_WOORDEN || v.kn.len() + w.len() >= DOOD as usize {
++                    break;
++                }
++                let mut k = 0;
++                for c in w.chars() {
++                    k = match v.kind(k, c) {
++                        Some(j) => j,
++                        None => {
++                            let (j, diep) = (v.kn.len() as u16, v.kn[k as usize].diep + 1);
++                            v.kn.push(leeg(diep));
++                            v.kn[k as usize].kind.push((c, j));
++                            j
++                        }
++                    };
++                }
++                if v.kn[k as usize].woord == DOOD {
++                    v.kn[k as usize].woord = v.sw.len() as u16;
++                    let stukken = bpe.encode_word(w).map_or(2, |x| x.len()) as f32;
++                    v.sw.push(Soort { plek: 0, letters: w.chars().count() as f32, stukken });
++                    let (t, mut k) = (v.sw.len() as u16 - 1, 0);
++                    for c in w.chars() {
++                        k = v.kind(k, c).unwrap_or(0);
++                        v.kn[k as usize].onder.push(t);
++                    }
++                }
++                let t = v.kn[k as usize].woord as usize;
++                v.sw[t].plek |= 1 << n;
++                n += 1;
++            }
++            if n > van {
++                v.begin |= 1 << van;
++                v.eind |= 1 << (n - 1);
++            }
++        }
++        if n == 0 {
++            return None;
++        }
++        for (i, &id) in ids.iter().enumerate() {
++            let p = pieces.get(id as usize).map_or("", |s| s.as_str());
++            let soort = match p.chars().next() {
++                _ if id == 0 => VRIJ,
++                None => VRIJ,
++                Some('<') => VRIJ,
++                Some(c) if letter(c).is_none() => GRENS,
++                Some(_) => LETTER,
++            };
++            v.soort.push(soort);
++            if soort == LETTER {
++                for k in 0..v.kn.len() as u16 {
++                    if let Some(j) = v.loop_af(k, p) {
++                        v.kn[k as usize].verder.push((i as u32, j));
++                    }
++                }
++            } else if let Some(j) = p.strip_prefix('▁').filter(|r| !r.is_empty()).and_then(|r| v.loop_af(WORTEL, r)) {
++                v.nieuw.push((i as u32, j));
++            }
++        }
++        Some(v)
++    }
++
++    fn kind(&self, k: u16, c: char) -> Option<u16> {
++        self.kn.get(k as usize)?.kind.iter().find(|&&(x, _)| x == c).map(|&(_, j)| j)
++    }
++
++    /// The node after the letters of `p` from node `k`; None if they leave the trie or `p` has anything but letters.
++    fn loop_af(&self, mut k: u16, p: &str) -> Option<u16> {
++        for c in p.chars() {
++            let c = letter(c)?;
++            k = match self.kind(k, c) {
++                Some(j) => j,
++                None if c == '\'' => k, // a quote around a word, as in `lees`
++                None => return None,
++            };
++        }
++        Some(k)
++    }
++
++    /// The places one and (`.1`) two or three words further on in the same sentence.
++    fn verderop(&self, plek: u128) -> (u128, u128) {
++        let een = (plek & !self.eind) << 1;
++        let twee = (een & !self.eind) << 1;
++        (een, twee | (twee & !self.eind) << 1)
++    }
++
++    /// The bonus per piece of word `t` after state `s`.
++    fn gewicht(&self, s: &Stand, t: u16) -> f32 {
++        let p = self.sw[t as usize].plek;
++        let mut b = self.s.los;
++        if s.plek == 0 {
++            return if p & self.begin != 0 { b.max(self.s.begin) } else { b };
++        }
++        let volg = self.s.volg + (self.s.volg_max - self.s.volg) * s.reeks.min(REEKS) as f32 / REEKS as f32;
++        let (een, twee) = self.verderop(s.plek);
++        if p & een != 0 {
++            b = b.max(volg);
++        } else if p & twee != 0 {
++            b = b.max(volg * self.s.sla);
++        }
++        if p & (s.plek | (s.plek & !self.begin) >> 1) != 0 {
++            b = b.max(self.s.terug);
++        }
++        b
++    }
++
++    fn deel(rem: u8) -> f32 {
++        1.0 - rem.min(4) as f32 / 4.0
++    }
++
++    /// Quarters off the bonus of a word that would begin at `frame`.
++    fn te_vroeg(&self, s: &Stand, frame: u32) -> u8 {
++        if frame == NA_AFLOOP {
++            return 4;
++        }
++        let nodig = s.letters as f32 * self.s.tempo;
++        if nodig <= 0.0 {
++            return 0;
++        }
++        // all of it at the full time, nothing at 40 % of it
++        let deel = (frame.saturating_sub(s.sinds) as f32 / nodig - 0.4) / 0.6;
++        4 - (deel.clamp(0.0, 1.0) * 4.0) as u8
++    }
++
++    /// What the bonuses in state `s` at `frame` depend on.
++    pub fn sleutel(&self, s: &Stand, frame: u32) -> Sleutel {
++        (s.plek, s.reeks, s.knoop, s.rem, self.te_vroeg(s, frame))
++    }
++
++    /// The bonus held at node `k`, reached from state `s` (its places count, not its node).
++    fn houdt(&self, s: &Stand, k: u16) -> f32 {
++        if k == WORTEL || k == DOOD {
++            return 0.0;
++        }
++        let n = &self.kn[k as usize];
++        n.onder.iter().map(|&t| {
++            let w = &self.sw[t as usize];
++            self.gewicht(s, t) * (w.stukken * n.diep as f32 / w.letters).max(1.0)
++        }).fold(0.0, f32::max) * Self::deel(s.rem)
++    }
++
++    /// What a word boundary does to the bonus held: the rest of a finished word's, or all of it back.
++    fn grens(&self, s: &Stand) -> f32 {
++        if s.knoop == WORTEL || s.knoop == DOOD {
++            return 0.0;
++        }
++        let t = self.kn[s.knoop as usize].woord;
++        let heel = if t == DOOD { 0.0 } else { self.gewicht(s, t) * self.sw[t as usize].stukken * Self::deel(s.rem) };
++        heel - self.houdt(s, s.knoop)
++    }
++
++    /// The state after the current word ended.
++    fn rond_af(&self, s: &Stand) -> Stand {
++        if s.knoop == WORTEL {
++            return *s;
++        }
++        let t = if s.knoop == DOOD { DOOD } else { self.kn[s.knoop as usize].woord };
++        if t == DOOD {
++            // a word that is not in the sentences: the place stays for as many words as were followed
++            return Stand { plek: if s.reeks == 0 { 0 } else { s.plek }, reeks: s.reeks.saturating_sub(1), knoop: WORTEL, ..*s };
++        }
++        let p = self.sw[t as usize].plek;
++        let (een, twee) = self.verderop(s.plek);
++        let terug = s.plek | (s.plek & !self.begin) >> 1;
++        let (plek, reeks) = if p & een != 0 {
++            (p & een, (s.reeks + 1).min(REEKS))
++        } else if p & twee != 0 {
++            (p & twee, s.reeks)
++        } else if p & terug != 0 {
++            (p & terug, s.reeks)
++        } else {
++            (p, (p & self.begin != 0) as u8)
++        };
++        Stand { plek, reeks, knoop: WORTEL, ..*s }
++    }
++
++    /// The state after text heard at `frame` (a piece of the vocabulary, or a written word with "▁" before it).
++    pub fn lees(&self, mut s: Stand, p: &str, frame: u32) -> Stand {
++        for c in p.chars() {
++            match letter(c) {
++                None => s = self.rond_af(&s),
++                // a quote before or after a word
++                Some('\'') if s.knoop != DOOD && self.kind(s.knoop, '\'').is_none() => {}
++                Some(c) => {
++                    if s.knoop == WORTEL {
++                        (s.rem, s.sinds, s.letters) = (self.te_vroeg(&s, frame), frame, 0);
++                    }
++                    s.knoop = self.kind(s.knoop, c).unwrap_or(DOOD);
++                    s.letters = s.letters.saturating_add(1);
++                }
++            }
++        }
++        s
++    }
++
++    /// The state after an emitted piece.
++    pub fn stap(&self, s: Stand, stuk: &str, frame: u32) -> Stand {
++        if stuk.starts_with('<') { s } else { self.lees(s, stuk, frame) }
++    }
++
++    /// The state at the start of new audio: the same place, no word before it that the tempo counts from.
++    pub fn opnieuw(&self, s: Stand) -> Stand {
++        Stand { rem: 0, letters: 0, sinds: 0, ..s }
++    }
++
++    /// Every row's bonus in state `s` at `frame`. `terug`: a word left half way gives its bonus back (beam search).
++    pub fn tabel(&self, s: &Stand, frame: u32, terug: bool) -> Tabel {
++        let na = Stand { rem: self.te_vroeg(s, frame), ..self.rond_af(s) };
++        let (nu, grens) = if terug { (self.houdt(s, s.knoop), self.grens(s)) } else { (0.0, 0.0) };
++        let had = self.houdt(s, s.knoop);
++        let mut raak = Vec::with_capacity(self.nieuw.len() + 16);
++        raak.extend(self.nieuw.iter().map(|&(i, k)| (i, grens + self.houdt(&na, k))));
++        if s.knoop != DOOD {
++            // a word may also begin without a word start in its piece (after a loose "▁" or a hyphen): its own tempo then
++            let van = if s.knoop == WORTEL { &na } else { s };
++            raak.extend(self.kn[s.knoop as usize].verder.iter().map(|&(i, k)| (i, self.houdt(van, k) - had)));
++        }
++        Tabel { basis: [0.0, grens, -nu], raak }
++    }
++
++    /// Beam search: `lp` (log-probabilities of all rows) with the bonuses on them.
++    pub fn tel_op(&self, tab: &Tabel, lp: &[f32], uit: &mut Vec<f32>) {
++        uit.clear();
++        if tab.basis == [0.0; 3] {
++            uit.extend_from_slice(lp);
++        } else {
++            uit.extend(lp.iter().zip(&self.soort).map(|(l, &k)| l + tab.basis[k as usize]));
++        }
++        for &(i, b) in &tab.raak {
++            if let (Some(u), Some(l)) = (uit.get_mut(i as usize), lp.get(i as usize)) {
++                *u = l + b;
++            }
++        }
++    }
++
++    /// Greedy search: the row to emit given all logits and `best`, the row with the highest one.
++    pub fn kies(&self, tab: &Tabel, logit: &[f32], best: usize, stil: usize) -> usize {
++        // the likeliest row that is not the blank, without and with the bonus
++        let mut hoog = (best, logit[best]);
++        if best == stil {
++            hoog = (best, f32::MIN);
++            for (i, &l) in logit.iter().enumerate() {
++                if i != stil && l > hoog.1 {
++                    hoog = (i, l);
++                }
++            }
++        }
++        let zonder = hoog.1;
++        let mut deel = zonder;
++        for &(i, b) in &tab.raak {
++            let Some(&l) = logit.get(i as usize) else { continue };
++            if l + b > hoog.1 {
++                hoog = (i as usize, l + b);
++                deel = zonder.max(l + b * self.s.stil);
++            }
++        }
++        if best == stil && deel <= logit[stil] { stil } else { hoog.0 }
++    }
++
++    /// Beam search: the correction at the end of the audio (a word left half way gives its bonus back).
++    pub fn slot(&self, s: &Stand) -> f32 {
++        self.grens(s)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn stukken() -> Vec<String> {
++        ["<blk>", "▁de", "▁De", "▁h", "ond", "▁rent", "▁kat", "▁sl", "aapt", ".", ",", "?", "en", "▁", "▁zee", "-", "egel", "één", "▁huis", "▁H", "<dup:nl:,>", "'", "s", "▁hon", "d", "▁snel"].into_iter().map(String::from).collect()
++    }
++    fn maak(z: &[&str]) -> Volg {
++        let p = stukken();
++        let ids: Vec<u32> = (0..p.len() as u32).collect();
++        Volg::new(&p, &ids, z, Steun::default()).unwrap()
++    }
++    /// The total bonus of a path in beam search, and the state after it.
++    fn loop_(v: &Volg, mut s: Stand, pad: &[&str]) -> (f32, Stand) {
++        let p = stukken();
++        let (mut som, mut uit) = (0.0, Vec::new());
++        for (n, x) in pad.iter().enumerate() {
++            let f = 20 * n as u32;
++            let i = p.iter().position(|y| y == x).unwrap();
++            v.tel_op(&v.tabel(&s, f, true), &vec![0.0; p.len()], &mut uit);
++            som += uit[i];
++            s = v.stap(s, x, f);
++        }
++        (som + v.slot(&s), v.opnieuw(s))
++    }
++
++    #[test]
++    fn volgorde_telt_en_varianten_zijn_gelijk() {
++        let v = maak(&["De hond rent.", "De kat slaapt."]);
++        let nul = Stand::default();
++        let (_, na) = loop_(&v, nul, &["▁De", "▁h", "ond"]);
++        // "rent" after "de hond" gets more than "rent" alone, or than "slaapt" there
++        let erbij = |pad: &[&str]| loop_(&v, na, pad).0 - loop_(&v, na, &[]).0;
++        assert!(erbij(&["▁rent"]) > loop_(&v, nul, &["▁rent"]).0 + 0.5);
++        assert!(erbij(&["▁rent"]) > erbij(&["▁kat"]) + 0.5);
++        // another split, capitals, marks: the same bonus
++        let a = loop_(&v, nul, &["▁de", "▁h", "ond", "▁rent"]).0;
++        for pad in [&["▁De", "▁H", "ond", "▁rent", "."][..], &["▁de", ",", "▁hon", "d", "▁rent", "?"], &["▁", "▁de", "▁h", "ond", ",", "▁rent"]] {
++            assert!((loop_(&v, nul, pad).0 - a).abs() < 1e-4, "{pad:?}");
++        }
++    }
++
++    #[test]
++    fn half_woord_geeft_alles_terug() {
++        let v = maak(&["De hond rent.", "Een zee-egel."]);
++        for pad in [&["▁h"][..], &["▁h", "en"], &["▁h", "."], &["▁h", "▁huis"], &["▁h", "ond", "en"], &["▁huis"], &["▁h", "ond", "s", "▁huis", "."]] {
++            assert!(loop_(&v, Stand::default(), pad).0.abs() < 1e-4, "{pad:?}");
++        }
++        // a hyphen is a word boundary, as in the page's words()
++        assert!(loop_(&v, Stand::default(), &["▁zee", "-", "egel"]).0 > loop_(&v, Stand::default(), &["▁zee"]).0 + 1.0);
++    }
++
++    #[test]
++    fn overslaan_en_opnieuw() {
++        let v = maak(&["De hond rent snel naar huis"]);
++        let na = v.opnieuw(v.lees(Stand::default(), "▁de▁hond▁", 0));
++        assert_eq!((na.plek, na.reeks), (0b10, 2));
++        assert_eq!(v.opnieuw(v.lees(na, "snel▁", 0)).plek, 0b1000); // one skipped
++        assert_eq!(v.opnieuw(v.lees(na, "hond▁", 0)).plek, 0b10); // again
++        assert_eq!(v.opnieuw(v.lees(na, "de▁", 0)).plek, 0b1); // from the start
++        assert_eq!(v.opnieuw(v.lees(na, "xx▁", 0)).plek, 0b10); // something else: the place stays ...
++        assert_eq!(v.opnieuw(v.lees(na, "xx▁xx▁xx▁", 0)).plek, 0); // ... for a while
++        // the last word of a sentence has no next word
++        let v = maak(&["de hond", "rent"]);
++        let na = v.opnieuw(v.lees(Stand::default(), "▁de▁hond▁", 0));
++        assert_eq!(v.verderop(na.plek), (0, 0));
++    }
++
++    #[test]
++    fn te_snel_krijgt_niets() {
++        let v = maak(&["De hond rent snel naar huis"]);
++        let p = stukken();
++        // "rent" right after "hond" (one frame on) against half a second later
++        let na = v.lees(v.lees(Stand::default(), "▁de", 0), "▁hond", 10);
++        let b = |frame| {
++            let mut uit = Vec::new();
++            v.tel_op(&v.tabel(&na, frame, true), &vec![0.0; p.len()], &mut uit);
++            uit[5]
++        };
++        assert!(b(11).abs() < 1e-5 && b(22) > 3.0, "{} {}", b(11), b(22));
++        // whatever was held is given back, also with part of the bonus
++        for f in [11, 13, 14, 22] {
++            let half = v.lees(na, "▁ren", f);
++            assert!((v.houdt(&half, half.knoop) + v.grens(&half)).abs() < 1e-5);
++        }
++    }
++
++    #[test]
++    fn gulzig_kiest_het_verwachte_woord_maar_niet_uit_stilte() {
++        let v = maak(&["De hond rent."]);
++        let p = stukken();
++        let mut l = vec![-20.0; p.len()];
++        let tab = v.tabel(&Stand::default(), 0, false);
++        l[0] = -0.01;
++        l[3] = -8.0; // ▁h, far below the blank
++        assert_eq!(v.kies(&tab, &l, 0, 0), 0);
++        l[0] = -3.0;
++        l[18] = -0.4; // ▁huis is a bit likelier than ▁h
++        l[3] = -1.5;
++        assert_eq!(v.kies(&tab, &l, 18, 0), 3);
++    }
++
++    #[test]
++    fn rare_invoer() {
++        let p = stukken();
++        let ids: Vec<u32> = (0..p.len() as u32).collect();
++        assert!(Volg::new(&p, &ids, &["", " .,!? ", "🎉"], Steun::default()).is_none());
++        let lang = "de hond ".repeat(400) + &"x".repeat(70000);
++        for z in [&["'s", "één ’t", "a\u{301}\u{200d}"][..], &[lang.as_str(), "nog een"], &["добрый 中文", "\0\n"]] {
++            if let Some(v) = Volg::new(&p, &ids, z, Steun::default().maal(f32::NAN)) {
++                let mut s = Stand::default();
++                for x in p.iter().chain(p.iter().rev()) {
++                    let _ = (v.tabel(&s, 9, true), v.tabel(&s, NA_AFLOOP, false), v.slot(&s));
++                    s = v.stap(s, x, 7);
++                }
++            }
++        }
++    }
++
++    /// Whatever the path, the bonuses given sum to exactly those of the finished words.
++    #[test]
++    fn som_klopt_langs_elk_pad() {
++        let v = maak(&["De hond rent snel, hond!", "'s Hond zee-egel één de."]);
++        let p = stukken();
++        let mut z = 1u64;
++        let mut r = |n: usize| { z = z.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); ((z >> 33) as usize) % n };
++        let mut fout = std::collections::BTreeMap::<String, (usize, f32)>::new();
++        let mut uit = Vec::new();
++        for _ in 0..200000 {
++            let (mut s, mut som, mut goed, mut f) = (Stand::default(), 0.0f32, 0.0f32, 0u32);
++            let mut pad = Vec::new();
++            for _ in 0..1 + r(7) {
++                let i = 1 + r(p.len() - 1);
++                v.tel_op(&v.tabel(&s, f, true), &vec![0.0; p.len()], &mut uit);
++                som += uit[i];
++                if !p[i].starts_with('<') {
++                    for c in p[i].chars() {
++                        if letter(c).is_none() && s.knoop != WORTEL && s.knoop != DOOD && v.kn[s.knoop as usize].woord != DOOD {
++                            let t = v.kn[s.knoop as usize].woord;
++                            goed += v.gewicht(&s, t) * v.sw[t as usize].stukken * Volg::deel(s.rem);
++                        }
++                        s = v.lees(s, &c.to_string(), f);
++                    }
++                }
++                pad.push(p[i].clone());
++                f += r(12) as u32;
++            }
++            if s.knoop != WORTEL && s.knoop != DOOD && v.kn[s.knoop as usize].woord != DOOD {
++                let t = v.kn[s.knoop as usize].woord;
++                goed += v.gewicht(&s, t) * v.sw[t as usize].stukken * Volg::deel(s.rem);
++            }
++            som += v.slot(&s);
++            if (som - goed).abs() > 1e-3 {
++                let k = format!("{} apostrof={} losstreep={}", if som > goed { "TE VEEL" } else { "te weinig" }, pad.iter().any(|x| x.contains('\'')), pad.iter().any(|x| x == "▁" || x == "-"));
++                let e = fout.entry(k).or_insert((0, 0.0));
++                e.0 += 1;
++                if (som - goed).abs() > e.1.abs() { e.1 = som - goed; }
++            }
++        }
++        assert!(fout.is_empty(), "{fout:#?}");
++    }
++
++    #[test]
++    fn niets_na_het_geluid() {
++        let v = maak(&["De hond rent."]);
++        let p = stukken();
++        let na = v.lees(v.lees(Stand::default(), "▁de", 0), "▁hond", 10);
++        let b = |frame, stuk: &str| {
++            let mut uit = Vec::new();
++            v.tel_op(&v.tabel(&na, frame, true), &vec![0.0; p.len()], &mut uit);
++            uit[p.iter().position(|x| x == stuk).unwrap()]
++        };
++        assert!(b(40, "▁rent") > 3.0);
++        assert!(b(beeldje(40, 40), "▁rent").abs() < 1e-5 && beeldje(39, 40) == 39);
++        // a word that began in time keeps its bonus after the end
++        let half = v.lees(na, "▁h", 39);
++        let mut uit = Vec::new();
++        v.tel_op(&v.tabel(&half, NA_AFLOOP, true), &vec![0.0; p.len()], &mut uit);
++        assert!(uit[p.iter().position(|x| x == "ond").unwrap()] > 0.5);
++        // nothing at all at the very start either
++        v.tel_op(&v.tabel(&Stand::default(), NA_AFLOOP, true), &vec![0.0; p.len()], &mut uit);
++        assert!(uit.iter().all(|x| x.abs() < 1e-5));
++    }
++}

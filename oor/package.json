@@ -1,0 +1,8 @@
+{
+  "name": "oor",
+  "description": "Het oor van het leesspel: volgt een kind dat voorleest, in de browser, zonder internet",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "scripts": { "proef": "node proef/proef.mjs" }
+}

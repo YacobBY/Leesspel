@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<title>Proef van het oor</title>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later. Bestuurd door proef.mjs; met de hand: node oor/proef/proef.mjs --open -->
+<style>body { font: 20px/1.5 system-ui, sans-serif; margin: 1em; } .raak { color: #2f7d4a; font-weight: 700; } button { font: inherit; }</style>
+<p><button id="lees">Lees voor</button> <button id="klaar">Klaar</button> <span id="stand">laden...</span></p>
+<div id="zinnen"></div>
+<pre id="uit"></pre>
+<script type="module">
+import { Oor } from '../oor.js';
+const $ = (id) => document.getElementById(id);
+const ZINNEN = ['Je oren worden helemaal rood.', 'Probeer het eens met een haarspeld.', 'We slapen in een groene tent.'];
+const teken = (zinnen, stand) => $('zinnen').replaceChildren(...zinnen.map((z, i) => {
+  const p = document.createElement('p');
+  z.split(' ').forEach((w, j) => { const s = document.createElement('span'); s.textContent = w + ' '; if (stand?.zinnen[i].raak[j]) s.className = 'raak'; p.append(s); });
+  return p;
+}));
+
+/** Een beurt van begin tot eind, met alles wat eruit kwam. De tijden zijn ms sinds de microfoon open was. */
+window.beurt = async (zinnen, { opties = {}, bij } = {}) => {
+  await Oor.open();
+  const t0 = performance.now(), log = { terug: 0, standen: 0, kleur: zinnen.map((z) => z.split(' ').map(() => null)), sterkst: 0, fouten: [] };
+  let vorige = null;
+  const uitslag = await new Promise((ok) => {
+    let klaar = false;
+    const nr = Oor.luister(zinnen, { ...opties,
+      opTussen(s) {
+        if (klaar) log.fouten.push('tussenstand na de uitslag');
+        if (s.nr !== nr) log.fouten.push('verkeerd nummer');
+        log.standen++; log.sterkst = Math.max(log.sterkst, s.sterkte);
+        s.zinnen.forEach((z, i) => z.raak.forEach((r, j) => {
+          if (vorige?.zinnen[i].raak[j] && !r) log.terug++;
+          if (r) log.kleur[i][j] ??= Math.round(performance.now() - t0);
+        }));
+        vorige = s;
+        teken(zinnen, s);
+        if (bij && performance.now() - t0 >= bij.ms) { const { doe } = bij; bij = null; new Function('Oor', doe)(Oor); }
+      },
+      opKlaar(u) {
+        if (klaar) log.fouten.push('twee uitslagen');
+        klaar = true;
+        teken(zinnen, u);
+        log.ms = Math.round(performance.now() - t0);
+        setTimeout(() => ok(u), 300);            // even kijken of er niets meer nakomt
+      } });
+  });
+  return { ...log, ...uitslag, tempo: Oor.tempo };
+};
+window.Oor = Oor;
+$('lees').onclick = async () => { $('stand').textContent = 'ik luister'; const r = await beurt(ZINNEN); $('stand').textContent = 'klaar'; $('uit').textContent = JSON.stringify(r, null, 1); };
+$('klaar').onclick = () => Oor.klaar();
+teken(ZINNEN);
+$('stand').textContent = 'nog niet geladen';
+if (new URLSearchParams(location.search).has('laad')) Oor.laad({ voortgang: (a, b) => { $('stand').textContent = `${a} van ${b}`; } }).then((r) => { $('stand').textContent = 'geladen ' + JSON.stringify(r); });
+window.staat = true;
+</script>
+</html>
