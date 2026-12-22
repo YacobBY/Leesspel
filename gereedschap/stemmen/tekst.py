@@ -9,7 +9,7 @@ _GETAL = "nul een twee drie vier vijf zes zeven acht negen tien elf twaalf derti
 def norm(t):
     """Kleine letters, geen leestekens, getallen als woord, een spelling voor wat hetzelfde klinkt."""
     t = t.lower().replace("’", "'").replace("…", " ").replace("é", "e").replace("ë", "e").replace("è", "e")
-    t = re.sub(r"\b(\d+)\b", lambda m: _GETAL[int(m[1])] if int(m[1]) <= 20 else m[1], t)
+    t = re.sub(r"\b(\d+)\b", lambda m: _GETAL[int(m[1])] if int(m[1]) <= 20 else {"30": "dertig", "50": "vijftig", "100": "honderd"}.get(m[1], m[1]), t)
     t = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", t)).strip()
     for vormen in UITSPRAAK["gelijk"]:
         v = [re.sub(r"[èé]", "e", x) for x in vormen]

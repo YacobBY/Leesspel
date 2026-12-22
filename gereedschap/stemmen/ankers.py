@@ -3,8 +3,9 @@
 """Zoekt per figuur een ankerstem: het geluidsfragment dat alle zinnen van die figuur daarna nadoen.
   ankers.py zoek [figuur ...] [--zaden 8]    ontwerpt stemmen uit de omschrijvingen in figuren.json, meet ze, laat de beste acht vijf echte
                                              zinnen zeggen, meet die ook, en houdt er vijf over (WERK/ankers/<figuur>/)
-  ankers.py klank [figuur ...]               hoe Nederlands klinkt de stem? De beste vier zeggen rijtjes losse woorden met lastige klanken (ij, ui, eu, g, sch);
+  ankers.py klank [figuur ...] [--top 4]     hoe Nederlands klinkt de stem? De beste vier zeggen rijtjes losse woorden met lastige klanken (ij, ui, eu, g, sch);
                                              in een rijtje kan de luisteraar niets raden uit de zin
+  ankers.py ritme [figuur ...]               hoe loopt de stem? Meet het ritme van die vijf zinnen (ritme.py); telt mee bij het kiezen
   ankers.py kies                             kiest over alle figuren heen: goed op zichzelf en goed uit elkaar te houden (WERK/ankers/keuze.json)
 Een deel dat al gemeten is wordt overgeslagen, dus een afgebroken zoektocht gaat gewoon verder."""
 import sys, os, json, itertools, zlib, numpy as np, soundfile as sf
@@ -49,11 +50,11 @@ def zoek(wie, zaden):
         print(f"== {f}: {len(R)} stemmen, {sum(r['fout'] == 0 for r in R.values())} zonder fout", flush=True)
         for n, p in P.items(): print(f"   {n} punt {p['punt']:.2f} mos {p['mos']:.2f} (anker {p['anker']['mos']:.2f}) fout {p['fout']} tiny {p['tiny']}/{p['woorden']} eigen {p['eigen']:.2f} {p['hz']} Hz leeft {p['leeft']:.1f} tempo {p['tempo']:.1f}", flush=True)
 RIJTJES = ["bij, huis, deur, weg, meel", "mij, kuiken, neus, goed, schip", "tijd, uil, vuur, dag, boot", "klein, muis, sleutel, gieter, zee", "wijs, duin, reus, schaap, boom", "kijk, buiten, keuken, vliegt, uur"]
-def klank_(wie):
+def klank_(wie, top=4):
     S, M = Spreker(), Meter()
     for f in wie:
         p2 = f"{UIT}/{f}/ronde2.json"; P = lees(p2)
-        for n in list(P)[:4]:
+        for n in list(P)[:top]:
             k = kenmerk(P[n]["k"], *RIJTJES)
             if P[n].get("klank", {}).get("k") == k: continue
             W = T = N = 0; mis = []
@@ -61,26 +62,39 @@ def klank_(wie):
                 t = r[0].upper() + r[1:] + "."; a = naar16(S.zeg(t, f"{UIT}/{f}/{n}.wav", FIGUREN[f]["anker"], 90 + j)); v = verschil(t, M.versta(a)[0], True); W += sum(len(x.split()) or 1 for x, _ in v); T += fouten(t, M.tiny.versta(a), True); N += len(t.split()); mis += v
             P[n]["klank"] = dict(k=k, W=W, T=T, N=N, mis=mis); schrijf(p2, P)
             print(f"{f:7} {n} klank: Whisper mist {W}/{N}, tinyasr {T}/{N} | " + ", ".join(f"{x}>{y}" for x, y in mis[:14]), flush=True)
+def ritme_(wie):
+    from ritme import Lijn, meet as maat, oordeel
+    L = Lijn(); proef = json.load(open(HIER + "/proefzinnen.json"))
+    for f in wie:
+        p2 = f"{UIT}/{f}/ronde2.json"; P = lees(p2)
+        for n in P:
+            if "klank" not in P[n]: continue
+            q = [maat(L, naar16(sf.read(f"{UIT}/{f}/{n}_p{j}.wav", dtype="float32")[0]), t) for j, t in enumerate(proef[f])]; o = [oordeel(x, FIGUREN[f]["snel"]) for x in q]
+            P[n]["ritme"] = round(float(np.mean([x[0] for x in o])), 2); P[n]["vlot"] = round(float(np.mean([x["vlot"] for x in q])), 2); print(f, n, "strafpunten", P[n]["ritme"], "vlot", P[n]["vlot"], "; ".join(m for x in o for m in x[1])[:200], flush=True)
+        schrijf(p2, P)
 def kies():
     P = {f: lees(f"{UIT}/{f}/ronde2.json") for f in FIGUREN}; P = {f: p for f, p in P.items() if p}; F = list(P)
     for f in F:                                         # wie de lastige klanken niet goed zegt zakt
-        for p in P[f].values(): p["punt"] = round(p["punt"] - (3 * p["klank"]["W"] + 1.5 * p["klank"]["T"]) / p["klank"]["N"], 2) if "klank" in p else -9.0
+        for p in P[f].values(): p["punt"] = round(p["punt"] - (3 * p["klank"]["W"] + 1.5 * p["klank"]["T"]) / p["klank"]["N"] - .3 * min(3, p.get("ritme", 0)), 2) if "klank" in p else -9.0
         P[f] = dict(sorted(P[f].items(), key=lambda x: -x[1]["punt"]))
-    top = {f: [n for n in P[f] if P[f][n]["punt"] > -5][:5] for f in F}
-    E = {(f, n): (lambda v: v / np.linalg.norm(v))(np.array(P[f][n]["afdruk"])) for f in F for n in top[f]}
+    top = {f: [n for n in P[f] if P[f][n]["punt"] > -5][:5] for f in F}; vijf = dict(top)
+    E = {(f, n): (lambda v: v / np.linalg.norm(v))(np.array(P[f][n]["afdruk"])) for f in F for n in P[f]}
     def paar(a, b): return -1.6 * max(0, float(E[a] @ E[b]) - .35) - .25 * max(0, 1 - abs(12 * np.log2(P[a[0]][a[1]]["hz"] / P[b[0]][b[1]]["hz"])) / 3)
+    K = lees(UIT + "/keuze.json")
+    for f in F:                                         # wie al een anker heeft in ankers/ is gekozen en ligt vast
+        if f in K and os.path.exists(f"{HIER}/ankers/{f}.flac"): top[f] = [K[f]["nr"]]
     T = {(a, b): paar(a, b) for a in E for b in E if a[0] != b[0]}; beste = (-1e9, None)
     for c in itertools.product(*[top[f] for f in F]):
         x = list(zip(F, c)); s = sum(P[f][n]["punt"] * (2 if f == "komma" else 1) for f, n in x) + sum(T[a, b] for a, b in itertools.combinations(x, 2))
         if s > beste[0]: beste = (s, x)
-    K = {}
     for f, n in beste[1]:
         ander = {o: round(float(E[f, n] @ E[o, m]), 2) for o, m in beste[1] if o != f}; op = max(ander, key=ander.get)
-        K[f] = dict(nr=n, drie=[n] + [m for m in top[f] if m != n][:2], lijkt_op=op, lijkt=ander[op]); p = P[f][n]
+        K[f] = dict(nr=n, drie=[n] + [m for m in vijf[f] if m != n][:2], lijkt_op=op, lijkt=ander[op]); p = P[f][n]
         print(f"{f:9} {n} punt {p['punt']:.2f} klank {p['klank']['W']}+{p['klank']['T']}/{p['klank']['N']} {p['hz']} Hz mos {p['mos']:.2f} tempo {p['tempo']:.1f} eigen {p['eigen']:.2f} lijkt het meest op {op} ({ander[op]:.2f})")
     schrijf(UIT + "/keuze.json", K)
 if __name__ == "__main__":
     a = sys.argv[1:]; zaden = int(a[a.index("--zaden") + 1]) if "--zaden" in a else 8; wie = [x for x in a[1:] if x in FIGUREN] or list(FIGUREN)
     if a[:1] == ["zoek"]: zoek(wie, zaden)
-    elif a[:1] == ["klank"]: klank_(wie)
+    elif a[:1] == ["klank"]: klank_(wie, int(a[a.index("--top") + 1]) if "--top" in a else 4)
+    elif a[:1] == ["ritme"]: ritme_(wie)
     else: kies()

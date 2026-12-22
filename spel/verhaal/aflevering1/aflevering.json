@@ -1525,7 +1525,8 @@
           "a1_ding_molen_modder_doe1_knol_1",
           "komma",
           "neutraal",
-          "Twee lange voetjes, netjes naast elkaar."
+          "Twee lange voetjes, netjes naast elkaar.",
+          "bewijs/afdruk_knol"
          ]
         ],
         "dommel": [
@@ -1533,7 +1534,8 @@
           "a1_ding_molen_modder_doe1_dommel_1",
           "komma",
           "neutraal",
-          "Vier ronde pootjes, en geen nagel te zien."
+          "Vier ronde pootjes, en geen nagel te zien.",
+          "bewijs/afdruk_dommel"
          ]
         ],
         "bol": [
@@ -1541,7 +1543,8 @@
           "a1_ding_molen_modder_doe1_bol_1",
           "komma",
           "neutraal",
-          "Twee heel grote voeten, en een dikke streep ertussen."
+          "Twee heel grote voeten, en een dikke streep ertussen.",
+          "bewijs/afdruk_bol"
          ]
         ]
        },
@@ -1664,10 +1667,10 @@
         "Daar hangt een zak meel, heel hoog."
        ],
        [
-        "a1_ding_molenbinnen_takel_doe2_2",
+        "a1_ding_molenbinnen_takel_doe2_3",
         "komma",
         "neutraal",
-        "Er zit een gat in de takel. Daar hoort iets in."
+        "Zie je dat gat? Daar hoort een ding in dat draait."
        ]
       ]
      ]
@@ -1675,7 +1678,7 @@
    ]
   },
   "molenbinnen/raderen": {
-   "naam": "de raderen",
+   "naam": "de wielen",
    "kijk": [
     [
      "a1_ding_molenbinnen_raderen_kijk_1",
@@ -2236,28 +2239,10 @@
        "De wind slaapt! Iemand las vannacht het slaaprijm op de slaapsteen."
       ],
       [
-       "a1_dons_wind_2",
-       "dons",
-       "neutraal",
-       "Ik hoorde het wel, maar ik zag niets zonder mijn bril."
-      ],
-      [
-       "a1_dons_wind_3",
-       "dons",
-       "sip",
-       "Het laatste woord is van de steen af. Hij snurkt maar door."
-      ],
-      [
        "a1_dons_wind_4",
        "dons",
        "neutraal",
        "Met het windlied wordt hij wakker. Dat heeft drie regels."
-      ],
-      [
-       "a1_dons_wind_5",
-       "dons",
-       "neutraal",
-       "En wie het deed, moet erbij staan. En spijt hebben!"
       ]
      ],
      "naar": "vragen"
@@ -2324,16 +2309,22 @@
        "eens": true,
        "zeg": [
         [
+         "a1_dons_wind_2",
+         "dons",
+         "neutraal",
+         "Ik hoorde het wel, maar ik zag niets zonder mijn bril."
+        ],
+        [
          "a1_dons_vragen_wie_1",
          "dons",
          "neutraal",
          "Iemand met een lief hart en een dom plan."
         ],
         [
-         "a1_dons_vragen_wie_2",
+         "a1_dons_wind_5",
          "dons",
-         "lacht",
-         "Zo zijn er hier best veel."
+         "neutraal",
+         "En wie het deed, moet erbij staan. En spijt hebben!"
         ]
        ]
       },
@@ -2604,15 +2595,19 @@
      "naar": "koek2"
     },
     {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
      "als": [
       "heeft",
       "meel"
      ],
      "naar": "bakken"
+    },
+    {
+     "eens": true,
+     "naar": "hallo",
+     "als": [
+      "niet",
+      "koek_klaar"
+     ]
     },
     {
      "als": [
@@ -2678,18 +2673,6 @@
     },
     "hub": {
      "kies": [
-      {
-       "id": "geef",
-       "zin": [
-        "a1_bol_hub_k_geef",
-        "Kijk, ik heb meel voor je!"
-       ],
-       "als": [
-        "heeft",
-        "meel"
-       ],
-       "naar": "bakken"
-      },
       {
        "id": "was",
        "zin": [
@@ -3220,12 +3203,6 @@
        "Toen las ik het rijm. Eén nachtje maar, dacht ik."
       ],
       [
-       "a1_bol_beken_5",
-       "bol",
-       "sip",
-       "Vanmorgen wou ik hem wekken, maar het laatste woord was weg!"
-      ],
-      [
        "a1_bol_beken_6",
        "komma",
        "neutraal",
@@ -3250,6 +3227,12 @@
        ],
        "eens": true,
        "zeg": [
+        [
+         "a1_bol_beken_5",
+         "bol",
+         "sip",
+         "Vanmorgen wou ik hem wekken, maar het laatste woord was weg!"
+        ],
         [
          "a1_bol_lief_waarom_1",
          "bol",
@@ -3357,10 +3340,6 @@
    "met": "knol",
    "start": [
     {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
      "als": [
       "en",
       [
@@ -3374,6 +3353,10 @@
       ]
      ],
      "naar": "ruil"
+    },
+    {
+     "eens": true,
+     "naar": "hallo"
     },
     {
      "als": [
@@ -3440,22 +3423,6 @@
     },
     "hub": {
      "kies": [
-      {
-       "id": "geef",
-       "zin": [
-        "a1_knol_hub_k_geef",
-        "Hier is je gieter, Knol!"
-       ],
-       "als": [
-        "en",
-        [
-         "heeft",
-         "gieter"
-        ],
-        "knol_wil_gieter"
-       ],
-       "naar": "ruil"
-      },
       {
        "id": "was",
        "zin": [
@@ -3878,12 +3845,6 @@
        "Dus ik las het rijm. Eén nacht rust, dacht ik. Dan soep."
       ],
       [
-       "a1_knol_beken_5",
-       "knol",
-       "sip",
-       "Vanmorgen las ik het weer, drie keer. Het laatste woord is weg!"
-      ],
-      [
        "a1_knol_beken_6",
        "komma",
        "neutraal",
@@ -3908,6 +3869,12 @@
        ],
        "eens": true,
        "zeg": [
+        [
+         "a1_knol_beken_5",
+         "knol",
+         "sip",
+         "Vanmorgen las ik het weer, drie keer. Het laatste woord is weg!"
+        ],
         [
          "a1_knol_lief_waarom_1",
          "knol",
@@ -4020,10 +3987,6 @@
    "met": "roest",
    "start": [
     {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
      "als": [
       "en",
       [
@@ -4037,6 +4000,10 @@
       ]
      ],
      "naar": "emmer"
+    },
+    {
+     "eens": true,
+     "naar": "hallo"
     },
     {
      "naar": "weer"
@@ -4097,22 +4064,6 @@
     },
     "hub": {
      "kies": [
-      {
-       "id": "geef",
-       "zin": [
-        "a1_roest_hub_k_geef",
-        "Kijk, hier is je emmer!"
-       ],
-       "als": [
-        "en",
-        [
-         "heeft",
-         "emmer"
-        ],
-        "roest_wil_emmer"
-       ],
-       "naar": "emmer"
-      },
       {
        "id": "regel",
        "zin": [
@@ -4312,7 +4263,8 @@
            "a1_roest_hub_zag_knol_1",
            "roest",
            "neutraal",
-           "Het ging de heuvel op, met heel kleine hupjes."
+           "Het ging de heuvel op, met heel kleine hupjes.",
+           "bewijs/getuige_knol"
           ]
          ],
          "dommel": [
@@ -4320,7 +4272,8 @@
            "a1_roest_hub_zag_dommel_1",
            "roest",
            "neutraal",
-           "Het sloop de heuvel op, zo zacht als een schaduw."
+           "Het sloop de heuvel op, zo zacht als een schaduw.",
+           "bewijs/getuige_dommel"
           ]
          ],
          "bol": [
@@ -4328,7 +4281,8 @@
            "a1_roest_hub_zag_bol_1",
            "roest",
            "neutraal",
-           "Het plofte de heuvel op. Het hijgde, en het rook naar koek."
+           "Het plofte de heuvel op. Het hijgde, en het rook naar koek.",
+           "bewijs/getuige_bol"
           ]
          ]
         },
@@ -4503,10 +4457,6 @@
    "met": "dommel",
    "start": [
     {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
      "als": [
       "en",
       [
@@ -4520,6 +4470,10 @@
       ]
      ],
      "naar": "vis"
+    },
+    {
+     "eens": true,
+     "naar": "hallo"
     },
     {
      "als": [
@@ -4594,26 +4548,6 @@
     },
     "hub": {
      "kies": [
-      {
-       "id": "geef",
-       "zin": [
-        "a1_dommel_hub_k_geef",
-        "Kijk, een vis voor jou!"
-       ],
-       "als": [
-        "en",
-        [
-         "heeft",
-         "vis"
-        ],
-        [
-         "lot",
-         "fles",
-         "toren"
-        ]
-       ],
-       "naar": "vis"
-      },
       {
        "id": "was",
        "zin": [
@@ -5029,12 +4963,6 @@
        "Ik las het rijm hardop. Ik wou zo graag een stille nacht."
       ],
       [
-       "a1_dommel_beken_5",
-       "dommel",
-       "sip",
-       "Vanmorgen wou ik hem wekken. Maar het rijm houdt zomaar op."
-      ],
-      [
        "a1_dommel_beken_6",
        "komma",
        "neutraal",
@@ -5059,6 +4987,12 @@
        ],
        "eens": true,
        "zeg": [
+        [
+         "a1_dommel_beken_5",
+         "dommel",
+         "sip",
+         "Vanmorgen wou ik hem wekken. Maar het rijm houdt zomaar op."
+        ],
         [
          "a1_dommel_lief_waarom_1",
          "dommel",
@@ -5236,7 +5170,8 @@
            "a1_flap_hub_vond_knol_1",
            "flap",
            "neutraal",
-           "Een blaadje van een wortel, half op."
+           "Een blaadje van een wortel, half op.",
+           "bewijs/ding_knol"
           ]
          ],
          "dommel": [
@@ -5244,7 +5179,8 @@
            "a1_flap_hub_vond_dommel_1",
            "flap",
            "neutraal",
-           "Een grijze snorhaar, lang en stijf."
+           "Een grijze snorhaar, lang en stijf.",
+           "bewijs/ding_dommel"
           ]
          ],
          "bol": [
@@ -5252,7 +5188,8 @@
            "a1_flap_hub_vond_bol_1",
            "flap",
            "neutraal",
-           "Een doek vol meel, zo wit als sneeuw."
+           "Een doek vol meel, zo wit als sneeuw.",
+           "bewijs/ding_bol"
           ]
          ]
         },
@@ -5439,6 +5376,12 @@
        "tjilp",
        "schrik",
        "Stop, stop, wie staat daar onder mijn boom?"
+      ],
+      [
+       "a1_ladder_wie_5",
+       "komma",
+       "schrik",
+       "Kijk, daar komt een vogel uit de boom!"
       ],
       [
        "a1_ladder_wie_2",
@@ -6121,7 +6064,8 @@
      ],
      "naar": "einde"
     }
-   }
+   },
+   "licht": true
   },
   "feest": {
    "met": "dons",
@@ -6238,8 +6182,12 @@
        ],
        "dan": [
         [
-         "waai",
-         1
+         "zet",
+         "riep"
+        ],
+        [
+         "beeld",
+         "hoeden"
         ]
        ]
       },
@@ -6265,8 +6213,12 @@
        ],
        "dan": [
         [
-         "waai",
-         0.6
+         "zet",
+         "riep"
+        ],
+        [
+         "beeld",
+         "kaas"
         ]
        ]
       },
@@ -6292,8 +6244,12 @@
        ],
        "dan": [
         [
-         "waai",
-         0.8
+         "zet",
+         "riep"
+        ],
+        [
+         "beeld",
+         "vlieger"
         ]
        ]
       },
@@ -6324,11 +6280,13 @@
          "feest_klaar"
         ]
        ],
-       "naar": "einde"
+       "naar": "einde",
+       "als": "riep"
       }
      ]
     }
-   }
+   },
+   "licht": true
   },
   "beer": {
    "met": "beer",
@@ -8684,8 +8642,8 @@
    "titel": "Het bordje in de tuin",
    "regels": [
     [
-     "a1_lees_tuinbord_1",
-     "Wie mijn sla opeet, mag zelf wieden."
+     "a1_lees_tuinbord_3",
+     "Wie mijn sla opeet, mag zelf planten."
     ],
     [
      "a1_lees_tuinbord_2",
@@ -8694,10 +8652,10 @@
    ],
    "na": [
     [
-     "a1_lees_tuinbord_na_1",
+     "a1_lees_tuinbord_na_2",
      "komma",
      "neutraal",
-     "Arme slakken. Wieden duurt bij hen een jaar."
+     "Arme slakken. Dat duurt bij hen een jaar."
     ]
    ]
   },
@@ -8750,8 +8708,8 @@
    "titel": "Het bordje in de molen",
    "regels": [
     [
-     "a1_lees_radenbord_1",
-     "Niet aan de raderen komen."
+     "a1_lees_radenbord_3",
+     "Niet aan de wielen komen."
     ],
     [
      "a1_lees_radenbord_2",
@@ -8948,10 +8906,10 @@
      "Heb je alle lintjes al?"
     ],
     [
-     "a1_hint_na_3",
+     "a1_hint_na_4",
      "komma",
      "neutraal",
-     "Kijk op de kaart waar je nog niet was."
+     "Tel de lintjes in het boekje."
     ]
    ]
   },
@@ -9029,10 +8987,10 @@
      "Kijk in het boekje. Op wie lijken de sporen?"
     ],
     [
-     "a1_hint_wie_3",
+     "a1_hint_verdacht_1",
      "komma",
      "neutraal",
-     "Ga naar dat dier en vraag: was jij bij de slaapsteen?"
+     "Het was Knol, Soes of Bol. Vraag het ze alle drie maar."
     ]
    ]
   },
@@ -9099,7 +9057,8 @@
      "a1_hint_meel_geef_3",
      "komma",
      "neutraal",
-     "Tik op het meel in de tas, en dan op Bol."
+     "Tik op het meel in de tas, en dan op Bol.",
+     "tas/meel"
     ]
    ]
   },
@@ -9173,10 +9132,11 @@
      "Bol wil meel. In de molen hangt nog een zak."
     ],
     [
-     "a1_hint_zwengel_zoek_2",
+     "a1_hint_zwengel_zoek_3",
      "komma",
      "neutraal",
-     "Aan de takel hoort een zwengel. Die ligt ergens buiten."
+     "Er zit een gat in de takel. Daar hoort dit in.",
+     "tas/zwengel"
     ],
     {
      "per": "plek_zwengel",
@@ -9246,7 +9206,8 @@
      "a1_hint_zwengel_gebruik_3",
      "komma",
      "neutraal",
-     "Tik op de zwengel in de tas, en dan op de takel."
+     "Tik op de zwengel in de tas, en dan op de takel.",
+     "tas/zwengel"
     ]
    ]
   },
@@ -9318,7 +9279,8 @@
      "a1_hint_gieter_zoek_1",
      "komma",
      "denkt",
-     "Knol wil haar gieter terug."
+     "Knol wil haar gieter terug.",
+     "tas/gieter"
     ],
     [
      "a1_hint_gieter_zoek_2",
@@ -9394,7 +9356,8 @@
      "a1_hint_gieter_geef_3",
      "komma",
      "neutraal",
-     "Tik op de gieter in de tas, en dan op Knol."
+     "Tik op de gieter in de tas, en dan op Knol.",
+     "tas/gieter"
     ]
    ]
   },
@@ -9429,7 +9392,8 @@
      "a1_hint_fles_lees_3",
      "komma",
      "neutraal",
-     "Tik op de fles, dan rol ik de brief uit."
+     "Tik op de fles, dan rol ik de brief uit.",
+     "tas/flessenpost"
     ]
    ]
   },
@@ -9504,7 +9468,8 @@
      "a1_hint_poel_3",
      "komma",
      "neutraal",
-     "Tik op het schepnet in de tas, en dan op de poel."
+     "Tik op het schepnet in de tas, en dan op de poel.",
+     "tas/visnet"
     ]
    ]
   },
@@ -9615,7 +9580,8 @@
      "a1_hint_emmer_zoek_1",
      "komma",
      "denkt",
-     "De schipper mist zijn emmer."
+     "De schipper mist zijn emmer.",
+     "tas/emmer_leeg"
     ],
     [
      "a1_hint_emmer_zoek_2",
@@ -9683,7 +9649,8 @@
      "a1_hint_emmer_geef_3",
      "komma",
      "neutraal",
-     "Tik op de emmer in de tas, en dan op de schipper."
+     "Tik op de emmer in de tas, en dan op de schipper.",
+     "tas/emmer_leeg"
     ]
    ]
   },
@@ -9718,7 +9685,8 @@
      "a1_hint_vis_geef_3",
      "komma",
      "neutraal",
-     "Tik op de vis in de tas, en dan op Soes."
+     "Tik op de vis in de tas, en dan op Soes.",
+     "tas/emmer_vol"
     ]
    ]
   },
@@ -9804,7 +9772,8 @@
      "a1_hint_korf_bloemen_2",
      "komma",
      "neutraal",
-     "Bijen gaan overal heen voor bloemen."
+     "Bijen gaan overal heen voor bloemen.",
+     "tas/bloem"
     ],
     {
      "per": "plek_bloemen",
@@ -9854,7 +9823,8 @@
      "a1_hint_korf_stronk_1",
      "komma",
      "denkt",
-     "We hebben bloemen. Wie houdt daarvan?"
+     "We hebben bloemen. Wie houdt daarvan?",
+     "tas/bloem"
     ],
     [
      "a1_hint_korf_stronk_2",
@@ -10098,10 +10068,10 @@
      "Kijk in het boekje. Op wie lijken ze?"
     ],
     [
-     "a1_hint_sporen_klaar_3",
+     "a1_hint_verdacht_1",
      "komma",
      "neutraal",
-     "Ga naar dat dier en vraag: was jij bij de slaapsteen?"
+     "Het was Knol, Soes of Bol. Vraag het ze alle drie maar."
     ]
    ]
   },
@@ -10277,10 +10247,10 @@
     "Mooi gezegd. Dat had ik zelf bedacht."
    ],
    [
-    "a1_vast_lof_4",
+    "a1_vast_lof_5",
     "komma",
-    "neutraal",
-    "Zo, dat is eruit. Wat zeggen we nu?"
+    "blij",
+    "Wat lees jij mooi. Mijn snor krult ervan."
    ]
   ],
   "oorklaar": [
@@ -10337,6 +10307,78 @@
     "komma",
     "neutraal",
     "Wat staat daar? Lees jij het voor?"
+   ],
+   [
+    "a1_vast_leesvoor_2",
+    "komma",
+    "blij",
+    "Kijk, letters! Wat staat er?"
+   ],
+   [
+    "a1_vast_leesvoor_3",
+    "komma",
+    "denkt",
+    "Ik ben te klein om dit te lezen. Jij niet!"
+   ],
+   [
+    "a1_vast_leesvoor_4",
+    "komma",
+    "neutraal",
+    "Lees jij? Dan luister ik met twee oren."
+   ]
+  ],
+  "eerstlopen": [
+   [
+    "a1_vast_eerstlopen_1",
+    "komma",
+    "neutraal",
+    "Daar waren we nog niet. Volg het pad maar, te voet."
+   ],
+   [
+    "a1_vast_eerstlopen_2",
+    "komma",
+    "neutraal",
+    "Daar moeten we eerst een keer heen lopen."
+   ]
+  ],
+  "later": [
+   [
+    "a1_vast_dicht_2",
+    "komma",
+    "neutraal",
+    "Daar gaan we later heen, in een nieuw verhaal."
+   ]
+  ],
+  "molentje": [
+   [
+    "a1_vast_molentje_1",
+    "komma",
+    "blij",
+    "Dat molentje draait als jij hardop leest."
+   ]
+  ],
+  "oor_oor": [
+   [
+    "a1_vast_oor_oor_1",
+    "komma",
+    "blij",
+    "Dit is mijn oor. Ik hoor het als jij voorleest."
+   ]
+  ],
+  "oor_laadt": [
+   [
+    "a1_vast_oor_laadt_1",
+    "komma",
+    "neutraal",
+    "Mijn oren worden nog wakker. Tikken mag alvast."
+   ]
+  ],
+  "oor_hand": [
+   [
+    "a1_vast_oor_hand_1",
+    "komma",
+    "neutraal",
+    "Nu kies je met tikken. Dat is ook goed."
    ]
   ]
  },

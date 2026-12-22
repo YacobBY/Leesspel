@@ -12,6 +12,6 @@ case "$1" in
     ssh "$M" "systemctl --user reset-failed $E 2>/dev/null; systemd-run --user --unit $E --collect -p RuntimeMaxSec=14400 -p MemoryMax=30G -p Nice=10 -p WorkingDirectory=$D/bron \
       -E STEMMEN_WERK=$D/werk -E STEMMEN_TINYASR=$D/werk/tinyasr -E NODE=/home/pc/installs/leesspel-bin/node -E PYTHONUNBUFFERED=1 -E TQDM_DISABLE=1 -E PYTORCH_ALLOC_CONF=expandable_segments:True -E PYTHONWARNINGS=ignore \
       -p StandardOutput=append:$D/log/$E.log -p StandardError=append:$D/log/$E.log flock -s $SLOT $D/werk/venv/bin/python $S $*" ;;
-  haal) mkdir -p "$3"; rsync -az "$M:$D/werk/$2" "$3" ;;
+  haal) mkdir -p "$3"; rsync -azu "$M:$D/werk/$2" "$3" ;;
   breng) rsync -az "$2" "$M:$D/werk/${3:-}" ;;
 esac

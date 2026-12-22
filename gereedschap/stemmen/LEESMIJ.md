@@ -9,6 +9,7 @@ geen tekst en geen geluid naar buiten.
     gereedschap/stemmen/maak.sh              # maak precies dat, en zet het in spel/verhaal/aflevering1/stemmen/
     gereedschap/stemmen/maak.sh keur         # luister alles nog eens na zoals het in het spel zit
     ... --ver                                # hetzelfde, maar rekenen op een andere machine (STEMMEN_MACHINE, een ssh-naam)
+    gereedschap/stemmen/brok.sh              # haal op wat daar al klaar is en zet het vast in het spel, terwijl hij doorwerkt
 
 Nodig: een NVIDIA-kaart met 12 GB vrij, `uv`, `ffmpeg`, `node`. Tekst veranderd? Draai `maak.sh`: elke regel heeft een kenmerk (tekst,
 uitspraak, ankerstem, ankertempo), en alleen regels met een ander kenmerk worden opnieuw gemaakt. Oude bestanden ruimt hij zelf op.
@@ -30,7 +31,7 @@ uitspraak, ankerstem, ankertempo), en alleen regels met een ander kenmerk worden
    minder vast, en dan weet ook de luisteraar de taal niet (hij hoort "bay" voor bij). Lukt een woord in veertien rijtjes niet, dan komt er
    geen bestand: liever geen stem dan een verkeerd woord.
 5. `pak.py` maakt er Ogg Vorbis van (24 kHz, mono) en schrijft `tijden.json`: per zin van een figuur `[[begin_ms, eind_ms], ...]`, een paar
-   per woord van `tekst.split(" ")`. In `gemaakt/<aflevering>.json` staat per regel het kenmerk en alles wat er gemeten is.
+   per woord van `tekst.split(" ")`. Alles wordt eerst klaargezet en dan in een keer verwisseld: wie het spel intussen bouwt treft nooit een half brok. In `gemaakt/<aflevering>.json` staat per regel het kenmerk en alles wat er gemeten is.
 6. `keur.py` controleert de bestanden zelf nog eens, los van stap 2: ontbrekend, vorm, volume, lange stilte, afgekapt, ritme, en elke naam apart.
 
 ## Het ritme
@@ -63,7 +64,9 @@ natuurlijk), en rekken met `rubberband` in plaats van `atempo` (natuurlijkheid v
 `figuren.json` heeft per figuur een paar omschrijvingen (Engels, dat snapt het model het best), een ankerzin in zijn karakter, en de
 toonhoogte en het tempo waar hij moet zitten (`tempo` voor het zoeken, `snel` voor de zinnen, zie Het ritme). `ankers.py zoek <figuur>` ontwerpt stemmen, meet ze, en laat de beste acht vijf echte zinnen
 zeggen (`proefzinnen.json`). `ankers.py klank` laat de beste vier rijtjes woorden met lastige Nederlandse klanken zeggen (ij, ui, eu, g,
-sch): daar kan de luisteraar niets raden, dus een stem met een vreemd accent valt door de mand. `ankers.py kies` kiest over alle figuren heen, zo dat ze ook van elkaar verschillen. `kies.py` maakt
+sch): daar kan de luisteraar niets raden, dus een stem met een vreemd accent valt door de mand. `ankers.py ritme` meet hoe die stemmen
+lopen. `ankers.py kies` kiest over alle figuren heen, zo dat ze ook van elkaar verschillen; wie al een anker heeft ligt vast. Kijk zelf nog even of het klopt: een stem
+met dezelfde toonhoogte als een ander is moeilijker uit elkaar te houden dan het getal zegt (daarom kregen Tinus, Schildje en Oli een andere dan de eerste keus). `kies.py` maakt
 `tmp/stemmen/kies.html`: per figuur drie stemmen naast elkaar. Een andere stem gebruiken: zet zijn opname als `ankers/<figuur>.flac` neer
 (48 kHz, precies de ankerzin) en draai `maak.sh`; alleen die figuur wordt opnieuw gemaakt.
 
@@ -77,12 +80,13 @@ schrijfwijzen hetzelfde klinken. De tekst in beeld verandert daar niet door.
   `tijden.json`: een woord dat uit een doorlopende zin geknipt is klinkt afgehakt, een los ingesproken woord niet.
 - Aftiteling: "Stemmen gemaakt met VoxCPM2 (OpenBMB, Apache-2.0), door een computer." De makers vragen om dat laatste erbij te zeggen.
 
-## Een los pakket
+## Losse pakketten
 
-De stemmen zijn samen groter dan de rest van het spel. Als ze niet in de `.pck` mogen: `pakket.gd` maakt er na een import
-`stemmen-<aflevering>.pck.gz` van, en `stemmen.gd` (komt dan in `spel/kern/`) haalt dat na de start op. Tot het er is praat iedereen met
-alleen tekst; mislukt het, dan blijft dat zo. Geprobeerd in Chromium met de webexport: laadt na de start, en de tweede keer uit de kas zonder
-internet. Dat vraagt vier regels in bestanden van anderen; die staan in `los-pakket.patch` (`git apply gereedschap/stemmen/los-pakket.patch`).
+De stemmen zitten niet in de `.pck`. `export.sh` laat `pakket.gd` er een pakket per deel van maken (`stemmen-<aflevering>-<deel>.pck.gz`), en `spel/kern/stemmen.gd`
+haalt die op als het verhaal begint: eerst `begin` (het begin, de eerste plek, de vaste zinnen, de losse woorden), en pas als het kind verder loopt de plek waar het is en
+`onderweg` (hints, dingen, borden). Zo blijft het eerste bezoek klein. Bij een volgend bezoek komt de rest er rustig achteraan, en dan werkt alles ook zonder internet.
+Welke zin bij welke plek hoort leest `pakket.gd` uit `wonen` in `aflevering.json`; een nieuwe aflevering vraagt dus geen code. Is een deel er nog niet, of lukt het
+ophalen niet, dan is er alleen tekst.
 
 ## Valkuilen
 

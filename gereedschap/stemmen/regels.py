@@ -8,7 +8,7 @@ code = vaste zinnen die nog alleen in LeesRonde.VAST staan, door Komma; woord = 
 import sys, os, re, json, subprocess, hashlib
 from tekst import *
 AFL = next((a for a in sys.argv[1:] if not a.startswith("-")), "aflevering1"); SPEL = f"{WORTEL}/spel/verhaal/{AFL}"; STEMMEN = SPEL + "/stemmen"
-GEMAAKT = f"{HIER}/gemaakt/{AFL}.json"; MAATJE = "komma"; VERSIE = "1"          # hoog VERSIE op als alles opnieuw moet
+GEMAAKT = f"{HIER}/gemaakt/{AFL}.json"; MAATJE = "komma"; EERST = "komma dons bol roest knol flap dommel tjilp".split(); VERSIE = "1"          # hoog VERSIE op als alles opnieuw moet
 def kaal(w): return "".join(c for c in w.lower() if c.upper() != c.lower())         # hetzelfde als Voorzeg.kaal() in het spel
 def ankerkenmerk(f): return hashlib.sha256(open(f"{HIER}/ankers/{f}.flac", "rb").read()).hexdigest()[:12]
 def alle():
@@ -38,7 +38,7 @@ def te_doen(regels):
     G = json.load(open(GEMAAKT)) if os.path.exists(GEMAAKT) else {}
     return [r for r in regels if (g := G.get(r["id"], {})).get("k") != r["k"] or r["soort"] != "woord" and g.get("ritme") is None or not (g.get("geen") or os.path.exists(f"{STEMMEN}/{r['id']}.ogg"))]
 if __name__ == "__main__":
-    R = alle(); T = sorted(te_doen(R), key=lambda r: ("dier", "grap", "code", "kind", "woord").index(r["soort"])); os.makedirs(WERK, exist_ok=True); json.dump(R, open(WERK + "/regels.json", "w"), ensure_ascii=False, indent=0)
+    R = alle(); T = sorted(te_doen(R), key=lambda r: (("dier", "code", "kind", "grap", "woord").index(r["soort"]), EERST.index(r["wie"]) if r["wie"] in EERST else 99)); os.makedirs(WERK, exist_ok=True); json.dump(R, open(WERK + "/regels.json", "w"), ensure_ascii=False, indent=0)
     json.dump(T, open(WERK + "/te_doen.json", "w"), ensure_ascii=False, indent=0)
     tel = lambda l, x: ", ".join(f"{k} {sum(r[x] == k for r in l)}" for k in dict.fromkeys(r[x] for r in l))
     print(f"{len(R)} regels ({tel(R, 'soort')}); te maken: {len(T)}" + (f" ({tel(T, 'soort')})" if T else ""))

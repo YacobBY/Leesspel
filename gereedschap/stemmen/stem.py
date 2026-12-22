@@ -48,7 +48,7 @@ class TinyAsr:
         s.p = subprocess.Popen([os.environ.get("NODE", "node"), HIER + "/tinyasr.mjs"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, env=env)
     def versta(s, a16):
         with s.slot:
-            s.n += 1; p = f"{s.map}/{os.getpid()}.f32"; np.asarray(a16, "<f4").tofile(p)
+            s.n += 1; p = f"{s.map}/{os.getpid()}_{id(s)}.f32"; np.asarray(a16, "<f4").tofile(p)
             s.p.stdin.write(p + "\n"); s.p.stdin.flush(); return json.loads(s.p.stdout.readline())
 def naar16(w, sr=SR):
     import librosa; return librosa.resample(np.asarray(w, np.float32), orig_sr=sr, target_sr=16000)
