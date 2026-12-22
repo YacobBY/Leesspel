@@ -1,0 +1,502 @@
+{
+  "formaat": 1,
+  "waarden": {
+    "dader": {"van": 1, "uit": ["knol", "dommel", "bol"], "gewoon": "", "opnieuw": "laatste", "tekst": {"knol": "Knol", "dommel": "Soes", "bol": "Bol"}},
+    "lid": {"van": 1, "uit": ["ja"], "gewoon": "", "opnieuw": "laatste"},
+    "kleur": {"van": 2, "uit": ["goud", "rood", "roze"], "gewoon": "goud"},
+    "wagon": {"van": 2, "delen": [{"dappere": "Dappere", "trage": "Trage", "stille": "Stille"}, {"slak": "Slak", "sok": "Sok", "laars": "Laars"}], "tekst": "De {1} {2}", "gewoon": "trage_slak"},
+    "baan": {"van": 2, "uit": ["omroeper", "sjouwer", "ballon"], "gewoon": "omroeper"},
+    "bril": {"van": 2, "uit": ["bil", "bril"], "gewoon": "bil"},
+    "bord2": {"van": 2, "uit": ["soep", "langs", "blad"], "gewoon": "soep"},
+    "bord3": {"van": 3, "uit": ["bed", "thee", "pet"], "gewoon": "bed"},
+    "bord4": {"van": 4, "uit": ["koek", "boek", "was"], "gewoon": "koek"},
+    "bord5": {"van": 5, "uit": ["bad", "schat", "mat"], "gewoon": "bad"},
+    "sneeuw": {"van": 3, "uit": ["tent", "kast", "kist"], "gewoon": "tent"},
+    "dier": {
+      "van": 3,
+      "delen": [{"oren": "oren", "slurf": "slurf", "snavel": "snavel"}, {"rond": "rond", "lang": "lang", "vleugels": "vleugels"}, {"muts": "muts", "hoog": "hoge hoed", "pan": "pan"}],
+      "gewoon": "oren_rond_muts"
+    },
+    "buik": {"van": 3, "uit": ["zaadje", "bel", "koek"], "gewoon": "zaadje"},
+    "draak": {"van": 3, "uit": ["lauw", "sis", "smeul"], "gewoon": "lauw", "tekst": {"lauw": "Lauw", "sis": "Sis", "smeul": "Smeul"}},
+    "bezoek": {"van": 3, "uit": ["schaap", "dommel", "wasbeer", "kluit"], "gewoon": "schaap", "tekst": {"schaap": "Wolle", "dommel": "Soes", "wasbeer": "Tinus", "kluit": "Kluit"}},
+    "ster": {"van": 4, "uit": ["sok", "pan", "oma"], "gewoon": "sok"},
+    "geheim": {"van": 4, "uit": ["zwijg", "kopje", "licht"], "gewoon": "zwijg"},
+    "koning": {"van": 4, "uit": ["leeuw", "olifant", "tjilp"], "gewoon": "leeuw", "tekst": {"leeuw": "Krul", "olifant": "Ebbe", "tjilp": "Tjilp"}},
+    "eind": {"van": 4, "uit": ["licht", "brood", "borden"], "gewoon": "licht"},
+    "wijsje": {"van": 5, "vorm": "noten", "gewoon": "lhmhl"},
+    "maan": {"van": 5, "uit": ["licht", "touw", "kaas"], "gewoon": "licht"},
+    "hoopje": {"van": 5, "uit": ["koek", "lint", "tekening"], "gewoon": "koek"},
+    "hoed": {"van": 6, "uit": ["punt", "oren", "hoog", "kijker", "imker"], "gewoon": "oren"},
+    "kan": {"van": 6, "uit": ["fluiten", "stil", "kietelen"], "gewoon": "fluiten"},
+    "deur": {"van": 6, "uit": ["thuis", "vriend", "welkom"], "gewoon": "thuis"}
+  },
+  "bladen": [
+    {
+      "afl": "aflevering1",
+      "zinnen": [
+        ["b1_1", "De wind was weg."], ["b1_2", "Ik las het lied en hij kwam terug."],
+        {
+          "per": "dal.dader",
+          "knol": [["b1_knol_1", "Knol deed het niet met opzet."]],
+          "dommel": [["b1_dommel_1", "Soes deed het niet met opzet."]],
+          "bol": [["b1_bol_1", "Bol deed het niet met opzet."]],
+          "anders": [["b1_anders_1", "Niemand deed het met opzet."]]
+        }
+      ]
+    },
+    {
+      "afl": "aflevering2",
+      "zinnen": [
+        ["b2_1", "De herfst werd {kleur}."], ["b2_2", "Mijn wagon heet {wagon}."],
+        {
+          "per": "dal.baan",
+          "omroeper": [["b2_omroeper_1", "Ebbe roept nu de trein om."]],
+          "sjouwer": [["b2_sjouwer_1", "Ebbe draagt nu de stoelen."]],
+          "ballon": [["b2_ballon_1", "Ebbe houdt nu de ballonnen vast."]]
+        }
+      ]
+    },
+    {
+      "afl": "aflevering3",
+      "zinnen": [
+        {
+          "per": "dal.sneeuw",
+          "tent": [["b3_tent_1", "In de rode tent sneeuwt het altijd."]],
+          "kast": [["b3_kast_1", "In de kast van Bol sneeuwt het altijd."]],
+          "kist": [["b3_kist_1", "In de kist op zolder sneeuwt het altijd."]]
+        },
+        ["b3_1", "De draak heet nu {draak}."],
+        {
+          "per": "dal.dier.1",
+          "oren": [["b3_oren_1", "Mijn dier van sneeuw heeft lange oren."]],
+          "slurf": [["b3_slurf_1", "Mijn dier van sneeuw heeft een slurf."]],
+          "snavel": [["b3_snavel_1", "Mijn dier van sneeuw heeft een snavel."]]
+        }
+      ]
+    },
+    {
+      "afl": "aflevering4",
+      "zinnen": [
+        {
+          "per": "dal.ster",
+          "sok": [["b4_sok_1", "Aan de lucht staat nu een sok met vleugels."]],
+          "pan": [["b4_pan_1", "Aan de lucht danst nu een pan."]],
+          "oma": [["b4_oma_1", "Aan de lucht staat nu een oma met een hoed."]]
+        },
+        {
+          "per": "dal.koning",
+          "leeuw": [["b4_leeuw_1", "Krul was de koning in het stuk."]],
+          "olifant": [["b4_olifant_1", "Ebbe was de koning in het stuk."]],
+          "tjilp": [["b4_tjilp_1", "Tjilp was de koning in het stuk."]]
+        },
+        {
+          "per": "dal.eind",
+          "licht": [["b4_licht_1", "{draak} steekt nu de lichtjes aan."]],
+          "brood": [["b4_brood_1", "{draak} maakt nu het brood warm."]],
+          "borden": [["b4_borden_1", "{draak} blaast nu de borden droog."]]
+        }
+      ]
+    },
+    {
+      "afl": "aflevering5",
+      "zinnen": [
+        ["b5_1", "Het koor zingt nu mijn eigen lied."],
+        {
+          "per": "dal.maan",
+          "licht": [["b5_licht_1", "Ik bedankte de maan voor het licht."]],
+          "touw": [["b5_touw_1", "Ik vroeg de maan naar zijn touw."]],
+          "kaas": [["b5_kaas_1", "Ik vroeg of de maan van kaas is."]]
+        },
+        {
+          "per": "dal.hoopje",
+          "koek": [["b5_koek_1", "Bij de brief voor S lag een koek."]],
+          "lint": [["b5_lint_1", "Bij de brief voor S lag een lint."]],
+          "tekening": [["b5_tekening_1", "Bij de brief voor S lag een tekening."]]
+        }
+      ]
+    },
+    {
+      "afl": "aflevering6",
+      "zinnen": [
+        {
+          "per": "dal.hoed",
+          "punt": [["b6_punt_1", "Wij delen de hoed met de sterren."]],
+          "oren": [["b6_oren_1", "Wij delen twee lange oren."]],
+          "hoog": [["b6_hoog_1", "Wij delen de hoge hoed."]],
+          "kijker": [["b6_kijker_1", "Wij delen de hoed met de kijker."]],
+          "imker": [["b6_imker_1", "Wij delen de hoed met de sluier."]]
+        },
+        {"per": "dal.kan", "fluiten": [["b6_fluiten_1", "Fluiten kan ik niet."]], "stil": [["b6_stil_1", "Ik zit nooit stil."]], "kietelen": [["b6_kietelen_1", "Van kietelen moet ik gillen."]]},
+        {
+          "per": "dal.deur",
+          "thuis": [["b6_thuis_1", "Op zijn deur staat thuis."]],
+          "vriend": [["b6_vriend_1", "Op zijn deur staat vriend."]],
+          "welkom": [["b6_welkom_1", "Op zijn deur staat welkom."]]
+        }
+      ]
+    },
+    {
+      "afl": "proef2",
+      "zinnen": [
+        ["b9_1", "De taart werd {kleur}."], ["b9_2", "De kar heet nu {wagon}."],
+        {"per": "dal.dader", "knol": [["b9_knol_1", "Knol telt nog steeds."]], "anders": [["b9_anders_1", "Flap zoekt nog steeds een stok."]]}
+      ]
+    }
+  ],
+  "regels": [
+    {"afl": "aflevering2", "id": "a2_regel", "tekst": "Raden telt niet. Het moet er staan."}, {"afl": "aflevering3", "id": "a3_regel", "tekst": "Wat er staat, gebeurt. Ook als het er gek staat."},
+    {"afl": "aflevering4", "id": "a4_regel", "tekst": "Wie betaalt, is geen dief."}, {"afl": "aflevering5", "id": "a5_regel", "tekst": "Onder de grond hoor je alleen het eind."},
+    {"afl": "aflevering6", "id": "a6_regel", "tekst": "Een brief blijft in de doos. Een stem komt aan."}
+  ],
+  "stenen": [
+    {"afl": "aflevering2", "id": "hoornrijm", "regels": ["Roep het zachtjes in mijn oor.", "Dan komt ieder woord er"], "woord": "door"},
+    {"afl": "aflevering3", "id": "sneeuwrijm", "regels": ["Sneeuw, kom dansen voor de ruiten.", "Val maar neer, maar blijf wel"], "woord": "buiten"},
+    {
+      "afl": "aflevering4",
+      "id": "zonrijm",
+      "regels": ["Nacht, het is nu wel genoeg.", "Sta maar op, het is al vroeg.", "Ochtend, jij mag nu beginnen.", "Zon, klop aan en kom maar"],
+      "woord": "binnen"
+    },
+    {"afl": "aflevering5", "id": "regenrijm", "regels": ["Regen, tik maar op het water.", "Nu een drup, de rest komt"], "woord": "later"},
+    {"afl": "aflevering6", "id": "slaaprijm", "regels": ["Wind, ga liggen, doe je ogen dicht.", "Slaap maar zacht tot ik je"], "woord": "bericht", "vlag": "wind_slaapt"}
+  ],
+  "laatste": {
+    "afl": "aflevering6",
+    "kop": "Onze borden",
+    "zinnen": [
+      ["b_slot_1", "Hier woon ik nu, met muis en al."],
+      {
+        "per": "dal.bord2",
+        "soep": [["b_slot_soep", "Wie soep wil, roept maar door het dal."]],
+        "langs": [["b_slot_langs", "Kom maar langs, het hele dal."]],
+        "blad": [["b_slot_blad", "Het blad danst hier als op een bal."]]
+      },
+      ["b_slot_2", "Het sneeuwde binnen, wat een pret."],
+      {
+        "per": "dal.bord3",
+        "bed": [["b_slot_bed", "Hier past het hele dal in bed."]],
+        "thee": [["b_slot_thee", "Altijd staat hier thee gezet."]],
+        "pet": [["b_slot_pet", "Elke gast draagt hier een pet."]]
+      },
+      ["b_slot_3", "De nacht was lang, de zon was zoek."],
+      {
+        "per": "dal.bord4",
+        "koek": [["b_slot_koek", "Hier ligt voor elk een stukje koek."]],
+        "boek": [["b_slot_boek", "De muis slaapt hier op een dik boek."]],
+        "was": [["b_slot_was", "Aan de lijn danst een natte broek."]]
+      },
+      ["b_slot_4", "Eerst viel de post, toen werd het nat."],
+      {
+        "per": "dal.bord5",
+        "bad": [["b_slot_bad", "Hier woont een kikker in het bad."]],
+        "schat": [["b_slot_schat", "Er ligt een schat in elk klein gat."]],
+        "mat": [["b_slot_mat", "Een poes slaapt hier op elke mat."]]
+      },
+      {"per": "dal.kan", "fluiten": [["b_slot_fluiten", "Fluiten kan ik niet."]], "stil": [["b_slot_stil", "Ik zit nooit stil."]], "kietelen": [["b_slot_kietelen", "Van kietelen moet ik gillen."]]}
+    ]
+  },
+  "letters": {
+    "thuis": {"afl": "aflevering6", "vlag": "woorden_thuis", "woord": "Stoer"},
+    "van": [{"afl": "aflevering2", "letters": "Sr"}, {"afl": "aflevering3", "letters": "t"}, {"afl": "aflevering4", "letters": "o"}, {"afl": "aflevering5", "letters": "e"}],
+    "zinnen": {
+      "Stro": ["dal_letters_stro", "Stro. Dat ligt bij de molen."],
+      "roeSt": ["dal_letters_roest", "Roest? Met een hoofdletter in zijn buik? Nee."],
+      "Stoer": ["dal_letters_stoer", "Stoer. Wie is dat nou?"]
+    }
+  },
+  "kleedpraat": {
+    "dons": [
+      {"van": 3, "als": ["draagt", "speler", "oren_mol"], "zeg": [["a2_kleed_dons_1", "dons", "neutraal", "Dag, mevrouw Konijn. Wat bent u gegroeid."]]},
+      {"van": 4, "als": ["draagt", "speler", "hogehoed"], "zeg": [["a3_kleed_dons_1", "dons", "neutraal", "Dag schoorsteen. Wat loopt u hard vandaag."]]},
+      {"van": 5, "als": ["draagt", "speler", "deken/rood"], "zeg": [["a4_kleed_dons_1", "dons", "neutraal", "Wat een mooie mantel. Net mijn tafelkleed."]]},
+      {"van": 6, "als": ["draagt", "speler", "bloempot"], "zeg": [["a5_kleed_dons_1", "dons", "neutraal", "Dag plantje. Wat loop jij een eind."]]}
+    ],
+    "wasbeer": [{"van": 3, "als": ["draagt", "speler", "snor"], "zeg": [["a2_kleed_wasbeer_1", "wasbeer", "neutraal", "Dag meneer. De trein van vier uur komt zo."]]}],
+    "tjilp": [{"van": 3, "als": ["draagt", "speler", "toverhoed"], "zeg": [["a2_kleed_tjilp_1", "tjilp", "blij", "Een punthoed! Ja ja. Daar past een nest in."]]}],
+    "flap": [
+      {"van": 4, "als": ["draagt", "speler", "mus"], "zeg": [["a3_kleed_flap_1", "flap", "blij", "Er zit een mus op je hoofd! Is het een stok? Nee."]]},
+      {"van": 5, "als": ["draagt", "speler", "lantaarn"], "zeg": [["a4_kleed_flap_1", "flap", "blij", "Een stok met een lamp! Mag ik hem dragen? Nee?"]]},
+      {"van": 6, "als": ["draagt", "speler", "reistas/rood"], "zeg": [["a5_kleed_flap_1", "flap", "neutraal", "Een tas voor post! Zit er een stok in? Nee?"]]}
+    ],
+    "pinguin": [{"van": 4, "soort": "hoofd", "zeg": [["a3_kleed_pinguin_1", "pinguin", "neutraal", "Een heer met een muts. Eindelijk nog één."]]}],
+    "leeuw": [
+      {"van": 4, "als": ["draagt", "speler", "broek_kop"], "zeg": [["a3_kleed_leeuw_1", "leeuw", "neutraal", "Een broek op je hoofd! Is hij vuil? Geef maar hier."]]},
+      {"van": 5, "als": ["draagt", "speler", "kroon_papier"], "zeg": [["a4_kleed_leeuw_1", "leeuw", "blij", "Twee koningen. Dan wast er één af."]]}
+    ],
+    "dot": [{"van": 4, "als": ["draagt", "speler", "oorwarmers"], "zeg": [["a3_kleed_dot_1", "dot", "neutraal", "Die breide ik voor de pop. Jou passen ze ook."]]}],
+    "beer": [{"van": 5, "als": ["draagt", "speler", "sloffen"], "zeg": [["a4_kleed_beer_1", "beer", "neutraal", "Sloffen aan je tas. Dan slaapt je tas lekker."]]}],
+    "uil": [{"van": 5, "als": ["draagt", "speler", "hoed_kijker"], "zeg": [["a4_kleed_uil_1", "uil", "neutraal", "Een kijker op je hoed. De mijne past niet op mijn kop."]]}],
+    "dommel": [{"van": 6, "als": ["draagt", "speler", "laarzen"], "zeg": [["a5_kleed_dommel_1", "dommel", "neutraal", "Je draagt ze verkeerd. Zo blijven ze wel droog."]]}],
+    "imker": [{"van": 6, "als": ["draagt", "speler", "hoed_imker"], "zeg": [["a5_kleed_imker_1", "imker", "neutraal", "Twee imkers. Dan zoemt het hier dubbel."]]}]
+  },
+  "toestanden": [
+    {"ding": "markt/vlag", "beeld": "vlag_wappert", "lus": true, "van": 2}, {"ding": "haven/boot", "beeld": "boot_bol", "lus": true, "van": 2},
+    {"ding": "molenbinnen/takel", "beeld": "takel_leeg", "van": 2}, {"ding": "bosrand/ladder", "beeld": "ladder_neer", "van": 2}, {"ding": "bakkerij/oven", "beeld": "oven_aan", "van": 2},
+    {"ding": "post/stok", "beeld": "stok_leeg", "van": 2}, {"ding": "markt/brilbord", "beeld": "brilbord_r", "als": ["dal", "bril", "bril"], "van": 3},
+    {"ding": "kermis/kermisbord", "beeld": "kermisbord_licht", "van": 3}, {"ding": "station/hoorn", "beeld": "hoorn_recht", "van": 3},
+    {"ding": "station/ballonnen", "beeld": "ballonnen_twee", "lus": true, "als": ["dal", "baan", "ballon"], "van": 3}, {"ding": "wagon/bord_a", "beeld": "bord_a", "lus": true, "van": 3},
+    {"ding": "wagon/deur", "beeld": "deur_{kleur#}", "van": 3}, {"ding": "wagon/klompje", "beeld": "boekbed", "als": ["dal", "bord4", "boek"], "van": 5},
+    {"ding": "moeras/koord", "beeld": "koordbord", "van": 6}, {"ding": "wagon/plank", "beeld": "plank_kras", "van": 5}
+  ],
+  "erbij": {
+    "markt": {
+      "weg": [{"id": "feestbord", "van": 2}, {"id": "ballonnen", "van": 2}],
+      "dingen": [
+        {"id": "tafel", "van": 2, "atlas": "dal", "x": 54, "z": 60, "d": 2, "beeld": ["tafel_dag"], "avond": "tafel_dag@avond", "vlak": [89, 192, 98, 59]},
+        {"id": "stoeltje", "van": 2, "atlas": "dal", "x": 77, "z": 62, "beeld": ["stoeltje"], "vlak": [163, 203, 34, 57], "blok": [73, 58, 81, 66]},
+        {"id": "brilbord", "van": 2, "atlas": "dal", "x": 88, "z": 140, "beeld": ["brilbord"], "avond": "brilbord@avond", "vlak": [21, 274, 52, 81], "blok": [86, 130, 93, 151]},
+        {
+          "id": "kopje",
+          "van": 5,
+          "als": ["dal", "geheim", "kopje"],
+          "atlas": "dal4",
+          "x": 54,
+          "z": 60,
+          "y": 15,
+          "d": 22,
+          "beeld": ["theekopje#0", "theekopje#1", "theekopje#2"],
+          "ms": 380,
+          "lus": true,
+          "vlak": [110, 197, 18, 24]
+        },
+        {"id": "lapje_markt", "van": 5, "atlas": "dal3", "x": 0, "z": 0, "ver": true, "beeld": ["lapje_markt"], "avond": "lapje_markt@avond", "tot": 5}
+      ]
+    },
+    "moestuin": {
+      "dingen": [
+        {
+          "id": "muurtje",
+          "van": 2,
+          "als": ["dal", "dader", "knol"],
+          "atlas": "dal",
+          "x": 60,
+          "z": 92,
+          "beeld": ["muurtje#0", "muurtje#1", "muurtje#2"],
+          "ms": 260,
+          "lus": true,
+          "avond": "muurtje#0@avond",
+          "vlak": [42, 196, 58, 65],
+          "blok": [51, 83, 70, 102]
+        },
+        {"id": "soepbord", "van": 6, "atlas": "dal5", "x": 73.25, "z": 84.75, "beeld": ["soepbord"], "vlak": [97, 196, 38, 63], "blok": [73, 83, 76, 87]}
+      ]
+    },
+    "station": {
+      "dingen": [{"id": "hoorn", "van": 2, "atlas": "dal", "x": 12, "z": 53, "y": 26, "d": 26, "beeld": ["hoorn_scheef"], "avond": "hoorn_scheef@avond", "vlak": [30, 65, 39, 47]}],
+      "uitgangen": [{"id": "wagon", "van": 3, "naar": "wagon", "vlak": [0, 236, 40, 52], "loop": [90, 113], "richting": "links"}]
+    },
+    "vuurtoren": {"dingen": [{"id": "tasnest", "van": 2, "als": ["dal", "dader", "dommel"], "atlas": "dal", "x": 30, "z": 60, "beeld": ["tasnest"], "vlak": [34, 198, 78, 58]}]},
+    "wagon": {
+      "dingen": [
+        {"id": "blikje_plank", "van": 3, "x": 34, "z": 55, "y": 27, "d": 3, "beeld": ["blikje_plank"]},
+        {"id": "klusser", "van": 3, "als": ["niet", ["grapje", "wagon/klusser"]], "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
+        {"id": "bladkring", "van": 3, "als": ["dal", "bord2", "blad"], "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true},
+        {"id": "bord_b", "van": 4, "atlas": "dal3", "x": 130, "z": 99, "beeld": ["bord_b#0", "bord_b#1", "bord_b#2"], "ms": 520, "lus": true, "vlak": [180, 287, 28, 44]},
+        {"id": "scherf", "van": 4, "atlas": "dal3", "x": 35, "z": 65, "y": 27, "d": 3, "beeld": ["plank_scherf"], "vlak": [68, 130, 14, 17]},
+        {"id": "bed_uit", "van": 4, "als": ["dal", "bord3", "bed"], "atlas": "dal3", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit"], "vlak": [38, 144, 98, 85]},
+        {
+          "id": "theepot",
+          "van": 4,
+          "als": ["dal", "bord3", "thee"],
+          "atlas": "dal3",
+          "x": 117,
+          "z": 131,
+          "beeld": ["theepot#0", "theepot#1", "theepot#2"],
+          "ms": 340,
+          "lus": true,
+          "vlak": [78, 302, 58, 58]
+        },
+        {"id": "zonpotje", "van": 5, "atlas": "dal4", "x": 61, "z": 64, "y": 8, "d": 10, "beeld": ["zonpotje"], "avond": "zonpotje@avond", "vlak": [116, 183, 27, 29]},
+        {"id": "bord_c", "van": 5, "atlas": "dal4", "x": 137, "z": 92, "beeld": ["bord_c#0", "bord_c#1", "bord_c#2"], "ms": 560, "lus": true, "vlak": [208, 287, 28, 44]},
+        {"id": "koekschaal", "van": 5, "als": ["dal", "bord4", "koek"], "atlas": "dal4", "x": 78, "z": 74, "beeld": ["koekschaal"], "vlak": [124, 211, 38, 48], "blok": [73, 69, 84, 80]},
+        {
+          "id": "natte_broek",
+          "van": 5,
+          "als": ["dal", "bord4", "was"],
+          "atlas": "dal4",
+          "x": 120,
+          "z": 60,
+          "d": 2,
+          "beeld": ["natte_broek#0", "natte_broek#1", "natte_broek#2", "natte_broek#3"],
+          "ms": 210,
+          "lus": true,
+          "vlak": [212, 190, 40, 44]
+        },
+        {
+          "id": "lantaarntje",
+          "van": 5,
+          "als": ["dal", "geheim", "licht"],
+          "atlas": "dal4",
+          "x": 111,
+          "z": 74,
+          "beeld": ["lantaarntje"],
+          "avond": "lantaarntje@avond",
+          "vlak": [200, 258, 18, 29],
+          "tot": 5
+        },
+        {"id": "tekening_steen", "van": 6, "atlas": "dal5", "x": 32, "z": 58, "y": 26, "d": 2, "beeld": ["tekening_heel"], "vlak": [66, 106, 34, 34]},
+        {"id": "lelieblad", "van": 6, "atlas": "dal5", "x": 34, "z": 55.5, "y": 27, "d": 9, "beeld": ["lelieblad"], "vlak": [87, 122, 11, 11]},
+        {"id": "bord_d", "van": 6, "atlas": "dal5", "x": 144, "z": 85, "beeld": ["bord_d#0", "bord_d#1", "bord_d#2"], "ms": 900, "lus": true, "vlak": [236, 287, 28, 44]},
+        {"id": "waskom", "van": 6, "als": ["dal", "bord5", "bad"], "atlas": "dal5", "x": 61, "z": 61, "y": 8, "d": 5, "beeld": ["waskom#0"], "vlak": [120, 175, 30, 35]},
+        {"id": "kuilen", "van": 6, "als": ["dal", "bord5", "schat"], "atlas": "dal5", "x": 121.75, "z": 76.25, "d": -8, "beeld": ["kuil5_a"], "vlak": [191, 260, 74, 47]},
+        {"id": "kuil_2", "van": 6, "als": ["dal", "bord5", "schat"], "atlas": "dal5", "x": 105.75, "z": 124.25, "d": -8, "beeld": ["kuil5_b"], "vlak": [63, 292, 74, 47]},
+        {"id": "kuil_3", "van": 6, "als": ["dal", "bord5", "schat"], "atlas": "dal5", "x": 122.25, "z": 118.75, "d": -8, "beeld": ["kuil5_c"], "vlak": [107, 303, 74, 47]},
+        {"id": "pan", "van": 6, "als": ["dal", "bord2", "soep"], "atlas": "dal4", "x": 66, "z": 82, "beeld": ["pan#0", "pan#1", "pan#2"], "ms": 380, "lus": true, "vlak": [86, 216, 34, 38]}
+      ],
+      "grapjes": [
+        {
+          "id": "klusser",
+          "van": 3,
+          "ding": "klusser",
+          "geluid": "klop",
+          "zin": "Ik ben de klusser. Ik klus. Niet storen.",
+          "doet": [
+            {"schud": 1}, {"beeld": "klusser#0", "ms": 1200}, {"geluid": "oei"}, {"beeld": "klusser#1", "ms": 700}, {"schuif": [-12, 84], "ms": 300}, {"geluid": "plof"},
+            {"beeld": "klusser#2", "ms": 600}, {"geluid": "schuiffluit_neer"}, {"schuif": [0, 6], "ms": 260}, {"deeltjes": "stof"}, {"weg": true}
+          ]
+        },
+        {"id": "theepot", "van": 4, "ding": "theepot", "geluid": "stoom", "zin": "Fluit! Ik ben klaar. Alweer.", "doet": [{"hop": 3}, {"geluid": "stoom"}, {"schud": 2}], "vlak": [78, 302, 58, 58]},
+        {
+          "id": "koekschaal",
+          "van": 5,
+          "ding": "koekschaal",
+          "geluid": "tjilp",
+          "zin": "Eén voor jou. En één voor mij. En nog één.",
+          "doet": [
+            {"beeld": "koekschaal#1", "ms": 260}, {"beeld": "koekschaal", "ms": 180}, {"beeld": "koekschaal#1", "ms": 260}, {"geluid": "hap"}, {"beeld": "koekschaal#2", "ms": 1100},
+            {"deeltjes": "kruimel"}, {"beeld": "koekschaal", "ms": 100}
+          ],
+          "vlak": [124, 211, 38, 48]
+        },
+        {
+          "id": "klompje",
+          "van": 5,
+          "ding": "klompje",
+          "als": ["dal", "bord4", "boek"],
+          "geluid": "papier",
+          "zin": "Ik lees mijzelf. Het wordt spannend.",
+          "doet": [{"beeld": "boekbed#1", "ms": 700}, {"geluid": "papier"}, {"beeld": "boekbed", "ms": 200}, {"beeld": "boekbed#1", "ms": 700}, {"beeld": "boekbed", "ms": 100}],
+          "vlak": [140, 192, 46, 35]
+        },
+        {
+          "id": "natte_broek",
+          "van": 5,
+          "ding": "natte_broek",
+          "geluid": "vlag",
+          "zin": "Ik dans tot ik droog ben.",
+          "doet": [{"hop": 5}, {"hop": 3}, {"deeltjes": "druppel"}],
+          "vlak": [212, 190, 40, 44]
+        },
+        {"id": "lantaarntje", "van": 5, "ding": "lantaarntje", "geluid": "tinkel", "doet": [{"schud": 1}, {"deeltjes": "ster"}], "vlak": [240, 264, 18, 29], "tot": 5},
+        {
+          "id": "waskom",
+          "van": 6,
+          "ding": "waskom",
+          "atlas": "dal5",
+          "geluid": "kwaak",
+          "zin": "Dit bad is bezet.",
+          "doet": [{"beeld": "waskom#1", "ms": 500}, {"beeld": "waskom#0", "ms": 160}, {"geluid": "kwak"}, {"beeld": "waskom#1", "ms": 400}, {"beeld": "waskom#0", "ms": 100}],
+          "derde_zin": "Ik ben nu een fontein.",
+          "derde": [
+            {"beeld": "waskom#2", "ms": 500}, {"geluid": "plonsje"}, {"beeld": "waskom#3", "ms": 220}, {"beeld": "waskom#4", "ms": 220}, {"beeld": "waskom#3", "ms": 220}, {"deeltjes": "druppel"},
+            {"beeld": "waskom#4", "ms": 500}, {"beeld": "waskom#0", "ms": 100}
+          ],
+          "vlak": [120, 175, 30, 35]
+        },
+        {
+          "id": "kuilen",
+          "van": 6,
+          "ding": "kuilen",
+          "atlas": "dal5",
+          "geluid": "graaf",
+          "zin": "Hier lag de schat. Bijna.",
+          "doet": [{"beeld": "kuil5_schep", "ms": 300}, {"beeld": "kuil5_a", "ms": 200}, {"beeld": "kuil5_schep", "ms": 300}, {"deeltjes": "stof"}, {"beeld": "kuil5_a", "ms": 100}],
+          "vlak": [191, 260, 74, 47]
+        }
+      ],
+      "staan": {"bed": [43, 58, 0, 15, 14]}
+    },
+    "bakkerij": {
+      "dingen": [
+        {"id": "sneeuwplek", "van": 4, "als": ["dal", "sneeuw", "kast"], "atlas": "dal3", "x": 0, "z": 48, "d": 1, "beeld": ["sneeuwkast"], "vlak": [0, 102, 77, 126]},
+        {
+          "id": "sneeuwwolk",
+          "van": 4,
+          "als": ["dal", "sneeuw", "kast"],
+          "atlas": "dal3",
+          "x": 6,
+          "z": 48,
+          "y": 52,
+          "d": 2,
+          "beeld": ["sneeuwwolk_kast#0", "sneeuwwolk_kast#1", "sneeuwwolk_kast#2"],
+          "ms": 420,
+          "lus": true,
+          "vlak": [8, 101, 36, 66]
+        }
+      ]
+    },
+    "kermis": {
+      "dingen": [
+        {"id": "sneeuwplek", "van": 4, "als": ["dal", "sneeuw", "tent"], "atlas": "dal3", "x": 22, "z": -12, "d": 0.5, "beeld": ["sneeuwtent"], "vlak": [136, 0, 134, 137]},
+        {
+          "id": "sneeuwwolk",
+          "van": 4,
+          "als": ["dal", "sneeuw", "tent"],
+          "atlas": "dal3",
+          "x": 14,
+          "z": -10,
+          "y": 50,
+          "d": 6,
+          "beeld": ["sneeuwwolk_tent#0", "sneeuwwolk_tent#1", "sneeuwwolk_tent#2"],
+          "ms": 420,
+          "lus": true,
+          "vlak": [171, 3, 46, 74]
+        }
+      ],
+      "staan": {"gast": {"op": [75, 83, 3], "van": 4}, "gast2": {"op": [74, 54, 3], "van": 4}}
+    },
+    "zolder": {
+      "dingen": [
+        {"id": "sneeuwplek", "van": 4, "als": ["dal", "sneeuw", "kist"], "atlas": "dal3", "x": 55, "z": 12, "d": 1, "beeld": ["sneeuwkist"], "vlak": [139, 162, 86, 98]},
+        {
+          "id": "sneeuwwolk",
+          "van": 4,
+          "als": ["dal", "sneeuw", "kist"],
+          "atlas": "dal3",
+          "x": 56,
+          "z": 11,
+          "y": 42,
+          "d": 2,
+          "beeld": ["sneeuwwolk_kist#0", "sneeuwwolk_kist#1", "sneeuwwolk_kist#2"],
+          "ms": 420,
+          "lus": true,
+          "vlak": [169, 156, 34, 56]
+        }
+      ]
+    },
+    "molen": {
+      "dingen": [{"id": "mutsbord", "van": 4, "atlas": "dal3", "x": 99, "z": 57, "beeld": ["mutsbord"], "vlak": [192, 206, 56, 65], "blok": [96, 48, 104, 68]}],
+      "staan": {"gast": {"op": [95, 82.5, 3], "van": 4}}
+    },
+    "haven": {
+      "dingen": [{"id": "botbord", "van": 5, "atlas": "dal4", "x": 52, "z": 59, "beeld": ["botbord"], "vlak": [94, 148, 52, 71], "blok": [44, 59, 61, 61]}],
+      "grapjes": [
+        {
+          "id": "botbord",
+          "van": 5,
+          "ding": "botbord",
+          "geluid": "tinkel",
+          "doet": [{"schud": 1}, {"beeld": "botbord#1", "ms": 260}, {"beeld": "botbord#2", "ms": 260}, {"beeld": "botbord", "ms": 100}],
+          "vlak": [94, 148, 52, 71]
+        }
+      ]
+    },
+    "moeras": {
+      "dingen": [
+        {"id": "potbuik", "van": 6, "atlas": "dal5", "x": 69, "z": 33, "d": 3, "beeld": ["potbuik"], "avond": "potbuik@avond", "vlak": [169, 121, 55, 24]},
+        {"id": "lelies", "van": 6, "atlas": "dal5", "x": 122.5, "z": 68.5, "y": -3, "d": -6, "beeld": ["lelies"], "vlak": [208, 276, 62, 33]}
+      ]
+    }
+  }
+}

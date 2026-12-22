@@ -1,0 +1,410 @@
+# De proefaflevering van formaat 2: klein, en alles wat nieuw is komt er een keer in voor. Niet voor kinderen: `proef` houdt haar uit de lijst.
+# De verhaaltaal staat uitgelegd in gereedschap/spel/SCHRIJVEN.md. Na elke verandering: node gereedschap/spel/schrijf.mjs --dal spel/verhaal/proef2/proef2.txt
+formaat: 2
+motor: 2
+id: proef2
+nummer: 9
+titel: Het brood is boos
+ondertitel: Twee plekken, een boos brood en alles wat de motor erbij leerde
+json proef true
+
+figuur komma: Komma | dier muis; acc sjaaltje; plaat muis@komma; portret muis@komma; stem komma; toon 1.9; volgt; gesprek komma
+  aard: Kleine muis met een groot plan. Kort, stellig, dol op kaas.
+figuur dons: Oma Dons | dier gans; acc parels; plaat gans@dons; portret gans@dons; stem dons; toon 0.8
+  aard: De oma van het hele dal. Noemt iedereen kuiken.
+figuur bol: Bakker Bol | dier kangoeroe; pak bakker; plaat kangoeroe@bakker; portret kangoeroe@bakker; stem bol; toon 0.7
+  aard: Zucht diep en zegt ach en wee.
+figuur knol: Knol | dier konijn; acc strohoed; plaat konijn@knol; portret konijn@knol; stem knol; toon 1.4
+  aard: Telt alles, ook als het niet hoeft.
+figuur flap: Flap | dier hond; pak postbode; plaat hond@postbode; portret hond@postbode; stem flap; toon 1.2
+  aard: Snel en vrolijk. Ziet overal een stok in.
+figuur roest: Roest | dier vos; acc pet,streepsjaal; plaat vos@schipper; portret vos@schipper; stem roest; toon 0.9
+  aard: Alles was vroeger groter. Bijna.
+figuur dommel: Soes | dier poes; acc sjaaltje; plaat poes@dommel; portret poes@dommel; stem dommel; toon 1
+  aard: Denkt na met haar ogen dicht.
+figuur taart: de taart | dier kangoeroe; portret markt/grote_taart; stem bol; toon 1.3      # een ding: in haar ballon staat zij zelf
+  aard: Vindt zichzelf beter dan brood.
+speler hond: de hond | dier hond; vacht hond_bruin; acc bandana; plaat hond@speler
+speler poes: de poes | dier poes; vacht poes_rood; acc bandana; plaat poes@speler
+speler konijn: het konijn | dier konijn; vacht konijn_bruin; acc bandana; plaat konijn@speler
+speler vos: de vos | dier vos; vacht vos_pool; acc bandana; plaat vos@speler
+
+json wereld
+  {"start": {"plek": "markt", "staplek": "speler", "dan": "gesprek begin"},
+   "plekken": ["markt", "bakkerij"], "uitstapjes": [], "wegen": [["markt", "bakkerij"]], "bekend": ["bakkerij"], "vol": "brood_op",
+   "tijd": [{"als": "nacht_er", "licht": "nacht"}, {"als": "kleur_gekozen", "kleur": "dal.kleur"}, {"plek": "bakkerij", "weer": ""},
+    {"jaar": "herfst", "kleur": "dof", "weer": "blad", "licht": "dag", "wind": "ja"}],
+   "erbij": {"markt": {"weg": ["ballonnen"], "dingen": [{"id": "grote_taart", "atlas": "gemeen", "beeld": ["taart"], "x": 82, "z": 76, "als": "brood_op"}],
+     "grapjes": [{"id": "grote_taart", "ding": "grote_taart", "zin": "Ik ben geen brood. Ik ben boven brood.", "doet": [{"hop": 3}]}]}}}
+grapje markt/haan: Ik wijs naar de kaas. Wie mij draait, eet mee.
+  derde: Nee hoor, dat is een blad.
+grapje markt/kaas: Sst! Wij zijn de gaten. Het brood luistert mee.
+  als niet brood_op
+grapje markt/luik: Wie bakt daar zo hard?
+  uit weet_lepel                              # dan is de uil even weg: een tik is een gewone tik
+
+loting plek_steen: markt, bakkerij
+kort lepel_is_weg: weet_lepel en niet bol_roert
+afgeleid brood: op als brood_op; wakker als bol_roert; boos
+
+begin | scherm vorige
+  komma: Weet je nog? Ik wel. Ik schreef het op.
+
+lig steen_genoeg lot plek_steen
+voorwerp steen_genoeg: de steen met een woord | plaat leeg_bord; rammelt hier bakkerij en niet rijm_goed
+  komma denkt: Er staat een woord op: genoeg. Dat zeg ik nooit bij kaas.
+  pak
+    komma: Een steen met een woord erop. Hij trilt een beetje.
+voorwerp lepel: de lepel van Bol | plaat schep
+  komma: Een lepel voor een heel groot bord soep.
+
+# Wie de lepel heeft hangt af van aflevering 1: dat is de dalwaarde waar een puzzel naar kijkt.
+woont dons markt/gast | gesprek dons
+woont knol markt | x 110; z 72; kijkt 3; gesprek knol; als dal dader knol
+woont flap markt | x 110; z 72; kijkt 3; gesprek flap; als niet dal dader knol
+woont bol bakkerij/gast | gesprek bol; als niet brood_op
+woont bol markt | x 62; z 24; kijkt 0; gesprek feest; als brood_op
+woont roest,dommel bakkerij | x 96; z 66; kijkt 3; slaapt droom_vis; houding knipper      # om de beurt, bij elk bezoek een ander
+
+gesprek begin | dier komma
+  start -> a
+  knoop a
+    komma: Het is herfst. Er waait een blad in mijn oor.
+    komma denkt: Hoor je dat? Iemand bromt. Het komt uit de bakkerij.
+    > Is het een beer, Komma? | -> einde
+      komma: Ik hoop het niet. Een beer eet alle kaas op.
+    > Wij gaan kijken wie daar bromt. | -> einde
+      komma blij: Ga jij maar voor. Ik schrijf op hoe het afloopt.
+
+gesprek bol
+  start eens -> hallo
+  start -> hub
+  met lepel -> lepel
+  knoop hallo
+    bol sip: Ach en wee! Mijn brood is boos.
+    komma: Boos? Op wie dan?
+    bol: Dat zegt het niet. Het bromt alleen maar.
+    -> hub
+  knoop hub
+    > Hoe werd het brood zo boos? | als niet bol_roert
+      bol: Ik las het rijm op mijn bord voor. Toen begon het.
+      bol sip: En mijn lepel is ook al weg.
+      ? dal.dader knol
+        bol: Knol heeft hem mee. Zij telt de putjes erin.
+      ? anders
+        bol: Flap heeft hem mee. Hij denkt dat het een stok is.
+      zet weet_lepel
+    > Mag ik iets proeven, Bol? | eens
+      als klaar aflevering1
+        bol blij: Jij wel! Jij bracht de wind terug.
+      anders
+        bol: Een korst dan. Pas op, hij moppert.
+      als dal kleur
+        komma: Weet je nog, die taart? Die was {kleur}.
+    > Dag Bol, tot straks. | sluit; -> einde
+      bol: Zachtjes met de deur, hoor. Het luistert mee.
+  knoop lepel | -> einde
+    bol blij: Mijn lepel! Nu kan ik weer roeren.
+    neem lepel; zet bol_roert; doe bol blij 900; opdracht bol spring
+    komma: Het brood bromt al zachter. Nu het rijm nog.
+
+gesprek knol
+  start -> hub
+  knoop hub
+    > Heb jij de lepel van Bol, Knol? | als lepel_is_weg en niet heeft lepel
+      knol schrik: Ja! Er zitten tien putjes in. Of elf. O nee.
+      geef lepel
+    > Zing jij mee, of zoek je Bol? | echo
+      knol schrik: Bol!
+      knol: O nee. Ik hoorde alleen het eind.
+    > Tel maar lekker verder, Knol. | sluit; -> einde
+      knol: Dat doe ik. Waar was ik? O nee.
+gesprek flap
+  start -> hub
+  knoop hub
+    > Heb jij de lepel van Bol, Flap? | als lepel_is_weg en niet heeft lepel
+      flap blij: Deze stok? Hij is heel rond aan het eind! Hier!
+      geef lepel
+    > Zoek je een stok, of zoek je Bol? | echo
+      flap: Bol!
+      flap blij: Ik hoorde bal! Is er een bal?
+    > Dag Flap, vang geen lepels meer. | sluit; -> einde
+      flap: Beloofd! Alleen nog stokken. En ballen. En lepels.
+
+gesprek dons
+  start als nacht_er -> laat
+  start als kar_los -> slot
+  start -> hub
+  knoop hub
+    > Weet jij iets over boos brood, oma?
+      dons: Mijn brood was ooit een week boos. Er zat kaas op.
+      komma schrik: En dat was niet goed?
+    > Heb je iets leuks voor mij, oma? | eens
+      dons blij: Voor jou altijd, kuiken. Een muts met een bel!
+      als kleed toverhoed
+        dons: Of vind je je punthoed mooier?
+      kleed slaapmuts; staart blad
+    > Dag oma, ik ga weer verder! | sluit; -> einde
+      dons: Dag kuiken. Doe de groeten aan het brood.
+  knoop slot | -> naam
+    dons blij: Het brood lacht weer! Dat zag ik, zonder bril.
+    dons: Nu mag jij iets kiezen, kuiken. Hoe heet mijn kar?
+  knoop naam
+    > Dapper, want hij staat altijd buiten. | dal wagon.1 dappere; -> naam2
+    > Traag is hij, dat zie je zo. | dal wagon.1 trage; -> naam2
+    > Stil, dat past het best. | dal wagon.1 stille; -> naam2
+  knoop naam2
+    dons denkt: {wagon.1}. En wat is hij dan?
+    > Een slak met een dak. | dal wagon.2 slak; -> kleur
+    > Net een sok op wielen. | dal wagon.2 sok; -> kleur
+    > Hij lijkt op een laars! | dal wagon.2 laars; -> kleur
+  knoop kleur
+    dons blij: {wagon}! Mooi. En welke kleur krijgt de taart?
+    > Goud, net als de zon. | -> donker
+      dal kleur goud
+    > Maak hem maar rood, oma. | -> donker
+      dal kleur rood
+    > Roze, met een kers erop! | -> donker
+      dal kleur roze
+  knoop donker | -> laat
+    zet kleur_gekozen
+    dons: Een taart in het {kleur}! Dat wordt smullen, kuiken.
+    kleed bloempot aan
+    komma denkt: Je draagt een pot. Dat staat je. Echt.
+    weer regen 1; licht gloed_1; muziek feest; zet nacht_er
+    ga markt speler nacht
+    rust
+  knoop laat | -> einde
+    dons: Het is al laat, maar de taart is nog warm.
+    dons blij: Vraag Bol maar of iedereen wil zingen.
+
+gesprek feest | dier bol; licht
+  start als feest_klaar -> na
+  start als nacht_er -> zing
+  start -> wacht
+  knoop wacht | -> einde
+    bol blij: Mijn brood is weer lief. Het past alleen niet door de deur.
+    komma: Oma Dons wacht op ons, bij de put.
+  knoop zing
+    bol: Zingen? Dat kan ik. Het brood ook, geloof ik.
+    > {wagon} rijdt voorop! | -> einde
+      loop bol gast; draag bol pet; doe dons blij 900; wijsje put
+      bol blij: Daar gaan we! Pas op je pet!
+      foto 1
+      dons: Dag {wagon}. Dag boos brood. Tot morgen, kuiken.
+      weer blad 1; zet feest_klaar
+    > Wacht, ik zoek nog een lintje. | sluit; -> einde
+      bol: Goed. Brood kan wachten. Dat is het fijne van brood.
+  knoop na | -> einde
+    bol: Slaap lekker. Het brood snurkt al.
+
+gesprek komma
+  start -> hub
+  knoop hub
+    > Wat heb ik nu allemaal aan?
+      komma: Kijk zelf maar. Ik hou de spiegel vast.
+      blad kleerkast
+    > Zullen we in ons boek kijken?
+      komma blij: Graag. Ik sta er heel goed op.
+      blad plakboek
+    > Mag ik een geheim over de haan? | als grapje markt/haan of grapjes 5; eens
+      komma: Hij wijst naar de kaas. Dat is geen toeval. Dat was ik.
+    > Is mijn staart al lang genoeg? | als lintjes 1
+      komma: Van je vlieger? Bijna. Aan de mijne kun je niets hangen.
+    > Dag Komma, we gaan verder! | sluit; -> einde
+      komma: Vooruit. Het verhaal schrijft zichzelf niet. Dat doe ik.
+
+ding bakkerij/prijsbord: het bord van Bol
+  komma: Het bord van Bol. Het staat er nu goed op.
+  met steen_genoeg
+    neem steen_genoeg; zet rijm_goed
+    komma blij: Hij past! Klik. Nu klopt het rijm.
+  tik als brood_op
+    komma: Genoeg is genoeg. Behalve bij kaas.
+  tik als rijm_goed en bol_roert
+    lees broodrijm_goed
+  tik als rijm_goed
+    komma: Het rijm klopt. Maar Bol moet eerst kunnen roeren.
+  tik
+    lees broodrijm
+ding bakkerij/deeg: het boze brood
+  ? brood op
+    komma: Hier lag het brood. Nu ligt er een kuil.
+  ? brood wakker
+    komma: Het bromt nog. Maar nu in de maat.
+  ? brood boos
+    komma schrik: Het bromt! Ik zei niets. Ik deed een stap terug.
+ding markt/kar: de kar van Dons
+  komma: Dat is {wagon}. Hij rijdt als hij zin heeft.
+  tik als brood_op en niet kar_los
+    komma: De kar zit vast aan het brood. Duw eens mee!
+    speel kar_los
+  tik als niet kar_los
+    komma: Een kar zonder brood. Hij staat er maar voor niets.
+ding markt/feestbord: het natte bord
+  tik
+    lees natbord
+toestand bakkerij/oven oven_aan | lus; als bol_roert
+toestand bakkerij/oven oven_uit
+
+leesding broodrijm bord: Het rijm van het brood | steen laatste
+  voor
+    komma: Lees jij? Ik hou mijn oren dicht, voor de zekerheid.
+  - Brood, sta op, het is al vroeg.
+  - Rijs maar tot ik roep: kaas!
+  na
+    komma schrik: Kaas? Dat rijmt niet eens. En ik deed het niet.
+    komma denkt: Het laatste woord zit los. Er hoort een ander woord.
+  toon bakkerij/deeg: schud 2, geluid boing
+leesding broodrijm_goed donker: Het rijm van het brood | steen laatste; laag
+  - Brood, sta op, het is al vroeg.
+    toon bakkerij/deeg: hop 3, geluid boing; beeld vlokjes
+  - Rijs maar tot ik roep: genoeg!
+    wijsje put; doe bol blij 900
+  na
+    komma blij: Het rijst! Het lacht! Het gaat de deur uit!
+  zet brood_op
+leesding natbord bord: Het natte bord | leeg eerste; ijs laatste
+  - Vandaag is er feest.
+  - Neem je eigen brood mee.
+  na
+    komma: Boven stond ook iets. Dat is weggewaaid, denk ik.
+leesding brief rug: De brief van het brood
+  json nadert {"figuur": "bol", "zin": "bol slaap: Ik ben een zak meel.", "van": 1, "tot": 3, "stappen": 4}
+  - Lieve bakker, ik was niet boos.
+  - Ik had het alleen erg warm.
+  na
+    bol blij: Ach en wee! En ik zette hem in de oven.
+
+spel kar_los proefspel | geeft baan
+  hints
+    komma: Zoek de knop. Er is er maar een.
+    komma: Tik op de knop. Dan rolt hij.
+  json in
+    {"zin": "> Duw {wagon} de markt op.", "manden": 3, "goed": 2, "begin": ["komma: Leg de bal in de kar. Dan rolt hij beter."], "mis": ["dons: Dat is mijn hoed, kuiken. Probeer de kar."]}
+  uit goed
+    zet kar_los
+    komma blij: Hij rolt! Opzij, brood!
+  uit scheef
+    zet kar_los
+    komma: Hij rolt. Achteruit, maar dat telt ook.
+spel kar_vrij proefspel | vrij
+
+aankomst bakkerij | als niet bol_roert; eens
+  komma schrik: Dat gebrom komt uit het deeg. Zie je zijn wenkbrauw?
+aankomst * | als brood_op; eens
+  toon markt/kar: hop 3, schuif 6 0 300, geluid rommel, wacht 200, terug
+  draag bol tulp kar_los; blad plakboek {"waai": true}
+  lees brief
+nalezen markt | als weet_lepel
+  toon markt/put: schud 1, geluid plop
+dracht dons | plek markt; als nacht_er; stuk slaapmuts
+dracht * | plek markt; als brood_op; stuk pet
+praatje putjes | plek markt; wie dons, knol
+  dons: Wat tel je, kuiken?
+  knol: De stenen van de put. Er is er een te veel.
+  dons blij: Die ben ik, liefje. Ik zit even.
+  komma: Dat schrijf ik op. Een gans die een steen is.
+praatje stok | plek markt; wie dons, flap
+  flap blij: Oma, is dit een stok?
+  dons: Dat is mijn been, liefje.
+  komma: Dat schrijf ik niet op.
+praatje taart | plek markt; wie dons, taart; als draagt bol tulp
+  dons: Dag brood. Wat ben jij rond.
+  taart: Ik ben geen brood. Ik ben een taart.
+  dons slaap: Dag taart. Ik droom van jou.
+kleedpraat dons | als draagt speler bloempot
+  dons blij: Een pot op je kop! Zo blijf je mooi vers, kuiken.
+kleedpraat dons | soort hoofd
+  dons: Wat een mooi ding op je kop. Is het van mij?
+beloning | lintjes 2; kleed toverhoed
+  komma blij: Twee lintjes! Daar hoort een punthoed bij.
+
+vast weiger
+  komma: Dat past niet. Leuk bedacht, maar nee.
+vast dicht
+  komma: Die weg is nog niet af. Een andere keer.
+vast lint
+  komma blij: Een lintje! Dat komt aan je vlieger.
+vast nogeens
+  komma: Er zoemde een bij in mijn oor. Nog een keer?
+vast tikmaar
+  komma: Tik maar op het kaartje, dan weet ik het.
+vast wacht
+  komma: Neem de tijd. Ik wacht wel.
+vast kiesmaar
+  komma: Kies maar een kaartje en lees het voor.
+vast lof
+  komma blij: Mooi gezegd. Dat had ik zelf bedacht.
+vast oorklaar
+  komma blij: Mijn oren zijn wakker. Lees maar hardop voor!
+vast woordhulp
+  komma: Dat woord zeg ik even voor.
+vast welkomterug
+  komma blij: Daar ben je weer! Het brood vroeg naar je.
+vast rest
+  komma blij: Lees jij de rest ook voor?
+vast mag
+  komma blij: Mag ik naar je luisteren? Het geluid blijft in dit toestel.
+vast toestaan
+  komma: Je toestel vraagt iets. Kies: toestaan.
+vast leesvoor
+  komma: Wat staat daar? Lees jij het voor?
+vast eerstlopen
+  komma: Daar waren we nog niet. Volg het pad maar, te voet.
+vast later
+  komma: Daar gaan we later heen, in een nieuw verhaal.
+vast molentje
+  komma blij: Dat molentje draait als jij hardop leest.
+vast oor_oor
+  komma blij: Dit is mijn oor. Ik hoor het als jij voorleest.
+vast oor_laadt
+  komma: Mijn oren worden nog wakker. Tikken mag alvast.
+vast oor_hand
+  komma: Nu kies je met tikken. Dat is ook goed.
+
+lintjes markt, bakkerij
+hint feest | als nacht_er
+  komma: Iedereen wil zingen, behalve de put.
+  komma: Bol is op de markt. Hij is niet te missen.
+  komma: Tik op Bol en kies het eerste kaartje.
+hint slot | als kar_los
+  komma: Oma Dons wil je iets vragen.
+  komma: Zij staat bij de put, op de markt.
+  komma: Tik op Oma Dons en kies een naam.
+hint kar | als brood_op
+  komma: Het brood is los. De kar nog niet.
+  komma: De kar staat op de markt.
+  komma: Tik op de kar en duw mee.
+hint lees | als rijm_goed en bol_roert
+  komma: Alles klopt. Nu moet iemand het nog lezen.
+  komma: Het rijm hangt in de bakkerij.
+  komma: Tik op het bord van Bol en lees het voor.
+hint lepel | als lepel_is_weg
+  komma: Bol kan niet roeren zonder lepel.
+  komma: Wie iets op de markt vindt, brengt het naar Bol.
+  komma: Vraag op de markt naar de lepel. Geef hem aan Bol.
+hint bol | als niet weet_lepel; gebied dorp
+  komma: Bol weet vast hoe het begon.
+  komma: Hij staat in de bakkerij.
+  komma: Tik op Bol en vraag naar het brood.
+hint steen
+  komma: Er hoort een ander woord in dat rijm.
+  komma: Er ligt ergens een steen met een woord.
+  komma: Leg de steen op het bord van Bol.
+doel bol: Vraag Bol naar het brood. | klaar weet_lepel
+doel lepel: Breng de lepel naar Bol. | als weet_lepel; klaar bol_roert
+doel rijm: Zoek het goede woord. | klaar rijm_goed
+doel kar: Help de kar van Dons. | als brood_op; klaar kar_los
+spoor brood | als weet_lepel; per plek_steen
+  markt bewijs/ding_bol: Er ligt een steen op de markt.
+  bakkerij bewijs/ding_bol: Er ligt een steen bij Bol.
+einde | als feest_klaar; vorm blad
+  - Het brood is niet meer boos.
+bladzij
+  - De taart werd {kleur}.
+  - De kar heet nu {wagon}.
+  ? dal.dader knol
+    - Knol telt nog steeds.
+  ? anders
+    - Flap zoekt nog steeds een stok.

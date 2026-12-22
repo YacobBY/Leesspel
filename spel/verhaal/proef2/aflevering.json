@@ -1,0 +1,2566 @@
+{
+ "formaat": 2,
+ "motor": 2,
+ "id": "proef2",
+ "nummer": 9,
+ "titel": "Het brood is boos",
+ "ondertitel": "Twee plekken, een boos brood en alles wat de motor erbij leerde",
+ "proef": true,
+ "figuren": {
+  "komma": {
+   "naam": "Komma",
+   "dier": "muis",
+   "acc": "sjaaltje",
+   "plaat": "muis@komma",
+   "portret": "muis@komma",
+   "stem": "komma",
+   "toon": 1.9,
+   "volgt": true,
+   "gesprek": "komma",
+   "aard": "Kleine muis met een groot plan. Kort, stellig, dol op kaas."
+  },
+  "dons": {
+   "naam": "Oma Dons",
+   "dier": "gans",
+   "acc": "parels",
+   "plaat": "gans@dons",
+   "portret": "gans@dons",
+   "stem": "dons",
+   "toon": 0.8,
+   "aard": "De oma van het hele dal. Noemt iedereen kuiken."
+  },
+  "bol": {
+   "naam": "Bakker Bol",
+   "dier": "kangoeroe",
+   "pak": "bakker",
+   "plaat": "kangoeroe@bakker",
+   "portret": "kangoeroe@bakker",
+   "stem": "bol",
+   "toon": 0.7,
+   "aard": "Zucht diep en zegt ach en wee."
+  },
+  "knol": {
+   "naam": "Knol",
+   "dier": "konijn",
+   "acc": "strohoed",
+   "plaat": "konijn@knol",
+   "portret": "konijn@knol",
+   "stem": "knol",
+   "toon": 1.4,
+   "aard": "Telt alles, ook als het niet hoeft."
+  },
+  "flap": {
+   "naam": "Flap",
+   "dier": "hond",
+   "pak": "postbode",
+   "plaat": "hond@postbode",
+   "portret": "hond@postbode",
+   "stem": "flap",
+   "toon": 1.2,
+   "aard": "Snel en vrolijk. Ziet overal een stok in."
+  },
+  "roest": {
+   "naam": "Roest",
+   "dier": "vos",
+   "acc": "pet,streepsjaal",
+   "plaat": "vos@schipper",
+   "portret": "vos@schipper",
+   "stem": "roest",
+   "toon": 0.9,
+   "aard": "Alles was vroeger groter. Bijna."
+  },
+  "dommel": {
+   "naam": "Soes",
+   "dier": "poes",
+   "acc": "sjaaltje",
+   "plaat": "poes@dommel",
+   "portret": "poes@dommel",
+   "stem": "dommel",
+   "toon": 1,
+   "aard": "Denkt na met haar ogen dicht."
+  },
+  "taart": {
+   "naam": "de taart",
+   "dier": "kangoeroe",
+   "portret": "markt/grote_taart",
+   "stem": "bol",
+   "toon": 1.3,
+   "aard": "Vindt zichzelf beter dan brood."
+  }
+ },
+ "spelers": [
+  {
+   "id": "hond",
+   "naam": "de hond",
+   "dier": "hond",
+   "vacht": "hond_bruin",
+   "acc": "bandana",
+   "plaat": "hond@speler"
+  },
+  {
+   "id": "poes",
+   "naam": "de poes",
+   "dier": "poes",
+   "vacht": "poes_rood",
+   "acc": "bandana",
+   "plaat": "poes@speler"
+  },
+  {
+   "id": "konijn",
+   "naam": "het konijn",
+   "dier": "konijn",
+   "vacht": "konijn_bruin",
+   "acc": "bandana",
+   "plaat": "konijn@speler"
+  },
+  {
+   "id": "vos",
+   "naam": "de vos",
+   "dier": "vos",
+   "vacht": "vos_pool",
+   "acc": "bandana",
+   "plaat": "vos@speler"
+  }
+ ],
+ "wereld": {
+  "start": {
+   "plek": "markt",
+   "staplek": "speler",
+   "dan": [
+    [
+     "gesprek",
+     "begin"
+    ]
+   ]
+  },
+  "plekken": [
+   "markt",
+   "bakkerij"
+  ],
+  "uitstapjes": [],
+  "wegen": [
+   [
+    "markt",
+    "bakkerij"
+   ]
+  ],
+  "bekend": [
+   "bakkerij"
+  ],
+  "vol": "brood_op",
+  "tijd": [
+   {
+    "als": "nacht_er",
+    "licht": "nacht"
+   },
+   {
+    "als": "kleur_gekozen",
+    "kleur": "dal.kleur"
+   },
+   {
+    "plek": "bakkerij",
+    "weer": ""
+   },
+   {
+    "jaar": "herfst",
+    "kleur": "dof",
+    "weer": "blad",
+    "licht": "dag",
+    "wind": "ja"
+   }
+  ],
+  "erbij": {
+   "markt": {
+    "weg": [
+     "ballonnen"
+    ],
+    "dingen": [
+     {
+      "id": "grote_taart",
+      "atlas": "gemeen",
+      "beeld": [
+       "taart"
+      ],
+      "x": 82,
+      "z": 76,
+      "als": "brood_op"
+     }
+    ],
+    "grapjes": [
+     {
+      "id": "grote_taart",
+      "ding": "grote_taart",
+      "zin": "Ik ben geen brood. Ik ben boven brood.",
+      "doet": [
+       {
+        "hop": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "grapjes": {
+   "markt/haan": {
+    "zin": "Ik wijs naar de kaas. Wie mij draait, eet mee.",
+    "derde_zin": "Nee hoor, dat is een blad."
+   },
+   "markt/kaas": {
+    "zin": "Sst! Wij zijn de gaten. Het brood luistert mee.",
+    "als": [
+     "niet",
+     "brood_op"
+    ]
+   },
+   "markt/luik": {
+    "zin": "Wie bakt daar zo hard?",
+    "uit": "weet_lepel"
+   }
+  }
+ },
+ "lotingen": [
+  {
+   "id": "plek_steen",
+   "uit": [
+    "markt",
+    "bakkerij"
+   ]
+  }
+ ],
+ "afgeleid": {
+  "brood": [
+   [
+    "op",
+    "brood_op"
+   ],
+   [
+    "wakker",
+    "bol_roert"
+   ],
+   [
+    "boos",
+    null
+   ]
+  ]
+ },
+ "begin": {
+  "scherm": "vorige",
+  "zinnen": [
+   [
+    "a9_vooraf_1",
+    "komma",
+    "neutraal",
+    "Weet je nog? Ik wel. Ik schreef het op."
+   ]
+  ]
+ },
+ "liggen": [
+  {
+   "voorwerp": "steen_genoeg",
+   "plek": {
+    "lot": "plek_steen"
+   }
+  }
+ ],
+ "voorwerpen": {
+  "steen_genoeg": {
+   "naam": "de steen met een woord",
+   "plaat": "leeg_bord",
+   "rammelt": [
+    "en",
+    [
+     "hier",
+     "bakkerij"
+    ],
+    [
+     "niet",
+     "rijm_goed"
+    ]
+   ],
+   "kijk": [
+    [
+     "a9_ding_steen_genoeg_1",
+     "komma",
+     "denkt",
+     "Er staat een woord op: genoeg. Dat zeg ik nooit bij kaas."
+    ]
+   ],
+   "pak": [
+    [
+     "a9_pak_steen_genoeg_1",
+     "komma",
+     "neutraal",
+     "Een steen met een woord erop. Hij trilt een beetje."
+    ]
+   ]
+  },
+  "lepel": {
+   "naam": "de lepel van Bol",
+   "plaat": "schep",
+   "kijk": [
+    [
+     "a9_ding_lepel_1",
+     "komma",
+     "neutraal",
+     "Een lepel voor een heel groot bord soep."
+    ]
+   ]
+  }
+ },
+ "wonen": [
+  {
+   "figuur": "dons",
+   "plek": "markt",
+   "staplek": "gast",
+   "gesprek": "dons"
+  },
+  {
+   "figuur": "knol",
+   "plek": "markt",
+   "x": 110,
+   "z": 72,
+   "kijkt": 3,
+   "gesprek": "knol",
+   "als": [
+    "dal",
+    "dader",
+    "knol"
+   ]
+  },
+  {
+   "figuur": "flap",
+   "plek": "markt",
+   "x": 110,
+   "z": 72,
+   "kijkt": 3,
+   "gesprek": "flap",
+   "als": [
+    "niet",
+    [
+     "dal",
+     "dader",
+     "knol"
+    ]
+   ]
+  },
+  {
+   "figuur": "bol",
+   "plek": "bakkerij",
+   "staplek": "gast",
+   "gesprek": "bol",
+   "als": [
+    "niet",
+    "brood_op"
+   ]
+  },
+  {
+   "figuur": "bol",
+   "plek": "markt",
+   "x": 62,
+   "z": 24,
+   "kijkt": 0,
+   "gesprek": "feest",
+   "als": "brood_op"
+  },
+  {
+   "figuur": [
+    "roest",
+    "dommel"
+   ],
+   "plek": "bakkerij",
+   "x": 96,
+   "z": 66,
+   "kijkt": 3,
+   "slaapt": "droom_vis",
+   "houding": "knipper"
+  }
+ ],
+ "gesprekken": {
+  "begin": {
+   "met": "komma",
+   "start": [
+    {
+     "naar": "a"
+    }
+   ],
+   "knopen": {
+    "a": {
+     "zeg": [
+      [
+       "a9_begin_a_1",
+       "komma",
+       "neutraal",
+       "Het is herfst. Er waait een blad in mijn oor."
+      ],
+      [
+       "a9_begin_a_2",
+       "komma",
+       "denkt",
+       "Hoor je dat? Iemand bromt. Het komt uit de bakkerij."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "komma",
+       "zin": [
+        "a9_begin_a_k_komma",
+        "Is het een beer, Komma?"
+       ],
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_begin_a_komma_1",
+         "komma",
+         "neutraal",
+         "Ik hoop het niet. Een beer eet alle kaas op."
+        ]
+       ]
+      },
+      {
+       "id": "kijken",
+       "zin": [
+        "a9_begin_a_k_kijken",
+        "Wij gaan kijken wie daar bromt."
+       ],
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_begin_a_kijken_1",
+         "komma",
+         "blij",
+         "Ga jij maar voor. Ik schrijf op hoe het afloopt."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "bol": {
+   "met": "bol",
+   "start": [
+    {
+     "eens": true,
+     "naar": "hallo"
+    },
+    {
+     "naar": "hub"
+    }
+   ],
+   "geef": [
+    {
+     "met": "lepel",
+     "naar": "lepel"
+    }
+   ],
+   "knopen": {
+    "hallo": {
+     "zeg": [
+      [
+       "a9_bol_hallo_1",
+       "bol",
+       "sip",
+       "Ach en wee! Mijn brood is boos."
+      ],
+      [
+       "a9_bol_hallo_2",
+       "komma",
+       "neutraal",
+       "Boos? Op wie dan?"
+      ],
+      [
+       "a9_bol_hallo_3",
+       "bol",
+       "neutraal",
+       "Dat zegt het niet. Het bromt alleen maar."
+      ]
+     ],
+     "naar": "hub"
+    },
+    "hub": {
+     "kies": [
+      {
+       "id": "brood",
+       "zin": [
+        "a9_bol_hub_k_brood",
+        "Hoe werd het brood zo boos?"
+       ],
+       "als": [
+        "niet",
+        "bol_roert"
+       ],
+       "zeg": [
+        [
+         "a9_bol_hub_brood_1",
+         "bol",
+         "neutraal",
+         "Ik las het rijm op mijn bord voor. Toen begon het."
+        ],
+        [
+         "a9_bol_hub_brood_2",
+         "bol",
+         "sip",
+         "En mijn lepel is ook al weg."
+        ],
+        {
+         "per": "dal.dader",
+         "knol": [
+          [
+           "a9_bol_hub_brood_knol_1",
+           "bol",
+           "neutraal",
+           "Knol heeft hem mee. Zij telt de putjes erin."
+          ]
+         ],
+         "anders": [
+          [
+           "a9_bol_hub_brood_anders_1",
+           "bol",
+           "neutraal",
+           "Flap heeft hem mee. Hij denkt dat het een stok is."
+          ]
+         ]
+        }
+       ],
+       "dan": [
+        [
+         "zet",
+         "weet_lepel"
+        ]
+       ]
+      },
+      {
+       "id": "proeven",
+       "zin": [
+        "a9_bol_hub_k_proeven",
+        "Mag ik iets proeven, Bol?"
+       ],
+       "eens": true,
+       "dan": [
+        [
+         "als",
+         [
+          "klaar",
+          "aflevering1"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a9_bol_hub_proeven_1",
+            "bol",
+            "blij",
+            "Jij wel! Jij bracht de wind terug."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a9_bol_hub_proeven_2",
+            "bol",
+            "neutraal",
+            "Een korst dan. Pas op, hij moppert."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "dal",
+          "kleur"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a9_bol_hub_proeven_3",
+            "komma",
+            "neutraal",
+            "Weet je nog, die taart? Die was {kleur}."
+           ]
+          ]
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "straks",
+       "zin": [
+        "a9_bol_hub_k_straks",
+        "Dag Bol, tot straks."
+       ],
+       "sluit": true,
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_bol_hub_straks_1",
+         "bol",
+         "neutraal",
+         "Zachtjes met de deur, hoor. Het luistert mee."
+        ]
+       ]
+      }
+     ]
+    },
+    "lepel": {
+     "naar": "einde",
+     "zeg": [
+      [
+       "a9_bol_lepel_1",
+       "bol",
+       "blij",
+       "Mijn lepel! Nu kan ik weer roeren."
+      ]
+     ],
+     "dan": [
+      [
+       "neem",
+       "lepel"
+      ],
+      [
+       "zet",
+       "bol_roert"
+      ],
+      [
+       "doe",
+       "bol",
+       "blij",
+       900
+      ],
+      [
+       "opdracht",
+       "bol",
+       "spring"
+      ],
+      [
+       "zeg",
+       [
+        "a9_bol_lepel_2",
+        "komma",
+        "neutraal",
+        "Het brood bromt al zachter. Nu het rijm nog."
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  "knol": {
+   "met": "knol",
+   "start": [
+    {
+     "naar": "hub"
+    }
+   ],
+   "knopen": {
+    "hub": {
+     "kies": [
+      {
+       "id": "lepel",
+       "zin": [
+        "a9_knol_hub_k_lepel",
+        "Heb jij de lepel van Bol, Knol?"
+       ],
+       "als": [
+        "en",
+        [
+         "en",
+         "weet_lepel",
+         [
+          "niet",
+          "bol_roert"
+         ]
+        ],
+        [
+         "niet",
+         [
+          "heeft",
+          "lepel"
+         ]
+        ]
+       ],
+       "zeg": [
+        [
+         "a9_knol_hub_lepel_1",
+         "knol",
+         "schrik",
+         "Ja! Er zitten tien putjes in. Of elf. O nee."
+        ]
+       ],
+       "dan": [
+        [
+         "geef",
+         "lepel"
+        ]
+       ]
+      },
+      {
+       "id": "zing",
+       "zin": [
+        "a9_knol_hub_k_zing",
+        "Zing jij mee, of zoek je Bol?"
+       ],
+       "echo": true,
+       "zeg": [
+        [
+         "a9_knol_hub_zing_1",
+         "knol",
+         "schrik",
+         "Bol!"
+        ],
+        [
+         "a9_knol_hub_zing_2",
+         "knol",
+         "neutraal",
+         "O nee. Ik hoorde alleen het eind."
+        ]
+       ]
+      },
+      {
+       "id": "lekker",
+       "zin": [
+        "a9_knol_hub_k_lekker",
+        "Tel maar lekker verder, Knol."
+       ],
+       "sluit": true,
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_knol_hub_lekker_1",
+         "knol",
+         "neutraal",
+         "Dat doe ik. Waar was ik? O nee."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "flap": {
+   "met": "flap",
+   "start": [
+    {
+     "naar": "hub"
+    }
+   ],
+   "knopen": {
+    "hub": {
+     "kies": [
+      {
+       "id": "lepel",
+       "zin": [
+        "a9_flap_hub_k_lepel",
+        "Heb jij de lepel van Bol, Flap?"
+       ],
+       "als": [
+        "en",
+        [
+         "en",
+         "weet_lepel",
+         [
+          "niet",
+          "bol_roert"
+         ]
+        ],
+        [
+         "niet",
+         [
+          "heeft",
+          "lepel"
+         ]
+        ]
+       ],
+       "zeg": [
+        [
+         "a9_flap_hub_lepel_1",
+         "flap",
+         "blij",
+         "Deze stok? Hij is heel rond aan het eind! Hier!"
+        ]
+       ],
+       "dan": [
+        [
+         "geef",
+         "lepel"
+        ]
+       ]
+      },
+      {
+       "id": "zoek",
+       "zin": [
+        "a9_flap_hub_k_zoek",
+        "Zoek je een stok, of zoek je Bol?"
+       ],
+       "echo": true,
+       "zeg": [
+        [
+         "a9_flap_hub_zoek_1",
+         "flap",
+         "neutraal",
+         "Bol!"
+        ],
+        [
+         "a9_flap_hub_zoek_2",
+         "flap",
+         "blij",
+         "Ik hoorde bal! Is er een bal?"
+        ]
+       ]
+      },
+      {
+       "id": "lepels",
+       "zin": [
+        "a9_flap_hub_k_lepels",
+        "Dag Flap, vang geen lepels meer."
+       ],
+       "sluit": true,
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_flap_hub_lepels_1",
+         "flap",
+         "neutraal",
+         "Beloofd! Alleen nog stokken. En ballen. En lepels."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "dons": {
+   "met": "dons",
+   "start": [
+    {
+     "als": "nacht_er",
+     "naar": "laat"
+    },
+    {
+     "als": "kar_los",
+     "naar": "slot"
+    },
+    {
+     "naar": "hub"
+    }
+   ],
+   "knopen": {
+    "hub": {
+     "kies": [
+      {
+       "id": "brood",
+       "zin": [
+        "a9_dons_hub_k_brood",
+        "Weet jij iets over boos brood, oma?"
+       ],
+       "zeg": [
+        [
+         "a9_dons_hub_brood_1",
+         "dons",
+         "neutraal",
+         "Mijn brood was ooit een week boos. Er zat kaas op."
+        ],
+        [
+         "a9_dons_hub_brood_2",
+         "komma",
+         "schrik",
+         "En dat was niet goed?"
+        ]
+       ]
+      },
+      {
+       "id": "leuks",
+       "zin": [
+        "a9_dons_hub_k_leuks",
+        "Heb je iets leuks voor mij, oma?"
+       ],
+       "eens": true,
+       "zeg": [
+        [
+         "a9_dons_hub_leuks_1",
+         "dons",
+         "blij",
+         "Voor jou altijd, kuiken. Een muts met een bel!"
+        ]
+       ],
+       "dan": [
+        [
+         "als",
+         [
+          "kleed",
+          "toverhoed"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a9_dons_hub_leuks_2",
+            "dons",
+            "neutraal",
+            "Of vind je je punthoed mooier?"
+           ]
+          ]
+         ]
+        ],
+        [
+         "kleed",
+         "slaapmuts"
+        ],
+        [
+         "staart",
+         "blad"
+        ]
+       ]
+      },
+      {
+       "id": "verder",
+       "zin": [
+        "a9_dons_hub_k_verder",
+        "Dag oma, ik ga weer verder!"
+       ],
+       "sluit": true,
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_dons_hub_verder_1",
+         "dons",
+         "neutraal",
+         "Dag kuiken. Doe de groeten aan het brood."
+        ]
+       ]
+      }
+     ]
+    },
+    "slot": {
+     "naar": "naam",
+     "zeg": [
+      [
+       "a9_dons_slot_1",
+       "dons",
+       "blij",
+       "Het brood lacht weer! Dat zag ik, zonder bril."
+      ],
+      [
+       "a9_dons_slot_2",
+       "dons",
+       "neutraal",
+       "Nu mag jij iets kiezen, kuiken. Hoe heet mijn kar?"
+      ]
+     ]
+    },
+    "naam": {
+     "kies": [
+      {
+       "id": "dapper",
+       "zin": [
+        "a9_dons_naam_k_dapper",
+        "Dapper, want hij staat altijd buiten."
+       ],
+       "dan": [
+        [
+         "dal",
+         "wagon.1",
+         "dappere"
+        ]
+       ],
+       "naar": "naam2"
+      },
+      {
+       "id": "traag",
+       "zin": [
+        "a9_dons_naam_k_traag",
+        "Traag is hij, dat zie je zo."
+       ],
+       "dan": [
+        [
+         "dal",
+         "wagon.1",
+         "trage"
+        ]
+       ],
+       "naar": "naam2"
+      },
+      {
+       "id": "stil",
+       "zin": [
+        "a9_dons_naam_k_stil",
+        "Stil, dat past het best."
+       ],
+       "dan": [
+        [
+         "dal",
+         "wagon.1",
+         "stille"
+        ]
+       ],
+       "naar": "naam2"
+      }
+     ]
+    },
+    "naam2": {
+     "zeg": [
+      [
+       "a9_dons_naam2_1",
+       "dons",
+       "denkt",
+       "{wagon.1}. En wat is hij dan?"
+      ]
+     ],
+     "kies": [
+      {
+       "id": "slak",
+       "zin": [
+        "a9_dons_naam2_k_slak",
+        "Een slak met een dak."
+       ],
+       "dan": [
+        [
+         "dal",
+         "wagon.2",
+         "slak"
+        ]
+       ],
+       "naar": "kleur"
+      },
+      {
+       "id": "wielen",
+       "zin": [
+        "a9_dons_naam2_k_wielen",
+        "Net een sok op wielen."
+       ],
+       "dan": [
+        [
+         "dal",
+         "wagon.2",
+         "sok"
+        ]
+       ],
+       "naar": "kleur"
+      },
+      {
+       "id": "lijkt",
+       "zin": [
+        "a9_dons_naam2_k_lijkt",
+        "Hij lijkt op een laars!"
+       ],
+       "dan": [
+        [
+         "dal",
+         "wagon.2",
+         "laars"
+        ]
+       ],
+       "naar": "kleur"
+      }
+     ]
+    },
+    "kleur": {
+     "zeg": [
+      [
+       "a9_dons_kleur_1",
+       "dons",
+       "blij",
+       "{wagon}! Mooi. En welke kleur krijgt de taart?"
+      ]
+     ],
+     "kies": [
+      {
+       "id": "goud",
+       "zin": [
+        "a9_dons_kleur_k_goud",
+        "Goud, net als de zon."
+       ],
+       "naar": "donker",
+       "dan": [
+        [
+         "dal",
+         "kleur",
+         "goud"
+        ]
+       ]
+      },
+      {
+       "id": "maak",
+       "zin": [
+        "a9_dons_kleur_k_maak",
+        "Maak hem maar rood, oma."
+       ],
+       "naar": "donker",
+       "dan": [
+        [
+         "dal",
+         "kleur",
+         "rood"
+        ]
+       ]
+      },
+      {
+       "id": "roze",
+       "zin": [
+        "a9_dons_kleur_k_roze",
+        "Roze, met een kers erop!"
+       ],
+       "naar": "donker",
+       "dan": [
+        [
+         "dal",
+         "kleur",
+         "roze"
+        ]
+       ]
+      }
+     ]
+    },
+    "donker": {
+     "naar": "laat",
+     "dan": [
+      [
+       "zet",
+       "kleur_gekozen"
+      ],
+      [
+       "zeg",
+       [
+        "a9_dons_donker_1",
+        "dons",
+        "neutraal",
+        "Een taart in het {kleur}! Dat wordt smullen, kuiken."
+       ]
+      ],
+      [
+       "kleed",
+       "bloempot",
+       "aan"
+      ],
+      [
+       "zeg",
+       [
+        "a9_dons_donker_2",
+        "komma",
+        "denkt",
+        "Je draagt een pot. Dat staat je. Echt."
+       ]
+      ],
+      [
+       "weer",
+       "regen",
+       1
+      ],
+      [
+       "licht",
+       "gloed_1"
+      ],
+      [
+       "muziek",
+       "feest"
+      ],
+      [
+       "zet",
+       "nacht_er"
+      ],
+      [
+       "ga",
+       "markt",
+       "speler",
+       "nacht"
+      ],
+      [
+       "rust"
+      ]
+     ]
+    },
+    "laat": {
+     "naar": "einde",
+     "zeg": [
+      [
+       "a9_dons_laat_1",
+       "dons",
+       "neutraal",
+       "Het is al laat, maar de taart is nog warm."
+      ],
+      [
+       "a9_dons_laat_2",
+       "dons",
+       "blij",
+       "Vraag Bol maar of iedereen wil zingen."
+      ]
+     ]
+    }
+   }
+  },
+  "feest": {
+   "met": "bol",
+   "licht": true,
+   "start": [
+    {
+     "als": "feest_klaar",
+     "naar": "na"
+    },
+    {
+     "als": "nacht_er",
+     "naar": "zing"
+    },
+    {
+     "naar": "wacht"
+    }
+   ],
+   "knopen": {
+    "wacht": {
+     "naar": "einde",
+     "zeg": [
+      [
+       "a9_feest_wacht_1",
+       "bol",
+       "blij",
+       "Mijn brood is weer lief. Het past alleen niet door de deur."
+      ],
+      [
+       "a9_feest_wacht_2",
+       "komma",
+       "neutraal",
+       "Oma Dons wacht op ons, bij de put."
+      ]
+     ]
+    },
+    "zing": {
+     "zeg": [
+      [
+       "a9_feest_zing_1",
+       "bol",
+       "neutraal",
+       "Zingen? Dat kan ik. Het brood ook, geloof ik."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "voorop",
+       "zin": [
+        "a9_feest_zing_k_voorop",
+        "{wagon} rijdt voorop!"
+       ],
+       "naar": "einde",
+       "dan": [
+        [
+         "loop",
+         "bol",
+         "gast"
+        ],
+        [
+         "draag",
+         "bol",
+         "pet"
+        ],
+        [
+         "doe",
+         "dons",
+         "blij",
+         900
+        ],
+        [
+         "wijsje",
+         "put"
+        ],
+        [
+         "zeg",
+         [
+          "a9_feest_zing_voorop_1",
+          "bol",
+          "blij",
+          "Daar gaan we! Pas op je pet!"
+         ]
+        ],
+        [
+         "foto",
+         1
+        ],
+        [
+         "zeg",
+         [
+          "a9_feest_zing_voorop_2",
+          "dons",
+          "neutraal",
+          "Dag {wagon}. Dag boos brood. Tot morgen, kuiken."
+         ]
+        ],
+        [
+         "weer",
+         "blad",
+         1
+        ],
+        [
+         "zet",
+         "feest_klaar"
+        ]
+       ]
+      },
+      {
+       "id": "lintje",
+       "zin": [
+        "a9_feest_zing_k_lintje",
+        "Wacht, ik zoek nog een lintje."
+       ],
+       "sluit": true,
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_feest_zing_lintje_1",
+         "bol",
+         "neutraal",
+         "Goed. Brood kan wachten. Dat is het fijne van brood."
+        ]
+       ]
+      }
+     ]
+    },
+    "na": {
+     "naar": "einde",
+     "zeg": [
+      [
+       "a9_feest_na_1",
+       "bol",
+       "neutraal",
+       "Slaap lekker. Het brood snurkt al."
+      ]
+     ]
+    }
+   }
+  },
+  "komma": {
+   "met": "komma",
+   "start": [
+    {
+     "naar": "hub"
+    }
+   ],
+   "knopen": {
+    "hub": {
+     "kies": [
+      {
+       "id": "allemaal",
+       "zin": [
+        "a9_komma_hub_k_allemaal",
+        "Wat heb ik nu allemaal aan?"
+       ],
+       "zeg": [
+        [
+         "a9_komma_hub_allemaal_1",
+         "komma",
+         "neutraal",
+         "Kijk zelf maar. Ik hou de spiegel vast."
+        ]
+       ],
+       "dan": [
+        [
+         "blad",
+         "kleerkast"
+        ]
+       ]
+      },
+      {
+       "id": "zullen",
+       "zin": [
+        "a9_komma_hub_k_zullen",
+        "Zullen we in ons boek kijken?"
+       ],
+       "zeg": [
+        [
+         "a9_komma_hub_zullen_1",
+         "komma",
+         "blij",
+         "Graag. Ik sta er heel goed op."
+        ]
+       ],
+       "dan": [
+        [
+         "blad",
+         "plakboek"
+        ]
+       ]
+      },
+      {
+       "id": "geheim",
+       "zin": [
+        "a9_komma_hub_k_geheim",
+        "Mag ik een geheim over de haan?"
+       ],
+       "als": [
+        "of",
+        [
+         "grapje",
+         "markt/haan"
+        ],
+        [
+         "grapjes",
+         5
+        ]
+       ],
+       "eens": true,
+       "zeg": [
+        [
+         "a9_komma_hub_geheim_1",
+         "komma",
+         "neutraal",
+         "Hij wijst naar de kaas. Dat is geen toeval. Dat was ik."
+        ]
+       ]
+      },
+      {
+       "id": "staart",
+       "zin": [
+        "a9_komma_hub_k_staart",
+        "Is mijn staart al lang genoeg?"
+       ],
+       "als": [
+        "lintjes",
+        1
+       ],
+       "zeg": [
+        [
+         "a9_komma_hub_staart_1",
+         "komma",
+         "neutraal",
+         "Van je vlieger? Bijna. Aan de mijne kun je niets hangen."
+        ]
+       ]
+      },
+      {
+       "id": "verder",
+       "zin": [
+        "a9_komma_hub_k_verder",
+        "Dag Komma, we gaan verder!"
+       ],
+       "sluit": true,
+       "naar": "einde",
+       "zeg": [
+        [
+         "a9_komma_hub_verder_1",
+         "komma",
+         "neutraal",
+         "Vooruit. Het verhaal schrijft zichzelf niet. Dat doe ik."
+        ]
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "dingen": {
+  "bakkerij/prijsbord": {
+   "naam": "het bord van Bol",
+   "kijk": [
+    [
+     "a9_ding_bakkerij_prijsbord_kijk_1",
+     "komma",
+     "neutraal",
+     "Het bord van Bol. Het staat er nu goed op."
+    ]
+   ],
+   "doe": [
+    {
+     "met": "steen_genoeg",
+     "dan": [
+      [
+       "neem",
+       "steen_genoeg"
+      ],
+      [
+       "zet",
+       "rijm_goed"
+      ],
+      [
+       "zeg",
+       [
+        "a9_ding_bakkerij_prijsbord_doe1_1",
+        "komma",
+        "blij",
+        "Hij past! Klik. Nu klopt het rijm."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": "brood_op",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a9_ding_bakkerij_prijsbord_doe2_1",
+        "komma",
+        "neutraal",
+        "Genoeg is genoeg. Behalve bij kaas."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      "rijm_goed",
+      "bol_roert"
+     ],
+     "dan": [
+      [
+       "lees",
+       "broodrijm_goed"
+      ]
+     ]
+    },
+    {
+     "als": "rijm_goed",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a9_ding_bakkerij_prijsbord_doe4_1",
+        "komma",
+        "neutraal",
+        "Het rijm klopt. Maar Bol moet eerst kunnen roeren."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "lees",
+       "broodrijm"
+      ]
+     ]
+    }
+   ]
+  },
+  "bakkerij/deeg": {
+   "naam": "het boze brood",
+   "kijk": [
+    {
+     "per": "brood",
+     "op": [
+      [
+       "a9_ding_bakkerij_deeg_kijk_op_1",
+       "komma",
+       "neutraal",
+       "Hier lag het brood. Nu ligt er een kuil."
+      ]
+     ],
+     "wakker": [
+      [
+       "a9_ding_bakkerij_deeg_kijk_wakker_1",
+       "komma",
+       "neutraal",
+       "Het bromt nog. Maar nu in de maat."
+      ]
+     ],
+     "boos": [
+      [
+       "a9_ding_bakkerij_deeg_kijk_boos_1",
+       "komma",
+       "schrik",
+       "Het bromt! Ik zei niets. Ik deed een stap terug."
+      ]
+     ]
+    }
+   ]
+  },
+  "markt/kar": {
+   "naam": "de kar van Dons",
+   "kijk": [
+    [
+     "a9_ding_markt_kar_kijk_1",
+     "komma",
+     "neutraal",
+     "Dat is {wagon}. Hij rijdt als hij zin heeft."
+    ]
+   ],
+   "doe": [
+    {
+     "als": [
+      "en",
+      "brood_op",
+      [
+       "niet",
+       "kar_los"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a9_ding_markt_kar_doe1_1",
+        "komma",
+        "neutraal",
+        "De kar zit vast aan het brood. Duw eens mee!"
+       ]
+      ],
+      [
+       "speel",
+       "kar_los"
+      ]
+     ]
+    },
+    {
+     "als": [
+      "niet",
+      "kar_los"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a9_ding_markt_kar_doe2_1",
+        "komma",
+        "neutraal",
+        "Een kar zonder brood. Hij staat er maar voor niets."
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "markt/feestbord": {
+   "naam": "het natte bord",
+   "doe": [
+    {
+     "dan": [
+      [
+       "lees",
+       "natbord"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "toestanden": [
+  {
+   "ding": "bakkerij/oven",
+   "beeld": "oven_aan",
+   "lus": true,
+   "als": "bol_roert"
+  },
+  {
+   "ding": "bakkerij/oven",
+   "beeld": "oven_uit"
+  }
+ ],
+ "leesdingen": {
+  "broodrijm": {
+   "soort": "bord",
+   "titel": "Het rijm van het brood",
+   "steen": "laatste",
+   "voor": [
+    [
+     "a9_lees_broodrijm_voor_1",
+     "komma",
+     "neutraal",
+     "Lees jij? Ik hou mijn oren dicht, voor de zekerheid."
+    ]
+   ],
+   "regels": [
+    [
+     "a9_lees_broodrijm_1",
+     "Brood, sta op, het is al vroeg."
+    ],
+    [
+     "a9_lees_broodrijm_2",
+     "Rijs maar tot ik roep: kaas!"
+    ]
+   ],
+   "na": [
+    [
+     "a9_lees_broodrijm_na_1",
+     "komma",
+     "schrik",
+     "Kaas? Dat rijmt niet eens. En ik deed het niet."
+    ],
+    [
+     "a9_lees_broodrijm_na_2",
+     "komma",
+     "denkt",
+     "Het laatste woord zit los. Er hoort een ander woord."
+    ]
+   ],
+   "dan": [
+    [
+     "toon",
+     "bakkerij/deeg",
+     [
+      {
+       "schud": 2
+      },
+      {
+       "geluid": "boing"
+      }
+     ]
+    ]
+   ]
+  },
+  "broodrijm_goed": {
+   "soort": "donker",
+   "titel": "Het rijm van het brood",
+   "steen": "laatste",
+   "laag": true,
+   "regels": [
+    [
+     "a9_lees_broodrijm_goed_1",
+     "Brood, sta op, het is al vroeg."
+    ],
+    [
+     "a9_lees_broodrijm_goed_2",
+     "Rijs maar tot ik roep: genoeg!"
+    ]
+   ],
+   "per_regel": [
+    [
+     [
+      "toon",
+      "bakkerij/deeg",
+      [
+       {
+        "hop": 3
+       },
+       {
+        "geluid": "boing"
+       }
+      ]
+     ],
+     [
+      "beeld",
+      "vlokjes"
+     ]
+    ],
+    [
+     [
+      "wijsje",
+      "put"
+     ],
+     [
+      "doe",
+      "bol",
+      "blij",
+      900
+     ]
+    ]
+   ],
+   "na": [
+    [
+     "a9_lees_broodrijm_goed_na_1",
+     "komma",
+     "blij",
+     "Het rijst! Het lacht! Het gaat de deur uit!"
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "brood_op"
+    ]
+   ]
+  },
+  "natbord": {
+   "soort": "bord",
+   "titel": "Het natte bord",
+   "leeg": "eerste",
+   "ijs": "laatste",
+   "regels": [
+    [
+     "a9_lees_natbord_1",
+     "Vandaag is er feest."
+    ],
+    [
+     "a9_lees_natbord_2",
+     "Neem je eigen brood mee."
+    ]
+   ],
+   "na": [
+    [
+     "a9_lees_natbord_na_1",
+     "komma",
+     "neutraal",
+     "Boven stond ook iets. Dat is weggewaaid, denk ik."
+    ]
+   ]
+  },
+  "brief": {
+   "soort": "rug",
+   "titel": "De brief van het brood",
+   "nadert": {
+    "figuur": "bol",
+    "zin": [
+     "a9_leesdingen_brief_nadert_zin_1",
+     "bol",
+     "slaap",
+     "Ik ben een zak meel."
+    ],
+    "van": 1,
+    "tot": 3,
+    "stappen": 4
+   },
+   "regels": [
+    [
+     "a9_lees_brief_1",
+     "Lieve bakker, ik was niet boos."
+    ],
+    [
+     "a9_lees_brief_2",
+     "Ik had het alleen erg warm."
+    ]
+   ],
+   "na": [
+    [
+     "a9_lees_brief_na_1",
+     "bol",
+     "blij",
+     "Ach en wee! En ik zette hem in de oven."
+    ]
+   ]
+  }
+ },
+ "spelen": {
+  "kar_los": {
+   "vorm": "proefspel",
+   "geeft": [
+    "baan"
+   ],
+   "hints": [
+    [
+     "a9_spel_kar_los_hint_1",
+     "komma",
+     "neutraal",
+     "Zoek de knop. Er is er maar een."
+    ],
+    [
+     "a9_spel_kar_los_hint_2",
+     "komma",
+     "neutraal",
+     "Tik op de knop. Dan rolt hij."
+    ]
+   ],
+   "in": {
+    "zin": [
+     "a9_spel_kar_los_1",
+     "Duw {wagon} de markt op."
+    ],
+    "manden": 3,
+    "goed": 2,
+    "begin": [
+     [
+      "a9_spel_kar_los_2",
+      "komma",
+      "neutraal",
+      "Leg de bal in de kar. Dan rolt hij beter."
+     ]
+    ],
+    "mis": [
+     [
+      "a9_spel_kar_los_3",
+      "dons",
+      "neutraal",
+      "Dat is mijn hoed, kuiken. Probeer de kar."
+     ]
+    ]
+   },
+   "uit": {
+    "goed": [
+     [
+      "zet",
+      "kar_los"
+     ],
+     [
+      "zeg",
+      [
+       "a9_spel_kar_los_goed_1",
+       "komma",
+       "blij",
+       "Hij rolt! Opzij, brood!"
+      ]
+     ]
+    ],
+    "scheef": [
+     [
+      "zet",
+      "kar_los"
+     ],
+     [
+      "zeg",
+      [
+       "a9_spel_kar_los_scheef_1",
+       "komma",
+       "neutraal",
+       "Hij rolt. Achteruit, maar dat telt ook."
+      ]
+     ]
+    ]
+   }
+  },
+  "kar_vrij": {
+   "vorm": "proefspel",
+   "vrij": true
+  }
+ },
+ "aankomst": [
+  {
+   "plek": "bakkerij",
+   "als": [
+    "niet",
+    "bol_roert"
+   ],
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a9_aankomst_bakkerij_1",
+      "komma",
+      "schrik",
+      "Dat gebrom komt uit het deeg. Zie je zijn wenkbrauw?"
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "*",
+   "als": "brood_op",
+   "eens": true,
+   "dan": [
+    [
+     "toon",
+     "markt/kar",
+     [
+      {
+       "hop": 3
+      },
+      {
+       "schuif": [
+        6,
+        0
+       ],
+       "ms": 300
+      },
+      {
+       "geluid": "rommel"
+      },
+      {
+       "wacht": 200
+      },
+      {
+       "terug": true
+      }
+     ]
+    ],
+    [
+     "draag",
+     "bol",
+     "tulp",
+     "kar_los"
+    ],
+    [
+     "blad",
+     "plakboek",
+     {
+      "waai": true
+     }
+    ],
+    [
+     "lees",
+     "brief"
+    ]
+   ]
+  }
+ ],
+ "na_lezen": [
+  {
+   "plek": "markt",
+   "als": "weet_lepel",
+   "dan": [
+    [
+     "toon",
+     "markt/put",
+     [
+      {
+       "schud": 1
+      },
+      {
+       "geluid": "plop"
+      }
+     ]
+    ]
+   ]
+  }
+ ],
+ "dracht": [
+  {
+   "figuur": "dons",
+   "plek": "markt",
+   "als": "nacht_er",
+   "stuk": "slaapmuts"
+  },
+  {
+   "figuur": "*",
+   "plek": "markt",
+   "als": "brood_op",
+   "stuk": "pet"
+  }
+ ],
+ "gesprekjes": [
+  {
+   "id": "putjes",
+   "plek": "markt",
+   "wie": [
+    "dons",
+    "knol"
+   ],
+   "zeg": [
+    [
+     "a9_praatje_putjes_1",
+     "dons",
+     "neutraal",
+     "Wat tel je, kuiken?"
+    ],
+    [
+     "a9_praatje_putjes_2",
+     "knol",
+     "neutraal",
+     "De stenen van de put. Er is er een te veel."
+    ],
+    [
+     "a9_praatje_putjes_3",
+     "dons",
+     "blij",
+     "Die ben ik, liefje. Ik zit even."
+    ],
+    [
+     "a9_praatje_putjes_4",
+     "komma",
+     "neutraal",
+     "Dat schrijf ik op. Een gans die een steen is."
+    ]
+   ]
+  },
+  {
+   "id": "stok",
+   "plek": "markt",
+   "wie": [
+    "dons",
+    "flap"
+   ],
+   "zeg": [
+    [
+     "a9_praatje_stok_1",
+     "flap",
+     "blij",
+     "Oma, is dit een stok?"
+    ],
+    [
+     "a9_praatje_stok_2",
+     "dons",
+     "neutraal",
+     "Dat is mijn been, liefje."
+    ],
+    [
+     "a9_praatje_stok_3",
+     "komma",
+     "neutraal",
+     "Dat schrijf ik niet op."
+    ]
+   ]
+  },
+  {
+   "id": "taart",
+   "plek": "markt",
+   "wie": [
+    "dons",
+    "taart"
+   ],
+   "als": [
+    "draagt",
+    "bol",
+    "tulp"
+   ],
+   "zeg": [
+    [
+     "a9_praatje_taart_1",
+     "dons",
+     "neutraal",
+     "Dag brood. Wat ben jij rond."
+    ],
+    [
+     "a9_praatje_taart_2",
+     "taart",
+     "neutraal",
+     "Ik ben geen brood. Ik ben een taart."
+    ],
+    [
+     "a9_praatje_taart_3",
+     "dons",
+     "slaap",
+     "Dag taart. Ik droom van jou."
+    ]
+   ]
+  }
+ ],
+ "kleedpraat": {
+  "dons": [
+   {
+    "als": [
+     "draagt",
+     "speler",
+     "bloempot"
+    ],
+    "zeg": [
+     [
+      "a9_kleed_dons_1",
+      "dons",
+      "blij",
+      "Een pot op je kop! Zo blijf je mooi vers, kuiken."
+     ]
+    ]
+   },
+   {
+    "soort": "hoofd",
+    "zeg": [
+     [
+      "a9_kleed_dons_2",
+      "dons",
+      "neutraal",
+      "Wat een mooi ding op je kop. Is het van mij?"
+     ]
+    ]
+   }
+  ]
+ },
+ "beloning": {
+  "lintjes": 2,
+  "dan": [
+   [
+    "kleed",
+    "toverhoed"
+   ],
+   [
+    "zeg",
+    [
+     "a9_beloning_1",
+     "komma",
+     "blij",
+     "Twee lintjes! Daar hoort een punthoed bij."
+    ]
+   ]
+  ]
+ },
+ "vast": {
+  "weiger": [
+   [
+    "a9_vast_weiger_1",
+    "komma",
+    "neutraal",
+    "Dat past niet. Leuk bedacht, maar nee."
+   ]
+  ],
+  "dicht": [
+   [
+    "a9_vast_dicht_1",
+    "komma",
+    "neutraal",
+    "Die weg is nog niet af. Een andere keer."
+   ]
+  ],
+  "lint": [
+   [
+    "a9_vast_lint_1",
+    "komma",
+    "blij",
+    "Een lintje! Dat komt aan je vlieger."
+   ]
+  ],
+  "nogeens": [
+   [
+    "a9_vast_nogeens_1",
+    "komma",
+    "neutraal",
+    "Er zoemde een bij in mijn oor. Nog een keer?"
+   ]
+  ],
+  "tikmaar": [
+   [
+    "a9_vast_tikmaar_1",
+    "komma",
+    "neutraal",
+    "Tik maar op het kaartje, dan weet ik het."
+   ]
+  ],
+  "wacht": [
+   [
+    "a9_vast_wacht_1",
+    "komma",
+    "neutraal",
+    "Neem de tijd. Ik wacht wel."
+   ]
+  ],
+  "kiesmaar": [
+   [
+    "a9_vast_kiesmaar_1",
+    "komma",
+    "neutraal",
+    "Kies maar een kaartje en lees het voor."
+   ]
+  ],
+  "lof": [
+   [
+    "a9_vast_lof_1",
+    "komma",
+    "blij",
+    "Mooi gezegd. Dat had ik zelf bedacht."
+   ]
+  ],
+  "oorklaar": [
+   [
+    "a9_vast_oorklaar_1",
+    "komma",
+    "blij",
+    "Mijn oren zijn wakker. Lees maar hardop voor!"
+   ]
+  ],
+  "woordhulp": [
+   [
+    "a9_vast_woordhulp_1",
+    "komma",
+    "neutraal",
+    "Dat woord zeg ik even voor."
+   ]
+  ],
+  "welkomterug": [
+   [
+    "a9_vast_welkomterug_1",
+    "komma",
+    "blij",
+    "Daar ben je weer! Het brood vroeg naar je."
+   ]
+  ],
+  "rest": [
+   [
+    "a9_vast_rest_1",
+    "komma",
+    "blij",
+    "Lees jij de rest ook voor?"
+   ]
+  ],
+  "mag": [
+   [
+    "a9_vast_mag_1",
+    "komma",
+    "blij",
+    "Mag ik naar je luisteren? Het geluid blijft in dit toestel."
+   ]
+  ],
+  "toestaan": [
+   [
+    "a9_vast_toestaan_1",
+    "komma",
+    "neutraal",
+    "Je toestel vraagt iets. Kies: toestaan."
+   ]
+  ],
+  "leesvoor": [
+   [
+    "a9_vast_leesvoor_1",
+    "komma",
+    "neutraal",
+    "Wat staat daar? Lees jij het voor?"
+   ]
+  ],
+  "eerstlopen": [
+   [
+    "a9_vast_eerstlopen_1",
+    "komma",
+    "neutraal",
+    "Daar waren we nog niet. Volg het pad maar, te voet."
+   ]
+  ],
+  "later": [
+   [
+    "a9_vast_later_1",
+    "komma",
+    "neutraal",
+    "Daar gaan we later heen, in een nieuw verhaal."
+   ]
+  ],
+  "molentje": [
+   [
+    "a9_vast_molentje_1",
+    "komma",
+    "blij",
+    "Dat molentje draait als jij hardop leest."
+   ]
+  ],
+  "oor_oor": [
+   [
+    "a9_vast_oor_oor_1",
+    "komma",
+    "blij",
+    "Dit is mijn oor. Ik hoor het als jij voorleest."
+   ]
+  ],
+  "oor_laadt": [
+   [
+    "a9_vast_oor_laadt_1",
+    "komma",
+    "neutraal",
+    "Mijn oren worden nog wakker. Tikken mag alvast."
+   ]
+  ],
+  "oor_hand": [
+   [
+    "a9_vast_oor_hand_1",
+    "komma",
+    "neutraal",
+    "Nu kies je met tikken. Dat is ook goed."
+   ]
+  ]
+ },
+ "verzamel": [
+  {
+   "id": "lint_markt",
+   "plek": "markt"
+  },
+  {
+   "id": "lint_bakkerij",
+   "plek": "bakkerij"
+  }
+ ],
+ "hints": [
+  {
+   "id": "feest",
+   "als": "nacht_er",
+   "zeg": [
+    [
+     "a9_hint_feest_1",
+     "komma",
+     "neutraal",
+     "Iedereen wil zingen, behalve de put."
+    ],
+    [
+     "a9_hint_feest_2",
+     "komma",
+     "neutraal",
+     "Bol is op de markt. Hij is niet te missen."
+    ],
+    [
+     "a9_hint_feest_3",
+     "komma",
+     "neutraal",
+     "Tik op Bol en kies het eerste kaartje."
+    ]
+   ]
+  },
+  {
+   "id": "slot",
+   "als": "kar_los",
+   "zeg": [
+    [
+     "a9_hint_slot_1",
+     "komma",
+     "neutraal",
+     "Oma Dons wil je iets vragen."
+    ],
+    [
+     "a9_hint_slot_2",
+     "komma",
+     "neutraal",
+     "Zij staat bij de put, op de markt."
+    ],
+    [
+     "a9_hint_slot_3",
+     "komma",
+     "neutraal",
+     "Tik op Oma Dons en kies een naam."
+    ]
+   ]
+  },
+  {
+   "id": "kar",
+   "als": "brood_op",
+   "zeg": [
+    [
+     "a9_hint_kar_1",
+     "komma",
+     "neutraal",
+     "Het brood is los. De kar nog niet."
+    ],
+    [
+     "a9_hint_kar_2",
+     "komma",
+     "neutraal",
+     "De kar staat op de markt."
+    ],
+    [
+     "a9_hint_kar_3",
+     "komma",
+     "neutraal",
+     "Tik op de kar en duw mee."
+    ]
+   ]
+  },
+  {
+   "id": "lees",
+   "als": [
+    "en",
+    "rijm_goed",
+    "bol_roert"
+   ],
+   "zeg": [
+    [
+     "a9_hint_lees_1",
+     "komma",
+     "neutraal",
+     "Alles klopt. Nu moet iemand het nog lezen."
+    ],
+    [
+     "a9_hint_lees_2",
+     "komma",
+     "neutraal",
+     "Het rijm hangt in de bakkerij."
+    ],
+    [
+     "a9_hint_lees_3",
+     "komma",
+     "neutraal",
+     "Tik op het bord van Bol en lees het voor."
+    ]
+   ]
+  },
+  {
+   "id": "lepel",
+   "als": [
+    "en",
+    "weet_lepel",
+    [
+     "niet",
+     "bol_roert"
+    ]
+   ],
+   "zeg": [
+    [
+     "a9_hint_lepel_1",
+     "komma",
+     "neutraal",
+     "Bol kan niet roeren zonder lepel."
+    ],
+    [
+     "a9_hint_lepel_2",
+     "komma",
+     "neutraal",
+     "Wie iets op de markt vindt, brengt het naar Bol."
+    ],
+    [
+     "a9_hint_lepel_3",
+     "komma",
+     "neutraal",
+     "Vraag op de markt naar de lepel. Geef hem aan Bol."
+    ]
+   ]
+  },
+  {
+   "id": "bol",
+   "als": [
+    "niet",
+    "weet_lepel"
+   ],
+   "gebied": "dorp",
+   "zeg": [
+    [
+     "a9_hint_bol_1",
+     "komma",
+     "neutraal",
+     "Bol weet vast hoe het begon."
+    ],
+    [
+     "a9_hint_bol_2",
+     "komma",
+     "neutraal",
+     "Hij staat in de bakkerij."
+    ],
+    [
+     "a9_hint_bol_3",
+     "komma",
+     "neutraal",
+     "Tik op Bol en vraag naar het brood."
+    ]
+   ]
+  },
+  {
+   "id": "steen",
+   "zeg": [
+    [
+     "a9_hint_steen_1",
+     "komma",
+     "neutraal",
+     "Er hoort een ander woord in dat rijm."
+    ],
+    [
+     "a9_hint_steen_2",
+     "komma",
+     "neutraal",
+     "Er ligt ergens een steen met een woord."
+    ],
+    [
+     "a9_hint_steen_3",
+     "komma",
+     "neutraal",
+     "Leg de steen op het bord van Bol."
+    ]
+   ]
+  }
+ ],
+ "doelen": [
+  {
+   "id": "bol",
+   "tekst": "Vraag Bol naar het brood.",
+   "klaar": "weet_lepel"
+  },
+  {
+   "id": "lepel",
+   "tekst": "Breng de lepel naar Bol.",
+   "als": "weet_lepel",
+   "klaar": "bol_roert"
+  },
+  {
+   "id": "rijm",
+   "tekst": "Zoek het goede woord.",
+   "klaar": "rijm_goed"
+  },
+  {
+   "id": "kar",
+   "tekst": "Help de kar van Dons.",
+   "als": "brood_op",
+   "klaar": "kar_los"
+  }
+ ],
+ "sporen": [
+  {
+   "id": "brood",
+   "als": "weet_lepel",
+   "per": "plek_steen",
+   "plaat": {
+    "markt": "bewijs/ding_bol",
+    "bakkerij": "bewijs/ding_bol"
+   },
+   "tekst": {
+    "markt": "Er ligt een steen op de markt.",
+    "bakkerij": "Er ligt een steen bij Bol."
+   }
+  }
+ ],
+ "einde": {
+  "als": "feest_klaar",
+  "vorm": "blad",
+  "tekst": [
+   [
+    "a9_einde_1",
+    "Het brood is niet meer boos."
+   ]
+  ]
+ }
+}

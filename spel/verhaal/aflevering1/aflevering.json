@@ -3,6 +3,7 @@
  "id": "aflevering1",
  "nummer": 1,
  "titel": "De wind is weg",
+ "af": true,
  "ondertitel": "Een avontuur in Klaverdal",
  "figuren": {
   "komma": {
@@ -114,7 +115,7 @@
    "aard": "Heel oude schildpad, honderd jaar, met een brilletje en een strik. Zegt alles heel langzaam en rustig, met een glimlach. Noemt vijftig jaar terug \"gisteren\"."
   },
   "olifant": {
-   "naam": "Oli",
+   "naam": "Ebbe",
    "dier": "olifant",
    "plaat": "olifant",
    "portret": "olifant",
@@ -123,7 +124,7 @@
    "aard": "Grote olifant met een hoge hoed, de baas van de kermis. Verlegen en lief, zachte lage stem, zegt alles alsof hij om vergeving vraagt. Bang dat hij iets omstoot."
   },
   "pinguin": {
-   "naam": "Pim",
+   "naam": "Vries",
    "dier": "pinguin",
    "plaat": "pinguin",
    "portret": "pinguin",
@@ -1031,6 +1032,17 @@
     ]
    ]
   },
+  "markt/hoopje": {
+   "naam": "het hoopje",
+   "kijk": [
+    [
+     "a1_ding_markt_hoopje_kijk_1",
+     "komma",
+     "neutraal",
+     "Een hoopje. Rond. Dat schrijf ik op."
+    ]
+   ]
+  },
   "markt/vlag": {
    "naam": "de vlag",
    "kijk": [
@@ -1293,6 +1305,17 @@
      "komma",
      "neutraal",
      "Oud hout van een boot. Het ruikt naar ver weg."
+    ]
+   ]
+  },
+  "strand/stoeltje_s": {
+   "naam": "het stoeltje",
+   "kijk": [
+    [
+     "a1_ding_strand_stoeltje_s_kijk_1",
+     "dons",
+     "neutraal",
+     "Die is voor S. Die komt nooit. Je weet maar nooit."
     ]
    ]
   },
@@ -2051,6 +2074,15 @@
    "beeld": "poel_leeg"
   },
   {
+   "ding": "strand/stoeltje_s",
+   "beeld": "stoeltje_s",
+   "als": "wind_terug"
+  },
+  {
+   "ding": "strand/stoeltje_s",
+   "beeld": ""
+  },
+  {
    "ding": "vuurtoren/vaas",
    "beeld": "vaas_fles",
    "als": [
@@ -2137,20 +2169,20 @@
       ],
       {
        "per": "hoe",
-       "anders": [
-        [
-         "a1_begin_a_4",
-         "komma",
-         "blij",
-         "Kijk, Oma Dons zoekt iets. Lees dit kaartje maar hardop!"
-        ]
-       ],
        "tik": [
         [
          "a1_begin_a_5",
          "komma",
          "blij",
          "Kijk, Oma Dons zoekt iets. Lees dit kaartje, en tik erop!"
+        ]
+       ],
+       "anders": [
+        [
+         "a1_begin_a_4",
+         "komma",
+         "blij",
+         "Kijk, Oma Dons zoekt iets. Lees dit kaartje maar hardop!"
         ]
        ]
       }
@@ -5387,6 +5419,12 @@
          "komma",
          "sip",
          "O, het is van de kaasboer. Ik moet nog betalen."
+        ],
+        [
+         "a1_flap_hub_post_4",
+         "flap",
+         "neutraal",
+         "Post voor S gaat in het gat. Zo hoort dat."
         ]
        ]
       },
@@ -6524,6 +6562,12 @@
          "komma",
          "schrik",
          "Hoorde je dat? Zij hoorde mij!"
+        ],
+        [
+         "a1_feest_roep_klaar_3",
+         "dons",
+         "neutraal",
+         "Vroeger las ik elke avond voor. Bij de put."
         ]
        ],
        "dan": [
@@ -7564,7 +7608,7 @@
        "a1_olifant_hallo_2",
        "olifant",
        "neutraal",
-       "Ik ben Oli, de baas van de kermis. Schrik maar niet."
+       "Ik ben Ebbe, de baas van de kermis. Schrik maar niet."
       ],
       [
        "a1_olifant_hallo_3",
@@ -7724,7 +7768,7 @@
          "a1_olifant_hub_help_1",
          "olifant",
          "blij",
-         "Dat doet Pim! Vandaag staan we hier om de beurt."
+         "Dat doet Vries! Vandaag staan we hier om de beurt."
         ],
         [
          "a1_olifant_hub_help_2",
@@ -7738,7 +7782,7 @@
        "id": "dag",
        "zin": [
         "a1_olifant_hub_k_dag",
-        "Dag Oli, je staat niet in de weg!"
+        "Dag Ebbe, je staat niet in de weg!"
        ],
        "sluit": true,
        "zeg": [
@@ -7855,7 +7899,7 @@
        "a1_pinguin_hallo_1",
        "pinguin",
        "neutraal",
-       "Wees gegroet. Mijn naam is Pim. Ik heb het warm."
+       "Wees gegroet. Mijn naam is Vries. Ik heb het warm."
       ],
       [
        "a1_pinguin_hallo_2",
@@ -8017,7 +8061,7 @@
        "id": "dag",
        "zin": [
         "a1_pinguin_hub_k_dag",
-        "Blijf lekker koel, Pim!"
+        "Blijf lekker koel, Vries!"
        ],
        "sluit": true,
        "zeg": [
