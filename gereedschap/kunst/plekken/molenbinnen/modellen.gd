@@ -173,8 +173,8 @@ static func steenbak(p := {}) -> Array:
 
 # ------------------------------------------------------------------ de takel
 
-## Galg aan de rechter muur met een katrol, touw en een lier. zak: true = er hangt hoog een zak meel. De zwengel ontbreekt altijd:
-## je ziet alleen het vierkante eind van de as.
+## Galg aan de rechter muur met een katrol, touw en een lier. zak: true = er hangt hoog een zak meel, en de zwengel is weg: je ziet alleen het vierkante
+## eind van de as. Zonder zak zit de zwengel erop: wat het verhaal niet mist, hoort er gewoon te zijn (eigenaar, 22 december 2026).
 static func takel(p := {}) -> Array:
 	var v: Array = []
 	var zak_: bool = p.get("zak", false)
@@ -219,6 +219,17 @@ static func takel(p := {}) -> Array:
 			for x in range(-4, 5): v.append({"x": x, "y": 23 + y, "z": 6 + z, "k": (Palet.ZAND[0] if x % 2 else Palet.ZAND[3]) if x > -3 and x < 4 else HOUT[1]})
 	Vorm.bx(v, 7, 22, 5, 3, 3, 3, STEEN[2])
 	Vorm.verf(v, 9, 9, 23, 23, 6, 6, STEEN[5])
+	if not zak_:
+		# de zwengel op de as: een bus, een arm schuin omhoog (weg van de ladder, anders zie je hem niet) en een rood handvat dat naar voren steekt
+		for y in range(-3, 4):
+			for z in range(-3, 4):
+				if Vector2(y, z).length() <= 3.3: for x in [9, 10]: v.append({"x": x, "y": 23 + y, "z": 6 + z, "k": STEEN[2]})
+		Vorm.verf(v, 10, 10, 22, 24, 5, 7, STEEN[5])
+		Vorm.tak(v, Vector3(10, 25, 8), Vector3(10, 32, 15), 1.3, STEEN[3])
+		for x in range(10, 17):
+			for y in range(-2, 3):
+				for z in range(-2, 3):
+					if Vector2(y, z).length() <= 2.3: v.append({"x": x, "y": 33 + y, "z": 16 + z, "k": Palet.ROOD[1] if x == 16 else (Palet.ROOD[3] if x in [11, 14] else Palet.ROOD[2])})
 	return v
 
 # ------------------------------------------------------------------ aan de muur

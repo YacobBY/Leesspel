@@ -4,7 +4,7 @@ extends "res://kern/plekbouw.gd"
 ## open deur en een rond raam, rechts een schuine wand met de takel en de ladder naar de vliering. Door het luik valt een baan licht.
 ##
 ## Voor het verhaal (tmp/plan/aflevering1.json) heten vier dingen precies zo:
-##   takel      "takel_hoog" (er hangt een zak meel) of "takel_leeg" (alleen de haak); de zwengel ontbreekt altijd
+##   takel      "takel_hoog" (er hangt een zak meel, de zwengel is weg) of "takel_leeg" (alleen de haak, en de zwengel zit erop)
 ##   raderen    "raderen_stil" is de gewone stand (de wind is weg); "raderen_draait" met lus = 9 beeldjes, als de wind terug is
 ##   wiek       door het ronde raam: "wiek_stil" of "wiek_draait" met lus, samen met de raderen
 ##   radenbord  het bordje om te lezen

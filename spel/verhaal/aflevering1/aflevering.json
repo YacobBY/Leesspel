@@ -1717,6 +1717,12 @@
         "komma",
         "neutraal",
         "Zie je dat gat? Daar hoort een ding in dat draait."
+       ],
+       [
+        "a1_ding_molenbinnen_takel_doe2_4",
+        "komma",
+        "blij",
+        "Dat ligt vast ergens buiten. Kom, we gaan zoeken!"
        ]
       ]
      ]
@@ -2893,6 +2899,12 @@
            "bol",
            "neutraal",
            "Zonder zwengel krijg je die zak niet omlaag."
+          ],
+          [
+           "a1_bol_hub_waarmeel_takel_4",
+           "bol",
+           "neutraal",
+           "Hij ligt vast ergens buiten. Wil jij hem zoeken?"
           ]
          ],
          "ruil": [
