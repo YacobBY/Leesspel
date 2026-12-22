@@ -12,10 +12,15 @@ de automatische speler uitgespeeld, met het echte oor en kunstmatige stemmen,
 en nagekeken door drie keurders. Nog niet op een telefoon en niet door een kind
 geprobeerd.
 
+Het eerste bezoek haalt 10,9 MB op, met de spraakherkenning erbij 49,5 MB. Op
+de pc gebruikt het spel na de start 538 MB geheugen, met het oor 780 MB. Dat
+kan doordat het spel een eigen, kleinere bouw van Godot gebruikt.
+
 | map | wat |
 |---|---|
 | `spel/` | het spel (Godot 4.7.2), met het verhaal in `spel/verhaal/aflevering1/` |
 | `gereedschap/spel/` | exporteren, proeven, automatisch uitspelen, online zetten (`zet-online.sh`) |
+| `gereedschap/godot/` | onze eigen, kleinere Godot voor de browser: bouwscript, wijziging in het geluid en de gebouwde sjablonen |
 | `gereedschap/kunst/` | dieren, voorwerpen en plekken bakken; elke plek en elk dier heeft een eigen bestand |
 | `gereedschap/stemmen/`, `gereedschap/geluid/` | de stemmen en het geluid maken |
 | `oor/` | de spraakherkenning zoals het spel haar gebruikt: microfoon, woorden volgen, kiezen, en onze wijziging op tinyasr |
