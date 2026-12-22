@@ -9,7 +9,7 @@ extends RefCounted
 ##   zon_binnen#0..3      koffer in de hand, een stap naar je toe, bijna het hele rond, alles licht
 ##   klein/<sok|pan|oma>  het sterrenbeeld op 48 x 40, los, voor een vaantje of het plakboek
 ## Alles is 96 x 96 en rond uitgesneden, voetpunt in het midden. In de json staat onder "sterrenbeeld" per beeld {"stippen": [[x, y], ...],
-## "lijnen": [[van, naar], ...]} op een veld van 48 x 40, voor ui/sterrenbeeld.gd: overal in het spel hetzelfde beeld.
+## "lijnen": [[van, naar], ...], "strepen" en "vleugels": [[x, y, x, y], ...]} op een veld van 48 x 40, voor ui/sterrenbeeld.gd: overal in het spel hetzelfde beeld.
 const Penseel := preload("res://tas/penseel.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -18,13 +18,15 @@ const Teken := preload("res://kern/teken.gd")
 
 const M := 96
 const BEELD := {
-	"sok": {"stippen": [[14, 3], [26, 3], [26, 17], [35, 21], [42, 28], [37, 35], [24, 36], [14, 33], [14, 21], [3, 12], [5, 21], [2, 27], [7, 33]],
-		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0], [8, 9], [9, 10], [10, 8], [7, 11], [11, 12], [12, 7]]},
-	"pan": {"stippen": [[5, 15], [30, 15], [27, 27], [8, 27], [46, 9], [10, 34], [5, 37], [24, 34], [29, 37], [17, 9], [17, 5]],
-		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]]},
-	"oma": {"stippen": [[8, 11], [36, 11], [15, 3], [29, 3], [22, 15], [9, 37], [31, 37], [40, 20], [36, 27], [46, 27], [45, 35], [37, 35]],
-		"lijnen": [[0, 1], [0, 2], [2, 3], [3, 1], [4, 5], [4, 6], [5, 6], [4, 7], [7, 8], [7, 9], [8, 9], [9, 10], [10, 11], [11, 8]]},
+	"sok": {"stippen": [[17, 2], [31, 2], [31, 17], [38, 21], [45, 27], [42, 35], [33, 37], [22, 36], [16, 28], [5, 3], [1, 11], [3, 19], [43, 2], [47, 9], [43, 15]],
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]], "strepen": [[17, 8, 31, 8], [16, 24, 25, 36], [38, 22, 35, 36]],
+		"vleugels": [[16, 13, 5, 3], [5, 3, 7, 9], [7, 9, 1, 11], [1, 11, 7, 15], [7, 15, 3, 19], [3, 19, 16, 20], [32, 12, 43, 2], [43, 2, 41, 7], [41, 7, 47, 9], [47, 9, 41, 12], [41, 12, 43, 15], [43, 15, 32, 17]]},
+	"pan": {"stippen": [[6, 15], [32, 15], [29, 27], [9, 27], [46, 9], [10, 34], [4, 37], [26, 33], [33, 36], [19, 9], [19, 4]],
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]], "strepen": [], "vleugels": []},
+	"oma": {"stippen": [[6, 12], [34, 12], [13, 11], [14, 3], [26, 3], [27, 11], [20, 22], [8, 37], [32, 37], [39, 25], [40, 38], [45, 21]],
+		"lijnen": [[0, 1], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 6], [6, 9], [10, 11]], "strepen": [[13, 13, 13, 18], [13, 18, 20, 22], [20, 22, 27, 18], [27, 18, 27, 13], [45, 21, 42, 19], [42, 19, 39, 22]], "vleugels": []},
 }
+const VLEUGEL := Color("#F6B9C9")        ## de vleugels van de sok hebben een eigen kleur lijn
 const NACHT := [Color("#1F2652"), Color("#262E60"), Color("#2F3A70"), Color("#3A477F")]
 const KOPER := [Color("#FFE6B0"), Color("#FBD07E"), Color("#E9AE58"), Color("#C98A44"), Color("#9C6638"), Color("#74492F")]
 const GEEL := [Color("#FFF6CC"), Color("#FFEB9C"), Color("#FFDC70"), Color("#F8C650"), Color("#E5A344")]
@@ -82,6 +84,10 @@ static func _lijn(img: Image, a: Vector2, b: Vector2, k: Color, tot := 1.0) -> v
 	var n := ceili(maxf(absf(b.x - a.x), absf(b.y - a.y)))
 	for i in int(n * tot) + 1: if i > 3 and i < n - 3: _px(img, roundi(lerpf(a.x, b.x, i / float(n))), roundi(lerpf(a.y, b.y, i / float(n))), k)
 
+static func _streep(img: Image, a: Vector2, b: Vector2, k: Color) -> void:
+	var n := ceili(maxf(absf(b.x - a.x), absf(b.y - a.y)))
+	for i in n + 1: _px(img, roundi(lerpf(a.x, b.x, i / float(maxi(1, n)))), roundi(lerpf(a.y, b.y, i / float(maxi(1, n)))), k)
+
 static func _plek(q: Array) -> Vector2: return Vector2(q[0], q[1]) * 1.62 + Vector2(9, 15)
 
 ## Waar een ster staat als ze nog door elkaar schuifelen.
@@ -100,6 +106,9 @@ static func beeld(b: String, k: int) -> Image:
 	var q: Array = BEELD[b]["stippen"]
 	var t: float = [0.35, 0.72, 0.95, 1.0, 1.0][k]
 	if k >= 2:
+		for l: Array in BEELD[b]["strepen"] + BEELD[b]["vleugels"]:            # lijnen zonder ster aan het eind: de hiel, de teen, en de veren
+			var licht: Color = Color("#8E9AD6") if not l in BEELD[b]["vleugels"] else VLEUGEL
+			_streep(img, _plek([l[0], l[1]]), _plek([l[2], l[3]]), licht if k > 2 else licht.darkened(0.3))
 		for l in BEELD[b]["lijnen"]: _lijn(img, _plek(q[l[0]]), _plek(q[l[1]]), Color("#7E8CCB") if k == 2 else (Color("#B9C3F0") if (int(l[0]) + k) % 2 else Color("#A3AFE6")))
 	for i in 15:
 		if i < q.size(): _ster(img, _los(i, 3.0).lerp(_plek(q[i]), t), 2 if k >= 3 and (i + k) % 2 else 1, k < 2)
@@ -110,6 +119,7 @@ static func beeld(b: String, k: int) -> Image:
 
 static func klein(b: String) -> Image:
 	var img := Image.create_empty(48, 40, false, Image.FORMAT_RGBA8)
+	for l: Array in BEELD[b]["strepen"] + BEELD[b]["vleugels"]: _streep(img, Vector2(l[0], l[1]), Vector2(l[2], l[3]), Color("#A3AFE6") if not l in BEELD[b]["vleugels"] else VLEUGEL)
 	for l in BEELD[b]["lijnen"]:
 		var a := Vector2(BEELD[b]["stippen"][l[0]][0], BEELD[b]["stippen"][l[0]][1])
 		var c := Vector2(BEELD[b]["stippen"][l[1]][0], BEELD[b]["stippen"][l[1]][1])
@@ -164,8 +174,8 @@ static func zon(doet: String, k: int) -> Image:
 	var staat: bool = doet != "wacht"
 	if g < 1.2:                                                     # het bankje op een rand van wolk
 		for q in [[8, 92, 20, 9], [34, 95, 24, 10], [66, 94, 24, 10], [90, 92, 16, 9]]: t.ov(q[0], q[1], q[2], q[3], [Color("#8E84C0"), Color("#7C74B4"), Color("#6A66A6"), Color("#58588F")], {"toon": 1, "lijn": false})
-		for x in [22, 68]: t.bk(x, 71, x + 4.4, 87, br, {"toon": 4})
-		t.bk(15, 67, 78, 72.6, br, {"toon": 2, "rond": 1})
+		for x in [20, 62]: t.bk(x, 71, x + 4.4, 87, br, {"toon": 4})
+		t.bk(13, 67, 73, 72.6, br, {"toon": 2, "rond": 1})
 		t.st([[18, 69], [60, 69]], 1.0, [br[1]], {"lijn": false, "op": true})
 	# zijn benen: kort, met ronde voetjes
 	var been := func(x0: float, y0: float, x1: float, y1: float, d := 1.0) -> void:
@@ -174,8 +184,8 @@ static func zon(doet: String, k: int) -> Image:
 	var d := g
 	var R := 20.0 * g
 	if not staat:
-		_koffer(t, 78, 78, 1.0)
-	elif doet == "klopt": _koffer(t, 20, 82, 1.0)
+		_koffer(t, 73, 77, 0.94)
+	elif doet == "klopt": _koffer(t, 27, 78, 0.94)
 	if staat:
 		been.call(m.x - 7 * d, m.y + R - 3, m.x - 8 * d, minf(m.y + R + 13 * d, 86.0 if g < 1.2 else 200.0), d)
 		been.call(m.x + 7 * d, m.y + R - 3, m.x + (9 if doet != "binnen" else 11) * d, minf(m.y + R + (13 if doet != "binnen" else 11) * d, 86.0 if g < 1.2 else 200.0), d)

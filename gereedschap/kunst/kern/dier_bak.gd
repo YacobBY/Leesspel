@@ -48,6 +48,10 @@ static func portret(id: String, map: String) -> void:
 			if al.has(s) and not (g in ["lacht", "slaap"] and m == "dicht"): print("MELDING LET OP: portret %s: mond %s is hetzelfde als %s" % [g, m, al[s]])
 			al[s] = m
 			at.zet("%s/%s/%s" % [id, g, m], img, -44, -96)
+	var bron: GDScript = load("res://kern/dieren/%s_portret.gd" % id)           # wat iemand op zijn portret op kan hebben: <id>/op/<stuk>
+	if bron.get_script_method_list().any(func(f: Dictionary) -> bool: return f["name"] == "op"):
+		var op: Dictionary = bron.op()
+		for stuk: String in op: at.zet("%s/op/%s" % [id, stuk], op[stuk][0], op[stuk][1], op[stuk][2])
 	at.bewaar(map, id, 88 * 7 + 8)
 
 ## De fouten die je op een vel makkelijk over het hoofd ziet.

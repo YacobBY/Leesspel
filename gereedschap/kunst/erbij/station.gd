@@ -18,7 +18,7 @@ const LEVEND := ["kuiken", "rem", "sleep", "hoorn", "lichtbundel"]
 const REGELS := {"alle": {"bomen": M.BOMEN + ["omboom", "omtak"]}}
 
 static func tabel() -> Dictionary:
-	return M.tabel().merged(Fig.tabel()).merged({"hoorn": hoorn, "omboom": omboom, "omtak": omtak, "tafeltje": tafeltje, "dop": dop, "sleep": sleep, "lichtbundel": lichtbundel, "tinus_stoel": tinus_stoel, "losse_ballon": losse_ballon})
+	return M.tabel().merged(Fig.tabel()).merged({"hoorn": hoorn, "omboom": omboom, "omtak": omtak, "tafeltje": tafeltje, "dop": dop, "sleep": sleep, "lichtbundel": lichtbundel, "tinus_stoel": tinus_stoel, "losse_ballon": losse_ballon, "in_slurf": in_slurf})
 
 static func bouw(e) -> void:
 	# de hoorn staat op de dakrand, links van de klok; hij blijft
@@ -34,7 +34,8 @@ static func bouw(e) -> void:
 	e.ding("dop", [["dop", "dop", {}]], 148, 98, {"d": 6, "als": ["niet", "dop_gevonden"]})
 	# Ebbe tilt de stoel van Tinus op, en de rug blijft in zijn slurf; of een ballon glipt weg (de baan van Ebbe)
 	e.ding("stoel", [["tinus_stoel", "tinus_stoel", {}], ["tinus_stoel_kaal", "tinus_stoel", {"kapot": true}]], 71, 53, {"blok": false})
-	e.ding("losse_ballon", [["leeg", "niets", {}], ["losse_ballon#0", "losse_ballon", {}], ["losse_ballon#1", "losse_ballon", {"beeld": 1}]], 98, 47, {"y": 28, "d": 2, "blok": false, "schaduw": false})
+	e.ding("losse_ballon", [["leeg", "niets", {}], ["losse_ballon#0", "losse_ballon", {}], ["losse_ballon#1", "losse_ballon", {"beeld": 1}]], 100, 88, {"y": 14, "d": 30, "blok": false, "schaduw": false})
+	for k in 4: e._leg("afl2", "dracht/ballonnen#%d" % k, in_slurf({"beeld": k}), Vector2i.ZERO, {})      # de twee die hij wel vasthoudt (schermen/wereld/dracht.gd)
 	var s: Array = [["leeg", "niets", {}]]
 	for k in 17: s.append(["sleep#%d" % k, "sleep", {"tot": -2 + k * 6}])
 	for k in 2: s.append(["sleep_wuift#%d" % k, "sleep", {"tot": 94, "wuif": k + 1}])
@@ -185,6 +186,10 @@ static func omboom(p := {}) -> Array:
 		for q in [Vector3(7, 5, 4), Vector3(4, 7, 7), Vector3(8, 1, 1), Vector3(2, 1, 8)]: Vorm.tak(v, Vector3(2, 2, 2), q, 0.3, Palet.HOUT[4])
 	else:
 		for i in 26: Vorm.bx(v, Ruis.heel(i, 1, 2) % 11 - 5, 0, Ruis.heel(i, 2, 2) % 11 - 5, 1, 1 + i % 2, 1, Palet.AARDE[1 + i % 3])
+	var op := roundi(smoothstep(0.0, 1.0, t) * 4.5)                              # rechtop staat hij een eindje van de rand van het beeld
+	for q in v:
+		q["x"] += op
+		q["z"] -= op
 	return v.filter(func(q): return q["y"] >= 0)
 
 ## De tak die onder de neus van de loc klem zit, met blad ervoor.
@@ -253,7 +258,25 @@ static func tinus_stoel(p := {}) -> Array:
 	Vorm.bx(v, 1, 15, 1, 5, 3, 1, Palet.HOUT[2])
 	return v
 
-## De gele ballon die Ebbe laat glippen; hangt op de plek van de drie (plekken/station, ballonnen).
+## De twee ballonnen die Ebbe in zijn slurf houdt, boven zijn hoed; 4 beeldjes, ze wiegen. Voetpunt = waar hij ze vastheeft.
+static func in_slurf(p := {}) -> Art.Plaat:
+	var t := int(p.get("beeld", 0)) / 4.0 * TAU
+	var lijst: Array = []
+	var img := Image.create_empty(48, 80, false, Image.FORMAT_RGBA8)
+	for i in 2:
+		var m := Vector2([-7, 10][i] + sin(t + i * 1.7) * 2.0, [-44, -54][i] + cos(t + i * 2) * 1.2).round()
+		for j in 80:
+			var q := Vector2.ZERO.lerp(m, j / 79.0)
+			img.set_pixel(24 + roundi(q.x + sin(j / 79.0 * PI) * [3, -2][i]), 76 + roundi(q.y), Palet.STEEN[4])
+		var kl: Array = [Palet.ROZE, Palet.BLAUW][i]
+		var v: Array = []
+		Vorm.ell(v, 0, 5, 0, 3.9, 4.6, 3.9, kl[2], {"e": 2.1})
+		Vorm.ell(v, 2, 7, 0, 1.5, 1.5, 1.5, kl[0], {"e": 2.2})
+		Vorm.bx(v, 0, 0, 0, 1, 1, 1, kl[3])
+		lijst.append([Art.bak(v), int(m.x), int(m.y)])
+	return M.samen([[Art.Plaat.new(img, -24, -76), 0, 0], lijst[0], lijst[1]])
+
+## De gele ballon die Ebbe laat glippen: hij stijgt op uit zijn slurf, midden voor het perron langs.
 static func losse_ballon(p := {}) -> Art.Plaat:
 	var v: Array = []
 	Vorm.ell(v, 0, 5, 0, 3.9, 4.6, 3.9, Palet.GEEL[2], {"e": 2.1})

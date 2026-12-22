@@ -10,7 +10,7 @@ static func tabel() -> Dictionary: return M.tabel().merged({"sleeptouw": sleepto
 
 static func bouw(e) -> void:
 	var p := {"links": [-34, -4], "rechts": [40, -20], "zak": 5.0}
-	e.ding("paal", [["paal_haven", "paal", p], ["paal_haven_blad", "paal", p.merged({"blad": true})]], 79, 27, {"schaduw": ["paalvorm"]})
+	M.zet_paal(e, "paal_haven", p, 79, 27)
 	e.ding("sleeptouw", [["boot_touw", "sleeptouw", {}]], 53, 56, {"als": "gelezen_roest", "schaduw": ["sleepvorm"]})
 
 static func gegevens() -> Dictionary: return {"blok_ook": ["paal"]}

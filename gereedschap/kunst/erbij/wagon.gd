@@ -9,7 +9,34 @@ const VAST := ["wagonhuis", "wagondak", "haken"]
 const LOS := ["raam", "gordijn", "plank", "hoorntje", "bed", "spiegel", "klompje", "lamp", "deur", "naambord", "pijp", "pluim", "wiel"]
 const LAPJES := [["spoor_kaal", ["model/wagonhuis", "model/wagondak", "model/haken"] + LOS, "afl2", "wagon_komt"]]
 
-static func tabel() -> Dictionary: return {}
+const Teken := preload("res://kern/teken.gd")
+const Palet := preload("res://kern/palet.gd")
+
+static func tabel() -> Dictionary: return {"uithang": uithang}
+
+## Een houten bordje aan twee kettinkjes onder de dakrand, bij het trapje: een slak, een sok of een laars, zoals het kind de wagon noemde. beeld 1, 2: het wiegt.
+static func uithang(p := {}) -> Art.Plaat:
+	var h: Array = Palet.HOUT
+	var kl := {"r": h[5], "h": h[1], "l": h[0], "d": h[3], "k": Palet.STEEN[4], "o": Color("#6B5876"), "w": Palet.WITHOUT[0], "b": Palet.HERFST[3], "B": Palet.HERFST[4], "c": Palet.HERFST[1], "g": Palet.GEEL[1], "G": Palet.GEEL[3],
+		"m": Palet.MINT[1], "M": Palet.MINT[3], "p": Palet.ROZE[2], "a": Palet.BLAUW[2], "A": Palet.BLAUW[4], "R": Palet.ROOD[2], "D": Palet.ROOD[3]}
+	var in_: Array = {
+		"slak": ["..bbbb....o.o", ".bccccb...o.o", "bccbbccb..mmm", "bcbccbcb..mom", "bcbccbcb.mmmm", "bccbccbmmmmmM", ".bBccBmmmmmM.", "MMMMMMMMMMM.."],
+		"sok": ["....RRRRR....", "....wwwww....", "....RRRRR....", "....aaaaa....", "....wwwww....", "...aaaaaa....", "wwaaaaaaA....", "wwwaaaAA....."],
+		"laars": ["...gggggg....", "...GggggG....", "....ggggG....", "....ggggG....", "....ggggG....", "..ggggggG....", ".ggggggGG....", ".oooooooo...."]}[p.get("teken", "slak")]
+	var rij: Array = ["...k.........k...", "...k.........k...", "...k.........k...", "rrrrrrrrrrrrrrrrr", "rlllllllllllllllr"]
+	for s: String in in_:
+		var r := "rh"
+		for i in 13: r += s[i] if i < s.length() and s[i] != "." else "h"
+		rij.append(r + "hr")
+	rij.append_array(["rdddddddddddddddr", "rrrrrrrrrrrrrrrrr"])
+	var pl := Teken.vel(rij, kl, -8, 0)
+	var scheef: int = [0, 1, -1][p.get("beeld", 0)]
+	if scheef == 0: return pl
+	var img := Image.create_empty(pl.img.get_width() + 2, pl.img.get_height(), false, Image.FORMAT_RGBA8)      # het wiegt: onderaan een pixel opzij
+	for y in pl.img.get_height(): for x in pl.img.get_width():
+		var c := pl.img.get_pixel(x, y)
+		if c.a > 0.0: img.set_pixel(x + 1 + (scheef if y > 7 else 0), y, c)
+	return Art.Plaat.new(img, pl.dx - 1, pl.dy)
 
 static func _heel(e, deur: String) -> Art.Plaat:
 	var img := Image.create_empty(e.p.b, e.p.h, false, Image.FORMAT_RGBA8)
@@ -34,6 +61,9 @@ static func bouw(e) -> void:
 			e._leg("afl2", "wagon_rolt_" + k, Art.Plaat.new(pl.img, pl.dx - hoek.x, pl.dy - hoek.y), hoek, {})
 		e._leg("afl2", "leeg", Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0), hoek, {})
 		e.dingen.append({"id": "wagon_rolt", "atlas": "afl2", "plaat": "leeg", "x": W[0], "z": W[1], "y": 0, "d": 20, "ver": false, "beeld": ["leeg"], "ms": 200, "lus": false, "als": "wagon_komt"})
+	for w: String in ["slak", "sok", "laars"]:                       # welk van de drie er hangt zegt `{wagon.2#}`
+		e.ding("uithang", [["uithang_%s#0" % w, "uithang", {"teken": w}], ["uithang_%s#1" % w, "uithang", {"teken": w, "beeld": 1}], ["uithang_%s#2" % w, "uithang", {"teken": w, "beeld": 2}]], 101, 60, {"atlas": "dal", "y": 27, "d": 40, "blok": false, "schaduw": false})
+		if w != "slak": e.dingen.pop_back()
 	e.eigen("steen", ["steen_buiten"], W[0] - 27, W[1] + 2, {"y": 27, "d": 3, "als": "slot_klaar"})
 	e.eigen("blikje_plank", ["blikje_plank"], W[0] - 27, W[1] - 3, {"y": 27, "d": 3, "als": "slot_klaar"})
 	e.eigen("klusser", ["klusser#0"], 120, 60, {"y": 33, "d": 2, "als": ["en", "slot_klaar", ["niet", ["grapje", "wagon/klusser"]]]})

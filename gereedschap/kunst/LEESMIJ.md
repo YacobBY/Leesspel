@@ -147,6 +147,7 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 | `plakboek`, `plakboek_beestjes`, `plakboek_platen` | het tabje "Mijn jaar": vijf smalle tabjes, fotolijst, vakjes, losse letters, per plek een beestje in potlood en in kleur, en de vaste foto per aflevering | `onderdelen/plakboek.gd`, `plakboek_platen.gd` |
 | `kijkrond` | wat je door de kijker van Tuur ziet, 96 x 96 rond: `sterren sok pan oma zon_wacht zon_klopt zon_binnen`, `rand`, `klein/*`; onder `sterrenbeeld` de stippen en lijnen op 48 x 40 | `onderdelen/kijkrond.gd` |
 | `kikkers` | het kikkerkoor in alle standen (`boem/zit#0`, `@r` = naar rechts) en de bloempot met de helm | `onderdelen/kikkers.gd` |
+| `dek` | `dal_dek.json` (`bak.sh dek`, vier minuten; `DEK="markt molen" KUNST_HIER=ja bak.sh dek` = alleen die): per plek en jaargetijde precies waar hemel is, ook onder een slinger of tussen takken; voor het wolkendek bij grijs weer, regen en sneeuw (`Weer.dek`) | `onderdelen/dek.gd` |
 | `lijn`, `slee`, `slaap`, `koor`, `stenen` | het beeld van de speelvormen van aflevering 2 tot 6; van wie de speelvorm bouwt | `onderdelen/<naam>.gd` met de map `<naam>/` |
 | `dal`, `dal3` .. `dal6` en `afl2` .. `afl6` | wat er per aflevering op de plekken bij komt: zie onder | `erbij*.sh` |
 

@@ -119,7 +119,7 @@ json wereld erbij                                             # wat er alleen nu
     },
     "bosrand": {
       "dingen": [
-        {"id": "paal", "atlas": "afl2", "x": 50, "z": 106, "beeld": ["paal_bosrand"], "vlak": [12, 187, 22, 71]},
+        {"id": "paal", "atlas": "dal", "x": 50, "z": 106, "beeld": ["paal_bosrand"], "vlak": [12, 187, 22, 71]},
         {"id": "kuil", "atlas": "afl2", "x": 121, "z": 98, "d": -7, "beeld": ["kuil"], "vlak": [150, 280, 76, 56]},
         {"id": "kuil_b", "atlas": "afl2", "x": 70, "z": 52, "d": -7, "beeld": ["kuil_b"], "vlak": [140, 183, 76, 52]},
         {"id": "vlaggetjes", "atlas": "afl2", "x": 40, "z": 14, "y": 34, "d": 60, "beeld": ["vlaggetjes_boom"], "vlak": [91, 43, 91, 37]},
@@ -132,14 +132,14 @@ json wereld erbij                                             # wat er alleen nu
     },
     "haven": {
       "dingen": [
-        {"id": "paal", "atlas": "afl2", "x": 79, "z": 27, "beeld": ["paal_haven"], "vlak": [228, 137, 22, 71]},
+        {"id": "paal", "atlas": "dal", "x": 79, "z": 27, "beeld": ["paal_haven"], "vlak": [228, 137, 22, 71]},
         {"id": "sleeptouw", "atlas": "afl2", "x": 53, "z": 56, "beeld": ["boot_touw"], "vlak": [110, 186, 38, 30]}
       ],
       "blok": [[78, 26, 83, 30]]
     },
     "kermis": {
       "dingen": [
-        {"id": "paal", "atlas": "afl2", "x": 8, "z": 68, "beeld": ["paal_kermis"], "vlak": [15, 105, 24, 38]},
+        {"id": "paal", "atlas": "dal", "x": 8, "z": 68, "beeld": ["paal_kermis"], "vlak": [15, 105, 24, 38]},
         {"id": "hek", "atlas": "afl2", "x": 31, "z": 83, "d": -14, "beeld": ["hek"], "vlak": [5, 188, 78, 42]},
         {"id": "feestlampjes", "atlas": "afl2", "x": 21, "z": 63, "d": 60, "beeld": ["feestlampjes#0", "feestlampjes#1"], "ms": 520, "lus": true, "avond": "feestlampjes#0@avond", "vlak": [21, 90, 249, 144]}
       ]
@@ -151,15 +151,16 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "grote_hoed", "atlas": "afl2", "x": 99, "z": 66, "d": -8, "beeld": ["hoed_achter"], "vlak": [185, 250, 62, 38], "blok": [90, 57, 107, 74], "als": "niet slot_klaar"},
         {"id": "grote_hoed_voor", "atlas": "afl2", "x": 99, "z": 66, "d": 6, "beeld": ["hoed_voor"], "vlak": [185, 266, 62, 31], "als": "niet slot_klaar"},
         {"id": "brood_deur", "atlas": "afl2", "x": 14, "z": 30, "beeld": ["brood_deur"], "vlak": [81, 124, 70, 50], "als": "lot door bol en niet steen_los"},
-        {"id": "paal", "atlas": "afl2", "x": 23, "z": 7, "beeld": ["paal_markt"], "vlak": [171, 77, 22, 71]},
+        {"id": "paal", "atlas": "dal", "x": 23, "z": 7, "beeld": ["paal_markt"], "vlak": [171, 77, 22, 71]},
         {"id": "boot_stoel", "atlas": "afl2", "x": 41, "z": 85, "d": -6, "beeld": ["boot_stoel"], "vlak": [31, 208, 64, 46], "als": "wagon_er en niet tafel_klaar"},
         {"id": "boot_stoel_voor", "atlas": "afl2", "x": 41, "z": 85, "d": 6, "beeld": ["boot_stoel_voor"], "vlak": [29, 211, 60, 45], "als": "wagon_er en niet tafel_klaar"},
-        {"id": "stok_stoel", "atlas": "afl2", "x": 77, "z": 83, "d": 1, "beeld": ["stok_stoel"], "vlak": [123, 257, 36, 33], "als": "wagon_er"},
-        {"id": "krukje", "atlas": "afl2", "x": 87, "z": 54, "d": 1, "beeld": ["krukje_rem"], "vlak": [201, 240, 30, 32], "als": "wagon_er en niet tafel_klaar"},
+        {"id": "stok_stoel", "atlas": "afl2", "x": 85, "z": 75, "d": 1, "beeld": ["stok_stoel"], "vlak": [152, 257, 36, 33], "als": "wagon_er"},
+        {"id": "krukje", "atlas": "afl2", "x": 88, "z": 53, "d": 0, "beeld": ["krukje_rem"], "vlak": [205, 240, 30, 32], "als": "wagon_er en niet tafel_klaar"},
+        {"id": "hoopje", "x": 72, "z": 79, "beeld": ["hoopje#0"], "vlak": [115, 247, 44, 29], "als": "wagon_er en niet tafel_klaar"},
         {"id": "tafel_snoer_a", "atlas": "afl2", "x": 54, "z": 60, "y": 32, "d": 30, "beeld": ["tafel_snoer_a#0"], "avond": "tafel_snoer_a#0@avond", "vlak": [46, 162, 93, 25], "als": "wagon_er en niet tafel_klaar"},
         {"id": "tafel_snoer_b", "atlas": "afl2", "x": 54, "z": 60, "y": 32, "d": 30, "beeld": ["tafel_snoer_b#0"], "avond": "tafel_snoer_b#0@avond", "vlak": [138, 162, 89, 24], "als": "wagon_er en niet tafel_klaar"}
       ],
-      "staan": {"hoed": [99, 66, 3], "tafel_1": [41, 85, 0], "tafel_2": [77, 83, 1], "tafel_3": [87, 54, 3]},
+      "staan": {"hoed": [99, 66, 3], "tafel_1": [41, 85, 0], "tafel_2": [85, 75, 2], "tafel_3": [88, 53, 3, 5, 2], "tafel_dons": [65, 91, 0], "tafel_jij": [99, 111, 1]},
       "grapjes": [
         {"id": "haan", "ding": "haan", "geluid": "zwiep", "zin": "Ik wijs waar de wind was.", "doet": [{"beeld": "haan#3", "ms": 120}, {"beeld": "haan#0", "ms": 160}, {"beeld": "haan#1", "ms": 160}, {"beeld": "haan#2", "ms": 300}, {"schud": 2}], "derde_zin": "Draai mij niet om!", "derde": [{"beeld": "haan#3", "ms": 90}, {"beeld": "haan#0", "ms": 700}, {"geluid": "toeter"}, {"beeld": "haan#1", "ms": 90}, {"beeld": "haan#2", "ms": 90}, {"beeld": "haan#3", "ms": 90}, {"beeld": "haan#0", "ms": 90}, {"beeld": "haan#1", "ms": 90}, {"beeld": "haan#2", "ms": 100}, {"deeltjes": "ster"}]}
       ]
@@ -179,18 +180,19 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "spoor_leeg", "atlas": "afl2", "x": 0, "z": 0, "ver": true, "beeld": ["spoor_leeg"], "avond": "spoor_leeg@avond"},
         {"id": "boom", "atlas": "afl2", "x": 51, "z": 110, "d": -80, "beeld": ["boom_ligt"], "vlak": [0, 98, 74, 170]},
         {"id": "boom_voor", "atlas": "afl2", "x": 47, "z": 95, "d": 8, "beeld": ["boom_voor"], "vlak": [6, 216, 70, 23]},
-        {"id": "rem", "atlas": "afl2", "x": 40, "z": 61, "y": -2, "d": -13, "beeld": ["rem"], "vlak": [125, 152, 15, 13]},
-        {"id": "rem", "atlas": "afl2", "x": 40, "z": 58, "y": -2, "d": -13, "beeld": ["rem"], "vlak": [131, 149, 15, 13], "als": "trein_goed en lot opdracht terug"},
+        {"id": "rem", "atlas": "afl2", "x": 40, "z": 61, "y": -2, "d": -13, "beeld": ["rem"], "vlak": [125, 152, 15, 13], "loop": [72, 80]},
+        {"id": "rem", "atlas": "afl2", "x": 40, "z": 51, "y": -2, "d": -3, "beeld": ["rem"], "vlak": [145, 142, 15, 13], "loop": [72, 80], "als": "trein_goed en lot opdracht terug"},
         {"id": "kuiken", "atlas": "afl2", "x": 43, "z": 17, "y": 25.5, "d": 4, "beeld": ["kuiken"], "vlak": [171, 87, 27, 23]},
-        {"id": "kuiken", "atlas": "afl2", "x": 43, "z": 14, "y": 25.5, "d": 4, "beeld": ["kuiken"], "vlak": [177, 84, 27, 23], "als": "trein_goed en lot opdracht terug"},
+        {"id": "kuiken", "atlas": "afl2", "x": 43, "z": 7, "y": 25.5, "d": 14, "beeld": ["kuiken"], "vlak": [191, 77, 27, 23], "als": "trein_goed en lot opdracht terug"},
         {"id": "tafeltje", "atlas": "afl2", "x": 74, "z": 33, "beeld": ["la_dicht"], "avond": "la_dicht@avond", "vlak": [188, 160, 58, 56]},
         {"id": "stoel", "atlas": "afl2", "x": 71, "z": 53, "beeld": ["tinus_stoel"], "vlak": [160, 187, 28, 46]},
-        {"id": "losse_ballon", "atlas": "afl2", "x": 98, "z": 47, "y": 28, "d": 2, "beeld": ["leeg"]},
+        {"id": "losse_ballon", "atlas": "afl2", "x": 100, "z": 88, "y": 14, "d": 30, "beeld": ["leeg"]},
         {"id": "dop", "atlas": "afl2", "x": 148, "z": 98, "d": 6, "beeld": ["dop"], "vlak": [228, 335, 14, 12]},
         {"id": "sleep", "atlas": "afl2", "x": 40, "z": 0, "y": -2, "d": 46, "beeld": ["leeg"], "vlak": [215, 140, 0, 0]},
         {"id": "hoopje", "atlas": "dal", "x": 86, "z": 114, "beeld": ["hoopje"], "vlak": [58, 280, 44, 29]}
       ],
       "blok": [[67, 28, 81, 38]],
+      "staan": {"speler": [115, 99, 2], "maatje": [100, 120, 0], "gast2": [89, 93, 3], "boom": [72, 110, 3]},
       "uitgangen": [{"id": "wagon", "naar": "wagon", "vlak": [0, 236, 40, 52], "loop": [90, 113], "richting": "links"}],
       "grapjes": [
         {"id": "loco", "ding": "loco", "geluid": "treinfluit", "zin": "Tuut! Wie gaat er mee?", "doet": [{"beeld": "loco_terug#1", "ms": 700}, {"beeld": "loco_terug#2", "ms": 300}, {"geluid": "stoom"}, {"beeld": "loco_terug#3", "ms": 160}, {"deeltjes": "stof"}, {"hop": 4}, {"beeld": "loco_terug#1", "ms": 200}, {"beeld": "loco_terug#3", "ms": 200}, {"beeld": "loco_terug#1", "ms": 300}, {"beeld": "loco_terug#0", "ms": 100}], "derde_zin": "Kuch! Hier woon ik, hoor!", "derde": [{"beeld": "loco_terug#2", "ms": 300}, {"geluid": "schuiffluit_op"}, {"beeld": "loco_terug#4", "ms": 350}, {"schud": 1}, {"beeld": "loco_terug#5", "ms": 500}, {"schud": 2}, {"geluid": "poef"}, {"beeld": "loco_terug#7", "ms": 140}, {"deeltjes": "stof"}, {"beeld": "loco_terug#6", "ms": 1300}, {"geluid": "tjilp"}, {"beeld": "loco_terug#7", "ms": 160}, {"beeld": "loco_terug#6", "ms": 900}, {"beeld": "loco_terug#8", "ms": 260}, {"beeld": "loco_terug#0", "ms": 100}], "als": "trein_goed en lot opdracht terug"},
@@ -201,7 +203,7 @@ json wereld erbij                                             # wat er alleen nu
     },
     "vijver": {
       "dingen": [
-        {"id": "paal", "atlas": "afl2", "x": 127, "z": 68, "beeld": ["paal_vijver"], "vlak": [242, 226, 22, 71]},
+        {"id": "paal", "atlas": "dal", "x": 127, "z": 68, "beeld": ["paal_vijver"], "vlak": [242, 226, 22, 71]},
         {"id": "vlaggetjes", "atlas": "afl2", "x": 38, "z": 6, "d": 4, "beeld": ["vlaggetjes_wilg"], "vlak": [156, 70, 84, 44]}
       ]
     },
@@ -213,6 +215,7 @@ json wereld erbij                                             # wat er alleen nu
       "blok": [[97, 27, 122, 56]]
     },
     "wagon": {
+      "staan": {"speler": [96, 101, 0], "maatje": [90, 114, 0]},
       "dingen": [
         {"id": "spoor_kaal", "atlas": "afl2", "x": 0, "z": 0, "ver": true, "beeld": ["spoor_kaal"], "avond": "spoor_kaal@avond"},
         {"id": "wagon_rolt", "atlas": "afl2", "x": 61, "z": 58, "d": 20, "beeld": ["leeg"]},
@@ -220,6 +223,7 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "blikje_plank", "x": 34, "z": 55, "y": 27, "d": 3, "beeld": ["blikje_plank"]},
         {"id": "klusser", "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
         {"id": "snor", "x": 119, "z": 77, "beeld": ["snor"]},
+        {"id": "uithang", "atlas": "dal", "x": 101, "z": 60, "y": 27, "d": 40, "beeld": ["uithang_slak#0"], "ms": 520, "vlak": [209, 203, 17, 15]},
         {"id": "bladkring", "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true}
       ],
       "grapjes": [
@@ -267,14 +271,14 @@ voorwerp blikje: het blikje
   komma: Een blikje. Daar praat je mee. Als er iemand luistert.
 
 voorwerp sleuteltje: het sleuteltje | plaat sleutel_klein
-  komma: Het past nergens op. Ik pas het toch overal.
+  komma: Het past nergens op. Ik bewaar het voor later.
 
 lig stopbord lot bord
 
 # ------------------------------------------------------------------ wie waar woont (de eerste regel die klopt telt)
 
 woont flap,bol,schaap,roest,pinguin,tjilp wagon/gast | als slot_klaar en dal bord2 langs      # bij elk bezoek een ander; bovenaan, want dan is die niet ook nog thuis
-woont dons markt/gast | gesprek tafel; als aan_tafel_nu
+woont dons markt/tafel_dons | gesprek tafel; als aan_tafel_nu
 woont dons markt/gast | gesprek dons
 woont dommel markt/hoed | houding lig; gesprek tafel; als aan_tafel_nu
 woont dommel markt/hoed | houding lig; gesprek dommel; als niet slot_klaar
@@ -304,6 +308,7 @@ woont beer holleboom/gast | gesprek beer
 woont schildpad grot/gast | gesprek schildpad
 
 dracht knol | plek wagon; als dal bord2 soep; stuk pan
+dracht olifant | als ebbe_ballon; stuk ballonnen              # tot het eind van dit verhaal; daarna hangen ze weer aan het bord
 
 # ------------------------------------------------------------------ de markt: Oma Dons (H9.1, H10)
 
@@ -320,7 +325,7 @@ gesprek dons
   met steen_door -> steen
   met kaartje -> eigen
   knoop alleen
-    dons sip: Ik riep: kom eten! Nu zit ik hier alleen, kuiken.
+    dons sip: Ik riep: kom eten! Nu sta ik hier alleen, kuiken.
     dons: Iedereen hoorde iets anders. De grote hoorn is ziek.
     dons: Tinus past op de hoorn. Hij woont op het perron.
     > [wat] Wat riep je dan, oma?
@@ -328,7 +333,7 @@ gesprek dons
       geef kaartje; lees kaartje
       zet begin_klaar
       dons sip: Zo riep ik het. Maar bij Flap kwam er een stok aan.
-      dons: Lees het voor aan Ebbe, Roest en Soes. Die mis ik nog.
+      dons: Lees het voor aan Ebbe, Roest en Soes. Die weten nog niets.
       komma: Drie dieren, één kaartje. Dat wordt lopen.
       -> einde
     > [hoorn] Hoe wordt een hoorn ziek? | eens
@@ -342,10 +347,10 @@ gesprek dons
     ? bij_dons laat
       dons: Ga maar slapen, kuiken. Je wagon wacht op je.
     ? bij_dons na
-      dons blij: Wat een avond, kuiken. Flap vergat zijn stoel. Hij ligt hier nog.
+      dons blij: Wat een avond, kuiken. Flap liet zijn stoel hier. Die mag blijven.
     > [stoel] Van wie is dat kleine stoeltje? | als niet hoed_gekregen
       kleed toverhoed/blauw; zet hoed_gekregen
-      dons: Van S. De S is eraf. Die zat er al jaren op.
+      dons: Van S. De letter is eraf. Dat komt wel goed.
       dons: Er paste maar één letter op. Dus heet hij S.
       dons: Die hoed lag op de stoel van S. Neem jij hem maar.
     > [dag] Dag oma, wij gaan op pad! | sluit
@@ -357,7 +362,7 @@ gesprek dons
     dons blij: Graag, kuiken. Ik sta al sinds het ontbijt.
     -> einde
   knoop steen
-    dons: Wat een harde koek, kuiken. Geef hem maar aan Tinus.
+    dons: Zonder bril lees ik: deur. Geef hem maar aan Tinus.
     -> einde
   knoop eigen
     dons blij: Dat schreef ik zelf. Zonder bril. Knap, hè?
@@ -367,11 +372,12 @@ gesprek bril | dier dons                                      # na het bord bij 
   start als oren_gekregen -> letter
   start -> bil
   knoop bil
-    komma: Bil. Met een kale plek ervoor. En een krasje in het hout.
+    komma: Bil. Met een kale plek erin. En een krasje in het hout.
     dons schrik: Bil? Ik schreef bril! Wie heeft hem gezien?
     wacht 200
     -> oren
   knoop oren
+    komma: Er ligt iets onder het bord. Twee oortjes.
     kleed oren_mol; zet oren_gekregen
     dons: Oortjes? Die passen mij niet. Hier, kuiken.
     -> letter
@@ -384,6 +390,7 @@ gesprek bril | dier dons                                      # na het bord bij 
     > [laat] Laat maar staan, het is leuk zo.
       dal bril bil; zet letter_klaar
       komma: Goed. Het blijft bil. Ik kijk wel de andere kant op.
+      komma: En die bril? Die zit op haar kop.
       -> einde
 
 ding markt/brilbord: het bord
@@ -409,7 +416,11 @@ ding markt/brood_deur: het brood
 ding markt/paal: de paal
   tik als rijm_goed
     komma blij [a2_paal_heel]: De lijn is heel. Ik hoor Bol zuchten, heel ver weg.
-  komma: Een blad met een woord. Er staat: vanavond.
+  tik
+    komma: Een blad met een woord. Er staat: vanavond.
+    als niet blad_gelezen                                     # een keer: het is geen zoektocht
+      komma [a2_blad_laat]: Laat maar liggen. Dat woord staat al op ons kaartje.
+      zet blad_gelezen
 
 nalezen markt                                                 # het hoopje puft na elke kindzin op de markt
   toon hoopje: geluid poef, beeld hoopje#1 140, beeld hoopje#2 140, beeld hoopje#3 140, terug
@@ -451,7 +462,7 @@ gesprek dommel
     -> hub
   knoop hub
     > [lees] Soes, zal ik het kaartje lezen? | als heeft kaartje en niet gelezen_dommel; -> lees
-    > [muis] Past er nog een muis bij, Soes? | eens
+    > [muis] Is er nog plek voor een muis, Soes? | eens
       dommel: Altijd. Er is plek bij mijn kin. Kom maar.
       komma schrik: Dat vroeg ik niet! Dat vroeg jij. Ik blijf hier.
     > [dag a1_dommel_hub_k_dag] Slaap lekker, Soes! | sluit
@@ -461,7 +472,7 @@ gesprek dommel
     lees kaartje
     zet gelezen_dommel
     dommel: Eten. En een stoel. Die heb ik al.
-    dommel: Dit is geen hoed. Dit is een stoel met een rand.
+    dommel: Op de rand past een bord. Ik ben klaar.
     komma: Ik zit even heel diep in de tas.
     -> einde
   knoop zit                                                   # het bord bij een ander
@@ -480,7 +491,7 @@ gesprek olifant
   knoop tent
     olifant sip: O. Ik ben Ebbe. Ik blijf hier. Hier stoot ik niets om.
     olifant sip: Ik hoorde: kom maar. En toen hoorde ik mezelf: liever niet.
-    komma: Dat laatste zei de hoorn niet. Dat zei hij zelf.
+    komma: Dat stond vast niet op het kaartje.
     > [lees] Wacht, ik lees het echte kaartje voor. | als heeft kaartje; -> lees
     > [tent] Past een olifant wel in die tent? | eens
       olifant: Mijn hoed past erin. Ik wacht er netjes naast.
@@ -528,7 +539,11 @@ ding kermis/hek: het hek
 ding kermis/paal: de paal
   tik als rijm_goed
     komma blij [a2_paal_heel]: De lijn is heel. Ik hoor Bol zuchten, heel ver weg.
-  komma: Een blad. Er staat: neem.
+  tik
+    komma: Een blad. Er staat: neem.
+    als niet blad_gelezen                                     # een keer: het is geen zoektocht
+      komma [a2_blad_laat]: Laat maar liggen. Dat woord staat al op ons kaartje.
+      zet blad_gelezen
 
 leesding kermisbord bord: Het bord van de kermis
   - [a1_lees_kermisbord_1] De kermis is nog dicht.
@@ -558,10 +573,16 @@ gesprek roest
   knoop door                                                  # hij heeft de steen: hij luistert pas als hij zit
     roest: En die vis was zo groot als de molen. Nee, groter.
     roest: Zo groot als het dal. En toen kwam zijn broer.
-    komma: Hij haalt geen adem meer. Dat is knap, en lang.
+    komma: Hij vergeet adem te halen. En zijn net hangt zwaar.
     > [stop] Roest, mag ik ook iets zeggen? | -> einde
       roest: Zo meteen. Eerst de broer. En de oom van de broer.
       komma: Praten helpt niet. Hij praat er dwars doorheen.
+      als heeft stopbord
+        komma [a2_door_tas]: Het bord van Tinus stopt alles. Kijk eens in de tas!
+      als weet_bord en niet heeft stopbord
+        komma [a2_door_zoek]: Zoek het bord van Tinus. Daar stopt alles voor.
+      als niet weet_bord en niet heeft stopbord
+        komma [a2_door_tinus]: Tinus weet vast wat helpt. Hij woont op het perron.
   knoop zit
     lees stopbord
     geef steen_door; zet steen_los
@@ -574,6 +595,8 @@ gesprek roest
       komma [a2_steen_waar]: Een steen met een woord. Door. Waar hoort die?
     roest: Ik dacht: een platte vis. Echt waar. Bijna.
     komma [a2_steen_draag]: Wie hem draagt, gaat maar door. Nu dragen wij hem.
+    als niet weet_bord
+      komma [a2_steen_tinus]: Tinus weet vast waar hij hoort. Vraag het hem maar.
     -> einde
   knoop gat
     roest blij: Ahoi! Ik hoorde: kom, en neem een… mee.
@@ -598,7 +621,7 @@ gesprek roest
     zet gelezen_roest
     roest schrik: Een stoel? Mijn grootste stoel ligt hier. Hij drijft.
     roest: Ik sleep hem vanavond naar de put. Echt waar.
-    komma: Hij bedoelt zijn boot. Dat wordt een nat feest.
+    komma: Een stoel met een zeil. Dat wordt een nat feest.
     -> einde
   knoop zit2                                                  # het bord bij een ander
     lees stopbord
@@ -612,7 +635,11 @@ ding haven/sleeptouw: het touw
 ding haven/paal: de paal
   tik als rijm_goed
     komma blij [a2_paal_heel]: De lijn is heel. Ik hoor Bol zuchten, heel ver weg.
-  komma: Een blad. Er staat: stoel.
+  tik
+    komma: Een blad. Er staat: stoel.
+    als niet blad_gelezen                                     # een keer: het is geen zoektocht
+      komma [a2_blad_laat]: Laat maar liggen. Dat woord staat al op ons kaartje.
+      zet blad_gelezen
 
 # ------------------------------------------------------------------ het perron: Tinus en Rem (H9.3)
 
@@ -630,19 +657,19 @@ gesprek wasbeer
   met stopbord -> zit
   knoop hallo
     wasbeer blij: Welkom op het perron. Ik ben Tinus. Het is vier uur.
-    wasbeer sip: Ik zei het rijm in de hoorn. Elk woord goed. Op tijd.
+    wasbeer sip: Ik zei het rijm, op tijd: roep het zachtjes in mijn oor.
     wasbeer sip: Ik zei: door. De hoorn zei: buiten. De hoorn won.
     komma: Door! Dat rijmt. Maar raden telt niet.
     komma: Het moet er staan. Dat schrijf ik op.
     -> hub
   knoop opdracht
     ? opdracht terug
-      wasbeer blij: Ebbe wil tillen! Maar de boom zit klem onder de trein.
-      wasbeer: De trein moet een stukje terug. Zeg dat tegen de das.
+      wasbeer blij: Ebbe wil tillen! Maar de boom zit klem tegen de trein.
+      wasbeer: Hij moet een stukje terug. Zeg dat tegen Rem, in de trein.
     ? opdracht lamp
       wasbeer blij: Ebbe wil tillen! Maar het is donker onder die boom.
-      wasbeer: Eén lamp van de trein moet aan. Zeg dat tegen de das.
-    komma: Tinus praat niet met de vroege. Dus wij.
+      wasbeer: Eén lamp moet aan. Zeg dat tegen Rem, in de trein.
+    komma: Tinus praat niet met de vroege trein. Dus wij.
     wacht 200
     -> gehoord
   knoop gehoord
@@ -651,8 +678,9 @@ gesprek wasbeer
   knoop weer
     ? bij_tinus vroeg
       wasbeer [a1_wasbeer_weer_1]: Je bent twee tellen te laat. Dat geeft niets, hoor.
+      wasbeer: De boom ligt er nog. Haal jij Ebbe van de kermis?
     ? bij_tinus das
-      wasbeer: Zeg het tegen de das. Ik wacht op die van vier uur.
+      wasbeer: Zeg het tegen Rem. Ik wacht op die van vier uur.
     ? bij_tinus ebbe
       wasbeer: Ik pas op de hoorn. Tik hem gerust aan. Hij bijt niet.
     ? bij_tinus na
@@ -663,15 +691,25 @@ gesprek wasbeer
       zet weet_bord
       wasbeer: Het zat los. Vanmorgen lag het bij het spoor. Nu niet meer.
       wasbeer: Wie het vond, gaat maar door. En door. Let daar op.
-      wasbeer: Mijn bord helpt. Daar stopt alles voor. Ook de vroege.
+      wasbeer: Mijn bord helpt. Daar stopt alles voor. Ook de vroege trein.
       wasbeer sip: Maar mijn bord woei weg. Vannacht, om vier uur.
+      als heeft stopbord
+        komma: Dat bord zit al in de tas. Kijk maar!
+      als lot bord kermis en niet heeft stopbord
+        wasbeer: Het rolde naar de tent. Het is rond en rood.
+      als lot bord vijver en niet heeft stopbord
+        wasbeer: Het rolde naar het water. Het is rond en rood.
+      als lot bord moestuin en niet heeft stopbord
+        wasbeer: Het rolde naar de sla. Het is rond en rood.
+      als lot bord bosrand en niet heeft stopbord
+        wasbeer: Het rolde naar de bomen. Het is rond en rood.
     > [trein] Staat die trein hier al lang? | eens
       wasbeer: Dat is de vroege. Ik wacht op die van vier uur.
       komma: Hij kijkt er niet eens naar.
       als niet boom_op
         wasbeer: De boom moet weg. Dan zakt de hoorn weer recht.
       als niet ebbe_blij
-        wasbeer sip: Die boom tilt alleen Ebbe. Maar Ebbe komt niet.
+        wasbeer sip: Die boom tilt alleen Ebbe. Hij staat nog op de kermis.
     > [vier] Is het hier altijd vier uur? | eens
       wasbeer: Vier uur is lang. Ik ben pas bij de korst.
       komma: Een boterham van vier uur. De hele dag. Knap.
@@ -689,7 +727,7 @@ gesprek wasbeer
   knoop zit                                                   # het bord bij een ander
     lees stopbord
     geluid zucht; opdracht wasbeer zit; geluid plof
-    wasbeer: Zitten? Om vier uur zit ik. Dus nu. Goed.
+    wasbeer blij: Mijn bord! Het werkt nog. Ik zit. Houd jij het maar.
     -> einde
 
 gesprek das                                                   # een tik op het raam van de loc
@@ -697,9 +735,6 @@ gesprek das                                                   # een tik op het r
   start als trein_goed -> goed
   start als niet rem_gezien -> rem
   start -> weer
-  met stopbord -> zit
-  met blikje; als opdracht_gehoord en niet trein_goed -> lijn
-  met blikje -> weer
   knoop rem
     das: Ik heet Rem. Ik sta op de rem. Al drie jaar.
     das: Ik wacht tot iemand zegt: rijden maar.
@@ -707,9 +742,9 @@ gesprek das                                                   # een tik op het r
   knoop weer
     das: Ik hoor niets. Ik sta op de rem. Dat gaat goed.
     als niet heeft blikje
-      komma [a2_das_geen_hoorn]: Wij hebben geen hoorn. De Vliegers wel, in de boomhut.
+      komma [a2_das_lijn_hut]: De hoorn is ziek. De Vliegers hebben een lijn, in de boomhut.
     als heeft blikje en niet opdracht_gehoord
-      komma [a2_das_wat_doen]: Een blikje hebben wij. Maar wat moet de trein doen?
+      komma [a2_das_wat_doen]: Een blikje hebben wij. Maar wat moet de trein? Vraag Tinus.
     -> hub
   knoop hub
     > [hoor] Hallo Rem, hoor je mij? | als niet rem_gezien
@@ -717,9 +752,9 @@ gesprek das                                                   # een tik op het r
       das: Ik hoor niets. Praat maar in de hoorn.
       komma: Watten in zijn oren. Tegen de fluit, denk ik.
       als niet heeft blikje
-        komma [a2_das_geen_hoorn]: Wij hebben geen hoorn. De Vliegers wel, in de boomhut.
+        komma [a2_das_lijn_hut]: De hoorn is ziek. De Vliegers hebben een lijn, in de boomhut.
       als heeft blikje en niet opdracht_gehoord
-        komma [a2_das_wat_doen]: Een blikje hebben wij. Maar wat moet de trein doen?
+        komma [a2_das_wat_doen]: Een blikje hebben wij. Maar wat moet de trein? Vraag Tinus.
     > [lijn] Wij praten door de lijn, Rem! | als heeft blikje en opdracht_gehoord en niet trein_goed; -> lijn
     > [dag] Dag Rem, blijf maar lekker zitten! | sluit
       das: Zei je wat? Ik wuif maar even terug.
@@ -736,12 +771,17 @@ gesprek das                                                   # een tik op het r
   knoop rond
     das blij: Ik reed. Een heel rondje. Nu sta ik weer. Ook goed.
     -> einde
-  knoop zit                                                   # het bord bij een ander
+
+ding station/rem: het raam van de trein                        # op het ding, niet op een dier: wat je geeft moet dus ook hier staan
+  met blikje; als trein_goed
+    gesprek das goed
+  met blikje; als opdracht_gehoord
+    gesprek das lijn
+  met blikje
+    gesprek das weer
+  met stopbord
     lees stopbord
     das: Ik zit al drie jaar. Ik ben er goed in.
-    -> einde
-
-ding station/rem: de das in de trein
   tik
     gesprek das
 
@@ -780,7 +820,12 @@ ding station/hoopje: het hoopje
 ding station/boom: de boom
   tik als boom_op
     komma: Hij staat weer. Ebbe zette hem neer als een bloem.
-  komma: Zijn kruin duwt tegen de hoorn. Die kijkt nu naar de lucht.
+  tik
+    komma: Zijn kruin duwt tegen de hoorn. Die kijkt nu naar de lucht.
+    als niet ebbe_blij
+      komma: Wie tilt een boom op? Ebbe, van de kermis!
+    als ebbe_blij en niet trein_goed
+      komma: Ebbe wil hem wel tillen. Vraag Tinus maar hoe.
 
 leesding perronbord bord: Het bord op het perron
   - Wachten mag hier de hele dag.
@@ -937,6 +982,12 @@ gesprek bol
     > [stop] Stop eens even met bakken, Bol! | -> einde
       bol: Ja. Zo meteen. Na dit brood. En dat brood.
       komma: Praten helpt niet. Hij bakt er dwars doorheen.
+      als heeft stopbord
+        komma [a2_door_tas]: Het bord van Tinus stopt alles. Kijk eens in de tas!
+      als weet_bord en niet heeft stopbord
+        komma [a2_door_zoek]: Zoek het bord van Tinus. Daar stopt alles voor.
+      als niet weet_bord en niet heeft stopbord
+        komma [a2_door_tinus]: Tinus weet vast wat helpt. Hij woont op het perron.
   knoop zit
     lees stopbord
     geef steen_door; zet steen_los
@@ -949,12 +1000,14 @@ gesprek bol
       komma [a2_steen_waar]: Een steen met een woord. Door. Waar hoort die?
     bol: Hij lag bij de put. Ik dacht: een harde koek.
     komma [a2_steen_draag]: Wie hem draagt, gaat maar door. Nu dragen wij hem.
+    als niet weet_bord
+      komma [a2_steen_tinus]: Tinus weet vast waar hij hoort. Vraag het hem maar.
     -> einde
   knoop hallo
     bol blij: Bladerkoek! Met echt blad. Hij kraakt. Dat hoort.
     -> hub
   knoop weer
-    bol sip: De wind blies het meel uit mijn buidel. Nu bak ik blad.
+    bol: Er waait steeds blad in mijn deeg. Dat bak ik mee.
     -> hub
   knoop hub
     > [trein] Bak jij ook een koek voor de trein? | eens
@@ -975,12 +1028,18 @@ gesprek schaap
   met stopbord; als wolle_door -> zit
   met stopbord -> zit2
   knoop door
-    schaap: Ik brei door. De das is al bij het loket.
+    schaap: Ik brei door. Mijn das komt al tot het loket.
     schaap: Nog een eind. Dan past hij de giraf uit de trein.
     komma: Haar pennen tikken vanzelf. Er prikt iets in haar wol.
     > [stop] Leg die pennen eens neer, Wolle! | -> einde
       schaap: Zo meteen, buur. Nog één toer. En nog één.
       komma: Praten helpt niet. Zij breit er dwars doorheen.
+      als heeft stopbord
+        komma [a2_door_tas]: Het bord van Tinus stopt alles. Kijk eens in de tas!
+      als weet_bord en niet heeft stopbord
+        komma [a2_door_zoek]: Zoek het bord van Tinus. Daar stopt alles voor.
+      als niet weet_bord en niet heeft stopbord
+        komma [a2_door_tinus]: Tinus weet vast wat helpt. Hij woont op het perron.
   knoop zit
     lees stopbord
     geef steen_door; zet steen_los
@@ -993,9 +1052,11 @@ gesprek schaap
       komma [a2_steen_waar]: Een steen met een woord. Door. Waar hoort die?
     schaap: Hij lag op de trap. Ik dacht: een harde knot.
     komma [a2_steen_draag]: Wie hem draagt, gaat maar door. Nu dragen wij hem.
+    als niet weet_bord
+      komma [a2_steen_tinus]: Tinus weet vast waar hij hoort. Vraag het hem maar.
     -> einde
   knoop hallo
-    schaap blij: Dag logee! Jouw bed ligt onder de trui met zes mouwen.
+    schaap blij: Dag gast! Jouw bed ligt onder de trui met zes mouwen.
     -> hub
   knoop weer
     schaap: Sta eens stil. Ik meet je hals. Voor later.
@@ -1013,19 +1074,23 @@ gesprek schaap
     schaap: Ik zit. Breien kan ik zittend ook.
     -> einde
 
-aankomst markt | als steen_los en niet door_gezegd            # de eerste plek na de steen: wie een los rijmwoord draagt, gelooft het
+aankomst markt | als heeft steen_door en niet door_gezegd      # de eerste plek na de steen: wie een los rijmwoord draagt, gelooft het
   komma [a2_wil_door]: Ik wil door. Ik weet niet waarheen.
   zet door_gezegd
 
-aankomst post | als steen_los en niet door_gezegd
+aankomst post | als heeft steen_door en niet door_gezegd
   komma [a2_wil_door]: Ik wil door. Ik weet niet waarheen.
   zet door_gezegd
 
-aankomst vijver | als steen_los en niet door_gezegd
+aankomst vijver | als heeft steen_door en niet door_gezegd
   komma [a2_wil_door]: Ik wil door. Ik weet niet waarheen.
   zet door_gezegd
 
-aankomst strand | als steen_los en niet door_gezegd
+aankomst strand | als heeft steen_door en niet door_gezegd
+  komma [a2_wil_door]: Ik wil door. Ik weet niet waarheen.
+  zet door_gezegd
+
+aankomst station | als heeft steen_door en niet door_gezegd
   komma [a2_wil_door]: Ik wil door. Ik weet niet waarheen.
   zet door_gezegd
 
@@ -1075,7 +1140,7 @@ gesprek flap
     -> hub
   knoop hub
     > [bak] Waarom is jouw bak met stokken leeg? | eens
-      flap blij: Ik neem ze mee! Allemaal! Er stond niet welke stok.
+      flap blij: Ik neem ze mee! Allemaal! Welke stok? Dat hoorde ik niet.
     > [dag a1_flap_hub_k_dag] Dag Flap, ren maar verder! | sluit
       flap blij [a1_flap_hub_dag_1]: Doe ik! Dag! Post, post!
       -> einde
@@ -1085,7 +1150,69 @@ gesprek flap
   knoop zit                                                   # het bord bij een ander
     lees stopbord
     geluid zucht; opdracht flap zit; geluid plof
-    flap blij: Zit! Ik zit! Krijg ik nu een stok?
+    flap blij: Zit! Ik zit! Heel stil! Bijna!
+    -> einde
+
+# Bij de regel "Kom maar langs, het hele dal." staat er bij elk bezoek een ander op de stoep (`woont` zonder gesprek); hij zoekt dan zelf `gast_<figuur>`.
+
+gesprek gast_flap | dier flap
+  start eens -> een
+  start -> twee
+  knoop een
+    flap blij: Ik klopte! Hoorde jij dat? Ik hoorde het wel!
+    -> einde
+  knoop twee
+    flap blij: Kom maar langs, staat er. Dus ik kom! Alweer!
+    -> einde
+
+gesprek gast_bol | dier bol
+  start eens -> een
+  start -> twee
+  knoop een
+    bol blij: Een wagon is net een oven. Met een bed erin.
+    -> einde
+  knoop twee
+    bol: Ik ruik hier geen brood. Dat komt vast nog.
+    -> einde
+
+gesprek gast_schaap | dier schaap
+  start eens -> een
+  start -> twee
+  knoop een
+    schaap blij: Dag buur! Ik meet je wagon. Voor een das.
+    -> einde
+  knoop twee
+    schaap: Vier wielen telde ik. Dus ik brei vier sokken.
+    -> einde
+
+gesprek gast_roest | dier roest
+  start eens -> een
+  start -> twee
+  knoop een
+    roest blij: Ik ving ook eens een wagon. Met een net. Echt waar. Bijna.
+    -> einde
+  knoop twee
+    roest: Mijn boot rijdt ook wel eens. Op het gras. Echt waar.
+    -> einde
+
+gesprek gast_pinguin | dier pinguin
+  start eens -> een
+  start -> twee
+  knoop een
+    pinguin blij: Wees gegroet. Uw wagon is heerlijk. Het tocht er.
+    -> einde
+  knoop twee
+    pinguin: Ik blijf niet lang. Mijn eend wacht op zijn schaduw.
+    -> einde
+
+gesprek gast_tjilp | dier tjilp
+  start eens -> een
+  start -> twee
+  knoop een
+    tjilp blij: Ja ja! Wij vlogen hierheen. Dat was geen waaien.
+    -> einde
+  knoop twee
+    tjilp: Op jouw dak past een nest. Ja ja. Wij kijken maar.
     -> einde
 
 gesprek knol
@@ -1122,7 +1249,7 @@ gesprek pinguin
   knoop hallo
     pinguin: Wees gegroet. Mijn naam is Vries. Ik heb het warm.
     pinguin: Zo heet ik echt. Het was hier alleen nooit koud genoeg.
-    pinguin: De wind is terug. Hij overdrijft. Dat doe ik thuis ook.
+    pinguin: De wind is terug. Hij overdrijft. Thuis doet hij dat ook.
     -> hub
   knoop weer
     pinguin: Ik sta in de schaduw van een eend. Hij is te klein.
@@ -1145,7 +1272,11 @@ gesprek pinguin
 ding vijver/paal: de paal
   tik als rijm_goed
     komma blij [a2_paal_heel]: De lijn is heel. Ik hoor Bol zuchten, heel ver weg.
-  komma: Een blad. Er staat: eten.
+  tik
+    komma: Een blad. Er staat: eten.
+    als niet blad_gelezen                                     # een keer: het is geen zoektocht
+      komma [a2_blad_laat]: Laat maar liggen. Dat woord staat al op ons kaartje.
+      zet blad_gelezen
 
 gesprek kluit
   start eens -> halt
@@ -1161,17 +1292,17 @@ gesprek kluit
     -> hub
   knoop hub
     > [schat] Welke schat zoek jij dan? | eens
-      kluit: De schat. Die van de kaart. De kaart zoek ik ook nog.
+      kluit: De schat. Niet helpen, hoor. Ik vind hem zelf.
     > [rond] Zijn die ronde hoopjes van jou? | eens
       kluit schrik: Nee! Ik graaf vierkant. Met een vlag. Rond is slordig.
       komma: Vierkant van hem. Rond van iemand anders. Dat schrijf ik op.
-    > [helm] Past die helm ook op een muis? | eens
+    > [helm] Kluit, mag ik je helm eens op? | eens
       kluit: Nee. Er zit al een hoofd in. Het mijne.
     > [dag] Dag Kluit, graaf maar verder! | sluit
       kluit blij: Doe ik! Tot de schat. Of tot het eten.
       -> einde
   knoop sleutel
-    kluit blij: Een sleutel! Zonder kist. Ik schrijf: bijna.
+    kluit: Een sleutel! Die is te klein voor mijn schat.
     -> einde
   knoop zit                                                   # het bord bij een ander
     lees stopbord
@@ -1185,7 +1316,7 @@ ding bosrand/kuil: de kuil
 
 ding bosrand/kuil_b: de kuil
   tik
-    lees vlagje
+    lees vlagje_b
 
 ding bosrand/hoopje: het hoopje
   komma [a2_hoopje_nog]: Nog een hoopje. Rond, met een gat. Net als bij de put.
@@ -1193,6 +1324,10 @@ ding bosrand/hoopje: het hoopje
 leesding vlagje vlag: Het vlaggetje in de kuil
   - Hier lag geen schat.
   - Wel een lepel, dus bijna.
+
+leesding vlagje_b vlag: Het vlaggetje in de kuil
+  - Hier lag ook geen schat.
+  - Wel een laars, dus bijna.
 
 ding vuurtoren/nest: het nest
   tik
@@ -1259,12 +1394,16 @@ gesprek boom | dier olifant                                   # vanzelf na de li
   met stopbord -> zit
   knoop til
     olifant: Is dit de boom? Ik dacht dat hij groter was.
-    wacht 200; geluid boom_til; toon boom: schud 1, wacht 500, beeld boom_half 700    # regie: hij tilt hem met zijn slurf op als een wandelstok
+    loop olifant boom                                         # regie: hij gaat bij de wortels staan, slurf omhoog, en tilt hem op als een wandelstok
+    opdracht olifant buk; geluid boom_til
+    toon boom: mee, schud 1, wacht 500, schud 1, beeld boom_half 900, geluid krak, schud 1, beeld boom_staat 100, deeltjes blad
+    doe olifant juich 2600; wacht 1300
+    loop olifant gast2
     -> op
   knoop op
     zet boom_op
     olifant schrik: Sta ik nu in de weg? Met een boom?
-    komma: Nee. Jij stond vandaag goed. Twee keer al.
+    komma: Nee. Jij staat hier goed. En de boom ook.
     wacht 200; geluid hoorn_zucht; toon hoorn: schud 1, beeld hoorn_half 700   # regie: de hoorn zakt met een zucht recht
     -> recht
   knoop recht
@@ -1272,7 +1411,7 @@ gesprek boom | dier olifant                                   # vanzelf na de li
     wasbeer blij: De hoorn hangt recht! Drie tellen te laat. Dat geeft niets.
     -> baan
   knoop baan
-    olifant: Mag ik vanavond ook iets doen? Iets waarbij niets stuk kan.
+    olifant: Mag ik ook iets doen? Iets waar niets van stuk gaat.
     > [roep] Roep jij de trein om, Ebbe? | dal baan omroeper; -> omroeper
     > [draag] Draag de stoelen naar de tafel. | dal baan sjouwer; -> sjouwer
     > [houd] Houd jij alle ballonnen vast? | dal baan ballon; -> ballon
@@ -1288,7 +1427,10 @@ gesprek boom | dier olifant                                   # vanzelf na de li
     wasbeer: Een krukje. Daar zit je rechter op. Dank u.
     -> voortaan
   knoop ballon
-    toon losse_ballon: geluid schuiffluit_op, beeld losse_ballon#0, schuif -10 -50 900, beeld losse_ballon#1, schuif 14 -60 1000, beeld losse_ballon#0, schuif -8 -90 1200, weg     # hij pakt de drie ballonnen; een glipt weg en stijgt langs de klok
+    zet ebbe_ballon                                           # hij pakt de drie ballonnen aan; twee houdt hij in zijn slurf (dracht), een glipt weg en stijgt midden voor het perron langs
+    geluid plop; doe olifant blij 700; wacht 500
+    toon losse_ballon: mee, geluid schuiffluit_op, beeld losse_ballon#0, schuif 8 -46 900, beeld losse_ballon#1, schuif -14 -60 1000, beeld losse_ballon#0, schuif 10 -70 1100, beeld losse_ballon#1, schuif -10 -90 1200, weg
+    doe olifant kijk 1500; doe komma kijk 1500; wacht 1500
     olifant: Eén is weg. Twee heb ik nog. Dat is veel.
     komma: Dag ballon. Doe de groeten aan de maan.
     -> voortaan
@@ -1297,7 +1439,7 @@ gesprek boom | dier olifant                                   # vanzelf na de li
     > [ja a2_ja] Ja, zo wil ik het. | -> vast
     > [nee a2_nee] Nee, ik kies opnieuw. | -> weer_heel
   knoop weer_heel                                             # alles staat weer zoals het stond
-    toon stoel: beeld tinus_stoel; toon losse_ballon: beeld leeg
+    wis ebbe_ballon; toon stoel: beeld tinus_stoel; toon losse_ballon: beeld leeg
     -> baan
   knoop vast
     zet baan_gekozen
@@ -1323,11 +1465,12 @@ ding station/hoorn: de grote hoorn
   met steen_door; als hoorn_recht
     wasbeer: Eerst weet elke gast het. Dan pas het rijm. Zo hoort het.
     als niet gelezen_roest
-      komma: Roest weet het nog niet.
+      komma: Roest weet het nog niet. Hij is in de haven.
     anders
-      komma: Soes weet het nog niet.
+      komma: Soes weet het nog niet. Zij ligt op de markt.
   met steen_door
     komma [a2_hoorn_lucht]: Het rijm staat op de rand. Die wijst nu naar de lucht.
+    komma [a2_hoorn_boom]: De boom duwt hem scheef. Die moet eerst weg.
   tik als trein_weg
     lees hoornrijm_goed
   tik als rijm_goed
@@ -1338,8 +1481,15 @@ ding station/hoorn: de grote hoorn
   tik als niet hoorn_recht
     geluid hoorn_hapert; toon hoorn: schud 1
     komma [a2_hoorn_lucht]: Het rijm staat op de rand. Die wijst nu naar de lucht.
+    komma [a2_hoorn_boom]: De boom duwt hem scheef. Die moet eerst weg.
   tik
     lees hoornrijm
+    als heeft steen_door
+      komma: Het goede woord zit in de tas. Kijk maar!
+    als weet_bord en niet heeft steen_door
+      komma: Het goede woord is nog zoek. Wie gaat maar door?
+    als niet weet_bord en niet heeft steen_door
+      komma: Waar is het goede woord? Vraag Tinus maar.
 
 json leesdingen hoornrijm
   {"soort": "hoorn", "titel": "De grote hoorn", "steen": "laatste",
@@ -1353,9 +1503,10 @@ json leesdingen hoornrijm_goed
    "per_regel": [[["geluid", "verre_hoorn"]], [["geluid", "windvlaag"], ["toon", "hoorn", [{"deeltjes": "blad", "aantal": 12}]]]],
    "dan": "zet rijm_goed"}
 
-leesding rijden bord: In de grote hoorn | laag
+leesding rijden hoorn: In de grote hoorn | laag
   - Alles klaar, rijden maar!
     geluid treinfluit; geluid stoom
+  zet gezegd_rijden                                           # pas als het gelezen is: anders slaat de motor het vertrek over
 
 aankomst station | als rijm_goed en niet trein_weg            # wie tussendoor wegging gaat hier verder
   gesprek slot
@@ -1371,6 +1522,7 @@ aankomst wagon | als tafel_klaar en niet slot_klaar
 
 gesprek slot | dier wasbeer
   start als niet kleur_gekozen -> kleur
+  start als gezegd_rijden en niet trein_weg -> vertrek        # wie midden in het vertrek weg was ziet het nog eens
   start als niet trein_weg -> rijden
   start als niet wagon_staat -> wagon
   start als niet wagon_er -> staat
@@ -1378,15 +1530,15 @@ gesprek slot | dier wasbeer
   knoop kleur
     wasbeer blij: Ik hoor het tot in mijn pet! Elk woord kwam aan.
     dons blij: Hallo? Kuiken! Ik hoor je tot op de markt!
-    dons: Elk jaar roept iemand de kleur om. Dit jaar jij, kuiken.
-    dons: Hij blijft tot de lente.
+    dons: Het blad wacht op zijn kleur. Elk jaar roept iemand die om.
+    dons: Dit jaar jij, kuiken. Hij blijft tot de lente.
     -> kies
   knoop kies
     > [goud] Maak het dal maar goud! | dal kleur goud; -> zeker
     > [rood] Rood, dat wil ik zien! | dal kleur rood; -> zeker
     > [roze] Geef elk blad een roze kleur. | dal kleur roze; -> zeker
   knoop zeker                                                 # regie: het blad boven het perron kleurt voor
-    wasbeer: Het dal wordt {kleur}. Tot de lente. Zal ik dat omroepen?
+    wasbeer: Het dal wordt {kleur}. Tot de lente. Weet je het zeker?
     > [ja a2_ja] Ja, zo wil ik het. | -> golf
     > [nee a2_nee] Nee, ik kies opnieuw. | -> kies
   knoop golf                                                  # regie: een golf van kleur over het perron; de kaart kleurt van links naar rechts
@@ -1410,6 +1562,8 @@ gesprek slot | dier wasbeer
     kleed pet/rood aan
     komma: In de grote hoorn. Dan hoort Rem het ook.
     lees rijden
+    -> vertrek
+  knoop vertrek
     das blij: Rijden maar. Dat hoorde ik. Na drie jaar.
     wacht 200                                                 # regie: de trein rolt weg; uit de tunnel komt wagon na wagon, de giraf zwaait uit het dakluik
     geluid rem_los
@@ -1420,9 +1574,10 @@ gesprek slot | dier wasbeer
     toon wagon: mee, schuif -260 130 3300, weg
     toon loco: mee, geluid tsjoek, schuif -260 130 3300, weg
     wacht 2200
-    toon sleep: geluid karretje, beeld sleep#0 110, beeld sleep#1 110, beeld sleep#2 110, beeld sleep#3 110, beeld sleep#4 110, beeld sleep#5 110, beeld sleep#6 110, beeld sleep#7 110, beeld sleep#8 110, beeld sleep#9 110, beeld sleep#10 110, beeld sleep#11 110, beeld sleep#12 110, beeld sleep#13 110, beeld sleep#14 110, beeld sleep#15 110, beeld sleep#16 110, beeld sleep_wuift#0 320, beeld sleep_wuift#1 320, beeld sleep_wuift#0 320, beeld sleep_wuift#1 320
+    toon sleep: mee, geluid karretje, beeld sleep#0 110, beeld sleep#1 110, beeld sleep#2 110, beeld sleep#3 110, beeld sleep#4 110, beeld sleep#5 110, beeld sleep#6 110, beeld sleep#7 110, beeld sleep#8 110, beeld sleep#9 110, beeld sleep#10 110, beeld sleep#11 110, beeld sleep#12 110, beeld sleep#13 110, beeld sleep#14 110, beeld sleep#15 110, beeld sleep#16 110, beeld sleep_wuift#0 320, beeld sleep_wuift#1 320, beeld sleep_wuift#0 320, beeld sleep_wuift#1 320, beeld sleep_wuift#0 320, beeld sleep_wuift#1 320, beeld sleep_wuift#0 320, beeld sleep_wuift#1 320
     wasbeer: Daar gaat de vroege. Hij was nog op tijd ook.
-    wacht 200
+    komma: Achter hem rijdt er nog een. Die van vier uur, denk ik.
+    wacht 1200
     -> weg
   knoop weg
     zet trein_weg; ga wagon speler
@@ -1437,12 +1592,12 @@ gesprek slot | dier wasbeer
     zet wagon_staat
     wasbeer: Die hing er altijd al achter.
     wasbeer: Hij is van niemand. Dus hij is van jou.
-    komma: Een wagon. Van ons. Hij rijdt niet. Dat lijkt me veilig.
-    wasbeer: Hij vertrekt nooit. Hij is dus altijd op tijd.
-    wacht 300
-    -> avond
+    > [mijn] Is die wagon echt van mij? | -> avond
+      wasbeer: Echt. Hij vertrekt nooit. Hij is dus altijd op tijd.
+      komma: Hij rijdt niet. Dat lijkt me veilig.
   knoop avond
-    zet wagon_er; ga markt speler                             # de aankomst daar zet iedereen aan tafel
+    wacht 300
+    zet wagon_er; ga markt tafel_jij                             # de aankomst daar zet iedereen aan tafel
     -> einde
   knoop straks
     wasbeer: De tafel staat klaar, buur. Om de put. Ga maar gauw.
@@ -1451,12 +1606,12 @@ gesprek slot | dier wasbeer
 # ------------------------------------------------------------------ aan tafel (H9.7): vorm 3, andersom
 
 gesprek tafel | dier dons
+  start als stoelen_gezien -> stil
   start -> stoelen
   knoop stoelen
-    dons blij: Iedereen is er! En elk heeft een stoel. Min of meer.
+    dons blij: Iedereen is er! En ieder heeft een stoel. Min of meer.
     roest: Dit is mijn grootste stoel. Hij lekt een beetje.
     flap blij: Mijn stoel is een stok! Ik zit! Ik val! Ik zit!
-    komma: Zo zit iedereen vooraan.
     ? dal.baan omroeper
       dommel: Ebbe riep mij wakker. Van het perron. Knap ver.
     ? dal.baan sjouwer
@@ -1471,7 +1626,11 @@ gesprek tafel | dier dons
       dons: De taart van Bol staat binnen. Daar valt niets meer om.
     ? anders
     muziek stoomwals
-    -> nacht
+    zet stoelen_gezien
+    -> stil
+  knoop stil                                                  # regie: zij kijkt de tafel rond, en dan even nergens naar
+    doe dons kijk 1400
+    > [stil] Oma, waarom ben je zo stil? | -> nacht
   knoop nacht
     dons: Vannacht, in de storm, kwam er een zin door de lijn.
     dons: Van heel ver. Drie van jullie hoorden hem. Wat zei hij?
@@ -1495,7 +1654,7 @@ gesprek tafel | dier dons
       olifant [a2_nacht_olifant]: Lees nog eens iets voor, maar liever niet.
       flap [a2_nacht_flap]: Lees nog eens een stok voor.
       roest [a2_nacht_roest]: Lees nog eens iets voor, tot aan de maan.
-    komma: Elk maakt er iets van. Wat was de echte zin?
+    komma: Ieder maakt er iets van. Wat was de echte zin?
     > [echt] Lees nog eens iets voor.
       dons denkt: Lees nog eens iets voor. Wie vroeg dat?
       komma: Niemand hier. Ze schudden allemaal van nee.
@@ -1541,7 +1700,7 @@ gesprek ochtend | dier wasbeer
   knoop naam                                                  # regie: Tinus verft; het naambord glinstert
     zet naam_gekozen
     toon naambord: geluid kwast, schud 2, wacht 700, geluid tover
-    wasbeer blij: {wagon} vertrekt nooit. Hij is heel stipt.
+    wasbeer blij: {wagon}. Het staat erop. Nog nat. Niet aaien.
     -> plank
   knoop plank
     neem steen_buiten; neem blikje; zet op_plank; geluid steen
@@ -1554,7 +1713,7 @@ gesprek ochtend | dier wasbeer
   knoop regel
     > [soep] Wie soep wil, roept maar door het dal. | dal bord2 soep; -> soep
     > [langs] Kom maar langs, het hele dal. | dal bord2 langs; -> langs
-    > [blad] Het blad danst hier als op een bal. | dal bord2 blad; -> dans
+    > [blad] Het blad danst hier als op een bal. | dal bord2 blad; zet blad_danst; -> dans
   knoop soep                                                  # Knol komt aanlopen met een pan
     loop knol gast; draag knol pan
     knol blij: Soep! Soep! Ik riep het. En hier is mijn pan!
@@ -1570,7 +1729,7 @@ gesprek ochtend | dier wasbeer
   knoop zo
     komma: Zo blijft het. Elke dag. Goed?
     > [ja a2_ja] Ja, zo wil ik het. | -> klaar
-    > [nee a2_nee] Nee, ik kies opnieuw. | loop knol weg; loop flap weg; -> regel
+    > [nee a2_nee] Nee, ik kies opnieuw. | wis blad_danst; loop knol weg; loop flap weg; -> regel
   knoop klaar
     zet regel_gekozen; staart blad_{kleur#}; foto 1
     -> klusser
@@ -1624,7 +1783,7 @@ ding wagon/deur: de deur
   komma: Onze deur. Hij is {kleur}. Net als het hele dal.
 
 ding wagon/hoopje: het hoopje
-  komma [a2_hoopje_nog]: Nog een hoopje. Rond, met een gat. Net als bij de put.
+  komma: Wij wonen hier één nacht. Er ligt al een hoopje.
 
 ding wagon/klusser: de klusser                                # zijn grapje speelt eerst: hij schrikt, zijn snor laat los, hij zakt in zijn gat
   tik
@@ -1804,7 +1963,7 @@ toestand station/dop dop
 toestand station/loco loco_terug | als trein_goed en lot opdracht terug           # zes pixels terug
 toestand station/wagon wagon_terug | als trein_goed en lot opdracht terug
 toestand station/rook rook_terug | lus; als trein_goed en lot opdracht terug
-toestand station/ballonnen ballonnen_twee | lus; als dal baan ballon en hoorn_recht
+toestand station/ballonnen "" | als ebbe_ballon
 toestand station/ballonnen ballonnen | lus
 toestand station/stoel tinus_stoel_kaal | als dal baan sjouwer en baan_gekozen
 toestand station/stoel tinus_stoel
@@ -1860,10 +2019,12 @@ toestand wagon/klusser "" | als niet regel_gekozen of klusser_weg
 toestand wagon/klusser klusser#0
 toestand wagon/snor "" | als niet klusser_weg of snor_gepakt
 toestand wagon/snor snor
-toestand wagon/bladkring bladkring | lus; als naam_gekozen en dal bord2 blad
+toestand wagon/bladkring bladkring | lus; als blad_danst
 toestand wagon/bladkring ""
 toestand wagon/naambord naambord | lus; als naam_gekozen
 toestand wagon/naambord naambord_leeg
+toestand wagon/uithang uithang_{wagon.2#} | lus; als naam_gekozen      # een slak, een sok of een laars
+toestand wagon/uithang ""
 toestand wagon/bord_a bord_a | als regel_gekozen
 toestand wagon/deur deur_{kleur#}
 toestand wagon/raam raam_avond | als wagon_er en niet tafel_klaar
@@ -1872,9 +2033,9 @@ toestand wagon/raam raam_dag
 # ------------------------------------------------------------------ hints: wat, waar, hoe
 
 hint h_begin | als niet begin_klaar; dringend
-  komma denkt: Oma Dons zit alleen. Vraag wat ze riep.
-  komma: Zij zit bij de put, op de markt.
-  komma: Tik op Oma Dons en kies het eerste kaartje.
+  komma denkt: Oma Dons is alleen. Vraag wat ze riep.
+  komma: Zij staat bij de put, op de markt.
+  komma: Tik op Oma Dons en vraag: wat riep je dan?
 
 hint h_hoorn | als hoorn_recht en gasten_er en heeft steen_door; dringend
   komma denkt: De hoorn hangt recht. Nu het goede woord.
@@ -1974,7 +2135,7 @@ doel begin: Vraag Oma Dons wat ze riep. | als altijd; klaar begin_klaar
 doel ebbe: Lees het kaartje voor aan Ebbe. | als begin_klaar; klaar ebbe_blij
 doel roest: Lees het kaartje voor aan Roest. | als begin_klaar; klaar gelezen_roest
 doel soes: Lees het kaartje voor aan Soes. | als begin_klaar; klaar gelezen_dommel
-doel woord: Vraag Tinus naar het woord. | als begin_klaar; klaar weet_bord of steen_los
+doel woord: Vraag Tinus naar het goede woord. | als begin_klaar; klaar weet_bord of steen_los
 doel bord: Zoek het bord van Tinus. | als weet_bord; klaar heeft stopbord of steen_los
 doel steen: Zoek wie maar niet ophoudt. | als weet_bord; klaar steen_los
 doel blik: Leer de lijn bij Tjilp. | als rem_gezien; klaar lijn_geleerd
@@ -2078,9 +2239,10 @@ grapje bakkerij/oven: Pff. Buiten waait het. Ik blijf binnen.
 grapje post/slurper: Slurp! Een blad. Bah, geen brief.
 grapje post/pakje: Mag ik er al uit? Nee? Waait het nog?
 grapje zolder/spin: Ik brei acht sokken. Het tocht aan al mijn tenen.
-grapje vijver/eend: Kwak! De wind blies mijn visje weg.
+grapje vijver/eend: Kwak! De wind blies mij bijna om.
 grapje vijver/stronk: Ik ben een boom.
   derde: Goed. Ik ben een egel. Niet verder zeggen.
+grapje openplek/stam: Eén sok van mij is nu een zeil. Kijk maar!
 grapje haven/laars: Bezet! Ik woon hier. Ook als het stormt.
 grapje haven/ton: Ik ben maar een ton, hoor! Een natte ton.
 grapje moestuin/pompoen: Burp! Pardon. Dat was een blad.

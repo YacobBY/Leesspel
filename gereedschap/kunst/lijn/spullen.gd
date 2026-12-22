@@ -76,12 +76,7 @@ static func _lijn(uit: Dictionary) -> void:
 	var t := Penseel.new(18, 20)                                        # hier kan iemand staan
 	t.vh([[5, 2], [13, 2], [13, 9], [17, 9], [9, 18], [1, 9], [5, 9]], Palet.GEEL, {"toon": 2})
 	uit["pijl"] = _mid(t)
-	for k in 3:                                                         # de zin onderweg: een warme druppel licht
-		t = Penseel.new(24, 20)
-		var r: Vector2 = [Vector2(7.4, 5.4), Vector2(6.4, 6.2), Vector2(8.2, 4.8)][k]
-		t.ov(12, 10, r.x, r.y, [Palet.GEEL[0], Palet.GEEL[1], Palet.GEEL[2], Palet.GEEL[3], Palet.GEEL[4]], {"bol": true, "toon": 1})
-		t.ov(12 + r.x * 0.35, 10 - r.y * 0.35, 1.8, 1.3, [Color.WHITE, Color.WHITE, Color.WHITE], {"lijn": false, "glad": true})
-		uit["bobbel/%d" % k] = _mid(t)
+	for k in 3: uit["bobbel/%d" % k] = _zin(k)
 	for k in 3:                                                         # het blad waar een woord op valt
 		t = Penseel.new(76, 36)
 		var h: float = [-7.0, 5.0, 0.0][k]
@@ -94,6 +89,21 @@ static func _lijn(uit: Dictionary) -> void:
 		t.st(om.call([[70, 18], [75, 15]]), 2.0, Palet.HOUT, {"toon": 4})
 		for s: Array in [[[10, 18], [18, 12]], [[10, 18], [18, 24]], [[62, 18], [55, 11]], [[62, 18], [55, 25]]]: t.st(om.call(s), 1.0, [rij[3], rij[3], rij[3]], {"lijn": false, "glad": true, "op": true})
 		uit["woordblad/%d" % k] = _mid(t)
+
+## De zin onderweg: een wit kaartje met twee regels letters, een dikke donkere rand en twee vleugeltjes die slaan. Zo zie je hem op goud, groen en roze blad.
+static func _zin(k: int) -> Art.Plaat:
+	var kl := {"o": INKT, "w": Color("#FFFDF6"), "c": Color("#F3E6D2"), "t": INKT.lerp(Color.WHITE, 0.18), "g": Palet.GEEL[1], "G": Palet.GEEL[2], "b": Palet.BLAUW[0], "B": Palet.BLAUW[1]}
+	var vleugel: Array = [
+		["......", "......", "......", "......", "..oooo", ".obbbo", "obBBbo", "oBBbbo", ".ooobo", "...ooo"],
+		["......", "...oo.", "..obbo", ".obBbo", ".obBbo", "..obbo", "...obo", "....oo", "......", "......"],
+		["..oo..", ".obbo.", ".obBbo", ".obBbo", "..obBo", "..obbo", "...obo", "....oo", "......", "......"]][k]
+	var lijf := [".oooooooooooooooo.", "owwwwwwwwwwwwwwwwo", "owwwwwwwwwwwwwwwwo", "owttttwtttwttttwwo", "owttttwtttwttttwwo", "owwwwwwwwwwwwwwwwo", "owtttwtttttwwwwwwo", "owtttwtttttwwwwwwo", "owwwwwwwwwwwwwwwwo", "occcccccccccccccco", ".oooooooooooooooo."]
+	var rij: Array = []
+	for y in 14:
+		var v: String = vleugel[y - 1] if y >= 1 and y < 11 else "......"
+		var m: String = lijf[y - 2] if y >= 2 and y < 13 else ".................."
+		rij.append(v + m + v.reverse())
+	return Teken.vel(rij, kl, -15, -8)
 
 ## Een paal van de lijn: hoog, met een rond plankje om op te zitten en een koperen hoorntje eronder. Voetpunt onder; het plankje ligt 72 px hoger.
 static func _paal() -> Array:

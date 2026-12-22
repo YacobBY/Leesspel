@@ -108,10 +108,12 @@ func bouw() -> void:
 	ding("doos", "doos", v.x, v.y, 1, {"als": "doos_dicht"})
 	beeldje("doos_half", "doos", {"open": 1})
 	beeldje("doos_open", "doos", {"open": 2})
+	beeldje("doos_leeg", "doos", {"open": 2, "leeg": true})
 	v = voxel(78, 206)
 	zet("schep", v.x, v.y, {"blok": false, "los": false})
 	v = voxel(239, 331)
-	ding("kap_los", "kap_los", v.x, v.y, 5, {"lus": false, "blok": false})
+	ding("kap_los", "kap_los", v.x, v.y, 5, {"lus": false, "blok": false, "schaduw": false})
+	for k in 6: beeldje("kap_val#%d" % k, "kap_val", {"beeld": k})
 	for k in 2: beeldje("kap_staat#%d" % k, "kap_staat", {"beeld": k})
 	for k in 2: beeldje("kap_licht#%d" % k, "kap_staat", {"beeld": k, "licht": true})
 	# --- kaarsen: in de schemer zijn ze uit

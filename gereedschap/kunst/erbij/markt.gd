@@ -26,7 +26,7 @@ static func bouw(e) -> void:
 	e.ding("grote_hoed", [["hoed_achter", "hoedrand", {"kant": 0}]], 99, 66, {"d": -8, "wanneer": ["niet", "slot_klaar"]})
 	e.ding("grote_hoed_voor", [["hoed_voor", "hoedrand", {"kant": 1}]], 99, 66, {"d": 6, "schaduw": false, "wanneer": ["niet", "slot_klaar"]})
 	e.ding("brood_deur", [["brood_deur", "broden", {}]], 14, 30, {"als": ["en", ["lot", "door", "bol"], ["niet", "steen_los"]]})
-	e.ding("paal", [["paal_markt", "paal", {"links": [-60, -30], "rechts": [24, -14]}], ["paal_markt_blad", "paal", {"links": [-60, -30], "rechts": [24, -14], "blad": true}]], 23, 7, {"schaduw": ["paalvorm"]})
+	M.zet_paal(e, "paal_markt", {"links": [-60, -30], "rechts": [24, -14]}, 23, 7)
 	# 's avonds aan tafel
 	e.ding("boot_stoel", [["boot_stoel", "boot_stoel", {"kant": 0}]], 41, 85, {"d": -6, "als": "aan_tafel"})
 	e.ding("boot_stoel_voor", [["boot_stoel_voor", "boot_stoel", {"kant": 1}]], 41, 85, {"d": 6, "als": "aan_tafel", "schaduw": false})

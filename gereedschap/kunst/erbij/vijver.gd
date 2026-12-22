@@ -8,7 +8,7 @@ static func tabel() -> Dictionary: return M.tabel()
 
 static func bouw(e) -> void:
 	var p := {"links": [-34, -20], "rechts": [24, -10], "zak": 9.0}
-	e.ding("paal", [["paal_vijver", "paal", p], ["paal_vijver_blad", "paal", p.merged({"blad": true})]], 127, 68, {"schaduw": ["paalvorm"]})
+	M.zet_paal(e, "paal_vijver", p, 127, 68)
 	e.ding("vlaggetjes", [["vlaggetjes_wilg", "vlagsnoer", {"punten": [[-43, -44], [-20, -70], [12, -62], [40, -34]], "zak": 9.0}]], 38, 6, {"d": 4, "schaduw": false})
 
 static func gegevens() -> Dictionary: return {}

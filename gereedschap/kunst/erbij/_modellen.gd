@@ -58,6 +58,13 @@ static func paal(p := {}) -> Art.Plaat:
 	if p.get("blad", false): lijst.append([blad(), 10, 4])
 	return samen(lijst)
 
+## Een paal van de lijn. Hij blijft staan (atlas dal, elk jaargetijde); het blad met een woord ligt er alleen in aflevering 2 (afl2).
+static func zet_paal(e, naam: String, p: Dictionary, x: float, z: float, met_blad := true) -> void:
+	if met_blad:
+		e.ding("paal", [[naam + "_blad", "paal", p.merged({"blad": true})]], x, z, {"schaduw": ["paalvorm"]})
+		e.dingen.pop_back()
+	e.ding("paal", [[naam, "paal", p]], x, z, {"atlas": "dal", "schaduw": ["paalvorm"]})
+
 static func paalvorm(_p := {}) -> Array:
 	var v: Array = []
 	var h := 31

@@ -24,6 +24,8 @@ alle() { find "$HIER/erbij5" -maxdepth 1 -name '[!_]*.gd' -printf '%f\n' | sed '
 pak() {
 	exec 9>"$KLAD/slot"; flock 9
 	draai bak pak5 "$KLAD/los" "$KLAD/uit"
+	# De envelop op het hoofd van Oma Dons (dracht brief_kop) is het beeldje van de brief die valt.
+	python3 -c 'import json, sys; p = sys.argv[1]; d = json.load(open(p)); d["platen"]["dracht/brief_kop"] = {**d["platen"]["brief_valt#0"], "dx": -13, "dy": -17}; open(p, "w").write("{\n \"platen\":{\n" + ",\n".join("  %s:%s" % (json.dumps(k), json.dumps(v, separators=(",", ":"))) for k, v in sorted(d["platen"].items())) + "\n }\n}\n")' "$KLAD/uit/afl5.json"
 	for f in dal5.png dal5.json dal5_herfst.png dal5_winter.png dal5_lente.png afl5.png afl5.json; do zet "$KLAD/uit/$f" "$WORTEL/spel/beeld/$f"; done
 	node "$HIER/erbij5/keur.mjs" json "$KLAD/uit" "$HIER/erbij5/erbij5.json"
 	exec 9>&-

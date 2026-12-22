@@ -44,6 +44,7 @@ var zonder_dingen: Array = []    ## ids van dingen die er even niet zijn: geen s
 
 var _kl := PackedInt32Array()
 var _laag := PackedByteArray()
+var wolken_ver := {}              ## pixels van verte("wolken..."): geen lucht, wel hemel (onderdelen/dek.gd)
 var _voor: Image = null
 var _x0 := 0
 var _z0 := 0
@@ -257,6 +258,8 @@ func verte(naam: String, voet: int, hoog: int, opties := {}) -> void:
 			if c < 0: continue
 			_kl[py * b + x] = _meng(c, nk, nevel) if nevel > 0.0 and not (avond and gloed.has(c)) else c
 			_laag[py * b + x] = VERTE
+			if naam.begins_with("wolken"): wolken_ver[py * b + x] = true
+			elif not wolken_ver.is_empty(): wolken_ver.erase(py * b + x)
 
 # ------------------------------------------------------------------ grond
 

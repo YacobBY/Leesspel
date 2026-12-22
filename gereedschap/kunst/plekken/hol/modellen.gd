@@ -26,7 +26,7 @@ const LEVEND := ["damp", "stofjes"]
 static func tabel() -> Dictionary:
 	return {"kast": kast, "haak": haak, "planken": planken, "bezem": bezem, "mooiste": mooiste, "tekening": tekening, "kaarsnis": kaarsnis, "kaars": kaars, "blikje": blikje,
 		"putwand": putwand, "gat_dak": gat_dak, "stronktafel": stronktafel, "theepot": theepot, "kopje": kopje, "plankje": plankje, "bed": bed, "zak": zak, "doos": doos,
-		"schep": schep, "kap_los": kap_los, "kap_staat": kap_staat, "stofjes": stofjes, "aardrand": aardrand,
+		"schep": schep, "kap_los": kap_los, "kap_val": kap_val, "kap_staat": kap_staat, "stofjes": stofjes, "aardrand": aardrand,
 		"niets": func(_p := {}) -> Art.Plaat: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)}
 
 static func _plaat(t: Penseel, dx: int, dy: int, omlijn := true) -> Art.Plaat:
@@ -619,7 +619,7 @@ static func zak(p := {}) -> Array:
 			if posmod(int(q["z"]) * 3 + int(q["y"]), 8) != 2: q["k"] = Palet.GROT[4]
 	return v
 
-## De doos met het slot, zo groot als Komma. open: 0 dicht, 1 op een kier, 2 open: een stapel dichte brieven met rode zegels.
+## De doos met het slot, zo groot als Komma. open: 0 dicht, 1 op een kier, 2 open: een stapel dichte brieven met rode zegels. leeg: open, en alle brieven zijn eruit.
 static func doos(p := {}) -> Array:
 	const A := 5
 	const B := 7
@@ -635,7 +635,11 @@ static func doos(p := {}) -> Array:
 				if (absi(x) == A and absi(z) == B) or y == Y - 1: c = h[4]
 				if (absi(z) == 4 and absi(x) == A) or (absi(x) == 2 and absi(z) == B): c = Palet.STEEN[4]
 				v.append({"x": x, "y": y, "z": z, "k": c})
-	if open > 0:
+	if open > 0 and p.get("leeg", false):                         # de binnenkant is donker, met een lapje op de bodem
+		for q in v: if absi(q["x"]) != A and absi(q["z"]) != B: q["k"] = Palet.HOUT[6] if (q["x"] + q["z"]) % 2 else Palet.HOUT[5]
+		Vorm.bx(v, -3, 1, -4, 6, 1, 8, Palet.BLAUW[1])
+		for z in [-4, -1, 2]: Vorm.bx(v, -3, 1, z, 6, 1, 1, WIT[1])
+	elif open > 0:
 		for i in 6: Vorm.bx(v, -4 + i % 2, 1 + i, -6 + (i * 5) % 4, 7, 1, 8, WIT[0] if i % 2 else WIT[2])
 		if open == 2:
 			for q in [[-4, 7, -6], [-3, 8, -1]]:
@@ -696,8 +700,40 @@ static func kap_staat(p := {}) -> Array:
 	Helm.vox(v, 0, 20 + k, 0, 5.0)
 	return v
 
+## De schaduw van de kap zit in zijn eigen plaatje: zolang de mol hem op heeft ligt er niets op de vloer. (px, py) vanaf het voetpunt.
+static func _met_schaduw(v: Array, px: float, py: float, r: Vector2) -> Art.Plaat:
+	var img := Image.create_empty(int(r.x) * 2 + 2, int(r.y) * 2 + 2, false, Image.FORMAT_RGBA8)
+	for y in img.get_height(): for x in img.get_width(): if ((Vector2(x + 0.5, y + 0.5) - r - Vector2.ONE) / r).length() < 1.0: img.set_pixel(x, y, Color(0.07, 0.07, 0.27, 0.24))
+	return samen([[Art.Plaat.new(img, -int(r.x) - 1, -int(r.y) - 1), roundi(px), roundi(py)], [Art.bak(v), 0, 0]])
+
+## De kap valt van zijn kop: hij wipt op, kantelt, glijdt van hem af en stuitert een keer. Het voetpunt is dat van `kap_los`, waar hij blijft liggen; de mol staat dan 45 px links en 28 px hoger (staplek `naast`).
+static func kap_val(p := {}) -> Art.Plaat:
+	const BAAN := [[-22, 3, -5, 0.0], [-22, 13, -5, 0.15], [-18, 18, -5, 0.5], [-11, 12, -5, 0.95], [-3, 0, -5, 1.4], [0, 5, -5, 0.75]]
+	var b: Array = BAAN[int(p.get("beeld", 0))]
+	var w: Array = []
+	_kap(w, 0, 17, 9.4, 4.8)
+	var v := _gekanteld(w, b[3], Vector3i(b[0], b[1], b[2]))
+	return _met_schaduw(v, (b[0] - b[2] - 5) * 2.0 - 3.0, b[0] + b[2] + 6.0, Vector2(17, 7) * (1.0 - b[1] * 0.02))
+
+static func _gekanteld(w: Array, hoek: float, op: Vector3i) -> Array:
+	var gezien := {}
+	var laag := 999
+	for q in w:
+		for h: float in [0.0, 0.5]:
+			var d := Vector2(q["z"] + h, q["y"]).rotated(-hoek)
+			var s := Vector3i(q["x"], roundi(d.y), roundi(d.x))
+			if gezien.has(s): continue
+			gezien[s] = q["k"]
+			laag = mini(laag, s.y)
+	var v: Array = []
+	for s: Vector3i in gezien: v.append({"x": s.x + op.x, "y": s.y - laag + op.y, "z": s.z + op.z, "k": gezien[s]})
+	return v
+
 ## De kap op de vloer. 0 ligt scheef, 1 en 2 hij wipt op, 3 en 4 Komma zit eronder: twee pootjes en een staart.
-static func kap_los(p := {}) -> Array:
+static func kap_los(p := {}) -> Art.Plaat:
+	return _met_schaduw(_kap_ligt(p), 0.0, 2.0, Vector2(21, 9))
+
+static func _kap_ligt(p := {}) -> Array:
 	var v: Array = []
 	var k := int(p.get("beeld", 0))
 	if k >= 3:
@@ -709,18 +745,7 @@ static func kap_los(p := {}) -> Array:
 	var w: Array = []
 	_kap(w, 0, 17, 9.4, 4.8)
 	if k == 2: return w.map(func(q): return {"x": q["x"], "y": q["y"] + 3, "z": q["z"], "k": q["k"]})
-	var hoek := 1.12 if k == 0 else 0.6                       # gekanteld, op zijn rand
-	var gezien := {}
-	var laag := 999
-	for q in w:
-		for h: float in [0.0, 0.5]:
-			var d := Vector2(q["z"] + h, q["y"]).rotated(-hoek)
-			var s := Vector3i(q["x"], roundi(d.y), roundi(d.x))
-			if gezien.has(s): continue
-			gezien[s] = q["k"]
-			laag = mini(laag, s.y)
-	for s: Vector3i in gezien: v.append({"x": s.x, "y": s.y - laag, "z": s.z - 5, "k": gezien[s]})
-	return v
+	return _gekanteld(w, 1.12 if k == 0 else 0.6, Vector3i(0, 0, -5))                       # op zijn rand
 
 ## Stofjes in de straal, 4 beeldjes. Voetpunt = het gat in het dak.
 static func stofjes(p := {}) -> Art.Plaat:

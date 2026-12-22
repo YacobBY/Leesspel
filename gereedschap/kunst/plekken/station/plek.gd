@@ -109,12 +109,13 @@ func bouw() -> void:
 	_gloed("klok", "klokplaat", {"beeld": 0}, Vector3(13, 40, 36))
 	_gloed("loco", "loco", {"beeld": 0}, Vector3(X, 89, 12))
 	_gloed("wagon", "wagon", {"beeld": 0, "nacht": true}, Vector3.ZERO)
-	for n in ["loco#0", "wagon#0"]: verschoven(n.replace("#", "_terug#") + "@avond", n + "@avond", Vector2i(6, -3))
+	for n in ["loco#0", "wagon#0"]: verschoven(n.replace("#", "_terug#") + "@avond", n + "@avond", TERUG)
 
-## De trein een stukje terug, 6 pixels naar de tunnel: loco_terug#0.., wagon_terug#0.. en rook_terug#0.. zijn dezelfde platen, verschoven (aflevering 2).
+const TERUG := Vector2i(20, -10)
+## De trein een stukje terug, 20 pixels naar de tunnel: loco_terug#0.., wagon_terug#0.. en rook_terug#0.. zijn dezelfde platen, verschoven (aflevering 2).
 func _terug() -> void:
 	for n: String in platen.keys():
-		if n.get_slice("#", 0) in ["loco", "wagon", "rook"]: verschoven(n.replace("#", "_terug#"), n, Vector2i(6, -3))
+		if n.get_slice("#", 0) in ["loco", "wagon", "rook"]: verschoven(n.replace("#", "_terug#"), n, TERUG)
 
 func _bij(px: float, py: float) -> Vector2: return voxel(px, py)
 

@@ -1,13 +1,22 @@
 {"dal": {
   "bosrand": {
    "dingen": [
+    {"id":"paal","atlas":"dal","plaat":"paal_bosrand","x":50,"z":106,"y":0,"d":0,"ver":false,"beeld":["paal_bosrand"],"ms":200,"lus":false,"vlak":[12,187,22,71]},
     {"id":"hoopje","atlas":"dal","plaat":"hoopje","x":110,"z":125,"y":0,"d":0,"ver":false,"beeld":["hoopje"],"ms":140,"lus":false,"vlak":[84,315,44,29]}],
    "blok": [[105,120,115,130]]},
+  "haven": {
+   "dingen": [
+    {"id":"paal","atlas":"dal","plaat":"paal_haven","x":79,"z":27,"y":0,"d":0,"ver":false,"beeld":["paal_haven"],"ms":200,"lus":false,"vlak":[228,137,22,71]}],
+   "blok": [[78,26,83,30]]},
+  "kermis": {
+   "dingen": [
+    {"id":"paal","atlas":"dal","plaat":"paal_kermis","x":8,"z":68,"y":0,"d":0,"ver":false,"beeld":["paal_kermis"],"ms":200,"lus":false,"vlak":[15,109,22,71]}]},
   "markt": {
    "dingen": [
     {"id":"tafel","atlas":"dal","plaat":"tafel_dag","x":54,"z":60,"y":0,"d":2,"ver":false,"beeld":["tafel_dag"],"ms":200,"lus":false,"avond":"tafel_dag@avond","vlak":[89,192,98,59]},
     {"id":"stoeltje","atlas":"dal","plaat":"stoeltje","x":77,"z":62,"y":0,"d":0,"ver":false,"beeld":["stoeltje"],"ms":200,"lus":false,"vlak":[163,203,34,57]},
-    {"id":"brilbord","atlas":"dal","plaat":"brilbord","x":88,"z":140,"y":0,"d":0,"ver":false,"beeld":["brilbord"],"ms":200,"lus":false,"avond":"brilbord@avond","vlak":[21,274,52,81]}],
+    {"id":"brilbord","atlas":"dal","plaat":"brilbord","x":88,"z":140,"y":0,"d":0,"ver":false,"beeld":["brilbord"],"ms":200,"lus":false,"avond":"brilbord@avond","vlak":[21,274,52,81]},
+    {"id":"paal","atlas":"dal","plaat":"paal_markt","x":23,"z":7,"y":0,"d":0,"ver":false,"beeld":["paal_markt"],"ms":200,"lus":false,"vlak":[171,77,22,71]}],
    "blok": [[73,58,81,66],[86,130,93,151]]},
   "moestuin": {
    "dingen": [
@@ -19,11 +28,15 @@
     {"id":"hoopje","atlas":"dal","plaat":"hoopje","x":86,"z":114,"y":0,"d":0,"ver":false,"beeld":["hoopje"],"ms":140,"lus":false,"vlak":[58,280,44,29]}],
    "grapjes": [
     {"id":"hoopje","ding":"hoopje","geluid":"poef","doet":[{"beeld":"hoopje_puf#0","ms":140},{"beeld":"hoopje_puf#1","ms":160},{"beeld":"hoopje_puf#2","ms":180},{"beeld":"hoopje","ms":100}],"vlak":[58,280,44,29]}]},
+  "vijver": {
+   "dingen": [
+    {"id":"paal","atlas":"dal","plaat":"paal_vijver","x":127,"z":68,"y":0,"d":0,"ver":false,"beeld":["paal_vijver"],"ms":200,"lus":false,"vlak":[242,226,22,71]}]},
   "vuurtoren": {
    "dingen": [
     {"id":"tasnest","atlas":"dal","plaat":"tasnest","x":30,"z":60,"y":0,"d":0,"ver":false,"beeld":["tasnest"],"ms":200,"lus":false,"vlak":[34,198,78,58],"als":["dal","dader","dommel"]}]},
   "wagon": {
    "dingen": [
+    {"id":"uithang","atlas":"dal","plaat":"uithang_slak#0","x":101,"z":60,"y":27,"d":40,"ver":false,"beeld":["uithang_slak#0"],"ms":200,"lus":false,"vlak":[209,203,17,15]},
     {"id":"steen","atlas":"","plaat":"steen_buiten","x":34,"z":60,"y":27,"d":3,"ver":false,"beeld":["steen_buiten"],"ms":200,"lus":false,"als":"slot_klaar"},
     {"id":"blikje_plank","atlas":"","plaat":"blikje_plank","x":34,"z":55,"y":27,"d":3,"ver":false,"beeld":["blikje_plank"],"ms":200,"lus":false,"als":"slot_klaar"},
     {"id":"klusser","atlas":"","plaat":"klusser#0","x":120,"z":60,"y":33,"d":2,"ver":false,"beeld":["klusser#0"],"ms":200,"lus":false,"als":["en","slot_klaar",["niet",["grapje","wagon/klusser"]]]},
@@ -47,19 +60,15 @@
     {"id":"maanbal","ding":"maanbal","geluid":"schuiffluit_op","zin":"Daar gaat hij. Dag bal!","doet":[{"beeld":"maanbal#1","ms":260},{"beeld":"maanbal#2","ms":260},{"beeld":"maanbal#1","ms":260},{"beeld":"maanbal#2","ms":500},{"deeltjes":"ster"},{"beeld":"maanbal","ms":100}],"vlak":[142,44,34,34]}]},
   "bosrand": {
    "dingen": [
-    {"id":"paal","atlas":"afl2","plaat":"paal_bosrand","x":50,"z":106,"y":0,"d":0,"ver":false,"beeld":["paal_bosrand"],"ms":200,"lus":false,"vlak":[12,187,22,71]},
     {"id":"kuil","atlas":"afl2","plaat":"kuil","x":121,"z":98,"y":0,"d":-7,"ver":false,"beeld":["kuil"],"ms":200,"lus":false,"vlak":[150,280,76,56]},
     {"id":"kuil_b","atlas":"afl2","plaat":"kuil_b","x":70,"z":52,"y":0,"d":-7,"ver":false,"beeld":["kuil_b"],"ms":200,"lus":false,"vlak":[140,183,76,52]},
     {"id":"vlaggetjes","atlas":"afl2","plaat":"vlaggetjes_boom","x":40,"z":14,"y":34,"d":60,"ver":false,"beeld":["vlaggetjes_boom"],"ms":200,"lus":false,"vlak":[91,43,91,37]}],
    "blok": [[114,86,132,109],[63,40,78,60]]},
   "haven": {
    "dingen": [
-    {"id":"paal","atlas":"afl2","plaat":"paal_haven","x":79,"z":27,"y":0,"d":0,"ver":false,"beeld":["paal_haven"],"ms":200,"lus":false,"vlak":[228,137,22,71]},
-    {"id":"sleeptouw","atlas":"afl2","plaat":"boot_touw","x":53,"z":56,"y":0,"d":0,"ver":false,"beeld":["boot_touw"],"ms":200,"lus":false,"vlak":[110,186,38,30],"als":"gelezen_roest"}],
-   "blok": [[78,26,83,30]]},
+    {"id":"sleeptouw","atlas":"afl2","plaat":"boot_touw","x":53,"z":56,"y":0,"d":0,"ver":false,"beeld":["boot_touw"],"ms":200,"lus":false,"vlak":[110,186,38,30],"als":"gelezen_roest"}]},
   "kermis": {
    "dingen": [
-    {"id":"paal","atlas":"afl2","plaat":"paal_kermis","x":8,"z":68,"y":0,"d":0,"ver":false,"beeld":["paal_kermis"],"ms":200,"lus":false,"vlak":[15,109,22,71]},
     {"id":"hek","atlas":"afl2","plaat":"hek","x":31,"z":83,"y":0,"d":-14,"ver":false,"beeld":["hek"],"ms":200,"lus":false,"vlak":[5,188,78,42]},
     {"id":"feestlampjes","atlas":"afl2","plaat":"feestlampjes#0","x":21,"z":63,"y":0,"d":60,"ver":false,"beeld":["feestlampjes#0","feestlampjes#1"],"ms":520,"lus":true,"avond":"feestlampjes#0@avond","vlak":[21,90,249,144],"als":"kermis_licht"}]},
   "markt": {
@@ -69,7 +78,6 @@
     {"id":"grote_hoed","atlas":"afl2","plaat":"hoed_achter","x":99,"z":66,"y":0,"d":-8,"ver":false,"beeld":["hoed_achter"],"ms":200,"lus":false,"vlak":[185,250,62,38],"als":["niet","slot_klaar"]},
     {"id":"grote_hoed_voor","atlas":"afl2","plaat":"hoed_voor","x":99,"z":66,"y":0,"d":6,"ver":false,"beeld":["hoed_voor"],"ms":200,"lus":false,"vlak":[185,266,62,31],"als":["niet","slot_klaar"]},
     {"id":"brood_deur","atlas":"afl2","plaat":"brood_deur","x":14,"z":30,"y":0,"d":0,"ver":false,"beeld":["brood_deur"],"ms":200,"lus":false,"vlak":[81,124,70,50],"als":["en",["lot","door","bol"],["niet","steen_los"]]},
-    {"id":"paal","atlas":"afl2","plaat":"paal_markt","x":23,"z":7,"y":0,"d":0,"ver":false,"beeld":["paal_markt"],"ms":200,"lus":false,"vlak":[171,77,22,71]},
     {"id":"boot_stoel","atlas":"afl2","plaat":"boot_stoel","x":41,"z":85,"y":0,"d":-6,"ver":false,"beeld":["boot_stoel"],"ms":200,"lus":false,"vlak":[31,208,64,46],"als":"aan_tafel"},
     {"id":"boot_stoel_voor","atlas":"afl2","plaat":"boot_stoel_voor","x":41,"z":85,"y":0,"d":6,"ver":false,"beeld":["boot_stoel_voor"],"ms":200,"lus":false,"vlak":[29,211,60,45],"als":"aan_tafel"},
     {"id":"stok_stoel","atlas":"afl2","plaat":"stok_stoel","x":77,"z":83,"y":0,"d":1,"ver":false,"beeld":["stok_stoel"],"ms":200,"lus":false,"vlak":[123,257,36,33],"als":"aan_tafel"},
@@ -97,7 +105,7 @@
     {"id":"tafeltje","atlas":"afl2","plaat":"la_dicht","x":74,"z":33,"y":0,"d":0,"ver":false,"beeld":["la_dicht"],"ms":200,"lus":false,"avond":"la_dicht@avond","vlak":[188,160,58,56]},
     {"id":"dop","atlas":"afl2","plaat":"dop","x":148,"z":98,"y":0,"d":6,"ver":false,"beeld":["dop"],"ms":200,"lus":false,"vlak":[228,335,14,12],"als":["niet","dop_gevonden"]},
     {"id":"stoel","atlas":"afl2","plaat":"tinus_stoel","x":71,"z":53,"y":0,"d":0,"ver":false,"beeld":["tinus_stoel"],"ms":200,"lus":false,"vlak":[156,185,30,54]},
-    {"id":"losse_ballon","atlas":"afl2","plaat":"leeg","x":98,"z":47,"y":28,"d":2,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[237,185,0,0]},
+    {"id":"losse_ballon","atlas":"afl2","plaat":"leeg","x":100,"z":88,"y":14,"d":30,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[159,256,0,0]},
     {"id":"sleep","atlas":"afl2","plaat":"leeg","x":40,"z":0,"y":-2,"d":46,"ver":false,"beeld":["leeg"],"ms":110,"lus":false,"vlak":[215,140,0,0]}],
    "blok": [[67,28,81,38]],
    "uitgangen": [{"id":"wagon","naar":"wagon","vlak":[0,236,40,52],"loop":[90,113],"richting":"links"}],
@@ -105,7 +113,6 @@
     {"id":"kuiken","ding":"kuiken","geluid":"piep","zin":"Ik ga mee. Waarheen? Dat zie ik onderweg.","doet":[{"beeld":"kuiken#1","ms":500},{"hop":4},{"beeld":"kuiken#1","ms":1300},{"beeld":"kuiken","ms":100}],"derde_zin":"Wij zijn hier. Of daar.","derde":[{"beeld":"kuiken#1","ms":300},{"geluid":"blad"},{"beeld":"kuiken_kaart","ms":1500},{"schud":2},{"beeld":"kuiken_kaart","ms":700},{"beeld":"kuiken","ms":100}],"vlak":[171,87,27,23]}]},
   "vijver": {
    "dingen": [
-    {"id":"paal","atlas":"afl2","plaat":"paal_vijver","x":127,"z":68,"y":0,"d":0,"ver":false,"beeld":["paal_vijver"],"ms":200,"lus":false,"vlak":[242,226,22,71]},
     {"id":"vlaggetjes","atlas":"afl2","plaat":"vlaggetjes_wilg","x":38,"z":6,"y":0,"d":4,"ver":false,"beeld":["vlaggetjes_wilg"],"ms":200,"lus":false,"vlak":[156,70,84,44]}]},
   "wagon": {
    "dingen": [

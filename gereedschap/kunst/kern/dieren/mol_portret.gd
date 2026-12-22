@@ -10,6 +10,23 @@ const HEMD := Color("#B5D8F2")
 const ROOD := Color("#DE6F62")
 const CREME := Color("#FFFDF6")
 
+## Wat hij op zijn portret over zijn helm heen draagt: <id>/op/<stuk>, dezelfde vijf hoeden als in de wereld (kern/mol_dracht.gd). Ze zijn die van de
+## kleerkast, zoals op het portret van Komma, een kop hoger; het spel legt ze eroverheen en laat ze meezakken met zijn gevoel (ui/portret.gd).
+static func op() -> Dictionary:
+	var Plaatje = load("res://kleren/plaatje.gd")
+	var hoeden: Dictionary = load("res://kern/mol_dracht.gd").HOEDEN
+	var uit := {}
+	for stuk: String in hoeden:
+		var kl: Array = load("res://kleren/lijst.gd").STUKKEN[hoeden[stuk][0]]["kleuren"].keys()
+		var d = Plaatje.pop(hoeden[stuk][0], maxi(0, kl.find(hoeden[stuk][1])))
+		d.voren = true
+		d.groot = 1.62 if hoeden[stuk][0] == "toverhoed" else 1.84
+		d.schuif = Plaatje.OP["hoofd"]
+		var q = d.los()
+		var o: Vector3 = d._naar(Vector3(0, 40, 0), 0)
+		uit[stuk] = [q.img, roundi(Plaatje.HART.x + q.dx - o.x) - 44, roundi(Plaatje.HART.y + q.dy - o.y) - 12 - 96]
+	return uit
+
 func maten() -> Dictionary:
 	return {"oog": [14.0, 57.0, 4.8, 5.2], "mond": [77.0, 6.0], "hoed": [43.0, 24.0], "hals": [84.0, 18.0], "wang": [21.0, 67.0], "lip": 75.0, "trek": ["blos"]}
 

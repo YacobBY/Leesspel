@@ -495,11 +495,14 @@
     "zin": "Ik brei acht sokken. Het tocht aan al mijn tenen."
    },
    "vijver/eend": {
-    "zin": "Kwak! De wind blies mijn visje weg."
+    "zin": "Kwak! De wind blies mij bijna om."
    },
    "vijver/stronk": {
     "zin": "Ik ben een boom.",
     "derde_zin": "Goed. Ik ben een egel. Niet verder zeggen."
+   },
+   "openplek/stam": {
+    "zin": "Eén sok van mij is nu een zeil. Kijk maar!"
    },
    "haven/laars": {
     "zin": "Bezet! Ik woon hier. Ook als het stormt."
@@ -770,7 +773,7 @@
     "dingen": [
      {
       "id": "paal",
-      "atlas": "afl2",
+      "atlas": "dal",
       "x": 50,
       "z": 106,
       "beeld": [
@@ -904,7 +907,7 @@
     "dingen": [
      {
       "id": "paal",
-      "atlas": "afl2",
+      "atlas": "dal",
       "x": 79,
       "z": 27,
       "beeld": [
@@ -946,7 +949,7 @@
     "dingen": [
      {
       "id": "paal",
-      "atlas": "afl2",
+      "atlas": "dal",
       "x": 8,
       "z": 68,
       "beeld": [
@@ -1089,7 +1092,7 @@
      },
      {
       "id": "paal",
-      "atlas": "afl2",
+      "atlas": "dal",
       "x": 23,
       "z": 7,
       "beeld": [
@@ -1153,14 +1156,14 @@
      {
       "id": "stok_stoel",
       "atlas": "afl2",
-      "x": 77,
-      "z": 83,
+      "x": 85,
+      "z": 75,
       "d": 1,
       "beeld": [
        "stok_stoel"
       ],
       "vlak": [
-       123,
+       152,
        257,
        36,
        33
@@ -1170,17 +1173,39 @@
      {
       "id": "krukje",
       "atlas": "afl2",
-      "x": 87,
-      "z": 54,
-      "d": 1,
+      "x": 88,
+      "z": 53,
+      "d": 0,
       "beeld": [
        "krukje_rem"
       ],
       "vlak": [
-       201,
+       205,
        240,
        30,
        32
+      ],
+      "als": [
+       "en",
+       "wagon_er",
+       [
+        "niet",
+        "tafel_klaar"
+       ]
+      ]
+     },
+     {
+      "id": "hoopje",
+      "x": 72,
+      "z": 79,
+      "beeld": [
+       "hoopje#0"
+      ],
+      "vlak": [
+       115,
+       247,
+       44,
+       29
       ],
       "als": [
        "en",
@@ -1256,14 +1281,26 @@
       0
      ],
      "tafel_2": [
-      77,
-      83,
-      1
+      85,
+      75,
+      2
      ],
      "tafel_3": [
-      87,
-      54,
-      3
+      88,
+      53,
+      3,
+      5,
+      2
+     ],
+     "tafel_dons": [
+      65,
+      91,
+      0
+     ],
+     "tafel_jij": [
+      99,
+      111,
+      1
      ]
     },
     "grapjes": [
@@ -1502,23 +1539,31 @@
        152,
        15,
        13
+      ],
+      "loop": [
+       72,
+       80
       ]
      },
      {
       "id": "rem",
       "atlas": "afl2",
       "x": 40,
-      "z": 58,
+      "z": 51,
       "y": -2,
-      "d": -13,
+      "d": -3,
       "beeld": [
        "rem"
       ],
       "vlak": [
-       131,
-       149,
+       145,
+       142,
        15,
        13
+      ],
+      "loop": [
+       72,
+       80
       ],
       "als": [
        "en",
@@ -1551,15 +1596,15 @@
       "id": "kuiken",
       "atlas": "afl2",
       "x": 43,
-      "z": 14,
+      "z": 7,
       "y": 25.5,
-      "d": 4,
+      "d": 14,
       "beeld": [
        "kuiken"
       ],
       "vlak": [
-       177,
-       84,
+       191,
+       77,
        27,
        23
       ],
@@ -1607,10 +1652,10 @@
      {
       "id": "losse_ballon",
       "atlas": "afl2",
-      "x": 98,
-      "z": 47,
-      "y": 28,
-      "d": 2,
+      "x": 100,
+      "z": 88,
+      "y": 14,
+      "d": 30,
       "beeld": [
        "leeg"
       ]
@@ -1672,6 +1717,28 @@
       38
      ]
     ],
+    "staan": {
+     "speler": [
+      115,
+      99,
+      2
+     ],
+     "maatje": [
+      100,
+      120,
+      0
+     ],
+     "gast2": [
+      89,
+      93,
+      3
+     ],
+     "boom": [
+      72,
+      110,
+      3
+     ]
+    },
     "uitgangen": [
      {
       "id": "wagon",
@@ -1993,7 +2060,7 @@
     "dingen": [
      {
       "id": "paal",
-      "atlas": "afl2",
+      "atlas": "dal",
       "x": 127,
       "z": 68,
       "beeld": [
@@ -2086,6 +2153,18 @@
     ]
    },
    "wagon": {
+    "staan": {
+     "speler": [
+      96,
+      101,
+      0
+     ],
+     "maatje": [
+      90,
+      114,
+      0
+     ]
+    },
     "dingen": [
      {
       "id": "spoor_kaal",
@@ -2144,6 +2223,24 @@
       "z": 77,
       "beeld": [
        "snor"
+      ]
+     },
+     {
+      "id": "uithang",
+      "atlas": "dal",
+      "x": 101,
+      "z": 60,
+      "y": 27,
+      "d": 40,
+      "beeld": [
+       "uithang_slak#0"
+      ],
+      "ms": 520,
+      "vlak": [
+       209,
+       203,
+       17,
+       15
       ]
      },
      {
@@ -2464,7 +2561,7 @@
      "a2_ding_sleuteltje_1",
      "komma",
      "neutraal",
-     "Het past nergens op. Ik pas het toch overal."
+     "Het past nergens op. Ik bewaar het voor later."
     ]
    ]
   }
@@ -2502,7 +2599,7 @@
   {
    "figuur": "dons",
    "plek": "markt",
-   "staplek": "gast",
+   "staplek": "tafel_dons",
    "gesprek": "tafel",
    "als": [
     "en",
@@ -2828,6 +2925,11 @@
     "soep"
    ],
    "stuk": "pan"
+  },
+  {
+   "figuur": "olifant",
+   "als": "ebbe_ballon",
+   "stuk": "ballonnen"
   }
  ],
  "gesprekken": {
@@ -2885,7 +2987,7 @@
        "a2_dons_alleen_1",
        "dons",
        "sip",
-       "Ik riep: kom eten! Nu zit ik hier alleen, kuiken."
+       "Ik riep: kom eten! Nu sta ik hier alleen, kuiken."
       ],
       [
        "a2_dons_alleen_2",
@@ -2940,7 +3042,7 @@
           "a2_dons_alleen_wat_3",
           "dons",
           "neutraal",
-          "Lees het voor aan Ebbe, Roest en Soes. Die mis ik nog."
+          "Lees het voor aan Ebbe, Roest en Soes. Die weten nog niets."
          ],
          [
           "a2_dons_alleen_wat_4",
@@ -3009,7 +3111,7 @@
          "a2_dons_hub_na_1",
          "dons",
          "blij",
-         "Wat een avond, kuiken. Flap vergat zijn stoel. Hij ligt hier nog."
+         "Wat een avond, kuiken. Flap liet zijn stoel hier. Die mag blijven."
         ]
        ]
       }
@@ -3040,7 +3142,7 @@
           "a2_dons_hub_stoel_1",
           "dons",
           "neutraal",
-          "Van S. De S is eraf. Die zat er al jaren op."
+          "Van S. De letter is eraf. Dat komt wel goed."
          ],
          [
           "a2_dons_hub_stoel_2",
@@ -3113,7 +3215,7 @@
        "a2_dons_steen_1",
        "dons",
        "neutraal",
-       "Wat een harde koek, kuiken. Geef hem maar aan Tinus."
+       "Zonder bril lees ik: deur. Geef hem maar aan Tinus."
       ]
      ],
      "naar": "einde"
@@ -3149,7 +3251,7 @@
        "a2_bril_bil_1",
        "komma",
        "neutraal",
-       "Bil. Met een kale plek ervoor. En een krasje in het hout."
+       "Bil. Met een kale plek erin. En een krasje in het hout."
       ],
       [
        "a2_bril_bil_2",
@@ -3167,6 +3269,14 @@
      "naar": "oren"
     },
     "oren": {
+     "zeg": [
+      [
+       "a2_bril_oren_2",
+       "komma",
+       "neutraal",
+       "Er ligt iets onder het bord. Twee oortjes."
+      ]
+     ],
      "dan": [
       [
        "kleed",
@@ -3253,6 +3363,12 @@
           "komma",
           "neutraal",
           "Goed. Het blijft bil. Ik kijk wel de andere kant op."
+         ],
+         [
+          "a2_bril_letter_laat_2",
+          "komma",
+          "neutraal",
+          "En die bril? Die zit op haar kop."
          ]
         ]
        ],
@@ -3361,7 +3477,7 @@
        "id": "muis",
        "zin": [
         "a2_dommel_hub_k_muis",
-        "Past er nog een muis bij, Soes?"
+        "Is er nog plek voor een muis, Soes?"
        ],
        "eens": true,
        "zeg": [
@@ -3420,7 +3536,7 @@
         "a2_dommel_lees_2",
         "dommel",
         "neutraal",
-        "Dit is geen hoed. Dit is een stoel met een rand."
+        "Op de rand past een bord. Ik ben klaar."
        ],
        [
         "a2_dommel_lees_3",
@@ -3503,7 +3619,7 @@
        "a2_olifant_tent_3",
        "komma",
        "neutraal",
-       "Dat laatste zei de hoorn niet. Dat zei hij zelf."
+       "Dat stond vast niet op het kaartje."
       ]
      ],
      "kies": [
@@ -3785,7 +3901,7 @@
        "a2_roest_door_3",
        "komma",
        "neutraal",
-       "Hij haalt geen adem meer. Dat is knap, en lang."
+       "Hij vergeet adem te halen. En zijn net hangt zwaar."
       ]
      ],
      "kies": [
@@ -3808,6 +3924,79 @@
          "komma",
          "neutraal",
          "Praten helpt niet. Hij praat er dwars doorheen."
+        ]
+       ],
+       "dan": [
+        [
+         "als",
+         [
+          "heeft",
+          "stopbord"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_tas",
+            "komma",
+            "neutraal",
+            "Het bord van Tinus stopt alles. Kijk eens in de tas!"
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          "weet_bord",
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_zoek",
+            "komma",
+            "neutraal",
+            "Zoek het bord van Tinus. Daar stopt alles voor."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "niet",
+           "weet_bord"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_tinus",
+            "komma",
+            "neutraal",
+            "Tinus weet vast wat helpt. Hij woont op het perron."
+           ]
+          ]
+         ]
         ]
        ]
       }
@@ -3894,6 +4083,24 @@
         "komma",
         "neutraal",
         "Wie hem draagt, gaat maar door. Nu dragen wij hem."
+       ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "weet_bord"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_steen_tinus",
+          "komma",
+          "neutraal",
+          "Tinus weet vast waar hij hoort. Vraag het hem maar."
+         ]
+        ]
        ]
       ]
      ],
@@ -4031,7 +4238,7 @@
         "a2_roest_lees_3",
         "komma",
         "neutraal",
-        "Hij bedoelt zijn boot. Dat wordt een nat feest."
+        "Een stoel met een zeil. Dat wordt een nat feest."
        ]
       ]
      ],
@@ -4119,7 +4326,7 @@
        "a2_wasbeer_hallo_2",
        "wasbeer",
        "sip",
-       "Ik zei het rijm in de hoorn. Elk woord goed. Op tijd."
+       "Ik zei het rijm, op tijd: roep het zachtjes in mijn oor."
       ],
       [
        "a2_wasbeer_hallo_3",
@@ -4151,13 +4358,13 @@
          "a2_wasbeer_opdracht_terug_1",
          "wasbeer",
          "blij",
-         "Ebbe wil tillen! Maar de boom zit klem onder de trein."
+         "Ebbe wil tillen! Maar de boom zit klem tegen de trein."
         ],
         [
          "a2_wasbeer_opdracht_terug_2",
          "wasbeer",
          "neutraal",
-         "De trein moet een stukje terug. Zeg dat tegen de das."
+         "Hij moet een stukje terug. Zeg dat tegen Rem, in de trein."
         ]
        ],
        "lamp": [
@@ -4171,7 +4378,7 @@
          "a2_wasbeer_opdracht_lamp_2",
          "wasbeer",
          "neutraal",
-         "Eén lamp van de trein moet aan. Zeg dat tegen de das."
+         "Eén lamp moet aan. Zeg dat tegen Rem, in de trein."
         ]
        ]
       },
@@ -4179,7 +4386,7 @@
        "a2_wasbeer_opdracht_1",
        "komma",
        "neutraal",
-       "Tinus praat niet met de vroege. Dus wij."
+       "Tinus praat niet met de vroege trein. Dus wij."
       ]
      ],
      "dan": [
@@ -4209,6 +4416,12 @@
          "wasbeer",
          "neutraal",
          "Je bent twee tellen te laat. Dat geeft niets, hoor."
+        ],
+        [
+         "a2_wasbeer_weer_vroeg_2",
+         "wasbeer",
+         "neutraal",
+         "De boom ligt er nog. Haal jij Ebbe van de kermis?"
         ]
        ],
        "das": [
@@ -4216,7 +4429,7 @@
          "a2_wasbeer_weer_das_1",
          "wasbeer",
          "neutraal",
-         "Zeg het tegen de das. Ik wacht op die van vier uur."
+         "Zeg het tegen Rem. Ik wacht op die van vier uur."
         ]
        ],
        "ebbe": [
@@ -4274,13 +4487,147 @@
           "a2_wasbeer_hub_woord_3",
           "wasbeer",
           "neutraal",
-          "Mijn bord helpt. Daar stopt alles voor. Ook de vroege."
+          "Mijn bord helpt. Daar stopt alles voor. Ook de vroege trein."
          ],
          [
           "a2_wasbeer_hub_woord_4",
           "wasbeer",
           "sip",
           "Maar mijn bord woei weg. Vannacht, om vier uur."
+         ]
+        ],
+        [
+         "als",
+         [
+          "heeft",
+          "stopbord"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_wasbeer_hub_woord_5",
+            "komma",
+            "neutraal",
+            "Dat bord zit al in de tas. Kijk maar!"
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "lot",
+           "bord",
+           "kermis"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_wasbeer_hub_woord_6",
+            "wasbeer",
+            "neutraal",
+            "Het rolde naar de tent. Het is rond en rood."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "lot",
+           "bord",
+           "vijver"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_wasbeer_hub_woord_7",
+            "wasbeer",
+            "neutraal",
+            "Het rolde naar het water. Het is rond en rood."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "lot",
+           "bord",
+           "moestuin"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_wasbeer_hub_woord_8",
+            "wasbeer",
+            "neutraal",
+            "Het rolde naar de sla. Het is rond en rood."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "lot",
+           "bord",
+           "bosrand"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_wasbeer_hub_woord_9",
+            "wasbeer",
+            "neutraal",
+            "Het rolde naar de bomen. Het is rond en rood."
+           ]
+          ]
          ]
         ]
        ]
@@ -4338,7 +4685,7 @@
             "a2_wasbeer_hub_trein_4",
             "wasbeer",
             "sip",
-            "Die boom tilt alleen Ebbe. Maar Ebbe komt niet."
+            "Die boom tilt alleen Ebbe. Hij staat nog op de kermis."
            ]
           ]
          ]
@@ -4463,8 +4810,8 @@
        [
         "a2_wasbeer_zit_1",
         "wasbeer",
-        "neutraal",
-        "Zitten? Om vier uur zit ik. Dus nu. Goed."
+        "blij",
+        "Mijn bord! Het werkt nog. Ik zit. Houd jij het maar."
        ]
       ]
      ],
@@ -4491,28 +4838,6 @@
      "naar": "rem"
     },
     {
-     "naar": "weer"
-    }
-   ],
-   "geef": [
-    {
-     "met": "stopbord",
-     "naar": "zit"
-    },
-    {
-     "met": "blikje",
-     "als": [
-      "en",
-      "opdracht_gehoord",
-      [
-       "niet",
-       "trein_goed"
-      ]
-     ],
-     "naar": "lijn"
-    },
-    {
-     "met": "blikje",
      "naar": "weer"
     }
    ],
@@ -4557,10 +4882,10 @@
         [
          "zeg",
          [
-          "a2_das_geen_hoorn",
+          "a2_das_lijn_hut",
           "komma",
           "neutraal",
-          "Wij hebben geen hoorn. De Vliegers wel, in de boomhut."
+          "De hoorn is ziek. De Vliegers hebben een lijn, in de boomhut."
          ]
         ]
        ]
@@ -4585,7 +4910,7 @@
           "a2_das_wat_doen",
           "komma",
           "neutraal",
-          "Een blikje hebben wij. Maar wat moet de trein doen?"
+          "Een blikje hebben wij. Maar wat moet de trein? Vraag Tinus."
          ]
         ]
        ]
@@ -4638,10 +4963,10 @@
           [
            "zeg",
            [
-            "a2_das_geen_hoorn",
+            "a2_das_lijn_hut",
             "komma",
             "neutraal",
-            "Wij hebben geen hoorn. De Vliegers wel, in de boomhut."
+            "De hoorn is ziek. De Vliegers hebben een lijn, in de boomhut."
            ]
           ]
          ]
@@ -4666,7 +4991,7 @@
             "a2_das_wat_doen",
             "komma",
             "neutraal",
-            "Een blikje hebben wij. Maar wat moet de trein doen?"
+            "Een blikje hebben wij. Maar wat moet de trein? Vraag Tinus."
            ]
           ]
          ]
@@ -4755,24 +5080,6 @@
        "das",
        "blij",
        "Ik reed. Een heel rondje. Nu sta ik weer. Ook goed."
-      ]
-     ],
-     "naar": "einde"
-    },
-    "zit": {
-     "dan": [
-      [
-       "lees",
-       "stopbord"
-      ],
-      [
-       "zeg",
-       [
-        "a2_das_zit_1",
-        "das",
-        "neutraal",
-        "Ik zit al drie jaar. Ik ben er goed in."
-       ]
       ]
      ],
      "naar": "einde"
@@ -5036,6 +5343,79 @@
          "neutraal",
          "Praten helpt niet. Hij bakt er dwars doorheen."
         ]
+       ],
+       "dan": [
+        [
+         "als",
+         [
+          "heeft",
+          "stopbord"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_tas",
+            "komma",
+            "neutraal",
+            "Het bord van Tinus stopt alles. Kijk eens in de tas!"
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          "weet_bord",
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_zoek",
+            "komma",
+            "neutraal",
+            "Zoek het bord van Tinus. Daar stopt alles voor."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "niet",
+           "weet_bord"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_tinus",
+            "komma",
+            "neutraal",
+            "Tinus weet vast wat helpt. Hij woont op het perron."
+           ]
+          ]
+         ]
+        ]
        ]
       }
      ]
@@ -5122,6 +5502,24 @@
         "neutraal",
         "Wie hem draagt, gaat maar door. Nu dragen wij hem."
        ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "weet_bord"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_steen_tinus",
+          "komma",
+          "neutraal",
+          "Tinus weet vast waar hij hoort. Vraag het hem maar."
+         ]
+        ]
+       ]
       ]
      ],
      "naar": "einde"
@@ -5142,8 +5540,8 @@
       [
        "a2_bol_weer_1",
        "bol",
-       "sip",
-       "De wind blies het meel uit mijn buidel. Nu bak ik blad."
+       "neutraal",
+       "Er waait steeds blad in mijn deeg. Dat bak ik mee."
       ]
      ],
      "naar": "hub"
@@ -5273,7 +5671,7 @@
        "a2_schaap_door_1",
        "schaap",
        "neutraal",
-       "Ik brei door. De das is al bij het loket."
+       "Ik brei door. Mijn das komt al tot het loket."
       ],
       [
        "a2_schaap_door_2",
@@ -5308,6 +5706,79 @@
          "komma",
          "neutraal",
          "Praten helpt niet. Zij breit er dwars doorheen."
+        ]
+       ],
+       "dan": [
+        [
+         "als",
+         [
+          "heeft",
+          "stopbord"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_tas",
+            "komma",
+            "neutraal",
+            "Het bord van Tinus stopt alles. Kijk eens in de tas!"
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          "weet_bord",
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_zoek",
+            "komma",
+            "neutraal",
+            "Zoek het bord van Tinus. Daar stopt alles voor."
+           ]
+          ]
+         ]
+        ],
+        [
+         "als",
+         [
+          "en",
+          [
+           "niet",
+           "weet_bord"
+          ],
+          [
+           "niet",
+           [
+            "heeft",
+            "stopbord"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a2_door_tinus",
+            "komma",
+            "neutraal",
+            "Tinus weet vast wat helpt. Hij woont op het perron."
+           ]
+          ]
+         ]
         ]
        ]
       }
@@ -5395,6 +5866,24 @@
         "neutraal",
         "Wie hem draagt, gaat maar door. Nu dragen wij hem."
        ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "weet_bord"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_steen_tinus",
+          "komma",
+          "neutraal",
+          "Tinus weet vast waar hij hoort. Vraag het hem maar."
+         ]
+        ]
+       ]
       ]
      ],
      "naar": "einde"
@@ -5405,7 +5894,7 @@
        "a2_schaap_hallo_1",
        "schaap",
        "blij",
-       "Dag logee! Jouw bed ligt onder de trui met zes mouwen."
+       "Dag gast! Jouw bed ligt onder de trui met zes mouwen."
       ]
      ],
      "naar": "hub"
@@ -5591,7 +6080,7 @@
          "a2_flap_hub_bak_1",
          "flap",
          "blij",
-         "Ik neem ze mee! Allemaal! Er stond niet welke stok."
+         "Ik neem ze mee! Allemaal! Welke stok? Dat hoorde ik niet."
         ]
        ]
       },
@@ -5650,8 +6139,224 @@
         "a2_flap_zit_1",
         "flap",
         "blij",
-        "Zit! Ik zit! Krijg ik nu een stok?"
+        "Zit! Ik zit! Heel stil! Bijna!"
        ]
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_flap": {
+   "met": "flap",
+   "start": [
+    {
+     "eens": true,
+     "naar": "een"
+    },
+    {
+     "naar": "twee"
+    }
+   ],
+   "knopen": {
+    "een": {
+     "zeg": [
+      [
+       "a2_gast_flap_een_1",
+       "flap",
+       "blij",
+       "Ik klopte! Hoorde jij dat? Ik hoorde het wel!"
+      ]
+     ],
+     "naar": "einde"
+    },
+    "twee": {
+     "zeg": [
+      [
+       "a2_gast_flap_twee_1",
+       "flap",
+       "blij",
+       "Kom maar langs, staat er. Dus ik kom! Alweer!"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_bol": {
+   "met": "bol",
+   "start": [
+    {
+     "eens": true,
+     "naar": "een"
+    },
+    {
+     "naar": "twee"
+    }
+   ],
+   "knopen": {
+    "een": {
+     "zeg": [
+      [
+       "a2_gast_bol_een_1",
+       "bol",
+       "blij",
+       "Een wagon is net een oven. Met een bed erin."
+      ]
+     ],
+     "naar": "einde"
+    },
+    "twee": {
+     "zeg": [
+      [
+       "a2_gast_bol_twee_1",
+       "bol",
+       "neutraal",
+       "Ik ruik hier geen brood. Dat komt vast nog."
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_schaap": {
+   "met": "schaap",
+   "start": [
+    {
+     "eens": true,
+     "naar": "een"
+    },
+    {
+     "naar": "twee"
+    }
+   ],
+   "knopen": {
+    "een": {
+     "zeg": [
+      [
+       "a2_gast_schaap_een_1",
+       "schaap",
+       "blij",
+       "Dag buur! Ik meet je wagon. Voor een das."
+      ]
+     ],
+     "naar": "einde"
+    },
+    "twee": {
+     "zeg": [
+      [
+       "a2_gast_schaap_twee_1",
+       "schaap",
+       "neutraal",
+       "Vier wielen telde ik. Dus ik brei vier sokken."
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_roest": {
+   "met": "roest",
+   "start": [
+    {
+     "eens": true,
+     "naar": "een"
+    },
+    {
+     "naar": "twee"
+    }
+   ],
+   "knopen": {
+    "een": {
+     "zeg": [
+      [
+       "a2_gast_roest_een_1",
+       "roest",
+       "blij",
+       "Ik ving ook eens een wagon. Met een net. Echt waar. Bijna."
+      ]
+     ],
+     "naar": "einde"
+    },
+    "twee": {
+     "zeg": [
+      [
+       "a2_gast_roest_twee_1",
+       "roest",
+       "neutraal",
+       "Mijn boot rijdt ook wel eens. Op het gras. Echt waar."
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_pinguin": {
+   "met": "pinguin",
+   "start": [
+    {
+     "eens": true,
+     "naar": "een"
+    },
+    {
+     "naar": "twee"
+    }
+   ],
+   "knopen": {
+    "een": {
+     "zeg": [
+      [
+       "a2_gast_pinguin_een_1",
+       "pinguin",
+       "blij",
+       "Wees gegroet. Uw wagon is heerlijk. Het tocht er."
+      ]
+     ],
+     "naar": "einde"
+    },
+    "twee": {
+     "zeg": [
+      [
+       "a2_gast_pinguin_twee_1",
+       "pinguin",
+       "neutraal",
+       "Ik blijf niet lang. Mijn eend wacht op zijn schaduw."
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_tjilp": {
+   "met": "tjilp",
+   "start": [
+    {
+     "eens": true,
+     "naar": "een"
+    },
+    {
+     "naar": "twee"
+    }
+   ],
+   "knopen": {
+    "een": {
+     "zeg": [
+      [
+       "a2_gast_tjilp_een_1",
+       "tjilp",
+       "blij",
+       "Ja ja! Wij vlogen hierheen. Dat was geen waaien."
+      ]
+     ],
+     "naar": "einde"
+    },
+    "twee": {
+     "zeg": [
+      [
+       "a2_gast_tjilp_twee_1",
+       "tjilp",
+       "neutraal",
+       "Op jouw dak past een nest. Ja ja. Wij kijken maar."
       ]
      ],
      "naar": "einde"
@@ -5830,10 +6535,10 @@
        "Zo heet ik echt. Het was hier alleen nooit koud genoeg."
       ],
       [
-       "a2_pinguin_hallo_2",
+       "a2_pinguin_hallo_4",
        "pinguin",
        "neutraal",
-       "De wind is terug. Hij overdrijft. Dat doe ik thuis ook."
+       "De wind is terug. Hij overdrijft. Thuis doet hij dat ook."
       ]
      ],
      "naar": "hub"
@@ -5997,7 +6702,7 @@
          "a2_kluit_hub_schat_1",
          "kluit",
          "neutraal",
-         "De schat. Die van de kaart. De kaart zoek ik ook nog."
+         "De schat. Niet helpen, hoor. Ik vind hem zelf."
         ]
        ]
       },
@@ -6027,7 +6732,7 @@
        "id": "helm",
        "zin": [
         "a2_kluit_hub_k_helm",
-        "Past die helm ook op een muis?"
+        "Kluit, mag ik je helm eens op?"
        ],
        "eens": true,
        "zeg": [
@@ -6063,8 +6768,8 @@
       [
        "a2_kluit_sleutel_1",
        "kluit",
-       "blij",
-       "Een sleutel! Zonder kist. Ik schrijf: bijna."
+       "neutraal",
+       "Een sleutel! Die is te klein voor mijn schat."
       ]
      ],
      "naar": "einde"
@@ -6362,8 +7067,14 @@
      ],
      "dan": [
       [
-       "wacht",
-       200
+       "loop",
+       "olifant",
+       "boom"
+      ],
+      [
+       "opdracht",
+       "olifant",
+       "buk"
       ],
       [
        "geluid",
@@ -6374,16 +7085,50 @@
        "boom",
        [
         {
+         "mee": true
+        },
+        {
          "schud": 1
         },
         {
          "wacht": 500
         },
         {
+         "schud": 1
+        },
+        {
          "beeld": "boom_half",
-         "ms": 700
+         "ms": 900
+        },
+        {
+         "geluid": "krak"
+        },
+        {
+         "schud": 1
+        },
+        {
+         "beeld": "boom_staat",
+         "ms": 100
+        },
+        {
+         "deeltjes": "blad"
         }
        ]
+      ],
+      [
+       "doe",
+       "olifant",
+       "juich",
+       2600
+      ],
+      [
+       "wacht",
+       1300
+      ],
+      [
+       "loop",
+       "olifant",
+       "gast2"
       ]
      ],
      "naar": "op"
@@ -6406,7 +7151,7 @@
         "a2_boom_op_2",
         "komma",
         "neutraal",
-        "Nee. Jij stond vandaag goed. Twee keer al."
+        "Nee. Jij staat hier goed. En de boom ook."
        ]
       ],
       [
@@ -6457,7 +7202,7 @@
        "a2_boom_baan_1",
        "olifant",
        "neutraal",
-       "Mag ik vanavond ook iets doen? Iets waarbij niets stuk kan."
+       "Mag ik ook iets doen? Iets waar niets van stuk gaat."
       ]
      ],
      "kies": [
@@ -6592,9 +7337,30 @@
     "ballon": {
      "dan": [
       [
+       "zet",
+       "ebbe_ballon"
+      ],
+      [
+       "geluid",
+       "plop"
+      ],
+      [
+       "doe",
+       "olifant",
+       "blij",
+       700
+      ],
+      [
+       "wacht",
+       500
+      ],
+      [
        "toon",
        "losse_ballon",
        [
+        {
+         "mee": true
+        },
         {
          "geluid": "schuiffluit_op"
         },
@@ -6603,8 +7369,8 @@
         },
         {
          "schuif": [
-          -10,
-          -50
+          8,
+          -46
          ],
          "ms": 900
         },
@@ -6613,7 +7379,7 @@
         },
         {
          "schuif": [
-          14,
+          -14,
           -60
          ],
          "ms": 1000
@@ -6623,7 +7389,17 @@
         },
         {
          "schuif": [
-          -8,
+          10,
+          -70
+         ],
+         "ms": 1100
+        },
+        {
+         "beeld": "losse_ballon#1"
+        },
+        {
+         "schuif": [
+          -10,
           -90
          ],
          "ms": 1200
@@ -6632,6 +7408,22 @@
          "weg": true
         }
        ]
+      ],
+      [
+       "doe",
+       "olifant",
+       "kijk",
+       1500
+      ],
+      [
+       "doe",
+       "komma",
+       "kijk",
+       1500
+      ],
+      [
+       "wacht",
+       1500
       ],
       [
        "zeg",
@@ -6681,6 +7473,10 @@
     },
     "weer_heel": {
      "dan": [
+      [
+       "wis",
+       "ebbe_ballon"
+      ],
       [
        "toon",
        "stoel",
@@ -6763,6 +7559,17 @@
     },
     {
      "als": [
+      "en",
+      "gezegd_rijden",
+      [
+       "niet",
+       "trein_weg"
+      ]
+     ],
+     "naar": "vertrek"
+    },
+    {
+     "als": [
       "niet",
       "trein_weg"
      ],
@@ -6805,13 +7612,13 @@
        "a2_slot_kleur_3",
        "dons",
        "neutraal",
-       "Elk jaar roept iemand de kleur om. Dit jaar jij, kuiken."
+       "Het blad wacht op zijn kleur. Elk jaar roept iemand die om."
       ],
       [
        "a2_slot_kleur_4",
        "dons",
        "neutraal",
-       "Hij blijft tot de lente."
+       "Dit jaar jij, kuiken. Hij blijft tot de lente."
       ]
      ],
      "naar": "kies"
@@ -6871,7 +7678,7 @@
        "a2_slot_zeker_1",
        "wasbeer",
        "neutraal",
-       "Het dal wordt {kleur}. Tot de lente. Zal ik dat omroepen?"
+       "Het dal wordt {kleur}. Tot de lente. Weet je het zeker?"
       ]
      ],
      "kies": [
@@ -6994,16 +7801,20 @@
       [
        "lees",
        "rijden"
-      ],
+      ]
+     ],
+     "naar": "vertrek"
+    },
+    "vertrek": {
+     "zeg": [
       [
-       "zeg",
-       [
-        "a2_slot_pet_2",
-        "das",
-        "blij",
-        "Rijden maar. Dat hoorde ik. Na drie jaar."
-       ]
-      ],
+       "a2_slot_pet_2",
+       "das",
+       "blij",
+       "Rijden maar. Dat hoorde ik. Na drie jaar."
+      ]
+     ],
+     "dan": [
       [
        "wacht",
        200
@@ -7121,6 +7932,9 @@
        "sleep",
        [
         {
+         "mee": true
+        },
+        {
          "geluid": "karretje"
         },
         {
@@ -7206,6 +8020,22 @@
         {
          "beeld": "sleep_wuift#1",
          "ms": 320
+        },
+        {
+         "beeld": "sleep_wuift#0",
+         "ms": 320
+        },
+        {
+         "beeld": "sleep_wuift#1",
+         "ms": 320
+        },
+        {
+         "beeld": "sleep_wuift#0",
+         "ms": 320
+        },
+        {
+         "beeld": "sleep_wuift#1",
+         "ms": 320
         }
        ]
       ],
@@ -7216,11 +8046,17 @@
         "wasbeer",
         "neutraal",
         "Daar gaat de vroege. Hij was nog op tijd ook."
+       ],
+       [
+        "a2_slot_vertrek_3",
+        "komma",
+        "neutraal",
+        "Achter hem rijdt er nog een. Die van vier uur, denk ik."
        ]
       ],
       [
        "wacht",
-       200
+       1200
       ]
      ],
      "naar": "weg"
@@ -7303,29 +8139,40 @@
         "wasbeer",
         "neutraal",
         "Hij is van niemand. Dus hij is van jou."
-       ],
-       [
-        "a2_slot_wagon_3",
-        "komma",
-        "neutraal",
-        "Een wagon. Van ons. Hij rijdt niet. Dat lijkt me veilig."
-       ],
-       [
-        "a2_slot_wagon_4",
-        "wasbeer",
-        "neutraal",
-        "Hij vertrekt nooit. Hij is dus altijd op tijd."
        ]
-      ],
-      [
-       "wacht",
-       300
       ]
      ],
-     "naar": "avond"
+     "kies": [
+      {
+       "id": "mijn",
+       "zin": [
+        "a2_slot_staat_k_mijn",
+        "Is die wagon echt van mij?"
+       ],
+       "naar": "avond",
+       "zeg": [
+        [
+         "a2_slot_staat_mijn_1",
+         "wasbeer",
+         "neutraal",
+         "Echt. Hij vertrekt nooit. Hij is dus altijd op tijd."
+        ],
+        [
+         "a2_slot_staat_mijn_2",
+         "komma",
+         "neutraal",
+         "Hij rijdt niet. Dat lijkt me veilig."
+        ]
+       ]
+      }
+     ]
     },
     "avond": {
      "dan": [
+      [
+       "wacht",
+       300
+      ],
       [
        "zet",
        "wagon_er"
@@ -7333,7 +8180,7 @@
       [
        "ga",
        "markt",
-       "speler"
+       "tafel_jij"
       ]
      ],
      "naar": "einde"
@@ -7355,6 +8202,10 @@
    "met": "dons",
    "start": [
     {
+     "als": "stoelen_gezien",
+     "naar": "stil"
+    },
+    {
      "naar": "stoelen"
     }
    ],
@@ -7365,7 +8216,7 @@
        "a2_tafel_stoelen_1",
        "dons",
        "blij",
-       "Iedereen is er! En elk heeft een stoel. Min of meer."
+       "Iedereen is er! En ieder heeft een stoel. Min of meer."
       ],
       [
        "a2_tafel_stoelen_2",
@@ -7378,12 +8229,6 @@
        "flap",
        "blij",
        "Mijn stoel is een stok! Ik zit! Ik val! Ik zit!"
-      ],
-      [
-       "a2_tafel_stoelen_4",
-       "komma",
-       "neutraal",
-       "Zo zit iedereen vooraan."
       ],
       {
        "per": "dal.baan",
@@ -7445,9 +8290,33 @@
       [
        "muziek",
        "stoomwals"
+      ],
+      [
+       "zet",
+       "stoelen_gezien"
       ]
      ],
-     "naar": "nacht"
+     "naar": "stil"
+    },
+    "stil": {
+     "dan": [
+      [
+       "doe",
+       "dons",
+       "kijk",
+       1400
+      ]
+     ],
+     "kies": [
+      {
+       "id": "stil",
+       "zin": [
+        "a2_tafel_stil_k_stil",
+        "Oma, waarom ben je zo stil?"
+       ],
+       "naar": "nacht"
+      }
+     ]
     },
     "nacht": {
      "zeg": [
@@ -7570,7 +8439,7 @@
        "a2_tafel_nacht_3",
        "komma",
        "neutraal",
-       "Elk maakt er iets van. Wat was de echte zin?"
+       "Ieder maakt er iets van. Wat was de echte zin?"
       ]
      ],
      "kies": [
@@ -7915,7 +8784,7 @@
         "a2_ochtend_naam_1",
         "wasbeer",
         "blij",
-        "{wagon} vertrekt nooit. Hij is heel stipt."
+        "{wagon}. Het staat erop. Nog nat. Niet aaien."
        ]
       ]
      ],
@@ -8011,6 +8880,10 @@
          "dal",
          "bord2",
          "blad"
+        ],
+        [
+         "zet",
+         "blad_danst"
         ]
        ],
        "naar": "dans"
@@ -8111,6 +8984,10 @@
         "Nee, ik kies opnieuw."
        ],
        "dan": [
+        [
+         "wis",
+         "blad_danst"
+        ],
         [
          "loop",
          "knol",
@@ -8272,15 +9149,42 @@
        ]
       ]
      ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a2_ding_markt_paal_kijk_1",
+        "komma",
+        "neutraal",
+        "Een blad met een woord. Er staat: vanavond."
+       ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "blad_gelezen"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_blad_laat",
+          "komma",
+          "neutraal",
+          "Laat maar liggen. Dat woord staat al op ons kaartje."
+         ]
+        ],
+        [
+         "zet",
+         "blad_gelezen"
+        ]
+       ]
+      ]
+     ]
     }
-   ],
-   "kijk": [
-    [
-     "a2_ding_markt_paal_kijk_1",
-     "komma",
-     "neutraal",
-     "Een blad met een woord. Er staat: vanavond."
-    ]
    ]
   },
   "kermis/kermisbord": {
@@ -8332,15 +9236,42 @@
        ]
       ]
      ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a2_ding_kermis_paal_kijk_1",
+        "komma",
+        "neutraal",
+        "Een blad. Er staat: neem."
+       ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "blad_gelezen"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_blad_laat",
+          "komma",
+          "neutraal",
+          "Laat maar liggen. Dat woord staat al op ons kaartje."
+         ]
+        ],
+        [
+         "zet",
+         "blad_gelezen"
+        ]
+       ]
+      ]
+     ]
     }
-   ],
-   "kijk": [
-    [
-     "a2_ding_kermis_paal_kijk_1",
-     "komma",
-     "neutraal",
-     "Een blad. Er staat: neem."
-    ]
    ]
   },
   "haven/sleeptouw": {
@@ -8370,20 +9301,97 @@
        ]
       ]
      ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a2_ding_haven_paal_kijk_1",
+        "komma",
+        "neutraal",
+        "Een blad. Er staat: stoel."
+       ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "blad_gelezen"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_blad_laat",
+          "komma",
+          "neutraal",
+          "Laat maar liggen. Dat woord staat al op ons kaartje."
+         ]
+        ],
+        [
+         "zet",
+         "blad_gelezen"
+        ]
+       ]
+      ]
+     ]
     }
-   ],
-   "kijk": [
-    [
-     "a2_ding_haven_paal_kijk_1",
-     "komma",
-     "neutraal",
-     "Een blad. Er staat: stoel."
-    ]
    ]
   },
   "station/rem": {
-   "naam": "de das in de trein",
+   "naam": "het raam van de trein",
    "doe": [
+    {
+     "met": "blikje",
+     "als": "trein_goed",
+     "dan": [
+      [
+       "gesprek",
+       "das",
+       "goed"
+      ]
+     ]
+    },
+    {
+     "met": "blikje",
+     "als": "opdracht_gehoord",
+     "dan": [
+      [
+       "gesprek",
+       "das",
+       "lijn"
+      ]
+     ]
+    },
+    {
+     "met": "blikje",
+     "dan": [
+      [
+       "gesprek",
+       "das",
+       "weer"
+      ]
+     ]
+    },
+    {
+     "met": "stopbord",
+     "dan": [
+      [
+       "lees",
+       "stopbord"
+      ],
+      [
+       "zeg",
+       [
+        "a2_das_zit_1",
+        "das",
+        "neutraal",
+        "Ik zit al drie jaar. Ik ben er goed in."
+       ]
+      ]
+     ]
+    },
     {
      "dan": [
       [
@@ -8560,15 +9568,60 @@
        ]
       ]
      ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a2_ding_station_boom_kijk_1",
+        "komma",
+        "neutraal",
+        "Zijn kruin duwt tegen de hoorn. Die kijkt nu naar de lucht."
+       ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "ebbe_blij"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_ding_station_boom_doe2_2",
+          "komma",
+          "neutraal",
+          "Wie tilt een boom op? Ebbe, van de kermis!"
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "en",
+        "ebbe_blij",
+        [
+         "niet",
+         "trein_goed"
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_ding_station_boom_doe2_3",
+          "komma",
+          "neutraal",
+          "Ebbe wil hem wel tillen. Vraag Tinus maar hoe."
+         ]
+        ]
+       ]
+      ]
+     ]
     }
-   ],
-   "kijk": [
-    [
-     "a2_ding_station_boom_kijk_1",
-     "komma",
-     "neutraal",
-     "Zijn kruin duwt tegen de hoorn. Die kijkt nu naar de lucht."
-    ]
    ]
   },
   "post/das_trap": {
@@ -8651,15 +9704,42 @@
        ]
       ]
      ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a2_ding_vijver_paal_kijk_1",
+        "komma",
+        "neutraal",
+        "Een blad. Er staat: eten."
+       ]
+      ],
+      [
+       "als",
+       [
+        "niet",
+        "blad_gelezen"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_blad_laat",
+          "komma",
+          "neutraal",
+          "Laat maar liggen. Dat woord staat al op ons kaartje."
+         ]
+        ],
+        [
+         "zet",
+         "blad_gelezen"
+        ]
+       ]
+      ]
+     ]
     }
-   ],
-   "kijk": [
-    [
-     "a2_ding_vijver_paal_kijk_1",
-     "komma",
-     "neutraal",
-     "Een blad. Er staat: eten."
-    ]
    ]
   },
   "bosrand/kuil": {
@@ -8682,7 +9762,7 @@
      "dan": [
       [
        "lees",
-       "vlagje"
+       "vlagje_b"
       ]
      ]
     }
@@ -8804,7 +9884,7 @@
           "a2_ding_station_hoorn_doe2_2",
           "komma",
           "neutraal",
-          "Roest weet het nog niet."
+          "Roest weet het nog niet. Hij is in de haven."
          ]
         ]
        ],
@@ -8815,7 +9895,7 @@
           "a2_ding_station_hoorn_doe2_3",
           "komma",
           "neutraal",
-          "Soes weet het nog niet."
+          "Soes weet het nog niet. Zij ligt op de markt."
          ]
         ]
        ]
@@ -8832,6 +9912,12 @@
         "komma",
         "neutraal",
         "Het rijm staat op de rand. Die wijst nu naar de lucht."
+       ],
+       [
+        "a2_hoorn_boom",
+        "komma",
+        "neutraal",
+        "De boom duwt hem scheef. Die moet eerst weg."
        ]
       ]
      ]
@@ -8893,6 +9979,12 @@
         "komma",
         "neutraal",
         "Het rijm staat op de rand. Die wijst nu naar de lucht."
+       ],
+       [
+        "a2_hoorn_boom",
+        "komma",
+        "neutraal",
+        "De boom duwt hem scheef. Die moet eerst weg."
        ]
       ]
      ]
@@ -8902,6 +9994,77 @@
       [
        "lees",
        "hoornrijm"
+      ],
+      [
+       "als",
+       [
+        "heeft",
+        "steen_door"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_ding_station_hoorn_doe8_1",
+          "komma",
+          "neutraal",
+          "Het goede woord zit in de tas. Kijk maar!"
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "en",
+        "weet_bord",
+        [
+         "niet",
+         [
+          "heeft",
+          "steen_door"
+         ]
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_ding_station_hoorn_doe8_2",
+          "komma",
+          "neutraal",
+          "Het goede woord is nog zoek. Wie gaat maar door?"
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "en",
+        [
+         "niet",
+         "weet_bord"
+        ],
+        [
+         "niet",
+         [
+          "heeft",
+          "steen_door"
+         ]
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a2_ding_station_hoorn_doe8_3",
+          "komma",
+          "neutraal",
+          "Waar is het goede woord? Vraag Tinus maar."
+         ]
+        ]
+       ]
       ]
      ]
     }
@@ -9073,10 +10236,10 @@
    "naam": "het hoopje",
    "kijk": [
     [
-     "a2_hoopje_nog",
+     "a2_ding_wagon_hoopje_kijk_1",
      "komma",
      "neutraal",
-     "Nog een hoopje. Rond, met een gat. Net als bij de put."
+     "Wij wonen hier één nacht. Er ligt al een hoopje."
     ]
    ]
   },
@@ -9513,6 +10676,20 @@
     ]
    ]
   },
+  "vlagje_b": {
+   "soort": "vlag",
+   "titel": "Het vlaggetje in de kuil",
+   "regels": [
+    [
+     "a2_lees_vlagje_b_1",
+     "Hier lag ook geen schat."
+    ],
+    [
+     "a2_lees_vlagje_b_2",
+     "Wel een laars, dus bijna."
+    ]
+   ]
+  },
   "nestbrief": {
    "soort": "brief",
    "titel": "In het lege nest",
@@ -9624,7 +10801,7 @@
    ]
   },
   "rijden": {
-   "soort": "bord",
+   "soort": "hoorn",
    "titel": "In de grote hoorn",
    "laag": true,
    "regels": [
@@ -9643,6 +10820,12 @@
       "geluid",
       "stoom"
      ]
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "gezegd_rijden"
     ]
    ]
   },
@@ -9882,7 +11065,10 @@
    "plek": "markt",
    "als": [
     "en",
-    "steen_los",
+    [
+     "heeft",
+     "steen_door"
+    ],
     [
      "niet",
      "door_gezegd"
@@ -9908,7 +11094,10 @@
    "plek": "post",
    "als": [
     "en",
-    "steen_los",
+    [
+     "heeft",
+     "steen_door"
+    ],
     [
      "niet",
      "door_gezegd"
@@ -9934,7 +11123,10 @@
    "plek": "vijver",
    "als": [
     "en",
-    "steen_los",
+    [
+     "heeft",
+     "steen_door"
+    ],
     [
      "niet",
      "door_gezegd"
@@ -9960,7 +11152,39 @@
    "plek": "strand",
    "als": [
     "en",
-    "steen_los",
+    [
+     "heeft",
+     "steen_door"
+    ],
+    [
+     "niet",
+     "door_gezegd"
+    ]
+   ],
+   "dan": [
+    [
+     "zeg",
+     [
+      "a2_wil_door",
+      "komma",
+      "neutraal",
+      "Ik wil door. Ik weet niet waarheen."
+     ]
+    ],
+    [
+     "zet",
+     "door_gezegd"
+    ]
+   ]
+  },
+  {
+   "plek": "station",
+   "als": [
+    "en",
+    [
+     "heeft",
+     "steen_door"
+    ],
     [
      "niet",
      "door_gezegd"
@@ -11419,17 +12643,8 @@
   },
   {
    "ding": "station/ballonnen",
-   "beeld": "ballonnen_twee",
-   "lus": true,
-   "als": [
-    "en",
-    [
-     "dal",
-     "baan",
-     "ballon"
-    ],
-    "hoorn_recht"
-   ]
+   "beeld": "",
+   "als": "ebbe_ballon"
   },
   {
    "ding": "station/ballonnen",
@@ -11762,15 +12977,7 @@
    "ding": "wagon/bladkring",
    "beeld": "bladkring",
    "lus": true,
-   "als": [
-    "en",
-    "naam_gekozen",
-    [
-     "dal",
-     "bord2",
-     "blad"
-    ]
-   ]
+   "als": "blad_danst"
   },
   {
    "ding": "wagon/bladkring",
@@ -11785,6 +12992,16 @@
   {
    "ding": "wagon/naambord",
    "beeld": "naambord_leeg"
+  },
+  {
+   "ding": "wagon/uithang",
+   "beeld": "uithang_{wagon.2#}",
+   "lus": true,
+   "als": "naam_gekozen"
+  },
+  {
+   "ding": "wagon/uithang",
+   "beeld": ""
   },
   {
    "ding": "wagon/bord_a",
@@ -11825,19 +13042,19 @@
      "a2_hint_h_begin_1",
      "komma",
      "denkt",
-     "Oma Dons zit alleen. Vraag wat ze riep."
+     "Oma Dons is alleen. Vraag wat ze riep."
     ],
     [
      "a2_hint_h_begin_2",
      "komma",
      "neutraal",
-     "Zij zit bij de put, op de markt."
+     "Zij staat bij de put, op de markt."
     ],
     [
      "a2_hint_h_begin_3",
      "komma",
      "neutraal",
-     "Tik op Oma Dons en kies het eerste kaartje."
+     "Tik op Oma Dons en vraag: wat riep je dan?"
     ]
    ]
   },
@@ -12424,7 +13641,7 @@
   },
   {
    "id": "woord",
-   "tekst": "Vraag Tinus naar het woord.",
+   "tekst": "Vraag Tinus naar het goede woord.",
    "als": "begin_klaar",
    "klaar": [
     "of",

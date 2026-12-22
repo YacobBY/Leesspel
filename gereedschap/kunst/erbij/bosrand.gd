@@ -10,7 +10,7 @@ const REGELS := {"alle": {"bomen": M.BOMEN}}
 static func tabel() -> Dictionary: return M.tabel().merged({"kuil": kuil})
 
 static func bouw(e) -> void:
-	e.ding("paal", [["paal_bosrand", "paal", {"links": [-24, -10], "rechts": [70, -30], "zak": 9.0}]], 50, 106, {"schaduw": ["paalvorm"]})
+	M.zet_paal(e, "paal_bosrand", {"links": [-24, -10], "rechts": [70, -30], "zak": 9.0}, 50, 106, false)
 	e.ding("kuil", [["kuil", "kuil", {"lepel": true}]], 121, 98, {"d": -7})
 	e.ding("kuil_b", [["kuil_b", "kuil", {"vlag": 1}]], 70, 52, {"d": -7})
 	e.ding("hoopje", [["hoopje", "hoopje", {}], ["hoopje_puf#0", "hoopje", {"beeld": 1}], ["hoopje_puf#1", "hoopje", {"beeld": 2}], ["hoopje_puf#2", "hoopje", {"beeld": 3}], ["hoopje_oog", "hoopje", {"beeld": 4}]], 110, 125, {"atlas": "dal", "ms": 140, "blok": [105, 120, 115, 130]})

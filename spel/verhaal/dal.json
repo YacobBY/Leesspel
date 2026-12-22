@@ -235,7 +235,7 @@
     {"ding": "molenbinnen/takel", "beeld": "takel_leeg", "van": 2}, {"ding": "bosrand/ladder", "beeld": "ladder_neer", "van": 2}, {"ding": "bakkerij/oven", "beeld": "oven_aan", "van": 2},
     {"ding": "post/stok", "beeld": "stok_leeg", "van": 2}, {"ding": "markt/brilbord", "beeld": "brilbord_r", "als": ["dal", "bril", "bril"], "van": 3},
     {"ding": "kermis/kermisbord", "beeld": "kermisbord_licht", "van": 3}, {"ding": "station/hoorn", "beeld": "hoorn_recht", "van": 3},
-    {"ding": "station/ballonnen", "beeld": "ballonnen_twee", "lus": true, "als": ["dal", "baan", "ballon"], "van": 3}, {"ding": "wagon/bord_a", "beeld": "bord_a", "lus": true, "van": 3},
+    {"ding": "station/ballonnen", "beeld": "ballonnen_twee", "lus": true, "als": ["dal", "baan", "ballon"], "van": 3}, {"ding": "wagon/bord_a", "beeld": "bord_a", "lus": true, "van": 3}, {"ding": "wagon/uithang", "beeld": "uithang_{wagon.2#}", "lus": true, "van": 3},
     {"ding": "wagon/deur", "beeld": "deur_{kleur#}", "van": 3}, {"ding": "wagon/klompje", "beeld": "boekbed", "als": ["dal", "bord4", "boek"], "van": 5},
     {"ding": "moeras/koord", "beeld": "koordbord", "van": 6}, {"ding": "wagon/plank", "beeld": "plank_kras", "van": 5}
   ],
@@ -246,9 +246,11 @@
         {"id": "tafel", "van": 2, "atlas": "dal", "x": 54, "z": 60, "d": 2, "beeld": ["tafel_dag"], "avond": "tafel_dag@avond", "vlak": [89, 192, 98, 59]},
         {"id": "stoeltje", "van": 2, "atlas": "dal", "x": 77, "z": 62, "beeld": ["stoeltje"], "vlak": [163, 203, 34, 57], "blok": [73, 58, 81, 66]},
         {"id": "brilbord", "van": 2, "atlas": "dal", "x": 88, "z": 140, "beeld": ["brilbord"], "avond": "brilbord@avond", "vlak": [21, 274, 52, 81], "blok": [86, 130, 93, 151]},
+        {"id": "paal", "van": 3, "atlas": "dal", "x": 23, "z": 7, "beeld": ["paal_markt"], "vlak": [171, 77, 22, 71]},
         {
           "id": "kopje",
           "van": 5,
+          "tot": 5,
           "als": ["dal", "geheim", "kopje"],
           "atlas": "dal4",
           "x": 54,
@@ -290,7 +292,8 @@
     "wagon": {
       "dingen": [
         {"id": "blikje_plank", "van": 3, "x": 34, "z": 55, "y": 27, "d": 3, "beeld": ["blikje_plank"]},
-        {"id": "klusser", "van": 3, "als": ["niet", ["grapje", "wagon/klusser"]], "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
+        {"id": "klusser", "van": 3, "tot": 5, "als": ["niet", ["grapje", "wagon/klusser"]], "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
+        {"id": "uithang", "van": 3, "atlas": "dal", "x": 101, "z": 60, "y": 27, "d": 40, "beeld": ["uithang_slak#0"], "ms": 520, "vlak": [209, 203, 17, 15]},
         {"id": "bladkring", "van": 3, "als": ["dal", "bord2", "blad"], "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true},
         {"id": "bord_b", "van": 4, "atlas": "dal3", "x": 130, "z": 99, "beeld": ["bord_b#0", "bord_b#1", "bord_b#2"], "ms": 520, "lus": true, "vlak": [180, 287, 28, 44]},
         {"id": "scherf", "van": 4, "atlas": "dal3", "x": 35, "z": 65, "y": 27, "d": 3, "beeld": ["plank_scherf"], "vlak": [68, 130, 14, 17]},
@@ -348,6 +351,7 @@
         {
           "id": "klusser",
           "van": 3,
+          "tot": 5,
           "ding": "klusser",
           "geluid": "klop",
           "zin": "Ik ben de klusser. Ik klus. Niet storen.",
@@ -415,9 +419,11 @@
           "vlak": [191, 260, 74, 47]
         }
       ],
+      "verstop": [{"id": "achter_bord", "x": 66.75, "z": 119.25, "y": 0, "achter": "brievenbus"}],
       "staan": {"bed": [43, 58, 0, 15, 14]}
     },
     "bakkerij": {
+      "staan": {"bij_kast": {"op": [42, 40, 0], "van": 3}},
       "dingen": [
         {"id": "sneeuwplek", "van": 4, "als": ["dal", "sneeuw", "kast"], "atlas": "dal3", "x": 0, "z": 48, "d": 1, "beeld": ["sneeuwkast"], "vlak": [0, 102, 77, 126]},
         {
@@ -438,6 +444,7 @@
     },
     "kermis": {
       "dingen": [
+        {"id": "paal", "van": 3, "atlas": "dal", "x": 8, "z": 68, "beeld": ["paal_kermis"], "vlak": [15, 105, 24, 38]},
         {"id": "sneeuwplek", "van": 4, "als": ["dal", "sneeuw", "tent"], "atlas": "dal3", "x": 22, "z": -12, "d": 0.5, "beeld": ["sneeuwtent"], "vlak": [136, 0, 134, 137]},
         {
           "id": "sneeuwwolk",
@@ -480,7 +487,9 @@
       "staan": {"gast": {"op": [95, 82.5, 3], "van": 4}}
     },
     "haven": {
-      "dingen": [{"id": "botbord", "van": 5, "atlas": "dal4", "x": 52, "z": 59, "beeld": ["botbord"], "vlak": [94, 148, 52, 71], "blok": [44, 59, 61, 61]}],
+      "dingen": [
+        {"id": "paal", "van": 3, "atlas": "dal", "x": 79, "z": 27, "beeld": ["paal_haven"], "vlak": [228, 137, 22, 71], "blok": [78, 26, 83, 30]},
+        {"id": "botbord", "van": 5, "atlas": "dal4", "x": 52, "z": 59, "beeld": ["botbord"], "vlak": [94, 148, 52, 71], "blok": [44, 59, 61, 61]}],
       "grapjes": [
         {
           "id": "botbord",
@@ -492,6 +501,8 @@
         }
       ]
     },
+    "vijver": {"dingen": [{"id": "paal", "van": 3, "atlas": "dal", "x": 127, "z": 68, "beeld": ["paal_vijver"], "vlak": [242, 226, 22, 71]}]},
+    "bosrand": {"dingen": [{"id": "paal", "van": 3, "atlas": "dal", "x": 50, "z": 106, "beeld": ["paal_bosrand"], "vlak": [12, 187, 22, 71]}]},
     "moeras": {
       "dingen": [
         {"id": "potbuik", "van": 6, "atlas": "dal5", "x": 69, "z": 33, "d": 3, "beeld": ["potbuik"], "avond": "potbuik@avond", "vlak": [169, 121, 55, 24]},

@@ -87,6 +87,7 @@ func _stand(id: String, j: Dictionary, bij: Dictionary, map: String, s: Dictiona
 		if d.has("als") and not d.id in s.get("met", []): continue
 		var bn: String = s.get("beeld", {}).get(d.id, d.plaat)
 		var a: Array = atlas[d.atlas] if d.get("atlas", "") != "" else [eigen, platen]
+		for ander in atlas: if not a[1].has(bn) and atlas[ander][1].has(bn): a = atlas[ander]      # een toestand mag in het andere vel staan (de paal met een blad eronder)
 		if not a[1].has(bn): bn = bn + "#0"
 		if not a[1].has(bn):
 			print("MELDING %s: beeld '%s' bestaat niet" % [id, bn])

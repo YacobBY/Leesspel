@@ -173,6 +173,7 @@ gesprek dons
     komma denkt: Je draagt een pot. Dat staat je. Echt.
     weer regen 1; licht gloed_1; muziek feest; zet nacht_er
     ga markt speler nacht
+    doek wit; wacht 50; doek open
     rust
   knoop laat | -> einde
     dons: Het is al laat, maar de taart is nog warm.

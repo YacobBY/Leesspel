@@ -4,11 +4,11 @@
  "slaapmuts": {"naam":"slaapmuts","soort":"hoofd","voor":["speler","komma"],"kleuren":["blauw","roze"],"grap":false},
  "piraat": {"naam":"hoed van een piraat","soort":"hoofd","voor":["speler","komma"],"kleuren":["zwart","rood"],"grap":false},
  "toverhoed": {"naam":"hoed van een tovenaar","soort":"hoofd","voor":["speler","komma"],"kleuren":["paars","blauw","groen"],"grap":false},
- "feesthoed": {"naam":"feesthoed","soort":"hoofd","voor":["speler","komma"],"kleuren":["roze","blauw","groen"],"grap":false},
+ "feesthoed": {"naam":"feesthoed","soort":"hoofd","voor":["speler","komma"],"kleuren":["roze","blauw","groen"],"grap":false,"wenk":"Voor wie zes lintjes vindt."},
  "hogehoed": {"naam":"hoge hoed","soort":"hoofd","voor":["speler","komma"],"kleuren":["zwart","paars"],"grap":false},
  "regenhoed": {"naam":"regenhoed","soort":"hoofd","voor":["speler","komma"],"kleuren":["geel","rood","blauw"],"grap":false},
  "pet": {"naam":"pet","soort":"hoofd","voor":["speler","komma"],"kleuren":["groen","rood","blauw"],"grap":false},
- "mijnhelm": {"naam":"helm met een lamp","soort":"hoofd","voor":["speler","komma"],"kleuren":["geel","rood"],"grap":false},
+ "mijnhelm": {"naam":"helm met een lamp","soort":"hoofd","voor":["speler","komma"],"kleuren":["geel","rood"],"grap":false,"wenk":"Die krijg je van een buur, onder de grond."},
  "kroon": {"naam":"kroon met sterren","soort":"hoofd","voor":["speler","komma"],"kleuren":["goud","zilver"],"grap":false},
  "krans": {"naam":"krans van bloemen","soort":"hoofd","voor":["speler","komma"],"kleuren":["roze","blauw","geel"],"grap":false},
  "herfstkrans": {"naam":"krans van blad","soort":"hoofd","voor":["speler","komma"],"kleuren":["rood","goud","roze"],"grap":false},
@@ -27,7 +27,7 @@
  "vlinderdas": {"naam":"strik met stippen","soort":"hals","voor":["speler","komma"],"kleuren":["paars","geel","rood","blauw"],"grap":false},
  "das": {"naam":"das met strepen","soort":"hals","voor":["speler","komma"],"kleuren":["blauw","rood","groen"],"grap":false},
  "belletje": {"naam":"band met een belletje","soort":"hals","voor":["speler","komma"],"kleuren":["rood","blauw","groen"],"grap":false},
- "medaille": {"naam":"medaille","soort":"hals","voor":["speler","komma"],"kleuren":["goud","zilver","rood"],"grap":false},
+ "medaille": {"naam":"medaille","soort":"hals","voor":["speler","komma"],"kleuren":["goud","zilver","rood"],"grap":false,"wenk":"Die zit op je eerste post."},
  "kralen": {"naam":"ketting van kralen","soort":"hals","voor":["speler","komma"],"kleuren":["bont","blauw","schelp"],"grap":false},
  "slinger": {"naam":"slinger van bloemen","soort":"hals","voor":["speler","komma"],"kleuren":["geel","roze","blauw"],"grap":false},
  "kraag": {"naam":"kraag van papier","soort":"hals","voor":["speler","komma"],"kleuren":["roze","wit"],"grap":false},
@@ -50,7 +50,7 @@
  "vlindervleugels": {"naam":"vleugels van een vlinder","soort":"rug","voor":["speler","komma"],"kleuren":["roze","blauw","geel"],"grap":false},
  "stippenschild": {"naam":"schild met stippen","soort":"rug","voor":["speler","komma"],"kleuren":["rood","geel"],"grap":false},
  "deken": {"naam":"deken met ruiten","soort":"rug","voor":["speler","komma"],"kleuren":["groen","rood","blauw"],"grap":false},
- "vlieger": {"naam":"vlieger op je rug","soort":"rug","voor":["speler","komma"],"kleuren":["bont","groen"],"grap":false},
+ "vlieger": {"naam":"vlieger op je rug","soort":"rug","voor":["speler","komma"],"kleuren":["bont","groen"],"grap":false,"wenk":"Die krijg je om op het feest van de vliegers."},
  "opwinder": {"naam":"sleutel op je rug","soort":"rug","voor":["speler","komma"],"kleuren":["goud","zilver"],"grap":true},
  "raket": {"naam":"raket van karton","soort":"rug","voor":["speler","komma"],"kleuren":["rood","blauw"],"grap":true},
  "mus": {"naam":"mus op je hoofd","soort":"hoofd","voor":["speler","komma"],"kleuren":["bruin"],"grap":true},
@@ -69,5 +69,5 @@
  "sjaal_muts": {"naam":"sjaal van de muts","soort":"hals","voor":["speler","komma"],"kleuren":["bont"],"grap":false},
  "pompon": {"naam":"bol van de muts","soort":"hoofd","voor":["speler","komma"],"kleuren":["wit"],"grap":true},
  "k_tulp": {"naam":"tulp als hoed","soort":"hoofd","voor":["komma"],"kleuren":["geel"],"grap":true},
- "k_komma": {"naam":"komma van goud","soort":"hals","voor":["komma"],"kleuren":["goud"],"grap":false}
+ "k_komma": {"naam":"komma van goud","soort":"hals","voor":["komma"],"kleuren":["goud"],"grap":false,"wenk":"Die krijgt de muis van het hele dal."}
 }
