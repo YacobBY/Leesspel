@@ -11,7 +11,8 @@
   {
    "zet": "pak vos@molen",
    "vlaggen": [
-    "begin_klaar"
+    "begin_klaar",
+    "tuur_er"
    ],
    "tas": [
     "sleuteltje",
@@ -22,7 +23,8 @@
   {
    "zet": "praat dons@markt",
    "vlaggen": [
-    "begin_klaar"
+    "begin_klaar",
+    "tuur_er"
    ],
    "tas": [
     "sleuteltje",
@@ -34,7 +36,8 @@
    "zet": "kies dons.hub.bed",
    "vlaggen": [
     "begin_klaar",
-    "kring_klaar"
+    "kring_klaar",
+    "tuur_er"
    ],
    "tas": [
     "glas",
@@ -47,7 +50,8 @@
    "zet": "praat knol@vijver",
    "vlaggen": [
     "begin_klaar",
-    "kring_klaar"
+    "kring_klaar",
+    "tuur_er"
    ],
    "tas": [
     "glas",
@@ -61,7 +65,8 @@
    "vlaggen": [
     "begin_klaar",
     "droom_klaar",
-    "kring_klaar"
+    "kring_klaar",
+    "tuur_er"
    ],
    "tas": [
     "glas",
@@ -76,7 +81,8 @@
     "begin_klaar",
     "droom_klaar",
     "kring_klaar",
-    "touw_los"
+    "touw_los",
+    "tuur_er"
    ],
    "tas": [
     "glas",
@@ -93,7 +99,8 @@
     "brom_in_bed",
     "droom_klaar",
     "kring_klaar",
-    "touw_los"
+    "touw_los",
+    "tuur_er"
    ],
    "tas": [
     "glas",
@@ -111,7 +118,8 @@
     "droom_klaar",
     "kring_klaar",
     "sterbord_gelezen",
-    "touw_los"
+    "touw_los",
+    "tuur_er"
    ],
    "tas": [
     "glas",
@@ -130,7 +138,8 @@
     "glas_erin",
     "kring_klaar",
     "sterbord_gelezen",
-    "touw_los"
+    "touw_los",
+    "tuur_er"
    ],
    "tas": [
     "sleuteltje",
@@ -149,7 +158,8 @@
     "kring_klaar",
     "sterbord_gelezen",
     "touw_erin",
-    "touw_los"
+    "touw_los",
+    "tuur_er"
    ],
    "tas": [
     "sleuteltje",
@@ -168,6 +178,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wiel_erin"
    ],
    "tas": [
@@ -186,6 +197,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wiel_erin"
    ],
    "tas": [
@@ -205,6 +217,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wiel_erin",
     "zon_gezien"
    ],
@@ -226,6 +239,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wiel_erin",
     "zon_gezien"
    ],
@@ -251,6 +265,64 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "wekken.slapen"
+  },
+  {
+   "zet": "kies wekken.slapen.morgen",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "kring_klaar",
+    "markt_wakker",
+    "rijm_gelezen",
+    "rijm_goed",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "tuur_er",
+    "wakker_gezien",
+    "wiel_erin",
+    "zon_gezien",
+    "zon_op"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "ochtend.vraag"
+  },
+  {
+   "zet": "kies ochtend.vraag.lees",
+   "vlaggen": [
+    "begin_klaar",
+    "brom_in_bed",
+    "droom_klaar",
+    "glas_erin",
+    "klein_weg",
+    "klop_klaar",
+    "kring_klaar",
+    "markt_wakker",
+    "rijm_gelezen",
+    "rijm_goed",
+    "ster_gekozen",
+    "sterbord_gelezen",
+    "touw_erin",
+    "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -272,6 +344,7 @@
     "klein_weg",
     "klop_klaar",
     "kring_klaar",
+    "markt_wakker",
     "rijm_gelezen",
     "rijm_goed",
     "rol_leeuw",
@@ -279,6 +352,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -302,6 +376,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "rijm_gelezen",
     "rijm_goed",
     "rol_leeuw",
@@ -309,6 +384,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -332,6 +408,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "rijm_gelezen",
     "rijm_goed",
     "rol_leeuw",
@@ -339,6 +416,7 @@
     "sterbord_gelezen",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -362,6 +440,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "rijm_gelezen",
     "rijm_goed",
     "rol_leeuw",
@@ -370,6 +449,7 @@
     "stuk_klaar",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -392,6 +472,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "rijm_gelezen",
     "rijm_goed",
     "rol_leeuw",
@@ -400,6 +481,7 @@
     "stuk_klaar",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -422,6 +504,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "regel_gekozen",
     "rijm_gelezen",
     "rijm_goed",
@@ -431,6 +514,7 @@
     "stuk_klaar",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -453,6 +537,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "regel_gekozen",
     "rijm_gelezen",
     "rijm_goed",
@@ -462,6 +547,7 @@
     "stuk_klaar",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",
@@ -484,6 +570,7 @@
     "klop_klaar",
     "koning_gekozen",
     "kring_klaar",
+    "markt_wakker",
     "regel_gekozen",
     "rijm_gelezen",
     "rijm_goed",
@@ -494,6 +581,7 @@
     "stuk_klaar",
     "touw_erin",
     "touw_los",
+    "tuur_er",
     "wakker_gezien",
     "wiel_erin",
     "zon_gezien",

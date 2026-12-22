@@ -37,7 +37,7 @@ static func bouw(e) -> void:
 	q = e.p.voxel(HEUVEL[0], HEUVEL[1])
 	e.ding("deur_mol", [["deur_mol", "molheuvel", {}]], q.x, q.y, {"atlas": "dal6", "als": "wind_slaapt", "d": -10, "schaduw": ["zuil", {"r": 9.0, "h": 8}], "vlak": [214, 240, 54, 48], "avond": {"nacht": true}})
 	e.ding("damp_mol", _reeks("damp_mol", "damp6", 4), q.x, q.y, {"atlas": "dal6", "als": "wind_slaapt", "d": -9, "lus": 4, "ms": 380, "schaduw": false})
-	e.ding("deurbord", [["deurbord_leeg", "deurbord"], ["deurbord_thuis", "deurbord", {"woord": "thuis,"}], ["deurbord_vriend", "deurbord", {"woord": "vriend,"}], ["deurbord_welkom", "deurbord", {"woord": "welkom,"}]], q.x, q.y, {"atlas": "dal6", "als": "wind_slaapt", "d": -8, "schaduw": false, "vlak": [224, 232, 38, 33]})
+	e.ding("deurbord", [["deurbord_leeg", "deurbord"], ["deurbord_thuis", "deurbord", {"woord": "thuis,"}], ["deurbord_vriend", "deurbord", {"woord": "vriend,"}], ["deurbord_welkom", "deurbord", {"woord": "welkom,"}]], q.x, q.y, {"atlas": "dal6", "als": "wind_slaapt", "d": -8, "schaduw": false, "vlak": [219, 232, 48, 33]})
 	e.staat_in_de_weg("deur_mol", [109, 57, 134, 74])
 	e.ding("lade_plank", [["lade_plank", "lade6", {}]], 34, 58.5, {"atlas": "dal6", "y": 27, "d": 7, "schaduw": false, "als": "slot_klaar"})
 	e.ding("naam_plank", [["naam_plank", "naam6", {}]], 33, 64.5, {"atlas": "dal6", "y": 27, "d": 8, "schaduw": false, "als": "slot_klaar"})
@@ -82,13 +82,13 @@ static func lade(_p := {}) -> Array:
 	for q in [[0, -2, 0], [1, 1, 1], [-1, 1, 2]]: Vorm.ell(v, q[0], 3.0, q[1], 1.6, 1.6, 1.6, M.KEI[1] if q[2] != 2 else M.ZACHT[1])
 	return v
 
-## De brief met de naam die hij zelf schreef: scheve potloodletters, een rode zegel, een poot en een hart.
+## De brief met de naam die hij zelf schreef: van zo klein zie je alleen de eerste letter, groot en scheef, en een rode zegel.
 static func naam(_p := {}) -> Art.Plaat:
 	var t := Penseel.new(16, 18)
 	t.vh([[2, 5], [13, 1], [14, 13], [3, 17]], WIT, {"toon": 0})
-	t.stip([[4, 7], [5, 7], [4, 8], [5, 9], [4, 10], [7, 7], [7, 8], [8, 8], [7, 9], [9, 9], [10, 8], [11, 6], [11, 7], [11, 8], [12, 6]], POTLOOD)
-	t.ov(11, 12, 1.8, 1.8, Palet.ROOD, {"toon": 2, "lijn": false})
-	t.stip([[5, 13], [7, 12], [6, 14], [6, 13]], POTLOOD)
+	t.zet(4, 4, [".zzz", "z...", "z...", ".zz.", "...z", "...z", "zzz."], {"z": POTLOOD})      # een grote S, en verder niets: dan herken je hem
+	t.zet(8, 4, ["z"], {"z": POTLOOD})
+	t.ov(11, 11.5, 2.0, 2.0, Palet.ROOD, {"toon": 2, "lijn": false})
 	return Art.Plaat.new(t.klaar(), -8, -16)
 
 ## Het heuveltje van je buur: gras, een rond houten deurtje van een knie hoog met een koperen knop, een raampje en een schoorsteentje.
@@ -129,19 +129,19 @@ const LETTERS := {"t": ["#.", "##", "#.", "#.", ".#"], "h": ["#..", "#..", "##."
 ## Het bordje op zijn deur, hangt aan een touwtje: leeg, of een woord in potlood met een komma erachter.
 static func deurbord(p := {}) -> Art.Plaat:
 	var woord: String = p.get("woord", "")
-	var t := Penseel.new(40, 36)
-	for x0 in [7, 30]: t.bk(x0, 12, x0 + 2.4, 34, Palet.HOUT, {"toon": 4})
-	t.ov(19.5, 14.5, 17.5, 7.0, [Palet.HOUT[0], Palet.HOUT[0], Palet.HOUT[1], Palet.HOUT[3]], {"toon": 1})
-	t.ov(19.5, 14.5, 15.5, 5.4, [WIT[1]], {"toon": 0, "lijn": false, "glad": true})
+	var t := Penseel.new(50, 36)
+	for x0 in [12, 35]: t.bk(x0, 12, x0 + 2.4, 34, Palet.HOUT, {"toon": 4})
+	t.ov(24.5, 14.5, 22.5, 7.6, [Palet.HOUT[0], Palet.HOUT[0], Palet.HOUT[1], Palet.HOUT[3]], {"toon": 1})
+	t.ov(24.5, 14.5, 20.5, 6.0, [WIT[1]], {"toon": 0, "lijn": false, "glad": true})
 	var breed := -1
 	for c in woord: breed += LETTERS[c][2].length() + 1
-	var x := 20 - ceili(breed / 2.0)
+	var x := 25 - ceili(breed / 2.0)                              # `welkom,` is het langst: 27 breed
 	for c in woord:
 		var l: Array = LETTERS[c]
 		for y in 5:
 			for i in l[y].length(): if l[y][i] == "#": t.stip([[x + i, 12 + y]], POTLOOD)
 		x += l[2].length() + 1
-	return Art.Plaat.new(t.klaar(), -17, -46)
+	return Art.Plaat.new(t.klaar(), -22, -46)
 
 ## Een sliertje damp uit het schoorsteentje: er staat thee.
 static func damp(p := {}) -> Art.Plaat:

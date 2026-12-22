@@ -38,6 +38,7 @@ var borden: Array[Dictionary] = []
 var wijst := -1                         ## het bord dat het maatje aanwijst
 var toont_slee := true
 var duw_dot := 0.0                      ## zoveel pixels leunt wie duwt naar voren
+var lichtjes := false                   ## slingers met lampjes langs de baan: het feest op de lange slee
 var bal := -1.0                         ## 0 en hoger: de slee is een bal, zover gerold
 
 var _h := PackedFloat32Array()
@@ -58,6 +59,10 @@ var _vlok: Array[Vector3] = []
 var _lucht: Texture2D
 var _dal: Texture2D
 var _helling: Texture2D
+var _voet: Texture2D
+const VOET: Array[Color] = [Color("ced2d6"), Color("977fb8"), Color("d9e4ec"), Color("c7cdd0"), Color("947db7"), Color("d0dee5"), Color("bfc7c9"), Color("917bb5"), Color("c8d8dd")]      ## de kleur onder elke rij dennen van slee_voet.png: grijs, avond, winter
+var kijkers: Array = []                 ## [[figuur, plaat], ...] die langs de lange slee staan te zwaaien, om de beurt
+var _kijker := 0
 var _golf := PackedFloat32Array()       ## hoe hoog de slee de laatste tijd was, per 1/60 s: de lange slee hopt als een golf
 var _spoor_t := 0.0
 var _dn := 0.0
@@ -72,6 +77,7 @@ func _ready() -> void:
 	_lucht = load("res://beeld/slee_lucht.png")
 	_dal = load("res://beeld/slee_dal.png")
 	_helling = load("res://beeld/slee_helling.png")
+	_voet = load("res://beeld/slee_voet.png")
 
 # ------------------------------------------------------------------ de baan
 
@@ -261,6 +267,21 @@ func zet(d: Dictionary) -> Dictionary:
 	dingen.append(d)
 	return d
 
+## Wie er nu aan de beurt is om te zwaaien; "" = er is niemand meer.
+func volgende_kijker() -> String:
+	_kijker += 1
+	return kijkers[_kijker - 1][0] if _kijker <= kijkers.size() else ""
+
+func maak_kijker(wie: String) -> Wagen.Rijder:
+	for k: Array in kijkers: if k[0] == wie:
+		var w := Wagen.Rijder.new(wie, k[1])
+		w.kijkt = 0 if _kijker % 2 else 3
+		w.gewoon = "juich" if _kijker % 2 == 0 and w.heeft("juichA") else "wuif"
+		w.houding = w.gewoon
+		w.t = _kijker * 0.37
+		return w
+	return null
+
 func strook(naam: String, van: float, r := 0.0) -> void: _stroken.append({"beeld": "strook/" + naam, "s": van, "r": r})
 
 func ding(id: String) -> Dictionary:
@@ -297,6 +318,46 @@ func stuif(waar: float, n: int, kracht: float, beelden: Array = [], r := 4.0) ->
 ## Een los plaatje dat opstijgt of wegvliegt (zz, geur, een blaadje): plaats in de wereld.
 func deeltje(naam: String, p: Vector2, vaart: Vector2, duur: float, zwaar := 0.0, wieg := 0.0) -> void:
 	if not Hoofd.rust: _stof.append({"p": p, "v": vaart, "b": naam, "t": 0.0, "duur": duur, "g": zwaar, "w": wieg})
+
+const LAMP: Array[Color] = [Color("ffd97a"), Color("ff9f8a"), Color("a8e6c0"), Color("ffc3dc"), Color("9ed0ff")]
+
+## Krul zijn rollen: eruit gewaaid, tollend achter de slee aan. `p` = zijn kop, in de wereld.
+func rollen(p: Vector2) -> void:
+	if Hoofd.rust: return
+	for i in 6:
+		_stof.append({"p": p + Vector2(-8 + i * 4, -6 - (i % 3) * 5), "v": Vector2(v * (0.80 - 0.10 * i) + randf_range(-14, 14), -150.0 - 24.0 * (i % 3) - 12.0 * i),
+			"b": "rol/%d" % (i % 4), "tolt": 9.0 + i, "eerst": i, "t": 0.0, "duur": 1.9 + 0.12 * i, "g": 210.0})
+
+## Snippers in de kleuren van de lampjes.
+func confetti(waar: float, n: int) -> void:
+	if Hoofd.rust: return
+	for i in n:
+		_stof.append({"p": Vector2(waar + randf_range(-90, 70), hoogte(waar) - randf_range(20, 60)), "v": Vector2(v * 0.8 + randf_range(-60, 90), randf_range(-150, -50)),
+			"b": "", "kleur": LAMP[i % LAMP.size()], "t": 0.0, "duur": randf_range(0.9, 1.7), "g": 150.0, "w": 5.0})
+
+## Een draad met lampjes van paal naar paal; `r` = de rij waar de palen staan. Achter de baan ligt hij hoog, ervoor vult hij de lege helling.
+const PAAL := 132.0
+func _teken_slinger(r: float, hoog: float, schuin: float, groot: int) -> void:
+	var i := floori((s - _cam.x) / PAAL) - 1
+	while i * PAAL - s + _cam.x < zicht.x + 8.0:
+		var a := plek(i * PAAL + schuin, r)
+		var b := plek((i + 1) * PAAL + schuin, r)
+		draw_rect(Rect2(a.round() - Vector2(1, hoog), Vector2(3, hoog + 3.0)), _tint(Color("7a5b52")))
+		draw_rect(Rect2(a.round() - Vector2(2, hoog + 2.0), Vector2(5, 3)), _tint(Color("fffdf8")))
+		var n := 10
+		var was := a - Vector2(0, hoog)
+		for j in range(1, n + 1):
+			var q := j / float(n)
+			var p := a.lerp(b, q) - Vector2(0, hoog - 60.0 * q * (1.0 - q))
+			draw_line(was.round(), p.round(), _tint(Color("5d4660")), 1.0)
+			was = p
+			if j == n or j % 2 == 0: continue
+			var k: Color = LAMP[(i * 6 + j / 2) % LAMP.size() if i >= 0 else 0]
+			var aan := 0.72 + 0.28 * sin(_t * 3.4 + j * 1.9 + i)
+			var m := p.round() + Vector2(0, 2)
+			for g: int in 4: draw_rect(Rect2(m - Vector2(1 + g * 2, 7 - g * 2), Vector2(groot + 2 + g * 4, groot * 2 + 14 - g * 4)), Color(k, 0.11 * aan))      # een ronde gloed
+			draw_rect(Rect2(m, Vector2(groot, groot * 2)), Color(k.lerp(Color.WHITE, 0.55 * aan), 1.0))
+		i += 1
 
 # ------------------------------------------------------------------ elk beeld
 
@@ -370,16 +431,23 @@ func _draw() -> void:
 	if _vork.is_empty() or kiest >= 0:
 		_teken_baan(Callable(), -INF, -1)
 	for q in _stroken: _teken_strook(q)
+	if lichtjes: _teken_slinger(-50.0, 46.0, 0.0, 3)
 	_teken_dingen(true)
 	if toont_slee: _teken_slee()
-	_teken_dingen(false)
+	var los := lichtjes and not _vork.is_empty() and kiest != 1      # de voorste weg komt er nog overheen: wat onderaan staat te zwaaien tekenen we daarna
+	_teken_dingen(false, -INF, 100.0 if los else INF)
 	if not _vork.is_empty():
 		if kiest == 0: _teken_baan(func(x: float) -> float: return _wijd(x - _vork["s0"]), _vork["s0"], 1, func(_x: float) -> float: return 0.0)
 		elif kiest == -1: _teken_baan(func(x: float) -> float: return 0.5 * _wijd(x - _vork["s0"]), _vork["s0"], 1, func(x: float) -> float: return -0.5 * _wijd(x - _vork["s0"]))
+	if los: _teken_dingen(false, 100.0)
 	for b in borden: _teken_bord(b)
 	for q in _stof:
 		var p: Vector2 = q["p"] - Vector2(s, _camy) + _cam + Vector2(sin(q["t"] * 5.0 + q["p"].x) * q.get("w", 0.0), 0)
+		if q.has("kleur"):
+			draw_rect(Rect2(p.round(), Vector2(3 + int(q["t"] * 9.0) % 2, 4 - int(q["t"] * 9.0) % 2)), Color(q["kleur"], clampf((q["duur"] - q["t"]) * 3.0, 0.0, 1.0)))
+			continue
 		var pl := Wagen.plaat(q["b"])
+		if q.has("tolt"): pl = Wagen.plaat("rol/%d" % ((int(q["t"] * q["tolt"]) + q["eerst"]) % 4))
 		if pl != null: draw_texture(pl.tex, p.round() + pl.schuif, Color(1, 1, 1, clampf((q["duur"] - q["t"]) * 5.0, 0.0, 1.0)))
 	_teken_voor()
 	_teken_sneeuw()
@@ -398,7 +466,12 @@ func _teken_dal(nr: int) -> void:
 	var x := clampf(60.0 + s * 0.045, 0.0, 640.0 - zicht.x)
 	var y := roundf(_cam.y - 62.0 - minf(34.0, s * 0.011))
 	draw_texture_rect_region(_dal, Rect2(0, y, zicht.x, 170), Rect2(roundf(x), 170 * nr, zicht.x, 170))
-	draw_rect(Rect2(0, y + 170.0, zicht.x, zicht.y), [Color("d8dadf"), Color("9c82ba"), Color("e4edf6")][nr])      # daaronder is het mist
+	# daaronder de voet van de berg: drie rijen dennen in de mist, hoe dichterbij hoe sneller ze voorbij schuiven
+	for r in 3:
+		var top := y + 134.0 + 40.0 * r
+		var van := fposmod(s * [0.075, 0.12, 0.18][r] + r * 71.0, 256.0)
+		for i in ceili(zicht.x / 256.0) + 1: draw_texture_rect_region(_voet, Rect2(roundf(i * 256.0 - van), top, 256, 64), Rect2(256 * nr, 64 * r, 256, 64))
+		draw_rect(Rect2(0, top + 64.0, zicht.x, zicht.y), VOET[r * 3 + nr])
 
 ## Een baan. `af.call(x)` = zoveel lager (of hoger) dan de lijn; `van` = daarvoor is hij er niet. `naast.call(x)`: de baan waar deze voor ligt; daar komt hij
 ## nooit overheen, zodat de twee wegen zonder naad uit elkaar gaan.
@@ -448,10 +521,13 @@ func _teken_strook(q: Dictionary) -> void:
 func _erachter(d: Dictionary) -> bool:
 	return d["s"] < s + 6.0 if d.get("dwars", false) else d["r"] <= 0.0
 
-func _teken_dingen(achter: bool) -> void:
-	var l := dingen.filter(func(d: Dictionary) -> bool: return _erachter(d) == achter and absf(d["s"] - s) < 420.0)
+## `van`, `tot`: alleen wat tussen deze rijen staat.
+func _teken_dingen(achter: bool, van := -INF, tot := INF) -> void:
+	var l := dingen.filter(func(d: Dictionary) -> bool: return _erachter(d) == achter and absf(d["s"] - s) < 420.0 and d["r"] > van and d["r"] <= tot)
 	l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["r"] + (-1.0 if a.get("dwars", false) and achter else 0.0) < b["r"])
+	var slingers: Array = [] if achter or not lichtjes or tot < INF else [[112.0, 40.0, 66.0, 4], [238.0, 40.0, 20.0, 5]]      # wie verder naar beneden staat, staat voor de slinger
 	for d: Dictionary in l:
+		while not slingers.is_empty() and d["r"] > slingers[0][0]: _teken_slinger.callv(slingers.pop_front())
 		if d.has("rijder"):
 			var w: Wagen.Rijder = d["rijder"]
 			w.t += get_process_delta_time()
@@ -459,7 +535,9 @@ func _teken_dingen(achter: bool) -> void:
 				w.na -= get_process_delta_time()
 				if w.na <= 0.0: w.houding = w.gewoon
 			var b := w.plaat()
-			if b != null: draw_texture(b.tex, (plek(d["s"], d["r"]) + Vector2(duw_dot, duw_dot * 0.4)).round() + b.schuif, _tint())
+			var voet := (plek(d["s"], d["r"]) + (Vector2.ZERO if d.has("kijkt") else Vector2(duw_dot, duw_dot * 0.4))).round()
+			if d.has("kijkt"): voet.y -= roundf(absf(sin(w.t * 7.0)) * 3.0)
+			if b != null: draw_texture(b.tex, voet + b.schuif, _tint2() if d.has("kijkt") else _tint())
 			continue
 		var naam: String = d["beeld"] if not d.has("rij") else d["rij"][int(_t * 1000.0 / d["ms"]) % d["rij"].size()]
 		var pl := Wagen.plaat(naam)
@@ -467,7 +545,12 @@ func _teken_dingen(achter: bool) -> void:
 		var p := plek(d["s"], d["r"]) + Vector2(d["dx"], d["dy"])
 		if d["wip"] > 0.0: p.x += roundf(sin(d["wip"] * 40.0) * d["wip"] * 6.0)
 		if p.x + pl.schuif.x > zicht.x or p.x + pl.schuif.x + pl.maat().x < 0.0 or p.y + pl.schuif.y > zicht.y: continue
-		draw_texture(pl.tex, p.round() + pl.schuif, _tint(Color(1, 1, 1, d["zicht"])))
+		draw_texture(pl.tex, p.round() + pl.schuif, _tint2() if d.has("kijkt") or d.has("gloed") else _tint(Color(1, 1, 1, d["zicht"])))
+		if d.has("gloed"):                                  # een rond schijnsel om het lampje, dat zacht ademt
+			var m := (p + Vector2(9, pl.schuif.y + 24.0)).round()
+			var aan := 0.75 + 0.25 * sin(_t * 2.6 + d["s"])
+			for g: int in 4: draw_circle(m, 13.0 + g * 8.0, Color(1.0, 0.86, 0.55, 0.075 * aan))
+	for q: Array in slingers: _teken_slinger.callv(q)
 
 func _teken_slee() -> void:
 	var p := Vector2(_cam.x, _cam.y + _grond(s) - _camy)

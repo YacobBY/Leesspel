@@ -83,10 +83,6 @@ json wereld
   {
     "start": {"plek": "wagon", "staplek": "bed", "dan": [
       ["geef", "sleuteltje"],
-      ["als", ["niet", ["klaar", "aflevering5"]], [["kleed", "hoed_imker"]]],
-      ["als", ["niet", ["klaar", "aflevering4"]], [["kleed", "hoed_kijker"]]],
-      ["als", ["niet", ["klaar", "aflevering3"]], [["kleed", "hogehoed"]]],
-      ["als", ["niet", ["klaar", "aflevering2"]], [["kleed", "toverhoed/blauw"], ["kleed", "oren_mol"]]],
       ["gesprek", "begin"]]},
     "bekend": ["markt", "bakkerij", "post", "vijver", "haven", "strand", "vuurtoren", "bosrand", "openplek", "boomhut", "molen", "molenbinnen", "moestuin", "bijenwei", "kermis", "zolder", "grot", "holleboom",
       "station", "wagon", "ruine", "sneeuwtop", "sterrenwacht", "moeras"],
@@ -101,7 +97,7 @@ json wereld
     "dicht": [
       {"van": "station", "naar": "tunnel", "tenzij": "tunnel_open", "dan": "lees tunnelbord"},
       {"van": "grot", "naar": "tunnel", "tenzij": "tunnel_open", "dan": "lees tunnelbord"},
-      {"van": "tunnel", "naar": "hol", "tenzij": "gat_groot", "dan": [["als", ["en", "kar_weg", "licht_aan"], [["speel", "stenen_gat"]], [["zeg", "komma [a6_gat_dicht]: Daar kan ik door. Jij nog niet."]]]]}
+      {"van": "tunnel", "naar": "hol", "tenzij": "gat_groot", "dan": [["als", ["en", "kar_weg", "licht_aan"], [["speel", "stenen_gat"]], [["als", "donker_nu", [["zeg", "komma [a6_stem_licht]: Lees jij iets voor? Jouw stem maakt licht."]], [["zeg", "komma [a6_eerst_kar]: De kar staat ervoor. Eerst de kar."]]]]]]}
     ],
     "tijd": [
       {"plek": ["hol"], "als": "brieven_gelezen", "licht": "dag"},
@@ -109,7 +105,8 @@ json wereld
       {"plek": ["molen"], "als": "wind_slaapt en niet ochtend", "licht": "nacht", "wind": "nee"},
       {"als": "wind_slaapt", "licht": "dag", "wind": "ja"},
       {"als": "feest_klaar", "licht": "nacht"},
-      {"als": "feest_begint", "licht": "avond"},
+      {"als": "feest_gevierd", "licht": "avond"},
+      {"plek": ["strand"], "als": "feest_begint", "licht": "avond"},
       {"plek": ["hol"], "als": "niet brieven_gelezen", "licht": "avond"},
       {"jaar": "zomer", "weer": "", "licht": "dag", "wind": "ja"}
     ],
@@ -135,6 +132,9 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "spoorstenen", "als": "lot spoor haven of lot spoor vijver", "atlas": "afl6", "x": 109.25, "z": 106.75, "d": -8, "beeld": ["spoorstenen"], "vlak": [113, 300, 56, 20]}
       ],
       "staan": {"gast2": [51, 80, 0]}
+    },
+    "hol": {
+      "staan": {"naast": [100, 65, 3]}
     },
     "kermis": {
       "weg": ["onder_bord"],
@@ -162,14 +162,15 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "uit_buik", "atlas": "dal6", "x": 104, "z": 62, "beeld": ["buik_zaadje"], "vlak": [215, 208, 38, 75], "blok": [101, 59, 108, 66]},
         {"id": "stoeltje", "atlas": "dal6", "x": 77, "z": 62, "d": -12, "beeld": ["stoeltje_kaal"], "vlak": [163, 203, 34, 57], "blok": [73, 58, 81, 66]}
       ],
-      "staan": {"gast2": [90, 60, 3], "stoeltje": [72.5, 56.5, 0], "mol": [49, 105, 0], "steen": [123, 118, 0], "vier_1": [47.5, 54.5, 0], "vier_2": [41, 74, 0], "vier_3": [119, 81, 3], "vier_4": [53, 36, 3], "vier_5": [133.5, 106.5, 2]},
+      "staan": {"gast2": [90, 60, 3], "stoeltje": [72.5, 56.5, 0], "mol": [49, 105, 0], "steen": [123, 118, 0], "vier_1": [47.5, 54.5, 0], "vier_2": [41, 74, 0], "vier_3": [119, 81, 3], "vier_4": [53, 36, 3], "vier_5": [133.5, 106.5, 2], "kietel": [114, 80, 2], "mat": [71, 104, 0]},
       "grapjes": [
-        {"id": "vlinder", "ding": "vlinder", "geluid": "vleugels", "zin": "Ik ben een puntje. Waar is mijn i?", "doet": [{"hop": 6}, {"schuif": [-14, -10], "ms": 300}, {"schuif": [18, 4], "ms": 300}, {"schuif": [-4, 6], "ms": 260}], "derde_zin": "Is dit een i? Nee. Het kietelt wel.", "derde": [{"schuif": [-50, 24], "ms": 420}, {"schuif": [-56, 66], "ms": 520}, {"wacht": 1500}, {"schuif": [60, -70], "ms": 480}, {"schuif": [46, -20], "ms": 420}], "vlak": [217, 193, 34, 34]},
+        {"id": "vlinder", "ding": "vlinder", "geluid": "vleugels", "zin": "Ik ben een puntje. Ik vlieg even los.", "doet": [{"hop": 6}, {"schuif": [-14, -10], "ms": 300}, {"schuif": [18, 4], "ms": 300}, {"schuif": [-4, 6], "ms": 260}], "derde_zin": "Is dit een i? Nee. Het kietelt wel.", "derde": [{"schuif": [-50, 24], "ms": 420}, {"schuif": [-56, 66], "ms": 520}, {"wacht": 1500}, {"schuif": [60, -70], "ms": 480}, {"schuif": [46, -20], "ms": 420}], "vlak": [217, 193, 34, 34]},
         {"id": "stoet", "ding": "stoet", "als": "boven en niet slot_klaar", "geluid": "hee", "doet": [{"hop": 4}, {"hop": 3}], "vlak": [0, 0, 0, 0]},
         {"id": "put", "ding": "put", "geluid": "kraak", "doet": [{"beeld": "put#1", "ms": 260}, {"beeld": "put#2", "ms": 260}, {"geluid": "plonsje"}, {"beeld": "put#3", "ms": 500}, {"beeld": "put_ballon#0", "ms": 900}, {"beeld": "put_ballon#1", "ms": 500}, {"beeld": "put_ballon#0", "ms": 900}, {"beeld": "put#3", "ms": 260}, {"beeld": "put#1", "ms": 260}, {"beeld": "put#0", "ms": 100}], "derde_zin": "O! Praten is geen schrijven. Hallo!", "derde": [{"beeld": "put#3", "ms": 400}, {"beeld": "put_ballon#0", "ms": 700}, {"beeld": "put_ballon#1", "ms": 260}, {"geluid": "hee"}, {"beeld": "put#4", "ms": 300}, {"beeld": "put#5", "ms": 300}, {"beeld": "put#4", "ms": 300}, {"beeld": "put#5", "ms": 700}, {"beeld": "put#3", "ms": 260}, {"beeld": "put#0", "ms": 100}]}
       ]
     },
     "moestuin": {
+      "staan": {"hoop": [96, 114, 0]},
       "dingen": [
         {"id": "spoorstenen", "als": "lot spoor moestuin of lot spoor bakkerij", "atlas": "afl6", "x": 92.25, "z": 129.75, "d": -8, "beeld": ["spoorstenen"], "vlak": [33, 306, 56, 20]}
       ]
@@ -184,6 +185,7 @@ json wereld erbij                                             # wat er alleen nu
       "weg": ["bij_tunnel"],
       "dingen": [
         {"id": "hart", "atlas": "afl6", "x": 0, "z": 0, "beeld": ["leeg"], "vlak": [196, 62, 38, 34]},
+        {"id": "stationsbord", "x": 98.0, "z": 47.0, "beeld": ["kermisbord#0"], "avond": "kermisbord#0@avond", "vlak": [208, 204, 32, 68]},
         {"id": "spoorstenen", "atlas": "afl6", "x": 61.75, "z": 28.25, "d": -8, "beeld": ["spoorstenen"], "vlak": [175, 174, 56, 20]},
         {"id": "kiezels", "als": "niet woorden_thuis", "atlas": "afl6", "x": 107.75, "z": 62.25, "d": -14, "beeld": ["kiezels"], "vlak": [218, 262, 15, 7]},
         {"id": "kiezels_tunnel", "als": "niet woorden_thuis", "atlas": "afl6", "x": 69.25, "z": 48.75, "d": -14, "beeld": ["kiezels"], "vlak": [168, 210, 15, 7]}
@@ -331,7 +333,7 @@ woont mol wagon/deur_mol | gesprek ochtend; als wind_slaapt en niet slot_klaar
 woont mol molen/steen | gesprek nacht; als feest_klaar en niet wind_slaapt
 woont mol strand/feest_mol | houding zit; gesprek mol; als feest_nu
 woont mol markt/mol | gesprek vier; als boven en niet feest_begint
-woont mol markt/stoeltje | houding zit; gesprek mol; als slot_klaar
+woont mol markt/stoeltje | houding zit; gesprek buur; als slot_klaar
 woont mol hol/lamp | gesprek lamp; als niet brieven_gelezen
 woont mol hol/gast | gesprek mol; als niet boven
 woont tjilp strand/feest_tjilp | gesprek tjilp; als feest_nu
@@ -386,10 +388,14 @@ gesprek begin | dier flap                                     # vanzelf na de ti
     zet begin_klaar
     flap blij: Post! Voor wie? Voor iedereen!
     wasbeer schrik: Alle woorden zijn weg. En om vier uur is het feest!
+    als niet klaar aflevering2                                # wie nieuw is weet nog niet waar hij wakker wordt
+      komma: Dit is onze wagon. Hier wonen wij nu, jij en ik.
     komma: Mijn kaartjes zijn leeg. Mijn potlood niet.
     wacht 300                                                 # regie: Komma krabbelt; op de kaartjes staat weer tekst
   knoop weer | -> hub
     flap blij: Ik bracht alles rond! Nu breng ik het nog eens!
+    als niet (heeft groetstenen of gegroet)
+      flap: Er ligt iets onder je borden. Het is geen post!
   knoop hub
     > [post] Laat die lege post eens zien. | eens
       flap: Kijk! Wit. Wit. Ook wit. Er staat geen naam meer op.
@@ -426,8 +432,12 @@ leesding naambord bord: Het bord op de wagon
 ding wagon/plank: de plank
   tik als slot_klaar
     komma: Een la, een brief en twee krasjes. Onze plank is vol.
+  tik als niet klaar aflevering5
+    komma: Een plank voor mooie dingen. Er staan twee krasjes in.
   tik
     komma: Geen steen meer. Wel een krasje erbij. Nu zijn het er twee.
+    als niet gat_groot
+      komma [a6_stuk_mee]: Ons stuk ging ook mee. Volg het spoor maar.
 
 ding wagon/lade_plank: de la                                  # na het slot: thuis gebeurt elke zin in het klein, op je plank
   tik
@@ -501,6 +511,10 @@ gesprek dons
       komma: Een mat zonder woorden. Bij onze borden lag ook iets.
   knoop groet2 | -> vragen
     dons denkt: Hallo? Hoi? Ahoi? Nee. Dat is van Roest.
+    ? stenen_bij ja
+      komma [a6_kijk_tas]: Kijk eens in de tas. Daar zitten drie stenen in.
+    ? stenen_bij nee
+      komma [a6_bij_borden]: Onder onze borden, bij de wagon, ligt nog iets.
   knoop vragen
     > [mat] Wat stond er op je mat, oma? | eens
       dons: Iets liefs. Met een dag erin. Meer weet ik niet.
@@ -568,10 +582,18 @@ ding markt/mat: de mat
     komma: Dag. Lieve. Soep. Het ligt er netjes bij.
   tik
     komma: Een mat. Kaal. Met een krasje in de rand.
+    ? stenen_bij ja
+      komma [a6_kijk_tas]: Kijk eens in de tas. Daar zitten drie stenen in.
+    ? stenen_bij nee
+      komma [a6_bij_borden]: Onder onze borden, bij de wagon, ligt nog iets.
 
 ding markt/putstenen: de stenen bij de put
   tik als niet gegroet
     dons: Eerst groeten, kuiken. Dan pas rapen. Zo hoort het.
+    ? stenen_bij ja
+      komma [a6_kijk_tas]: Kijk eens in de tas. Daar zitten drie stenen in.
+    ? stenen_bij nee
+      komma [a6_bij_borden]: Onder onze borden, bij de wagon, ligt nog iets.
   tik
     speel stenen_markt
 
@@ -580,7 +602,7 @@ ding markt/put: de put
     speel stenen_markt_vrij
   tik
     wijsje put
-    komma: De zwengel piept jouw wijsje. Hij kent het uit zijn hoofd.
+    komma: De put piept jouw wijsje. Hij kent het uit zijn hoofd.
 
 ding markt/hoopje: het hoopje
   tik als slot_klaar
@@ -591,6 +613,8 @@ ding markt/hoopje: het hoopje
     komma: Het hoopje bij de put. Het puft als jij leest.
 
 ding markt/stoeltje: het stoeltje
+  tik als slot_klaar                                          # hij zit erop; een tik op hem zelf (zijn hoed, zijn kop) begint het gesprek
+    mol: Ik zit. Boven de grond. Tik maar op mijn hoed.
   tik als woorden_thuis
     komma: De S zit er weer op. Hij glimt een beetje.
   tik
@@ -671,6 +695,7 @@ spel stenen_markt stenen | vrij nee
       ["a6_st_markt_s2", "komma", "neutraal", "Een la vol woorden. En het spoor gaat verder. Kijk."]]}
   uit goed
     zet lade_er; geef lade
+    toon markt/kiezels_bakkerij: hop 3, deeltjes ster 4; toon markt/kiezels_molen: hop 3, deeltjes ster 4; toon markt/kiezels_vijver: hop 3, deeltjes ster 4; toon markt/kiezels: hop 3, deeltjes ster 4      # de kiezels wippen even: daar gaat het spoor heen
 # Nog een keer, met de la bij de put: alle stenen die je al hebt. Het gat is hier het hoopje.
 spel stenen_markt_vrij stenen | vrij
   json uit {}
@@ -694,7 +719,34 @@ spel stenen_markt_vrij stenen | vrij
       {"zin": ["kaas", "vliegt"], "zeg": [["a6_vast_steen_kaas_vliegt", "komma", "neutraal", "Een kaas die vliegt. Dus zo kwam de maan daar."]]},
       {"zin": ["kaas", "loopt_weg"], "zeg": [["a6_vast_steen_kaas_loopt_weg", "komma", "schrik", "Halt, kaas! Wij kenden elkaar net!"]]},
       {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]},
-      {"zin": ["gat", "zingt"], "mits": ["niet", "boven"], "zeg": [["a6_vast_steen_gat_zingt", "komma", "denkt", "Er tikt iets mee. Onder de grond."]]}]}
+      {"zin": ["gat", "zingt"], "mits": ["niet", "boven"], "zeg": [["a6_vast_steen_gat_zingt", "komma", "denkt", "Er tikt iets mee. Onder de grond."]]},
+      {"zin": ["soep", "danst"], "zeg": [["a6_vast_steen_soep_danst", "komma", "neutraal", "Hij danst over de rand. Dat wordt dweilen."]]},
+      {"zin": ["soep", "groeit"], "zeg": [["a6_vast_steen_soep_groeit", "komma", "blij", "Soep voor het hele dal. En voor het dal ernaast."]]},
+      {"zin": ["soep", "slaapt"], "zeg": [["a6_vast_steen_soep_slaapt", "komma", "neutraal", "De soep slaapt. Nu wordt hij koud."]]},
+      {"zin": ["soep", "zingt"], "zeg": [["a6_vast_steen_soep_zingt", "komma", "neutraal", "Hij borrelt een lied. Het gaat over wortels."]]},
+      {"zin": ["soep", "vliegt"], "zeg": [["a6_vast_steen_soep_vliegt", "komma", "schrik", "Daar gaat de soep. Houd je bord omhoog!"]]},
+      {"zin": ["soep", "loopt_weg"], "zeg": [["a6_vast_steen_soep_loopt_weg", "komma", "schrik", "Halt, soep! Wij hadden nog geen lepel!"]]},
+      {"zin": ["put", "slaapt"], "zeg": [["a6_vast_steen_put_slaapt", "komma", "neutraal", "Een put die slaapt. Hij droomt vast van regen."]]},
+      {"zin": ["put", "vliegt"], "zeg": [["a6_vast_steen_put_vliegt", "komma", "neutraal", "Een put hoort in de grond. Zeg jij het hem?"]]},
+      {"zin": ["put", "loopt_weg"], "zeg": [["a6_vast_steen_put_loopt_weg", "komma", "neutraal", "Daar gaat ons water. Op twee pootjes."]]},
+      {"zin": ["kaas", "danst"], "zeg": [["a6_vast_steen_kaas_danst", "komma", "blij", "Hij danst. Voor mij. Dat zie ik heus wel."]]},
+      {"zin": ["kaas", "slaapt"], "zeg": [["a6_vast_steen_kaas_slaapt", "komma", "neutraal", "Slaap zacht, kaas. Ik houd de wacht. Heel dichtbij."]]},
+      {"zin": ["kar", "danst"], "zeg": [["a6_st_markt_kar_danst", "komma", "blij", "Alle hoeden dansen mee. Op de maat."]]},
+      {"zin": ["kar", "groeit"], "zeg": [["a6_st_markt_kar_groeit", "komma", "neutraal", "Nu is er een hoed voor elk hoofd. Ook voor dat van Ebbe."]]},
+      {"zin": ["kar", "slaapt"], "zeg": [["a6_st_markt_kar_slaapt", "komma", "neutraal", "Sst. De hoeden slapen ook. Met een muts op."]]},
+      {"zin": ["kar", "zingt"], "zeg": [["a6_st_markt_kar_zingt", "komma", "neutraal", "De kar zingt. De hoeden zingen de tweede stem."]]},
+      {"zin": ["kar", "vliegt"], "zeg": [["a6_st_markt_kar_vliegt", "komma", "schrik", "Daar gaan de hoeden! Zo begon het vorig jaar ook."]]},
+      {"zin": ["kar", "loopt_weg"], "zeg": [["a6_st_markt_kar_loopt_weg", "komma", "schrik", "Halt! Daar gaat mijn hoed! En alle andere."]]},
+      {"zin": ["gat", "danst"], "zeg": [["a6_vast_steen_gat_danst", "komma", "neutraal", "Een gat dat danst. Stap er niet op."]]},
+      {"zin": ["gat", "groeit"], "zeg": [["a6_vast_steen_gat_groeit", "komma", "denkt", "Het gat wordt groter. Er is steeds meer niets."]]},
+      {"zin": ["gat", "slaapt"], "zeg": [["a6_vast_steen_gat_slaapt", "komma", "neutraal", "Nu is het dicht. Het slaapt."]]},
+      {"zin": ["gat", "vliegt"], "zeg": [["a6_st_gat_v", "komma", "neutraal", "Een gat in de lucht. Dat zie je niet elke dag."]]},
+      {"zin": ["gat", "loopt_weg"], "zeg": [["a6_st_gat_l", "komma", "lacht", "Daar gaat het gat. En daar is het weer."]]},
+      {"zin": ["hoed", "danst"], "zeg": [["a6_vast_steen_hoed_danst", "komma", "neutraal", "Hij danst. En er zit niet eens een hoofd in."]]},
+      {"zin": ["hoed", "groeit"], "zeg": [["a6_vast_steen_hoed_groeit", "komma", "neutraal", "Nu past het hele dal eronder. Dag, zon."]]},
+      {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een muts op. Dat zie je niet vaak."]]},
+      {"zin": ["hoed", "zingt"], "zeg": [["a6_vast_steen_hoed_zingt", "komma", "neutraal", "Hij zingt heel deftig. Dat doen hoge hoeden."]]},
+      {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_vast_steen_hoed_loopt_weg", "komma", "neutraal", "Daar gaat hij. Hij zoekt een hoofd."]]}]}
 
 # ------------------------------------------------------------------ het spoor: wie zag wat (H9.3)
 # Op de eerste en de tweede plek van `spoor` doet de bewoner zonder woorden voor wat hij vannacht zag; Komma zegt wat hij ziet. Op de andere drie zag hij niets.
@@ -722,7 +774,7 @@ gesprek bol
       anders
         bol: Vannacht? Ik sliep. Met mijn neus in het deeg.
     > [koek] Hoe heet die koek zonder naam? | eens
-      bol: Hij heet niets. Hij is gewoon lekker. Dat is nieuw.
+      bol: Hij heet niets. Hij is gewoon lekker. Dat lukte nog nooit.
       komma: Geen blad erin. Geen sneeuw. Geen post. Ik huil bijna.
     > [dag] Dag Bol, bewaar een koek voor mij! | sluit; -> einde
       bol blij: Dag! Tot op het feest. Ik breng koek. Zonder naam.
@@ -753,7 +805,8 @@ gesprek knol
         zet zag_knol
         knol: Sst! Mijn bord is half leeg. Wat ik roep, blijft staan.
         knol: Dus ik roep niets. Ik tel het voor. Let op.
-        doe knol kijk 700; wacht 300; opdracht knol spring; wacht 300; opdracht knol buk                      # regie: één oor omhoog; twee volle poten omhoog; ze duikt weg, alleen haar hoed schuift langs de sla naar de molshoop
+        doe knol wijs 1100; wacht 250; doe knol draagt 1300       # regie: één oor en één poot omhoog; dan twee volle poten
+        loop knol hoop; opdracht knol buk; geluid graaf; toon moestuin/molshoop: hop 3, deeltjes stof 8, wacht 500; loop knol gast      # regie: ze sjouwt naar de molshoop, duikt omlaag en komt terug
         komma: Eén. Hij was alleen. Zijn poten waren vol.
         komma: En toen ging hij de grond in. Bij dat hoopje.
       anders
@@ -787,7 +840,7 @@ gesprek olifant
       als eerste_kermis of tweede_kermis
         zet zag_ebbe
         olifant: Ja. Ik durf het bijna niet te zeggen. Ik doe het voor.
-        toon kermis/kermisbord: schuif 0 -8 500, schud 3, terug, geluid bonk    # regie: Ebbe tilt het bord op met zijn slurf, schudt het zacht boven zijn hoed, zet het recht terug en tikt op zijn hoed: bonk
+        doe olifant wijs 900; toon kermis/kermisbord: schuif 0 -14 600, schud 3, deeltjes woord 10, wacht 450, schud 3, deeltjes woord 8, wacht 600, schuif 0 14 500, geluid plof; wacht 300; geluid bonk; doe olifant schrik 900    # regie: Ebbe tilt het bord op met zijn slurf, schudt het zacht, de woorden vallen eruit, en hij zet het recht terug. Dan tikt hij op zijn hoed: bonk
         komma: Hij schudde het bord leeg. Netjes. En zette het recht.
         komma: En bonk. Er zat iets hards op zijn kop.
       anders
@@ -858,13 +911,13 @@ gesprek roest
       als eerste_haven of tweede_haven
         zet zag_roest
         roest: Mijn woorden gelooft geen dier. Dus vandaag doe ik het zonder.
-        opdracht roest buk; wacht 300; draag roest pan; wacht 400; geluid plons; wacht 300; geluid plons; draag roest ""; opdracht roest om    # regie: poten vlak boven de kade: zo klein. Een pan op zijn kop: een helm. Hij sleept een net: een zak; er valt een vis uit, en nog één. Dan sluipt hij weg, naar het perron
+        opdracht roest buk; wacht 500; draag roest vergiet; geluid bonk; wacht 700; doe roest draagt 1200; geluid plons; wacht 500; doe roest draagt 900; geluid plons; wacht 300; opdracht roest om; draag roest ""    # regie: zo klein. Een vergiet op zijn kop: een helm. Dan sjouwt hij een zak; er valt een vis uit, en nog één. Dan sluipt hij een rondje weg
         komma: Klein. Een helm. Een zak met een gat. Naar het perron.
         komma schrik: Het klopt. Alles. Dat is nog nooit gebeurd.
         roest blij: Echt waar. Helemaal. Ik schrik er zelf van.
       anders
         roest: Vannacht viste ik bij de maan. Er beet niets. Ook geen woord.
-    > [ving] Ving jij wel eens een woord? | eens
+    > [ving] Zat er wel eens een woord in je net? | eens
       roest: Eén keer. Het was zo lang als mijn boot. Echt waar. Bijna.
     > [dag] Dag Roest, vaar maar goed! | sluit; -> einde
       roest: Ahoi! En geloof vandaag gerust mijn poten.
@@ -1078,6 +1131,21 @@ leesding tunnelbord bord: Bij de tunnel | leeg eerste
     komma: De stenen gaan naar binnen. Wij dus ook. Op het pad.
   anders
     komma: Wacht. Het spoor is nog niet af. Er liggen nog stenen.
+    als niet st_p
+      komma: Op het perron liggen er twee, voor de tunnel.
+    als st_p en niet lade_er
+      komma: Er liggen er nog bij de put, op de markt.
+    als st_p en lade_er
+      ? mist bakkerij
+        komma [a6_hint_h_spoor_bakkerij_1]: Kijk eens in de bakkerij.
+      ? mist moestuin
+        komma [a6_hint_h_spoor_moestuin_1]: Kijk eens in de moestuin.
+      ? mist kermis
+        komma [a6_hint_h_spoor_kermis_1]: Kijk eens op de kermis.
+      ? mist vijver
+        komma [a6_hint_h_spoor_vijver_1]: Kijk eens bij de vijver.
+      ? mist haven
+        komma [a6_hint_h_spoor_haven_1]: Kijk eens in de haven.
 
 # ------------------------------------------------------------------ de oude tunnel: de kar, het donker en het gat (H9.5, H6)
 # Je loopt op het pad naast het spoor. De kar en het donker komen in de volgorde van `hobbels`; het gat is altijd de laatste.
@@ -1123,10 +1191,12 @@ ding tunnel/kar_dwars: de kar                                 # dwars op het pad
   komma [a6_kar_spoor]: Hij staat weer op het spoor. Daar slaapt hij het liefst.
   met lade; als donker_nu
     komma [a6_geen_kar]: Ik zie geen kar. Ik zie niets.
+    komma [a6_stem_licht]: Lees jij iets voor? Jouw stem maakt licht.
   met lade; als niet kar_weg
     speel stenen_kar
   tik als donker_nu
     komma [a6_geen_kar]: Ik zie geen kar. Ik zie niets.
+    komma [a6_stem_licht]: Lees jij iets voor? Jouw stem maakt licht.
   tik als niet kar_weg
     speel stenen_kar
 
@@ -1139,7 +1209,11 @@ ding tunnel/gat: het gat
   met lade; als gat_open en niet gat_groot
     speel stenen_gat
   met lade; als niet kar_weg
-    komma: De kar staat ervoor. Eerst de kar.
+    komma [a6_eerst_kar]: De kar staat ervoor. Eerst de kar.
+  tik als donker_nu
+    komma [a6_stem_licht]: Lees jij iets voor? Jouw stem maakt licht.
+  tik als niet kar_weg
+    komma [a6_eerst_kar]: De kar staat ervoor. Eerst de kar.
   tik als gat_groot
     komma: Een ronde deur. Daarnet paste alleen ik erdoor.
   tik als gat_open
@@ -1190,7 +1264,33 @@ spel stenen_kar stenen | vrij nee
       {"zin": ["kaas", "groeit"], "zeg": [["a6_vast_steen_kaas_groeit_1", "komma", "blij", "Gelukt! Plan Kaas zes. Hij is van mij."], ["a6_vast_steen_kaas_groeit_2", "komma", "sip", "Hij past niet in de tas. Daar had ik geen plan voor."]]},
       {"zin": ["kaas", "vliegt"], "zeg": [["a6_vast_steen_kaas_vliegt", "komma", "neutraal", "Een kaas die vliegt. Dus zo kwam de maan daar."]]},
       {"zin": ["kaas", "loopt_weg"], "zeg": [["a6_vast_steen_kaas_loopt_weg", "komma", "schrik", "Halt, kaas! Wij kenden elkaar net!"]]},
-      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]}],
+      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]},
+      {"zin": ["soep", "danst"], "zeg": [["a6_vast_steen_soep_danst", "komma", "neutraal", "Hij danst over de rand. Dat wordt dweilen."]]},
+      {"zin": ["soep", "groeit"], "zeg": [["a6_vast_steen_soep_groeit", "komma", "blij", "Soep voor het hele dal. En voor het dal ernaast."]]},
+      {"zin": ["soep", "slaapt"], "zeg": [["a6_vast_steen_soep_slaapt", "komma", "neutraal", "De soep slaapt. Nu wordt hij koud."]]},
+      {"zin": ["soep", "zingt"], "zeg": [["a6_vast_steen_soep_zingt", "komma", "neutraal", "Hij borrelt een lied. Het gaat over wortels."]]},
+      {"zin": ["soep", "vliegt"], "zeg": [["a6_vast_steen_soep_vliegt", "komma", "schrik", "Daar gaat de soep. Houd je bord omhoog!"]]},
+      {"zin": ["soep", "loopt_weg"], "zeg": [["a6_vast_steen_soep_loopt_weg", "komma", "schrik", "Halt, soep! Wij hadden nog geen lepel!"]]},
+      {"zin": ["put", "danst"], "zeg": [["a6_vast_steen_put_danst", "komma", "schrik", "Een put die danst. Er zit water in. Pas op!"]]},
+      {"zin": ["put", "groeit"], "zeg": [["a6_vast_steen_put_groeit", "komma", "denkt", "Is hij nu hoger? Of is hij dieper?"]]},
+      {"zin": ["put", "slaapt"], "zeg": [["a6_vast_steen_put_slaapt", "komma", "neutraal", "Een put die slaapt. Hij droomt vast van regen."]]},
+      {"zin": ["put", "zingt"], "zeg": [["a6_vast_steen_put_zingt", "komma", "neutraal", "Een laag lied. Het komt van heel diep."]]},
+      {"zin": ["put", "vliegt"], "zeg": [["a6_vast_steen_put_vliegt", "komma", "neutraal", "Een put hoort in de grond. Zeg jij het hem?"]]},
+      {"zin": ["put", "loopt_weg"], "zeg": [["a6_vast_steen_put_loopt_weg", "komma", "neutraal", "Daar gaat ons water. Op twee pootjes."]]},
+      {"zin": ["kaas", "danst"], "zeg": [["a6_vast_steen_kaas_danst", "komma", "blij", "Hij danst. Voor mij. Dat zie ik heus wel."]]},
+      {"zin": ["kaas", "slaapt"], "zeg": [["a6_vast_steen_kaas_slaapt", "komma", "neutraal", "Slaap zacht, kaas. Ik houd de wacht. Heel dichtbij."]]},
+      {"zin": ["kaas", "zingt"], "zeg": [["a6_vast_steen_kaas_zingt", "komma", "blij", "Hij zingt uit alle gaten tegelijk."]]},
+      {"zin": ["gat", "danst"], "zeg": [["a6_vast_steen_gat_danst", "komma", "neutraal", "Een gat dat danst. Stap er niet op."]]},
+      {"zin": ["gat", "groeit"], "zeg": [["a6_vast_steen_gat_groeit", "komma", "denkt", "Het gat wordt groter. Er is steeds meer niets."]]},
+      {"zin": ["gat", "slaapt"], "zeg": [["a6_vast_steen_gat_slaapt", "komma", "neutraal", "Nu is het dicht. Het slaapt."]]},
+      {"zin": ["gat", "zingt"], "zeg": [["a6_st_gat_z", "komma", "neutraal", "Het zingt als een lege fles. Mooi. Meer niet."]]},
+      {"zin": ["gat", "vliegt"], "zeg": [["a6_st_gat_v", "komma", "neutraal", "Een gat in de lucht. Dat zie je niet elke dag."]]},
+      {"zin": ["gat", "loopt_weg"], "zeg": [["a6_st_gat_l", "komma", "lacht", "Daar gaat het gat. En daar is het weer."]]},
+      {"zin": ["hoed", "danst"], "zeg": [["a6_vast_steen_hoed_danst", "komma", "neutraal", "Hij danst. En er zit niet eens een hoofd in."]]},
+      {"zin": ["hoed", "groeit"], "zeg": [["a6_vast_steen_hoed_groeit", "komma", "neutraal", "Nu past het hele dal eronder. Dag, zon."]]},
+      {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een muts op. Dat zie je niet vaak."]]},
+      {"zin": ["hoed", "zingt"], "zeg": [["a6_vast_steen_hoed_zingt", "komma", "neutraal", "Hij zingt heel deftig. Dat doen hoge hoeden."]]},
+      {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_vast_steen_hoed_loopt_weg", "komma", "neutraal", "Daar gaat hij. Hij zoekt een hoofd."]]}],
      "slot": [["a6_st_kar_s1", "komma", "blij", "Het pad is vrij. Niemand werd wakker."]]}
   uit goed
     zet kar_weg
@@ -1225,7 +1325,33 @@ spel stenen_gat stenen | vrij nee
       {"zin": ["kaas", "groeit"], "zeg": [["a6_vast_steen_kaas_groeit_1", "komma", "blij", "Gelukt! Plan Kaas zes. Hij is van mij."], ["a6_vast_steen_kaas_groeit_2", "komma", "sip", "Hij past niet in de tas. Daar had ik geen plan voor."]]},
       {"zin": ["kaas", "vliegt"], "zeg": [["a6_vast_steen_kaas_vliegt", "komma", "neutraal", "Een kaas die vliegt. Dus zo kwam de maan daar."]]},
       {"zin": ["kaas", "loopt_weg"], "zeg": [["a6_vast_steen_kaas_loopt_weg", "komma", "schrik", "Halt, kaas! Wij kenden elkaar net!"]]},
-      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]}],
+      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]},
+      {"zin": ["soep", "danst"], "zeg": [["a6_vast_steen_soep_danst", "komma", "neutraal", "Hij danst over de rand. Dat wordt dweilen."]]},
+      {"zin": ["soep", "groeit"], "zeg": [["a6_vast_steen_soep_groeit", "komma", "blij", "Soep voor het hele dal. En voor het dal ernaast."]]},
+      {"zin": ["soep", "slaapt"], "zeg": [["a6_vast_steen_soep_slaapt", "komma", "neutraal", "De soep slaapt. Nu wordt hij koud."]]},
+      {"zin": ["soep", "zingt"], "zeg": [["a6_vast_steen_soep_zingt", "komma", "neutraal", "Hij borrelt een lied. Het gaat over wortels."]]},
+      {"zin": ["soep", "vliegt"], "zeg": [["a6_vast_steen_soep_vliegt", "komma", "schrik", "Daar gaat de soep. Houd je bord omhoog!"]]},
+      {"zin": ["soep", "loopt_weg"], "zeg": [["a6_vast_steen_soep_loopt_weg", "komma", "schrik", "Halt, soep! Wij hadden nog geen lepel!"]]},
+      {"zin": ["put", "danst"], "zeg": [["a6_vast_steen_put_danst", "komma", "schrik", "Een put die danst. Er zit water in. Pas op!"]]},
+      {"zin": ["put", "groeit"], "zeg": [["a6_vast_steen_put_groeit", "komma", "denkt", "Is hij nu hoger? Of is hij dieper?"]]},
+      {"zin": ["put", "slaapt"], "zeg": [["a6_vast_steen_put_slaapt", "komma", "neutraal", "Een put die slaapt. Hij droomt vast van regen."]]},
+      {"zin": ["put", "zingt"], "zeg": [["a6_vast_steen_put_zingt", "komma", "neutraal", "Een laag lied. Het komt van heel diep."]]},
+      {"zin": ["put", "vliegt"], "zeg": [["a6_vast_steen_put_vliegt", "komma", "neutraal", "Een put hoort in de grond. Zeg jij het hem?"]]},
+      {"zin": ["put", "loopt_weg"], "zeg": [["a6_vast_steen_put_loopt_weg", "komma", "neutraal", "Daar gaat ons water. Op twee pootjes."]]},
+      {"zin": ["kaas", "danst"], "zeg": [["a6_vast_steen_kaas_danst", "komma", "blij", "Hij danst. Voor mij. Dat zie ik heus wel."]]},
+      {"zin": ["kaas", "slaapt"], "zeg": [["a6_vast_steen_kaas_slaapt", "komma", "neutraal", "Slaap zacht, kaas. Ik houd de wacht. Heel dichtbij."]]},
+      {"zin": ["kaas", "zingt"], "zeg": [["a6_vast_steen_kaas_zingt", "komma", "blij", "Hij zingt uit alle gaten tegelijk."]]},
+      {"zin": ["kar", "danst"], "zeg": [["a6_vast_steen_kar_danst", "komma", "blij", "Hij danst in zijn slaap. Dat doet hij best goed."]]},
+      {"zin": ["kar", "groeit"], "zeg": [["a6_vast_steen_kar_groeit", "komma", "neutraal", "Nu is het een trein. Zeg het niet tegen Tinus."]]},
+      {"zin": ["kar", "slaapt"], "zeg": [["a6_st_kar_s", "komma", "neutraal", "Hij sliep al. Nu slaapt hij harder."]]},
+      {"zin": ["kar", "zingt"], "zeg": [["a6_vast_steen_kar_zingt", "komma", "neutraal", "Tuut, tuut, zzz. Dat is het hele lied."]]},
+      {"zin": ["kar", "vliegt"], "zeg": [["a6_st_kar_v", "komma", "blij", "Hij vliegt. En hij snurkt erbij."]]},
+      {"zin": ["kar", "loopt_weg"], "zeg": [["a6_st_kar_l", "komma", "blij", "Hij loopt weg. Op kleine pootjes. Hij slaapt gewoon door."]]},
+      {"zin": ["hoed", "danst"], "zeg": [["a6_vast_steen_hoed_danst", "komma", "neutraal", "Hij danst. En er zit niet eens een hoofd in."]]},
+      {"zin": ["hoed", "groeit"], "zeg": [["a6_vast_steen_hoed_groeit", "komma", "neutraal", "Nu past het hele dal eronder. Dag, zon."]]},
+      {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een muts op. Dat zie je niet vaak."]]},
+      {"zin": ["hoed", "zingt"], "zeg": [["a6_vast_steen_hoed_zingt", "komma", "neutraal", "Hij zingt heel deftig. Dat doen hoge hoeden."]]},
+      {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_vast_steen_hoed_loopt_weg", "komma", "neutraal", "Daar gaat hij. Hij zoekt een hoofd."]]}],
      "slot": [["a6_st_gat_s1", "komma", "neutraal", "Een gang. Rond. Hij loopt onder het dorp door."]]}
   uit goed
     zet gat_groot
@@ -1246,7 +1372,39 @@ spel stenen_tunnel_vrij stenen | vrij
       {"zin": ["kaas", "groeit"], "zeg": [["a6_vast_steen_kaas_groeit_1", "komma", "blij", "Gelukt! Plan Kaas zes. Hij is van mij."], ["a6_vast_steen_kaas_groeit_2", "komma", "sip", "Hij past niet in de tas. Daar had ik geen plan voor."]]},
       {"zin": ["kaas", "vliegt"], "zeg": [["a6_vast_steen_kaas_vliegt", "komma", "neutraal", "Een kaas die vliegt. Dus zo kwam de maan daar."]]},
       {"zin": ["kaas", "loopt_weg"], "zeg": [["a6_vast_steen_kaas_loopt_weg", "komma", "schrik", "Halt, kaas! Wij kenden elkaar net!"]]},
-      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]}]}
+      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]},
+      {"zin": ["soep", "danst"], "zeg": [["a6_vast_steen_soep_danst", "komma", "neutraal", "Hij danst over de rand. Dat wordt dweilen."]]},
+      {"zin": ["soep", "groeit"], "zeg": [["a6_vast_steen_soep_groeit", "komma", "blij", "Soep voor het hele dal. En voor het dal ernaast."]]},
+      {"zin": ["soep", "slaapt"], "zeg": [["a6_vast_steen_soep_slaapt", "komma", "neutraal", "De soep slaapt. Nu wordt hij koud."]]},
+      {"zin": ["soep", "zingt"], "zeg": [["a6_vast_steen_soep_zingt", "komma", "neutraal", "Hij borrelt een lied. Het gaat over wortels."]]},
+      {"zin": ["soep", "vliegt"], "zeg": [["a6_vast_steen_soep_vliegt", "komma", "schrik", "Daar gaat de soep. Houd je bord omhoog!"]]},
+      {"zin": ["soep", "loopt_weg"], "zeg": [["a6_vast_steen_soep_loopt_weg", "komma", "schrik", "Halt, soep! Wij hadden nog geen lepel!"]]},
+      {"zin": ["put", "danst"], "zeg": [["a6_vast_steen_put_danst", "komma", "schrik", "Een put die danst. Er zit water in. Pas op!"]]},
+      {"zin": ["put", "groeit"], "zeg": [["a6_vast_steen_put_groeit", "komma", "denkt", "Is hij nu hoger? Of is hij dieper?"]]},
+      {"zin": ["put", "slaapt"], "zeg": [["a6_vast_steen_put_slaapt", "komma", "neutraal", "Een put die slaapt. Hij droomt vast van regen."]]},
+      {"zin": ["put", "zingt"], "zeg": [["a6_vast_steen_put_zingt", "komma", "neutraal", "Een laag lied. Het komt van heel diep."]]},
+      {"zin": ["put", "vliegt"], "zeg": [["a6_vast_steen_put_vliegt", "komma", "neutraal", "Een put hoort in de grond. Zeg jij het hem?"]]},
+      {"zin": ["put", "loopt_weg"], "zeg": [["a6_vast_steen_put_loopt_weg", "komma", "neutraal", "Daar gaat ons water. Op twee pootjes."]]},
+      {"zin": ["kaas", "danst"], "zeg": [["a6_vast_steen_kaas_danst", "komma", "blij", "Hij danst. Voor mij. Dat zie ik heus wel."]]},
+      {"zin": ["kaas", "slaapt"], "zeg": [["a6_vast_steen_kaas_slaapt", "komma", "neutraal", "Slaap zacht, kaas. Ik houd de wacht. Heel dichtbij."]]},
+      {"zin": ["kaas", "zingt"], "zeg": [["a6_vast_steen_kaas_zingt", "komma", "blij", "Hij zingt uit alle gaten tegelijk."]]},
+      {"zin": ["kar", "danst"], "zeg": [["a6_vast_steen_kar_danst", "komma", "blij", "Hij danst in zijn slaap. Dat doet hij best goed."]]},
+      {"zin": ["kar", "groeit"], "zeg": [["a6_vast_steen_kar_groeit", "komma", "neutraal", "Nu is het een trein. Zeg het niet tegen Tinus."]]},
+      {"zin": ["kar", "slaapt"], "zeg": [["a6_st_kar_s", "komma", "neutraal", "Hij sliep al. Nu slaapt hij harder."]]},
+      {"zin": ["kar", "zingt"], "zeg": [["a6_vast_steen_kar_zingt", "komma", "neutraal", "Tuut, tuut, zzz. Dat is het hele lied."]]},
+      {"zin": ["kar", "vliegt"], "zeg": [["a6_st_kar_v", "komma", "blij", "Hij vliegt. En hij snurkt erbij."]]},
+      {"zin": ["kar", "loopt_weg"], "zeg": [["a6_st_kar_l", "komma", "blij", "Hij loopt weg. Op kleine pootjes. Hij slaapt gewoon door."]]},
+      {"zin": ["gat", "danst"], "zeg": [["a6_vast_steen_gat_danst", "komma", "neutraal", "Een gat dat danst. Stap er niet op."]]},
+      {"zin": ["gat", "groeit"], "zeg": [["a6_vast_steen_gat_groeit", "komma", "denkt", "Het gat wordt groter. Er is steeds meer niets."]]},
+      {"zin": ["gat", "slaapt"], "zeg": [["a6_vast_steen_gat_slaapt", "komma", "neutraal", "Nu is het dicht. Het slaapt."]]},
+      {"zin": ["gat", "zingt"], "zeg": [["a6_st_gat_z", "komma", "neutraal", "Het zingt als een lege fles. Mooi. Meer niet."]]},
+      {"zin": ["gat", "vliegt"], "zeg": [["a6_st_gat_v", "komma", "neutraal", "Een gat in de lucht. Dat zie je niet elke dag."]]},
+      {"zin": ["gat", "loopt_weg"], "zeg": [["a6_st_gat_l", "komma", "lacht", "Daar gaat het gat. En daar is het weer."]]},
+      {"zin": ["hoed", "danst"], "zeg": [["a6_vast_steen_hoed_danst", "komma", "neutraal", "Hij danst. En er zit niet eens een hoofd in."]]},
+      {"zin": ["hoed", "groeit"], "zeg": [["a6_vast_steen_hoed_groeit", "komma", "neutraal", "Nu past het hele dal eronder. Dag, zon."]]},
+      {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een muts op. Dat zie je niet vaak."]]},
+      {"zin": ["hoed", "zingt"], "zeg": [["a6_vast_steen_hoed_zingt", "komma", "neutraal", "Hij zingt heel deftig. Dat doen hoge hoeden."]]},
+      {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_vast_steen_hoed_loopt_weg", "komma", "neutraal", "Daar gaat hij. Hij zoekt een hoofd."]]}]}
 # ------------------------------------------------------------------ het hol: de lamp, de doos en de brieven (H9.6, H9.7)
 
 aankomst hol | eens                                           # regie: een ronde kamer. Een straal licht valt op een bolle zak. In de hoek staat een schemerlamp met een helm op
@@ -1372,8 +1530,10 @@ ding hol/doos: de doos
     komma: Leeg. Wat erin zat, is nu gezegd.
   tik als doos_open
     gesprek lamp
+  tik als doos_gezien
+    komma [a6_lamp_wacht_2]: De doos is op slot. En in de tas rammelt iets.
   tik
-    komma: Een doos met een slot. Zo groot als ik.
+    komma: Een doos met een slot. Vraag de lamp er eens naar.
 
 # De soort rug: het blad ligt laag, de wereld blijft in beeld. Per gelezen regel doet hij één stap van de zeven en wordt het hol een tint lichter.
 # Een tik op hem: hij staat twee tellen stil, zegt zijn zin, en loopt bij de volgende regel gewoon door. `van` en `tot`: welke van de zeven stappen hij op dat blad doet.
@@ -1382,7 +1542,7 @@ leesding adres rug: Op de brief
     {"figuur": "lamp", "zin": "lamp [a6_ik_ben_lamp]: Ik ben een lamp.", "van": 0, "tot": 1, "stappen": 7}
   - Aan Stoer, in het gat bij de put.
   na
-    komma blij: Stoer! Dus S is Stoer.
+    komma blij: Stoer. Dat begint met een S.
     komma: Hij komt een stapje dichter. Lees maar door.
   zet adres_gelezen
 
@@ -1412,19 +1572,18 @@ leesding brief_3 rug: De brief van dit jaar
   na
     komma blij: Wij vliegeren weer. Dat is vandaag!
   zet brieven_gelezen                                         # regie: de kap glijdt van hem af. Hij zit tegen je aan. Het hol is licht
-  geluid kap_valt; wacht 700
+  geluid kap_valt; wacht 700; loop mol naast; wacht 600
   mol: Geen boze brief? Niet één?
   komma: Niet één.
-  als draagt speler halsdoek
+  als draagt speler halsdoek/rood                             # je gewone halsdoek is blauw; je tong is bij iedereen rood
     mol: Jij hebt ook rood om. En jij bent niet boos.
   anders
-    mol: Jouw doek was ook rood. En jij was nooit boos.
+    mol: Jouw tong is ook rood. En jij bent niet boos.
 
 # ------------------------------------------------------------------ Stoer: hij legt, jij leest; zijn naam; de hoed; naar boven (H9.8, H9.9)
 
 gesprek mol
   start als feest_nu -> feest
-  start als slot_klaar -> na
   start als helm_gekregen -> boven
   start als hoed_gekozen -> helm
   start als kast_open -> kies
@@ -1432,7 +1591,6 @@ gesprek mol
   start als gelegd -> naam
   start -> leg
   met lade; als gelegd -> la
-  met postbrief -> brief
   knoop leg | -> plank
     loop mol gast
     speel stenen_hol
@@ -1442,7 +1600,7 @@ gesprek mol
     mol: Hij past. Dus hij klopt.
     komma: Niet dus. Het sneeuwde binnen.
     mol schrik: Was ik dat?
-    komma: En de zon. En de post.
+    komma: En de lijn. En de zon. En de post.
     mol sip: O. Dat spijt me van de zon.
     komma: De zon vond het niet erg. Hij had een bankje.
   knoop naam | -> plek                                        # regie: naast de tafel ligt een plankje met vijf losse letters
@@ -1458,21 +1616,37 @@ gesprek mol
     komma: Dat schrijf ik op.
     rust
   knoop plek | -> einde                                       # wat jij in de lente bij zijn brief legde, heeft de mooiste plek
-    ? dal.hoopje koek
-      mol [a6_mooiste_koek_1]: Jouw koek kreeg de mooiste plek. Er is één hap uit.
-      mol [a6_mooiste_koek_2]: De rest bewaar ik.
-    ? dal.hoopje lint
-      mol [a6_mooiste_lint_1]: Jouw lint zit om mijn helm. Ook als ik slaap.
-    ? dal.hoopje tekening
-      mol [a6_mooiste_tek_1]: Jouw tekening hangt boven mijn bed.
-      komma [a6_mooiste_tek_2]: Op zijn kop. Zo is mijn staart nog langer.
-  knoop kast | -> einde                                       # K1: zijn kast is leeg; Komma hangt jouw hoeden aan de haakjes
-    zet kast_open
+    als klaar aflevering5
+      ? dal.hoopje koek
+        mol [a6_mooiste_koek_1]: Jouw koek kreeg de mooiste plek. Er is één hap uit.
+        mol [a6_mooiste_koek_2]: De rest bewaar ik.
+      ? dal.hoopje lint
+        mol [a6_mooiste_lint_1]: Jouw lint zit om mijn helm. Ook als ik slaap.
+      ? dal.hoopje tekening
+        mol [a6_mooiste_tek_1]: Jouw tekening hangt boven mijn bed.
+        komma [a6_mooiste_tek_2]: Op zijn kop. Zo is mijn staart nog langer.
+    anders
+      mol [a6_mooiste_plek]: Mijn mooiste plek. Daar staat een koek. Er is één hap uit.
+  knoop kast | -> hang                                        # K1: zijn kast is leeg; Komma hangt jouw hoeden aan de haakjes
+    mol: Ik liep met je mee. Elke keer met een andere hoed.
+    mol: Jij las alles hardop. Dat deed hier nog niemand.
     mol: Mijn kast is leeg. Ik betaalde met alles wat ik had.
+  knoop hang | -> mist                                        # nu pas hangen ze er
+    zet kast_open
     komma: Wij kregen ze. Ik hang ze even op.
-    als niet kleed oren_mol
-      kleed oren_mol
-      komma: Er mist er één. O ja. Deze lag nog bij de put.
+  knoop mist | -> einde
+    als niet (kleed toverhoed en kleed oren_mol en kleed hogehoed en kleed hoed_kijker en kleed hoed_imker)      # wie er een miste krijgt hem hier: er hangen er altijd vijf
+      komma: Er missen er nog. O ja. Die lagen nog bij hun bord.
+      als niet kleed toverhoed
+        kleed toverhoed/blauw
+      als niet kleed oren_mol
+        kleed oren_mol
+      als niet kleed hogehoed
+        kleed hogehoed
+      als niet kleed hoed_kijker
+        kleed hoed_kijker
+      als niet kleed hoed_imker
+        kleed hoed_imker
   knoop kies | -> einde
     komma [a6_welke_hoed]: Daar hangen ze. Welke hoed delen wij met hem?
   knoop hoed                                                  # na een tik op een hoed aan een haakje
@@ -1503,14 +1677,16 @@ gesprek mol
       mol: Een sluier. Nu ziet niemand dat ik bloos.
     komma: De andere gaan terug in de tas. Je raakt niets kwijt.
   knoop helm | -> boven
-    kleed mijnhelm/rood; zet helm_gekregen
     mol: Hier. Een helm met een lamp. Voor als je op bezoek komt.
+    kleed mijnhelm/rood; zet helm_gekregen                    # wat je krijgt is te zien bij de zin ervoor
     mol: Ik heb geen lamp nodig. Jij wel.
   knoop boven
     komma: Het is bijna vier uur. De zak moet mee.
     > [mee] Kom je mee naar boven, Stoer? | -> op
     > [rond] Wacht, ik kijk hier nog rond. | sluit; -> einde
       mol: Kijk maar. Ik zet thee. De pot is nog warm.
+      als niet blik_gevraagd
+        komma: Kijk rond. Er hangt hier een blikje. Met een draad.
   knoop op | -> einde
     zet boven
     mol: Ja. Met onze hoed op. Dan durf ik.
@@ -1519,7 +1695,11 @@ gesprek mol
   knoop blik                                                  # het blikje aan de draad (H9.9): de zin van vannacht uit aflevering 2
     komma [a6_blikje]: Een blikje. Met een draad naar boven. Dus zo.
     mol: Daar komen hele zinnen door. Niet alleen het eind.
-    > [vroeg] Vroeg jij toen: lees nog eens iets voor? | als niet blik_gevraagd; echo
+    > [hoort] Hoor jij alles door dat blikje? | als niet blik_gevraagd en niet klaar aflevering2; echo
+      mol: Blikje.
+      zet blik_gevraagd
+      mol: Ja. Alles. Hele zinnen. Zelfs die van Flap.
+    > [vroeg] Vroeg jij toen: lees nog eens iets voor? | als niet blik_gevraagd en klaar aflevering2; echo
       mol: Voor.
       zet blik_gevraagd
       mol: Ja. Dat was ik. Zo veel zei ik nog nooit.
@@ -1527,10 +1707,13 @@ gesprek mol
   knoop la | -> einde
     mol: Leg maar iets. Ik hoor wel wat het doet.
     speel stenen_hol_vrij
-  knoop brief | -> einde
-    mol blij: Die schreef ik. Bijna alleen. De naam is van mij.
   knoop feest | -> einde
     mol blij: Hij trekt nog steeds. Ik laat niet los.
+
+# Na het slot: jullie buur, op de markt, op zijn stoeltje.
+gesprek buur | dier mol
+  start -> na
+  met postbrief -> brief
   knoop na                                                    # na het slot: hij zit op de markt, op zijn stoeltje, met jullie hoed op
     mol: Ik ken nu twee woorden. Morgen wil ik er drie.
     > [welk] Welk woord wil jij morgen leren? | eens
@@ -1538,6 +1721,8 @@ gesprek mol
       komma: Ik niet. Ik blijf er ver vandaan.
     > [dag] Dag Stoer, tot bij de put! | sluit; -> einde
       mol: Dag buur. Ik tik als het uit is.
+  knoop brief | -> einde
+    mol blij: Die schreef ik. Bijna alleen. De naam is van mij.
 
 # Vorm 3, verrassing: hij legt, jij leest. Drie buren uit de kring van acht, vanaf de waarde van `legt`. Bij de eerste zin lacht hij voor het eerst.
 spel stenen_hol stenen | vrij nee
@@ -1573,7 +1758,7 @@ spel stenen_naam stenen | vrij nee
   json in
     {"plek": "hol",
      "la": [],
-     "letters": {"wie": "mol", "leg": ["S", "t", "o", "e", "r"], "brief": true, "zin": ["a6_steen_naam", "Hier staat Stoer."]}}
+     "letters": {"wie": "mol", "leg": ["S", "t", "o", "e", "r"], "brief": true, "zin": ["a6_steen_naam", "Hier staat een naam, en dat is Stoer."]}}
   uit goed
     zet naam_gelezen
 spel stenen_hol_vrij stenen | vrij
@@ -1593,7 +1778,39 @@ spel stenen_hol_vrij stenen | vrij
       {"zin": ["kaas", "groeit"], "zeg": [["a6_vast_steen_kaas_groeit_1", "komma", "blij", "Gelukt! Plan Kaas zes. Hij is van mij."], ["a6_vast_steen_kaas_groeit_2", "komma", "sip", "Hij past niet in de tas. Daar had ik geen plan voor."]]},
       {"zin": ["kaas", "vliegt"], "zeg": [["a6_vast_steen_kaas_vliegt", "komma", "neutraal", "Een kaas die vliegt. Dus zo kwam de maan daar."]]},
       {"zin": ["kaas", "loopt_weg"], "zeg": [["a6_vast_steen_kaas_loopt_weg", "komma", "schrik", "Halt, kaas! Wij kenden elkaar net!"]]},
-      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]}]}
+      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]},
+      {"zin": ["soep", "vliegt"], "zeg": [["a6_st_hol_1", "mol", "blij", "Soep die vliegt. Die vang ik met een kopje."]]},
+      {"zin": ["hoed", "zingt"], "zeg": [["a6_st_hol_2", "mol", "denkt", "Hij zingt. Dat deed hij bij mij nooit."]]},
+      {"zin": ["gat", "zingt"], "zeg": [["a6_st_hol_4", "mol", "blij", "Mijn gat zingt. Anders valt er alleen post uit."]]},
+      {"zin": ["put", "groeit"], "zeg": [["a6_st_hol_6", "mol", "denkt", "Een put in mijn kamer. Ik had er al één. Boven."]]},
+      {"zin": ["kar", "slaapt"], "zeg": [["a6_st_hol_7", "mol", "neutraal", "Sst. Hij slaapt. Dat doet hij in de tunnel ook."]]},
+      {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_st_hol_8", "mol", "sip", "Mijn hoeden liepen ook weg. Alle vijf. Naar jou."]]},
+      {"zin": ["soep", "danst"], "zeg": [["a6_vast_steen_soep_danst", "komma", "neutraal", "Hij danst over de rand. Dat wordt dweilen."]]},
+      {"zin": ["soep", "groeit"], "zeg": [["a6_vast_steen_soep_groeit", "komma", "blij", "Soep voor het hele dal. En voor het dal ernaast."]]},
+      {"zin": ["soep", "slaapt"], "zeg": [["a6_vast_steen_soep_slaapt", "komma", "neutraal", "De soep slaapt. Nu wordt hij koud."]]},
+      {"zin": ["soep", "zingt"], "zeg": [["a6_vast_steen_soep_zingt", "komma", "neutraal", "Hij borrelt een lied. Het gaat over wortels."]]},
+      {"zin": ["soep", "loopt_weg"], "zeg": [["a6_vast_steen_soep_loopt_weg", "komma", "schrik", "Halt, soep! Wij hadden nog geen lepel!"]]},
+      {"zin": ["put", "danst"], "zeg": [["a6_vast_steen_put_danst", "komma", "schrik", "Een put die danst. Er zit water in. Pas op!"]]},
+      {"zin": ["put", "slaapt"], "zeg": [["a6_vast_steen_put_slaapt", "komma", "neutraal", "Een put die slaapt. Hij droomt vast van regen."]]},
+      {"zin": ["put", "zingt"], "zeg": [["a6_vast_steen_put_zingt", "komma", "neutraal", "Een laag lied. Het komt van heel diep."]]},
+      {"zin": ["put", "vliegt"], "zeg": [["a6_vast_steen_put_vliegt", "komma", "neutraal", "Een put hoort in de grond. Zeg jij het hem?"]]},
+      {"zin": ["put", "loopt_weg"], "zeg": [["a6_vast_steen_put_loopt_weg", "komma", "neutraal", "Daar gaat ons water. Op twee pootjes."]]},
+      {"zin": ["kaas", "danst"], "zeg": [["a6_vast_steen_kaas_danst", "komma", "blij", "Hij danst. Voor mij. Dat zie ik heus wel."]]},
+      {"zin": ["kaas", "slaapt"], "zeg": [["a6_vast_steen_kaas_slaapt", "komma", "neutraal", "Slaap zacht, kaas. Ik houd de wacht. Heel dichtbij."]]},
+      {"zin": ["kaas", "zingt"], "zeg": [["a6_vast_steen_kaas_zingt", "komma", "blij", "Hij zingt uit alle gaten tegelijk."]]},
+      {"zin": ["kar", "danst"], "zeg": [["a6_vast_steen_kar_danst", "komma", "blij", "Hij danst in zijn slaap. Dat doet hij best goed."]]},
+      {"zin": ["kar", "groeit"], "zeg": [["a6_vast_steen_kar_groeit", "komma", "neutraal", "Nu is het een trein. Zeg het niet tegen Tinus."]]},
+      {"zin": ["kar", "zingt"], "zeg": [["a6_vast_steen_kar_zingt", "komma", "neutraal", "Tuut, tuut, zzz. Dat is het hele lied."]]},
+      {"zin": ["kar", "vliegt"], "zeg": [["a6_st_kar_v", "komma", "blij", "Hij vliegt. En hij snurkt erbij."]]},
+      {"zin": ["kar", "loopt_weg"], "zeg": [["a6_st_kar_l", "komma", "blij", "Hij loopt weg. Op kleine pootjes. Hij slaapt gewoon door."]]},
+      {"zin": ["gat", "danst"], "zeg": [["a6_vast_steen_gat_danst", "komma", "neutraal", "Een gat dat danst. Stap er niet op."]]},
+      {"zin": ["gat", "groeit"], "zeg": [["a6_vast_steen_gat_groeit", "komma", "denkt", "Het gat wordt groter. Er is steeds meer niets."]]},
+      {"zin": ["gat", "slaapt"], "zeg": [["a6_vast_steen_gat_slaapt", "komma", "neutraal", "Nu is het dicht. Het slaapt."]]},
+      {"zin": ["gat", "vliegt"], "zeg": [["a6_st_gat_v", "komma", "neutraal", "Een gat in de lucht. Dat zie je niet elke dag."]]},
+      {"zin": ["gat", "loopt_weg"], "zeg": [["a6_st_gat_l", "komma", "lacht", "Daar gaat het gat. En daar is het weer."]]},
+      {"zin": ["hoed", "danst"], "zeg": [["a6_vast_steen_hoed_danst", "komma", "neutraal", "Hij danst. En er zit niet eens een hoofd in."]]},
+      {"zin": ["hoed", "groeit"], "zeg": [["a6_vast_steen_hoed_groeit", "komma", "neutraal", "Nu past het hele dal eronder. Dag, zon."]]},
+      {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een muts op. Dat zie je niet vaak."]]}]}
 # Thuis, na het slot: de la staat op je plank en elke zin gebeurt in het klein.
 spel stenen_vrij stenen | vrij
   json uit {}
@@ -1613,19 +1830,55 @@ spel stenen_vrij stenen | vrij
       {"zin": ["kaas", "groeit"], "zeg": [["a6_vast_steen_kaas_groeit_1", "komma", "blij", "Gelukt! Plan Kaas zes. Hij is van mij."], ["a6_vast_steen_kaas_groeit_2", "komma", "sip", "Hij past niet in de tas. Daar had ik geen plan voor."]]},
       {"zin": ["kaas", "vliegt"], "zeg": [["a6_vast_steen_kaas_vliegt", "komma", "neutraal", "Een kaas die vliegt. Dus zo kwam de maan daar."]]},
       {"zin": ["kaas", "loopt_weg"], "zeg": [["a6_vast_steen_kaas_loopt_weg", "komma", "schrik", "Halt, kaas! Wij kenden elkaar net!"]]},
-      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]}]}
+      {"zin": ["hoed", "vliegt"], "zeg": [["a6_vast_steen_hoed_vliegt", "komma", "neutraal", "Daar gaat een hoed. Dat doen ze hier vaker."]]},
+      {"zin": ["soep", "danst"], "zeg": [["a6_vast_steen_soep_danst", "komma", "neutraal", "Hij danst over de rand. Dat wordt dweilen."]]},
+      {"zin": ["soep", "groeit"], "zeg": [["a6_vast_steen_soep_groeit", "komma", "blij", "Soep voor het hele dal. En voor het dal ernaast."]]},
+      {"zin": ["soep", "slaapt"], "zeg": [["a6_vast_steen_soep_slaapt", "komma", "neutraal", "De soep slaapt. Nu wordt hij koud."]]},
+      {"zin": ["soep", "zingt"], "zeg": [["a6_vast_steen_soep_zingt", "komma", "neutraal", "Hij borrelt een lied. Het gaat over wortels."]]},
+      {"zin": ["soep", "vliegt"], "zeg": [["a6_vast_steen_soep_vliegt", "komma", "schrik", "Daar gaat de soep. Houd je bord omhoog!"]]},
+      {"zin": ["soep", "loopt_weg"], "zeg": [["a6_vast_steen_soep_loopt_weg", "komma", "schrik", "Halt, soep! Wij hadden nog geen lepel!"]]},
+      {"zin": ["put", "danst"], "zeg": [["a6_vast_steen_put_danst", "komma", "schrik", "Een put die danst. Er zit water in. Pas op!"]]},
+      {"zin": ["put", "groeit"], "zeg": [["a6_vast_steen_put_groeit", "komma", "denkt", "Is hij nu hoger? Of is hij dieper?"]]},
+      {"zin": ["put", "slaapt"], "zeg": [["a6_vast_steen_put_slaapt", "komma", "neutraal", "Een put die slaapt. Hij droomt vast van regen."]]},
+      {"zin": ["put", "zingt"], "zeg": [["a6_vast_steen_put_zingt", "komma", "neutraal", "Een laag lied. Het komt van heel diep."]]},
+      {"zin": ["put", "vliegt"], "zeg": [["a6_vast_steen_put_vliegt", "komma", "neutraal", "Een put hoort in de grond. Zeg jij het hem?"]]},
+      {"zin": ["put", "loopt_weg"], "zeg": [["a6_vast_steen_put_loopt_weg", "komma", "neutraal", "Daar gaat ons water. Op twee pootjes."]]},
+      {"zin": ["kaas", "danst"], "zeg": [["a6_vast_steen_kaas_danst", "komma", "blij", "Hij danst. Voor mij. Dat zie ik heus wel."]]},
+      {"zin": ["kaas", "slaapt"], "zeg": [["a6_vast_steen_kaas_slaapt", "komma", "neutraal", "Slaap zacht, kaas. Ik houd de wacht. Heel dichtbij."]]},
+      {"zin": ["kaas", "zingt"], "zeg": [["a6_vast_steen_kaas_zingt", "komma", "blij", "Hij zingt uit alle gaten tegelijk."]]},
+      {"zin": ["kar", "danst"], "zeg": [["a6_vast_steen_kar_danst", "komma", "blij", "Hij danst in zijn slaap. Dat doet hij best goed."]]},
+      {"zin": ["kar", "groeit"], "zeg": [["a6_vast_steen_kar_groeit", "komma", "neutraal", "Nu is het een trein. Zeg het niet tegen Tinus."]]},
+      {"zin": ["kar", "slaapt"], "zeg": [["a6_st_kar_s", "komma", "neutraal", "Hij sliep al. Nu slaapt hij harder."]]},
+      {"zin": ["kar", "zingt"], "zeg": [["a6_vast_steen_kar_zingt", "komma", "neutraal", "Tuut, tuut, zzz. Dat is het hele lied."]]},
+      {"zin": ["kar", "vliegt"], "zeg": [["a6_st_kar_v", "komma", "blij", "Hij vliegt. En hij snurkt erbij."]]},
+      {"zin": ["kar", "loopt_weg"], "zeg": [["a6_st_kar_l", "komma", "blij", "Hij loopt weg. Op kleine pootjes. Hij slaapt gewoon door."]]},
+      {"zin": ["gat", "danst"], "zeg": [["a6_vast_steen_gat_danst", "komma", "neutraal", "Een gat dat danst. Stap er niet op."]]},
+      {"zin": ["gat", "groeit"], "zeg": [["a6_vast_steen_gat_groeit", "komma", "denkt", "Het gat wordt groter. Er is steeds meer niets."]]},
+      {"zin": ["gat", "slaapt"], "zeg": [["a6_vast_steen_gat_slaapt", "komma", "neutraal", "Nu is het dicht. Het slaapt."]]},
+      {"zin": ["gat", "zingt"], "zeg": [["a6_st_gat_z", "komma", "neutraal", "Het zingt als een lege fles. Mooi. Meer niet."]]},
+      {"zin": ["gat", "vliegt"], "zeg": [["a6_st_gat_v", "komma", "neutraal", "Een gat in de lucht. Dat zie je niet elke dag."]]},
+      {"zin": ["gat", "loopt_weg"], "zeg": [["a6_st_gat_l", "komma", "lacht", "Daar gaat het gat. En daar is het weer."]]},
+      {"zin": ["hoed", "danst"], "zeg": [["a6_vast_steen_hoed_danst", "komma", "neutraal", "Hij danst. En er zit niet eens een hoofd in."]]},
+      {"zin": ["hoed", "groeit"], "zeg": [["a6_vast_steen_hoed_groeit", "komma", "neutraal", "Nu past het hele dal eronder. Dag, zon."]]},
+      {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een muts op. Dat zie je niet vaak."]]},
+      {"zin": ["hoed", "zingt"], "zeg": [["a6_vast_steen_hoed_zingt", "komma", "neutraal", "Hij zingt heel deftig. Dat doen hoge hoeden."]]},
+      {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_vast_steen_hoed_loopt_weg", "komma", "neutraal", "Daar gaat hij. Hij zoekt een hoofd."]]}]}
 # De dingen in het hol (H3, H9.9)
 ding hol/zak: de zak
   met lade; als gelegd
     speel stenen_hol_vrij
   tik als weet_zak
     komma: De woorden van het hele dal. In één zak.
+    als niet doos_gezien
+      komma: De lamp staat ervoor. Vraag hem eens naar de doos.
+    als brieven_gelezen
+      komma [a6_straks_mee]: Dat nemen wij straks mee naar boven.
   tik
     komma: Een zak. Bol van de stenen. Met onderin een gat.
 
 ding hol/kast: de kast
   tik als hoed_gekozen
-    komma: Eén haakje voor onze hoed. Vier wachten nog.
+    komma: Eén haakje voor onze hoed. De rest mag leeg.
   tik als kast_open
     komma [a6_welke_hoed]: Daar hangen ze. Welke hoed delen wij met hem?
   tik als naam_gelezen
@@ -1675,6 +1928,7 @@ ding hol/planken: de planken
     komma: Lege planken. Alles ligt weer waar het hoort.
   tik
     komma: Daar ligt ons stuk. Met de blauwe krul.
+    komma [a6_straks_mee]: Dat nemen wij straks mee naar boven.
 
 ding hol/bezem: de steen op het hoogste plankje               # vondst 3: het kind ziet het woord op de steen; Komma leest het niet voor
   tik als brieven_gelezen en niet boven
@@ -1691,14 +1945,17 @@ ding hol/plankje: het plankje met de letters
 
 ding hol/mooiste: de mooiste plek
   tik als brieven_gelezen en niet boven
-    ? dal.hoopje koek
-      mol [a6_mooiste_koek_1]: Jouw koek kreeg de mooiste plek. Er is één hap uit.
-      mol [a6_mooiste_koek_2]: De rest bewaar ik.
-    ? dal.hoopje lint
-      mol [a6_mooiste_lint_1]: Jouw lint zit om mijn helm. Ook als ik slaap.
-    ? dal.hoopje tekening
-      mol [a6_mooiste_tek_1]: Jouw tekening hangt boven mijn bed.
-      komma [a6_mooiste_tek_2]: Op zijn kop. Zo is mijn staart nog langer.
+    als klaar aflevering5
+      ? dal.hoopje koek
+        mol [a6_mooiste_koek_1]: Jouw koek kreeg de mooiste plek. Er is één hap uit.
+        mol [a6_mooiste_koek_2]: De rest bewaar ik.
+      ? dal.hoopje lint
+        mol [a6_mooiste_lint_1]: Jouw lint zit om mijn helm. Ook als ik slaap.
+      ? dal.hoopje tekening
+        mol [a6_mooiste_tek_1]: Jouw tekening hangt boven mijn bed.
+        komma [a6_mooiste_tek_2]: Op zijn kop. Zo is mijn staart nog langer.
+    anders
+      mol [a6_mooiste_plek]: Mijn mooiste plek. Daar staat een koek. Er is één hap uit.
   tik
     komma: Een nisje boven de tafel. Het mooiste plekje van het hol.
 
@@ -1711,16 +1968,18 @@ ding hol/kopje2: het tweede kopje
 # ------------------------------------------------------------------ het slot, deel 1: vier uur op de markt (H9.10)
 # Iedereen op de markt deelt dit gesprek: een tik op wie dan ook gaat verder waar het was.
 
-gesprek vier | dier dons
+gesprek vier | dier dons; licht
   start als dal_las -> gasten
   start als woorden_thuis -> lezen
   start als kan_gezegd -> stoer
   start -> boven
   knoop boven | -> kan                                        # regie: je komt boven naast de put. Achter jou klimt Stoer uit het hoopje, met de zak op zijn rug en de hoed op. Iedereen kijkt
-    doe mol draagt 1200
+    wacht 900                                                 # even kijken: het hele dal staat om de put
     komma: Daar is hij. Achter je. Met de zak en onze hoed.
+    doe mol tikt 700; geluid helm_tik                         # regie: hij tikt op zijn helm: een wolkje aarde. Eerst de tik, dan herkent Dons hem
+    dons blij: Dat tikje! Dat hoorde ik elke avond. Bij de put.
+    loop mol mat
     dons blij: Daar is mijn tikje. Ik heb je stoel bewaard.
-    doe mol tikt 700; geluid helm_tik                         # regie: hij tikt op zijn helm: een wolkje aarde
     mol sip: Ik nam alle woorden mee. Voor één nacht. Om te leren.
     mol sip: Voor het ontbijt weer terug. Maar de zak had een gat.
     ? dal.dader knol
@@ -1734,6 +1993,7 @@ gesprek vier | dier dons
       bol: Een dom plan? Ik had er ook één. Voor een taart.
     ? anders
       dons: Een lief hart en een dom plan. Die hebben wij hier allemaal.
+    doe mol draagt 1200
   knoop kan                                                   # K2: iedereen zegt wat hij niet kan. Jij ook
     tjilp: Ik val vaker dan ik vlieg. Zo, dat is eruit.
     leeuw: Ik kan niet lang op een troon zitten. Ik moet iets wassen.
@@ -1747,8 +2007,9 @@ gesprek vier | dier dons
       dommel: Stil zitten? Ik geef les. Les één duurt tot morgen.
     > [kietelen] Van kietelen moet ik gillen. | -> stoer
       dal kan kietelen; zet kan_gezegd
-      loop olifant speler; geluid giechel                     # regie: Ebbe kietelt je met het puntje van zijn slurf, heel voorzichtig
+      loop olifant kietel; geluid giechel                     # regie: Ebbe kietelt je met het puntje van zijn slurf, heel voorzichtig
       olifant sip: Het spijt me nu al.
+      loop olifant vier_4
   knoop stoer | -> zak
     mol: Ik kan niet lezen.
     dons: Ik ook niet. Zonder bril.
@@ -1761,15 +2022,19 @@ gesprek vier | dier dons
   knoop lezen | -> gasten                                     # regie: jouw foto's waaien voorbij, met de woorden erachteraan. Dan drie korte beelden: wie daar woont leest zijn eigen bord hardop
     blad plakboek {"waai": true}
     ga haven speler
+    toon haven/botbord: deeltjes landt 9, wacht 1300, geluid plop, hop 4
     roest blij: Dit is mijn boot. Met twee keer een o. Zo hoort het.
     ga post speler
+    toon post/postbord: deeltjes landt 9, wacht 1300, geluid plop, hop 4
     flap blij: Post voor de maan gaat morgen mee. Het staat er weer!
     ga station speler
+    toon station/stationsbord: deeltjes landt 9, wacht 1300, geluid plop, hop 4
     wasbeer: Wachten mag hier de hele dag. Hoor! Ik lees het zelf voor.
     ga markt speler
+    toon markt/mat: deeltjes landt 7, wacht 1200, geluid plop, hop 2
     dons blij: Dag, lieve kuikens! Zo was het. Dag, lieve kuikens!
     dons: Soep was ook mooi. Dat bewaar ik voor de zondag.
-  knoop gasten | -> strand                                    # regie: de zwengel piept jouw wijsje, met vijf belletjes. Ver weg fluit de trein het terug, in vijf wolkjes rook
+  knoop gasten | -> strand                                    # regie: de put piept jouw wijsje, met vijf belletjes. Ver weg fluit de trein het terug, in vijf wolkjes rook
     zet dal_las
     wijsje put; wijsje trein; muziek feest
     komma: Vier uur.
@@ -1793,7 +2058,7 @@ leesding zakregel zak: Op de zak | laag                      # de jute zak met �
   - Woorden, ga maar weer naar huis.
   zet woorden_thuis                                           # regie: de zak springt open. Een zwerm woorden waaiert uit over de daken, elk naar zijn eigen bord. De S landt op het stoeltje
   geluid zwerm
-  toon markt/zak: beeld zak_leeg 400, deeltjes woord 40
+  toon markt/zak: hop 5, deeltjes zwerm 34, beeld zak_leeg 900, deeltjes zwerm 40, wacht 3200
   als dal buik zaadje
     toon markt/uit_buik: beeld buik_zaadje#1 500, beeld buik_zaadje#2 900, terug     # de zonnebloem buigt naar de zwerm
   als dal buik bel
@@ -1802,21 +2067,22 @@ leesding zakregel zak: Op de zak | laag                      # de jute zak met �
     toon markt/uit_buik: beeld buik_koek#2 500, beeld buik_koek#3 900, terug     # de mussen vliegen mee
   mol: Mijn naam vliegt mee. Dat geeft niet. Ik ken hem nu.
   mol: De r was van u. Daar gaat hij.
-  dons blij: Mijn r is terug! Wie ziet mijn bril? Zo hoort het.
+  dons blij: Mijn r is terug! Wie heeft mijn bril gezien? Zo hoort het.
 
 # ------------------------------------------------------------------ het slot, deel 2: het feest op het strand (H9.11)
 
-gesprek feest | dier dons
+gesprek feest | dier dons; licht
   start als feest_gevierd -> moe
   start -> stoel
   knoop stoel | -> gedicht                                    # regie: lampjes, slingers in jouw kleur, jouw sterrenbeeld boven de zee, vliegers. Stoer zit op zijn stoeltje
     dons blij: Kijk nou. Het stoeltje is vol. Na al die jaren.
     mol: De S zit er weer op. Ik voel hem met mijn rug.
+    dons blij: Vroeger paste er één letter op. Nu een hele Stoer.
   knoop gedicht | -> goud                                     # vier bewoners zeggen elk de regel van Komma en dan jouw regel
     dons: Wij kennen jouw borden uit ons hoofd. Luister maar.
     wasbeer: Hier woon ik nu, met muis en al.
     ? dal.bord2 soep
-      wasbeer: Hier is soep voor heel het dal.
+      wasbeer: Wie soep wil, roept maar door het dal.
     ? dal.bord2 langs
       wasbeer: Kom maar langs, het hele dal.
     ? dal.bord2 blad
@@ -1844,8 +2110,8 @@ gesprek feest | dier dons
       flap: Een poes slaapt hier op elke mat.
     komma: Acht regels. Vier van mij, vier van jou. Het rijmt nog ook.
   knoop goud | -> lijn                                        # regie: een gouden komma aan een lint
-    kleed k_komma aan
     dons: En dit is voor de muis. Van het hele dal.
+    kleed k_komma aan
     komma schrik: Voor mij? Een komma. Van goud. Ik zeg even niets.
   knoop lijn | -> einde                                       # regie: Dons geeft hem een vliegerlijn in zijn poot
     zet feest_gevierd
@@ -1875,7 +2141,7 @@ gesprek flap                                                  # op het feest, na
   knoop feest | -> einde
     flap: Het hondje uit de grot bracht het windlied rond. Als post!
   knoop na | -> einde
-    flap blij: Eén brief vandaag. Bij het goede dier. Dat is nieuw!
+    flap blij: Eén brief vandaag. Bij het goede dier. Meteen raak!
   knoop post | -> einde
     flap: Mijn bord is nog wit. Net als mijn brieven. Alles past!
   knoop brief | -> einde
@@ -1966,6 +2232,11 @@ ding strand/lampjes: de lampjes
   tik
     komma: De lampjes hangen half. Tjilp hangt er ook nog tussen.
 
+ding strand/stoeltje_s: het stoeltje
+  komma: De S zit er weer op. Hij glimt een beetje.
+  tik als feest_nu                                            # hij zit erop
+    mol blij: Hij trekt nog steeds. Ik laat niet los.
+
 ding strand/sok: de sok
   tik
     lees sokbrief
@@ -1975,14 +2246,15 @@ leesding sokbrief brief: Aan de sok
   - Het is één sok.
   na
     mol: Eén sok? Ik heb vier poten.
-    komma: Je krijgt er nooit meer. Vraag de duizendpoot maar.
+    komma: Eén is ook warm. Vraag de duizendpoot maar.
 
 # ------------------------------------------------------------------ het slot, deel 3: de nacht bij de molen (H9.12)
 
-gesprek nacht | dier dons
+gesprek nacht | dier dons; licht
   start -> steen
   knoop steen | -> einde                                      # regie: nacht, jouw sterrenbeeld. De wieken draaien traag. Stoer staat bij de slaapsteen
     komma: De steen mist nog steeds zijn eind.
+    mol sip: Ik hoorde een nieuw woord. Ik kwam te snel omhoog. Bonk.
     toon molen/slaapsteen: beeld steen_poot#0 900, geluid steen, beeld steen_poot#1 700, beeld steen_heel 400       # regie: Stoer voelt met zijn poot langs de windkrul en drukt het stuk erin. De blauwe krul loopt weer door
     mol: Hij past. En nu klopt hij ook.
     ? dal.dader knol
@@ -2019,6 +2291,8 @@ leesding slaaprijm steen: De slaapsteen                      # overdag: het rijm
   - [a1_lees_slaaprijm_2] Slaap maar zacht tot ik je…
   na
     komma: Het eind is er nog af. Ons stuk ligt niet meer thuis.
+  als niet gat_groot
+    komma [a6_stuk_mee]: Ons stuk ging ook mee. Volg het spoor maar.
 
 ding molen/kiezels: de kiezels
   tik als kiezels_gezien
@@ -2030,7 +2304,7 @@ ding molen/kiezels: de kiezels
 
 # ------------------------------------------------------------------ de ochtend erna: post, en het woord op zijn deur (H9.13)
 
-gesprek ochtend | dier flap
+gesprek ochtend | dier flap; licht
   start als post_gehad -> deur
   start -> wakker
   knoop wakker | -> post                                      # regie: ochtend. De oren van Flap wapperen. Naast je wagon een heuveltje met een kleine ronde deur. Dons heeft haar bril op haar neus
@@ -2061,7 +2335,7 @@ gesprek ochtend | dier flap
   knoop woord
     > [thuis] Thuis, dat moet op de deur. | dal deur thuis; zet deur_geschreven; -> zo
     > [vriend] Schrijf er maar vriend op. | dal deur vriend; zet deur_geschreven; -> zo
-    > [welkom] Welkom, dat past bij jou. | dal deur welkom; zet deur_geschreven; -> zo
+    > [welkom] Zet er welkom op, voor elk dier. | dal deur welkom; zet deur_geschreven; -> zo
   knoop zo                                                    # regie: Komma schrijft het groot op het bordje, met een komma erachter
     ? dal.deur thuis
       komma: Thuis. Met grote letters. Zo?
@@ -2087,6 +2361,7 @@ gesprek ochtend | dier flap
 leesding postbrief brief: Post voor jou                      # eronder, niet om te lezen: de naam in scheve potloodletters, met een poot en een hart ernaast
   - Kom je bij mij?
   - Er is thee.
+  json naam "Stoer"
 
 # ------------------------------------------------------------------ de borden (H3, H8): tot `woorden_thuis` staat alleen de tweede regel er nog, met een krasje waar de eerste stond
 # Elk bord is er twee keer: `<bord>` met `leeg eerste`, en `<bord>_heel` voor als de woorden thuis zijn. De regels houden hun tekst en hun zin-id van toen.
@@ -2358,11 +2633,11 @@ ding markt/brilbord: het bord van Oma Dons
   tik
     lees brilbord
 leesding brilbord bord: Het bord bij de put | leeg eerste
-  - [a2_lees_brilbord_r_1] Wie ziet mijn bril?
+  - [a2_lees_brilbord_r_1] Wie heeft mijn bril gezien?
   na
     komma [a6_niets_kras]: Niets. Met een krasje ervoor. Alweer.
 leesding brilbord_heel bord: Het bord bij de put
-  - [a2_lees_brilbord_r_1] Wie ziet mijn bril?
+  - [a2_lees_brilbord_r_1] Wie heeft mijn bril gezien?
 
 toestand haven/botbord botbord_kras | als niet woorden_thuis
 ding haven/botbord: het bord van Roest
@@ -2408,14 +2683,14 @@ ding wagon/bord_a: jouw bord
     lees bord_a_soep
 leesding bord_a_soep bord: Jouw eerste bord | leeg eerste
   - [a2_lees_bord_a_1] Hier woon ik nu, met muis en al.
-  - [a2_lees_bord_a_soep_2] Hier is soep voor heel het dal.
+  - [a2_lees_bord_a_soep_2] Wie soep wil, roept maar door het dal.
   als niet eigen_bord_gezien
     zet eigen_bord_gezien
     komma [a6_eigen_bord_1]: Mijn regel is weg. Die van jou staat er nog.
     komma [a6_eigen_bord_2]: Die riep jij erbij. Die zit vast.
 leesding bord_a_soep_heel bord: Jouw eerste bord
   - [a2_lees_bord_a_1] Hier woon ik nu, met muis en al.
-  - [a2_lees_bord_a_soep_2] Hier is soep voor heel het dal.
+  - [a2_lees_bord_a_soep_2] Wie soep wil, roept maar door het dal.
 leesding bord_a_langs bord: Jouw eerste bord | leeg eerste
   - [a2_lees_bord_a_1] Hier woon ik nu, met muis en al.
   - [a2_lees_bord_a_langs_2] Kom maar langs, het hele dal.
@@ -2803,6 +3078,7 @@ toestand wagon/deurbord deurbord_vriend | als deur_geschreven en dal deur vriend
 toestand wagon/deurbord deurbord_welkom | als deur_geschreven en dal deur welkom
 toestand wagon/deurbord deurbord_leeg
 toestand wagon/plank plank_kras2
+toestand post/stok stok#0                                     # de bak van Flap is weer vol (in het dal is hij vanaf aflevering 2 leeg)
 toestand wagon/raam raam_nacht | als feest_klaar en niet wind_slaapt
 toestand wagon/stenen3 "" | als heeft groetstenen of gegroet
 toestand wagon/hoopje "" | als slot_klaar
@@ -2851,6 +3127,11 @@ hint h_vier | als boven; dringend
   komma denkt: Iedereen wacht bij de put.
   komma [a6_hint_markt]: Dat is op de markt.
   komma: Tik op Oma Dons.
+
+hint h_hoed | als kast_open en niet hoed_gekozen; dringend
+  komma denkt: Stoer wil één hoed met ons delen.
+  komma: Ze hangen in het hol, in zijn kast.
+  komma: Tik op de hoed die jij kiest.
 
 hint h_stoer | als brieven_gelezen; dringend
   komma denkt: Stoer wacht op je.
@@ -2958,8 +3239,8 @@ beloning | lintjes 6
   komma blij: Zes lintjes! Daar hoort een feesthoed bij. Zet hem maar op.
 
 einde | als slot_klaar; vorm blad
-  - Einde van het zesde verhaal.
   - Het eerste jaar in Klaverdal is rond.
+  - Einde van het zesde verhaal.
 
 bladzij                                                       # hoort in dal.json; daar komt hij met --dal
   ? dal.hoed punt
@@ -2990,9 +3271,10 @@ bladzij                                                       # hoort in dal.jso
 grapje markt/kaas: Sst! Wij zijn de gaten. Uit ons viel niets.
 grapje markt/brievenbus: Mmm! Een lege brief. Daar proef je niets van.
 grapje markt/luik: Wek mij om vier uur. Voor de taart.
-grapje markt/vlinder: Ik ben een puntje. Waar is mijn i?
+grapje markt/vlinder: Ik ben een puntje. Ik vlieg even los.
   derde: Is dit een i? Nee. Het kietelt wel.
 grapje markt/stoet: We zijn er al!
+grapje openplek/stam: Eén sok van mij is nu een zeil. Kijk maar!
 grapje moestuin/sla: Ik las het bord. Het geldt ook voor mij. Jammer.
 grapje haven/laars: Bezet! Mijn naam stond erop. Nu weet niemand het.
 grapje vijver/eend: Kwak! Dat is geen woord. Dat blijft dus.
@@ -3001,7 +3283,7 @@ grapje station/koffers: Sst! Er staat geen naam op ons. Wij zijn vrij.
 grapje tunnel/kar: Zzz. Tuut. Zzz.
 grapje tunnel/slang: Ik ben geen das. Maar ik heb er nu wel één.
   derde: Hij past. Op een puntje na. Dat is mijn staart.
-grapje tunnel/luik: Dag! Mijn das is weg. Nu ben ik gewoon een das.
+grapje tunnel/luik: Dag! Mijn das is nu van de slang. Hij stond mij niet.
 grapje hol/theepot: Pff. Ik trek nog. Niet storen.
   derde: Hij weet het niet. Sst.
 grapje hol/gat_dak: Hallo daar beneden! Is er post?
@@ -3017,6 +3299,7 @@ grapje hol/bed: Ik lag er het eerst.
   derde: Au. Dat is een hard woord.
 grapje hol/kast: Vijf haakjes. Nul hoeden. Ik tel elke dag.
   derde: Deze is van mij. Niet te leen.
+  uit naam_gelezen
 grapje hol/kap_los: Ik ben een kap. Zonder lamp. Ook goed.
   derde: Ik ben een lamp. Let maar niet op mij.
 

@@ -376,6 +376,7 @@
    "post",
    "bakkerij",
    "moestuin",
+   "molen",
    "bijenwei",
    "bosrand",
    "openplek",
@@ -391,7 +392,6 @@
    "vijver",
    "boomhut",
    "holleboom",
-   "molen",
    "molenbinnen",
    "vuurtoren",
    "grot",
@@ -611,7 +611,10 @@
     "zin": "Tok tok. Er zit een brief in mijn gat."
    },
    "openplek/stam": {
-    "zin": "Ik mis nog een sok! Is er post voor mij?"
+    "zin": "Eén sok van mij is nu een zeil. Kijk maar!"
+   },
+   "vijver/eend": {
+    "zin": "Kwak! Zag je mij duiken? Ik zag jou ook."
    },
    "haven/laars": {
     "zin": "Bezet! Ik woon hier. En ik schrijf brieven."
@@ -634,8 +637,8 @@
    "moeras/hut_dak": {
     "zin": "Die is nu mijn dak. Het lekt wel."
    },
-   "moeras/hut_ha": {
-    "zin": "Ha… ha…"
+   "moeras/hut_haa": {
+    "zin": "Ha… ha… Nee. Hij is weg."
    },
    "moeras/hut_huis": {
     "zin": "Gezondheid. O, dat was mijn huis."
@@ -853,15 +856,7 @@
      },
      {
       "id": "woldraad",
-      "als": [
-       "en",
-       "muts_af",
-       [
-        "lot",
-        "muts",
-        "draad"
-       ]
-      ],
+      "als": "flap_rent",
       "atlas": "afl5",
       "x": 0,
       "z": 0,
@@ -1265,15 +1260,7 @@
      },
      {
       "id": "woldraad",
-      "als": [
-       "en",
-       "muts_af",
-       [
-        "lot",
-        "muts",
-        "draad"
-       ]
-      ],
+      "als": "flap_rent",
       "atlas": "afl5",
       "x": 0,
       "z": 0,
@@ -1943,15 +1930,15 @@
        "kriebel"
       ],
       "atlas": "afl5",
-      "x": 7.75,
-      "z": -43.75,
-      "d": 420,
+      "x": -6.5,
+      "z": 40.5,
+      "d": 60,
       "beeld": [
        "muts_wilg"
       ],
       "vlak": [
-       205,
-       0,
+       8,
+       70,
        65,
        55
       ]
@@ -1986,6 +1973,23 @@
        204,
        42,
        40
+      ]
+     },
+     {
+      "id": "fanbrief",
+      "atlas": "afl5",
+      "x": 113.25,
+      "z": 45.75,
+      "y": -2,
+      "d": 6,
+      "beeld": [
+       "brief_stoep"
+      ],
+      "vlak": [
+       236,
+       232,
+       34,
+       34
       ]
      },
      {
@@ -2082,6 +2086,12 @@
      {
       "id": "hut",
       "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
       "als": [
        "niet",
        "muts_af"
@@ -2173,6 +2183,12 @@
      {
       "id": "hut",
       "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
       "als": "muts_af",
       "atlas": "afl5",
       "vlak": [
@@ -2441,6 +2457,12 @@
      {
       "id": "hut_klem",
       "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
       "atlas": "afl5",
       "geluid": "touw",
       "zin": "Nu zit hij klem. Ik trok te hard.",
@@ -2482,38 +2504,100 @@
       ]
      },
      {
-      "id": "hut_ha",
+      "id": "hut_haa",
       "ding": "hut",
       "atlas": "afl5",
       "geluid": "snuif",
-      "zin": "Ha! Ha!",
+      "zin": "Ha! Ha! Nee. Hij is weg.",
       "doet": [
        {
         "schud": 1
        },
        {
         "beeld": "hut_niest#0",
-        "ms": 1100
+        "ms": 900
        },
        {
         "schud": 1
        },
        {
-        "geluid": "pot_niest"
+        "beeld": "hut_laag",
+        "ms": 200
        },
        {
-        "beeld": "hut_niest#1",
-        "ms": 420
+        "geluid": "snuif"
        },
        {
-        "beeld": "hut_niest#2",
-        "ms": 420
+        "beeld": "hut_niest#0",
+        "ms": 1200
        },
        {
-        "deeltjes": "druppel"
+        "geluid": "zucht"
        },
        {
-        "beeld": "hut_kaal",
+        "beeld": "hut_laag",
+        "ms": 100
+       }
+      ]
+     },
+     {
+      "id": "hut_durft",
+      "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
+      "atlas": "afl5",
+      "geluid": "deur",
+      "zin": "Hij durft niet. Hij is bang voor zijn deksel.",
+      "doet": [
+       {
+        "beeld": "hut_laag#1",
+        "ms": 500
+       },
+       {
+        "beeld": "hut_laag#2",
+        "ms": 2100
+       },
+       {
+        "beeld": "hut_laag#1",
+        "ms": 260
+       },
+       {
+        "geluid": "deur_dicht"
+       },
+       {
+        "beeld": "hut_laag",
+        "ms": 100
+       }
+      ]
+     },
+     {
+      "id": "reiger_dank",
+      "ding": "reiger",
+      "atlas": "afl5",
+      "geluid": "zwiep",
+      "zin": "Mooi. Nog iets zachter, dan is het stil.",
+      "doet": [
+       {
+        "beeld": "reiger#1",
+        "ms": 700
+       },
+       {
+        "beeld": "reiger_sok#1",
+        "ms": 1500
+       },
+       {
+        "geluid": "zwiep"
+       },
+       {
+        "beeld": "reiger#1",
+        "ms": 400
+       },
+       {
+        "beeld": "reiger#0",
         "ms": 100
        }
       ]
@@ -2521,6 +2605,12 @@
      {
       "id": "hut_huis",
       "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
       "atlas": "afl5",
       "geluid": "deur",
       "zin": "Gezondheid. O, dat was mijn huis.",
@@ -2549,6 +2639,12 @@
      {
       "id": "hut_draad",
       "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
       "atlas": "afl5",
       "geluid": "deur",
       "zin": "Mijn huis is nu een draad. De pompon bleef over.",
@@ -2577,6 +2673,12 @@
      {
       "id": "hut_dak",
       "ding": "hut",
+      "mond": [
+       172,
+       158,
+       30,
+       34
+      ],
       "atlas": "afl5",
       "geluid": "druppel",
       "zin": "Die is nu mijn dak. Het lekt wel.",
@@ -2751,9 +2853,19 @@
     ],
     "staan": {
      "gast2": [
-      120,
-      124,
+      84.25,
+      75.75,
       3
+     ],
+     "maatje": [
+      99.25,
+      110.75,
+      0
+     ],
+     "speler": [
+      89.25,
+      114.75,
+      0
      ]
     },
     "grapjes": [
@@ -2940,15 +3052,7 @@
      },
      {
       "id": "woldraad",
-      "als": [
-       "en",
-       "muts_af",
-       [
-        "lot",
-        "muts",
-        "draad"
-       ]
-      ],
+      "als": "flap_rent",
       "atlas": "afl5",
       "x": 0,
       "z": 0,
@@ -2961,6 +3065,43 @@
        115,
        61,
        245
+      ]
+     },
+     {
+      "id": "wolpak",
+      "als": [
+       "lot",
+       "muts",
+       "draad"
+      ],
+      "atlas": "afl5",
+      "x": 98,
+      "z": 82,
+      "d": 9,
+      "beeld": [
+       "wolpak"
+      ],
+      "vlak": [
+       140,
+       240,
+       54,
+       36
+      ]
+     },
+     {
+      "id": "boem",
+      "atlas": "kikkers",
+      "x": 35.25,
+      "z": 46.75,
+      "d": 14,
+      "beeld": [
+       "boem/zit#0"
+      ],
+      "vlak": [
+       90,
+       138,
+       44,
+       40
       ]
      }
     ],
@@ -3072,6 +3213,30 @@
        285,
        50,
        34
+      ]
+     },
+     {
+      "id": "wolpak",
+      "ding": "wolpak",
+      "atlas": "afl5",
+      "geluid": "piep",
+      "zin": "Hier! Hier ben ik! In de wol!",
+      "doet": [
+       {
+        "schud": 2
+       },
+       {
+        "hop": 2
+       },
+       {
+        "schud": 2
+       }
+      ],
+      "vlak": [
+       140,
+       240,
+       54,
+       36
       ]
      }
     ]
@@ -3292,6 +3457,18 @@
     ]
    },
    "ruine": {
+    "staan": {
+     "gast": [
+      100.25,
+      81.75,
+      3
+     ],
+     "gast2": [
+      84.25,
+      45.75,
+      3
+     ]
+    },
     "dingen": [
      {
       "id": "rek",
@@ -3360,14 +3537,14 @@
        "dag_klaar"
       ],
       "atlas": "afl5",
-      "x": 72,
-      "z": 74,
+      "x": 120,
+      "z": 92.5,
       "beeld": [
        "brievenhoop"
       ],
       "vlak": [
-       103,
-       242,
+       162,
+       307,
        54,
        28
       ]
@@ -3446,8 +3623,8 @@
        }
       ],
       "vlak": [
-       103,
-       242,
+       162,
+       307,
        54,
        28
       ]
@@ -3960,14 +4137,14 @@
        "dag_klaar"
       ],
       "atlas": "afl5",
-      "x": 107.75,
-      "z": 123.25,
+      "x": 122.25,
+      "z": 119.75,
       "beeld": [
        "brievenhoop"
       ],
       "vlak": [
-       76,
-       313,
+       112,
+       324,
        54,
        28
       ]
@@ -4119,6 +4296,21 @@
       92,
       80,
       3
+     ],
+     "gast2": [
+      104.25,
+      125.75,
+      0
+     ],
+     "kuil": [
+      113,
+      84,
+      3
+     ],
+     "maatje": [
+      97.25,
+      89.75,
+      3
      ]
     },
     "grapjes": [
@@ -4194,8 +4386,8 @@
        }
       ],
       "vlak": [
-       76,
-       313,
+       112,
+       324,
        54,
        28
       ]
@@ -4400,7 +4592,7 @@
     [
      "en",
      "muts_af",
-     "wijsje_klaar",
+     "proef_klaar",
      "eind_gehoord"
     ]
    ],
@@ -4574,6 +4766,10 @@
    "beeld": "postberg_voor"
   },
   {
+   "ding": "post/stok",
+   "beeld": "stok#0"
+  },
+  {
    "ding": "post/das_trap",
    "beeld": "das_brieven",
    "als": "dag_klaar"
@@ -4693,6 +4889,22 @@
    "beeld": "",
    "als": [
     "niet",
+    "flap_rent"
+   ]
+  },
+  {
+   "ding": "openplek/boem",
+   "beeld": ""
+  },
+  {
+   "ding": "openplek/wolpak",
+   "beeld": "",
+   "als": [
+    "of",
+    [
+     "niet",
+     "flap_rent"
+    ],
     "muts_af"
    ]
   },
@@ -4780,6 +4992,18 @@
    "als": [
     "niet",
     "hik_thuis"
+   ]
+  },
+  {
+   "ding": "moeras/fanbrief",
+   "beeld": "",
+   "als": [
+    "of",
+    [
+     "niet",
+     "wijsje_klaar"
+    ],
+    "proef_klaar"
    ]
   },
   {
@@ -4908,10 +5132,10 @@
    "plaat": "sleutel_klein",
    "kijk": [
     [
-     "a2_ding_sleuteltje_1",
+     "a5_ding_sleuteltje_1",
      "komma",
      "neutraal",
-     "Het past nergens op. Ik pas het toch overal."
+     "Het past nergens op. Ik bewaar het voor later."
     ]
    ]
   },
@@ -4923,7 +5147,7 @@
      "a5_ding_emmer_1",
      "komma",
      "neutraal",
-     "Een emmer met een bodem water. Ik pas erin. Liever niet."
+     "Een emmer met een laagje water. Ik pas erin. Liever niet."
     ]
    ]
   },
@@ -4977,6 +5201,12 @@
      "komma",
      "neutraal",
      "Een draad van de muts. Het andere eind zit er nog aan."
+    ],
+    [
+     "a5_draad_wie",
+     "komma",
+     "neutraal",
+     "Wie rent hier graag ver? Ga eens kijken bij de post."
     ]
    ]
   },
@@ -4991,9 +5221,32 @@
     ]
    ]
   },
+  "meel": {
+   "naam": "een snuf meel",
+   "kijk": [
+    [
+     "a5_ding_meel_1",
+     "komma",
+     "neutraal",
+     "Niet ruiken. Ik rook toch. Ha… ha… Tsjoe!"
+    ]
+   ]
+  },
   "brieven": {
-   "naam": "drie brieven zonder adres",
+   "naam": "brieven zonder adres",
    "plaat": "brief",
+   "zolang": [
+    "niet",
+    [
+     "min",
+     3,
+     "gaf_knol",
+     "gaf_pinguin",
+     "gaf_schildpad",
+     "gaf_flap",
+     "gaf_dommel"
+    ]
+   ],
    "doe": [
     [
      "als",
@@ -5164,29 +5417,6 @@
        "brief_soes"
       ]
      ]
-    ],
-    [
-     "als",
-     [
-      "min",
-      3,
-      "gaf_knol",
-      "gaf_pinguin",
-      "gaf_schildpad",
-      "gaf_flap",
-      "gaf_dommel"
-     ],
-     [
-      [
-       "zeg",
-       [
-        "a5_ding_brieven_1",
-        "komma",
-        "neutraal",
-        "Alle drie bezorgd. Dit is alleen nog het touwtje."
-       ]
-      ]
-     ]
     ]
    ]
   },
@@ -5216,6 +5446,14 @@
      "a5_lees_brief_knol_2",
      "Tel dit ook: elf."
     ]
+   ],
+   "na": [
+    [
+     "a5_lees_brief_knol_na_1",
+     "komma",
+     "neutraal",
+     "Elf. Wie telt hier alles? Kijk eens in de moestuin."
+    ]
    ]
   },
   "brief_vries": {
@@ -5230,6 +5468,14 @@
      "a5_lees_brief_vries_2",
      "Neem een muts mee."
     ]
+   ],
+   "na": [
+    [
+     "a5_lees_brief_vries_na_1",
+     "komma",
+     "neutraal",
+     "Een muts voor het ijs? Dat is een deftige heer."
+    ]
    ]
   },
   "brief_schildje": {
@@ -5239,6 +5485,14 @@
     [
      "a5_lees_brief_schildje_1",
      "Schiet op, je bent bijna te laat!"
+    ]
+   ],
+   "na": [
+    [
+     "a5_lees_brief_schildje_na_1",
+     "komma",
+     "neutraal",
+     "Wie loopt hier zo traag? Hij is nu bij de kijker."
     ]
    ]
   },
@@ -5250,6 +5504,14 @@
      "a5_lees_brief_flap_1",
      "Er ligt een stok voor je klaar."
     ]
+   ],
+   "na": [
+    [
+     "a5_lees_brief_flap_na_1",
+     "komma",
+     "neutraal",
+     "Een stok! Ik weet wie er nu kwispelt."
+    ]
    ]
   },
   "brief_soes": {
@@ -5259,6 +5521,14 @@
     [
      "a5_lees_brief_soes_1",
      "Je kussen ligt in de zon."
+    ]
+   ],
+   "na": [
+    [
+     "a5_lees_brief_soes_na_1",
+     "komma",
+     "neutraal",
+     "In de zon? Kijk eens wie er op het strand ligt."
     ]
    ]
   },
@@ -5388,7 +5658,7 @@
      "a5_lees_natbrief_teil_na_1",
      "komma",
      "neutraal",
-     "Geen naam. Wel een vlek sop, en een lange gele haar."
+     "Geen naam. Wel een vlek sop, en een haar met een krul."
     ]
    ],
    "dan": [
@@ -5450,7 +5720,7 @@
     ],
     [
      "a2_lees_bord_a_soep_2",
-     "Hier is soep voor heel het dal."
+     "Wie soep wil, roept maar door het dal."
     ]
    ]
   },
@@ -5630,14 +5900,6 @@
      "a5_lees_panbrief_2",
      "Roer jij even?"
     ]
-   ],
-   "na": [
-    [
-     "a5_lees_panbrief_na_1",
-     "komma",
-     "neutraal",
-     "Roeren? Ik kom niet bij de lepel. Roer jij maar."
-    ]
    ]
   },
   "brief_s": {
@@ -5670,7 +5932,7 @@
    "regels": [
     [
      "a2_lees_brilbord_1",
-     "Wie ziet mijn bil?"
+     "Wie heeft mijn bil gezien?"
     ]
    ],
    "per_regel": [
@@ -5690,7 +5952,7 @@
    "regels": [
     [
      "a2_lees_brilbord_r_1",
-     "Wie ziet mijn bril?"
+     "Wie heeft mijn bril gezien?"
     ]
    ]
   },
@@ -5748,7 +6010,21 @@
      "a5_lees_postbord_na_1",
      "komma",
      "neutraal",
-     "Post voor de buren breng je zelf. Het stond er al."
+     "Zelf brengen? Vandaag brengt de post zichzelf. Door de lucht."
+    ]
+   ]
+  },
+  "fanbrief": {
+   "soort": "brief",
+   "titel": "Een brief voor het koor",
+   "regels": [
+    [
+     "a5_lees_fanbrief_1",
+     "Lief koor, ik hoor jullie elke dag."
+    ],
+    [
+     "a5_lees_fanbrief_2",
+     "Kan het ook een beetje zachter?"
     ]
    ]
   },
@@ -5770,7 +6046,7 @@
      "a5_lees_koordbord_na_1",
      "komma",
      "neutraal",
-     "Die tweede regel ken ik. Uit de molen."
+     "Dat staat ook in de molen. Wie schrijft dat toch steeds?"
     ]
    ]
   },
@@ -5817,7 +6093,7 @@
      "a5_lees_regenrijm_na_2",
      "komma",
      "neutraal",
-     "Later! Dat rijmt. Maar raden telt niet."
+     "Jij weet al wat er rijmt. Kijk eens in de tas!"
     ]
    ]
   },
@@ -6173,6 +6449,38 @@
   },
   {
    "figuur": "flap",
+   "plek": "openplek",
+   "staplek": "gast",
+   "gesprek": "knoop",
+   "als": [
+    "en",
+    "flap_rent",
+    [
+     "niet",
+     "muts_af"
+    ]
+   ]
+  },
+  {
+   "figuur": "flap",
+   "plek": "moeras",
+   "staplek": "gast",
+   "gesprek": "los",
+   "als": [
+    "en",
+    "flap_er",
+    [
+     "niet",
+     "flap_klaar"
+    ],
+    [
+     "niet",
+     "steen_erin"
+    ]
+   ]
+  },
+  {
+   "figuur": "flap",
    "plek": "post",
    "staplek": "gast",
    "gesprek": "flap"
@@ -6234,7 +6542,7 @@
   {
    "figuur": "kluit",
    "plek": "wagon",
-   "staplek": "gast2",
+   "staplek": "kuil",
    "gesprek": "kluit",
    "als": [
     "en",
@@ -6629,6 +6937,15 @@
    "stuk": "kroon"
   },
   {
+   "figuur": "dons",
+   "plek": "markt",
+   "als": [
+    "niet",
+    "rijm_goed"
+   ],
+   "stuk": "brief_kop"
+  },
+  {
    "figuur": "knol",
    "plek": "wagon",
    "als": [
@@ -6768,7 +7085,7 @@
           "a5_post_3",
           "komma",
           "neutraal",
-          "Een postbode in de regen. Van papier."
+          "Een postbode in een bui van papier. Dat schrijft niemand op."
          ]
         ]
        ]
@@ -7143,7 +7460,7 @@
           "a5_dons_hub_emmer_1",
           "dons",
           "neutraal",
-          "De emmer van de put? Neem maar. Er zit een bodem in."
+          "De emmer van de put? Neem maar. Er zit een laagje in."
          ],
          [
           "a5_dons_hub_emmer_2",
@@ -7155,7 +7472,7 @@
           "a5_dons_hub_emmer_3",
           "komma",
           "neutraal",
-          "Een emmer met een bodem water. Daar past iets nats in."
+          "Een emmer met een laagje water. Daar past iets nats in."
          ]
         ]
        ]
@@ -7269,7 +7586,7 @@
            "a5_dons_hub_bril_bril_1",
            "dons",
            "neutraal",
-           "Mijn bril? Op mijn kop. Dat staat nu op het bord. Bijna."
+           "Mijn bril? Op mijn kop. Het bord vraagt het nog elke dag."
           ]
          ],
          "bil": [
@@ -7277,7 +7594,7 @@
            "a5_dons_hub_bril_bil_1",
            "dons",
            "neutraal",
-           "Mijn bril? Zoek. En het bord vraagt nu iets heel anders."
+           "Mijn bril? Op mijn kop. Het bord vraagt nu iets heel anders."
           ]
          ]
         }
@@ -7695,8 +8012,8 @@
       {
        "id": "s",
        "zin": [
-        "a5_k_ben_s",
-        "Ben jij misschien S?"
+        "a5_k_heet_s",
+        "Zeg eens, heet jij misschien S?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7739,8 +8056,8 @@
       {
        "id": "s",
        "zin": [
-        "a5_k_ben_s",
-        "Ben jij misschien S?"
+        "a5_k_heet_s",
+        "Zeg eens, heet jij misschien S?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7783,8 +8100,8 @@
       {
        "id": "s",
        "zin": [
-        "a5_k_ben_s",
-        "Ben jij misschien S?"
+        "a5_k_heet_s",
+        "Zeg eens, heet jij misschien S?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7827,8 +8144,8 @@
       {
        "id": "s",
        "zin": [
-        "a5_k_ben_s",
-        "Ben jij misschien S?"
+        "a5_k_heet_s",
+        "Zeg eens, heet jij misschien S?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7918,8 +8235,8 @@
       {
        "id": "s",
        "zin": [
-        "a5_k_ben_s",
-        "Ben jij misschien S?"
+        "a5_k_heet_s",
+        "Zeg eens, heet jij misschien S?"
        ],
        "echo": true,
        "zeg": [
@@ -7995,7 +8312,7 @@
        "a5_flap_berg_1",
        "flap",
        "neutraal",
-       "Voor Knol. Voor Bol. Voor jou! Nee. Dat is een blad."
+       "Voor Knol. Voor Bol. Voor Knol. Voor jou! Nee. Ook voor Knol."
       ]
      ],
      "naar": "hub"
@@ -8017,7 +8334,7 @@
          "a5_flap_weer_anders_1",
          "flap",
          "blij",
-         "De berg is nu een hoopje! Dat kan ik aan. Bijna!"
+         "De berg is nu een hoopje! Dat kan ik aan! Nee! Ja!"
         ]
        ]
       }
@@ -8025,6 +8342,26 @@
      "naar": "hub"
     },
     "hub": {
+     "dan": [
+      [
+       "als",
+       [
+        "heeft",
+        "draad"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_flap_hub_1",
+          "komma",
+          "neutraal",
+          "Kijk eens in de tas! Daar wordt Flap blij van."
+         ]
+        ]
+       ]
+      ]
+     ],
      "kies": [
       {
        "id": "adres",
@@ -8066,7 +8403,7 @@
        "id": "gat",
        "zin": [
         "a5_flap_hub_k_gat",
-        "Flap, wie woont er in het gat?"
+        "Woont er iemand in dat gat, Flap?"
        ],
        "als": "s_gelezen",
        "eens": true,
@@ -8082,12 +8419,34 @@
          "flap",
          "neutraal",
          "Zat hij in de bus? Ik zei: geef terug. Hij zei: burp."
-        ],
+        ]
+       ],
+       "dan": [
         [
-         "a5_flap_gat_3",
-         "flap",
-         "neutraal",
-         "Niet gooien! Dan valt hij weer omlaag. Leg hem neer."
+         "als",
+         "brief_bezorgd",
+         [
+          [
+           "zeg",
+           [
+            "a5_flap_hub_gat_3",
+            "flap",
+            "blij",
+            "En jij bracht hem al! Onder de grond! Dat kan ik niet!"
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_flap_gat_3",
+            "flap",
+            "neutraal",
+            "Niet gooien! Dan valt hij weer omlaag. Leg hem neer."
+           ]
+          ]
+         ]
         ]
        ]
       },
@@ -8193,7 +8552,7 @@
           "a5_post_3",
           "komma",
           "neutraal",
-          "Een postbode in de regen. Van papier."
+          "Een postbode in een bui van papier. Dat schrijft niemand op."
          ]
         ]
        ]
@@ -8225,11 +8584,7 @@
       ],
       [
        "zet",
-       "muts_af"
-      ],
-      [
-       "kleed",
-       "sjaal_muts"
+       "flap_rent"
       ],
       [
        "zeg",
@@ -8251,34 +8606,16 @@
        "wol_zoef"
       ],
       [
-       "zeg",
+       "loop",
+       "flap",
        [
-        "a5_flap_ren_3",
-        "komma",
-        "neutraal",
-        "Daar gaat de muts. Steek voor steek."
+        60,
+        9
        ]
       ],
       [
-       "wacht",
-       900
-      ]
-     ],
-     "naar": "wol"
-    },
-    "wol": {
-     "zeg": [
-      [
-       "a5_flap_wol_1",
-       "flap",
-       "blij",
-       "Tot de zee! Tot de molen! Toen was de draad op."
-      ],
-      [
-       "a5_flap_wol_2",
-       "flap",
-       "neutraal",
-       "Dit stuk bleef om mijn nek. Het is nu een sjaal. Hier!"
+       "gesprek",
+       "volg"
       ]
      ],
      "naar": "einde"
@@ -8325,6 +8662,65 @@
           "blij",
           "Een stok! Voor mij! Wie schreef dat? Ik! Voor later!"
          ]
+        ],
+        [
+         "als",
+         [
+          "min",
+          2,
+          "gaf_knol",
+          "gaf_pinguin",
+          "gaf_schildpad",
+          "gaf_flap",
+          "gaf_dommel"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_tel_op_1",
+            "komma",
+            "blij",
+            "Alle drie bezorgd! Het touwtje houd ik. Voor nood."
+           ]
+          ]
+         ],
+         [
+          [
+           "als",
+           [
+            "min",
+            1,
+            "gaf_knol",
+            "gaf_pinguin",
+            "gaf_schildpad",
+            "gaf_flap",
+            "gaf_dommel"
+           ],
+           [
+            [
+             "zeg",
+             [
+              "a5_flap_eigen_3",
+              "komma",
+              "neutraal",
+              "Nog één brief. Die is het langst onderweg."
+             ]
+            ]
+           ],
+           [
+            [
+             "zeg",
+             [
+              "a5_tel_twee_1",
+              "komma",
+              "neutraal",
+              "Dat is er één. Nog twee brieven. Ik tel mee."
+             ]
+            ]
+           ]
+          ]
+         ]
         ]
        ],
        [
@@ -8367,6 +8763,525 @@
     }
    }
   },
+  "volg": {
+   "met": "komma",
+   "start": [
+    {
+     "naar": "weg"
+    }
+   ],
+   "knopen": {
+    "weg": {
+     "dan": [
+      [
+       "ga",
+       "post",
+       "speler"
+      ],
+      [
+       "zeg",
+       [
+        "a5_flap_ren_3",
+        "komma",
+        "neutraal",
+        "Weg is hij. De draad loopt de deur uit."
+       ],
+       [
+        "a5_flap_ren_4",
+        "komma",
+        "neutraal",
+        "Wij volgen de draad. Die gaat vast naar het bos."
+       ]
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "knoop": {
+   "met": "flap",
+   "start": [
+    {
+     "eens": true,
+     "naar": "vast"
+    },
+    {
+     "naar": "weer"
+    }
+   ],
+   "knopen": {
+    "vast": {
+     "zeg": [
+      [
+       "a5_knoop_vast_1",
+       "flap",
+       "schrik",
+       "Ik rende om de stam. En nog eens. En nog eens!"
+      ],
+      [
+       "a5_knoop_vast_2",
+       "flap",
+       "sip",
+       "Nu ben ik een bol wol. Met een pet."
+      ],
+      [
+       "a5_knoop_vast_3",
+       "komma",
+       "neutraal",
+       "Een postbode als pakje. Er moet alleen nog een zegel op."
+      ]
+     ],
+     "naar": "eerst"
+    },
+    "weer": {
+     "zeg": [
+      [
+       "a5_knoop_weer_1",
+       "flap",
+       "sip",
+       "Ik zit nog vast. Mijn staart is vrij. Dat helpt niet."
+      ]
+     ],
+     "naar": "eerst"
+    },
+    "eerst": {
+     "zeg": [
+      [
+       "a5_knoop_eerst_1",
+       "flap",
+       "neutraal",
+       "Hoe kom ik hieruit? Zeg het! Ik doe alles!"
+      ]
+     ],
+     "kies": [
+      {
+       "id": "om",
+       "zin": [
+        "a5_knoop_eerst_k_om",
+        "Loop nu de andere kant om!"
+       ],
+       "naar": "half",
+       "dan": [
+        [
+         "geluid",
+         "wol_zoef"
+        ],
+        [
+         "opdracht",
+         "flap",
+         "om"
+        ],
+        [
+         "toon",
+         "wolpak",
+         [
+          {
+           "hop": 2
+          },
+          {
+           "beeld": "wolpak#1"
+          }
+         ]
+        ],
+        [
+         "zeg",
+         [
+          "a5_knoop_eerst_om_1",
+          "flap",
+          "blij",
+          "Andere kant! Andere kant! O. Nu is mijn neus vrij!"
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "spring",
+       "zin": [
+        "a5_knoop_eerst_k_spring",
+        "Spring zo hoog als je kunt!"
+       ],
+       "naar": "half",
+       "dan": [
+        [
+         "toon",
+         "wolpak",
+         [
+          {
+           "mee": true
+          },
+          {
+           "wacht": 60
+          },
+          {
+           "hop": 32
+          },
+          {
+           "hop": 3
+          }
+         ]
+        ],
+        [
+         "opdracht",
+         "flap",
+         "spring"
+        ],
+        [
+         "toon",
+         "wolpak",
+         [
+          {
+           "mee": true
+          },
+          {
+           "wacht": 60
+          },
+          {
+           "hop": 32
+          },
+          {
+           "beeld": "wolpak#1",
+           "ms": 60
+          },
+          {
+           "hop": 5
+          }
+         ]
+        ],
+        [
+         "opdracht",
+         "flap",
+         "spring"
+        ],
+        [
+         "zeg",
+         [
+          "a5_knoop_eerst_spring_1",
+          "flap",
+          "neutraal",
+          "Hup! Hup! De draad springt mee. Dat is niet eerlijk!"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    "half": {
+     "zeg": [
+      [
+       "a5_knoop_half_1",
+       "komma",
+       "neutraal",
+       "Er ging een stuk af. De rest zit om zijn buik."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "rol",
+       "zin": [
+        "a5_knoop_half_k_rol",
+        "Rol maar om, net als een bal!"
+       ],
+       "naar": "vrij",
+       "dan": [
+        [
+         "geluid",
+         "wol_zoef"
+        ],
+        [
+         "toon",
+         "wolpak",
+         [
+          {
+           "mee": true
+          },
+          {
+           "schuif": [
+            26,
+            0
+           ],
+           "ms": 480
+          },
+          {
+           "wacht": 200
+          },
+          {
+           "beeld": "wolpak#2",
+           "ms": 60
+          },
+          {
+           "schuif": [
+            -26,
+            0
+           ],
+           "ms": 460
+          }
+         ]
+        ],
+        [
+         "opdracht",
+         "flap",
+         "rol"
+        ],
+        [
+         "zeg",
+         [
+          "a5_knoop_half_rol_1",
+          "flap",
+          "blij",
+          "Ik rol! Gras! Lucht! Gras! Lucht! Ik zie poten!"
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "uit",
+       "zin": [
+        "a5_knoop_half_k_uit",
+        "Blaas al je lucht uit, Flap!"
+       ],
+       "naar": "vrij",
+       "dan": [
+        [
+         "geluid",
+         "pff"
+        ],
+        [
+         "doe",
+         "flap",
+         "sip",
+         700
+        ],
+        [
+         "toon",
+         "wolpak",
+         [
+          {
+           "schuif": [
+            0,
+            6
+           ],
+           "ms": 300
+          },
+          {
+           "beeld": "wolpak#2"
+          }
+         ]
+        ],
+        [
+         "zeg",
+         [
+          "a5_knoop_half_uit_1",
+          "flap",
+          "blij",
+          "Pff. Ik ben nu heel dun. Hij valt zo van mij af!"
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    "vrij": {
+     "zeg": [
+      [
+       "a5_knoop_vrij_1",
+       "flap",
+       "blij",
+       "Ik ben los! Vier poten! Dat zijn ze allemaal!"
+      ],
+      [
+       "a5_knoop_vrij_2",
+       "komma",
+       "neutraal",
+       "De draad zit nog aan de muts. Nu trekken wij hem eraf."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "ren",
+       "zin": [
+        "a5_knoop_vrij_k_ren",
+        "Ren maar, Flap, ren tot de draad op is!"
+       ],
+       "naar": "weg"
+      }
+     ]
+    },
+    "weg": {
+     "zeg": [
+      [
+       "a5_knoop_vrij_ren_1",
+       "flap",
+       "blij",
+       "Tot de draad op is! Dat kan ik! Dat kan ik!"
+      ]
+     ],
+     "dan": [
+      [
+       "geluid",
+       "wol_zoef"
+      ],
+      [
+       "loop",
+       "flap",
+       [
+        128,
+        44
+       ]
+      ],
+      [
+       "gesprek",
+       "wol"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "wol": {
+   "met": "komma",
+   "start": [
+    {
+     "naar": "wol"
+    }
+   ],
+   "knopen": {
+    "wol": {
+     "dan": [
+      [
+       "ga",
+       "moeras",
+       "speler"
+      ],
+      [
+       "zeg",
+       [
+        "a5_knoop_wol_1",
+        "komma",
+        "neutraal",
+        "Kijk! Daar gaat de muts. Steek voor steek."
+       ]
+      ],
+      [
+       "geluid",
+       "wol_zoef"
+      ],
+      [
+       "toon",
+       "hut",
+       [
+        {
+         "schud": 1
+        },
+        {
+         "beeld": "hut_rafel#0",
+         "ms": 1000
+        },
+        {
+         "beeld": "hut_rafel#1",
+         "ms": 1000
+        },
+        {
+         "beeld": "hut_rafel#2",
+         "ms": 1100
+        },
+        {
+         "geluid": "plop"
+        },
+        {
+         "beeld": "hut_kaal",
+         "ms": 60
+        }
+       ]
+      ]
+     ],
+     "naar": "af"
+    },
+    "af": {
+     "dan": [
+      [
+       "zet",
+       "muts_af"
+      ],
+      [
+       "kleed",
+       "sjaal_muts"
+      ],
+      [
+       "grapje",
+       "moeras/hut_draad"
+      ],
+      [
+       "grapje",
+       "moeras/hut_dak"
+      ]
+     ],
+     "naar": "terug"
+    },
+    "terug": {
+     "dan": [
+      [
+       "zet",
+       "flap_er"
+      ],
+      [
+       "ga",
+       "moeras",
+       "speler"
+      ],
+      [
+       "zeg",
+       [
+        "a5_flap_wol_1",
+        "flap",
+        "blij",
+        "Tot de zee! Tot de molen! Toen was de draad op."
+       ],
+       [
+        "a5_flap_wol_2",
+        "flap",
+        "neutraal",
+        "Dit stuk bleef om mijn nek. Het is nu een sjaal. Hier!"
+       ]
+      ]
+     ],
+     "naar": "rijm"
+    },
+    "rijm": {
+     "dan": [
+      [
+       "zet",
+       "flap_klaar"
+      ],
+      [
+       "lees",
+       "regenrijm"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "los": {
+   "met": "flap",
+   "start": [
+    {
+     "naar": "moe"
+    }
+   ],
+   "knopen": {
+    "moe": {
+     "zeg": [
+      [
+       "a5_los_moe_1",
+       "flap",
+       "neutraal",
+       "Even zitten. Alle vier mijn poten zijn op."
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
   "piep": {
    "met": "piep",
    "start": [
@@ -8380,6 +9295,32 @@
       "piep_gezien"
      ],
      "naar": "hang"
+    },
+    {
+     "als": [
+      "of",
+      [
+       "heeft",
+       "emmer_boem"
+      ],
+      [
+       "heeft",
+       "emmer_hik"
+      ],
+      [
+       "heeft",
+       "emmer_koor"
+      ]
+     ],
+     "naar": "klotst"
+    },
+    {
+     "als": [
+      "en",
+      "boem_thuis",
+      "hik_thuis"
+     ],
+     "naar": "samen"
     },
     {
      "naar": "hub"
@@ -8418,35 +9359,101 @@
       [
        "als",
        [
-        "en",
+        "of",
         [
-         "niet",
-         "las_boem"
+         "heeft",
+         "emmer_boem"
         ],
         [
-         "niet",
-         "las_hik"
+         "heeft",
+         "emmer_hik"
         ],
         [
-         "niet",
-         "boem_regel"
-        ],
-        [
-         "niet",
-         "hik_regel"
+         "heeft",
+         "emmer_koor"
         ]
        ],
        [
         [
          "zeg",
          [
-          "a5_piep_weet_1",
-          "komma",
-          "neutraal",
-          "Water? Op onze stoep lagen twee brieven. Eén was nat."
+          "a5_piep_klotst",
+          "piep",
+          "blij",
+          "Ik hoor geplons! Zet de emmer maar bij de bladeren!"
+         ]
+        ]
+       ],
+       [
+        [
+         "als",
+         [
+          "en",
+          [
+           "niet",
+           "boem_regel"
+          ],
+          [
+           "niet",
+           "hik_regel"
+          ]
+         ],
+         [
+          [
+           "als",
+           [
+            "of",
+            "las_boem",
+            "las_hik"
+           ],
+           [
+            [
+             "zeg",
+             [
+              "a5_piep_weet_2",
+              "komma",
+              "neutraal",
+              "Water. Daar ging het over, in die twee brieven."
+             ]
+            ]
+           ],
+           [
+            [
+             "zeg",
+             [
+              "a5_piep_weet_1",
+              "komma",
+              "neutraal",
+              "Water? Op onze stoep lagen twee brieven. Eén was nat."
+             ]
+            ]
+           ]
+          ]
          ]
         ]
        ]
+      ]
+     ],
+     "naar": "hub"
+    },
+    "klotst": {
+     "zeg": [
+      [
+       "a5_piep_klotst",
+       "piep",
+       "blij",
+       "Ik hoor geplons! Zet de emmer maar bij de bladeren!"
+      ]
+     ],
+     "naar": "hub"
+    },
+    "samen": {
+     "zeg": [
+      [
+       "a5_piep_samen_1",
+       "piep",
+       "blij",
+       "Boem en Hik zijn er weer! Vraag Boem of hij zingt!"
       ]
      ],
      "naar": "hub"
@@ -8701,8 +9708,12 @@
      "naar": "verder"
     },
     {
-     "als": "wijsje_klaar",
+     "als": "proef_klaar",
      "naar": "klaar"
+    },
+    {
+     "als": "wijsje_klaar",
+     "naar": "post"
     },
     {
      "als": "piep_geland",
@@ -8748,6 +9759,34 @@
        "komma",
        "neutraal",
        "Lege bladeren. Hier zat het koor."
+      ]
+     ],
+     "dan": [
+      [
+       "als",
+       "piep_gezien",
+       [
+        [
+         "zeg",
+         [
+          "a5_koor_leeg_2",
+          "komma",
+          "neutraal",
+          "Boem en Hik zochten water. Waar is dat nog?"
+         ]
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_koor_leeg_3",
+          "komma",
+          "neutraal",
+          "Vraag het Piep maar. Zij hangt aan het koord."
+         ]
+        ]
+       ]
       ]
      ],
      "naar": "einde"
@@ -8956,6 +9995,12 @@
        "boem",
        "neutraal",
        "Een koor van één is een plons."
+      ],
+      [
+       "a5_koor_een_boem_2",
+       "komma",
+       "neutraal",
+       "Hik is er nog niet. Hij zit nog ergens in het water."
       ]
      ],
      "naar": "einde"
@@ -8967,6 +10012,12 @@
        "hik",
        "neutraal",
        "Ik begin wel. Maar met wie?"
+      ],
+      [
+       "a5_koor_een_hik_2",
+       "komma",
+       "neutraal",
+       "Boem is er nog niet. Hij zit nog ergens in het water."
       ]
      ],
      "naar": "einde"
@@ -9081,7 +10132,7 @@
        "a5_koor_ja_3",
        "boem",
        "neutraal",
-       "Eerst het goede woord. Dan zingen wij."
+       "Nog niet, Hik. Eerst het goede woord."
       ]
      ],
      "naar": "gekozen"
@@ -9091,6 +10142,87 @@
       [
        "zet",
        "wijsje_klaar"
+      ],
+      [
+       "geluid",
+       "brief_land"
+      ],
+      [
+       "zeg",
+       [
+        "a5_koor_gekozen_1",
+        "komma",
+        "neutraal",
+        "Daar viel een brief. Op het blad van Boem."
+       ]
+      ]
+     ],
+     "naar": "einde"
+    },
+    "post": {
+     "dan": [
+      [
+       "lees",
+       "fanbrief"
+      ]
+     ],
+     "naar": "fan"
+    },
+    "fan": {
+     "zeg": [
+      [
+       "a5_koor_fan_1",
+       "boem",
+       "blij",
+       "Elke dag! Dan is hij dol op ons."
+      ],
+      [
+       "a5_koor_fan_2",
+       "hik",
+       "blij",
+       "Op ons! Dol! Ik zing meteen iets!"
+      ],
+      [
+       "a5_koor_fan_3",
+       "komma",
+       "neutraal",
+       "Er plakt een natte veer op. En de reiger kijkt weg."
+      ],
+      [
+       "a5_koor_fan_4",
+       "boem",
+       "neutraal",
+       "Voor hem oefenen wij heel goed. Zeg jij maar hoe."
+      ]
+     ],
+     "dan": [
+      [
+       "speel",
+       "koor_proef"
+      ]
+     ],
+     "naar": "dank"
+    },
+    "dank": {
+     "dan": [
+      [
+       "grapje",
+       "moeras/reiger_dank"
+      ],
+      [
+       "zeg",
+       [
+        "a5_koor_dank_1",
+        "boem",
+        "blij",
+        "Mooi, zei hij. Mooi! Hoorden jullie dat?"
+       ],
+       [
+        "a5_koor_dank_2",
+        "piep",
+        "neutraal",
+        "Stil, zei hij ook."
+       ]
       ]
      ],
      "naar": "einde"
@@ -9212,6 +10344,195 @@
     }
    }
   },
+  "nies": {
+   "met": "komma",
+   "start": [
+    {
+     "naar": "voor"
+    }
+   ],
+   "knopen": {
+    "voor": {
+     "zeg": [
+      [
+       "a5_nies_voor_1",
+       "komma",
+       "neutraal",
+       "Een snuf meel onder de tuit. En nu doen wij het voor."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "tel",
+       "zin": [
+        "a5_nies_voor_k_tel",
+        "Een, twee, drie, hatsjoe!"
+       ],
+       "naar": "tsjoe"
+      },
+      {
+       "id": "ha",
+       "zin": [
+        "a5_nies_voor_k_ha",
+        "Ha, ha, ha, tsjoe!"
+       ],
+       "naar": "tsjoe"
+      },
+      {
+       "id": "niet",
+       "zin": [
+        "a5_nies_voor_k_niet",
+        "Pas op, hier mag je niet niezen!"
+       ],
+       "naar": "tsjoe",
+       "zeg": [
+        [
+         "a5_nies_voor_niet_1",
+         "komma",
+         "blij",
+         "Slim. Als iets niet mag, dan moet het juist."
+        ]
+       ]
+      }
+     ]
+    },
+    "tsjoe": {
+     "dan": [
+      [
+       "toon",
+       "hut",
+       [
+        {
+         "geluid": "pot_niest"
+        },
+        {
+         "schud": 1
+        },
+        {
+         "beeld": "hut_niest#0",
+         "ms": 1250
+        },
+        {
+         "beeld": "hut_niest#1",
+         "ms": 450
+        },
+        {
+         "beeld": "hut_niest#2",
+         "ms": 650
+        },
+        {
+         "deeltjes": "druppel"
+        },
+        {
+         "beeld": "hut_kaal",
+         "ms": 60
+        }
+       ]
+      ],
+      [
+       "toon",
+       "muts_wilg",
+       [
+        {
+         "schuif": [
+          128,
+          -34
+         ],
+         "ms": 1
+        },
+        {
+         "geluid": "zwiep"
+        },
+        {
+         "schuif": [
+          -36,
+          -24
+         ],
+         "ms": 240
+        },
+        {
+         "schuif": [
+          -46,
+          -2
+         ],
+         "ms": 260
+        },
+        {
+         "schuif": [
+          -30,
+          22
+         ],
+         "ms": 220
+        },
+        {
+         "schuif": [
+          -16,
+          38
+         ],
+         "ms": 260
+        },
+        {
+         "geluid": "boing"
+        },
+        {
+         "schud": 3
+        },
+        {
+         "schud": 2
+        },
+        {
+         "wacht": 500
+        }
+       ]
+      ]
+     ],
+     "naar": "af"
+    },
+    "af": {
+     "dan": [
+      [
+       "neem",
+       "veer"
+      ],
+      [
+       "neem",
+       "meel"
+      ],
+      [
+       "zet",
+       "muts_af"
+      ],
+      [
+       "kleed",
+       "pompon"
+      ],
+      [
+       "grapje",
+       "moeras/hut_huis"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe1_2",
+        "komma",
+        "neutraal",
+        "De pompon is voor ons. Die draag je als hoed."
+       ]
+      ]
+     ],
+     "naar": "rijm"
+    },
+    "rijm": {
+     "dan": [
+      [
+       "lees",
+       "regenrijm"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
   "slot": {
    "met": "boem",
    "start": [
@@ -9229,7 +10550,7 @@
          "a5_slot_gast_bol_1",
          "bol",
          "blij",
-         "Ik hoorde zingen tot in mijn oven. Mag ik mee doen?"
+         "Ik hoorde zingen tot in mijn oven. Mag ik meedoen?"
         ]
        ],
        "dommel": [
@@ -9253,7 +10574,7 @@
          "a5_slot_gast_olifant_1",
          "olifant",
          "neutraal",
-         "Mag ik mee doen? Heel zacht? Ik sta achteraan."
+         "Mag ik meedoen? Heel zacht? Ik sta achteraan."
         ]
        ]
       },
@@ -9291,6 +10612,12 @@
      "naar": "drup"
     },
     {
+     "naar": "bewaar"
+    }
+   ],
+   "geef": [
+    {
+     "met": "steen_bericht",
      "naar": "bewaar"
     }
    ],
@@ -9357,78 +10684,13 @@
       [
        "zet",
        "klik_klaar"
-      ]
-     ],
-     "naar": "tuin"
-    },
-    "tuin": {
-     "dan": [
-      [
-       "ga",
-       "moestuin",
-       "speler"
       ],
       [
-       "zeg",
-       [
-        "a5_regen_knol",
-        "knol",
-        "blij",
-        "Het regent! Ik tel de druppels. Eén. Twee. Te veel!"
-       ],
-       [
-        "a5_regen_beer",
-        "beer",
-        "blij",
-        "Regen op mijn neus. Nu ben ik pas echt wakker."
-       ]
+       "gesprek",
+       "feest"
       ]
      ],
-     "naar": "kade"
-    },
-    "kade": {
-     "dan": [
-      [
-       "ga",
-       "haven",
-       "speler"
-      ],
-      [
-       "zeg",
-       [
-        "a5_regen_roest",
-        "roest",
-        "blij",
-        "Regen! Ik ving eens een bui in mijn pet. Echt waar."
-       ],
-       [
-        "a5_regen_vries",
-        "pinguin",
-        "neutraal",
-        "Regen. Dat is sneeuw die haast heeft."
-       ]
-      ]
-     ],
-     "naar": "plein"
-    },
-    "plein": {
-     "dan": [
-      [
-       "ga",
-       "markt",
-       "speler"
-      ],
-      [
-       "zeg",
-       [
-        "a5_regen_plein_1",
-        "flap",
-        "blij",
-        "De post wordt pap! Er valt geen brief meer! Hoera! O nee."
-       ]
-      ]
-     ],
-     "naar": "bewaar"
+     "naar": "einde"
     },
     "bewaar": {
      "dan": [
@@ -9442,7 +10704,7 @@
         "a5_regen_bewaar_1",
         "dons",
         "blij",
-        "Hoor je dat? Hij piept jouw lied, kuiken."
+        "Hoor je dat? De put piept jouw lied, kuiken."
        ],
        [
         "a5_regen_bewaar_2",
@@ -9458,23 +10720,8 @@
        ]
       ],
       [
-       "als",
-       [
-        "dal",
-        "eind",
-        "licht"
-       ],
-       [
-        [
-         "zeg",
-         [
-          "a5_regen_bewaar_4",
-          "dons",
-          "neutraal",
-          "{draak} stak de lichtjes aan. In de regen. Hij blies gewoon door."
-         ]
-        ]
-       ]
+       "wacht",
+       300
       ]
      ],
      "naar": "nacht"
@@ -9495,6 +10742,566 @@
        "gesprek",
        "ochtend",
        "plank"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "feest": {
+   "met": "komma",
+   "start": [
+    {
+     "naar": "roep"
+    }
+   ],
+   "knopen": {
+    "roep": {
+     "zeg": [
+      [
+       "a5_feest_roep_1",
+       "komma",
+       "neutraal",
+       "Het regent! En wie weet dat al? Alleen wij. Roep het rond!"
+      ]
+     ],
+     "kies": [
+      {
+       "id": "kom",
+       "zin": [
+        "a5_feest_roep_k_kom",
+        "Kom naar buiten, want het regent!"
+       ],
+       "naar": "tuin"
+      },
+      {
+       "id": "dans",
+       "zin": [
+        "a5_feest_roep_k_dans",
+        "Regen, regen, dans met mij mee!"
+       ],
+       "naar": "tuin"
+      }
+     ]
+    },
+    "tuin": {
+     "dan": [
+      [
+       "ga",
+       "moestuin",
+       "speler"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "tuindans": {
+   "met": "knol",
+   "start": [
+    {
+     "naar": "dans"
+    }
+   ],
+   "knopen": {
+    "dans": {
+     "dan": [
+      [
+       "zet",
+       "tuin_klaar"
+      ],
+      [
+       "opdracht",
+       "*",
+       "spring"
+      ],
+      [
+       "toon",
+       "plas",
+       [
+        {
+         "mee": true
+        },
+        {
+         "geluid": "spetter"
+        },
+        {
+         "deeltjes": "druppel",
+         "aantal": 16
+        }
+       ]
+      ],
+      [
+       "opdracht",
+       "*",
+       "om"
+      ],
+      [
+       "toon",
+       "plas",
+       [
+        {
+         "mee": true
+        },
+        {
+         "geluid": "spetter"
+        },
+        {
+         "deeltjes": "druppel",
+         "aantal": 16
+        }
+       ]
+      ],
+      [
+       "opdracht",
+       "*",
+       "spring"
+      ],
+      [
+       "zeg",
+       [
+        "a5_regen_knol",
+        "knol",
+        "blij",
+        "Het regent! Ik tel de druppels. Eén. Twee. Te veel!"
+       ]
+      ],
+      [
+       "ga",
+       "haven",
+       "speler"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "kadedans": {
+   "met": "pinguin",
+   "start": [
+    {
+     "naar": "dans"
+    }
+   ],
+   "knopen": {
+    "dans": {
+     "dan": [
+      [
+       "zet",
+       "kade_klaar"
+      ],
+      [
+       "opdracht",
+       "roest",
+       "om"
+      ],
+      [
+       "toon",
+       "plas",
+       [
+        {
+         "mee": true
+        },
+        {
+         "geluid": "spetter"
+        },
+        {
+         "deeltjes": "druppel",
+         "aantal": 16
+        }
+       ]
+      ],
+      [
+       "opdracht",
+       "*",
+       "spring"
+      ],
+      [
+       "opdracht",
+       "pinguin",
+       "buig"
+      ],
+      [
+       "zeg",
+       [
+        "a5_regen_vries",
+        "pinguin",
+        "neutraal",
+        "Regen. Dat is sneeuw die haast heeft."
+       ]
+      ],
+      [
+       "ga",
+       "markt",
+       "speler"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "plein": {
+   "met": "dons",
+   "start": [
+    {
+     "naar": "dans"
+    }
+   ],
+   "knopen": {
+    "dans": {
+     "dan": [
+      [
+       "opdracht",
+       "*",
+       "spring"
+      ],
+      [
+       "toon",
+       "plas",
+       [
+        {
+         "mee": true
+        },
+        {
+         "geluid": "spetter"
+        },
+        {
+         "deeltjes": "druppel",
+         "aantal": 16
+        }
+       ]
+      ],
+      [
+       "opdracht",
+       "flap",
+       "om"
+      ],
+      [
+       "zeg",
+       [
+        "a5_regen_plein_1",
+        "flap",
+        "blij",
+        "De post wordt pap! Er valt geen brief meer! Hoera! O nee."
+       ],
+       [
+        "a5_plein_dans_2",
+        "dons",
+        "blij",
+        "Wij dansen, kuiken. Roep jij maar wat wij doen!"
+       ]
+      ]
+     ],
+     "naar": "een"
+    },
+    "een": {
+     "kies": [
+      {
+       "id": "plas",
+       "zin": [
+        "a5_plein_een_k_plas",
+        "Spring allemaal in een plas!"
+       ],
+       "als": [
+        "niet",
+        "dans_plas"
+       ],
+       "naar": "nog",
+       "dan": [
+        [
+         "zet",
+         "dans_plas"
+        ],
+        [
+         "opdracht",
+         "*",
+         "spring"
+        ],
+        [
+         "toon",
+         "plas",
+         [
+          {
+           "geluid": "plons"
+          },
+          {
+           "deeltjes": "druppel",
+           "aantal": 26
+          },
+          {
+           "wacht": 150
+          }
+         ]
+        ],
+        [
+         "opdracht",
+         "*",
+         "spring"
+        ],
+        [
+         "toon",
+         "plas",
+         [
+          {
+           "mee": true
+          },
+          {
+           "geluid": "spetter"
+          },
+          {
+           "deeltjes": "druppel",
+           "aantal": 20
+          }
+         ]
+        ],
+        [
+         "zeg",
+         [
+          "a5_plein_een_plas_1",
+          "dons",
+          "blij",
+          "Plons! Dat kan een gans beter dan lopen."
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "tol",
+       "zin": [
+        "a5_plein_een_k_tol",
+        "Draai nu snel rond, net als een tol!"
+       ],
+       "als": [
+        "niet",
+        "dans_tol"
+       ],
+       "naar": "nog",
+       "dan": [
+        [
+         "zet",
+         "dans_tol"
+        ],
+        [
+         "opdracht",
+         "*",
+         "om"
+        ],
+        [
+         "opdracht",
+         "*",
+         "om"
+        ],
+        [
+         "zeg",
+         [
+          "a5_plein_een_tol_1",
+          "flap",
+          "blij",
+          "Ik draai! Het dal draait! Nee! Ik sta stil en het draait!"
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "val",
+       "zin": [
+        "a5_plein_een_k_val",
+        "Val om, en sta weer op!"
+       ],
+       "als": [
+        "niet",
+        "dans_val"
+       ],
+       "naar": "nog",
+       "dan": [
+        [
+         "zet",
+         "dans_val"
+        ],
+        [
+         "opdracht",
+         "*",
+         "val"
+        ],
+        [
+         "opdracht",
+         "*",
+         "spring"
+        ],
+        [
+         "zeg",
+         [
+          "a5_plein_een_val_1",
+          "komma",
+          "neutraal",
+          "Ik val elke dag wel eens om. Nu heet het dansen."
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    "nog": {
+     "zeg": [
+      [
+       "a5_plein_nog_1",
+       "dons",
+       "neutraal",
+       "Nog een, kuiken. Mijn poten zijn net warm."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "plas",
+       "zin": [
+        "a5_plein_nog_k_plas",
+        "Spring allemaal in een plas!"
+       ],
+       "als": [
+        "niet",
+        "dans_plas"
+       ],
+       "naar": "uitgedanst",
+       "dan": [
+        [
+         "zet",
+         "dans_plas"
+        ],
+        [
+         "opdracht",
+         "*",
+         "spring"
+        ],
+        [
+         "toon",
+         "plas",
+         [
+          {
+           "geluid": "plons"
+          },
+          {
+           "deeltjes": "druppel",
+           "aantal": 26
+          },
+          {
+           "wacht": 150
+          }
+         ]
+        ],
+        [
+         "opdracht",
+         "*",
+         "spring"
+        ],
+        [
+         "toon",
+         "plas",
+         [
+          {
+           "mee": true
+          },
+          {
+           "geluid": "spetter"
+          },
+          {
+           "deeltjes": "druppel",
+           "aantal": 20
+          }
+         ]
+        ],
+        [
+         "zeg",
+         [
+          "a5_plein_nog_plas_1",
+          "dons",
+          "blij",
+          "Plons! Dat kan een gans beter dan lopen."
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "tol",
+       "zin": [
+        "a5_plein_nog_k_tol",
+        "Draai nu snel rond, net als een tol!"
+       ],
+       "als": [
+        "niet",
+        "dans_tol"
+       ],
+       "naar": "uitgedanst",
+       "dan": [
+        [
+         "zet",
+         "dans_tol"
+        ],
+        [
+         "opdracht",
+         "*",
+         "om"
+        ],
+        [
+         "opdracht",
+         "*",
+         "om"
+        ],
+        [
+         "zeg",
+         [
+          "a5_plein_nog_tol_1",
+          "flap",
+          "blij",
+          "Ik draai! Het dal draait! Nee! Ik sta stil en het draait!"
+         ]
+        ]
+       ]
+      },
+      {
+       "id": "val",
+       "zin": [
+        "a5_plein_nog_k_val",
+        "Val om, en sta weer op!"
+       ],
+       "als": [
+        "niet",
+        "dans_val"
+       ],
+       "naar": "uitgedanst",
+       "dan": [
+        [
+         "zet",
+         "dans_val"
+        ],
+        [
+         "opdracht",
+         "*",
+         "val"
+        ],
+        [
+         "opdracht",
+         "*",
+         "spring"
+        ],
+        [
+         "zeg",
+         [
+          "a5_plein_nog_val_1",
+          "komma",
+          "neutraal",
+          "Ik val elke dag wel eens om. Nu heet het dansen."
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    "uitgedanst": {
+     "dan": [
+      [
+       "gesprek",
+       "regen",
+       "bewaar"
       ]
      ],
      "naar": "einde"
@@ -9587,6 +11394,26 @@
        "Ik zing mijn regel. Steeds weer. Thuis klinkt hij beter."
       ]
      ],
+     "dan": [
+      [
+       "als",
+       [
+        "niet",
+        "emmer_gehad"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_nog_emmer",
+          "komma",
+          "neutraal",
+          "Hij wil nat op reis. Ga eens kijken bij Oma Dons."
+         ]
+        ]
+       ]
+      ]
+     ],
      "naar": "hub"
     },
     "hub": {
@@ -9636,7 +11463,7 @@
        "id": "lekker",
        "zin": [
         "a5_boem_hub_k_lekker",
-        "Zit jij daar wel lekker, Boem?"
+        "Is het water niet te koud, Boem?"
        ],
        "eens": true,
        "zeg": [
@@ -9779,13 +11606,13 @@
             "a5_boem_mee_6",
             "boem",
             "neutraal",
-            "Heb jij een emmer?"
+            "Waar zit een kikker nat, en toch op reis?"
            ],
            [
             "a5_boem_mee_7",
             "komma",
             "neutraal",
-            "Oma Dons heeft er één. Bij de put."
+            "Dat weet Oma Dons vast. Zij staat bij de put."
            ]
           ]
          ]
@@ -9867,6 +11694,26 @@
        "hik",
        "blij",
        "Ik heb een regel! Hoor je? Ik zong hem al tien keer!"
+      ]
+     ],
+     "dan": [
+      [
+       "als",
+       [
+        "niet",
+        "emmer_gehad"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_nog_emmer",
+          "komma",
+          "neutraal",
+          "Hij wil nat op reis. Ga eens kijken bij Oma Dons."
+         ]
+        ]
+       ]
       ]
      ],
      "naar": "hub"
@@ -10038,7 +11885,7 @@
             "a5_hik_mee_3",
             "hik",
             "neutraal",
-            "Ik was er het eerst. Bijna."
+            "Ik was er het eerst. Na jou."
            ]
           ]
          ],
@@ -10050,6 +11897,12 @@
             "hik",
             "neutraal",
             "Mee! Ik wil mee! Maar waarin? Haal iets! Snel!"
+           ],
+           [
+            "a5_hik_mee_5",
+            "komma",
+            "neutraal",
+            "Hij spat nu al. Ga eens kijken bij Oma Dons."
            ]
           ]
          ]
@@ -10585,7 +12438,66 @@
         "a5_knol_elf_1",
         "knol",
         "blij",
-        "Elf! Dat ken ik. Elf schapen. Die is van Brom."
+        "Elf! Dat ken ik. Elf schapen. Dit schreef Brom."
+       ]
+      ],
+      [
+       "als",
+       [
+        "min",
+        2,
+        "gaf_knol",
+        "gaf_pinguin",
+        "gaf_schildpad",
+        "gaf_flap",
+        "gaf_dommel"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_knol_elf_2",
+          "komma",
+          "blij",
+          "Alle drie bezorgd! Het touwtje houd ik. Voor nood."
+         ]
+        ]
+       ],
+       [
+        [
+         "als",
+         [
+          "min",
+          1,
+          "gaf_knol",
+          "gaf_pinguin",
+          "gaf_schildpad",
+          "gaf_flap",
+          "gaf_dommel"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_knol_elf_3",
+            "komma",
+            "neutraal",
+            "Nog één brief. Die is het langst onderweg."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_knol_elf_4",
+            "komma",
+            "neutraal",
+            "Dat is er één. Nog twee brieven. Ik tel mee."
+           ]
+          ]
+         ]
+        ]
        ]
       ]
      ],
@@ -10841,7 +12753,7 @@
        "id": "tel",
        "zin": [
         "a5_beer_hub_k_tel",
-        "Tel jij de bijen, Brom?"
+        "Brom, ga jij alle bijen tellen?"
        ],
        "eens": true,
        "zeg": [
@@ -10978,7 +12890,7 @@
        "id": "kruis",
        "zin": [
         "a5_kluit_hub_k_kruis",
-        "Staat de schat soms in een brief?"
+        "Kreeg jij een brief over de schat?"
        ],
        "eens": true,
        "zeg": [
@@ -10994,7 +12906,7 @@
        "id": "dag",
        "zin": [
         "a5_kluit_hub_k_dag",
-        "Dag Kluit, tot de schat!"
+        "Dag Kluit, graaf maar verder!"
        ],
        "sluit": true,
        "zeg": [
@@ -11027,6 +12939,356 @@
        "kluit",
        "neutraal",
        "Een kaart van de schat? Nee. Alweer niet."
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "optreden": {
+   "met": "boem",
+   "start": [
+    {
+     "naar": "neer"
+    }
+   ],
+   "knopen": {
+    "neer": {
+     "dan": [
+      [
+       "zet",
+       "optreden_klaar"
+      ],
+      [
+       "zeg",
+       [
+        "a5_optreden_neer_1",
+        "boem",
+        "neutraal",
+        "Zet mij eens neer. Daar zit volk, in een kring."
+       ],
+       [
+        "a5_optreden_neer_2",
+        "komma",
+        "neutraal",
+        "Boem, dat volk heeft geen oren."
+       ],
+       [
+        "a5_optreden_neer_3",
+        "boem",
+        "neutraal",
+        "Zij zitten al, en zij zijn stil. Goed volk."
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "geluid": "plonsje"
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 60
+        },
+        {
+         "hop": 7
+        },
+        {
+         "wacht": 700
+        }
+       ]
+      ]
+     ],
+     "naar": "roep"
+    },
+    "roep": {
+     "zeg": [
+      [
+       "a5_optreden_roep_1",
+       "boem",
+       "neutraal",
+       "Nu moet er alleen nog iemand mijn naam roepen."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "dames",
+       "zin": [
+        "a5_optreden_roep_k_dames",
+        "Dames en heren, hier is Boem!"
+       ],
+       "naar": "zing"
+      },
+      {
+       "id": "stil",
+       "zin": [
+        "a5_optreden_roep_k_stil",
+        "Stil allemaal, Boem gaat zingen!"
+       ],
+       "naar": "zing"
+      }
+     ]
+    },
+    "zing": {
+     "dan": [
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "beeld": "boem/buig",
+         "ms": 800
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 350
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "noot_l"
+      ],
+      [
+       "toon",
+       "kring",
+       [
+        {
+         "mee": true
+        },
+        {
+         "hop": 3
+        }
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "deeltjes": "noot",
+         "aantal": 2
+        },
+        {
+         "beeld": "boem/zit#1",
+         "ms": 330
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 150
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "noot_l"
+      ],
+      [
+       "toon",
+       "kring",
+       [
+        {
+         "mee": true
+        },
+        {
+         "hop": 3
+        }
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "deeltjes": "noot",
+         "aantal": 2
+        },
+        {
+         "beeld": "boem/zit#1",
+         "ms": 330
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 150
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "noot_l"
+      ],
+      [
+       "toon",
+       "kring",
+       [
+        {
+         "mee": true
+        },
+        {
+         "hop": 3
+        }
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "deeltjes": "noot",
+         "aantal": 2
+        },
+        {
+         "beeld": "boem/zit#1",
+         "ms": 330
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 150
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "noot_l"
+      ],
+      [
+       "toon",
+       "kring",
+       [
+        {
+         "mee": true
+        },
+        {
+         "hop": 3
+        }
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "deeltjes": "noot",
+         "aantal": 2
+        },
+        {
+         "beeld": "boem/zit#1",
+         "ms": 330
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 260
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "noot_l"
+      ],
+      [
+       "toon",
+       "kring",
+       [
+        {
+         "mee": true
+        },
+        {
+         "hop": 6
+        }
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "deeltjes": "noot",
+         "aantal": 5
+        },
+        {
+         "beeld": "boem/zit#1",
+         "ms": 900
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 900
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "krekel"
+      ],
+      [
+       "wacht",
+       900
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "beeld": "boem/buig",
+         "ms": 1000
+        },
+        {
+         "beeld": "boem/zit#0",
+         "ms": 300
+        }
+       ]
+      ]
+     ],
+     "naar": "stil"
+    },
+    "stil": {
+     "zeg": [
+      [
+       "a5_optreden_stil_1",
+       "komma",
+       "neutraal",
+       "Niemand klapt."
+      ],
+      [
+       "a5_optreden_stil_2",
+       "boem",
+       "blij",
+       "Zij zijn er stil van. Dat is nog mooier."
+      ]
+     ],
+     "dan": [
+      [
+       "als",
+       [
+        "heeft",
+        "emmer_koor"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_optreden_stil_3",
+          "hik",
+          "neutraal",
+          "Nu ik! Mag ik nu? En nu?"
+         ]
+        ]
+       ]
+      ],
+      [
+       "toon",
+       "boem",
+       [
+        {
+         "hop": 8
+        },
+        {
+         "geluid": "plons"
+        },
+        {
+         "weg": true
+        }
+       ]
       ]
      ],
      "naar": "einde"
@@ -11226,7 +13488,7 @@
        "id": "voor",
        "zin": [
         "a5_dommel_hub_k_voor",
-        "Lezen de kleintjes jou ook voor?"
+        "Lezen de kleintjes ook brieven voor?"
        ],
        "eens": true,
        "zeg": [
@@ -11270,6 +13532,65 @@
         "dommel",
         "neutraal",
         "In de zon. Dat wist ik al. Ik lig erop."
+       ]
+      ],
+      [
+       "als",
+       [
+        "min",
+        2,
+        "gaf_knol",
+        "gaf_pinguin",
+        "gaf_schildpad",
+        "gaf_flap",
+        "gaf_dommel"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_dommel_zon_2",
+          "komma",
+          "blij",
+          "Alle drie bezorgd! Het touwtje houd ik. Voor nood."
+         ]
+        ]
+       ],
+       [
+        [
+         "als",
+         [
+          "min",
+          1,
+          "gaf_knol",
+          "gaf_pinguin",
+          "gaf_schildpad",
+          "gaf_flap",
+          "gaf_dommel"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_dommel_zon_3",
+            "komma",
+            "neutraal",
+            "Nog één brief. Die is het langst onderweg."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_dommel_zon_4",
+            "komma",
+            "neutraal",
+            "Dat is er één. Nog twee brieven. Ik tel mee."
+           ]
+          ]
+         ]
+        ]
        ]
       ]
      ],
@@ -11470,7 +13791,7 @@
        "a5_roest_s_1",
        "roest",
        "neutraal",
-       "S van schipper. Maar ik woon niet in een gat."
+       "Een S? Die ving ik eens. Het was een paling. Echt waar."
       ]
      ],
      "naar": "einde"
@@ -11534,7 +13855,7 @@
          "a5_leeuw_weer_droog_1",
          "leeuw",
          "neutraal",
-         "Heb jij nog een vuil bord? Ik heb sop over."
+         "Ik heb sop over. Zal ik jouw muis wassen?"
         ]
        ],
        "anders": [
@@ -11602,7 +13923,7 @@
            "a5_leeuw_hub_kroon_anders_1",
            "leeuw",
            "neutraal",
-           "Mijn kroon ligt in het sop. Hij weekt al een jaar."
+           "Mijn kroon is van goud. Die poets ik elke dag."
           ]
          ]
         }
@@ -11836,10 +14157,10 @@
        "sluit": true,
        "zeg": [
         [
-         "a1_schildpad_hub_dag_1",
+         "a5_schildpad_hub_dag_1",
          "schildpad",
          "lacht",
-         "Tot gisteren! Eindelijk iemand die mij snapt."
+         "Tot gisteren! Schrijf maar. Ik lees het volgend jaar."
         ]
        ],
        "naar": "einde"
@@ -11865,6 +14186,65 @@
         "komma",
         "neutraal",
         "Er staat: schiet op. Dat leest hij dan volgende week."
+       ]
+      ],
+      [
+       "als",
+       [
+        "min",
+        2,
+        "gaf_knol",
+        "gaf_pinguin",
+        "gaf_schildpad",
+        "gaf_flap",
+        "gaf_dommel"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_schildpad_post_3",
+          "komma",
+          "blij",
+          "Alle drie bezorgd! Het touwtje houd ik. Voor nood."
+         ]
+        ]
+       ],
+       [
+        [
+         "als",
+         [
+          "min",
+          1,
+          "gaf_knol",
+          "gaf_pinguin",
+          "gaf_schildpad",
+          "gaf_flap",
+          "gaf_dommel"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_schildpad_post_4",
+            "komma",
+            "neutraal",
+            "Nog één brief. Die is het langst onderweg."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_schildpad_post_5",
+            "komma",
+            "neutraal",
+            "Dat is er één. Nog twee brieven. Ik tel mee."
+           ]
+          ]
+         ]
+        ]
        ]
       ]
      ],
@@ -11953,7 +14333,7 @@
          "a5_bol_hallo_sok_1",
          "bol",
          "neutraal",
-         "Jouw sterren staan erop. De sok lukte. Bijna."
+         "Jouw sterren staan erop. De sok lijkt op een laars."
         ]
        ],
        "pan": [
@@ -11961,7 +14341,7 @@
          "a5_bol_hallo_pan_1",
          "bol",
          "neutraal",
-         "Jouw sterren staan erop. De pan lukte. Bijna."
+         "Jouw sterren staan erop. De pan lijkt op een lepel."
         ]
        ],
        "oma": [
@@ -11969,7 +14349,7 @@
          "a5_bol_hallo_oma_1",
          "bol",
          "neutraal",
-         "Jouw sterren staan erop. De oma lukte. Bijna."
+         "Jouw sterren staan erop. De oma lijkt op een peer."
         ]
        ]
       }
@@ -12089,7 +14469,7 @@
        "a5_bol_s_1",
        "bol",
        "neutraal",
-       "S van suiker? Die ligt in de kast. Niet in een gat."
+       "Een S? Die bak ik in de winter. Van deeg."
       ]
      ],
      "naar": "einde"
@@ -12262,6 +14642,65 @@
         "blij",
         "Mijn ijs! Een heer haalt zijn ijs met muts. Ik kom."
        ]
+      ],
+      [
+       "als",
+       [
+        "min",
+        2,
+        "gaf_knol",
+        "gaf_pinguin",
+        "gaf_schildpad",
+        "gaf_flap",
+        "gaf_dommel"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_pinguin_ijs_2",
+          "komma",
+          "blij",
+          "Alle drie bezorgd! Het touwtje houd ik. Voor nood."
+         ]
+        ]
+       ],
+       [
+        [
+         "als",
+         [
+          "min",
+          1,
+          "gaf_knol",
+          "gaf_pinguin",
+          "gaf_schildpad",
+          "gaf_flap",
+          "gaf_dommel"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_pinguin_ijs_3",
+            "komma",
+            "neutraal",
+            "Nog één brief. Die is het langst onderweg."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a5_pinguin_ijs_4",
+            "komma",
+            "neutraal",
+            "Dat is er één. Nog twee brieven. Ik tel mee."
+           ]
+          ]
+         ]
+        ]
+       ]
       ]
      ],
      "naar": "einde"
@@ -12355,7 +14794,7 @@
          "a5_tjilp_hub_schrijf_1",
          "tjilp",
          "neutraal",
-         "Ja ja. Aan ons zelf. Dan is er altijd post."
+         "Ja ja. Aan onszelf. Dan is er altijd post."
         ]
        ]
       },
@@ -12452,6 +14891,115 @@
        "Er woei post in mijn meel. Mijn brood wordt een boek."
       ]
      ],
+     "naar": "hub"
+    },
+    "hub": {
+     "kies": [
+      {
+       "id": "nies",
+       "zin": [
+        "a5_molenaar_hub_k_nies",
+        "Hoe moet je het beste niezen?"
+       ],
+       "als": [
+        "en",
+        "nies_bijna",
+        [
+         "niet",
+         "meel_gehad"
+        ]
+       ],
+       "naar": "les"
+      },
+      {
+       "id": "boek",
+       "zin": [
+        "a5_molenaar_hub_k_boek",
+        "Wat staat er in dat brood?"
+       ],
+       "eens": true,
+       "zeg": [
+        [
+         "a5_molenaar_hub_boek_1",
+         "molenaar",
+         "neutraal",
+         "Lieve oma. En dan een hap. Meer weet ik niet."
+        ]
+       ]
+      },
+      {
+       "id": "dag",
+       "zin": [
+        "a5_molenaar_hub_k_dag",
+        "Dag molenaar, hou je pet vast!"
+       ],
+       "sluit": true,
+       "zeg": [
+        [
+         "a5_molenaar_hub_dag_1",
+         "molenaar",
+         "neutraal",
+         "Dat doe ik. Ha… Nee. Hij komt straks weer."
+        ]
+       ],
+       "naar": "einde"
+      }
+     ]
+    },
+    "les": {
+     "zeg": [
+      [
+       "a5_molenaar_les_1",
+       "molenaar",
+       "neutraal",
+       "Met je hele lijf. Kijk goed. Ha… ha…"
+      ]
+     ],
+     "dan": [
+      [
+       "opdracht",
+       "molenaar",
+       "spring"
+      ],
+      [
+       "geluid",
+       "nies"
+      ]
+     ],
+     "naar": "snuf"
+    },
+    "snuf": {
+     "dan": [
+      [
+       "geef",
+       "meel"
+      ],
+      [
+       "zet",
+       "meel_gehad"
+      ],
+      [
+       "zeg",
+       [
+        "a5_molenaar_snuf_1",
+        "molenaar",
+        "blij",
+        "Tsjoe! Zag je mijn pet? Hij landt altijd weer goed."
+       ],
+       [
+        "a5_molenaar_snuf_2",
+        "molenaar",
+        "neutraal",
+        "Zonder meel lukt het niet. Neem maar een snuf."
+       ],
+       [
+        "a5_molenaar_snuf_3",
+        "komma",
+        "sip",
+        "Ik stond te dichtbij. Nu ben ik een witte muis."
+       ]
+      ]
+     ],
      "naar": "einde"
     }
    }
@@ -12534,7 +15082,7 @@
         "a5_ochtend_plank_1",
         "komma",
         "neutraal",
-        "Kijk. Mijn tekening van de slaapsteen. Met de hap eruit."
+        "Kijk, mijn tekening. De steen bij de molen, met een hap eruit."
        ]
       ]
      ],
@@ -12810,7 +15358,7 @@
        "id": "touw",
        "zin": [
         "a5_ochtend_maan_k_touw",
-        "Hang jij aan een touw?"
+        "Hang jij soms aan een heel lang touw?"
        ],
        "naar": "zak",
        "dan": [
@@ -12829,7 +15377,7 @@
        "id": "licht",
        "zin": [
         "a5_ochtend_maan_k_licht",
-        "Dank je wel voor het licht."
+        "Bedankt voor al dat mooie licht!"
        ],
        "naar": "zak",
        "dan": [
@@ -12848,7 +15396,7 @@
        "id": "kaas",
        "zin": [
         "a5_ochtend_maan_k_kaas",
-        "Ben jij echt van kaas?"
+        "Maan, ben jij echt van kaas?"
        ],
        "naar": "kaas",
        "dan": [
@@ -12902,10 +15450,52 @@
          "geluid": "raket_weg"
         },
         {
-         "schud": 2
+         "schud": 1
         },
         {
-         "weg": true
+         "beeld": "raket_rookt",
+         "ms": 450
+        },
+        {
+         "beeld": "raket_rookt#1",
+         "ms": 450
+        },
+        {
+         "beeld": "raket_weg",
+         "ms": 60
+        }
+       ]
+      ],
+      [
+       "toon",
+       "raket_vliegt",
+       [
+        {
+         "beeld": "raket_vliegt#0",
+         "ms": 170
+        },
+        {
+         "beeld": "raket_vliegt#1",
+         "ms": 170
+        },
+        {
+         "beeld": "raket_vliegt#2",
+         "ms": 200
+        },
+        {
+         "geluid": "kristal"
+        },
+        {
+         "beeld": "raket_vliegt#3",
+         "ms": 420
+        },
+        {
+         "deeltjes": "ster",
+         "aantal": 7
+        },
+        {
+         "beeld": "raket_vliegt#4",
+         "ms": 900
         }
        ]
       ],
@@ -13022,6 +15612,31 @@
         "komma",
         "neutraal",
         "Kijk. Een bloempot. Die stond er gisteren niet."
+       ]
+      ],
+      [
+       "toon",
+       "bloempot",
+       [
+        {
+         "beeld": "bloempot#1",
+         "ms": 900
+        },
+        {
+         "geluid": "ritsel"
+        },
+        {
+         "beeld": "bloempot#0",
+         "ms": 800
+        },
+        {
+         "beeld": "bloempot#1",
+         "ms": 1100
+        },
+        {
+         "beeld": "bloempot#0",
+         "ms": 500
+        }
        ]
       ]
      ],
@@ -13257,10 +15872,19 @@
      ]
     },
     {
+     "als": "regel_bad",
      "dan": [
       [
        "lees",
        "bord_d_bad"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "lees",
+       "bord_d"
       ]
      ]
     }
@@ -13300,7 +15924,7 @@
      "a5_ding_wagon_tekening_steen_kijk_1",
      "komma",
      "neutraal",
-     "Mijn tekening van de slaapsteen. Met de hap eruit."
+     "Ik tekende de steen bij de molen. Er is een hap uit."
     ]
    ]
   },
@@ -13408,6 +16032,27 @@
       [
        "lees",
        "panbrief"
+      ],
+      [
+       "toon",
+       "pan",
+       [
+        {
+         "schud": 2
+        },
+        {
+         "geluid": "bubbel"
+        }
+       ]
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_wagon_pan_doe1_1",
+        "komma",
+        "neutraal",
+        "Zo. Geroerd. Ik kwam net niet bij de lepel."
+       ]
       ]
      ]
     }
@@ -13555,6 +16200,11 @@
       [
        "lees",
        "brief_s"
+      ],
+      [
+       "loop",
+       "speler",
+       "speler"
       ]
      ]
     },
@@ -13624,6 +16274,82 @@
    "naam": "de put",
    "doe": [
     {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "markt"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "markt"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "markt"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "brief_s",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_ding_markt_put_doe4_1",
+        "komma",
+        "neutraal",
+        "Niet in de put. In het gat ernaast."
+       ]
+      ]
+     ]
+    },
+    {
      "als": "dag_klaar",
      "dan": [
       [
@@ -13650,6 +16376,48 @@
    "naam": "Boem",
    "doe": [
     {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "markt"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "markt"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
      "als": [
       "en",
       [
@@ -14040,6 +16808,35 @@
     ]
    ]
   },
+  "openplek/wolpak": {
+   "naam": "Flap in de wol",
+   "doe": [
+    {
+     "als": [
+      "en",
+      "flap_rent",
+      [
+       "niet",
+       "muts_af"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "knoop"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
   "moeras/piep": {
    "naam": "Piep",
    "doe": [
@@ -14082,6 +16879,33 @@
        "piep"
       ]
      ]
+    },
+    {
+     "met": "emmer_boem",
+     "dan": [
+      [
+       "gesprek",
+       "piep"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
+     "dan": [
+      [
+       "gesprek",
+       "piep"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_koor",
+     "dan": [
+      [
+       "gesprek",
+       "piep"
+      ]
+     ]
     }
    ]
   },
@@ -14111,6 +16935,22 @@
       [
        "niet",
        "wijsje_klaar"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "koor"
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      "wijsje_klaar",
+      [
+       "niet",
+       "proef_klaar"
       ]
      ],
      "dan": [
@@ -14174,6 +17014,35 @@
       [
        "gesprek",
        "koor"
+      ]
+     ]
+    }
+   ]
+  },
+  "moeras/fanbrief": {
+   "naam": "de brief voor het koor",
+   "doe": [
+    {
+     "als": [
+      "en",
+      "wijsje_klaar",
+      [
+       "niet",
+       "proef_klaar"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "koor"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
       ]
      ]
     }
@@ -14329,6 +17198,15 @@
       [
        "grapje",
        "moeras/reiger"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_reiger_doe2_1",
+        "komma",
+        "neutraal",
+        "Hij staat op één poot. Hij wiebelt al."
+       ]
       ]
      ]
     },
@@ -14428,21 +17306,13 @@
       ],
       [
        "niet",
-       "muts_af"
+       "nies_bijna"
       ]
      ],
      "dan": [
       [
-       "neem",
-       "veer"
-      ],
-      [
        "zet",
-       "muts_af"
-      ],
-      [
-       "kleed",
-       "pompon"
+       "nies_bijna"
       ],
       [
        "zeg",
@@ -14454,41 +17324,303 @@
        ]
       ],
       [
-       "toon",
-       "hut",
-       [
-        {
-         "schud": 1
-        }
-       ]
+       "grapje",
+       "moeras/hut_haa"
       ],
       [
        "grapje",
-       "moeras/hut_ha"
-      ],
-      [
-       "toon",
-       "hut",
-       [
-        {
-         "geluid": "pot_niest"
-        },
-        {
-         "schud": 3
-        }
-       ]
-      ],
-      [
-       "grapje",
-       "moeras/hut_huis"
+       "moeras/hut_durft"
       ],
       [
        "zeg",
        [
-        "a5_ding_moeras_hut_doe1_2",
+        "a5_ding_moeras_hut_doe1_3",
         "komma",
         "neutraal",
-        "De pompon is voor ons. Die draag je als hoed."
+        "Wie weet hier alles van niezen? Ga eens kijken bij de molen."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "meel",
+     "als": [
+      "en",
+      "nies_bijna",
+      [
+       "niet",
+       "muts_af"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "nies"
+      ]
+     ]
+    },
+    {
+     "met": "veer",
+     "als": [
+      "en",
+      "nies_bijna",
+      [
+       "heeft",
+       "meel"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "nies"
+      ]
+     ]
+    },
+    {
+     "met": "veer",
+     "als": "nies_bijna",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_hut_les",
+        "komma",
+        "neutraal",
+        "Hij durft nog niet. Ga eerst eens kijken bij de molen."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "draad",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_draad_wie",
+        "komma",
+        "neutraal",
+        "Wie rent hier graag ver? Ga eens kijken bij de post."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "steen_later",
+     "als": [
+      "niet",
+      "muts_af"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe6_1",
+        "komma",
+        "neutraal",
+        "Het rijm zit onder de muts. Die moet er eerst af."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "steen_later",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe7_1",
+        "komma",
+        "neutraal",
+        "Bijna raak. Kijk eens naar zijn buik."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "niet",
+       "muts_af"
+      ],
+      [
+       "lot",
+       "muts",
+       "draad"
+      ],
+      [
+       "niet",
+       "draad_gepakt"
+      ]
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe8_1",
+        "komma",
+        "neutraal",
+        "Klem is klem. Kijk eens goed onder aan de muts."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "niet",
+       "muts_af"
+      ],
+      [
+       "heeft",
+       "draad"
+      ]
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe9_1",
+        "komma",
+        "neutraal",
+        "Kijk eens in de tas! En ga dan eens naar de post."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "niet",
+       "muts_af"
+      ],
+      "flap_rent"
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe10_1",
+        "komma",
+        "neutraal",
+        "De draad loopt het bos in. Waar bleef Flap?"
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "niet",
+       "muts_af"
+      ],
+      [
+       "heeft",
+       "meel"
+      ]
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe11_1",
+        "komma",
+        "neutraal",
+        "Kijk eens in de tas! Daar zit iets voor zijn neus in."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "niet",
+       "muts_af"
+      ],
+      "nies_bijna"
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_hut_les",
+        "komma",
+        "neutraal",
+        "Hij durft nog niet. Ga eerst eens kijken bij de molen."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "niet",
+       "muts_af"
+      ],
+      [
+       "heeft",
+       "veer"
+      ]
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe13_1",
+        "komma",
+        "neutraal",
+        "De tuit is zijn neus. Kijk eens in de tas!"
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "niet",
+      "muts_af"
+     ],
+     "dan": [
+      [
+       "grapje",
+       "moeras/hut"
+      ],
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_hut_doe14_1",
+        "komma",
+        "neutraal",
+        "De tuit is zijn neus. Kijk eens rond, hier bij het water."
        ]
       ]
      ]
@@ -14586,7 +17718,7 @@
       [
        "en",
        "muts_af",
-       "wijsje_klaar",
+       "proef_klaar",
        "eind_gehoord"
       ],
       [
@@ -14618,6 +17750,12 @@
         "komma",
         "blij",
         "Bericht eruit. Later erin. Hij past!"
+       ],
+       [
+        "a5_ding_moeras_potbuik_doe1_2",
+        "komma",
+        "blij",
+        "Nu schrijf ik alles op. Meteen."
        ]
       ],
       [
@@ -14649,6 +17787,28 @@
         "komma",
         "neutraal",
         "Later past hier. Maar wie zingt het? Het koor mist nog iemand."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "steen_later",
+     "als": [
+      "en",
+      "muts_af",
+      [
+       "niet",
+       "proef_klaar"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_ding_moeras_potbuik_doe3_3",
+        "komma",
+        "neutraal",
+        "Later past hier. Maar er viel iets. Kijk eens bij het koor."
        ]
       ]
      ]
@@ -14695,10 +17855,10 @@
       [
        "zeg",
        [
-        "a5_ding_moeras_potbuik_doe4_1",
+        "a5_ding_moeras_potbuik_doe5_1",
         "komma",
         "neutraal",
-        "Wacht. De bus op de markt boerde. Daar zit nog post in."
+        "Wacht. Er is nog post. Luister eens goed op de markt."
        ],
        [
         "a5_ding_moeras_potbuik_doe4_2",
@@ -14723,10 +17883,10 @@
       [
        "zeg",
        [
-        "a5_ding_moeras_potbuik_doe5_1",
+        "a5_ding_moeras_potbuik_doe6_1",
         "komma",
         "neutraal",
-        "Wacht. De brief ligt in het gat. Maar wij riepen nog niet."
+        "Wacht. De brief ligt in het gat. Maar is daar iemand?"
        ]
       ]
      ]
@@ -14780,10 +17940,52 @@
     }
    ]
   },
-  "haven/boem": {
-   "naam": "Boem",
+  "haven/laars": {
+   "naam": "de laars",
    "doe": [
     {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "haven"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "haven"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
      "als": [
       "en",
       [
@@ -14813,10 +18015,202 @@
     }
    ]
   },
+  "haven/boem": {
+   "naam": "Boem",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "haven"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "haven"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "haven"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
+  "moestuin/ton": {
+   "naam": "de regenton",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "moestuin"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "moestuin"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "moestuin"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
   "moestuin/boem": {
    "naam": "Boem",
    "doe": [
     {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "moestuin"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water",
+       "moestuin"
+      ],
+      [
+       "niet",
+       "boem_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "boem"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_hik",
      "als": [
       "en",
       [
@@ -14870,6 +18264,48 @@
      ]
     },
     {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "ruine"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_boem",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "ruine"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    },
+    {
      "dan": [
       [
        "geluid",
@@ -14883,6 +18319,48 @@
    "naam": "Hik",
    "doe": [
     {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "strand"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "strand"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_boem",
      "als": [
       "en",
       [
@@ -15461,6 +18939,70 @@
   },
   "ruine/teil": {
    "naam": "de teil",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "ruine"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    },
+    {
+     "met": "emmer",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "ruine"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    },
+    {
+     "met": "emmer_boem",
+     "als": [
+      "en",
+      [
+       "lot",
+       "water_hik",
+       "ruine"
+      ],
+      [
+       "niet",
+       "hik_mee"
+      ]
+     ],
+     "dan": [
+      [
+       "gesprek",
+       "hik"
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
      "a5_ding_ruine_teil_kijk_1",
@@ -15587,6 +19129,7 @@
     "niet",
     "bus_leeg"
    ],
+   "eens": true,
    "dan": [
     [
      "grapje",
@@ -15601,6 +19144,23 @@
     [
      "wijsje",
      "put"
+    ]
+   ]
+  },
+  {
+   "plek": "openplek",
+   "als": [
+    "en",
+    "flap_rent",
+    [
+     "niet",
+     "muts_af"
+    ]
+   ],
+   "dan": [
+    [
+     "grapje",
+     "openplek/wolpak"
     ]
    ]
   },
@@ -15633,26 +19193,170 @@
    "plek": "moeras",
    "als": [
     "en",
-    "muts_af",
+    "rijm_goed",
     [
-     "lot",
-     "muts",
-     "draad"
+     "niet",
+     "klik_klaar"
+    ]
+   ],
+   "dan": [
+    [
+     "gesprek",
+     "regen"
+    ]
+   ]
+  },
+  {
+   "plek": "moeras",
+   "als": [
+    "en",
+    "klik_klaar",
+    [
+     "niet",
+     "tuin_klaar"
     ],
     [
      "niet",
-     "rijm_goed"
+     "dag_klaar"
     ]
    ],
-   "eens": true,
    "dan": [
     [
-     "grapje",
-     "moeras/hut_draad"
+     "gesprek",
+     "feest"
+    ]
+   ]
+  },
+  {
+   "plek": "moestuin",
+   "als": [
+    "en",
+    "klik_klaar",
+    [
+     "niet",
+     "tuin_klaar"
     ],
     [
-     "grapje",
-     "moeras/hut_dak"
+     "niet",
+     "dag_klaar"
+    ]
+   ],
+   "dan": [
+    [
+     "gesprek",
+     "tuindans"
+    ]
+   ]
+  },
+  {
+   "plek": "haven",
+   "als": [
+    "en",
+    "klik_klaar",
+    [
+     "niet",
+     "kade_klaar"
+    ],
+    [
+     "niet",
+     "dag_klaar"
+    ]
+   ],
+   "dan": [
+    [
+     "gesprek",
+     "kadedans"
+    ]
+   ]
+  },
+  {
+   "plek": "markt",
+   "als": [
+    "en",
+    "klik_klaar",
+    [
+     "niet",
+     "dag_klaar"
+    ]
+   ],
+   "dan": [
+    [
+     "gesprek",
+     "plein"
+    ]
+   ]
+  },
+  {
+   "plek": "station",
+   "als": [
+    "en",
+    "begin_klaar",
+    [
+     "niet",
+     "rijm_goed"
+    ],
+    [
+     "niet",
+     "later_gezegd"
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "later_gezegd"
+    ],
+    [
+     "zeg",
+     [
+      "a5_aankomst_station_1",
+      "komma",
+      "neutraal",
+      "Het perron ligt vol post. Dat schrijf ik later op."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "*",
+   "als": [
+    "en",
+    "begin_klaar",
+    [
+     "niet",
+     "rijm_goed"
+    ],
+    [
+     "niet",
+     "later_gezegd"
+    ],
+    [
+     "niet",
+     [
+      "hier",
+      "station"
+     ]
+    ],
+    [
+     "niet",
+     [
+      "hier",
+      "wagon"
+     ]
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "later_gezegd"
+    ],
+    [
+     "zeg",
+     [
+      "a5_aankomst___1",
+      "komma",
+      "neutraal",
+      "Hier ligt alles vol post. Dat schrijf ik later op."
+     ]
     ]
    ]
   },
@@ -15691,6 +19395,41 @@
       "neutraal",
       "Eén letter weg, en de koning komt eten. Nee: wassen."
      ]
+    ]
+   ]
+  },
+  {
+   "plek": "openplek",
+   "als": [
+    "en",
+    [
+     "of",
+     [
+      "heeft",
+      "emmer_boem"
+     ],
+     [
+      "heeft",
+      "emmer_koor"
+     ]
+    ],
+    [
+     "niet",
+     "optreden_klaar"
+    ],
+    [
+     "of",
+     [
+      "niet",
+      "flap_rent"
+     ],
+     "muts_af"
+    ]
+   ],
+   "dan": [
+    [
+     "gesprek",
+     "optreden"
     ]
    ]
   }
@@ -15893,7 +19632,7 @@
         "a5_koor_hoeden_na",
         "hik",
         "lacht",
-        "Een hoed van post! Hij past. Bijna."
+        "Een hoed van post! Hij past. Op één oog."
        ]
       ]
      },
@@ -16087,19 +19826,19 @@
      "a5_koor_lel_h1",
      "komma",
      "denkt",
-     "Piep zingt alleen op een open lelie."
+     "Kijk eens goed naar de lelies. Waar past Piep?"
     ],
     [
      "a5_koor_lel_h2",
      "komma",
      "neutraal",
-     "Tik op een lelie tot hij open is. Doe dat twee keer."
+     "Tik op een lelie, en dan nog eens. Wat zie je?"
     ],
     [
      "a5_koor_lel_h3",
      "komma",
      "blij",
-     "Kijk, ik tik er één open."
+     "Twee lelies moeten open. Kijk, ik tik er één."
     ]
    ],
    "in": {
@@ -16146,7 +19885,7 @@
       "a5_koor_lel_krap",
       "komma",
       "denkt",
-      "Zij past er nog niet tussen."
+      "Eén plekje. Daar past alleen haar poot."
      ]
     ],
     "alleen": [
@@ -16171,6 +19910,145 @@
      [
       "zet",
       "piep_geland"
+     ]
+    ]
+   }
+  },
+  "koor_proef": {
+   "vorm": "koor",
+   "vrij": false,
+   "hints": [
+    [
+     "a5_koor_h1",
+     "komma",
+     "denkt",
+     "Elk kaartje is goed. Kies wat jij leuk vindt."
+    ],
+    [
+     "a5_koor_h2",
+     "komma",
+     "neutraal",
+     "Lees je zin hardop voor. Het koor wacht."
+    ],
+    [
+     "a5_koor_h3",
+     "komma",
+     "blij",
+     "Kijk, ik wijs er één aan. Lees maar."
+    ]
+   ],
+   "in": {
+    "deel": "proef",
+    "wijsje": "dal.wijsje",
+    "zangers": {
+     "l": "boem",
+     "m": "hik",
+     "h": "piep"
+    },
+    "keer": 2,
+    "mee": {
+     "moeras": [
+      "pad",
+      "kopje",
+      "reiger"
+     ]
+    },
+    "kaartjes": [
+     {
+      "id": "zacht",
+      "zin": [
+       "a5_koor_zacht",
+       "Zing eens zo zacht als een slak!"
+      ],
+      "doet": "zacht",
+      "na": [
+       [
+        "a5_koor_zacht_n1",
+        "boem",
+        "neutraal",
+        "Dat was heel zacht. Hoorde je ons?"
+       ],
+       [
+        "a5_koor_zacht_n2",
+        "komma",
+        "neutraal",
+        "Nee. Niets."
+       ],
+       [
+        "a5_koor_zacht_n3",
+        "boem",
+        "blij",
+        "Dan ging het goed."
+       ]
+      ]
+     },
+     {
+      "id": "snel",
+      "zin": [
+       "a5_koor_snel",
+       "Nu heel snel, net als Flap!"
+      ],
+      "doet": "snel",
+      "na": [
+       [
+        "a5_koor_snel_n1",
+        "hik",
+        "blij",
+        "Klaar! Ik was er al voor jij las!"
+       ],
+       [
+        "a5_koor_snel_n2",
+        "boem",
+        "neutraal",
+        "Ik kom eraan. Een net woord heeft tijd nodig."
+       ]
+      ]
+     },
+     {
+      "id": "poot",
+      "zin": [
+       "a5_koor_poot",
+       "Ga op één poot staan en zing!"
+      ],
+      "doet": "poot",
+      "na": [
+       [
+        "a5_koor_poot_n1",
+        "piep",
+        "blij",
+        "Ik stond het langst! Toen viel ik ook."
+       ],
+       [
+        "a5_koor_poot_n2",
+        "boem",
+        "neutraal",
+        "Een net koor valt tegelijk om."
+       ]
+      ]
+     }
+    ],
+    "tussen": [
+     [
+      "a5_koor_tussen",
+      "hik",
+      "blij",
+      "Nog een keer! Nog een keer! Anders!"
+     ]
+    ],
+    "slot": [
+     [
+      "a5_koor_proef_s1",
+      "boem",
+      "blij",
+      "Nu kennen wij het lied van voor naar achter."
+     ]
+    ]
+   },
+   "uit": {
+    "goed": [
+     [
+      "zet",
+      "proef_klaar"
      ]
     ]
    }
@@ -16285,7 +20163,8 @@
      ],
      [
       "foto",
-      1
+      1,
+      "moeras/boem+piep_zit"
      ],
      [
       "gesprek",
@@ -16676,7 +20555,7 @@
     [
      "en",
      "muts_af",
-     "wijsje_klaar",
+     "proef_klaar",
      "eind_gehoord"
     ],
     [
@@ -16693,7 +20572,7 @@
      "Alles is klaar. Nu het goede woord."
     ],
     [
-     "a5_hint_h_rijm_2",
+     "a5_hint_pot",
      "komma",
      "neutraal",
      "Ga naar de theepot, in het moeras."
@@ -16786,19 +20665,19 @@
      "a5_hint_h_dons_1",
      "komma",
      "denkt",
-     "Laat de steen aan Oma Dons zien."
+     "Het hele dal danst in de regen. Waar is de rest?"
     ],
     [
      "a5_hint_h_dons_2",
      "komma",
      "neutraal",
-     "Zij danst op de markt, in de regen."
+     "Ga eens kijken op de markt."
     ],
     [
-     "a5_hint_dons",
+     "a5_hint_h_dons_3",
      "komma",
      "neutraal",
-     "Tik op Oma Dons."
+     "Laat de steen uit je tas aan Oma Dons zien."
     ]
    ]
   },
@@ -16867,6 +20746,47 @@
    ]
   },
   {
+   "id": "h_bundel",
+   "als": [
+    "en",
+    "slot_klaar",
+    "post_gehad",
+    [
+     "niet",
+     [
+      "min",
+      3,
+      "gaf_knol",
+      "gaf_pinguin",
+      "gaf_schildpad",
+      "gaf_flap",
+      "gaf_dommel"
+     ]
+    ]
+   ],
+   "dringend": true,
+   "zeg": [
+    [
+     "a5_hint_h_bundel_1",
+     "komma",
+     "denkt",
+     "Deze brieven hebben geen naam. Voor wie zijn ze?"
+    ],
+    [
+     "a5_hint_h_bundel_2",
+     "komma",
+     "neutraal",
+     "Knol telt. Vries wil ijs. Schildje zit bij de kijker."
+    ],
+    [
+     "a5_hint_h_bundel_3",
+     "komma",
+     "neutraal",
+     "Flap houdt van een stok. Soes ligt op het strand."
+    ]
+   ]
+  },
+  {
    "id": "h_na",
    "als": "slot_klaar",
    "dringend": true,
@@ -16916,10 +20836,10 @@
      "De kikker wil naar huis."
     ],
     [
-     "a5_hint_h_thuis_2",
+     "a5_hint_moeras",
      "komma",
      "neutraal",
-     "Breng de emmer naar het moeras."
+     "Ga naar het moeras."
     ],
     [
      "a5_hint_h_thuis_3",
@@ -16965,6 +20885,37 @@
    ]
   },
   {
+   "id": "h_proef",
+   "als": [
+    "en",
+    "wijsje_klaar",
+    [
+     "niet",
+     "proef_klaar"
+    ]
+   ],
+   "zeg": [
+    [
+     "a5_hint_h_proef_1",
+     "komma",
+     "denkt",
+     "Er viel een brief voor het koor. Wie leest hem voor?"
+    ],
+    [
+     "a5_hint_moeras",
+     "komma",
+     "neutraal",
+     "Ga naar het moeras."
+    ],
+    [
+     "a5_hint_h_proef_3",
+     "komma",
+     "neutraal",
+     "Tik op de brief, op het blad van Boem."
+    ]
+   ]
+  },
+  {
    "id": "h_gat",
    "als": [
     "heeft",
@@ -16975,13 +20926,13 @@
      "a5_hint_h_gat_1",
      "komma",
      "denkt",
-     "De brief voor S moet in het gat."
+     "Er zit nog een brief in de tas. Waar woont S?"
     ],
     [
      "a5_hint_hoopje",
      "komma",
      "neutraal",
-     "Het gat zit in het hoopje, naast de put."
+     "Kijk eens goed rond bij de put, op de markt."
     ],
     [
      "a5_hint_h_gat_3",
@@ -17012,7 +20963,7 @@
      "a5_hint_hoopje",
      "komma",
      "neutraal",
-     "Het gat zit in het hoopje, naast de put."
+     "Kijk eens goed rond bij de put, op de markt."
     ],
     [
      "a5_hint_h_roep_3",
@@ -17120,13 +21071,13 @@
      "a5_hint_h_emmer_1",
      "komma",
      "denkt",
-     "Een kikker moet nat blijven. Zoek een emmer."
+     "Een kikker wil nat op reis. Waar kan hij in?"
     ],
     [
      "a5_hint_h_emmer_2",
      "komma",
      "neutraal",
-     "Oma Dons heeft er één, bij de put."
+     "Ga eens kijken bij Oma Dons, bij de put."
     ],
     [
      "a5_hint_h_emmer_3",
@@ -17160,7 +21111,7 @@
        "a5_hint_boem_haven",
        "komma",
        "neutraal",
-       "Kijk eens in de laars, in de haven."
+       "Kijk eens goed rond in de haven."
       ]
      ],
      "moestuin": [
@@ -17168,7 +21119,7 @@
        "a5_hint_boem_tuin",
        "komma",
        "neutraal",
-       "Kijk eens in de regenton van Knol."
+       "Ga eens kijken bij Knol, in de moestuin."
       ]
      ],
      "markt": [
@@ -17176,16 +21127,37 @@
        "a5_hint_boem_markt",
        "komma",
        "neutraal",
-       "Kijk eens in de put, op de markt."
+       "Kijk eens goed rond op de markt."
       ]
      ]
     },
-    [
-     "a5_hint_h_boem_mee_2",
-     "komma",
-     "neutraal",
-     "Tik op de kikker. Hij springt in je emmer."
-    ]
+    {
+     "per": "water",
+     "haven": [
+      [
+       "a5_hint_h_boem_mee_haven_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de laars. Tik op hem met de emmer."
+      ]
+     ],
+     "moestuin": [
+      [
+       "a5_hint_h_boem_mee_moestuin_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de regenton. Tik op hem met de emmer."
+      ]
+     ],
+     "markt": [
+      [
+       "a5_hint_h_boem_mee_markt_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de put. Tik op hem met de emmer."
+      ]
+     ]
+    }
    ]
   },
   {
@@ -17208,7 +21180,7 @@
        "a5_hint_boem_haven",
        "komma",
        "neutraal",
-       "Kijk eens in de laars, in de haven."
+       "Kijk eens goed rond in de haven."
       ]
      ],
      "moestuin": [
@@ -17216,7 +21188,7 @@
        "a5_hint_boem_tuin",
        "komma",
        "neutraal",
-       "Kijk eens in de regenton van Knol."
+       "Ga eens kijken bij Knol, in de moestuin."
       ]
      ],
      "markt": [
@@ -17224,16 +21196,37 @@
        "a5_hint_boem_markt",
        "komma",
        "neutraal",
-       "Kijk eens in de put, op de markt."
+       "Kijk eens goed rond op de markt."
       ]
      ]
     },
-    [
-     "a5_hint_regel",
-     "komma",
-     "neutraal",
-     "Tik op de kikker en geef hem een regel."
-    ]
+    {
+     "per": "water",
+     "haven": [
+      [
+       "a5_hint_h_boem_haven_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de laars. Geef hem een regel."
+      ]
+     ],
+     "moestuin": [
+      [
+       "a5_hint_h_boem_moestuin_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de regenton. Geef hem een regel."
+      ]
+     ],
+     "markt": [
+      [
+       "a5_hint_h_boem_markt_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de put. Geef hem een regel."
+      ]
+     ]
+    }
    ]
   },
   {
@@ -17260,7 +21253,7 @@
        "a5_hint_hik_teil",
        "komma",
        "neutraal",
-       "Kijk eens in de teil, in het oude kasteel."
+       "Ga eens kijken bij Krul, in het oude kasteel."
       ]
      ],
      "strand": [
@@ -17268,16 +21261,29 @@
        "a5_hint_hik_poel",
        "komma",
        "neutraal",
-       "Kijk eens in de poel, op het strand."
+       "Kijk eens goed rond op het strand."
       ]
      ]
     },
-    [
-     "a5_hint_h_hik_mee_2",
-     "komma",
-     "neutraal",
-     "Tik op Hik. Hij zit zo in je emmer."
-    ]
+    {
+     "per": "water_hik",
+     "ruine": [
+      [
+       "a5_hint_h_hik_mee_ruine_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de teil. Tik op hem met de emmer."
+      ]
+     ],
+     "strand": [
+      [
+       "a5_hint_h_hik_mee_strand_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de poel. Tik op hem met de emmer."
+      ]
+     ]
+    }
    ]
   },
   {
@@ -17300,7 +21306,7 @@
        "a5_hint_hik_teil",
        "komma",
        "neutraal",
-       "Kijk eens in de teil, in het oude kasteel."
+       "Ga eens kijken bij Krul, in het oude kasteel."
       ]
      ],
      "strand": [
@@ -17308,16 +21314,29 @@
        "a5_hint_hik_poel",
        "komma",
        "neutraal",
-       "Kijk eens in de poel, op het strand."
+       "Kijk eens goed rond op het strand."
       ]
      ]
     },
-    [
-     "a5_hint_regel",
-     "komma",
-     "neutraal",
-     "Tik op de kikker en geef hem een regel."
-    ]
+    {
+     "per": "water_hik",
+     "ruine": [
+      [
+       "a5_hint_h_hik_ruine_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de teil. Geef hem een regel."
+      ]
+     ],
+     "strand": [
+      [
+       "a5_hint_h_hik_strand_2",
+       "komma",
+       "neutraal",
+       "Hij zit in de poel. Geef hem een regel."
+      ]
+     ]
+    }
    ]
   },
   {
@@ -17331,13 +21350,13 @@
      "a5_hint_h_bus_1",
      "komma",
      "denkt",
-     "De brievenbus op de markt heeft buikpijn."
+     "Er boert iemand op de markt. Hoorde jij dat ook?"
     ],
     [
      "a5_hint_h_bus_2",
      "komma",
      "neutraal",
-     "Hij hangt aan de post, op de markt."
+     "Kijk eens goed rond op de markt."
     ],
     [
      "a5_hint_h_bus_3",
@@ -17371,7 +21390,7 @@
      "a5_hint_h_muts_flap_2",
      "komma",
      "neutraal",
-     "Flap is in de post, met zijn stok."
+     "Ga eens kijken bij de post."
     ],
     [
      "a5_hint_h_muts_flap_3",
@@ -17393,6 +21412,10 @@
      "lot",
      "muts",
      "draad"
+    ],
+    [
+     "niet",
+     "draad_gepakt"
     ]
    ],
    "zeg": [
@@ -17400,19 +21423,115 @@
      "a5_hint_h_muts_draad_1",
      "komma",
      "denkt",
-     "Het rijm zit onder de muts. Er hangt een draadje los."
+     "Het rijm zit onder de muts. Hoe gaat die eraf?"
     ],
     [
      "a5_hint_h_muts_draad_2",
      "komma",
      "neutraal",
-     "Kijk onder aan de muts, in het moeras."
+     "Kijk eens goed naar de muts, in het moeras."
     ],
     [
      "a5_hint_h_muts_draad_3",
      "komma",
      "neutraal",
-     "Tik op het draadje en neem het mee."
+     "Tik op het losse draadje, onder aan de muts."
+    ]
+   ]
+  },
+  {
+   "id": "h_muts_knoop",
+   "als": [
+    "en",
+    "flap_rent",
+    [
+     "niet",
+     "muts_af"
+    ]
+   ],
+   "zeg": [
+    [
+     "a5_hint_h_muts_knoop_1",
+     "komma",
+     "denkt",
+     "Flap rende weg met de draad. Waar bleef hij?"
+    ],
+    [
+     "a5_hint_h_muts_knoop_2",
+     "komma",
+     "neutraal",
+     "Zoek eens in het bos, op de open plek."
+    ],
+    [
+     "a5_hint_h_muts_knoop_3",
+     "komma",
+     "neutraal",
+     "Tik op Flap en zeg wat hij moet doen."
+    ]
+   ]
+  },
+  {
+   "id": "h_muts_meel",
+   "als": [
+    "en",
+    [
+     "niet",
+     "muts_af"
+    ],
+    [
+     "heeft",
+     "meel"
+    ]
+   ],
+   "zeg": [
+    [
+     "a5_hint_h_muts_meel_1",
+     "komma",
+     "denkt",
+     "Nu durft de pot het vast wel. Kijk eens in de tas!"
+    ],
+    [
+     "a5_hint_pot",
+     "komma",
+     "neutraal",
+     "Ga naar de theepot, in het moeras."
+    ],
+    [
+     "a5_hint_h_muts_meel_3",
+     "komma",
+     "neutraal",
+     "Geef het meel uit je tas aan de theepot."
+    ]
+   ]
+  },
+  {
+   "id": "h_muts_molen",
+   "als": [
+    "en",
+    [
+     "niet",
+     "muts_af"
+    ],
+    "nies_bijna"
+   ],
+   "zeg": [
+    [
+     "a5_hint_h_muts_molen_1",
+     "komma",
+     "denkt",
+     "De pot durft niet te niezen. Wie kan het voordoen?"
+    ],
+    [
+     "a5_hint_h_muts_molen_2",
+     "komma",
+     "neutraal",
+     "Ga eens kijken bij de molen."
+    ],
+    [
+     "a5_hint_h_muts_molen_3",
+     "komma",
+     "neutraal",
+     "Tik op de molenaar en vraag hoe het moet."
     ]
    ]
   },
@@ -17434,19 +21553,19 @@
      "a5_hint_h_muts_veer_1",
      "komma",
      "denkt",
-     "Een veer kriebelt. Wie heeft er een neus?"
+     "Kijk eens in de tas! Wie heeft er een grote neus?"
     ],
     [
-     "a5_hint_h_muts_veer_2",
+     "a5_hint_pot",
      "komma",
      "neutraal",
-     "De tuit van de theepot is zijn neus."
+     "Ga naar de theepot, in het moeras."
     ],
     [
      "a5_hint_h_muts_veer_3",
      "komma",
      "neutraal",
-     "Geef de veer uit je tas aan de theepot."
+     "De tuit is zijn neus. Geef hem de veer."
     ]
    ]
   },
@@ -17467,7 +21586,7 @@
      "a5_hint_h_muts_reiger_2",
      "komma",
      "neutraal",
-     "De reiger in het moeras heeft zachte veren."
+     "Kijk eens rond bij het water, in het moeras."
     ],
     [
      "a5_hint_h_muts_reiger_3",
@@ -17558,6 +21677,12 @@
     "hik_thuis"
    ],
    "klaar": "wijsje_klaar"
+  },
+  {
+   "id": "oefen",
+   "tekst": "Oefen met het koor.",
+   "als": "wijsje_klaar",
+   "klaar": "proef_klaar"
   },
   {
    "id": "muts",
@@ -18005,7 +22130,7 @@
     "hut_klem": "de pad, tweede zin bij Piep",
     "hut_draad": "de pad na de ren van Flap",
     "hut_dak": "de pad, daarna",
-    "hut_ha": "de theepot zelf, voor het niezen",
+    "hut_haa": "de theepot zelf: de nies die weer weggaat",
     "hut_huis": "de pad, na het niezen",
     "koord_hang": "het koord zolang Piep hangt",
     "koord": "het donker in het slot: het grapje van aflevering 1, ongewijzigd"

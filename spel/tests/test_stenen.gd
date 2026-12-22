@@ -13,7 +13,7 @@ const KAR := {"plek": "tunnel", "la": ALLES, "echt": {"kar": "tunnel/kar", "muis
 const STENEN := ["st_a", "st_b", "st_p", "gelegd"]        ## de vlaggen waarmee ze in de la komen
 const HOL := {"plek": "hol", "la": [], "echt": {"muis": "maatje"}, "legt": {"wie": "mol", "lot": "legt", "aantal": 3, "kring": [["soep", "vliegt"], ["hoed", "zingt"],
 	["kaas", "loopt_weg"], ["gat", "zingt"], ["muis", "danst"], ["put", "groeit"], ["kar", "slaapt"], ["hoed", "loopt_weg"]]}, "eerste": [["e1", "mol", "lacht", "Ha! Deed ik dat?"]]}
-const NAAM := {"plek": "hol", "la": [], "letters": {"wie": "mol", "leg": ["S", "t", "o", "e", "r"], "brief": true, "zin": ["a6_steen_naam", "Hier staat Stoer."]}}
+const NAAM := {"plek": "hol", "la": [], "letters": {"wie": "mol", "leg": ["S", "t", "o", "e", "r"], "brief": true, "zin": ["a6_steen_naam", "Hier staat een naam, en dat is Stoer."]}}
 const HINTS := [["h1", "komma", "denkt", "De kar moet van het pad."], ["h2", "komma", "neutraal", "Slapen doet hij al."], ["h3", "komma", "blij", "Kijk, ik leg: de kar danst."]]
 
 func _init() -> void: verhaal = "aflevering6"
@@ -24,11 +24,11 @@ func test_tweeenveertig_zinnen() -> void:
 	var alle := Regels.zinnen(Regels.WIE.keys() + Regels.DOET.keys())
 	gelijk(alle.size(), 42, "zeven keer zes")
 	gelijk(Regels.la(spelen()["stenen_vrij"]["in"]), ALLES, "dertien stenen in de hele la")
-	gelijk(Regels.zin(["gat", "loopt_weg"]), "Het gat loopt weg.", "met een hoofdletter en een punt")
+	gelijk(Regels.zin(["gat", "loopt_weg"]), "Kijk, het gat loopt weg!", "met kijk ervoor")
 	gelijk(Regels.zin_id(["gat", "loopt_weg"]), "a6_steen_gat_loopt_weg", "het id")
 	for z: Array in alle:
 		var n := Regels.zin(z).split(" ").size()
-		waar(n >= 3 and n <= 4 and Regels.bestaat(z), "%s is een zin" % Regels.zin(z))
+		waar(n >= 4 and n <= 5 and Regels.bestaat(z), "%s is een zin" % Regels.zin(z))
 
 ## Een steen met een `mits` die niet klopt ligt er nog niet; dat regelt het verhaal, voor elke vorm.
 func test_stenen_die_er_nog_niet_zijn() -> void:

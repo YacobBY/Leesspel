@@ -34,6 +34,7 @@ class Rijder:
 	var vy := 0.0
 	var vorig := 0.0
 	var licht := Color.WHITE
+	var eigen := ""                    ## andere platen uit beeld/slee, zolang die er zijn: Krul zonder rollen is `krul/zit`, `krul/juichA` ...
 	var _naam := ""
 	var _plaat: Platen.Plaat
 
@@ -57,6 +58,7 @@ class Rijder:
 
 	func plaat() -> Platen.Plaat:
 		var n := beeldnaam()
+		if eigen != "" and kijkt == 0 and Platen.heeft(VEL, eigen + "/" + n): return Platen.plaat(VEL, eigen + "/" + n)
 		var sleutel := n + str(kijkt)
 		if sleutel != _naam or _plaat == null:
 			_naam = sleutel

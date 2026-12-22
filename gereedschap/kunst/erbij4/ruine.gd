@@ -6,17 +6,18 @@ const M := preload("res://erbij/_modellen.gd")
 const N := preload("res://erbij4/_modellen.gd")
 const Drie := preload("res://erbij3/ruine.gd")
 const R := preload("res://plekken/ruine/modellen.gd")
+const Wacht := preload("res://erbij4/sterrenwacht.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
-const LEVEND := N.LEVEND + ["draak4", "rek4", "droog", "lichtbloemen"]
+const LEVEND := N.LEVEND + ["draak4", "rek4", "droog"]
 const REGELS := {"winter": {"kaal": ["draak4", "rek4"]}}
 
 static func g(px: float, py: float) -> Array: return [roundf((py - 110) + (px - 135) / 2.0) / 2.0, roundf((py - 110) - (px - 135) / 2.0) / 2.0]
 static func sta(px: float, py: float, kant: int) -> Array: return g(px, py) + [kant]
 
-static func tabel() -> Dictionary: return N.tabel().merged({"troonarm": troonarm, "rek4": rek, "draak4": draak, "droog": droog, "lichtbloemen": lichtbloemen})
+static func tabel() -> Dictionary: return N.tabel().merged({"troonarm": troonarm, "rek4": rek, "draak4": draak, "droog": droog})
 
 static func bouw(e) -> void:
 	e.ding("das", [["das_ruine", "das4", {"baan": [[-104, 118], [-96, 94], [-84, 76], [-62, 66], [-40, 50], [-22, 32], [-4, 18]], "breed": 5.0, "eind": [false, true]}]], g(240, 246)[0], g(240, 246)[1], {"ver": true, "schaduw": false})
@@ -27,13 +28,13 @@ static func bouw(e) -> void:
 	e.ding("troon_voor", [["troon_voor", "troonarm", {}]], 38, 48, {"y": 6, "d": 6, "schaduw": false})
 	e.ding("rek_achter", [["rek_achter", "rek4", {"kant": 0}]], 38, 48, {"y": 6, "d": -35, "schaduw": false})
 	e.ding("rek", [["rek4", "rek4", {"kant": 1}], ["rek4#1", "rek4", {"kant": 1, "beeld": 1}]], 38, 48, {"y": 6, "d": 7, "schaduw": false})
-	e.ding("rek_droog", [["leeg4", "leeg4", {}], ["rek_droog#0", "droog", {"beeld": 0}], ["rek_droog#1", "droog", {"beeld": 1}], ["rek_droog#2", "droog", {"beeld": 2}]], 38, 48, {"y": 6, "d": 90, "ms": 260, "schaduw": false})
+	e.ding("rek_droog", [["leeg4", "leeg4", {}]] + range(9).map(func(k): return ["rek_waai#%d" % k, "droog", {"beeld": k}]) + range(3).map(func(k): return ["rek_droog#%d" % k, "droog", {"beeld": 9 + k}]), 38, 48, {"y": 6, "d": 90, "ms": 260, "schaduw": false})
 	e.her("vast_8", {"d": -46})                                        # de omgevallen zuil: achter wie erop zit
 	e.her("vast_5", {"d": -34})                                        # de trap: achter wie op de onderste tree zit
 	# --- de draak
 	e.bij("draak", [["draak_kijkt#0", "draak4", {"beeld": 0}], ["draak_kijkt#1", "draak4", {"beeld": 1}]], {"avond": {"nacht": true}, "lichtje": [14, -10, 40]})
 	e.bij("draak", [["draak_leeg", "draak4", {"leeg": true}]], {"atlas": "dal4", "avond": {"nacht": true}, "lichtje": [14, -10, 40]})      # zo staat zijn toren er later in het jaar ook bij
-	e.plat_los("lichtbloemen", [["leeg4", "leeg4", {}], ["lichtbloemen#0", "lichtbloemen", {"beeld": 0}], ["lichtbloemen#1", "lichtbloemen", {"beeld": 1}]], {"d": 120, "ms": 420})
+	if e.jaar == "winter": e.plat("gloed", [["leeg_gloed", N.leeg()], ["gloed_ruine", Wacht._gloed(e, 4, 150, 150.0)]], {"vlak": [0, 0, 0, 0]})      # de zon is er bijna: dezelfde warme streep als bij de sterrenwacht
 
 static func gegevens() -> Dictionary:
 	return {
@@ -54,8 +55,8 @@ const STANDEN := [
 	{"naam": "nacht, Krul op zijn rek", "lamp": ["speler", [115, 170]], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "troon", "slaaptA"]]},
 	{"naam": "de zon is op", "licht": "dag", "weg": ["sporen"], "beeld": {"draak": "draak#0"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "troon", "juichA"]]},
 	{"naam": "het stuk", "licht": "dag", "weg": ["sporen"], "beeld": {"draak": "draak_kijkt#0", "rook": ""}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"], ["beer", "zuil", "zit"], ["olifant", "links"], ["vogel", "trap"]]},
-	{"naam": "de draak komt beneden", "licht": "dag", "weg": ["sporen"], "beeld": {"draak": "draak_leeg", "rook": "", "rek_droog": "rek_droog#0", "lichtbloemen": "lichtbloemen#0"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"], ["draak", "gast2", "blaastB"]]},
-	{"naam": "later, in de avond", "licht": "avond", "weg": ["sporen"], "beeld": {"draak": "draak_leeg", "rook": "", "lichtbloemen": "lichtbloemen#1"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"], ["draak", "gast2"]]}]
+	{"naam": "de draak komt beneden", "licht": "dag", "weg": ["sporen"], "beeld": {"draak": "draak_leeg", "rook": "", "rek_droog": "rek_droog#0"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"], ["draak", "gast2", "blaastB"]]},
+	{"naam": "later, in de avond", "licht": "avond", "weg": ["sporen"], "beeld": {"draak": "draak_leeg", "rook": ""}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"], ["draak", "gast2"]]}]
 
 ## De voorste leuning van de troon, precies zoals hij in R.troon staat.
 static func troonarm(_p := {}) -> Array:
@@ -95,22 +96,25 @@ static func draak(p := {}) -> Array:
 	Vorm.bx(v, 10, 5, -11, 1, 2, 1, Palet.VUUR if not p.get("nacht", false) else Palet.LICHT)
 	return v
 
-## De draak blies de borden droog: damp die opstijgt en een glans die langs de borden loopt. 3 beeldjes.
+## Waar de borden staan, vanaf het voetpunt van het rek; op volgorde van links naar rechts.
+const BORDEN := [[-26, -14], [-18, 10], [-4, -4], [6, 4], [16, -18], [22, 8]]
+
+## De draak blaast de borden droog. 0 tot 2: de druppels waaien eraf, naar rechts. 3 tot 8: de borden glimmen een voor een. 9 tot 11: zo blijft het, een lichtje hier en daar.
 static func droog(p := {}) -> Art.Plaat:
 	var k: int = p.get("beeld", 0)
 	var lijst: Array = []
-	for q in [[-28, -12, 1], [-8, 0, 4], [14, 8, 2], [-30, 12, 6], [30, 2, 5], [2, -26, 3]]: lijst.append([N.damp(k + q[2], 13, q[2]), q[0], q[1] - 18])
-	for q in [[[-20, -8], [22, 6], [0, -22]], [[-10, -2], [10, -14], [-26, 6]], [[4, 2], [-4, -24], [28, 0]]][k]:
-		lijst.append([Teken.vel(["..o..", "..o..", "ooooo", "..o..", "..o.."], {"o": Color("#FFFFFF")}), q[0], q[1]])
-	return M.samen(lijst)
-
-## Bloemen van licht, op de lantaarn van de toren, de troon en de borden langs de weg (voetpunt = pixel 0, 0 van het beeld). 2 beeldjes.
-static func lichtbloemen(p := {}) -> Art.Plaat:
-	var k: int = p.get("beeld", 0)
-	var lijst: Array = []
-	for q: Array in [[207, 200, 1], [85, 116, 0], [120, 101, 0], [30, 256, 1], [246, 206, 0], [216, 262, 1]]:
-		lijst.append([N.halo(18 + (k + q[2]) % 2 * 2, 15 + (k + q[2]) % 2 * 2), q[0], q[1] - 6])
-		lijst.append([Teken.vel(["...oo...", "..oyyo..", "ooyyyyoo", "oyyllyyo", "oyyllyyo", "ooyyyyoo", "..oyyo..", "...oo...", "...g....", "...gg...", "...g...."] if (k + q[2]) % 2 else
-			["..o..o..", ".oyooyo.", "oyyyyyyo", ".oyllyo.", ".oyllyo.", "oyyyyyyo", ".oyooyo.", "..o..o..", "...g....", "..gg....", "...g...."],
-			{"o": Palet.VUUR, "y": Palet.LICHT_D, "l": Palet.LICHT, "g": Palet.MINT[3]}), q[0], q[1]])
+	var stip := func(x: int, y: int, wat: Array, kl: Dictionary) -> void: lijst.append([Teken.vel(wat, kl), x, y])
+	var DR := {"d": Color("#3F78B8"), "a": Color("#E8F7FF"), "b": Color("#8FC8F0"), "c": Color("#5FA0DC")}
+	if k < 3:
+		for i in 18:
+			var b: Array = BORDEN[i % 6]
+			var af := k * (8.0 + (i * 5) % 8)
+			stip.call(b[0] + (i * 7) % 13 - 6 + int(af * 1.5), b[1] - 14 - (i * 3) % 9 - int(af * 0.6) + k * k, (["..d..", ".dad.", "dabbd", "dbbcd", ".dcd.", "..d.."] if k < 2 else [".d.", "dad", "dbd", ".d."]), DR)
+	var W := {"o": Color("#FFFFFF"), "g": Color("#FFE58C"), "h": Color("#F5B93E")}      # met een rand van goud: wit op een wit bord zie je niet
+	var ster := ["......h......", "......h......", ".....hgh.....", ".....hgh.....", "....hgogh....", "..hhgooogghh.", "hhggooooogghh", "..hhgooogghh.", "....hgogh....", ".....hgh.....", ".....hgh.....", "......h......", "......h......"]
+	var klein := ["...h...", "..hgh..", ".hgogh.", "hgooogh", ".hgogh.", "..hgh..", "...h..."]
+	if k in range(3, 9):
+		stip.call(BORDEN[k - 3][0], BORDEN[k - 3][1] - 14, ster, W)
+		if k > 3: stip.call(BORDEN[k - 4][0], BORDEN[k - 4][1] - 14, klein, W)
+	if k > 8: stip.call(BORDEN[[0, 4, 3][k - 9]][0], BORDEN[[0, 4, 3][k - 9]][1] - 14, klein, W)
 	return M.samen(lijst)

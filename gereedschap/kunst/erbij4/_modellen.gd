@@ -158,7 +158,7 @@ static func lantaarnlicht(p := {}) -> Art.Plaat:
 	var klein: bool = p.get("klein", false)
 	return M.samen([[halo(20 if klein else 34, 15 if klein else 26), 0, -6 if klein else -10], [Art.bak(lantaarn(p)), 0, 0]])
 
-## Een bevroren plas met de maan erin; het ijs glanst (2 beeldjes). nacht: de maan geeft licht. b, h: de maat; maan: waar hij staat (deel van b en h).
+## Een bevroren plas met de maan erin; het ijs glanst (2 beeldjes). nacht: de maan geeft licht. diep: donkerblauw ijs met een kleinere maan, zo zie je in het donker dat het glad is (het spel zet er geen avondkleur over). b, h: de maat; maan: waar hij staat (deel van b en h).
 static func plas(p := {}) -> Art.Plaat:
 	var k: int = p.get("beeld", 0)
 	var B: int = p.get("b", 54)
@@ -166,19 +166,21 @@ static func plas(p := {}) -> Art.Plaat:
 	var mx := B * float(p.get("mx", 0.46))
 	var my := H * float(p.get("my", 0.48))
 	var img := Image.create_empty(B, H, false, Image.FORMAT_RGBA8)
+	var diep: bool = p.get("diep", false)
+	var W: Array = Palet.WATER if not diep else [Color("#A5CDF2"), Color("#6CA3E0"), Color("#5689CF"), Color("#4674BC"), Color("#32579A")]
 	var maan: Array = [Palet.LICHT, Palet.LICHT_D, Palet.VUUR] if p.get("nacht", false) else [Color("#FFF6CC"), Color("#FFE9A0"), Color("#FBD673")]
 	for y in H:
 		for x in B:
 			var a := atan2(y - H / 2.0, x - B / 2.0)
 			var d := Vector2((x - B / 2.0 + 0.5) / (B / 2.0 - 1), (y - H / 2.0 + 0.5) / (H / 2.0 - 1)).length() / (0.93 + 0.055 * sin(a * 3.0 + 1.0) + 0.035 * sin(a * 7.0))
 			if d > 1.0: continue
-			var c: Color = Palet.WATER[1]
-			if d > 0.90: c = Color("#FFFFFF") if y < H / 2 else Color("#B7CBE2")          # het randje sneeuw, met een dun kantje
-			elif d > 0.80: c = Palet.WATER[0]
-			elif Ruis.wolk(x, y * 2, 9.0, 5) > 0.56: c = Palet.WATER[2]
+			var c: Color = W[1]
+			if d > 0.90: c = Color("#FFFFFF" if not diep else "#D8E8F8") if y < H / 2 else Color("#B7CBE2" if not diep else "#8BA6D6")          # het randje sneeuw, met een dun kantje
+			elif d > 0.80: c = W[0]
+			elif Ruis.wolk(x, y * 2, 9.0, 5) > 0.56: c = W[2]
 			var streep := posmod(x + y * 2 + (6 if k else 0), 23)
 			if d < 0.78 and streep in [0, 1] and Ruis.punt(x / 6, y / 2, 4) > 0.35: c = Color("#FFFFFF")
-			var m := Vector2((x - mx) / 8.5, (y - my) / 6.2).length()
+			var m := Vector2((x - mx) / 8.5, (y - my) / 6.2).length() * (1.3 if diep else 1.0)
 			if m < 1.0:
 				c = maan[0] if m < 0.82 else maan[1]
 				if Vector2((x - mx + 3.8) / 2.0, (y - my + 2.0) / 1.4).length() < 1.0 or Vector2((x - mx - 2.7) / 2.6, (y - my - 1.6) / 1.5).length() < 1.0: c = maan[1]
@@ -187,7 +189,7 @@ static func plas(p := {}) -> Art.Plaat:
 			img.set_pixel(x, y, c)
 	# een barst, en een blaadje dat mee vroor
 	var r := Vector2i(B * 3 / 4, H / 4)
-	for q in [[0, 0], [-1, 1], [0, 2], [1, 3], [1, 4], [3, 4], [-1, 3], [-2, 4]]: img.set_pixel(r.x + q[0], r.y + q[1], Palet.WATER[4])
+	for q in [[0, 0], [-1, 1], [0, 2], [1, 3], [1, 4], [3, 4], [-1, 3], [-2, 4]]: img.set_pixel(r.x + q[0], r.y + q[1], W[4])
 	for q in [[0, 0], [1, 0], [2, -1], [1, 1], [0, 1]]: img.set_pixel(B / 5 + q[0], H * 3 / 5 + q[1], Palet.HERFST[3])
 	return Art.Plaat.new(img, -B / 2, -H / 2)
 

@@ -147,14 +147,15 @@
     "brief_bezorgd",
     "bus_leeg",
     "eind_gehoord",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
    ],
    "tas": [
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": ""
   },
@@ -165,14 +166,15 @@
     "brief_bezorgd",
     "bus_leeg",
     "eind_gehoord",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
    ],
    "tas": [
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": "dons.hub"
   },
@@ -184,7 +186,7 @@
     "bus_leeg",
     "eind_gehoord",
     "emmer_gehad",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
@@ -192,7 +194,8 @@
    "tas": [
     "emmer",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": "dons.hub"
   },
@@ -204,7 +207,7 @@
     "bus_leeg",
     "eind_gehoord",
     "emmer_gehad",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
@@ -212,19 +215,20 @@
    "tas": [
     "emmer",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": ""
   },
   {
-   "zet": "tik moestuin/boem",
+   "zet": "tik moestuin/ton",
    "vlaggen": [
     "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "eind_gehoord",
     "emmer_gehad",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
@@ -232,7 +236,8 @@
    "tas": [
     "emmer",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": "boem.hub"
   },
@@ -246,7 +251,7 @@
     "bus_leeg",
     "eind_gehoord",
     "emmer_gehad",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
@@ -254,7 +259,8 @@
    "tas": [
     "emmer_boem",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": ""
   },
@@ -268,7 +274,7 @@
     "bus_leeg",
     "eind_gehoord",
     "emmer_gehad",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
@@ -276,7 +282,8 @@
    "tas": [
     "emmer_boem",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": "hik.hub"
   },
@@ -292,7 +299,7 @@
     "emmer_gehad",
     "hik_mee",
     "hik_regel",
-    "muts_af",
+    "nies_bijna",
     "reiger_1",
     "reiger_2",
     "veer_gepakt"
@@ -300,7 +307,8 @@
    "tas": [
     "emmer_koor",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": ""
   },
@@ -318,7 +326,7 @@
     "hik_mee",
     "hik_regel",
     "hik_thuis",
-    "muts_af",
+    "nies_bijna",
     "piep_geland",
     "reiger_1",
     "reiger_2",
@@ -328,7 +336,8 @@
    "tas": [
     "emmer",
     "sleuteltje",
-    "steen_later"
+    "steen_later",
+    "veer"
    ],
    "gesprek": "koor.lied"
   },
@@ -346,8 +355,169 @@
     "hik_mee",
     "hik_regel",
     "hik_thuis",
-    "muts_af",
+    "nies_bijna",
     "piep_geland",
+    "reiger_1",
+    "reiger_2",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_later",
+    "veer"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik moeras/piep_zit",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
+    "reiger_1",
+    "reiger_2",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_later",
+    "veer"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat molenaar@molen",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
+    "reiger_1",
+    "reiger_2",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_later",
+    "veer"
+   ],
+   "gesprek": "molenaar.hub"
+  },
+  {
+   "zet": "kies molenaar.hub.nies",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "meel_gehad",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
+    "reiger_1",
+    "reiger_2",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "meel",
+    "sleuteltje",
+    "steen_later",
+    "veer"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "gebruik veer op moeras/hut",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "meel_gehad",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
+    "reiger_1",
+    "reiger_2",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "meel",
+    "sleuteltje",
+    "steen_later",
+    "veer"
+   ],
+   "gesprek": "nies.voor"
+  },
+  {
+   "zet": "kies nies.voor.tel",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "meel_gehad",
+    "muts_af",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
     "reiger_1",
     "reiger_2",
     "veer_gepakt",
@@ -370,6 +540,76 @@
     "boem_thuis",
     "brief_bezorgd",
     "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "klik_klaar",
+    "meel_gehad",
+    "muts_af",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
+    "reiger_1",
+    "reiger_2",
+    "rijm_goed",
+    "steen_erin",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_bericht"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "weg feest",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "eind_gehoord",
+    "emmer_gehad",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "klik_klaar",
+    "meel_gehad",
+    "muts_af",
+    "nies_bijna",
+    "piep_geland",
+    "proef_klaar",
+    "reiger_1",
+    "reiger_2",
+    "rijm_goed",
+    "steen_erin",
+    "veer_gepakt",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_bericht"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat flap@markt",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
     "dag_klaar",
     "eind_gehoord",
     "emmer_gehad",
@@ -377,8 +617,11 @@
     "hik_regel",
     "hik_thuis",
     "klik_klaar",
+    "meel_gehad",
     "muts_af",
+    "nies_bijna",
     "piep_geland",
+    "proef_klaar",
     "reiger_1",
     "reiger_2",
     "rijm_goed",
@@ -410,8 +653,11 @@
     "hik_regel",
     "hik_thuis",
     "klik_klaar",
+    "meel_gehad",
     "muts_af",
+    "nies_bijna",
     "piep_geland",
+    "proef_klaar",
     "reiger_1",
     "reiger_2",
     "rijm_goed",
@@ -444,8 +690,11 @@
     "hik_regel",
     "hik_thuis",
     "klik_klaar",
+    "meel_gehad",
     "muts_af",
+    "nies_bijna",
     "piep_geland",
+    "proef_klaar",
     "reiger_1",
     "reiger_2",
     "rijm_goed",
@@ -480,8 +729,11 @@
     "klik_klaar",
     "maan_gekozen",
     "maan_klaar",
+    "meel_gehad",
     "muts_af",
+    "nies_bijna",
     "piep_geland",
+    "proef_klaar",
     "reiger_1",
     "reiger_2",
     "rijm_goed",

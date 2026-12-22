@@ -33,10 +33,24 @@ static func platen() -> Dictionary:
 			for y in (4 if rand else 1): v.append({"x": x, "y": y, "z": z, "k": Palet.STEEN[1 if rand and y == 3 else 2 if rand else 3]})
 	uit["mee/blik"] = Art.bak(v)
 	for k in 3: uit["mee/klok/%d" % k] = _klok(k)
+	uit.merge(load("res://slee/krul_steil.gd").platen())                # Krul nadat zijn rollen eruit waaiden, en de drie rollen zelf
+	for k in 4: uit["rol/%d" % k] = _rol(k)
 	if FileAccess.file_exists("res://kern/figuren2.gd"):                  # het kuiken van aflevering 2: hij reist, met zijn rugzak
 		var f = load("res://kern/figuren2.gd")
 		for k in 2: uit["mee/kuiken/%d" % k] = f.kuiken_p({"beeld": k})
 	return uit
+
+## Een krulspeld die door de lucht tolt, in vier standen.
+static func _rol(k: int) -> Art.Plaat:
+	var t := Penseel.new(24, 24)
+	var r: Array = [Palet.ROZE, Palet.MINT][k % 2]
+	var u := Vector2.from_angle([0.2, 0.95, 1.75, 2.5][k])
+	var w := u.orthogonal()
+	var q := func(a: float, b: float) -> Array: return [12 + u.x * a + w.x * b, 12 + u.y * a + w.y * b]
+	t.st([q.call(-5, 0), q.call(5, 0)], 7.4, r, {"toon": 2, "bol": true})
+	for a: int in [-3, 0, 3]: t.st([q.call(a, -3), q.call(a, 3)], 1.2, [r[3]], {"lijn": false, "glad": true, "toon": 0})
+	t.ov(q.call(6, 0)[0], q.call(6, 0)[1], 2.6, 2.6, [r[0]], {"toon": 0, "glad": true})
+	return Spullen.mid(t)
 
 static func _pakje() -> Array:
 	var v: Array = []

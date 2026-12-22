@@ -510,6 +510,10 @@
     "licht": "dag"
    },
    {
+    "als": "rijm_gelezen",
+    "licht": "gloed_4"
+   },
+   {
     "jaar": "winter",
     "weer": "",
     "licht": "nacht",
@@ -601,11 +605,10 @@
     "zin": "Ik dobber niet. Ik droom dat ik vaar."
    },
    "openplek/stam": {
-    "als": [
-     "niet",
-     "zon_op"
-    ],
-    "zin": "Ik mis nog een sok! Hij hangt bij Brom aan de lijn."
+    "zin": "Eén sok van mij is nu een zeil. Kijk maar!"
+   },
+   "vijver/eend": {
+    "zin": "Kwak! Zag je mij duiken? Ik zag jou ook."
    },
    "openplek/ogen": {
     "als": [
@@ -653,7 +656,7 @@
    "ruine/draak": {
     "als": [
      "niet",
-     "stuk_klaar"
+     "draak_los"
     ],
     "zin": "Zzz. Boe. Zzz.",
     "derde_zin": "Die staart is over. Neem maar."
@@ -846,6 +849,8 @@
      "mand": [
       48,
       4,
+      0,
+      7,
       0
      ],
      "bij_mand": [
@@ -859,9 +864,9 @@
       1
      ],
      "gast2": [
-      36,
-      16,
-      0
+      83,
+      52,
+      3
      ],
      "kijk": [
       77,
@@ -1013,6 +1018,7 @@
       "x": 48,
       "z": 46,
       "d": 30,
+      "lampje": 26,
       "beeld": [
        "vlieg4#0",
        "vlieg4#1",
@@ -1132,6 +1138,7 @@
       "atlas": "dal4",
       "x": 52,
       "z": 59,
+      "lampje": 34,
       "beeld": [
        "botbord"
       ],
@@ -1362,21 +1369,21 @@
      {
       "id": "plas",
       "atlas": "afl4",
-      "x": 97,
-      "z": 70,
+      "x": 105.5,
+      "z": 74.5,
       "ver": true,
       "beeld": [
-       "plas#0",
-       "plas#1"
+       "plas_nacht#0",
+       "plas_nacht#1"
       ],
       "ms": 900,
       "lus": true,
-      "avond": "plas#0@avond",
+      "avond": "plas_nacht#0",
       "vlak": [
-       181,
-       268,
-       48,
-       23
+       178,
+       278,
+       52,
+       25
       ]
      },
      {
@@ -1439,6 +1446,7 @@
       "atlas": "afl4",
       "x": 102,
       "z": 54,
+      "lampje": 44,
       "beeld": [
        "sneeuwlantaarn"
       ],
@@ -1455,6 +1463,7 @@
       "atlas": "afl4",
       "x": 103,
       "z": 128,
+      "lampje": 46,
       "beeld": [
        "bank"
       ],
@@ -1521,6 +1530,7 @@
       "atlas": "afl4",
       "x": 77,
       "z": 21,
+      "lampje": 50,
       "beeld": [
        "waslijn"
       ],
@@ -1694,8 +1704,8 @@
        ]
       ],
       "atlas": "dal4",
-      "x": 54,
-      "z": 60,
+      "x": 63.5,
+      "z": 56.5,
       "y": 15,
       "d": 22,
       "beeld": [
@@ -1706,8 +1716,8 @@
       "ms": 380,
       "lus": true,
       "vlak": [
-       110,
-       197,
+       136,
+       203,
        18,
        24
       ]
@@ -1739,24 +1749,24 @@
       3
      ],
      "bij_waslijn": [
-      71,
-      45,
+      79.25,
+      44.75,
       2
      ],
      "bij_plas": [
-      90,
-      65,
+      97,
+      71,
       0
      ],
      "kijk": [
-      101,
-      92,
-      2
+      57.75,
+      106.25,
+      0
      ],
      "kijk_maatje": [
-      113,
-      112,
-      3
+      57.5,
+      118,
+      0
      ],
      "kar": [
       124,
@@ -1884,30 +1894,26 @@
       "zin": "Ik ben de maan. Ik lig even plat.",
       "doet": [
        {
-        "beeld": "plas#1",
-        "ms": 300
+        "deeltjes": "ster"
        },
        {
-        "beeld": "plas#0",
-        "ms": 300
+        "wacht": 500
        },
        {
-        "beeld": "plas#1",
-        "ms": 700
-       },
-       {
-        "beeld": "plas#0",
-        "ms": 100
+        "geluid": "tinkel"
        },
        {
         "deeltjes": "ster"
+       },
+       {
+        "wacht": 600
        }
       ],
       "vlak": [
-       181,
-       268,
-       48,
-       23
+       178,
+       278,
+       52,
+       25
       ]
      },
      {
@@ -1962,6 +1968,21 @@
       "beeld": [
        "bord#0"
       ]
+     },
+     {
+      "id": "nachtlicht",
+      "als": [
+       "niet",
+       "zon_op"
+      ],
+      "atlas": "afl4",
+      "x": 115.75,
+      "z": 119.25,
+      "lampje": 44,
+      "beeld": [
+       "sneeuwlantaarn"
+      ],
+      "avond": "sneeuwlantaarn@avond"
      }
     ],
     "staan": {
@@ -1991,8 +2012,8 @@
       1
      ],
      "bij_sla": [
-      127,
-      78,
+      114.75,
+      75.25,
       0
      ],
      "kijk": [
@@ -2071,6 +2092,30 @@
       ]
      },
      {
+      "id": "modder",
+      "atlas": "afl4",
+      "x": 65.5,
+      "z": 91,
+      "ver": true,
+      "lampje": 34,
+      "beeld": [
+       "modder_ijs#0",
+       "modder_ijs#1"
+      ],
+      "ms": 900,
+      "lus": true,
+      "avond": "modder_ijs#0"
+     },
+     {
+      "id": "slaapsteen",
+      "x": 75,
+      "z": 125.5,
+      "lampje": 30,
+      "beeld": [
+       "slaapsteen#0"
+      ]
+     },
+     {
       "id": "molshoop",
       "x": 134,
       "z": 82.5,
@@ -2112,6 +2157,7 @@
       "x": 71,
       "z": 65.5,
       "d": 30,
+      "lampje": 26,
       "beeld": [
        "vlieg4#0",
        "vlieg4#1",
@@ -2301,6 +2347,7 @@
       "x": 62,
       "z": 78,
       "d": 30,
+      "lampje": 26,
       "beeld": [
        "vlieg4#0",
        "vlieg4#1",
@@ -2458,20 +2505,136 @@
       ]
      },
      {
-      "id": "lichtbloemen",
+      "id": "gloed",
       "atlas": "afl4",
-      "x": -88.75,
-      "z": -21.25,
-      "d": 840,
+      "x": 0,
+      "z": 0,
+      "ver": true,
       "beeld": [
-       "leeg4"
-      ],
-      "vlak": [
-       0,
-       0,
-       0,
-       0
+       "gloed_ruine"
       ]
+     },
+     {
+      "id": "bloem",
+      "atlas": "slaap",
+      "x": 67.5,
+      "z": 61.5,
+      "d": 700,
+      "beeld": [
+       "vliegbloem#0"
+      ],
+      "avond": "vliegbloem#0"
+     },
+     {
+      "id": "bloem_links",
+      "atlas": "slaap",
+      "x": 58,
+      "z": 71,
+      "d": 700,
+      "beeld": [
+       "vliegbloem#0"
+      ],
+      "avond": "vliegbloem#0"
+     },
+     {
+      "id": "boterham",
+      "atlas": "slaap",
+      "x": 101,
+      "z": 122,
+      "beeld": [
+       "boterham#0"
+      ]
+     },
+     {
+      "id": "lichtbloem_1",
+      "atlas": "slaap",
+      "x": 64,
+      "z": 28,
+      "d": 40,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
+     },
+     {
+      "id": "lichtbloem_2",
+      "atlas": "slaap",
+      "x": 75.75,
+      "z": 20.25,
+      "d": 60,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
+     },
+     {
+      "id": "lichtbloem_3",
+      "atlas": "slaap",
+      "x": 28.25,
+      "z": -30.25,
+      "d": 150,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
+     },
+     {
+      "id": "lichtbloem_4",
+      "atlas": "slaap",
+      "x": -11.75,
+      "z": -2.25,
+      "d": 150,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
+     },
+     {
+      "id": "lichtbloem_5",
+      "atlas": "slaap",
+      "x": -13.25,
+      "z": 11.25,
+      "d": 150,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
+     },
+     {
+      "id": "lichtbloem_6",
+      "atlas": "slaap",
+      "x": -10.75,
+      "z": 26.75,
+      "d": 140,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
+     },
+     {
+      "id": "lichtbloem_7",
+      "atlas": "slaap",
+      "x": 44.75,
+      "z": 97.25,
+      "d": 60,
+      "ms": 420,
+      "beeld": [
+       "lichtbloem#0",
+       "lichtbloem#1"
+      ],
+      "avond": "lichtbloem#0"
      }
     ],
     "staan": {
@@ -2498,6 +2661,16 @@
      "gast2": [
       71.5,
       75,
+      0
+     ],
+     "blaas": [
+      71.5,
+      75,
+      3
+     ],
+     "deur": [
+      72,
+      50,
       0
      ]
     },
@@ -2564,11 +2737,17 @@
         "geluid": "snuif"
        },
        {
+        "lampje": 40
+       },
+       {
         "beeld": "draak_op#3",
         "ms": 1100
        },
        {
-        "deeltjes": "blad"
+        "deeltjes": "ster"
+       },
+       {
+        "lampje": 0
        },
        {
         "beeld": "draak_op#0",
@@ -2699,6 +2878,21 @@
       ]
      },
      {
+      "id": "stationsbord",
+      "x": 98,
+      "z": 47,
+      "beeld": [
+       "kermisbord#0"
+      ],
+      "avond": "kermisbord#0@avond",
+      "vlak": [
+       208,
+       204,
+       32,
+       68
+      ]
+     },
+     {
       "id": "reiskaart",
       "atlas": "afl4",
       "x": -0.75,
@@ -2715,6 +2909,18 @@
       ]
      }
     ],
+    "staan": {
+     "speler": [
+      118.5,
+      103.5,
+      0
+     ],
+     "maatje": [
+      109,
+      115,
+      0
+     ]
+    },
     "grapjes": [
      {
       "id": "reiskaart",
@@ -2837,22 +3043,24 @@
      {
       "id": "kijkrond",
       "atlas": "kijkrond",
-      "x": -38,
-      "z": -38,
+      "x": -41.5,
+      "z": -22,
       "d": 2000,
       "beeld": [
-       "leeg4"
-      ]
+       "sterren#0"
+      ],
+      "avond": "sterren#0"
      },
      {
       "id": "kijkrand",
       "atlas": "kijkrond",
-      "x": -38,
-      "z": -38,
+      "x": -41.5,
+      "z": -22,
       "d": 2001,
       "beeld": [
-       "leeg4"
-      ]
+       "rand"
+      ],
+      "avond": "rand"
      },
      {
       "id": "sporen",
@@ -2942,6 +3150,25 @@
      }
     ]
    },
+   "strand": {
+    "dingen": [
+     {
+      "id": "nachtlicht",
+      "als": [
+       "niet",
+       "zon_op"
+      ],
+      "atlas": "afl4",
+      "x": 132,
+      "z": 97,
+      "lampje": 44,
+      "beeld": [
+       "sneeuwlantaarn"
+      ],
+      "avond": "sneeuwlantaarn@avond"
+     }
+    ]
+   },
    "vijver": {
     "dingen": [
      {
@@ -3028,6 +3255,7 @@
       "x": 76,
       "z": 100,
       "d": 30,
+      "lampje": 26,
       "beeld": [
        "vlieg4#0",
        "vlieg4#1",
@@ -3098,6 +3326,13 @@
      "bij_de_paal",
      "achter_bord"
     ],
+    "staan": {
+     "aan_de_rand": [
+      22,
+      94,
+      0
+     ]
+    },
     "dingen": [
      {
       "id": "molspoor",
@@ -3129,12 +3364,12 @@
      },
      {
       "id": "poot",
-      "atlas": "afl4",
+      "atlas": "slaap",
       "x": 117,
       "z": 71,
       "d": 1,
       "beeld": [
-       "leeg4"
+       "poot_leeg"
       ],
       "vlak": [
        227,
@@ -3218,6 +3453,7 @@
       "z": 64,
       "y": 8,
       "d": 10,
+      "lampje": 30,
       "beeld": [
        "zonpotje"
       ],
@@ -3296,6 +3532,7 @@
       "atlas": "dal4",
       "x": 124,
       "z": 67,
+      "lampje": 32,
       "beeld": [
        "lantaarntje"
       ],
@@ -3406,7 +3643,7 @@
       "ding": "klompje",
       "als": [
        "en",
-       "regel_gekozen",
+       "regel_ziet",
        [
         "dal",
         "bord4",
@@ -3682,7 +3919,7 @@
      "a4_ding_vos_1",
      "komma",
      "neutraal",
-     "Hij heeft één oog. Daar kijkt hij heel lief mee."
+     "Hij heeft één oog. Van wie is hij? Volg de grote poten."
     ]
    ],
    "pak": [
@@ -3769,7 +4006,7 @@
      "a4_ding_steen_later_1",
      "komma",
      "neutraal",
-     "Later. Dit woord hoorde er niet. Waar hoort het wel?"
+     "Later. Dit woord gaat mee naar huis. Op onze plank."
     ]
    ]
   },
@@ -3798,10 +4035,10 @@
    "plaat": "sleutel_klein",
    "kijk": [
     [
-     "a2_ding_sleuteltje_1",
+     "a4_ding_sleuteltje_1",
      "komma",
      "neutraal",
-     "Het past nergens op. Ik pas het toch overal."
+     "Het past nergens op. Ik bewaar het voor later."
     ]
    ]
   }
@@ -3827,9 +4064,14 @@
    "staplek": "gast2",
    "gesprek": "tuur_wagon",
    "als": [
-    "niet",
-    "begin_klaar"
-   ]
+    "en",
+    "tuur_er",
+    [
+     "niet",
+     "begin_klaar"
+    ]
+   ],
+   "lamp": true
   },
   {
    "figuur": "uil",
@@ -3925,7 +4167,7 @@
    "plek": "wagon",
    "staplek": "gast2",
    "gesprek": "kluit",
-   "als": "wakker_gezien"
+   "als": "slot_klaar"
   },
   {
    "figuur": "wasbeer",
@@ -4039,8 +4281,15 @@
    "houding": "zit",
    "gesprek": "dons",
    "als": [
-    "niet",
-    "zon_op"
+    "en",
+    [
+     "niet",
+     "markt_wakker"
+    ],
+    [
+     "niet",
+     "wakker_gezien"
+    ]
    ],
    "slaapt": "droom_maan"
   },
@@ -4137,8 +4386,15 @@
      "flap"
     ],
     [
-     "niet",
-     "zon_op"
+     "en",
+     [
+      "niet",
+      "markt_wakker"
+     ],
+     [
+      "niet",
+      "wakker_gezien"
+     ]
     ]
    ],
    "slaapt": "droom_brief"
@@ -4275,8 +4531,15 @@
      "roest"
     ],
     [
-     "niet",
-     "zon_op"
+     "en",
+     [
+      "niet",
+      "markt_wakker"
+     ],
+     [
+      "niet",
+      "wakker_gezien"
+     ]
     ]
    ],
    "slaapt": "droom_vis"
@@ -4597,6 +4860,19 @@
    "figuur": "draak",
    "plek": "ruine",
    "staplek": "gast2",
+   "als": [
+    "en",
+    "draak_los",
+    [
+     "niet",
+     "stuk_klaar"
+    ]
+   ]
+  },
+  {
+   "figuur": "draak",
+   "plek": "ruine",
+   "staplek": "gast2",
    "gesprek": "draak",
    "als": [
     "en",
@@ -4759,6 +5035,40 @@
    "stuk": "tak"
   },
   {
+   "figuur": "olifant",
+   "plek": "station",
+   "als": [
+    "en",
+    [
+     "dal",
+     "baan",
+     "sjouwer"
+    ],
+    [
+     "niet",
+     "wakker_gezien"
+    ]
+   ],
+   "stuk": "stoel"
+  },
+  {
+   "figuur": "olifant",
+   "plek": "station",
+   "als": [
+    "en",
+    [
+     "dal",
+     "baan",
+     "ballon"
+    ],
+    [
+     "niet",
+     "wakker_gezien"
+    ]
+   ],
+   "stuk": "ballonnen"
+  },
+  {
    "figuur": "leeuw",
    "als": [
     "en",
@@ -4814,7 +5124,7 @@
  ],
  "gesprekken": {
   "begin": {
-   "met": "uil",
+   "met": "komma",
    "start": [
     {
      "naar": "nacht"
@@ -4906,16 +5216,8 @@
      "naar": "einde"
     },
     "wakker": {
+     "naar": "buiten",
      "dan": [
-      [
-       "kleed",
-       "lantaarn",
-       "aan"
-      ],
-      [
-       "zet",
-       "begin_klaar"
-      ],
       [
        "geluid",
        "gaap"
@@ -4937,28 +5239,58 @@
        "loop",
        "speler",
        "speler"
+      ]
+     ]
+    },
+    "buiten": {
+     "naar": "lamp",
+     "dan": [
+      [
+       "zet",
+       "tuur_er"
+      ],
+      [
+       "loop",
+       "uil",
+       "gast2",
+       "aan_de_rand"
       ],
       [
        "zeg",
        [
-        "a4_begin_wakker_2",
+        "a4_begin_buiten_1",
         "uil",
         "sip",
-        "De zon komt niet. En iedereen loopt te slapen."
-       ],
-       [
-        "a4_begin_wakker_3",
-        "uil",
-        "neutraal",
-        "Ik ben Tuur. Kom naar mijn kijker, boven het kasteel."
+        "Ik ben Tuur. De zon komt niet. En iedereen loopt te slapen."
        ]
+      ]
+     ]
+    },
+    "lamp": {
+     "naar": "einde",
+     "zeg": [
+      [
+       "a4_begin_lamp_1",
+       "uil",
+       "neutraal",
+       "Hier, een lamp. Kom naar mijn kijker, boven het kasteel."
+      ]
+     ],
+     "dan": [
+      [
+       "kleed",
+       "lantaarn",
+       "aan"
+      ],
+      [
+       "zet",
+       "begin_klaar"
       ],
       [
        "geluid",
        "tinkel"
       ]
-     ],
-     "naar": "einde"
+     ]
     }
    }
   },
@@ -5036,7 +5368,7 @@
          [
           "a4_tuur_wagon_hub_dag_1",
           "uil",
-          "neutraal",
+          "slaap",
           "Tot bo… zzz. Boven."
          ]
         ]
@@ -5357,7 +5689,7 @@
         [
          "a4_tuur_weer_nieuw_1",
          "uil",
-         "neutraal",
+         "slaap",
          "Daar ben je. Ik deed geen oog… zzz. Dicht."
         ]
        ],
@@ -5397,11 +5729,145 @@
         [
          "a4_tuur_weer_dag_1",
          "uil",
-         "blij",
+         "slaap",
          "De zon is binnen. Nu mag ik naar… zzz. Bed."
         ]
        ]
       }
+     ],
+     "dan": [
+      [
+       "als",
+       [
+        "of",
+        [
+         "heeft",
+         "tandwiel"
+        ],
+        [
+         "heeft",
+         "touw"
+        ],
+        [
+         "heeft",
+         "glas"
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_tuur_weer_1",
+          "uil",
+          "blij",
+          "Je hebt iets van de kijker! Kijk eens in de tas."
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "en",
+        "tuur_verteld",
+        [
+         "niet",
+         [
+          "en",
+          "wiel_erin",
+          "touw_erin",
+          "glas_erin"
+         ]
+        ],
+        [
+         "niet",
+         [
+          "of",
+          [
+           "heeft",
+           "tandwiel"
+          ],
+          [
+           "heeft",
+           "touw"
+          ],
+          [
+           "heeft",
+           "glas"
+          ]
+         ]
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_tuur_weer_2",
+          "uil",
+          "neutraal",
+          "Volg de sporen. Aan het eind slaapt er iemand."
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "en",
+        "zon_gezien",
+        [
+         "niet",
+         "klein_weg"
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_tuur_weer_3",
+          "uil",
+          "neutraal",
+          "Zoek het woord binnen. Volg de kleine sporen."
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "heeft",
+        "steen_binnen"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_tuur_weer_4",
+          "uil",
+          "blij",
+          "Jij hebt het goede woord! Kijk eens in de tas."
+         ]
+        ]
+       ]
+      ],
+      [
+       "als",
+       [
+        "heeft",
+        "kussen"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_tuur_weer_5",
+          "uil",
+          "neutraal",
+          "Ruik ik mijn kussen? Kijk eens in de tas."
+         ]
+        ]
+       ]
+      ]
      ]
     },
     "hub": {
@@ -5463,7 +5929,7 @@
          [
           "a4_tuur_hub_regel_3",
           "uil",
-          "neutraal",
+          "slaap",
           "Een slaper doet wat hij hoort. Dat is han… zzz. Handig."
          ]
         ]
@@ -5488,7 +5954,7 @@
          [
           "a4_tuur_hub_tel_1",
           "uil",
-          "neutraal",
+          "slaap",
           "Ik tel de sterren. Bij elf val ik in… slaap. Twaalf."
          ],
          [
@@ -5784,6 +6250,10 @@
   },
   "kijken": {
    "met": "uil",
+   "helder": [
+    "kijkrond",
+    "kijkrand"
+   ],
    "start": [
     {
      "als": "ster_gekozen",
@@ -5853,6 +6323,19 @@
     "sterren": {
      "naar": "kies",
      "dan": [
+      [
+       "toon",
+       "kijkrand",
+       [
+        {
+         "geluid": "glas"
+        },
+        {
+         "beeld": "rand",
+         "ms": 20
+        }
+       ]
+      ],
       [
        "toon",
        "kijkrond",
@@ -6113,6 +6596,16 @@
      "dan": [
       [
        "toon",
+       "kijkrand",
+       [
+        {
+         "beeld": "rand",
+         "ms": 20
+        }
+       ]
+      ],
+      [
+       "toon",
        "kijkrond",
        [
         {
@@ -6202,6 +6695,10 @@
   },
   "rijm": {
    "met": "uil",
+   "helder": [
+    "kijkrond",
+    "kijkrand"
+   ],
    "start": [
     {
      "als": "rijm_gelezen",
@@ -6214,14 +6711,6 @@
    "knopen": {
     "lees": {
      "naar": "klop",
-     "zeg": [
-      [
-       "a4_rijm_lees_1",
-       "uil",
-       "neutraal",
-       "Lees maar. Hardop. Door de lijn hoort het hele dal je."
-      ]
-     ],
      "dan": [
       [
        "lees",
@@ -6235,6 +6724,16 @@
       [
        "wacht",
        1200
+      ],
+      [
+       "toon",
+       "kijkrand",
+       [
+        {
+         "beeld": "rand",
+         "ms": 20
+        }
+       ]
       ],
       [
        "geluid",
@@ -6281,12 +6780,6 @@
         "komma",
         "schrik",
         "Er klopt iemand. Op de lucht."
-       ],
-       [
-        "a4_rijm_klop_2",
-        "uil",
-        "neutraal",
-        "Dat is hij. Zeg jij het maar. Ik durf niet meer."
        ]
       ],
       [
@@ -6299,6 +6792,10 @@
      "naar": "einde",
      "dan": [
       [
+       "doek",
+       "wit"
+      ],
+      [
        "ga",
        "ruine",
        "speler"
@@ -6310,6 +6807,13 @@
   "beerwiel": {
    "met": "beerwiel",
    "start": [
+    {
+     "als": [
+      "heeft",
+      "vos"
+     ],
+     "naar": "tas"
+    },
     {
      "eens": true,
      "naar": "loopt"
@@ -6325,11 +6829,34 @@
     }
    ],
    "knopen": {
-    "loopt": {
+    "tas": {
      "naar": "hub",
      "zeg": [
       [
        "a4_beerwiel_loopt_1",
+       "beerwiel",
+       "slaap",
+       "Lig je goed, Vos? Jij bent hard vannacht."
+      ],
+      [
+       "a4_beerwiel_tas_2",
+       "komma",
+       "neutraal",
+       "Dat is een wiel met tanden."
+      ],
+      [
+       "a4_brom_tas",
+       "komma",
+       "neutraal",
+       "Kijk eens in de tas! Daar zit de echte Vos."
+      ]
+     ]
+    },
+    "loopt": {
+     "naar": "hub",
+     "zeg": [
+      [
+       "a4_beerwiel_loopt_3",
        "beerwiel",
        "slaap",
        "Lig je goed, Vos? Jij bent hard vannacht."
@@ -6372,19 +6899,44 @@
          "a4_beerwiel_hub_vos_1",
          "beerwiel",
          "slaap",
-         "Jawel. Hij is rond en hij prikt. Dat is nieuw."
+         "Jawel. Hij is rond en hij prikt. Hij is gegroeid."
         ],
         [
          "a4_beer_hub_vos_2",
          "komma",
          "neutraal",
          "Praten helpt niet. Hij wil zijn echte Vos."
-        ],
+        ]
+       ],
+       "dan": [
         [
-         "a4_beer_hub_vos_3",
-         "komma",
-         "neutraal",
-         "Hij liep door de sneeuw. Volg de grote poten maar."
+         "als",
+         [
+          "heeft",
+          "vos"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a4_brom_tas",
+            "komma",
+            "neutraal",
+            "Kijk eens in de tas! Daar zit de echte Vos."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a4_beer_hub_vos_3",
+            "komma",
+            "neutraal",
+            "Hij liep door de sneeuw. Volg de grote poten maar."
+           ]
+          ]
+         ]
         ]
        ]
       },
@@ -6982,10 +7534,10 @@
      "naar": "hub",
      "zeg": [
       [
-       "a4_dons_maan",
+       "a4_dons_weer_1",
        "dons",
        "slaap",
-       "Ik breng de maan naar school. Hij zit in de pan."
+       "Niet dringen, kuiken. De maan gaat eerst."
       ]
      ]
     },
@@ -7324,10 +7876,10 @@
      "naar": "hub",
      "zeg": [
       [
-       "a4_flap_post",
+       "a4_flap_weer_1",
        "flap",
        "slaap",
-       "Post, post… zzz."
+       "Nog één brief. Dan mag ik… zzz. Nog één."
       ]
      ]
     },
@@ -7554,7 +8106,7 @@
        "a4_roest_kade_1",
        "roest",
        "slaap",
-       "Ik vaar. Over de kade. De zee is wit vannacht."
+       "Ik vaar. Over de kade. De golven slapen ook."
       ]
      ]
     },
@@ -7742,9 +8294,33 @@
      "naar": "dag",
      "dan": [
       [
+       "doek",
+       "wit"
+      ],
+      [
        "foto",
        1,
        "lucht"
+      ],
+      [
+       "doek",
+       "open"
+      ],
+      [
+       "wacht",
+       500
+      ],
+      [
+       "geluid",
+       "gloed_4"
+      ],
+      [
+       "licht",
+       "dag"
+      ],
+      [
+       "wacht",
+       2700
       ]
      ]
     },
@@ -7757,6 +8333,10 @@
       [
        "geluid",
        "vogel_2"
+      ],
+      [
+       "wacht",
+       900
       ],
       [
        "zeg",
@@ -7780,47 +8360,161 @@
       ],
       [
        "gesprek",
-       "slot",
-       "markt"
+       "wekken"
       ]
      ],
      "naar": "einde"
     },
-    "markt": {
-     "zeg": [
+    "huis": {
+     "naar": "einde",
+     "dan": [
       [
-       "a4_slot_markt_1",
-       "dons",
-       "blij",
-       "Dag kuiken. Wat is het licht! Wat doet die pan hier?"
+       "wacht",
+       900
       ],
-      {
-       "per": "tweede",
-       "flap": [
-        [
-         "a4_slot_markt_flap_1",
-         "flap",
-         "blij",
-         "Wakker! Ik heb een tak! Voor wie is de tak?"
-        ]
-       ],
-       "roest": [
-        [
-         "a4_slot_markt_roest_1",
-         "roest",
-         "neutraal",
-         "Ahoi. Ik lig in een kar. Dat was een rare reis."
-        ]
-       ]
-      },
       [
-       "a4_slot_markt_2",
-       "komma",
-       "neutraal",
-       "Niemand vraagt iets. Dan zeg ik ook niets."
+       "zeg",
+       {
+        "per": "droom",
+        "bol": [
+         [
+          "a4_slot_huis_bol_1",
+          "bol",
+          "blij",
+          "Ik lag in de mand. Tussen het brood. Het lag goed."
+         ]
+        ],
+        "knol": [
+         [
+          "a4_slot_huis_knol_1",
+          "knol",
+          "blij",
+          "Ik heb geslapen. Tien uur lang. Ik telde mee."
+         ]
+        ]
+       }
+      ],
+      [
+       "gesprek",
+       "slot",
+       "gezien"
+      ]
+     ]
+    },
+    "gezien": {
+     "naar": "einde",
+     "dan": [
+      [
+       "zet",
+       "wakker_gezien"
+      ],
+      [
+       "ga",
+       "ruine",
+       "speler",
+       "nacht"
+      ]
+     ]
+    }
+   }
+  },
+  "wekken": {
+   "met": "dons",
+   "start": [
+    {
+     "naar": "slapen"
+    }
+   ],
+   "knopen": {
+    "slapen": {
+     "dan": [
+      [
+       "wacht",
+       900
+      ],
+      [
+       "zeg",
+       [
+        "a4_slot_markt_3",
+        "komma",
+        "neutraal",
+        "Nu mag het wel. Maak ze maar wakker."
+       ]
       ]
      ],
+     "kies": [
+      {
+       "id": "morgen",
+       "zin": [
+        "a4_wekken_slapen_k_morgen",
+        "Doe je ogen maar open, het is dag!"
+       ],
+       "naar": "op"
+      },
+      {
+       "id": "zon",
+       "zin": [
+        "a4_slot_markt_k_zon",
+        "Word maar wakker, de zon is er!"
+       ],
+       "naar": "op"
+      }
+     ]
+    },
+    "op": {
      "dan": [
+      [
+       "zet",
+       "markt_wakker"
+      ],
+      [
+       "geluid",
+       "vogel_1"
+      ],
+      [
+       "doe",
+       "dons",
+       "blij",
+       900
+      ],
+      [
+       "wacht",
+       500
+      ],
+      [
+       "zeg",
+       [
+        "a4_slot_markt_1",
+        "dons",
+        "blij",
+        "Dag kuiken. Wat is het licht! Wat doet die pan hier?"
+       ],
+       {
+        "per": "tweede",
+        "flap": [
+         [
+          "a4_slot_markt_flap_1",
+          "flap",
+          "blij",
+          "Wakker! Ik heb een tak! Voor wie is de tak?"
+         ]
+        ],
+        "roest": [
+         [
+          "a4_slot_markt_roest_1",
+          "roest",
+          "neutraal",
+          "Ahoi. Ik lig in een kar. Dat was een rare reis."
+         ]
+        ]
+       },
+       [
+        "a4_slot_markt_2",
+        "komma",
+        "neutraal",
+        "Niemand vraagt iets. Dan zeg ik ook niets."
+       ]
+      ],
       [
        "als",
        [
@@ -7850,45 +8544,6 @@
       ]
      ],
      "naar": "einde"
-    },
-    "huis": {
-     "naar": "gezien",
-     "zeg": [
-      {
-       "per": "droom",
-       "bol": [
-        [
-         "a4_slot_huis_bol_1",
-         "bol",
-         "blij",
-         "Ik lag in de mand. Tussen het brood. Het lag goed."
-        ]
-       ],
-       "knol": [
-        [
-         "a4_slot_huis_knol_1",
-         "knol",
-         "blij",
-         "Ik heb geslapen. Tien uur lang. Ik telde mee."
-        ]
-       ]
-      }
-     ]
-    },
-    "gezien": {
-     "naar": "einde",
-     "dan": [
-      [
-       "zet",
-       "wakker_gezien"
-      ],
-      [
-       "ga",
-       "ruine",
-       "speler",
-       "nacht"
-      ]
-     ]
     }
    }
   },
@@ -7909,53 +8564,85 @@
    ],
    "knopen": {
     "wakker": {
+     "naar": "vraag",
+     "dan": [
+      [
+       "wacht",
+       1100
+      ],
+      [
+       "zeg",
+       [
+        "a4_ochtend_wakker_1",
+        "beer",
+        "blij",
+        "Ik heb geslapen! Ik was er zelf niet bij."
+       ],
+       {
+        "per": "dal.ster",
+        "sok": [
+         [
+          "a4_ochtend_wakker_sok_1",
+          "beer",
+          "neutraal",
+          "Ik zag een sok aan de lucht. Met vleugels. Ik droomde dus."
+         ]
+        ],
+        "pan": [
+         [
+          "a4_ochtend_wakker_pan_1",
+          "beer",
+          "neutraal",
+          "Ik zag een pan aan de lucht. Hij danste. Ik droomde dus."
+         ]
+        ],
+        "oma": [
+         [
+          "a4_ochtend_wakker_oma_1",
+          "beer",
+          "neutraal",
+          "Ik zag een oma aan de lucht. Met hoed. Ik droomde dus."
+         ]
+        ]
+       },
+       [
+        "a4_ochtend_wakker_2",
+        "komma",
+        "neutraal",
+        "Nee. Dat was echt. Dat hebben wij gedaan."
+       ],
+       [
+        "a4_ochtend_wakker_3",
+        "beer",
+        "neutraal",
+        "Nu wil ik een verhaal. Eén met een eind."
+       ]
+      ]
+     ]
+    },
+    "vraag": {
+     "kies": [
+      {
+       "id": "lees",
+       "zin": [
+        "a4_ochtend_vraag_k_lees",
+        "Dan lees ik je er een voor!"
+       ],
+       "naar": "stuk"
+      },
+      {
+       "id": "krul",
+       "zin": [
+        "a4_ochtend_vraag_k_krul",
+        "Krul, weet jij een goed verhaal?"
+       ],
+       "naar": "stuk"
+      }
+     ]
+    },
+    "stuk": {
      "naar": "rol",
      "zeg": [
-      [
-       "a4_ochtend_wakker_1",
-       "beer",
-       "blij",
-       "Ik heb geslapen! Ik was er zelf niet bij."
-      ],
-      {
-       "per": "dal.ster",
-       "sok": [
-        [
-         "a4_ochtend_wakker_sok_1",
-         "beer",
-         "neutraal",
-         "Ik zag een sok aan de lucht. Met vleugels. Ik droomde dus."
-        ]
-       ],
-       "pan": [
-        [
-         "a4_ochtend_wakker_pan_1",
-         "beer",
-         "neutraal",
-         "Ik zag een pan aan de lucht. Hij danste. Ik droomde dus."
-        ]
-       ],
-       "oma": [
-        [
-         "a4_ochtend_wakker_oma_1",
-         "beer",
-         "neutraal",
-         "Ik zag een oma aan de lucht. Met hoed. Ik droomde dus."
-        ]
-       ]
-      },
-      [
-       "a4_ochtend_wakker_2",
-       "komma",
-       "neutraal",
-       "Nee. Dat was echt. Dat hebben wij gedaan."
-      ],
-      [
-       "a4_ochtend_wakker_3",
-       "beer",
-       "neutraal",
-       "Nu wil ik een verhaal. Eén met een eind."
-      ],
       [
        "a4_ochtend_wakker_4",
        "leeuw",
@@ -8020,7 +8707,7 @@
        "id": "olifant",
        "zin": [
         "a4_ochtend_rol_k_olifant",
-        "Ebbe mag de koning zijn."
+        "Zet Ebbe maar op de troon."
        ],
        "dan": [
         [
@@ -8302,21 +8989,57 @@
      ]
     },
     "komt": {
-     "naar": "klaar",
+     "naar": "einde",
      "dan": [
+      [
+       "zet",
+       "draak_los"
+      ],
       [
        "toon",
        "deur",
        [
         {
          "geluid": "deur"
+        },
+        {
+         "beeld": "deur#1",
+         "ms": 420
+        },
+        {
+         "geluid": "deur"
+        },
+        {
+         "beeld": "deur#2",
+         "ms": 420
+        },
+        {
+         "geluid": "deur"
+        },
+        {
+         "beeld": "deur#3",
+         "ms": 300
         }
        ]
       ],
       [
        "loop",
        "draak",
-       "gast2"
+       "gast2",
+       "deur"
+      ],
+      [
+       "toon",
+       "deur",
+       [
+        {
+         "geluid": "deur_dicht"
+        },
+        {
+         "beeld": "deur#0",
+         "ms": 100
+        }
+       ]
       ],
       [
        "als",
@@ -8327,14 +9050,213 @@
        ],
        [
         [
-         "doe",
-         "draak",
-         "blaast",
-         900
+         "zeg",
+         [
+          "a4_ochtend_komt_7",
+          "komma",
+          "neutraal",
+          "De zon doet even een oog dicht. Dan zie je het goed."
+         ]
+        ],
+        [
+         "licht",
+         "avond"
+        ],
+        [
+         "wacht",
+         1100
         ],
         [
          "geluid",
          "blaas_bloem"
+        ],
+        [
+         "doe",
+         "draak",
+         "blaast",
+         2400
+        ],
+        [
+         "toon",
+         "bloem",
+         [
+          {
+           "beeld": "vliegbloem#0",
+           "ms": 150
+          },
+          {
+           "beeld": "vliegbloem#1",
+           "ms": 150
+          },
+          {
+           "schuif": [
+            6,
+            -32
+           ],
+           "ms": 480
+          },
+          {
+           "beeld": "vliegbloem#0",
+           "ms": 40
+          },
+          {
+           "schuif": [
+            54,
+            -14
+           ],
+           "ms": 560
+          },
+          {
+           "weg": true
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_1",
+         [
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 90
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_2",
+         [
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 90
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_3",
+         [
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 90
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_4",
+         [
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 90
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_5",
+         [
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 90
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_6",
+         [
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 90
+          }
+         ]
+        ],
+        [
+         "toon",
+         "lichtbloem_7",
+         [
+          {
+           "geluid": "ster"
+          },
+          {
+           "beeld": "lichtbloem_dicht",
+           "ms": 110
+          },
+          {
+           "beeld": "lichtbloem_half",
+           "ms": 130
+          },
+          {
+           "beeld": "lichtbloem#0",
+           "ms": 400
+          }
+         ]
         ],
         [
          "zeg",
@@ -8344,6 +9266,10 @@
           "neutraal",
           "Ik blaas geen vuur. Ik blaas lichtjes. Dat is zachter."
          ]
+        ],
+        [
+         "licht",
+         "dag"
         ]
        ]
       ],
@@ -8356,14 +9282,165 @@
        ],
        [
         [
-         "doe",
+         "zeg",
+         [
+          "a4_ochtend_komt_8",
+          "beer",
+          "neutraal",
+          "Ik heb een boterham mee. Hij is wit en koud."
+         ]
+        ],
+        [
+         "toon",
+         "boterham",
+         [
+          {
+           "geluid": "plop"
+          },
+          {
+           "beeld": "boterham#0",
+           "ms": 40
+          },
+          {
+           "hop": 6
+          },
+          {
+           "wacht": 500
+          }
+         ]
+        ],
+        [
+         "loop",
          "draak",
-         "blaast",
-         900
+         "blaas"
         ],
         [
          "geluid",
          "blaas_bloem"
+        ],
+        [
+         "doe",
+         "draak",
+         "blaast",
+         2400
+        ],
+        [
+         "toon",
+         "bloem_links",
+         [
+          {
+           "beeld": "vliegbloem#0",
+           "ms": 150
+          },
+          {
+           "beeld": "vliegbloem#1",
+           "ms": 150
+          },
+          {
+           "schuif": [
+            -38,
+            20
+           ],
+           "ms": 460
+          },
+          {
+           "beeld": "vliegbloem#0",
+           "ms": 40
+          },
+          {
+           "schuif": [
+            22,
+            58
+           ],
+           "ms": 560
+          },
+          {
+           "weg": true
+          }
+         ]
+        ],
+        [
+         "toon",
+         "boterham",
+         [
+          {
+           "geluid": "gloed_1"
+          },
+          {
+           "beeld": "boterham#1",
+           "ms": 480
+          },
+          {
+           "beeld": "boterham#2",
+           "ms": 480
+          },
+          {
+           "geluid": "stoom"
+          },
+          {
+           "beeld": "boterham#3",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#4",
+           "ms": 300
+          }
+         ]
+        ],
+        [
+         "toon",
+         "boterham",
+         [
+          {
+           "mee": true
+          },
+          {
+           "beeld": "boterham#3",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#4",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#3",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#4",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#3",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#4",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#3",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#4",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#3",
+           "ms": 300
+          },
+          {
+           "beeld": "boterham#4",
+           "ms": 300
+          }
+         ]
+        ],
+        [
+         "doe",
+         "beer",
+         "blij",
+         900
         ],
         [
          "zeg",
@@ -8385,14 +9462,115 @@
        ],
        [
         [
-         "doe",
+         "loop",
          "draak",
-         "blaast",
-         900
+         "blaas"
         ],
         [
          "geluid",
          "blaas_bloem"
+        ],
+        [
+         "doe",
+         "draak",
+         "blaast",
+         2400
+        ],
+        [
+         "toon",
+         "bloem_links",
+         [
+          {
+           "beeld": "vliegbloem#0",
+           "ms": 150
+          },
+          {
+           "beeld": "vliegbloem#1",
+           "ms": 150
+          },
+          {
+           "schuif": [
+            -10,
+            -30
+           ],
+           "ms": 460
+          },
+          {
+           "beeld": "vliegbloem#0",
+           "ms": 40
+          },
+          {
+           "schuif": [
+            28,
+            -26
+           ],
+           "ms": 500
+          },
+          {
+           "weg": true
+          }
+         ]
+        ],
+        [
+         "toon",
+         "rek_droog",
+         [
+          {
+           "geluid": "windvlaag"
+          },
+          {
+           "beeld": "rek_waai#0",
+           "ms": 170
+          },
+          {
+           "beeld": "rek_waai#1",
+           "ms": 170
+          },
+          {
+           "beeld": "rek_waai#2",
+           "ms": 170
+          },
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "rek_waai#3",
+           "ms": 210
+          },
+          {
+           "beeld": "rek_waai#4",
+           "ms": 210
+          },
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "rek_waai#5",
+           "ms": 210
+          },
+          {
+           "beeld": "rek_waai#6",
+           "ms": 210
+          },
+          {
+           "geluid": "tinkel"
+          },
+          {
+           "beeld": "rek_waai#7",
+           "ms": 210
+          },
+          {
+           "beeld": "rek_waai#8",
+           "ms": 260
+          },
+          {
+           "geluid": "ster"
+          },
+          {
+           "beeld": "rek_droog#0",
+           "ms": 300
+          }
+         ]
         ],
         [
          "zeg",
@@ -8425,6 +9603,11 @@
         "neutraal",
         "Brom bleef wakker tot het uit was. Dat is een goed stuk."
        ]
+      ],
+      [
+       "gesprek",
+       "ochtend",
+       "klaar"
       ]
      ]
     },
@@ -8458,7 +9641,7 @@
        "a4_draak_nog",
        "draak",
        "neutraal",
-       "Ik ben er nog. Dat is nieuw voor een draak."
+       "Ik ben er nog. Dat staat in geen enkel verhaal."
       ],
       {
        "per": "dal.eind",
@@ -8493,7 +9676,7 @@
        "id": "bloem",
        "zin": [
         "a4_draak_hub_k_bloem",
-        "{draak}, blaas eens een bloem!"
+        "Blaas eens een bloem voor mij, {draak}!"
        ],
        "dan": [
         [
@@ -8570,13 +9753,7 @@
         "a4_thuis_plank_2",
         "komma",
         "neutraal",
-        "Het krasje blijft. Dat legde hij neer voor de steen."
-       ],
-       [
-        "a4_thuis_plank_3",
-        "komma",
-        "neutraal",
-        "En de steen gaf hij zelf terug. In zijn slaap."
+        "Hij nam de steen. Hij gaf er een krasje voor."
        ],
        [
         "a4_thuis_plank_4",
@@ -8590,26 +9767,13 @@
        "tinkel"
       ],
       [
-       "zeg",
-       [
-        "a4_thuis_plank_5",
-        "komma",
-        "neutraal",
-        "Dit lag op de mat van Tuur. Lees maar als je wilt."
-       ]
+       "lees",
+       "zonbrief"
       ]
      ]
     },
     "bord": {
      "naar": "regel",
-     "zeg": [
-      [
-       "a4_thuis_bord_1",
-       "komma",
-       "neutraal",
-       "Ons derde bord. Ik schreef er een regel op."
-      ]
-     ],
      "dan": [
       [
        "lees",
@@ -8641,8 +9805,16 @@
          "koek"
         ],
         [
+         "zet",
+         "regel_ziet"
+        ],
+        [
          "geluid",
          "tjilp_1"
+        ],
+        [
+         "wacht",
+         1300
         ],
         [
          "zeg",
@@ -8669,8 +9841,16 @@
          "boek"
         ],
         [
+         "zet",
+         "regel_ziet"
+        ],
+        [
          "geluid",
          "plof"
+        ],
+        [
+         "wacht",
+         1300
         ],
         [
          "zeg",
@@ -8697,8 +9877,16 @@
          "was"
         ],
         [
+         "zet",
+         "regel_ziet"
+        ],
+        [
          "geluid",
          "vlag"
+        ],
+        [
+         "wacht",
+         1300
         ],
         [
          "zeg",
@@ -8792,27 +9980,87 @@
          ]
         ],
         [
+         "geluid",
+         "poef"
+        ],
+        [
          "toon",
          "poot",
          [
           {
-           "beeld": "poot#0",
+           "deeltjes": "sneeuw",
+           "aantal": 6
+          },
+          {
+           "beeld": "poot_zwaait#0",
+           "ms": 500
+          }
+         ]
+        ],
+        [
+         "doe",
+         "speler",
+         "kijk",
+         2600,
+         "hoopje"
+        ],
+        [
+         "toon",
+         "poot",
+         [
+          {
+           "geluid": "plop"
+          },
+          {
+           "deeltjes": "sneeuw",
+           "aantal": 10
+          },
+          {
+           "beeld": "poot_zwaait#1",
            "ms": 220
           },
           {
-           "beeld": "poot#1",
-           "ms": 220
+           "beeld": "poot_zwaait#2",
+           "ms": 260
           },
           {
-           "beeld": "poot#2",
-           "ms": 220
+           "beeld": "poot_zwaait#3",
+           "ms": 260
           },
           {
-           "beeld": "poot#1",
-           "ms": 220
+           "beeld": "poot_zwaait#2",
+           "ms": 260
           },
           {
-           "weg": true
+           "beeld": "poot_zwaait#3",
+           "ms": 260
+          },
+          {
+           "beeld": "poot_zwaait#2",
+           "ms": 260
+          },
+          {
+           "beeld": "poot_zwaait#3",
+           "ms": 260
+          },
+          {
+           "beeld": "poot_zwaait#1",
+           "ms": 200
+          },
+          {
+           "geluid": "poef"
+          },
+          {
+           "deeltjes": "sneeuw",
+           "aantal": 8
+          },
+          {
+           "beeld": "poot_zwaait#0",
+           "ms": 420
+          },
+          {
+           "beeld": "poot_leeg",
+           "ms": 400
           }
          ]
         ],
@@ -8894,8 +10142,16 @@
          "licht"
         ],
         [
+         "zet",
+         "licht_ziet"
+        ],
+        [
          "geluid",
          "lamp"
+        ],
+        [
+         "wacht",
+         1300
         ],
         [
          "zeg",
@@ -9090,12 +10346,33 @@
        "slaap",
        "Ik sta. Dan val ik niet. Dan valt er niets."
       ],
-      [
-       "a4_olifant_staat_2",
-       "komma",
-       "neutraal",
-       "Wie slaapt, loopt netjes om hem heen. Dat is knap."
-      ]
+      {
+       "per": "dal.baan",
+       "sjouwer": [
+        [
+         "a4_olifant_staat_sjouwer_1",
+         "komma",
+         "neutraal",
+         "Hij houdt een stoel vast. Zo valt die ook niet om."
+        ]
+       ],
+       "ballon": [
+        [
+         "a4_olifant_staat_ballon_1",
+         "komma",
+         "neutraal",
+         "Hij houdt de ballonnen vast. Of zij houden hem vast."
+        ]
+       ],
+       "anders": [
+        [
+         "a4_olifant_staat_2",
+         "komma",
+         "neutraal",
+         "Wie slaapt, loopt netjes om hem heen. Dat is knap."
+        ]
+       ]
+      }
      ]
     },
     "dag": {
@@ -9177,7 +10454,7 @@
        "a4_dommel_kussen_1",
        "dommel",
        "slaap",
-       "Een kussen. Leg maar neer. Ik lig er al op. Bijna."
+       "Een kussen. Leg maar neer. In mijn hoofd lig ik al."
       ]
      ]
     },
@@ -9284,10 +10561,10 @@
        "naar": "einde",
        "zeg": [
         [
-         "a1_schildpad_hub_dag_1",
+         "a4_schildpad_hub_dag_1",
          "schildpad",
          "lacht",
-         "Tot gisteren! Eindelijk iemand die mij snapt."
+         "Tot gisteren! Dat was ook al nacht."
         ]
        ]
       }
@@ -9481,18 +10758,22 @@
        ]
       },
       {
-       "id": "nacht",
+       "id": "slaap",
        "zin": [
-        "a4_komma_hub_k_nacht",
-        "Hoe vaak was het nu nacht?"
+        "a4_komma_hub_k_slaap",
+        "Waarom lopen wij niet te slapen?"
+       ],
+       "als": [
+        "niet",
+        "zon_op"
        ],
        "eens": true,
        "zeg": [
         [
-         "a4_komma_hub_nacht_1",
+         "a4_komma_hub_slaap_1",
          "komma",
          "neutraal",
-         "Drie keer. Ik zette drie streepjes. In het donker."
+         "Ik sliep in het hoorntje. Het rijm kon niet langs mij heen."
         ]
        ]
       },
@@ -9536,6 +10817,20 @@
    "naam": "de plank",
    "doe": [
     {
+     "met": "steen_binnen",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_wagon_plank_doe1_2",
+        "komma",
+        "neutraal",
+        "Nee, die moet in het rijm. Bij Tuur."
+       ]
+      ]
+     ]
+    },
+    {
      "als": "slot_klaar",
      "dan": [
       [
@@ -9545,6 +10840,34 @@
         "komma",
         "neutraal",
         "Later. Die bewaar ik. Voor later."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": "klein_weg",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_wagon_plank_doe2_3",
+        "komma",
+        "neutraal",
+        "Hier lag binnen. Wij hebben hem weer terug."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": "zon_gezien",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_wagon_plank_doe3_1",
+        "komma",
+        "neutraal",
+        "Hier lag binnen. Volg de kleine sporen maar."
        ]
       ]
      ]
@@ -9564,6 +10887,12 @@
         "komma",
         "denkt",
         "Dat ken ik. Van het bord van oma. En van de schors."
+       ],
+       [
+        "a4_ding_wagon_plank_doe4_3",
+        "komma",
+        "neutraal",
+        "Bij de deur staan kleine sporen. Volg ze maar."
        ]
       ]
      ]
@@ -9927,7 +11256,7 @@
           "a4_ding_sterrenwacht_kijker_doe1_1",
           "uil",
           "neutraal",
-          "Het wiel. Nu kan hij draaien. Bijna."
+          "Het wiel. Daar draait hij straks op."
          ]
         ],
         [
@@ -10000,7 +11329,7 @@
           "a4_ding_sterrenwacht_kijker_doe2_1",
           "uil",
           "neutraal",
-          "Het touw. Nu kan ik hem trekken. Bijna."
+          "Het touw. Daar trek ik straks aan."
          ]
         ],
         [
@@ -10073,7 +11402,7 @@
           "a4_ding_sterrenwacht_kijker_doe3_1",
           "uil",
           "neutraal",
-          "Het glas. Nu kan hij zien. Bijna."
+          "Het glas. Daar kijkt hij straks door."
          ]
         ],
         [
@@ -10196,15 +11525,68 @@
        ]
       ]
      ]
+    },
+    {
+     "als": [
+      "of",
+      [
+       "heeft",
+       "tandwiel"
+      ],
+      [
+       "heeft",
+       "touw"
+      ],
+      [
+       "heeft",
+       "glas"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_sterrenwacht_kijker_doe8_1",
+        "komma",
+        "neutraal",
+        "De kijker mist iets. Kijk eens in de tas!"
+       ]
+      ]
+     ]
+    },
+    {
+     "als": "tuur_verteld",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_sterrenwacht_kijker_doe9_1",
+        "komma",
+        "neutraal",
+        "De kijker mist nog iets. Volg de sporen in de sneeuw."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_sterrenwacht_kijker_kijk_1",
+        "komma",
+        "neutraal",
+        "De kijker hangt naar de grond. Hij ziet alleen sneeuw."
+       ],
+       [
+        "a4_ding_sterrenwacht_kijker_doe10_2",
+        "komma",
+        "neutraal",
+        "Vraag Tuur maar wat er mist."
+       ]
+      ]
+     ]
     }
-   ],
-   "kijk": [
-    [
-     "a4_ding_sterrenwacht_kijker_kijk_1",
-     "komma",
-     "neutraal",
-     "De kijker hangt naar de grond. Hij ziet alleen sneeuw."
-    ]
    ]
   },
   "sterrenwacht/sterrenbord": {
@@ -10338,6 +11720,27 @@
      ]
     },
     {
+     "als": [
+      "heeft",
+      "steen_binnen"
+     ],
+     "dan": [
+      [
+       "lees",
+       "zonrijm"
+      ],
+      [
+       "zeg",
+       [
+        "a4_ding_sterrenwacht_sterrenbord_doe7_2",
+        "komma",
+        "neutraal",
+        "Later moet eruit. Kijk eens in de tas!"
+       ]
+      ]
+     ]
+    },
+    {
      "dan": [
       [
        "lees",
@@ -10350,6 +11753,12 @@
         "komma",
         "neutraal",
         "Later? Dat rijmt niet. Nu duurt de nacht nog langer."
+       ],
+       [
+        "a4_ding_sterrenwacht_sterrenbord_doe8_2",
+        "komma",
+        "neutraal",
+        "Dat lossen wij op. Maar eerst de kijker."
        ]
       ]
      ]
@@ -10359,6 +11768,21 @@
   "sterrenwacht/raket": {
    "naam": "de raket",
    "doe": [
+    {
+     "met": "sleuteltje",
+     "als": "sleutel_raket",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_sterrenwacht_raket_doe1_3",
+        "komma",
+        "neutraal",
+        "Nog steeds niet. Het sleuteltje wordt er moe van."
+       ]
+      ]
+     ]
+    },
     {
      "met": "sleuteltje",
      "dan": [
@@ -10378,16 +11802,30 @@
       [
        "zeg",
        [
-        "a4_ding_sterrenwacht_raket_doe1_1",
+        "a4_ding_sterrenwacht_raket_doe2_1",
         "komma",
         "neutraal",
-        "Ik ga op gas, zegt hij. Niet op een sleutel."
+        "Daar hoort geen sleutel in, zegt hij."
        ],
        [
         "a4_ding_sterrenwacht_raket_doe1_2",
         "komma",
         "neutraal",
         "Het past weer nergens. Ik bewaar het."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": "sleutel_raket",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_sterrenwacht_raket_doe3_1",
+        "komma",
+        "neutraal",
+        "De raket gaat pas in de lente. Ik ga niet mee."
        ]
       ]
      ]
@@ -10439,6 +11877,43 @@
   },
   "openplek/sporen": {
    "naam": "de sporen",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "vos",
+       "openplek"
+      ],
+      [
+       "en",
+       [
+        "niet",
+        [
+         "heeft",
+         "vos"
+        ]
+       ],
+       [
+        "niet",
+        "brom_in_bed"
+       ]
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_sporen_lichtje",
+        "komma",
+        "neutraal",
+        "Grote poten. Daar vliegt een lichtje. Kijk daar eens."
+       ]
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
      "a4_ding_openplek_sporen_kijk_1",
@@ -10463,6 +11938,43 @@
   },
   "bosrand/sporen": {
    "naam": "de sporen",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "vos",
+       "bosrand"
+      ],
+      [
+       "en",
+       [
+        "niet",
+        [
+         "heeft",
+         "vos"
+        ]
+       ],
+       [
+        "niet",
+        "brom_in_bed"
+       ]
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_sporen_lichtje",
+        "komma",
+        "neutraal",
+        "Grote poten. Daar vliegt een lichtje. Kijk daar eens."
+       ]
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
      "a4_ding_bosrand_sporen_kijk_1",
@@ -10511,6 +12023,83 @@
   },
   "vijver/sporen": {
    "naam": "de sporen",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "vos",
+       "vijver"
+      ],
+      [
+       "en",
+       [
+        "niet",
+        [
+         "heeft",
+         "vos"
+        ]
+       ],
+       [
+        "niet",
+        "brom_in_bed"
+       ]
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_ding_vijver_sporen_doe1_1",
+        "komma",
+        "neutraal",
+        "Hier houdt de streep op."
+       ],
+       [
+        "a4_sporen_lichtje",
+        "komma",
+        "neutraal",
+        "Grote poten. Daar vliegt een lichtje. Kijk daar eens."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      "droom_klaar",
+      [
+       "niet",
+       "touw_los"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       {
+        "per": "droom",
+        "bol": [
+         [
+          "a4_ding_vijver_sporen_doe2_bol_1",
+          "komma",
+          "neutraal",
+          "Bol sleept het touw mee. Naar de bakkerij."
+         ]
+        ],
+        "knol": [
+         [
+          "a4_ding_vijver_sporen_doe2_knol_1",
+          "komma",
+          "neutraal",
+          "Knol sleept het touw mee. Naar de moestuin."
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
      "a4_ding_vijver_sporen_kijk_1",
@@ -10723,7 +12312,7 @@
      "a4_ding_markt_sneeuwdier_kijk_1",
      "komma",
      "neutraal",
-     "Iemand zette een lantaarn bij jouw sneeuwdier. Wie?"
+     "Jouw sneeuwdier houdt een lantaarn vast. Het past op de markt."
     ]
    ]
   },
@@ -10847,7 +12436,7 @@
         "a4_ding_markt_brilbord_doe4_1",
         "dons",
         "slaap",
-        "Wie ziet mijn bil? Ik niet. Het is te donker."
+        "Mijn bil? Die zie ik niet. Het is te donker."
        ]
       ]
      ]
@@ -10922,6 +12511,12 @@
         "komma",
         "neutraal",
         "Hier houden de kleine sporen op. Bij een hoopje. Rond."
+       ],
+       [
+        "a4_ding_molen_molshoop_doe1_2",
+        "komma",
+        "neutraal",
+        "Er zit nu niemand. Straks kijken wij nog eens."
        ]
       ]
      ]
@@ -10960,12 +12555,31 @@
   },
   "molen/das": {
    "naam": "de das van Wolle",
+   "doe": [
+    {
+     "als": [
+      "klaar",
+      "aflevering3"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_das",
+        "komma",
+        "neutraal",
+        "De das van Wolle wijst de weg. Dat kan een slang niet."
+       ]
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
-     "a4_das",
+     "a4_das_lang",
      "komma",
      "neutraal",
-     "De das van Wolle wijst de weg. Dat kan een slang niet."
+     "De das van Wolle wijst de weg. Eindelijk is hij lang genoeg."
     ]
    ]
   },
@@ -10995,6 +12609,43 @@
   },
   "molen/sporen": {
    "naam": "de sporen",
+   "doe": [
+    {
+     "als": [
+      "en",
+      [
+       "lot",
+       "vos",
+       "molen"
+      ],
+      [
+       "en",
+       [
+        "niet",
+        [
+         "heeft",
+         "vos"
+        ]
+       ],
+       [
+        "niet",
+        "brom_in_bed"
+       ]
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_sporen_lichtje",
+        "komma",
+        "neutraal",
+        "Grote poten. Daar vliegt een lichtje. Kijk daar eens."
+       ]
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
      "a4_sporen_drie",
@@ -11051,12 +12702,31 @@
   },
   "ruine/das": {
    "naam": "de das van Wolle",
+   "doe": [
+    {
+     "als": [
+      "klaar",
+      "aflevering3"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a4_das",
+        "komma",
+        "neutraal",
+        "De das van Wolle wijst de weg. Dat kan een slang niet."
+       ]
+      ]
+     ]
+    }
+   ],
    "kijk": [
     [
-     "a4_das",
+     "a4_das_lang",
      "komma",
      "neutraal",
-     "De das van Wolle wijst de weg. Dat kan een slang niet."
+     "De das van Wolle wijst de weg. Eindelijk is hij lang genoeg."
     ]
    ]
   },
@@ -11460,7 +13130,7 @@
     ],
     [
      "a2_lees_bord_a_soep_2",
-     "Hier is soep voor heel het dal."
+     "Wie soep wil, roept maar door het dal."
     ]
    ]
   },
@@ -11537,6 +13207,14 @@
   "bord_c": {
    "soort": "bord",
    "titel": "Jouw derde bord",
+   "voor": [
+    [
+     "a4_thuis_bord_1",
+     "komma",
+     "neutraal",
+     "Ons derde bord. Ik schreef er een regel op."
+    ]
+   ],
    "regels": [
     [
      "a4_lees_bord_c_1",
@@ -11589,6 +13267,14 @@
   "zonbrief": {
    "soort": "brief",
    "titel": "Een briefje dat licht geeft",
+   "voor": [
+    [
+     "a4_lees_zonbrief_voor_1",
+     "komma",
+     "neutraal",
+     "Dit lag op de mat van Tuur. Er komt licht uit."
+    ]
+   ],
    "regels": [
     [
      "a4_lees_zonbrief_1",
@@ -11665,6 +13351,14 @@
    "titel": "Het zonrijm",
    "steen": "laatste",
    "laag": true,
+   "voor": [
+    [
+     "a4_rijm_lees_1",
+     "uil",
+     "neutraal",
+     "Lees maar. Hardop. Door de lijn hoort het hele dal je."
+    ]
+   ],
    "regels": [
     [
      "a4_lees_zonrijm_1",
@@ -11810,6 +13504,15 @@
    "soort": "bord",
    "titel": "Tegen de lucht",
    "laag": true,
+   "blijft": 1500,
+   "voor": [
+    [
+     "a4_rijm_klop_2",
+     "uil",
+     "neutraal",
+     "Dat is hij. Zeg jij het maar. Ik durf niet meer."
+    ]
+   ],
    "regels": [
     [
      "a4_lees_kom_binnen_1",
@@ -11887,7 +13590,7 @@
    "regels": [
     [
      "a2_lees_brilbord_1",
-     "Wie ziet mijn bil?"
+     "Wie heeft mijn bil gezien?"
     ]
    ]
   },
@@ -11897,7 +13600,7 @@
    "regels": [
     [
      "a2_lees_brilbord_r_1",
-     "Wie ziet mijn bril?"
+     "Wie heeft mijn bril gezien?"
     ]
    ]
   },
@@ -12386,7 +14089,7 @@
      "a4_praat_maan_1",
      "dons",
      "slaap",
-     "Ik breng de maan naar school."
+     "Stil zitten, maan. Je mag zo naar school."
     ],
     [
      "a4_praatje_maan_flap_2",
@@ -12444,7 +14147,7 @@
      "a4_praat_maan_1",
      "dons",
      "slaap",
-     "Ik breng de maan naar school."
+     "Stil zitten, maan. Je mag zo naar school."
     ],
     [
      "a4_praatje_maan_roest_2",
@@ -12656,7 +14359,7 @@
      "a4_praatje_boven_1",
      "leeuw",
      "neutraal",
-     "U woont boven mij. Al die tijd. Ik dacht: het tocht."
+     "U slaapt boven mij. Sinds de herfst. Ik liep op mijn tenen."
     ],
     [
      "a4_praatje_boven_2",
@@ -12851,7 +14554,7 @@
    "beeld": "koekschaal",
    "als": [
     "en",
-    "regel_gekozen",
+    "regel_ziet",
     [
      "dal",
      "bord4",
@@ -12868,7 +14571,7 @@
    "beeld": "boekbed",
    "als": [
     "en",
-    "regel_gekozen",
+    "regel_ziet",
     [
      "dal",
      "bord4",
@@ -12882,7 +14585,7 @@
    "lus": true,
    "als": [
     "en",
-    "regel_gekozen",
+    "regel_ziet",
     [
      "dal",
      "bord4",
@@ -12901,7 +14604,7 @@
     "of",
     [
      "niet",
-     "slot_klaar"
+     "licht_ziet"
     ],
     [
      "niet",
@@ -12945,6 +14648,15 @@
    "ding": "markt/sneeuwlantaarn",
    "beeld": "sneeuwlantaarn",
    "lus": true
+  },
+  {
+   "ding": "markt/plas",
+   "beeld": "plas_nacht",
+   "lus": true,
+   "als": [
+    "niet",
+    "zon_op"
+   ]
   },
   {
    "ding": "markt/plas",
@@ -13106,6 +14818,14 @@
    ]
   },
   {
+   "ding": "sterrenwacht/kijkrond",
+   "beeld": ""
+  },
+  {
+   "ding": "sterrenwacht/kijkrand",
+   "beeld": ""
+  },
+  {
    "ding": "sterrenwacht/tuurkussen",
    "beeld": "",
    "als": [
@@ -13121,7 +14841,11 @@
   {
    "ding": "ruine/draak",
    "beeld": "draak_leeg",
-   "als": "stuk_klaar"
+   "als": [
+    "of",
+    "draak_los",
+    "stuk_klaar"
+   ]
   },
   {
    "ding": "ruine/draak",
@@ -13139,7 +14863,11 @@
   {
    "ding": "ruine/rook",
    "beeld": "",
-   "als": "stuk_klaar"
+   "als": [
+    "of",
+    "draak_los",
+    "stuk_klaar"
+   ]
   },
   {
    "ding": "ruine/sporen",
@@ -13147,8 +14875,44 @@
    "als": "zon_op"
   },
   {
-   "ding": "ruine/lichtbloemen",
-   "beeld": "lichtbloemen",
+   "ding": "ruine/kuiken",
+   "beeld": "",
+   "als": [
+    "en",
+    "wakker_gezien",
+    [
+     "niet",
+     "stuk_klaar"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/gloed",
+   "beeld": "",
+   "als": [
+    "of",
+    [
+     "niet",
+     "rijm_gelezen"
+    ],
+    "zon_op"
+   ]
+  },
+  {
+   "ding": "ruine/bloem",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/bloem_links",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/boterham",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_1",
+   "beeld": "lichtbloem",
    "lus": true,
    "als": [
     "en",
@@ -13159,6 +14923,118 @@
      "licht"
     ]
    ]
+  },
+  {
+   "ding": "ruine/lichtbloem_1",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_2",
+   "beeld": "lichtbloem",
+   "lus": true,
+   "als": [
+    "en",
+    "stuk_klaar",
+    [
+     "dal",
+     "eind",
+     "licht"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/lichtbloem_2",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_3",
+   "beeld": "lichtbloem",
+   "lus": true,
+   "als": [
+    "en",
+    "stuk_klaar",
+    [
+     "dal",
+     "eind",
+     "licht"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/lichtbloem_3",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_4",
+   "beeld": "lichtbloem",
+   "lus": true,
+   "als": [
+    "en",
+    "stuk_klaar",
+    [
+     "dal",
+     "eind",
+     "licht"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/lichtbloem_4",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_5",
+   "beeld": "lichtbloem",
+   "lus": true,
+   "als": [
+    "en",
+    "stuk_klaar",
+    [
+     "dal",
+     "eind",
+     "licht"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/lichtbloem_5",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_6",
+   "beeld": "lichtbloem",
+   "lus": true,
+   "als": [
+    "en",
+    "stuk_klaar",
+    [
+     "dal",
+     "eind",
+     "licht"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/lichtbloem_6",
+   "beeld": ""
+  },
+  {
+   "ding": "ruine/lichtbloem_7",
+   "beeld": "lichtbloem",
+   "lus": true,
+   "als": [
+    "en",
+    "stuk_klaar",
+    [
+     "dal",
+     "eind",
+     "licht"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/lichtbloem_7",
+   "beeld": ""
   },
   {
    "ding": "ruine/rek_droog",
@@ -13306,7 +15182,7 @@
      "a4_hint_h_na_3",
      "komma",
      "neutraal",
-     "Het bord op de kade mist een letter."
+     "Op de kade staat een bord. Lees het eens voor."
     ]
    ]
   },
@@ -14280,6 +16156,20 @@
      "brug": {
       "ding": "vijver/leuning",
       "staplek": "bij_brug",
+      "hint": [
+       [
+        "a4_slaap_bol_hb1",
+        "komma",
+        "denkt",
+        "Hij staat voor de brug. Waar moet dit brood heen?"
+       ],
+       [
+        "a4_slaap_bol_hb2",
+        "komma",
+        "neutraal",
+        "Naar huis. Dat is aan de andere kant."
+       ]
+      ],
       "bij": {
        "eend": {
         "doet": "loop",
@@ -14331,6 +16221,22 @@
        }
       }
      }
+    },
+    "weer": {
+     "bol": [
+      [
+       "a4_slaap_weer_bol1",
+       "bol",
+       "slaap",
+       "Nog een keer? Een brood heeft de tijd."
+      ],
+      [
+       "a4_slaap_weer_bol2",
+       "bol",
+       "slaap",
+       "Dat hoorde ik al. Door mijn korst heen."
+      ]
+     ]
     },
     "begin": [
      [
@@ -14406,7 +16312,7 @@
      ],
      "koek": [
       "a4_slaap_k_bol_koek",
-      "Roep eens heel zacht koek!"
+      "Zeg heel zacht het woord koek."
      ]
     },
     "slapers": [
@@ -14469,6 +16375,22 @@
        }
       }
      }
+    },
+    "weer": {
+     "bol": [
+      [
+       "a4_slaap_weer_bol1",
+       "bol",
+       "slaap",
+       "Nog een keer? Een brood heeft de tijd."
+      ],
+      [
+       "a4_slaap_weer_bol2",
+       "bol",
+       "slaap",
+       "Dat hoorde ik al. Door mijn korst heen."
+      ]
+     ]
     },
     "begin": [
      [
@@ -14609,6 +16531,20 @@
      "hek": {
       "ding": "vijver/leuning",
       "staplek": "bij_brug",
+      "hint": [
+       [
+        "a4_slaap_knol_hh1",
+        "komma",
+        "denkt",
+        "Kijk, een hek. Wat doet een schaap bij een hek?"
+       ],
+       [
+        "a4_slaap_knol_hh2",
+        "komma",
+        "neutraal",
+        "Schapen tel je als ze springen."
+       ]
+      ],
       "bij": {
        "spring": {
         "past": true,
@@ -14653,6 +16589,22 @@
        }
       }
      }
+    },
+    "weer": {
+     "knol": [
+      [
+       "a4_slaap_weer_knol1",
+       "knol",
+       "slaap",
+       "Nog een keer? Dan tel ik dat ook."
+      ],
+      [
+       "a4_slaap_weer_knol2",
+       "knol",
+       "slaap",
+       "Twee keer. Ik houd het bij."
+      ]
+     ]
     },
     "begin": [
      [
@@ -14785,6 +16737,22 @@
       }
      }
     },
+    "weer": {
+     "knol": [
+      [
+       "a4_slaap_weer_knol1",
+       "knol",
+       "slaap",
+       "Nog een keer? Dan tel ik dat ook."
+      ],
+      [
+       "a4_slaap_weer_knol2",
+       "knol",
+       "slaap",
+       "Twee keer. Ik houd het bij."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_knol_t1",
@@ -14911,16 +16879,16 @@
         "houdt": "mus",
         "zeg": [
          [
-          "a4_slaap_mus_dons",
+          "a4_slaap_mus_dons_om",
           "dons",
           "slaap",
-          "Er zit een kuiken op mijn hoofd. Dag kuiken."
+          "Een rondje om de bank. Nu piept mijn muts."
          ],
          [
-          "a4_slaap_mus_flap",
+          "a4_slaap_mus_flap_om",
           "flap",
           "slaap",
-          "Er landt post op mijn kop. Het piept. Zzz."
+          "Een rondje gelopen. Niemand thuis. Wel een mus."
          ]
         ]
        }
@@ -14957,16 +16925,16 @@
         "houdt": "broek",
         "zeg": [
          [
-          "a4_slaap_lijn_dons",
+          "a4_slaap_lijn_dons_om",
           "dons",
           "slaap",
-          "Wie hangt mij te drogen? Ik ben niet eens nat."
+          "Is dat mijn sjaal? Er zitten twee pijpen aan."
          ],
          [
-          "a4_slaap_lijn_flap",
+          "a4_slaap_lijn_flap_om",
           "flap",
           "slaap",
-          "Post aan een lijn! Die neem ik mee. Zzz."
+          "Een broek voor mijn oren. Eén pijp per oor. Zzz."
          ]
         ]
        }
@@ -14985,13 +16953,13 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_over",
           "dons",
           "slaap",
-          "Een hoed van sneeuw. Die past mij. Slim, hè?"
+          "Wij schaatsen, maan. Houd je goed vast in de pan."
          ],
          [
-          "a4_slaap_glad_flap",
+          "a4_slaap_glad_flap_over",
           "flap",
           "slaap",
           "Het is glad. Ik rem met mijn kop. Koud!"
@@ -15003,34 +16971,64 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_buk",
           "dons",
           "slaap",
           "Een hoed van sneeuw. Die past mij. Slim, hè?"
          ],
          [
-          "a4_slaap_glad_flap",
+          "a4_slaap_glad_flap_buk",
           "flap",
           "slaap",
-          "Het is glad. Ik rem met mijn kop. Koud!"
+          "Ik gaf de maan een lik. Hij smaakt naar sneeuw."
          ]
         ]
        }
       }
      }
     },
+    "weer": {
+     "dons": [
+      [
+       "a4_slaap_weer_dons1",
+       "dons",
+       "slaap",
+       "Nog een keer? Goed, kuiken. Ik heb de hele nacht."
+      ],
+      [
+       "a4_slaap_weer_dons2",
+       "dons",
+       "slaap",
+       "Dat deed ik al. Nu doe ik het extra mooi."
+      ]
+     ],
+     "flap": [
+      [
+       "a4_slaap_weer_flap1",
+       "flap",
+       "slaap",
+       "Nog een keer! Nog een keer! Zzz."
+      ],
+      [
+       "a4_slaap_weer_flap2",
+       "flap",
+       "slaap",
+       "Alweer? Ik word er goed in."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_kring_b1",
       "dons",
       "slaap",
-      "Ik breng de maan naar school. Hij is nog klein."
+      "Loop door, maan. Straks gaat de bel."
      ],
      [
       "a4_slaap_kring_b2_flap",
       "flap",
       "slaap",
-      "Post, post… zzz. Een tak voor de maan."
+      "Een tak voor de maan. Waar woont hij? Zzz."
      ],
      [
       "a4_slaap_kring_b3",
@@ -15187,16 +17185,16 @@
         "houdt": "mus",
         "zeg": [
          [
-          "a4_slaap_mus_dons",
+          "a4_slaap_mus_dons_om",
           "dons",
           "slaap",
-          "Er zit een kuiken op mijn hoofd. Dag kuiken."
+          "Een rondje om de bank. Nu piept mijn muts."
          ],
          [
-          "a4_slaap_mus_flap",
+          "a4_slaap_mus_flap_om",
           "flap",
           "slaap",
-          "Er landt post op mijn kop. Het piept. Zzz."
+          "Een rondje gelopen. Niemand thuis. Wel een mus."
          ]
         ]
        }
@@ -15233,16 +17231,16 @@
         "houdt": "broek",
         "zeg": [
          [
-          "a4_slaap_lijn_dons",
+          "a4_slaap_lijn_dons_om",
           "dons",
           "slaap",
-          "Wie hangt mij te drogen? Ik ben niet eens nat."
+          "Is dat mijn sjaal? Er zitten twee pijpen aan."
          ],
          [
-          "a4_slaap_lijn_flap",
+          "a4_slaap_lijn_flap_om",
           "flap",
           "slaap",
-          "Post aan een lijn! Die neem ik mee. Zzz."
+          "Een broek voor mijn oren. Eén pijp per oor. Zzz."
          ]
         ]
        }
@@ -15261,13 +17259,13 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_over",
           "dons",
           "slaap",
-          "Een hoed van sneeuw. Die past mij. Slim, hè?"
+          "Wij schaatsen, maan. Houd je goed vast in de pan."
          ],
          [
-          "a4_slaap_glad_flap",
+          "a4_slaap_glad_flap_over",
           "flap",
           "slaap",
           "Het is glad. Ik rem met mijn kop. Koud!"
@@ -15279,34 +17277,64 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_buk",
           "dons",
           "slaap",
           "Een hoed van sneeuw. Die past mij. Slim, hè?"
          ],
          [
-          "a4_slaap_glad_flap",
+          "a4_slaap_glad_flap_buk",
           "flap",
           "slaap",
-          "Het is glad. Ik rem met mijn kop. Koud!"
+          "Ik gaf de maan een lik. Hij smaakt naar sneeuw."
          ]
         ]
        }
       }
      }
     },
+    "weer": {
+     "dons": [
+      [
+       "a4_slaap_weer_dons1",
+       "dons",
+       "slaap",
+       "Nog een keer? Goed, kuiken. Ik heb de hele nacht."
+      ],
+      [
+       "a4_slaap_weer_dons2",
+       "dons",
+       "slaap",
+       "Dat deed ik al. Nu doe ik het extra mooi."
+      ]
+     ],
+     "flap": [
+      [
+       "a4_slaap_weer_flap1",
+       "flap",
+       "slaap",
+       "Nog een keer! Nog een keer! Zzz."
+      ],
+      [
+       "a4_slaap_weer_flap2",
+       "flap",
+       "slaap",
+       "Alweer? Ik word er goed in."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_kring_b1",
       "dons",
       "slaap",
-      "Ik breng de maan naar school. Hij is nog klein."
+      "Loop door, maan. Straks gaat de bel."
      ],
      [
       "a4_slaap_kring_b2_flap",
       "flap",
       "slaap",
-      "Post, post… zzz. Een tak voor de maan."
+      "Een tak voor de maan. Waar woont hij? Zzz."
      ],
      [
       "a4_slaap_kring_b3",
@@ -15463,16 +17491,16 @@
         "houdt": "mus",
         "zeg": [
          [
-          "a4_slaap_mus_dons",
+          "a4_slaap_mus_dons_om",
           "dons",
           "slaap",
-          "Er zit een kuiken op mijn hoofd. Dag kuiken."
+          "Een rondje om de bank. Nu piept mijn muts."
          ],
          [
-          "a4_slaap_mus_flap",
+          "a4_slaap_mus_flap_om",
           "flap",
           "slaap",
-          "Er landt post op mijn kop. Het piept. Zzz."
+          "Een rondje gelopen. Niemand thuis. Wel een mus."
          ]
         ]
        }
@@ -15509,16 +17537,16 @@
         "houdt": "broek",
         "zeg": [
          [
-          "a4_slaap_lijn_dons",
+          "a4_slaap_lijn_dons_om",
           "dons",
           "slaap",
-          "Wie hangt mij te drogen? Ik ben niet eens nat."
+          "Is dat mijn sjaal? Er zitten twee pijpen aan."
          ],
          [
-          "a4_slaap_lijn_flap",
+          "a4_slaap_lijn_flap_om",
           "flap",
           "slaap",
-          "Post aan een lijn! Die neem ik mee. Zzz."
+          "Een broek voor mijn oren. Eén pijp per oor. Zzz."
          ]
         ]
        }
@@ -15537,13 +17565,13 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_over",
           "dons",
           "slaap",
-          "Een hoed van sneeuw. Die past mij. Slim, hè?"
+          "Wij schaatsen, maan. Houd je goed vast in de pan."
          ],
          [
-          "a4_slaap_glad_flap",
+          "a4_slaap_glad_flap_over",
           "flap",
           "slaap",
           "Het is glad. Ik rem met mijn kop. Koud!"
@@ -15555,34 +17583,64 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_buk",
           "dons",
           "slaap",
           "Een hoed van sneeuw. Die past mij. Slim, hè?"
          ],
          [
-          "a4_slaap_glad_flap",
+          "a4_slaap_glad_flap_buk",
           "flap",
           "slaap",
-          "Het is glad. Ik rem met mijn kop. Koud!"
+          "Ik gaf de maan een lik. Hij smaakt naar sneeuw."
          ]
         ]
        }
       }
      }
     },
+    "weer": {
+     "dons": [
+      [
+       "a4_slaap_weer_dons1",
+       "dons",
+       "slaap",
+       "Nog een keer? Goed, kuiken. Ik heb de hele nacht."
+      ],
+      [
+       "a4_slaap_weer_dons2",
+       "dons",
+       "slaap",
+       "Dat deed ik al. Nu doe ik het extra mooi."
+      ]
+     ],
+     "flap": [
+      [
+       "a4_slaap_weer_flap1",
+       "flap",
+       "slaap",
+       "Nog een keer! Nog een keer! Zzz."
+      ],
+      [
+       "a4_slaap_weer_flap2",
+       "flap",
+       "slaap",
+       "Alweer? Ik word er goed in."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_kring_b1",
       "dons",
       "slaap",
-      "Ik breng de maan naar school. Hij is nog klein."
+      "Loop door, maan. Straks gaat de bel."
      ],
      [
       "a4_slaap_kring_b2_flap",
       "flap",
       "slaap",
-      "Post, post… zzz. Een tak voor de maan."
+      "Een tak voor de maan. Waar woont hij? Zzz."
      ],
      [
       "a4_slaap_kring_b3",
@@ -15739,16 +17797,16 @@
         "houdt": "mus",
         "zeg": [
          [
-          "a4_slaap_mus_dons",
+          "a4_slaap_mus_dons_om",
           "dons",
           "slaap",
-          "Er zit een kuiken op mijn hoofd. Dag kuiken."
+          "Een rondje om de bank. Nu piept mijn muts."
          ],
          [
-          "a4_slaap_mus_roest",
+          "a4_slaap_mus_roest_om",
           "roest",
           "slaap",
-          "Een meeuw op mijn pet. Dan is er land. Bijna."
+          "Ik voer een rondje. Er sprong een matroos aan boord."
          ]
         ]
        }
@@ -15785,16 +17843,16 @@
         "houdt": "broek",
         "zeg": [
          [
-          "a4_slaap_lijn_dons",
+          "a4_slaap_lijn_dons_om",
           "dons",
           "slaap",
-          "Wie hangt mij te drogen? Ik ben niet eens nat."
+          "Is dat mijn sjaal? Er zitten twee pijpen aan."
          ],
          [
-          "a4_slaap_lijn_roest",
+          "a4_slaap_lijn_roest_om",
           "roest",
           "slaap",
-          "Ik hijs het zeil. Het zit om mij heen. Ahoi."
+          "Mist op zee. De mist heeft twee pijpen. Ahoi."
          ]
         ]
        }
@@ -15813,13 +17871,13 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_over",
           "dons",
           "slaap",
-          "Een hoed van sneeuw. Die past mij. Slim, hè?"
+          "Wij schaatsen, maan. Houd je goed vast in de pan."
          ],
          [
-          "a4_slaap_glad_roest",
+          "a4_slaap_glad_roest_over",
           "roest",
           "slaap",
           "Een golf! Hij was van sneeuw. Echt waar."
@@ -15831,34 +17889,64 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_buk",
           "dons",
           "slaap",
           "Een hoed van sneeuw. Die past mij. Slim, hè?"
          ],
          [
-          "a4_slaap_glad_roest",
+          "a4_slaap_glad_roest_buk",
           "roest",
           "slaap",
-          "Een golf! Hij was van sneeuw. Echt waar."
+          "Ik boog voor de maan. Toen kreeg ik een muts."
          ]
         ]
        }
       }
      }
     },
+    "weer": {
+     "dons": [
+      [
+       "a4_slaap_weer_dons1",
+       "dons",
+       "slaap",
+       "Nog een keer? Goed, kuiken. Ik heb de hele nacht."
+      ],
+      [
+       "a4_slaap_weer_dons2",
+       "dons",
+       "slaap",
+       "Dat deed ik al. Nu doe ik het extra mooi."
+      ]
+     ],
+     "roest": [
+      [
+       "a4_slaap_weer_roest1",
+       "roest",
+       "slaap",
+       "Daar gaan wij weer. Zo is de zee."
+      ],
+      [
+       "a4_slaap_weer_roest2",
+       "roest",
+       "slaap",
+       "Nog een keer. Nu met een grotere golf."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_kring_b1",
       "dons",
       "slaap",
-      "Ik breng de maan naar school. Hij is nog klein."
+      "Loop door, maan. Straks gaat de bel."
      ],
      [
       "a4_slaap_kring_b2_roest",
       "roest",
       "slaap",
-      "Ik vaar. De zee is wit vannacht. Zzz."
+      "Iedereen aan dek! Ik ben iedereen. Zzz."
      ],
      [
       "a4_slaap_kring_b3",
@@ -16015,16 +18103,16 @@
         "houdt": "mus",
         "zeg": [
          [
-          "a4_slaap_mus_dons",
+          "a4_slaap_mus_dons_om",
           "dons",
           "slaap",
-          "Er zit een kuiken op mijn hoofd. Dag kuiken."
+          "Een rondje om de bank. Nu piept mijn muts."
          ],
          [
-          "a4_slaap_mus_roest",
+          "a4_slaap_mus_roest_om",
           "roest",
           "slaap",
-          "Een meeuw op mijn pet. Dan is er land. Bijna."
+          "Ik voer een rondje. Er sprong een matroos aan boord."
          ]
         ]
        }
@@ -16061,16 +18149,16 @@
         "houdt": "broek",
         "zeg": [
          [
-          "a4_slaap_lijn_dons",
+          "a4_slaap_lijn_dons_om",
           "dons",
           "slaap",
-          "Wie hangt mij te drogen? Ik ben niet eens nat."
+          "Is dat mijn sjaal? Er zitten twee pijpen aan."
          ],
          [
-          "a4_slaap_lijn_roest",
+          "a4_slaap_lijn_roest_om",
           "roest",
           "slaap",
-          "Ik hijs het zeil. Het zit om mij heen. Ahoi."
+          "Mist op zee. De mist heeft twee pijpen. Ahoi."
          ]
         ]
        }
@@ -16089,13 +18177,13 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_over",
           "dons",
           "slaap",
-          "Een hoed van sneeuw. Die past mij. Slim, hè?"
+          "Wij schaatsen, maan. Houd je goed vast in de pan."
          ],
          [
-          "a4_slaap_glad_roest",
+          "a4_slaap_glad_roest_over",
           "roest",
           "slaap",
           "Een golf! Hij was van sneeuw. Echt waar."
@@ -16107,34 +18195,64 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_buk",
           "dons",
           "slaap",
           "Een hoed van sneeuw. Die past mij. Slim, hè?"
          ],
          [
-          "a4_slaap_glad_roest",
+          "a4_slaap_glad_roest_buk",
           "roest",
           "slaap",
-          "Een golf! Hij was van sneeuw. Echt waar."
+          "Ik boog voor de maan. Toen kreeg ik een muts."
          ]
         ]
        }
       }
      }
     },
+    "weer": {
+     "dons": [
+      [
+       "a4_slaap_weer_dons1",
+       "dons",
+       "slaap",
+       "Nog een keer? Goed, kuiken. Ik heb de hele nacht."
+      ],
+      [
+       "a4_slaap_weer_dons2",
+       "dons",
+       "slaap",
+       "Dat deed ik al. Nu doe ik het extra mooi."
+      ]
+     ],
+     "roest": [
+      [
+       "a4_slaap_weer_roest1",
+       "roest",
+       "slaap",
+       "Daar gaan wij weer. Zo is de zee."
+      ],
+      [
+       "a4_slaap_weer_roest2",
+       "roest",
+       "slaap",
+       "Nog een keer. Nu met een grotere golf."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_kring_b1",
       "dons",
       "slaap",
-      "Ik breng de maan naar school. Hij is nog klein."
+      "Loop door, maan. Straks gaat de bel."
      ],
      [
       "a4_slaap_kring_b2_roest",
       "roest",
       "slaap",
-      "Ik vaar. De zee is wit vannacht. Zzz."
+      "Iedereen aan dek! Ik ben iedereen. Zzz."
      ],
      [
       "a4_slaap_kring_b3",
@@ -16291,16 +18409,16 @@
         "houdt": "mus",
         "zeg": [
          [
-          "a4_slaap_mus_dons",
+          "a4_slaap_mus_dons_om",
           "dons",
           "slaap",
-          "Er zit een kuiken op mijn hoofd. Dag kuiken."
+          "Een rondje om de bank. Nu piept mijn muts."
          ],
          [
-          "a4_slaap_mus_roest",
+          "a4_slaap_mus_roest_om",
           "roest",
           "slaap",
-          "Een meeuw op mijn pet. Dan is er land. Bijna."
+          "Ik voer een rondje. Er sprong een matroos aan boord."
          ]
         ]
        }
@@ -16337,16 +18455,16 @@
         "houdt": "broek",
         "zeg": [
          [
-          "a4_slaap_lijn_dons",
+          "a4_slaap_lijn_dons_om",
           "dons",
           "slaap",
-          "Wie hangt mij te drogen? Ik ben niet eens nat."
+          "Is dat mijn sjaal? Er zitten twee pijpen aan."
          ],
          [
-          "a4_slaap_lijn_roest",
+          "a4_slaap_lijn_roest_om",
           "roest",
           "slaap",
-          "Ik hijs het zeil. Het zit om mij heen. Ahoi."
+          "Mist op zee. De mist heeft twee pijpen. Ahoi."
          ]
         ]
        }
@@ -16365,13 +18483,13 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_over",
           "dons",
           "slaap",
-          "Een hoed van sneeuw. Die past mij. Slim, hè?"
+          "Wij schaatsen, maan. Houd je goed vast in de pan."
          ],
          [
-          "a4_slaap_glad_roest",
+          "a4_slaap_glad_roest_over",
           "roest",
           "slaap",
           "Een golf! Hij was van sneeuw. Echt waar."
@@ -16383,34 +18501,64 @@
         "houdt": "sneeuwmuts",
         "zeg": [
          [
-          "a4_slaap_glad_dons",
+          "a4_slaap_glad_dons_buk",
           "dons",
           "slaap",
           "Een hoed van sneeuw. Die past mij. Slim, hè?"
          ],
          [
-          "a4_slaap_glad_roest",
+          "a4_slaap_glad_roest_buk",
           "roest",
           "slaap",
-          "Een golf! Hij was van sneeuw. Echt waar."
+          "Ik boog voor de maan. Toen kreeg ik een muts."
          ]
         ]
        }
       }
      }
     },
+    "weer": {
+     "dons": [
+      [
+       "a4_slaap_weer_dons1",
+       "dons",
+       "slaap",
+       "Nog een keer? Goed, kuiken. Ik heb de hele nacht."
+      ],
+      [
+       "a4_slaap_weer_dons2",
+       "dons",
+       "slaap",
+       "Dat deed ik al. Nu doe ik het extra mooi."
+      ]
+     ],
+     "roest": [
+      [
+       "a4_slaap_weer_roest1",
+       "roest",
+       "slaap",
+       "Daar gaan wij weer. Zo is de zee."
+      ],
+      [
+       "a4_slaap_weer_roest2",
+       "roest",
+       "slaap",
+       "Nog een keer. Nu met een grotere golf."
+      ]
+     ]
+    },
     "begin": [
      [
       "a4_slaap_kring_b1",
       "dons",
       "slaap",
-      "Ik breng de maan naar school. Hij is nog klein."
+      "Loop door, maan. Straks gaat de bel."
      ],
      [
       "a4_slaap_kring_b2_roest",
       "roest",
       "slaap",
-      "Ik vaar. De zee is wit vannacht. Zzz."
+      "Iedereen aan dek! Ik ben iedereen. Zzz."
      ],
      [
       "a4_slaap_kring_b3",
@@ -16482,10 +18630,10 @@
      "Hij droomt dat hij leest. Wanneer houdt lezen op?"
     ],
     [
-     "a4_slaap_mol_h2",
+     "a4_slaap_mol_hl2",
      "komma",
      "neutraal",
-     "Kijk waar hij voor staat. Dan weet je het kaartje."
+     "Zeg dat het verhaal uit is. Dan gaat het boek dicht."
     ],
     [
      "a4_slaap_wijs",
@@ -16601,6 +18749,20 @@
      "das": {
       "ding": "molen/das",
       "staplek": "bij_das",
+      "hint": [
+       [
+        "a4_slaap_mol_h2",
+        "komma",
+        "neutraal",
+        "Kijk waar hij voor staat. Dan weet je het kaartje."
+       ],
+       [
+        "a4_slaap_mol_hd2",
+        "komma",
+        "neutraal",
+        "De das ligt plat. Hij houdt niet op. Dus niet eromheen."
+       ]
+      ],
       "bij": {
        "over": {
         "past": true,
@@ -16633,6 +18795,20 @@
      "plas": {
       "ding": "molen/modder",
       "staplek": "bij_plas",
+      "hint": [
+       [
+        "a4_slaap_mol_hp1",
+        "komma",
+        "denkt",
+        "Nu staat hij voor het ijs. IJs is glad."
+       ],
+       [
+        "a4_slaap_mol_hp2",
+        "komma",
+        "neutraal",
+        "Er is een droog stukje. Ernaast."
+       ]
+      ],
       "bij": {
        "om": {
         "past": true,
@@ -16665,6 +18841,20 @@
      "steen": {
       "ding": "molen/slaapsteen",
       "staplek": "bij_steen",
+      "hint": [
+       [
+        "a4_slaap_mol_hs1",
+        "komma",
+        "denkt",
+        "Hij heeft nog iets van ons. Onder zijn arm."
+       ],
+       [
+        "a4_slaap_mol_hs2",
+        "komma",
+        "neutraal",
+        "Vraag het maar gewoon. Hij is heel beleefd."
+       ]
+      ],
       "bij": {
        "geef": {
         "past": true,
@@ -16703,6 +18893,22 @@
       }
      }
     },
+    "weer": {
+     "mol": [
+      [
+       "a4_slaap_weer_mol1",
+       "mol",
+       "slaap",
+       "Dat las ik al. Het staat er nog steeds."
+      ],
+      [
+       "a4_slaap_weer_mol2",
+       "mol",
+       "slaap",
+       "Nog een keer? Ik ken deze bladzij."
+      ]
+     ]
+    },
     "begin": [],
     "slot": [
      [
@@ -16715,7 +18921,7 @@
       "a4_slaap_mol_s2",
       "komma",
       "denkt",
-      "Een deuk in zijn helm. En een hap uit de steen."
+      "Een deuk in zijn helm. En een hap uit de slaapsteen."
      ]
     ]
    },
@@ -16829,7 +19035,7 @@
           "a4_slaap_stuk_bezem",
           "harnas",
           "schrik",
-          "Kwaak! Ik word geveegd. Dat is nieuw."
+          "Kwaak! Ik word geveegd. Ik was al schoon."
          ]
         ],
         "zeg": [
@@ -16971,7 +19177,7 @@
           "a4_slaap_stuk_bezem",
           "harnas",
           "schrik",
-          "Kwaak! Ik word geveegd. Dat is nieuw."
+          "Kwaak! Ik word geveegd. Ik was al schoon."
          ]
         ],
         "zeg": [
@@ -17113,7 +19319,7 @@
           "a4_slaap_stuk_bezem",
           "harnas",
           "schrik",
-          "Kwaak! Ik word geveegd. Dat is nieuw."
+          "Kwaak! Ik word geveegd. Ik was al schoon."
          ]
         ],
         "zeg": [
@@ -17159,6 +19365,9 @@
     "plek": "wagon",
     "nacht": true,
     "rond": true,
+    "weg": [
+     "kluit"
+    ],
     "kaartjes": {
      "over": [
       "a4_slaap_k_over",
@@ -17176,7 +19385,7 @@
     "slapers": [
      {
       "figuur": "dommel",
-      "droom": "",
+      "droom": "droom_vis",
       "heeft": "",
       "pad": [
        "mat",
@@ -17204,26 +19413,24 @@
         ]
        },
        "buk": {
-        "past": true,
-        "doet": "buk",
+        "doet": "buig",
         "zeg": [
          [
-          "a4_slaap_soes_buk",
+          "a4_slaap_soes_mat_buk",
           "dommel",
           "slaap",
-          "Ik buk. Dat doe ik met opzet. Ik ben wakker."
+          "Ik lees de mat. Er staat: poten vegen. Straks."
          ]
         ]
        },
        "om": {
-        "past": true,
         "doet": "om",
         "zeg": [
          [
-          "a4_slaap_soes_om",
+          "a4_slaap_soes_mat_om",
           "dommel",
           "slaap",
-          "Een rondje. Ik zie alles. Met mijn ogen dicht."
+          "Een rondje om de mat. Dat doet elke wakkere poes."
          ]
         ]
        }
@@ -17233,30 +19440,6 @@
       "ding": "wagon/bord_a",
       "staplek": "gast2",
       "bij": {
-       "over": {
-        "past": true,
-        "doet": "spring",
-        "zeg": [
-         [
-          "a4_slaap_soes_over",
-          "dommel",
-          "slaap",
-          "Ik stap. Zie je wel? Ik slaap niet."
-         ]
-        ]
-       },
-       "buk": {
-        "past": true,
-        "doet": "buk",
-        "zeg": [
-         [
-          "a4_slaap_soes_buk",
-          "dommel",
-          "slaap",
-          "Ik buk. Dat doe ik met opzet. Ik ben wakker."
-         ]
-        ]
-       },
        "om": {
         "past": true,
         "doet": "om",
@@ -17266,6 +19449,29 @@
           "dommel",
           "slaap",
           "Een rondje. Ik zie alles. Met mijn ogen dicht."
+         ]
+        ]
+       },
+       "over": {
+        "doet": "val",
+        "houdt": "sneeuwmuts",
+        "zeg": [
+         [
+          "a4_slaap_soes_bord_over",
+          "dommel",
+          "slaap",
+          "Dit bord is hoog. Er ligt nu iets op mijn kop."
+         ]
+        ]
+       },
+       "buk": {
+        "doet": "buig",
+        "zeg": [
+         [
+          "a4_slaap_soes_bord_buk",
+          "dommel",
+          "slaap",
+          "Ik knik. Het bord knikt niet terug."
          ]
         ]
        }
@@ -17275,18 +19481,6 @@
       "ding": "wagon/brievenbus",
       "staplek": "gast",
       "bij": {
-       "over": {
-        "past": true,
-        "doet": "spring",
-        "zeg": [
-         [
-          "a4_slaap_soes_over",
-          "dommel",
-          "slaap",
-          "Ik stap. Zie je wel? Ik slaap niet."
-         ]
-        ]
-       },
        "buk": {
         "past": true,
         "doet": "buk",
@@ -17299,20 +19493,92 @@
          ]
         ]
        },
+       "over": {
+        "doet": "spring",
+        "zeg": [
+         [
+          "a4_slaap_soes_bus_over",
+          "dommel",
+          "slaap",
+          "Ik sprong. De bus keek raar. Ik niet."
+         ]
+        ]
+       },
        "om": {
-        "past": true,
         "doet": "om",
         "zeg": [
          [
-          "a4_slaap_soes_om",
+          "a4_slaap_soes_bus_om",
           "dommel",
           "slaap",
-          "Een rondje. Ik zie alles. Met mijn ogen dicht."
+          "Geen post. Dat zag ik zo. Met mijn ogen dicht."
          ]
         ]
        }
       }
      }
+    },
+    "rondes": [
+     {
+      "droom": "droom_maan",
+      "zeg": [
+       [
+        "a4_slaap_soes_r1",
+        "dommel",
+        "slaap",
+        "Eén rondje. Nu denk ik aan de maan. In een pan."
+       ]
+      ]
+     },
+     {
+      "droom": "droom_kopje",
+      "zeg": [
+       [
+        "a4_slaap_soes_r2",
+        "dommel",
+        "slaap",
+        "Nog een rondje. Nu denk ik aan thee. Met een vis erin."
+       ]
+      ]
+     },
+     {
+      "droom": "droom_troon",
+      "zeg": [
+       [
+        "a4_slaap_soes_r3",
+        "dommel",
+        "slaap",
+        "Weer rond. Nu zit ik op een troon. In mijn hoofd."
+       ]
+      ]
+     },
+     {
+      "droom": "droom_vis",
+      "zeg": [
+       [
+        "a4_slaap_soes_r4",
+        "dommel",
+        "slaap",
+        "Ik ben terug bij de vis. Ik denk hem steeds groter."
+       ]
+      ]
+     }
+    ],
+    "weer": {
+     "dommel": [
+      [
+       "a4_slaap_weer_dommel1",
+       "dommel",
+       "slaap",
+       "Nog een keer. Ik ben daar te wakker voor."
+      ],
+      [
+       "a4_slaap_weer_dommel2",
+       "dommel",
+       "slaap",
+       "Dat deed ik al. Met opzet."
+      ]
+     ]
     },
     "begin": [
      [
@@ -17325,7 +19591,7 @@
       "a4_slaap_soes_b2",
       "komma",
       "neutraal",
-      "Zij doet wat jij leest. Elke nacht weer."
+      "Zij doet wat jij leest. Help jij haar een rondje rond?"
      ]
     ],
     "slot": []

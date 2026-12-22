@@ -12,7 +12,7 @@ static func bouw(e) -> void:
 	M.plas(e, 152, 262)
 	var img: Image = e.vel()
 	M.wol(img, [[168, 158], [172, 178], [164, 200], [172, 224], [170, 256], [182, 290], [192, 320], [186, 362]], 2.6, 3)
-	e.teken("woldraad", [["woldraad_bosrand", img]], {"als": ["en", "muts_af", ["lot", "muts", "draad"]]})
+	e.teken("woldraad", [["woldraad_bosrand", img]], {"als": "flap_rent"})
 
 static func gegevens() -> Dictionary: return {"niet_samen": ["plas"], "toestanden": M.hooptoestand(), "grapjes": [M.hoopgrap(), M.plasgrap()]}
 

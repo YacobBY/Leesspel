@@ -8,7 +8,7 @@ extends Node2D
 ##   s.duw(60.0)                          wat op zijn kop staat krijgt een zetje en veert na
 
 const Dracht := preload("res://schermen/wereld/dracht.gd")
-const MET_MUTS: Array[String] = ["mol"]          ## die heeft er zelf al een op
+const MET_MUTS: Array[String] = ["mol", "beer"]          ## die hebben er zelf al een op
 
 static var _waar_ogen := {}
 
@@ -33,6 +33,14 @@ func _ogen_dicht() -> void:
 	var k: int = n.kijkt
 	var naam := "ogen/%s/%d" % [n.atlas(), k]
 	_ogen.visible = false
+	var eigen := "ogen/%s/%s/%d" % [n.atlas(), n.beeld(), k]      # in deze houding staat zijn kop anders: daar zijn zijn dichte ogen apart voor getekend
+	if Platen.heeft("slaap", eigen):
+		var z := Platen.plaat("slaap", eigen)
+		_ogen.visible = true
+		_ogen.texture = z.tex
+		_ogen.offset = z.schuif
+		_ogen.position = Vector2.ZERO
+		return
 	if not k in [0, 3] or not Platen.heeft("slaap", naam): return
 	var h: Array = _waar_ogen.get(n.atlas(), {}).get(n.beeld(), [99, 99, 99, 99])
 	var op_ := Vector2(h[0], h[1]) if k == 0 else Vector2(h[2], h[3])

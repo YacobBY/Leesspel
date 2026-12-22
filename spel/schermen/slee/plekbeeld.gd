@@ -13,6 +13,8 @@ var avond := false
 var jaar := ""
 var dieren := {}
 var _licht := "dag"
+var _kleur := ""
+var _verf := {}
 var _dingen: Array[Dictionary] = []
 var _materialen: Array[ShaderMaterial] = []
 var _dier_m: ShaderMaterial
@@ -33,9 +35,14 @@ func bouw(id_: String, tijd: Dictionary, weg: Array = []) -> void:
 		_ding_m = _bij(Avondlicht.materiaal(plek, true, 0.0, _licht))
 		_dier_m = _bij(Avondlicht.materiaal(plek, false, 0.5, _licht))
 	var achter := _plaat(Platen.beeld(id, "avond" if avond else "achter"), 0)
-	achter.material = _blad("res://plekken/%s/achter" % id, str(tijd.get("kleur", "")), avond)
+	_kleur = str(tijd.get("kleur", ""))
+	achter.material = _blad("res://plekken/%s/achter" % id, avond)
+	var weer := str(tijd.get("weer", ""))
+	if _licht != "poollicht" and Weer.DEK.has(weer):                                          # hetzelfde wolkendek als wie hier rondloopt ziet
+		var dek := Weer.dek(id, jaar, avond, int(plek["maat"][0]))
+		if dek != null: _plaat(dek, 0).modulate.a = Weer.DEK[weer]
 	var voor := Platen.beeld(id, "voor")
-	if voor != null: _plaat(voor, VOOR).material = _ding_m
+	if voor != null: _plaat(voor, VOOR).material = _ding_m if avond else _blad("res://plekken/%s/voor" % id)
 	var toestanden: Dictionary = Verhaal.nu.afl.toestanden(id) if Verhaal.nu != null and Verhaal.nu.afl != null else {}
 	var gehad := {}
 	for g: Dictionary in _er_nu(plek.get("dingen", [])):
@@ -55,6 +62,7 @@ func bouw(id_: String, tijd: Dictionary, weg: Array = []) -> void:
 		_dingen.append(d)
 		_toon(d, 0)
 	Platen.zet_jaar(was)
+	if not avond and not plek.get("binnen", false): modulate = Weer.TINT.get(str(tijd.get("weer", "")), Color.WHITE)      # een grijze dag is hier ook grijs
 
 func _er_nu(l: Array) -> Array:
 	var afl: Aflevering = Verhaal.nu.afl if Verhaal.nu != null else null
@@ -66,11 +74,13 @@ func _bij(m: ShaderMaterial) -> ShaderMaterial:
 	_materialen.append(m)
 	return m
 
-## Het blad in de kleur die het kind koos.
-func _blad(vel: String, kleur: String, gebakken: bool) -> ShaderMaterial:
-	if kleur == "" or not Platen.jaargetijde() in ["herfst", "lente"] or gebakken: return null
-	var masker := Platen._textuur("res://jaargetijden/blad%s/%s.png" % ["_lente" if Platen.jaargetijde() == "lente" else "", vel.trim_prefix("res://plekken/")])
-	return _bij(Avondlicht.met_blad(Avondlicht.materiaal(plek, false, 0.0, "dag"), masker, kleur)) if masker != null else null
+## Het blad in de kleur die het kind koos, op de achtergrond en op de dingen (hetzelfde als _verf() in wereld.gd). null = er zit geen blad op dit vel.
+func _blad(vel: String, gebakken := false) -> ShaderMaterial:
+	if _verf.has(vel): return _verf[vel]                 # ook na bouw(), als het jaargetijde weer dat van de berg is
+	if _kleur == "" or not Platen.jaargetijde() in ["herfst", "lente"] or gebakken: return null
+	var masker := Platen._textuur("res://jaargetijden/blad%s/%s.png" % ["_lente" if Platen.jaargetijde() == "lente" else "", vel.trim_prefix("res://plekken/").trim_prefix("res://beeld/")])
+	_verf[vel] = _bij(Avondlicht.met_blad(Avondlicht.materiaal(plek, false, 0.0, "dag"), masker, _kleur)) if masker != null else null
+	return _verf[vel]
 
 func _toon(d: Dictionary, nr: int) -> void:
 	if d["nr"] == nr: return
@@ -83,7 +93,8 @@ func _toon(d: Dictionary, nr: int) -> void:
 	d[naam] = q                                       # zelf vasthouden: het jaargetijde gaat zo terug naar dat van de berg
 	d["s"].texture = q.tex
 	d["s"].offset = q.schuif
-	d["s"].material = null if eigen else _ding_m
+	var vel := "res://beeld/" + str(g["atlas"]) if g.has("atlas") else "res://plekken/%s/dingen" % id
+	d["s"].material = null if eigen else _ding_m if avond else _blad(vel) if Platen._atlas(vel).has(naam) else null
 
 func _plaat(t: Texture2D, z: int) -> Sprite2D:
 	var s := Sprite2D.new()

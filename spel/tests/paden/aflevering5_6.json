@@ -98,6 +98,73 @@
     "bus_leeg",
     "draad_gepakt",
     "eind_gehoord",
+    "flap_rent"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik openplek/wolpak",
+   "vlaggen": [
+    "begin_klaar",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "flap_rent"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "knoop.eerst"
+  },
+  {
+   "zet": "kies knoop.eerst.om",
+   "vlaggen": [
+    "begin_klaar",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "flap_rent"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "knoop.half"
+  },
+  {
+   "zet": "kies knoop.half.rol",
+   "vlaggen": [
+    "begin_klaar",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "flap_rent"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "knoop.vrij"
+  },
+  {
+   "zet": "kies knoop.vrij.ren",
+   "vlaggen": [
+    "begin_klaar",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -114,6 +181,9 @@
     "bus_leeg",
     "draad_gepakt",
     "eind_gehoord",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -131,6 +201,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -149,6 +222,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -159,7 +235,7 @@
    "gesprek": ""
   },
   {
-   "zet": "tik moestuin/boem",
+   "zet": "tik moestuin/ton",
    "vlaggen": [
     "begin_klaar",
     "brief_bezorgd",
@@ -167,6 +243,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -187,6 +266,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -207,6 +289,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "muts_af"
    ],
    "tas": [
@@ -227,6 +312,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "muts_af"
@@ -250,6 +338,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "hik_thuis",
@@ -276,11 +367,45 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "hik_thuis",
     "muts_af",
     "piep_geland",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik moeras/piep_zit",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "muts_af",
+    "piep_geland",
+    "proef_klaar",
     "vraag_klaar",
     "wijsje_klaar"
    ],
@@ -300,16 +425,88 @@
     "boem_thuis",
     "brief_bezorgd",
     "bus_leeg",
-    "dag_klaar",
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "hik_thuis",
     "klik_klaar",
     "muts_af",
     "piep_geland",
+    "proef_klaar",
+    "rijm_goed",
+    "steen_erin",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_bericht"
+   ],
+   "gesprek": "feest.roep"
+  },
+  {
+   "zet": "weg feest",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "klik_klaar",
+    "muts_af",
+    "piep_geland",
+    "proef_klaar",
+    "rijm_goed",
+    "steen_erin",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_bericht"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "praat flap@markt",
+   "vlaggen": [
+    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "dag_klaar",
+    "draad_gepakt",
+    "eind_gehoord",
+    "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "klik_klaar",
+    "muts_af",
+    "piep_geland",
+    "proef_klaar",
     "rijm_goed",
     "steen_erin",
     "steen_gezet",
@@ -335,12 +532,16 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "hik_thuis",
     "klik_klaar",
     "muts_af",
     "piep_geland",
+    "proef_klaar",
     "rijm_goed",
     "steen_erin",
     "steen_gezet",
@@ -367,12 +568,16 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "hik_thuis",
     "klik_klaar",
     "muts_af",
     "piep_geland",
+    "proef_klaar",
     "rijm_goed",
     "steen_erin",
     "steen_gezet",
@@ -399,6 +604,9 @@
     "draad_gepakt",
     "eind_gehoord",
     "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
     "hik_mee",
     "hik_regel",
     "hik_thuis",
@@ -407,6 +615,7 @@
     "maan_klaar",
     "muts_af",
     "piep_geland",
+    "proef_klaar",
     "rijm_goed",
     "slot_klaar",
     "steen_erin",

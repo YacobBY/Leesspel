@@ -58,6 +58,7 @@ static func bouw(e) -> void:
 	e.teken("", [["koord_strak", _koord_strak(e)], ["koordbord", _koordbord(e, 0)], ["koordbord#1", _koordbord(e, 1)], ["koordbord#2", _koordbord(e, 2)]], {"x": e.v(139, 200).x, "z": e.v(139, 200).y, "atlas": "dal5"})
 	# --- het koor zelf (platen van FIGUREN)
 	e.van("kikkers", "boem", ["boem/zit#0"], b.x, b.y, {"y": -2, "d": 0, "vlak": [224, 204, 42, 40], "als": "boem_thuis"})
+	e.van("afl5", "fanbrief", ["brief_stoep"], b.x + 14, b.y + 1, {"y": -2, "d": 6, "vlak": [246, 236, 24, 30], "als": ["en", "wijsje_klaar", ["niet", "proef_klaar"]]})      # post voor het koor zelf
 	q = e.v(212, 258)
 	e.van("kikkers", "hik", ["hik/zit#0"], q.x, q.y, {"y": -2, "d": 0, "vlak": [194, 228, 36, 34], "als": "hik_thuis"})
 	q = e.v(139, 99)
@@ -90,7 +91,10 @@ static func gegevens() -> Dictionary:
 			{"id": "koord_hang", "ding": "koord", "vlak": [122, 60, 34, 32], "als": ["niet", "piep_geland"], "geluid": "touw", "zin": "Niet trekken! Ik hang eraan!", "doet": [{"beeld": "koord#1", "ms": 200}, {"geluid": "boing"}, {"beeld": "koord#0", "ms": 160}, {"schud": 2}]},
 			# voor het verhaal: alleen met ["grapje", ...]; bij een tik komt een van de twee hierboven
 			{"id": "hut_klem", "ding": "hut", "geluid": "touw", "zin": "Nu zit hij klem. Ik trok te hard.", "doet": [{"beeld": "hut_laag#3", "ms": 420}, {"beeld": "hut_laag#4", "ms": 420}, {"geluid": "touw"}, {"beeld": "hut_laag#3", "ms": 300}, {"beeld": "hut_laag#4", "ms": 500}, {"geluid": "boing"}, {"beeld": "hut_laag#2", "ms": 1300}, {"beeld": "hut_laag#1", "ms": 200}, {"beeld": "hut_laag", "ms": 100}]},
-			{"id": "hut_ha", "ding": "hut", "geluid": "snuif", "zin": "Ha! Ha!", "doet": [{"schud": 1}, {"beeld": "hut_niest#0", "ms": 1100}, {"schud": 1}, {"geluid": "pot_niest"}, {"beeld": "hut_niest#1", "ms": 420}, {"beeld": "hut_niest#2", "ms": 420}, {"deeltjes": "druppel"}, {"beeld": "hut_kaal", "ms": 100}]},
+			# de eerste keer durft hij niet: de nies gaat weer weg
+			{"id": "hut_haa", "ding": "hut", "geluid": "snuif", "zin": "Ha… ha… Nee. Hij is weg.", "doet": [{"schud": 1}, {"beeld": "hut_niest#0", "ms": 900}, {"schud": 1}, {"beeld": "hut_laag", "ms": 200}, {"geluid": "snuif"}, {"beeld": "hut_niest#0", "ms": 1200}, {"geluid": "zucht"}, {"beeld": "hut_laag", "ms": 100}]},
+			{"id": "hut_durft", "ding": "hut", "geluid": "deur", "zin": "Hij durft niet. Hij is bang voor zijn deksel.", "doet": [{"beeld": "hut_laag#1", "ms": 500}, {"beeld": "hut_laag#2", "ms": 2100}, {"beeld": "hut_laag#1", "ms": 260}, {"geluid": "deur_dicht"}, {"beeld": "hut_laag", "ms": 100}]},
+			{"id": "reiger_dank", "ding": "reiger", "geluid": "zwiep", "zin": "Mooi. Nog iets zachter, dan is het stil.", "doet": [{"beeld": "reiger#1", "ms": 700}, {"beeld": "reiger_sok#1", "ms": 1500}, {"geluid": "zwiep"}, {"beeld": "reiger#1", "ms": 400}, {"beeld": "reiger#0", "ms": 100}]},
 			{"id": "hut_huis", "ding": "hut", "geluid": "deur", "zin": "Gezondheid. O, dat was mijn huis.", "doet": PAD_KIJKT},
 			{"id": "hut_draad", "ding": "hut", "geluid": "deur", "zin": "Mijn huis is nu een draad. De pompon bleef over.", "doet": PAD_KIJKT},
 			{"id": "hut_dak", "ding": "hut", "geluid": "druppel", "zin": "Die is nu mijn dak. Het lekt wel.", "doet": [{"beeld": "hut_kaal#3", "ms": 700}, {"deeltjes": "druppel"}, {"beeld": "hut_kaal#5", "ms": 1500}, {"beeld": "hut_kaal#1", "ms": 250}, {"beeld": "hut_kaal", "ms": 100}]}]}

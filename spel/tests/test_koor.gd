@@ -67,15 +67,15 @@ func test_het_gewone_wijsje() -> void:
 
 func test_keur() -> void:
 	var s := spelen()
-	gelijk(s.keys(), ["koor_boem", "koor_hik", "koor_vraag", "koor_lelies", "koor_rijm", "koor_vrij", "koor_plank"], "zeven spelen")
+	gelijk(s.keys(), ["koor_boem", "koor_hik", "koor_vraag", "koor_lelies", "koor_proef", "koor_rijm", "koor_vrij", "koor_plank"], "acht spelen")
 	for id: String in s:
 		gelijk(R.keur(s[id]["in"]), [], id)
 		waar(not R.los_op(s[id]["in"]).is_empty(), id + " is op te lossen")
 		waar(R.teksten(s[id]["in"]).all(func(z: Array) -> bool: return z[0] in ["dier", "kind"] and z[1] != ""), id + ": teksten")
-		for k: Dictionary in s[id]["in"].get("kaartjes", []): waar(s[id]["vrij"] or s[id]["uit"].has(k["id"]), "%s: kaartje %s staat in uit" % [id, k["id"]])
+		for k: Dictionary in s[id]["in"].get("kaartjes", []): waar(s[id]["vrij"] or s[id]["in"]["deel"] == "proef" or s[id]["uit"].has(k["id"]), "%s: kaartje %s staat in uit" % [id, k["id"]])
 	gelijk(R.teksten(s["koor_vraag"]["in"]).filter(func(z: Array) -> bool: return z[0] == "kind").size(), 2, "twee zinnen voor het kind")
 	for fout_: Array in [[{"deel": "dansen"}, "deel"], [{"deel": "lelies", "stand": "lhhml"}, "al genoeg"], [{"deel": "lelies", "stand": "lma"}, "vijf letters"], [{"deel": "regel", "kaartjes": []}, "kaartjes"],
-			[{"deel": "regel", "kaartjes": [{"id": "a", "zin": ["x", "Kwaak."], "doet": "vliegt"}]}, "vliegt"], [{"deel": "rijm"}, "leesding"]]:
+			[{"deel": "regel", "kaartjes": [{"id": "a", "zin": ["x", "Kwaak."], "doet": "vliegt"}]}, "vliegt"], [{"deel": "rijm"}, "leesding"], [{"deel": "proef", "keer": 2, "kaartjes": [{"id": "a", "zin": ["x", "Kwaak."], "doet": "zacht"}]}, "2 tot 3"]]:
 		waar(" ".join(R.keur(fout_[0])).contains(fout_[1]), "keur ziet %s: %s" % [fout_[1], R.keur(fout_[0])])
 
 # ------------------------------------------------------------------ op het scherm
@@ -88,6 +88,17 @@ func test_elk_kaartje_is_een_uitkomst() -> void:
 			await speel_uit(b, 0, i + 1)
 			gelijk(uit, [{"uit": kaartjes[i]["id"]}], "%s in %s" % [q[0], q[1]])
 			ruim_op()
+
+func test_oefenen() -> void:
+	for eerst in 3:
+		var b := await open("koor_proef", {"dal": {"wijsje": "hhmll"}, "vlaggen": ["boem_thuis", "hik_thuis", "piep_geland", "wijsje_klaar"], "maat": KLEIN if eerst == 1 else Vector2i(360, 780)})
+		waar(b.z("piep").houding == "knop", "Piep zit al op haar lelie")
+		await speel_uit(b, 0, eerst + 1, func() -> bool: return b._beurt == 1 and b.strook.leest())
+		gelijk(st()["zinnen"].size(), 2, "het kaartje dat al was ligt er niet meer")
+		await speel_uit(b, 0, 2)
+		gelijk(uit, [{"uit": "goed"}], "twee keer oefenen, met kaartje %d eerst" % (eerst + 1))
+		gelijk(spelen()["koor_proef"]["in"]["kaartjes"].size(), 3, "de kaartjes van het verhaal blijven heel")
+		ruim_op()
 
 func test_op_elke_maat() -> void:
 	for id: String in ["koor_lelies", "koor_rijm", "koor_plank"]:
@@ -122,7 +133,7 @@ func test_de_lelies() -> void:
 	await tik("lelie_2")
 	await tik("zing")
 	await volgende(b)
-	gelijk(st()["tekst"], "Zij past er nog niet tussen.", "een is te weinig")
+	gelijk(st()["tekst"], "Eén plekje. Daar past alleen haar poot.", "een is te weinig")
 	await tik("verder")
 	await tik("lelie_4")
 	await tik("lelie_3")
@@ -197,7 +208,7 @@ func test_hints() -> void:
 		await tik("zing")
 		await volgende(b)
 		await tik("verder")
-	gelijk(st().get("tekst"), "Piep zingt alleen op een open lelie.", "na drie keer zegt Komma vanzelf iets")
+	gelijk(st().get("tekst"), "Kijk eens goed naar de lelies. Waar past Piep?", "na drie keer zegt Komma vanzelf iets")
 	await tik("verder")
 	for i in 2:
 		await volgende(b)

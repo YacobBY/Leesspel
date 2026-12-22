@@ -14,12 +14,12 @@ const S: Array = Palet.SNEEUW
 const HOUT: Array = Palet.HOUT
 
 const WEG := ["feestbord", "ballonnen"]
-const LEVEND := ["deursneeuw", "vuur", "vuurvorm", "kudde", "dier_lijf", "dier_kop", "dier_hoed", "dier_buik", "puf"]
+const LEVEND := ["deursneeuw", "vuur", "vuurvorm", "kudde", "sneeuwschaap", "dier_lijf", "dier_kop", "dier_hoed", "dier_buik", "puf"]
 const TOT := ["niet", "sneeuw_buiten"]
 const DIER := [93, 67]
 
 static func tabel() -> Dictionary:
-	return {"zetel": zetel, "niets": N.M.niets, "kleed3": Binnen.kleed, "schemerlamp": schemerlamp, "vuur": vuur, "vuurvorm": vuurvorm, "sorteerkast": sorteerkast, "kudde": kudde, "dier_lijf": dier_lijf, "dier_kop": dier_kop,
+	return {"zetel": zetel, "niets": N.M.niets, "kleed3": Binnen.kleed, "schemerlamp": schemerlamp, "vuur": vuur, "vuurvorm": vuurvorm, "sorteerkast": sorteerkast, "kudde": kudde, "sneeuwschaap": sneeuwschaap, "dier_lijf": dier_lijf, "dier_kop": dier_kop,
 		"dier_hoed": dier_hoed, "dier_buik": dier_buik, "puf": puf, "deursneeuw": deursneeuw}
 
 static func bouw(e) -> void:
@@ -32,9 +32,8 @@ static func bouw(e) -> void:
 		{"lus": 3, "ms": 190, "wanneer": TOT, "gloed": true, "schaduw": ["vuurvorm"]})
 	e.ding("sorteerkast", [["sorteerkast", "sorteerkast", {}], ["sorteerkast#1", "sorteerkast", {"beeld": 1}], ["sorteerkast#2", "sorteerkast", {"beeld": 2}]], 52, 4, {"y": 1.5, "wanneer": TOT})
 	e.ding("deursneeuw", [["deursneeuw#0", "deursneeuw", {"beeld": 0}], ["deursneeuw#1", "deursneeuw", {"beeld": 1}]], 7, 30, {"lus": 2, "ms": 300, "wanneer": TOT, "schaduw": false})
-	var k: Array = []
-	for i in 5: k.append(["sneeuwkudde#%d" % i, "kudde", {"beeld": i}])
-	e.ding("sneeuwkudde", [["leeg", "niets", {}]] + k, 0, 0, {"d": 400, "schaduw": false, "als": "rijm_goed"})
+	e.ding("sneeuwkudde", [["leeg", "niets", {}], ["sneeuwdeuren", "kudde", {}], ["sneeuwschaap#0", "sneeuwschaap", {"beeld": 0}], ["sneeuwschaap#1", "sneeuwschaap", {"beeld": 1}]], 0, 0,
+		{"d": 400, "schaduw": false, "als": "rijm_goed"})
 	# het dier van sneeuw
 	var na := "bord_gekozen"             # tijdens het bouwen zet het verhaal de platen een voor een neer (`leeg` tot dan)
 	var l: Array = []
@@ -75,7 +74,7 @@ const NA := ["sneeuwdier", "sneeuwdier_kop", "sneeuwdier_hoed", "sneeuwdier_buik
 const STANDEN := [
 	{"naam": "dag, de huiskamer", "kleur": "goud", "beeld": {"vlag": "vlag_wappert"}, "weg": NA, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"], ["kangoeroe@bakker", "vuur"]]},
 	{"naam": "avond, de lamp brandt", "kleur": "goud", "avond": true, "weg": NA, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"], ["kangoeroe@bakker", "vuur"]]},
-	{"naam": "de sneeuw gaat naar buiten", "kleur": "rood", "weg": NA, "met": ["sneeuwkudde"], "beeld": {"sneeuwkudde": "sneeuwkudde#2"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"], ["kangoeroe@bakker", "vuur"]]},
+	{"naam": "de sneeuw gaat naar buiten", "kleur": "rood", "weg": NA, "met": ["sneeuwkudde"], "beeld": {"sneeuwkudde": "sneeuwdeuren"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"], ["kangoeroe@bakker", "vuur"]]},
 	{"naam": "winterochtend, het dier groeit", "jaar": "winter", "weg": OVER + ["sneeuwdier_hoed", "sneeuwdier_buik"], "beeld": {"sneeuwdier": "lijf_bal", "sneeuwdier_kop": "kop_slurf"},
 		"dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"], ["schaap@dot", "vuur"]]},
 	{"naam": "klaar, oren rond muts", "jaar": "winter", "weg": OVER, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]},
@@ -194,36 +193,28 @@ static func sorteerkast(p := {}) -> Array:
 
 # ------------------------------------------------------------------ de kudde
 
-## De sneeuw stuift uit de deuren van de bakkerij en de post, in de vorm van vijf schapen, over de put heen de lucht in. In pixels van het beeld: het
-## voetpunt is voxel (0, 0), dat is pixel (150, 112).
-static func kudde(p := {}) -> Art.Plaat:
-	var k: int = p.get("beeld", 0)
+## De deuren van de bakkerij en de post staan open en de sneeuw stuift eruit. In pixels van het beeld: het voetpunt is voxel (0, 0), dat is pixel (150, 112).
+## De schapen van sneeuw zelf zijn losse plaatjes; het spel laat ze om de put rennen en dan de lucht in (stap `stoet` in wereld.gd).
+static func kudde(_p := {}) -> Art.Plaat:
 	var img := N.leeg_beeld(270, 170)
-	# de deuren staan open: een lichte, stuivende opening
 	for d: Array in [[99, 107, -1], [188, 98, 1]]:
 		for x in (19 if d[2] < 0 else 14):
 			for y in 33:
 				var py: int = d[1] + y + (-x / 2 if d[2] < 0 else x / 2)
 				if y < 3 and absi(x - 9) > 6 + y: continue
-				N.stip(img, d[0] + x, py, S[2] if Ruis.vlek(x + k * 7, y, 5.0, 3) > 0.5 else S[0])
-	var pad := func(t: float, bak: bool) -> Vector2:
-		var a := Vector2(108, 118) if bak else Vector2(198, 116)
-		var c := Vector2(140, 92) if bak else Vector2(176, 84)
-		var b := Vector2(262, -14) if bak else Vector2(34, -10)
-		return a.lerp(c, t).lerp(c.lerp(b, t), t)
-	var schapen := [[0.0, true], [0.24, false], [0.42, true], [0.62, false], [0.80, true]]
-	# het spoor van stuifsneeuw
-	for i in 260:
-		var bak := i % 2 == 0
-		var t := Ruis.punt(i, 1, 5) * (0.30 + k * 0.24)
-		var q: Vector2 = pad.call(t, bak) + Vector2(Ruis.punt(i, 2, 5 + k) - 0.5, Ruis.punt(i, 3, 5 + k) - 0.5) * (14.0 + 26.0 * t)
-		var r := 0.6 + Ruis.punt(i, 4, 5) * (3.2 if t < 0.3 else 2.0)
+				N.stip(img, d[0] + x, py, S[2] if Ruis.vlek(x, y, 5.0, 3) > 0.5 else S[0])
+	for i in 70:                                                 # stuifsneeuw op de drempel
+		var m := Vector2(108, 134) if i % 2 == 0 else Vector2(196, 126)
+		var q := m + Vector2((Ruis.punt(i, 2, 5) - 0.5) * 34.0, (Ruis.punt(i, 3, 5) - 0.6) * 18.0)
+		var r := 0.8 + Ruis.punt(i, 4, 5) * 3.0
 		N.bol(img, q.x, q.y, r, r * 0.8, [S[0], S[1], S[3]])
-	for i in 5:
-		var t: float = (k + 1) * 0.27 - schapen[i][0] * 0.62
-		if t < 0.04 or t > 1.05: continue
-		_schaap(img, pad.call(t, schapen[i][1]), schapen[i][1], 0.62 + minf(t, 0.7) * 0.75, i + k)
 	return N.snij(Art.Plaat.new(img, -150, -112))
+
+## Een schaap van sneeuw dat rent, naar rechts; voetpunt = midden onder zijn poten.
+static func sneeuwschaap(p := {}) -> Art.Plaat:
+	var img := N.leeg_beeld(60, 48)
+	_schaap(img, Vector2(30, 24), true, 1.0, int(p.get("beeld", 0)))
+	return N.snij(Art.Plaat.new(img, -30, -38))
 
 static func _schaap(img: Image, m: Vector2, rechts: bool, maat: float, stap: int) -> void:
 	var los := N.leeg_beeld(60, 48)

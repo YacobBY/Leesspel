@@ -8,7 +8,11 @@ extends RefCounted
 ##   "eindes": {id: {"plek", "beeld", "zeg": Z[], "bij": Z[]}}      `bij` als het pakje daar hoort
 ##   "doel": "bed" of "" (elk einde is goed)     "briefje": [[id, tekst], ...], een regel per splitsing     "last": "pakje"
 ##   "mee": {bord: beeld}     "onthoud": {bord: uitkomst}     "lang": [figuur, ...]     "roept", "wint", "verliest": {bord: Z[]}
+##   "terug_kort": Z[] = in plaats van "terug", als de rit pas later misging: de volgende begint bij het bord waar het misging (goed_begin)
+##   "namen": {zin-id: naam} = wie er roept bij een losse ballon      "kijkers": [figuur, ...] = wie langs de lange slee staat te zwaaien
+##   "nacht": true = na het slot wordt het donker; het verhaal gaat dan verder met `ga <plek> <staplek> nacht`
 ##   "begin", "vanzelf", "kies", "terug", "slot": Z[]      Z = [zin-id, figuur, gevoel, tekst]; figuur "roep" = een losse ballon van het beeld
+##   "onderweg": Z[] = op de lange slee roept er na elke hop een iets, zonder dat iemand stopt; de laatste uit de rij komt na de splitsing
 ##   "meeroep": {bord: Z[]} = wat er roept als het op de slee springt      "achteraan": {"mits": voorwaarde} = het maatje glijdt erachteraan op een bakblik
 ## Een `weg` is de lijst van gekozen borden.
 
@@ -44,6 +48,15 @@ static func goed_bord(in_: Dictionary, weg: Array) -> int:
 	for i in p.size():
 		for w: Array in wegen(in_, weg + [p[i][0]]): if in_.get("doel", "") == "" or w[-1] == in_["doel"]: return i + 1
 	return 0
+
+## Het begin van deze weg dat nog op de goede weg lag: tot aan het eerste verkeerde bord.
+static func goed_begin(in_: Dictionary, weg: Array) -> Array:
+	if in_.get("doel", "") == "": return []
+	for i in weg.size():
+		var hier := weg.slice(0, i)
+		var g := goed_bord(in_, hier)
+		if g == 0 or paar(in_, hier)[g - 1][0] != weg[i]: return hier
+	return []
 
 ## Een bord dat niet naar het doel gaat; 0 = elk bord is goed.
 static func omweg(in_: Dictionary, weg: Array) -> int:
@@ -115,7 +128,7 @@ static func teksten(in_: Dictionary) -> Array:
 		for p: Array in ([laag] if laag is Array else (laag as Dictionary).values()): for b: Array in p: uit.append(["kind", b[2]])
 	for r: Array in in_.get("briefje", []): uit.append(["kind", r[1]])
 	var zinnen: Array = []
-	for k: String in ["begin", "vanzelf", "kies", "terug", "slot"]: zinnen.append_array(in_.get(k, []))
+	for k: String in ["begin", "vanzelf", "kies", "terug", "terug_kort", "slot", "onderweg"]: zinnen.append_array(in_.get(k, []))
 	for k: String in ["roept", "wint", "verliest", "meeroep"]: for z: Array in in_.get(k, {}).values(): zinnen.append_array(z)
 	for e: Dictionary in in_.get("eindes", {}).values(): zinnen.append_array(e.get("zeg", []) + e.get("bij", []))
 	for z: Variant in zinnen: uit.append(["dier", z[3] if z is Array else z["tekst"]])

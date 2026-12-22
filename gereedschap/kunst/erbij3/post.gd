@@ -10,6 +10,8 @@ const Ruis := preload("res://kern/ruis.gd")
 const S: Array = Palet.SNEEUW
 const HOUT: Array = Palet.HOUT
 const JAAR := "binnensneeuw"
+const WEG := ["vast_8"]                    # Flap nam alle stokken mee: de lege bak is het losse ding `stok` (stok_leeg, dal.json); hier ligt grond over de volle
+const LAPJE := "afl3"
 const LEVEND := ["helling", "sleerit"]
 
 static func tabel() -> Dictionary: return {"helling": helling, "sleerit": sleerit, "niets": N.M.niets}
@@ -24,12 +26,12 @@ static func gegevens() -> Dictionary: return {"grapjes": [
 	{"id": "helling", "ding": "helling", "geluid": "zoef", "zin": "Glad! Hier bleef geen trede over.", "doet": [{"schud": 1}, {"deeltjes": "sneeuw"}, {"beeld": "helling_spoor", "ms": 900}, {"beeld": "helling", "ms": 100}]}]}
 
 const STANDEN := [
-	{"naam": "de trap is een helling", "jaar": "binnensneeuw", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast"]]},
+	{"naam": "de trap is een helling", "jaar": "binnensneeuw", "beeld": {"stok": "stok_leeg"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast"]]},
 	{"naam": "zij glijdt", "jaar": "binnensneeuw", "beeld": {"slee_trap": "slee_trap#0"}, "dieren": [["poes@speler", "speler"], ["hond@postbode", "gast"]]},
 	{"naam": "zij vliegt", "jaar": "binnensneeuw", "beeld": {"slee_trap": "slee_trap#1", "helling": "helling_spoor"}, "dieren": [["poes@speler", "speler"], ["hond@postbode", "gast", "schrikA"]]},
 	{"naam": "plof", "jaar": "binnensneeuw", "beeld": {"slee_trap": "slee_trap#2", "helling": "helling_spoor"}, "dieren": [["poes@speler", "speler"], ["hond@postbode", "gast"]]},
 	{"naam": "beneden", "jaar": "binnensneeuw", "beeld": {"slee_trap": "slee_trap#3", "helling": "helling_spoor"}, "dieren": [["poes@speler", "speler"], ["hond@postbode", "gast"]]},
-	{"naam": "na het slot", "jaar": "winter", "weg": ["helling"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast"]]}]
+	{"naam": "na het slot", "jaar": "winter", "weg": ["helling"], "beeld": {"stok": "stok_leeg"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast"]]}]
 
 ## Een dik pak sneeuw over de hele trap, van de zolderdeur tot op de vloer. De knoppen van de leuning steken er net uit. spoor: het spoor van een slee.
 static func helling(p := {}) -> Array:

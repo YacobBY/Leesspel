@@ -53,9 +53,8 @@ func _laat_liggen(stuk: String) -> void:
 	if stuk in ["sneeuwmuts", "wol"]:
 		stuif(10, 14.0)
 		return
-	var w_: Array = Spul.Dracht.waar(stuk)
-	if w_.is_empty() or w_[0] != "slaap": return
-	var q := Platen.plaat("slaap", w_[1])
+	if not Platen.heeft("slaap", "grond/" + stuk): return
+	var q := Platen.plaat("slaap", "grond/" + stuk)      # slap op zijn kant, met een schaduw
 	var s := Sprite2D.new()
 	s.texture = q.tex
 	s.offset = q.schuif
@@ -162,6 +161,9 @@ func boog(b: Dictionary, half: bool) -> PackedVector2Array:
 				straf += 6.0
 				continue
 			straf += w.bedekt(px(p)) * 4.0                    # liever niet achter iets langs
+			for wie: String in ["speler", "maatje"]:          # en niet dwars door wie er staat te kijken
+				var q: Node2D = w.dier(wie)
+				if q != null and ((px(p) - q.voet()) * Vector2(1.0, 1.4)).length() < 34.0: straf += 3.0
 			weg.append(p)
 		weg.append(b["na"] if half else b["voor"])
 		if straf < beste_straf:
@@ -374,7 +376,8 @@ func waslijn_over(_d: Dictionary, b: Dictionary) -> void:
 
 ## Om de paal, dwars door een broek.
 func waslijn_om(_d: Dictionary, b: Dictionary) -> void:
-	var weg := boog(b, false)
+	var paal: Vector2 = px(b["ding"]) + Vector2(-float(b["breed"]) * 0.5 + 6.0, 0)
+	var weg := boog(b.merged({"ding": voxel(paal), "breed": 8.0}, true), false)      # krap: de hele lijn rond is een heel eind lopen
 	await langs(weg.slice(0, maxi(1, weg.size() / 2)), TRAAG * (1.25 if groot else 1.0))
 	if not leeft(): return
 	Geluid.speel("vlag")
@@ -673,9 +676,17 @@ func _ga_liggen(naam: String, _terug: Vector2) -> void:
 		if ver > 52.0: await loop(_dichtbij(doel, 26.0))
 		if not leeft(): return
 		if naam == "mand":                                   # de mand gaat open: een rand achter hem en een voor hem
+			if not Hoofd.rust:                                # hij schudt, er komt meel uit, en hij is ruim genoeg
+				Geluid.speel("krak", -6.0)
+				await w.toon("broden", [{"schud": 2, "ms": 380}])
+				if not leeft(): return
+				Geluid.speel("poef", -2.0)
+				for i in 3: w.deeltjes().strooi("stof", px(doel) + Vector2(-22 + i * 22, -14 - (i % 2) * 14), 12, 16.0)
 			wissel("broden", "mand_voor")
 			wissel("mand_achter", "mand_achter")
-		await sprong(doel, 26.0, 0.42, ["juich"], false)
+			beweeg("broden", {"hop": 3, "ms": 200})
+			await pauze(0.3)
+		await sprong(doel, 46.0 if naam == "mand" else 26.0, 0.62 if naam == "mand" else 0.42, ["juich"], false)      # hoog over de rand, en dan erin
 	if not leeft(): return
 	n.draai(w.staplek_kijkt(naam, n.kijkt))
 	Geluid.speel("gaap")
@@ -686,6 +697,7 @@ func _ga_liggen(naam: String, _terug: Vector2) -> void:
 		await _til(Vector2(0, -3), Vector2.ZERO, 0.2)
 		vast(false)
 	Geluid.speel("plof", -6.0)
+	w.til_op(n, naam)
 	n.houding = _houding(["slaapt"]) if _houding(["slaapt"]) == "slaapt" else "slaapt"
 	stuif(4, 12.0)
 	await zak(2.0, 0.12)
@@ -743,8 +755,9 @@ func _zakt(naam: String) -> void:
 		return
 	vast(true)
 	toon(["pootA", "knipper"])
+	await pauze(0.5)                                         # nog even staat hij daar
 	Geluid.speel("graaf_weg")
-	await schud(1.0, 3, 0.35)
+	await schud(1.0, 3, 0.45)
 	# het lijf zakt achter een rand: per stap valt er onderaan een rij pixels af
 	var q: Rect2 = n.lijf().texture.region if n.lijf().texture is AtlasTexture else Rect2()
 	var heel: AtlasTexture = n.lijf().texture.duplicate()
@@ -757,7 +770,7 @@ func _zakt(naam: String) -> void:
 		heel.region = Rect2(q.position, Vector2(q.size.x, maxf(1.0, q.size.y - k)))
 		n.lijf().position = Vector2(roundf(sin(d * 30.0)), k)
 		if randf() < 0.3: w.deeltjes().strooi("kruimel", voet(), 2, 12.0)
-		beeld.call(1 if d < 0.4 else 2), 0.0, 1.0, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		beeld.call(1 if d < 0.4 else 2), 0.0, 1.0, 2.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await t.finished
 	if leeft():
 		n.hide()

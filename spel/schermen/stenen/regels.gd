@@ -12,7 +12,8 @@ const DOET := {"danst": "danst", "groeit": "groeit", "slaapt": "slaapt", "zingt"
 
 static func is_wie(id: String) -> bool: return WIE.has(id)
 static func woord(id: String) -> String: return str(WIE.get(id, DOET.get(id, id)))
-static func zin(z: Array) -> String: return woord(z[0]).left(1).to_upper() + woord(z[0]).substr(1) + " " + woord(z[1]) + "."
+## Met "Kijk," ervoor: drie korte woorden alleen verstaat het oor slecht (tmp/plan/seizoen/OOR-ZINNEN.md: van 80 naar 96 %). Dat woord heeft geen steen.
+static func zin(z: Array) -> String: return "Kijk, %s %s!" % [woord(z[0]), woord(z[1])]
 static func zin_id(z: Array) -> String: return "a6_steen_%s_%s" % [z[0], z[1]]
 static func bestaat(z: Array) -> bool: return z.size() == 2 and WIE.has(z[0]) and DOET.has(z[1])
 

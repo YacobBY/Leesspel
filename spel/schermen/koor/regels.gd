@@ -6,14 +6,18 @@ extends RefCounted
 ##                        "begin", "slot": Z[], "regent": {kaartje: uit REGENT}, "klein": ja (op de plank)}
 ##        deel "lelies": {"stand": "lmlml", "open": 2, "begin", "vol", "krap", "alleen", "geland": Z[]}
 ##        deel "rijm":   {"leesding", "wijsje": "dal.wijsje", "zangers": {"l": "boem", ...}, "per_regel": [G[], ...], "gast": {figuur: {"doet": uit GAST, "zin"}}, "wip": {"mits": V} = Boem springt}
+##        deel "proef":  {"wijsje", "zangers", "keer": 2, "kaartjes": [{"id", "zin", "doet": uit OEFEN, "na": Z[]}], "begin", "tussen", "slot": Z[]} = het hele koor oefent op het wijsje, zo als
+##                        het kind zegt; `keer` keer, elk kaartje eens. Een uitkomst: "goed"
 ##        overal: "mee": {plek: [ding, ...]} = wat er op de maat meewipt; "plek" = waar het speelt, als dat niet de plekken uit `mee` zijn
 
 const NOTEN := "lmh"
 const LANG := 5
-const DELEN: Array[String] = ["regel", "lelies", "rijm"]
+const DELEN: Array[String] = ["regel", "lelies", "rijm", "proef"]
 const GEWOON := "lhmhl"                      ## het wijsje als er nog geen is
 ## Wat een kikker bij zijn regel doet; "" = alleen zingen.
 const DOET: Array[String] = ["", "lik", "wip", "stil", "hoed", "hik", "haast", "samen", "staar"]
+## Hoe het koor oefent: zonder geluid, veel te snel, of op een poot.
+const OEFEN: Array[String] = ["zacht", "snel", "poot"]
 const GAST: Array[String] = ["roep", "snurk", "blaas"]
 const REGENT: Array[String] = ["jam", "laars", "hoed"]
 
@@ -69,6 +73,7 @@ static func _tik(i: int) -> Dictionary:
 
 ## De hele oplossing, zonder beeld.
 static func los_op(in_: Dictionary) -> Array:
+	if deel(in_) == "proef": return range(int(in_.get("keer", 1))).map(func(_i: int) -> Dictionary: return {"lees": 1})
 	if deel(in_) != "lelies": return [{"lees": 1}]
 	var stand := str(in_.get("stand", "lmlml"))
 	var uit := []
@@ -88,7 +93,7 @@ static func keur(in_: Dictionary) -> Array[String]:
 	var uit: Array[String] = []
 	var wat := deel(in_)
 	if not wat in DELEN: return ["deel: %s ken ik niet; wel %s" % [wat, DELEN]] as Array[String]
-	for rij: String in ["begin", "slot", "vol", "krap", "alleen", "geland"]: for z: Variant in in_.get(rij, []): if not _is_zin(z, 4): uit.append("%s: geen zin: %s" % [rij, z])
+	for rij: String in ["begin", "tussen", "slot", "vol", "krap", "alleen", "geland"]: for z: Variant in in_.get(rij, []): if not _is_zin(z, 4): uit.append("%s: geen zin: %s" % [rij, z])
 	match wat:
 		"regel":
 			var k: Array = in_.get("kaartjes", [])
@@ -103,6 +108,13 @@ static func keur(in_: Dictionary) -> Array[String]:
 				if in_.has("regent") and not str(in_["regent"].get(q.get("id"), "")) in REGENT: uit.append("regent: %s heeft geen bui; wel %s" % [q.get("id"), REGENT])
 			if not in_.has("noten") and not str(in_.get("noot", "l")) in NOTEN: uit.append("noot: l, m of h")
 			if in_.has("vraag") and not _is_zin(in_["vraag"].get("zin"), 2): uit.append("vraag: geen zin")
+		"proef":
+			var k: Array = in_.get("kaartjes", [])
+			if k.size() < int(in_.get("keer", 1)) or k.size() > 3: uit.append("kaartjes: %d tot 3" % int(in_.get("keer", 1)))
+			for q: Dictionary in k:
+				if not _is_zin(q.get("zin"), 2): uit.append("kaartje %s: geen zin" % q.get("id"))
+				if not str(q.get("doet", "")) in OEFEN: uit.append("kaartje %s: %s ken ik niet; wel %s" % [q.get("id"), q.get("doet"), OEFEN])
+				for z: Variant in q.get("na", []): if not _is_zin(z, 4): uit.append("kaartje %s: na: geen zin" % q.get("id"))
 		"lelies":
 			var st := str(in_.get("stand", "lmlml"))
 			if not is_wijsje(st): uit.append("stand: vijf letters uit l m h, niet '%s'" % st)
@@ -133,7 +145,7 @@ static func teksten(in_: Dictionary) -> Array:
 	for k: Dictionary in in_.get("kaartjes", []):
 		erbij.call("kind", [k["zin"]])
 		erbij.call("dier", k.get("na", []))
-	for soort: String in ["vol", "krap", "alleen", "geland", "slot"]: erbij.call("dier", in_.get(soort, []))
+	for soort: String in ["vol", "krap", "alleen", "geland", "tussen", "slot"]: erbij.call("dier", in_.get(soort, []))
 	erbij.call("kind", in_.get("regels", []))
 	for wie: String in _gasten(in_): if in_["gast"][wie].has("zin"): erbij.call("dier", [in_["gast"][wie]["zin"]])
 	return uit

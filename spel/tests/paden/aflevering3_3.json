@@ -270,7 +270,8 @@
     "slee_geleerd",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -295,7 +296,8 @@
     "slot_begonnen",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -321,7 +323,8 @@
     "slot_begonnen",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -354,7 +357,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -386,7 +390,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -419,7 +424,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -438,6 +444,7 @@
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "kop_gekozen",
     "pak_gelezen",
     "pakje_1",
     "pakje_2",
@@ -452,7 +459,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -471,6 +479,8 @@
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "kop_gekozen",
+    "lijf_gekozen",
     "pak_gelezen",
     "pakje_1",
     "pakje_2",
@@ -485,7 +495,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -501,9 +512,12 @@
     "borden_mee",
     "borden_veilig",
     "dot_gezien",
+    "hoed_gekozen",
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "kop_gekozen",
+    "lijf_gekozen",
     "pak_gelezen",
     "pakje_1",
     "pakje_2",
@@ -518,7 +532,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -533,10 +548,14 @@
     "bord_gekozen",
     "borden_mee",
     "borden_veilig",
+    "buik_gekozen",
     "dot_gezien",
+    "hoed_gekozen",
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "kop_gekozen",
+    "lijf_gekozen",
     "pak_gelezen",
     "pakje_1",
     "pakje_2",
@@ -551,7 +570,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",
@@ -566,10 +586,14 @@
     "bord_gekozen",
     "borden_mee",
     "borden_veilig",
+    "buik_gekozen",
     "dot_gezien",
+    "hoed_gekozen",
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "kop_gekozen",
+    "lijf_gekozen",
     "pak_gelezen",
     "pakje_1",
     "pakje_2",
@@ -585,7 +609,8 @@
     "steen_plank",
     "weet_ijs",
     "weg_vrij",
-    "wolle_vrij"
+    "wolle_vrij",
+    "zussen_gezien"
    ],
    "tas": [
     "slee",

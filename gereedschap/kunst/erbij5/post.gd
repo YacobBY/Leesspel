@@ -33,7 +33,7 @@ static func bouw(e) -> void:
 	e.los("vakkenkast", [["duif_teil#0", "duif5", {"beeld": 0}], ["duif_teil#1", "duif5", {"beeld": 1}], ["duif_teil#2", "duif5", {"beeld": 2}]])
 	var img: Image = e.vel()
 	M.wol(img, [[212, 176], [196, 196], [172, 206], [150, 222], [140, 240]], 2.0, 3)
-	e.teken("woldraad", [["woldraad_post", img]], {"als": ["en", "muts_af", ["lot", "muts", "draad"]]})
+	e.teken("woldraad", [["woldraad_post", img]], {"als": "flap_rent"})
 
 static func gegevens() -> Dictionary:
 	return {

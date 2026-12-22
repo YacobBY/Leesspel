@@ -11,8 +11,8 @@ static func sta(px: float, py: float, kant: int) -> Array: return g(px, py) + [k
 static func tabel() -> Dictionary: return N.tabel()
 
 static func bouw(e) -> void:
-	var ijs := {"b": 62, "h": 30, "mx": 0.40}
-	e.bij("modder", [["modder_ijs#0", "plas", ijs.merged({"beeld": 0})], ["modder_ijs#1", "plas", ijs.merged({"beeld": 1})]], {"avond": {"nacht": true}})
+	var ijs := {"b": 62, "h": 30, "mx": 0.40, "diep": true}
+	e.bij("modder", [["modder_ijs#0", "plas", ijs.merged({"beeld": 0})], ["modder_ijs#1", "plas", ijs.merged({"beeld": 1})]])
 	e.sporen("sporen", [["beer", [[2, 236], [34, 246], [62, 252], [104, 256], [146, 248], [170, 226], [182, 196], [188, 176]]], ["gans", [[2, 246], [40, 262], [80, 284], [124, 276], [158, 256], [182, 226], [192, 196], [196, 178]]],
 		["streep", [[2, 256], [34, 276], [72, 294], [128, 288], [170, 262], [194, 226], [200, 196], [204, 180]]]], {"wanneer": ["niet", "zon_op"], "niet": [[84, 266, 33, 16]], "vlak": [116, 240, 60, 40]})
 	e.sporen("molspoor", [["mol", [[182, 176], [180, 204], [174, 234], [168, 262], [178, 292], [200, 308], [226, 312]]]], {"wanneer": ["niet", "zon_op"], "vlak": [164, 270, 50, 40], "sterk": 1.15})

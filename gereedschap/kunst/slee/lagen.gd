@@ -88,6 +88,48 @@ static func dalen() -> Image:
 	Jaar.zet("", "")
 	return uit
 
+# ------------------------------------------------------------------ wat er onder het dal ligt: de voet van de berg
+
+const BV := 256
+const HV := 64
+## Drie rijen dennen in de mist, van ver naar dichtbij, onder elkaar; per lucht (grijs, avond, winter) naast elkaar. Elke rij loopt links en rechts door, en het spel
+## vult eronder op met de kleur van haar onderste rij. Zo is er onder het meer nooit een kaal vlak.
+static func voeten() -> Image:
+	var uit := Image.create_empty(BV * 3, HV * 3, false, Image.FORMAT_RGBA8)
+	for i in 3:
+		var nk: Color = [Color("#D8DADF"), Color("#9C82BA"), Color("#E4EDF6")][i]
+		for r in 3:
+			var mist: float = [0.74, 0.54, 0.34][r]
+			var groen: Array = [[Color("#8FA79C"), Color("#6F8A84"), Color("#58726F")], [Color("#8C83C4"), Color("#6D66A8"), Color("#565091")], [Color("#8FB4A8"), Color("#6C958E"), Color("#547A78")]][i]
+			var wit: Color = [Color("#E9E7E2"), Color("#C9C2F0"), Color("#FFFFFF")][i]
+			var n: int = [15, 11, 8][r]
+			for ronde in 2:                                       # eerst de achterste bomen, dan die ertussen
+				for j in n:
+					var x: float = (j + 0.5 * ronde + 0.3 * Ruis.punt(j, r, 5 + ronde)) * BV / n
+					_dennetje(uit, Vector2i(BV * i, HV * r), x, 10.0 + 9.0 * Ruis.punt(j, r, 11 + ronde) + 6.0 * ronde, [20.0, 27.0, 36.0][r], groen, wit, nk, mist)
+			for y in range(HV - 26, HV):                              # de voet verdwijnt in de mist, met een golvende rand
+				for x in BV:
+					var f := clampf((y - HV + 26 + 5.0 * sin(x * TAU / 64.0 + r)) / 22.0, 0.0, 1.0)
+					var trap := floorf(f * 5.0 + (0.5 if (x + y) % 2 else 0.0)) / 5.0
+					var kl := nk.lerp(groen[1], (1.0 - mist) * 0.35)
+					var p := Vector2i(BV * i + x, HV * r + y)
+					var was := uit.get_pixelv(p)
+					uit.set_pixelv(p, kl if was.a == 0.0 and f > 0.35 else was.lerp(kl, minf(1.0, trap)) if was.a > 0.0 else was)
+			var vol: Color = nk.lerp(groen[1], (1.0 - mist) * 0.35)
+			for x in BV: for y in range(HV - 4, HV): uit.set_pixel(BV * i + x, HV * r + y, vol)
+	return uit
+
+static func _dennetje(img: Image, hoek: Vector2i, x0: float, top: float, hoog: float, groen: Array, wit: Color, nk: Color, mist: float) -> void:
+	for y in int(hoog + 14.0):
+		var deel := fmod(y, hoog / 3.4) / (hoog / 3.4)
+		var half := (1.0 + y * 0.30) * (0.55 + 0.45 * deel)
+		for x in range(-int(half), int(half) + 1):
+			var py := int(top) + y
+			if py < 0 or py >= HV: continue
+			var k: Color = groen[0 if x > half * 0.25 else 1 if x > -half * 0.4 else 2]
+			if deel < 0.30 and x > -half * 0.5: k = k.lerp(wit, 0.75)
+			img.set_pixel(hoek.x + posmod(int(x0) + x, BV), hoek.y + py, k.lerp(nk, mist))
+
 ## De molen (of de vuurtoren) in het klein.
 static func _molen(img: Image, x0: int, voet: int, nk: Color, i: int, toren := false) -> void:
 	var z := func(x: int, y: int, k: Color, n := 0.16) -> void:

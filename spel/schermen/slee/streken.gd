@@ -20,7 +20,7 @@ static func leg(b: Berg, bord: String, bobbels: int, volgend: Array, mee := "", 
 		_: if volgend.is_empty(): _laatste(b, bord, van)
 		else: b.glij(200)
 	if mee != "" and not bord in ["pop", "den", "was", "ijs", "kasteel", "bos"] and mee != "bal": b.straks(van + 60.0, _komt_mee.bind(b, mee))
-	if rijp and b.rijp_van == INF: b.rijp_van = b.einde() - 30.0
+	if rijp and b.rijp_van == INF: b.rijp_van = ceilf((b.einde() - 30.0) / 256.0) * 256.0      # op een hele tegel: dan loopt de sneeuw zonder naad over in rijp
 	if bord == "bos": b.straks(b.einde() + 40.0, func() -> void: b.donker = 0.0)
 	for i in bobbels:
 		b.glij(150.0 + 50.0 * i if i > 0 or bord != "" else 120.0)
@@ -29,7 +29,9 @@ static func leg(b: Berg, bord: String, bobbels: int, volgend: Array, mee := "", 
 		b.glij(110)
 		uit["eind"] = b.vork(volgend)
 	else: uit["eind"] = _sprong(b, bord)
-	_vul(b, van - (70.0 if bord != "" else 0.0), uit["eind"] - 30.0 if not volgend.is_empty() else b.einde())      # bij een splitsing blijft het leeg: daar gaan twee wegen uit elkaar
+	var tot: float = uit["eind"] - 30.0 if not volgend.is_empty() else b.einde()      # bij een splitsing blijft het leeg: daar gaan twee wegen uit elkaar
+	if b.lichtjes: _publiek(b, van - (70.0 if bord != "" else 60.0), uit["eind"] + (170.0 if not volgend.is_empty() else 0.0), uit["bobbels"])
+	_vul(b, van - (70.0 if bord != "" else 0.0), tot)
 	return uit
 
 static func _komt_mee(b: Berg, wat: String) -> void:
@@ -57,6 +59,31 @@ static func _vul(b: Berg, van: float, tot: float) -> void:
 			var laag: float = Berg.Wagen.plaat(n).maat().y + r.randf_range(22.0, 70.0)
 			if kan.call(x + 30.0, laag, 50.0): b.zet({"beeld": n, "s": x + 30.0, "r": laag, "boom": n.contains("spar") or n.contains("den")})
 		x += r.randf_range(58.0, 118.0)
+
+# ------------------------------------------------------------------ het feest langs de lange slee
+
+## Wie niet op de slee zit staat onder de baan te zwaaien, bij elke bobbel een ander; daartussen lampions, mussen op een hek en een pop van sneeuw. Zo is de
+## helling ook op een lang scherm tot beneden toe vol. r = zoveel lager dan de baan.
+static func _publiek(b: Berg, van: float, tot: float, bobbels: Array) -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(["feest", int(van)])
+	for x: float in bobbels:
+		var wie := b.volgende_kijker()
+		if wie != "": b.zet({"rijder": b.maak_kijker(wie), "s": x + 34.0, "r": 158.0, "kijkt": true})
+		b.zet({"beeld": "lampion/%d" % (int(x) % 3), "s": x + 78.0, "r": 150.0, "gloed": true})
+		b.zet({"rij": ["hekmus/0", "hekmus/0", "hekmus/0", "hekmus/1"], "beeld": "hekmus/0", "ms": 230.0, "s": x - 62.0, "r": 208.0, "kijkt": true})
+	var x := van + 20.0
+	var i := 0
+	while x < tot:
+		var laag := 196.0 + 74.0 * (i % 2) + r.randf_range(-14.0, 14.0)
+		var vrij := not b.dingen.any(func(d: Dictionary) -> bool: return d["r"] > 100.0 and absf(d["s"] - x) < 46.0 and absf(d["r"] - laag) < 56.0)
+		if vrij:
+			match i % 5:
+				0, 2, 3: b.zet({"beeld": "lampion/%d" % ((i / 2) % 3), "s": x, "r": laag, "gloed": true})
+				1: b.zet({"rij": ["pop/0", "pop/1"], "beeld": "pop/0", "ms": 420.0, "s": x, "r": laag, "kijkt": true})
+				4: b.zet({"beeld": "spar/2", "s": x, "r": laag + 26.0, "boom": true})
+		x += r.randf_range(46.0, 74.0)
+		i += 1
 
 # ------------------------------------------------------------------ boven, en de zes streken
 
@@ -278,7 +305,34 @@ static func _laatste(b: Berg, bord: String, van: float) -> void:
 				b.schud(5.0)
 				Geluid.speel("sneeuwbal")
 				b.wagen.allen("schrik", 0.9))
+		"schaap":                                                       # de rode draad ligt klaar, tot beneden
+			b.glij(520)
+			b.strook("draad", van + 20.0)
+			for i in 3: b.straks(van + 120.0 + i * 130.0, func() -> void: _feestje(b, 14))
+		"dommel":                                                       # zo zacht dat iedereen in slaap valt. Tot de hoop
+			b.glij(560, 0.34)
+			b.straks(van + 120.0, func() -> void:
+				b.wagen.allen("slaapt", 2.6)
+				Geluid.speel("snurk", -4.0))
+			for i in 9: b.straks(van + 130.0 + i * 34.0, func() -> void: b.deeltje("zz", Vector2(b.s - 150.0 + (i * 53) % 170, b.hoogte(b.s - 60.0) - 46.0), Vector2(6, -22), 1.6, 0.0, 6.0))
+			b.straks(van + 500.0, func() -> void:
+				b.wagen.allen("schrik", 0.8)
+				Geluid.speel("tring", -4.0)
+				_feestje(b, 30))
+		"wasbeer":                                                      # steil, en alle poten in de lucht
+			b.glij(60)
+			b.stuk(420, 0.98, 0.05)
+			b.straks(van + 100.0, func() -> void:
+				b.wagen.allen("juich", 2.4)
+				Geluid.speel("zoef"))
+			for i in 4: b.straks(van + 130.0 + i * 90.0, func() -> void: _feestje(b, 14))
+			b.glij(140)
 		_: b.glij(380)
+
+static func _feestje(b: Berg, n: int) -> void:
+	b.confetti(b.s - 50.0, n)
+	b.wagen.allen("juich", 0.6)
+	Geluid.speel("sleebel", -5.0)
 
 static func word_bal(b: Berg) -> void:
 	b.bal = 0.0

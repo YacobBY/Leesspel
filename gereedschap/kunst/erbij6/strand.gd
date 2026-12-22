@@ -18,7 +18,7 @@ const FEEST := ["en", "feest_begint", ["niet", "feest_klaar"]]
 const BEESTJES := [["bakkerij", 100, 208], ["bijenwei", 362, 262], ["boomhut", 340, 300], ["bosrand", 388, 146], ["grot", 262, 66], ["haven", 26, 186], ["holleboom", 206, 336], ["kermis", 284, 340], ["markt", 300, 200], ["moeras", 270, 262], ["moestuin", 188, 280],
 	["molen", 352, 212], ["molenbinnen", 196, 104], ["openplek", 386, 196], ["post", 86, 226], ["ruine", 300, 346], ["sneeuwtop", 222, 286], ["station", 40, 52], ["sterrenwacht", 380, 238], ["strand", 336, 262], ["tunnel", 88, 116], ["vijver", 14, 232], ["vuurtoren", 222, 96], ["zolder", 378, 342]]
 
-static func tabel() -> Dictionary: return M.tabel().merged({"lampjes": lampjes, "koelte": koelte, "sok6": sok})
+static func tabel() -> Dictionary: return M.tabel().merged({"lampjes": lampjes, "koelte": koelte, "sok6": sok, "vlieger6": vlieger})
 
 static func bouw(e) -> void:
 	M.krasje(e, "strandbord")
@@ -31,7 +31,10 @@ static func bouw(e) -> void:
 	q = e.p.voxel(28, 324)
 	e.ding("koelte", [["koelte#0", "koelte", {"beeld": 0}], ["koelte#1", "koelte", {"beeld": 1}]], q.x, q.y, {"lus": 2, "ms": 1100, "als": FEEST, "schaduw": ["zuil", {"r": 6.0, "h": 6}], "blok": []})
 	e.ding("stoeltje_s", [["stoel_feest", "stoeltje_s", {}]], 74, 60, {"d": -12, "als": FEEST, "schaduw": ["zuil", {"r": 4.0, "h": 14}]})
-	e.ding("sok", [["sok", "sok6", {}]], 74, 60, {"d": 1, "als": FEEST, "schaduw": false})
+	e.ding("sok", [["sok", "sok6", {}]], 74, 60, {"d": -11, "als": FEEST, "schaduw": false, "vlak": [194, 194, 26, 32]})      # over de buitenkant van de rug: Stoer zit ervoor, met zijn gezicht vrij
+	# de vlieger van Stoer: de lijn begint in zijn poot. Eerst klimt hij (op#0 tot #3), daarna trekt hij heen en weer
+	e.ding("vlieger_mol", [["vlieger_mol#0", "vlieger6", {"hoog": 148, "zwaai": 0}], ["vlieger_mol#1", "vlieger6", {"hoog": 151, "zwaai": 1}]] + range(4).map(func(k): return ["vlieger_mol_op#%d" % k, "vlieger6", {"hoog": 58 + k * 26, "zwaai": k % 2}]), 69.5, 54.5, {"d": 300, "lus": 2, "ms": 700, "als": FEEST, "schaduw": false, "gloed": true})
+	M.helder(e, "afl6", ["vlieger_mol#0", "vlieger_mol#1", "vlieger_mol_op#0", "vlieger_mol_op#1", "vlieger_mol_op#2", "vlieger_mol_op#3"], 1.0)
 	e.staat_in_de_weg("koelte", [47, 127, 62, 140])
 	e.tikvlak("beestjes", [326, 244, 56, 72], {"als": FEEST, "d": 400})       # waar de drie eerste zitten; elk beestje heeft ook een eigen id
 	for k in BEESTJES.size():
@@ -45,17 +48,18 @@ static func gegevens() -> Dictionary:
 	return {
 		"staan": {"rots": [62, 84, 0], "feest_mol": [69.5, 54.5, 0], "feest_beer": [99, 155, 0], "feest_pinguin": [55, 141, 0], "feest_uil": [29.5, 20.5, 0], "feest_draak": [48, -44, 3]},
 		"wissel": ["rots"], "eigen_zit": ["feest_beer", "feest_pinguin", "feest_mol", "feest_uil", "feest_draak"],
-		"niet_samen": ["koelte", "stoeltje_s", "sok", "slingers", "beestjes"] + ids,
+		"niet_samen": ["koelte", "stoeltje_s", "sok", "slingers", "beestjes", "vlieger_mol"] + ids,
 		"samen": [["speler", "maatje", "gast", "rots"], ["feest_beer", "feest_flap"], ["feest_pinguin", "feest_tjilp"]],
 		"toestanden": M.krasstand(["strandbord"]).merged({
 			"lampjes": [{"als": "feest_begint", "beeld": "lampjes_aan"}, {"beeld": "lampjes_half"}],
+			"vliegers": [{"als": "feest_begint", "beeld": "vliegers_op"}], "vlieger_mol": [{"als": "feest_gevierd", "beeld": "vlieger_mol"}, {"beeld": "leeg"}],
 			"slingers": [{"als": ["dal", "kleur", "rood"], "beeld": "strand_rood"}, {"als": ["dal", "kleur", "roze"], "beeld": "strand_roze"}, {"beeld": "strand_goud"}]})}
 
 const ALLE := ["beestje_0", "beestje_1", "beestje_2", "beestje_3", "beestje_4", "beestje_5", "beestje_6", "beestje_7", "beestje_8", "beestje_9", "beestje_10", "beestje_11", "beestje_12", "beestje_13", "beestje_14", "beestje_15", "beestje_16", "beestje_17", "beestje_18",
 	"beestje_19", "beestje_20", "beestje_21", "beestje_22", "beestje_23"]
 const STANDEN := [
 	{"naam": "overdag: de lampjes half", "beeld": {"strandbord": "strandbord_kras", "lampjes": "lampjes_half"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["vogel", "gast"], ["leeuw", "rots"]]},
-	{"naam": "het feest", "licht": "avond", "beeld": {"lampjes": "lampjes_aan#0", "slingers": "strand_goud", "vliegers": "vliegers_op"}, "met": ["slingers", "koelte", "stoeltje_s", "sok"] + ALLE,
+	{"naam": "het feest", "licht": "avond", "beeld": {"lampjes": "lampjes_aan#0", "slingers": "strand_goud", "vliegers": "vliegers_op"}, "met": ["slingers", "koelte", "stoeltje_s", "sok", "vlieger_mol"] + ALLE,
 		"dieren": [["konijn@speler", "feest"], ["muis@komma", "maatje"], ["gans@dons", "feest_dons", "blijA"], ["kangoeroe@bakker", "feest_bol", "blijA"], ["konijn@knol", "feest_knol"], ["poes@dommel", "feest_dommel"], ["vos@schipper", "feest_roest"], ["hond@postbode", "feest_flap", "blijA"], ["vogel", "feest_tjilp", "juichA"],
 			["leeuw", [19.5, -13.5, 3]], ["wasbeer", [-1.25, 25.25, 0]], ["mol", "feest_mol", "zit"], ["beer", "feest_beer", "slaaptA"], ["pinguin", "feest_pinguin"], ["uil", "feest_uil"], ["draak", "feest_draak"]]}]
 
@@ -149,7 +153,44 @@ static func koelte(p := {}) -> Art.Plaat:
 	if k == 1: lijst.append([Teken.vel([".zz.", "zzzZ", "zzZZ", ".ZZ."], kl, -2, -2), 23, 5])
 	return M.samen(lijst)
 
-## Een gebreide sok met een kaartje eraan, over de rug van het stoeltje. Hoort op de plaats van het stoeltje.
+## De vlieger van Stoer, groter dan alle andere, met een helm erop en vijf strikjes aan zijn staart. De lijn loopt met een boog van zijn poot omhoog. Het voetpunt is dat van Stoer.
+static func vlieger(p := {}) -> Art.Plaat:
+	var hoog := float(p.get("hoog", 148))
+	var z := int(p.get("zwaai", 0))
+	const B := 92
+	const H := 206
+	var o := Vector2(54, 202)                                     # het voetpunt in de plaat
+	var poot := o + Vector2(18, -30)                               # houding `houdt`: hij staat op zijn stoeltje, met zijn poot omhoog
+	var m := o + Vector2(-9.0 + (3.0 if z else 0.0), -hoog)
+	var img := Image.create_empty(B, H, false, Image.FORMAT_RGBA8)
+	var c := Curve2D.new()                                        # de lijn, met een buik in de wind
+	c.add_point(poot, Vector2.ZERO, Vector2(7.0, -hoog * 0.30))
+	c.add_point(m + Vector2(0, 8), Vector2(5.0, hoog * 0.34), Vector2.ZERO)
+	for s in int(c.get_baked_length()):
+		var q := Vector2i(c.sample_baked(s).round())
+		if q.x >= 0 and q.y >= 0 and q.x < B and q.y < H: img.set_pixelv(q, WIT[0])
+	var t := Penseel.new(B, H)
+	t.vh([[m.x, m.y - 22], [m.x + 16, m.y - 5], [m.x, m.y - 5]], Palet.GEEL, {"toon": 1})
+	t.vh([[m.x, m.y - 22], [m.x - 16, m.y - 5], [m.x, m.y - 5]], Palet.BLAUW, {"toon": 1})
+	t.vh([[m.x, m.y + 19], [m.x + 16, m.y - 5], [m.x, m.y - 5]], Palet.BLAUW, {"toon": 2})
+	t.vh([[m.x, m.y + 19], [m.x - 16, m.y - 5], [m.x, m.y - 5]], Palet.GEEL, {"toon": 2})
+	t.ov(m.x, m.y - 4, 6.5, 6.0, [WIT[0], WIT[1]], {"toon": 0})        # een wit rondje met zijn helm
+	t.bk(m.x - 4.4, m.y - 4.4, m.x + 4.4, m.y - 2.6, Palet.BLAUW, {"toon": 4, "lijn": false, "glad": true})
+	t.ov(m.x, m.y - 5.4, 3.4, 2.8, Palet.BLAUW, {"toon": 3, "lijn": false, "glad": true})
+	var kl := [Palet.ROOD, Palet.GEEL, Palet.MINT, Palet.ROZE, Palet.BLAUW]      # de staart, met strikjes
+	var vorig := Vector2(m.x, m.y + 19)
+	for i in 5:
+		var q := Vector2(m.x - 7.0 - i * 4.2 + sin(i * 1.7 + z * 1.6) * 4.0, m.y + 24.0 + i * 5.6)
+		if q.y > H - 6: break
+		t.st([[vorig.x, vorig.y], [q.x, q.y]], 1.0, [WIT[1]], {"lijn": false, "glad": true})
+		t.vh([[q.x, q.y], [q.x - 4, q.y - 2.5], [q.x - 4, q.y + 2.5]], kl[i], {"toon": 1, "glad": true})
+		t.vh([[q.x, q.y], [q.x + 4, q.y - 2.5], [q.x + 4, q.y + 2.5]], kl[i], {"toon": 2, "glad": true})
+		vorig = q
+	var v := t.klaar()
+	img.blend_rect(v, Rect2i(Vector2i.ZERO, v.get_size()), Vector2i.ZERO)
+	return Art.Plaat.new(img, -int(o.x), -int(o.y))
+
+## Een gebreide sok met een kaartje eraan, over de buitenkant van de rug van het stoeltje; de teen wijst van Stoer af. Hoort op de plaats van het stoeltje.
 static func sok(_p := {}) -> Art.Plaat:
 	var t := Penseel.new(30, 34)
 	var r := [Palet.MINT[1], Palet.MINT[2], Palet.MINT[3], Palet.MINT[4], Palet.MINT[5]]
@@ -160,4 +201,6 @@ static func sok(_p := {}) -> Art.Plaat:
 	t.st([[9, 9], [4, 14]], 1, [Palet.HOUT[5]], {"lijn": false})
 	t.bk(0.6, 14, 8, 20, WIT, {"toon": 0})
 	t.stip([[2, 16], [3, 16], [5, 16], [6, 16], [2, 18], [3, 18], [4, 18]], Palet.HOUT[5])
-	return Art.Plaat.new(t.klaar(), 0, -40)
+	var img := t.klaar()
+	img.flip_x()
+	return Art.Plaat.new(img, -40, -46)

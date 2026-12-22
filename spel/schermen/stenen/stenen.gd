@@ -11,6 +11,8 @@ const Regels := preload("res://schermen/stenen/regels.gd")
 const Toneel := preload("res://schermen/stenen/toneel.gd")
 const La := preload("res://schermen/stenen/la.gd")
 
+const LEESVEL := 208.0                   ## zo hoog is het vel met een zin van twee regels en de microfoon
+
 signal _gelegd()                         ## er veranderde iets in de vakjes, of het kind is klaar
 
 var toneel := Toneel.new()
@@ -73,6 +75,7 @@ func _leg_uit() -> void:
 	if ruim(): la.p = PixelVak.PX * heel(size.x / 270.0 * 0.8 / PixelVak.PX)      # op een tablet zijn de stenen groot genoeg: dan blijft er meer wereld te zien
 	var hoog := la.hoogte()
 	var y := minf(size.y - hoog, maxf(360.0 * size.x / 270.0 - 14.0, size.y * 0.5))          # is er ruimte onder de wereld, dan begint de la daar
+	if invoer.has("letters"): y = minf(y, size.y - Hoofd.randen[3] - la.plank_onder() - LEESVEL)      # die zin loopt over twee regels: op een korte telefoon schuift de plank omhoog, anders ligt het vel over de letters
 	if ruim(): y = minf(y, size.y - Hoofd.randen[3] - 196.0 - la.plank_onder())      # een ballon van twee regels met Verder eronder komt niet over de vakjes
 	la.position = Vector2(0.0, y)
 	la.size = Vector2(size.x, size.y - y)
@@ -391,7 +394,8 @@ func _stap_naar(z: Array) -> Dictionary:
 func _op_woord(_z: int, nr: int, _gehoord: bool) -> void:
 	var tekst: String = str(invoer["letters"]["zin"][1]).split(" ")[nr] if invoer.has("letters") else ""
 	if invoer.has("letters") and nr < str(invoer["letters"]["zin"][1]).split(" ").size() - 1: tekst = ""
-	la.lees_woord(nr, tekst)
+	if invoer.has("letters"): la.lees_woord(nr, tekst)
+	elif nr > 0: la.lees_woord(nr - 1, tekst)          # "Kijk," ligt niet op een steen
 
 ## Wie zelf meedoet in de zin praat niet met zijn mond.
 func mond(wie: String) -> Node2D:

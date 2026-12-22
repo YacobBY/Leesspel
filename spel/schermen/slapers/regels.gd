@@ -83,7 +83,8 @@ static func weg(in_: Dictionary, waar: Array) -> Array:
 	if rond(in_):
 		var uit := []
 		for i in pad(in_, 0).size():
-			uit.append(kaartjes(in_, waar)[i % kaartjes(in_, waar).size()])
+			var goed := kaartjes(in_, waar).filter(func(k: String) -> bool: return bool(bij(in_, waar).get(k, {}).get("past", false)))
+			uit.append(goed[i % goed.size()])
 			waar = doe(in_, waar, uit[-1])["waar"]
 		return uit
 	var gezien := {waar: []}
@@ -148,6 +149,7 @@ static func keur(in_: Dictionary) -> Array[String]:
 			var d: Dictionary = in_["hinder"][h]
 			blokken[h] = d.get("bij", {})
 			if str(d.get("staplek", "")) == "": uit.append("%s: geen staplek" % h)
+			for z: Variant in d.get("hint", []): if not _zin(z, 4): uit.append("%s: een kapotte hint" % h)
 			var past: Array = d.get("bij", {}).keys().filter(func(k: String) -> bool: return bool(d["bij"][k].get("past", false)))
 			if past.size() != 1 and not rond(in_) or past.is_empty(): uit.append("%s: %d kaartjes passen" % [h, past.size()])
 		for s: Dictionary in slapers(in_):
@@ -162,6 +164,7 @@ static func keur(in_: Dictionary) -> Array[String]:
 			if not d.has("beeld") and not str(d.get("doet", "")) in DOET: uit.append("%s: %s doet '%s'" % [h, k, d.get("doet", "")])
 			if d.has("houdt") and not d["houdt"] in HOUDT: uit.append("%s: %s ken ik niet" % [h, d["houdt"]])
 			for z: Variant in d.get("zeg", []) + (([d["roep"][1]] if d["roep"].size() > 1 else [null]) if d.has("roep") else []): if not _zin(z, 4): uit.append("%s: %s heeft een kapotte ballon" % [h, k])
+	for r: Dictionary in in_.get("rondes", []): if r.get("zeg", []).is_empty(): uit.append("rondes: een ronde zonder ballon")
 	for z: Variant in in_.get("begin", []) + in_.get("slot", []) + _bedzinnen(in_): if not _zin(z, 4): uit.append("begin, slot of bedzin: een kapotte ballon")
 	if not uit.is_empty(): return uit
 	for waar: Array in toestanden(in_):
@@ -174,7 +177,8 @@ static func _zin(z: Variant, n: int) -> bool:
 
 static func _bedzinnen(in_: Dictionary) -> Array:
 	var uit := []
-	for f: String in in_.get("bedzin", {}): uit.append_array(in_["bedzin"][f])
+	for soort: String in ["bedzin", "weer"]: for f: String in in_.get(soort, {}): uit.append_array(in_[soort][f])
+	for r: Dictionary in in_.get("rondes", []): uit.append_array(r.get("zeg", []))
 	return uit
 
 ## [["kind" of "dier", tekst], ...]: elke zin die eruit kan rollen.
@@ -184,5 +188,6 @@ static func teksten(in_: Dictionary) -> Array:
 	var dier: Array = in_.get("begin", []) + in_.get("slot", []) + _bedzinnen(in_)
 	for b: Dictionary in (in_["akten"] if stuk(in_) else in_["hinder"].values()):
 		for d: Dictionary in b["bij"].values(): dier += d.get("zeg", []) + ([d["roep"][1]] if d.has("roep") else [])
+	for h: Dictionary in in_.get("hinder", {}).values(): dier += h.get("hint", [])
 	for z: Array in dier: if not ["dier", z[3]] in uit: uit.append(["dier", z[3]])
 	return uit

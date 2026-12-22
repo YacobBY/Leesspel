@@ -144,11 +144,26 @@ func test_een_pakje_verkeerd_en_dan_goed() -> void:
 	gelijk(st()["spel"]["zet"], {"lees": 1}, "dat is ook een zet")
 	await speel(b, Callable(), func() -> bool: return st().has("tekst") and st().get("tekst", "").begins_with("Het pakje"))
 	waar(st()["knoppen"].has("briefje"), "het briefje ligt klaar")
-	waar(await speel(b, langs(EINDES["wak"]), func() -> bool: return st().get("tekst", "").begins_with("Terug?")), "het wak, en weer boven")
+	waar(await speel(b, langs(EINDES["wak"]), func() -> bool: return st().get("tekst", "").begins_with("Het begin was goed")), "het wak, en weer boven")
 	gelijk(bewaard[-1]["gevonden"], ["wak"], "bewaard na de rit")
 	waar("pakje" in b.get("berg").wagen.mee, "het pakje is er nog")
+	gelijk(b.get("kort"), ["pop"], "het eerste bord was goed: dat hoeft niet nog eens")
 	waar(await speel(b), "en dan goed")
 	gelijk(uit, [{"uit": "broek", "gevonden": ["slee/wak", "slee/oven"]}], "de broek zit nog op je hoofd")
+	ruim_op()
+
+func test_wat_al_goed_was_hoeft_niet_nog_eens() -> void:
+	var r: GDScript = load("res://schermen/slee/regels.gd")
+	var in_ := in_van("slee_knol")                          # den, bos, tent
+	gelijk(r.call("goed_begin", in_, ["den", "bos", "bed"]), ["den", "bos"], "alleen het laatste bord was anders")
+	gelijk(r.call("goed_begin", in_, ["pop", "was", "wak"]), [], "meteen de andere kant op")
+	gelijk(r.call("goed_begin", in_van("slee_los"), ["pop", "was", "wak"]), [], "zonder pakje is er niets over te doen")
+
+func test_herladen_als_de_lange_slee_er_al_is() -> void:
+	var b := await open("lang_kluit", {"stand": {"aan": "kluit", "gevonden": ["kluit"], "ritten": 1, "gezegd": ["begin"]}})
+	waar(await speel(b), "speelt uit")
+	gelijk(uit.size(), 1, "een uitkomst")
+	gelijk([uit[0]["uit"], uit[0].get("donker", false)], ["kluit", true], "zonder nog een rit, en het eindigt in de nacht")
 	ruim_op()
 
 func test_het_goede_einde_heeft_eigen_zinnen() -> void:
@@ -210,6 +225,9 @@ func test_het_briefje_en_de_hints() -> void:
 func test_vrij_heeft_altijd_een_knop_klaar() -> void:
 	var b := await open("slee_vrij")
 	waar(st()["knoppen"].has("klaar"), "de knop klaar")
+	var k: Dictionary = st()["knoppen"]
+	var vlak := func(n: String) -> Rect2: return Rect2(k[n][0], k[n][1], k[n][2], k[n][3])
+	for n: String in ["hint", "weg"]: if k.has(n): waar(not vlak.call("klaar").intersects(vlak.call(n)), "klaar ligt niet over %s" % n)
 	tik("klaar")
 	gelijk(uit[0]["uit"], "goed", "en dan is het klaar")
 	ruim_op()
@@ -223,7 +241,7 @@ func test_tikvlakken_zijn_groot_genoeg() -> void:
 	var klein := {}
 	await speel(b, Callable(), func() -> bool:
 		var k: Dictionary = st()["knoppen"]
-		for n: String in k: if not n.begins_with("woord") and not n.begins_with("zin") and minf(k[n][2], k[n][3]) < 43.9: klein[n] = k[n]
+		for n: String in k: if not n.begins_with("woord") and minf(k[n][2], k[n][3]) < 43.9: klein[n] = k[n]
 		return false)
 	gelijk(klein, {}, "elk tikvlak van ons minstens 44")
 	ruim_op()
@@ -231,7 +249,7 @@ func test_tikvlakken_zijn_groot_genoeg() -> void:
 ## Met het echte verhaal erbij weet de slee welk jaargetijde en welk licht het waar is, en of het maatje op het bakblik zit.
 func test_in_het_verhaal() -> void:
 	for q: Array in [[[], "grijs", {"bakkerij": "binnensneeuw", "holleboom": "herfst", "sneeuwtop": "winter"}, 9.0],
-			[["sneeuw_buiten", "slot_klaar", "blik_geleend"], "winter", {"bakkerij": "winter", "holleboom": "winter"}, -39.0]]:
+			[["sneeuw_buiten", "sleep_klaar", "slot_klaar", "blik_geleend"], "winter", {"bakkerij": "winter", "holleboom": "winter"}, -39.0]]:
 		h = await hoofd()
 		Staat.verhaal = {"aflevering": "aflevering3", "speler": "poes", "zaad": 1}
 		var v := (load("res://kern/verhaal.gd") as GDScript).new() as Node
@@ -263,4 +281,20 @@ func test_een_bord_aantikken_is_ook_kiezen() -> void:
 	tik("bord2")
 	await beelden(3)
 	gelijk(b.get("weg"), ["den"], "het bord zelf is ook een knop")
+	ruim_op()
+
+## Op de lange slee roept er na een hop iemand iets, onder de slee met de punt naar wie het roept, binnen het scherm, en niemand hoeft ervoor te stoppen.
+func test_de_lange_slee_roept_onderweg() -> void:
+	var in_ := in_van("lang_schaap")
+	gelijk(in_["onderweg"].size(), 3, "drie losse kreten")
+	for z: Array in in_["onderweg"]: waar(in_["lang"].has(z[1]), "%s zit op de slee" % z[1])
+	var b := await open("lang_schaap", {}, Vector2i(360, 640))
+	Hoofd.rust = false
+	for z: Array in in_["onderweg"]:
+		b.call("_roep_los", z)
+		await beelden(3)
+		var r := (b.get("_riep") as Control).get_global_rect()
+		waar(r.position.x >= 0.0 and r.end.x <= 360.5 and r.position.y >= 0.0, "'%s' past: %s" % [z[3], r])
+		gelijk(b.get("_riep_wie"), z[1], "hij hoort bij wie het roept")
+	Hoofd.rust = true
 	ruim_op()

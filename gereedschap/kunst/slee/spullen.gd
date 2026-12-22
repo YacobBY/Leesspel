@@ -162,6 +162,8 @@ static func _bomen(uit: Dictionary) -> void:
 	for y: int in [4, 9]: Vorm.bx(h, -16, y, 1, 34, 2, 1, HOUT[3])
 	Vorm.bx(h, -16, 11, 1, 34, 1, 1, S[0])
 	uit["hek"] = Top.zacht(h)
+	for k in 2: uit["hekmus/%d" % k] = Top.op_elkaar([[uit["hek"], 0, 0]] + _mussen(k))
+	for k in 3: uit["lampion/%d" % k] = _lampion(k)
 	for i in 2:
 		var k: Array = []
 		Vorm.ell(k, 0, 1, 0, 9 - i * 3, 6 - i * 2, 7 - i * 2, S[0], {"e": 2.2, "ymin": 0})
@@ -171,6 +173,27 @@ static func _bomen(uit: Dictionary) -> void:
 	Vorm.ell(gr, 15, 0, 10, 13, 10, 12, S[0], {"e": 2.2, "ymin": -3})
 	Vorm.ell(gr, -17, 0, 6, 12, 11, 12, S[1], {"e": 2.2, "ymin": -3})
 	uit["hoop/groot"] = Top.zacht(gr)
+
+## Drie mussen op het hek: 0 zitten, 1 juichen.
+static func _mussen(k: int) -> Array:
+	var Fig3 = load("res://kern/figuren3.gd")
+	var uit: Array = []
+	for q: Array in [[-22, -29, 3], [-2, -19, 2], [20, -8, 3]]: uit.append([Fig3.mus3({"beeld": q[2] if k == 0 else (0 if q[2] == 3 else 1), "r": 0}), q[0], q[1] - (4 if k else 0)])
+	return uit
+
+## Een stok met een papieren lampje: geel, roze, groen. De gloed tekent het spel.
+static func _lampion(k: int) -> Art.Plaat:
+	var t := Penseel.new(40, 64)
+	var r: Array = [Palet.GEEL, Palet.ROZE, Palet.MINT][k]
+	t.st([[20, 61], [20, 12]], 2.4, HOUT, {"toon": 4})
+	t.st([[20, 12], [29, 12], [29, 16]], 1.6, HOUT, {"toon": 4})
+	t.ov(29, 24, 7.4, 8.4, r, {"toon": 0, "bol": true})
+	for y: int in [20, 24, 28]: t.st([[23, y], [35, y]], 1.0, [r[2]], {"lijn": false, "glad": true, "toon": 0, "op": true})
+	t.ov(29, 24, 3.0, 4.4, [Palet.LICHT], {"lijn": false, "glad": true, "toon": 0})
+	t.ov(20, 61, 8, 3, [S[0], S[0], S[1], S[3], S[4]], {"toon": 1})
+	var pl := mid(t)
+	pl.dy = -pl.img.get_height() + 2
+	return pl
 
 static func _huis(uit: Dictionary) -> void:
 	uit["hut"] = Top.zacht(Top.hut())

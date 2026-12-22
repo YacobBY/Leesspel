@@ -60,7 +60,7 @@
     {"id":"lapje4_markt","atlas":"afl4","plaat":"lapje4_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["lapje4_markt"],"ms":0,"lus":false,"avond":"lapje4_markt@avond"},
     {"id":"sporen","atlas":"afl4","plaat":"sporen_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["sporen_markt"],"ms":0,"lus":false,"vlak":[184,226,60,50],"als":["niet","zon_op"]},
     {"id":"molspoor","atlas":"afl4","plaat":"molspoor_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["molspoor_markt"],"ms":0,"lus":false,"vlak":[58,252,40,34],"als":["niet","zon_op"]},
-    {"id":"plas","atlas":"afl4","plaat":"plas#0","x":97,"z":70,"y":0,"d":0,"ver":true,"beeld":["plas#0","plas#1"],"ms":900,"lus":true,"avond":"plas#0@avond","vlak":[181,268,48,23]},
+    {"id":"plas","atlas":"afl4","plaat":"plas#0","x":97,"z":70,"y":0,"d":0,"ver":true,"beeld":["plas#0","plas#1"],"ms":900,"lus":true,"vlak":[181,268,48,23]},
     {"id":"diersleep","atlas":"afl4","plaat":"diersleep_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["diersleep_markt"],"ms":0,"lus":false,"vlak":[190,239,50,28]},
     {"id":"sneeuwdier","atlas":"dal3","plaat":"lijf_rond","x":94,"z":42,"y":0,"d":0,"ver":false,"beeld":["lijf_rond"],"ms":200,"lus":false},
     {"id":"sneeuwdier_kop","atlas":"dal3","plaat":"kop_oren","x":94,"z":42,"y":0,"d":0.2,"ver":false,"beeld":["kop_oren"],"ms":200,"lus":false},
@@ -126,7 +126,7 @@
     {"id":"rek_droog","atlas":"afl4","plaat":"leeg4","x":38,"z":48,"y":6,"d":90,"ver":false,"beeld":["leeg4"],"ms":260,"lus":false,"vlak":[115,184,0,0]},
     {"id":"vast_8","plaat":"zuil_om","x":84.5,"z":142,"y":0,"d":-46,"ver":false,"beeld":["zuil_om"],"ms":0,"lus":false,"atlas":""},
     {"id":"vast_5","plaat":"trap_nergens","x":36,"z":98,"y":0,"d":-34,"ver":false,"beeld":["trap_nergens"],"ms":0,"lus":false,"atlas":""},
-    {"id":"lichtbloemen","atlas":"afl4","plaat":"leeg4","x":-88.75,"z":-21.25,"y":0,"d":840,"ver":false,"beeld":["leeg4"],"ms":420,"lus":false,"vlak":[0,0,0,0]}],
+    {"id":"gloed","atlas":"afl4","plaat":"leeg_gloed","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["leeg_gloed"],"ms":200,"lus":false,"vlak":[0,0,0,0]}],
    "staan": {"troon":[25,33,0],"zuil":[79.5,129,0],"links":[55,93.5,0],"trap":[26,80,0],"gast2":[71.5,75,0]},
    "grapjes": [
     {"id":"troon","ding":"troon","geluid":"snurk","zin":"Snurk. Nu jij, berg.","doet":[{"schud":1},{"beeld":"troon#0","ms":500},{"hop":2},{"geluid":"snurk"},{"schud":1}],"derde_zin":"Sst! De berg is aan de beurt.","derde":[{"beeld":"troon#1","ms":400},{"geluid":"snurk"},{"beeld":"troon#2","ms":900},{"geluid":"windvlaag"},{"beeld":"troon#0","ms":300}]},

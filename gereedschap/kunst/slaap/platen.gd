@@ -164,7 +164,20 @@ static func _dracht() -> Dictionary:
 	uit["dracht/wol"] = _mid(wol(), 19, 15)
 	uit["dracht/kroon"] = _mid(kroon(), 9, 12)
 	uit["dracht/boter"] = _mid(boter(), 7, 6)
+	uit["dracht/stoel"] = _mid(stoel(), 12, 4)
+	for k in 2: uit["dracht/ballonnen#%d" % k] = _mid(ballonnen(k), 21, 61)
 	uit["sneeuwhoop"] = _mid(sneeuwhoop(), 20, 15)
+	uit["poot_leeg"] = Teken.vel(["."], {}, 0, 0)
+	for k in 4: uit["poot_zwaait#%d" % k] = _mid(poot(k), 22, 46)
+	uit["grond/broek"] = _mid(broek_plat(), 20, 14)
+	uit["grond/kleed"] = _mid(kleed_plat(), 19, 14)
+	for k in 5: uit["boterham#%d" % k] = _mid(boterham(k), 17, 28)
+	uit["lichtbloem_dicht"] = _mid(lichtbloem(0), 16, 24)
+	uit["lichtbloem_half"] = _mid(lichtbloem(1), 16, 24)
+	for k in 2: uit["lichtbloem#%d" % k] = _mid(lichtbloem(2 + k), 16, 24)
+	for k in 2: uit["vliegbloem#%d" % k] = _mid(vliegbloem(k), 14, 14)
+	uit["portret/glas"] = _mid(glas_groot(), 19, 19)      # op het grote portret (spel/ui/portret.gd weet bij wie en waar)
+	uit["portret/kroon"] = _mid(kroon_groot(), 18, 22)
 	return uit
 
 static func _mid(i: Image, x: int, y: int) -> Art.Plaat: return Art.Plaat.new(i, -x, -y)
@@ -177,6 +190,57 @@ static func glas() -> Image:
 	t.slinger([[5.4, 9.6], [7.6, 12.2], [10, 12.9], [12.4, 12.2], [14.6, 9.6]], 1.7, [Color("#4F3D37")], {"lijn": false, "glad": true})
 	for q: Array in [[[6.2, 11.6], [5.0, 13.2]], [[10, 13.2], [10, 15.2]], [[13.8, 11.6], [15.0, 13.2]]]: t.st(q, 1.0, [Color("#4F3D37")], {"lijn": false, "glad": true})
 	t.st([[6.2, 7.0], [8.6, 4.8]], 1.6, [Color("#FFFFFF")], {"lijn": false, "glad": true})
+	return t.klaar()
+
+## Wie er na het slot onder het hoopje bij je wagon zit. 0: alleen het puntje van zijn muts, met sneeuw erop. 1: zijn poot komt op. 2 en 3: hij zwaait. Een graafpoot is
+## plat en breed, met vijf korte nagels naast elkaar. Voetpunt = dat van het hoopje.
+static func poot(k: int) -> Image:
+	var t := Penseel.new(45, 48)
+	var vacht := [Color("#A29EB2"), Color("#87839A"), Color("#6F6B84"), Color("#5A566E"), Color("#474459")]
+	var roze := [Color("#FFE0E2"), Color("#FBC4CC"), Color("#F2A6B5"), Color("#DC879D"), Color("#BC6A84")]
+	var rood := [Color("#F2A090"), Color("#E67A6C"), Color("#CE5F5A"), Color("#A94B50"), Color("#83404A")]
+	var laag: float = [5.0, 1.0, 0.0, 1.0][k]
+	# het puntje van de muts: rood met wit, en een bolletje dat meewipt
+	var bol: Vector2 = Vector2(7.6, 24.0 + laag) if k in [0, 1, 3] else Vector2(6.6, 22.6)
+	t.vh([[9, 46], [9.4, 36.0 + laag], [8.0, 28.0 + laag], [12.6, 25.0 + laag], [19.6, 32.0 + laag], [21.6, 46]], rood, {"toon": 1})
+	t.verf(Rect2i(0, 0, 26, 48), func(x: int, y: int, c: Color) -> Color: return c if posmod(y + x / 3, 8) < 4 else c.lerp(Color("#FFFDF6"), 0.82))
+	t.ov(bol.x, bol.y, 4.4, 4.2, WIT, {"toon": 1, "bol": true})
+	if k > 0:
+		var p: Vector2 = [Vector2.ZERO, Vector2(29.0, 23.0), Vector2(25.0, 14.6), Vector2(33.0, 14.6)][k]
+		var knik: float = [0.0, 0.0, -9.0, 9.0][k]
+		t.st([[29, 48], [29.0 + (p.x - 29.0) * 0.35, 34], [p.x, p.y + 4.0]], 8.6, vacht, {"toon": 1})
+		t.st([[24.4, 43.4], [33.6, 43.4]], 4.4, JEANS, {"toon": 1})                                      # het mouwtje van zijn nachthemd
+		var om := func(q: Vector2) -> Array:
+			var r := q.rotated(deg_to_rad(knik)) + p
+			return [r.x, r.y]
+		for i in 5:                                                                                          # vingers als een schep: dicht naast elkaar
+			var x := -7.2 + i * 3.6
+			var top := -8.4 - (1.6 if i in [1, 2, 3] else 0.0)
+			t.st([om.call(Vector2(x, 0.0)), om.call(Vector2(x * 1.06, top))], 3.5, roze, {"toon": 1, "lijn": false})
+			t.st([om.call(Vector2(x * 1.06, top - 1.0)), om.call(Vector2(x * 1.07, top - 1.5))], 2.6, [Color("#FFF6EC")], {"glad": true, "lijn": false})
+		t.ov(p.x, p.y, 9.4, 7.0, roze, {"toon": 1, "lijn": false, "hoek": knik})
+		t.ov(p.x, p.y + 1.6, 4.8, 3.0, roze, {"toon": 2, "lijn": false, "glad": true, "hoek": knik})
+	for q: Array in [[10, 46.6, 5.0], [17, 45.6, 4.6], [24, 46.6, 4.6], [31, 46.0, 5.2], [37, 47.4, 3.4]] if k > 0 else [[10, 46.6, 5.0], [17, 45.8, 4.6], [22, 47.0, 3.6]]: t.ov(q[0], q[1], q[2], q[2] * 0.72, Palet.SNEEUW, {"toon": 1, "bol": true, "lijn": false})      # hij duwt de sneeuw opzij
+	return t.klaar()
+
+## Hetzelfde glas op haar portret: erachter is haar dichte oog heel groot.
+static func glas_groot() -> Image:
+	var t := Penseel.new(39, 39)
+	t.ov(19.5, 19.5, 18.0, 18.0, KOPER, {"toon": 2, "bol": true})
+	t.ov(19.5, 19.5, 14.2, 14.2, [Color("#EAF9F6"), Color("#DDF2F3"), Color("#C6E6EF")], {"toon": 1})
+	t.slinger([[9.0, 18.6], [13.4, 24.0], [19.5, 25.8], [25.6, 24.0], [30.0, 18.6]], 2.8, [Color("#4F3D37")], {"lijn": false, "glad": true})
+	for q: Array in [[[11.0, 21.8], [8.2, 25.0]], [[15.4, 25.0], [13.8, 29.0]], [[23.6, 25.0], [25.2, 29.0]], [[28.0, 21.8], [30.8, 25.0]]]: t.st(q, 1.8, [Color("#4F3D37")], {"lijn": false, "glad": true})
+	t.st([[11.4, 14.6], [16.0, 9.8]], 2.8, [Color("#FFFFFF")], {"lijn": false, "glad": true})
+	t.st([[19.6, 8.8], [21.4, 8.4]], 2.0, [Color("#FFFFFF")], {"lijn": false, "glad": true})
+	return t.klaar()
+
+## De papieren kroon van de koning, op zijn portret.
+static func kroon_groot() -> Image:
+	var t := Penseel.new(37, 25)
+	t.vh([[3.0, 22.6], [1.8, 5.0], [10.2, 12.6], [18.5, 1.8], [26.8, 12.6], [35.2, 5.0], [34.0, 22.6]], Palet.GEEL, {"toon": 1})
+	t.bk(3.0, 18.8, 34.0, 23.0, Palet.GEEL, {"toon": 2})
+	for q: Array in [[18.5, 13.6, Palet.ROOD], [9.4, 16.0, Palet.BLAUW], [27.6, 16.0, Palet.BLAUW]]: t.ov(q[0], q[1], 2.2, 2.4, [q[2][2]], {"op": true, "glad": true})
+	for x: int in [7, 13, 24, 30]: t.st([[x, 20.0], [x + 2, 21.6]], 1.0, [Palet.GEEL[4]], {"op": true, "glad": true, "lijn": false})      # potloodstreepjes
 	return t.klaar()
 
 ## Een pan met de maan erin.
@@ -304,6 +368,29 @@ static func boter() -> Image:
 	t.vh([[2, 3.4], [7, 1.4], [13, 3], [12.4, 8], [9.6, 7.4], [8.8, 11.4], [6.2, 8], [3, 9.4]], Palet.SNEEUW, {"toon": 1})
 	return t.klaar()
 
+## De stoel van Ebbe (dal.baan sjouwer): hij houdt hem bij de leuning vast, het voetpunt is die leuning.
+static func stoel() -> Image:
+	var t := Penseel.new(25, 31)
+	for q: Array in [[[5.4, 18], [4.4, 26]], [[19.4, 18], [20.6, 26]]]: t.st(q, 2.4, Palet.HOUT, {"toon": 4})      # de achterste poten
+	for x: float in [6.0, 19.0]: t.st([[x, 3.4], [x, 19]], 2.8, Palet.HOUT, {"toon": 3})
+	t.bk(4.6, 1.6, 20.4, 6.0, Palet.HOUT, {"toon": 2, "rond": 2})
+	t.bk(6.0, 9.0, 19.0, 12.0, Palet.HOUT, {"toon": 2})
+	t.vh([[4.6, 16.4], [20.4, 16.4], [22.6, 21.0], [2.4, 21.0]], Palet.ROOD, {"toon": 1})
+	t.bk(2.4, 20.6, 22.6, 23.0, Palet.HOUT, {"toon": 3})
+	for x: float in [4.0, 21.0]: t.st([[x, 22.6], [x, 29.4]], 2.6, Palet.HOUT, {"toon": 3})
+	return t.klaar()
+
+## Drie ballonnen aan een touwtje (dal.baan ballon); voetpunt = de knoop in zijn slurf. k = 0, 1: ze dobberen.
+static func ballonnen(k: int) -> Image:
+	var t := Penseel.new(43, 64)
+	var q := [[10.4 - k, 19.0 + k, Palet.BLAUW], [32.4 + k, 17.0 - k, Palet.GEEL], [21.4, 11.4 + k, Palet.ROOD]]
+	for b: Array in q: t.slinger([[b[0], b[1] + 10.0], [21.0 + (b[0] - 21.0) * 0.5, 44], [21, 61]], 1.0, [WIT[3]], {"lijn": false, "glad": true})
+	for b: Array in q:
+		t.vh([[b[0] - 1.8, b[1] + 12.0], [b[0], b[1] + 9.0], [b[0] + 1.8, b[1] + 12.0]], b[2], {"toon": 3})
+		t.ov(b[0], b[1], 8.4, 9.8, b[2], {"toon": 2, "bol": true})
+		t.st([[b[0] - 4.2, b[1] - 2.4], [b[0] - 2.4, b[1] - 5.6]], 1.8, [Color("#FFFFFF")], {"lijn": false, "glad": true})
+	return t.klaar()
+
 ## Daar zit hij met zijn kop in.
 static func sneeuwhoop() -> Image:
 	var t := Penseel.new(41, 20)
@@ -334,3 +421,92 @@ static func wijspoot() -> Art.Plaat:
 	t.ov(12, 6, 4.2, 3.8, r, {"toon": 1, "bol": true})
 	t.st([[13, 4.6], [18, 4.6]], 2.4, r, {"toon": 1})
 	return Art.Plaat.new(t.klaar(), -19, -5)
+
+# ------------------------------------------------------------------ wat er op de grond ligt
+
+static func _slagschaduw(t: Penseel, x: float, y: float, rx: float, ry: float) -> void:
+	t.ov(x, y, rx, ry, [Color("#7C7FA6")], {"glad": true, "lijn": false})
+
+## Dezelfde broek, slap op zijn kant in de sneeuw: de pijpen over elkaar, de band opzij.
+static func broek_plat() -> Image:
+	var t := Penseel.new(41, 20)
+	var m := [Color("#F2FBF5"), Color("#D3EFE1"), Color("#A9DBC6"), Color("#7ABCA6"), Color("#5D9E8D")]
+	_slagschaduw(t, 20, 15.4, 18.0, 3.6)
+	t.vh([[11, 5.4], [20, 5.0], [29, 8.4], [38.6, 12.6], [37.0, 16.2], [27, 14.4], [18, 12.4], [11, 12.4]], m, {"toon": 3})
+	t.vh([[10, 6.4], [19, 7.4], [26.6, 12.0], [31.6, 16.6], [27.4, 18.6], [19, 15.8], [10, 15.4]], m, {"toon": 2})
+	t.verf(Rect2i(0, 0, 41, 20), func(x: int, y: int, c: Color) -> Color:
+		return c if c.get_luminance() < 0.56 else (Color("#FFFDF6") if posmod(x + y / 2, 6) < 3 else c.lerp(Color("#5D9E8D"), 0.42)))
+	t.st([[8.8, 5.6], [8.2, 15.0]], 3.6, KOPER, {"toon": 3})
+	t.bk(6.8, 9.0, 10.4, 12.0, KOPER, {"toon": 1})
+	return t.klaar()
+
+## Het kleed ligt gevouwen, zoals het viel.
+static func kleed_plat() -> Image:
+	var t := Penseel.new(39, 20)
+	_slagschaduw(t, 19.4, 15.0, 17.6, 3.8)
+	t.vh([[2.4, 13.0], [8, 7.0], [17, 8.4], [24, 5.0], [33, 8.6], [36.6, 13.4], [29, 16.8], [21, 14.8], [12, 17.8]], WIT, {"toon": 1})
+	_ruit(t, 39, 20)
+	t.slinger([[8, 13.4], [15, 12.0], [22, 12.6]], 1.2, [RUIT[3]], {"op": true, "glad": true})
+	t.slinger([[24, 7.6], [27, 10.6], [26, 13.6]], 1.2, [RUIT[3]], {"op": true, "glad": true})
+	return t.klaar()
+
+# ------------------------------------------------------------------ het eind van het stuk (kasteel): wat de draak met zijn bloem doet
+
+## De boterham van Brom op een bord. 0 wit en koud, 1 aan een kant goud, 2 bruin; 3 en 4 bruin, en hij dampt.
+static func boterham(k: int) -> Image:
+	var t := Penseel.new(35, 34)
+	if k > 2: for q: Array in [[12.0, 0.0], [18.0, 1.4], [24.0, 0.6]]:
+		var s := 1.0 if k == 3 else -1.0
+		t.slinger([[q[0], 11.0], [q[0] + 1.8 * s, 7.4 - q[1]], [q[0] - 1.8 * s, 4.0 - q[1]], [q[0] + 0.8 * s, 1.4]], 1.5, [Color("#FFFDF6")], {"lijn": false, "glad": true})
+	t.ov(17.4, 28.0, 16.0, 4.8, JEANS, {"toon": 0})
+	t.ov(17.4, 27.2, 12.0, 3.0, [WIT[1]], {"op": true, "glad": true})
+	var kruim: Array = [[Color("#FFFDF3"), Color("#FBF3DF"), Color("#EFE3C6"), Color("#DCC9A2"), Color("#C0A67C")], [Color("#FFF3CC"), Color("#FBE3A8"), Color("#EFC97E"), Color("#D9A85C"), Color("#B98449")],
+		[Color("#FFE3A4"), Color("#F8C878"), Color("#E9AA56"), Color("#CE8741"), Color("#A96A38")]][mini(k, 2)]
+	var korst: Array = [Palet.HOUT[1], Palet.HOUT[2], Palet.HOUT[3], Palet.HOUT[4]] if k == 0 else [Color("#D99A55"), Color("#BD7C41"), Color("#9C6236"), Color("#7C4D33")]
+	t.vh([[5.4, 26.4], [5.6, 17.4], [3.8, 14.6], [6.0, 11.4], [11.4, 10.0], [17.4, 11.0], [23.4, 10.0], [28.8, 11.4], [31.0, 14.6], [29.2, 17.4], [29.4, 26.4], [17.4, 27.8]], korst, {"toon": 1})
+	t.vh([[7.6, 24.6], [7.8, 17.2], [6.2, 14.6], [8.0, 12.8], [12.0, 12.0], [17.4, 13.0], [22.8, 12.0], [26.8, 12.8], [28.6, 14.6], [27.0, 17.2], [27.2, 24.6], [17.4, 25.8]], kruim, {"toon": 1, "glad": true})
+	if k == 1: t.vh([[7.6, 24.6], [7.8, 17.2], [6.2, 14.6], [8.0, 12.8], [12.0, 12.0], [15.0, 25.4]], [Color("#FFFDF3")], {"op": true, "glad": true, "lijn": false})
+	for q: Array in [[11, 16], [15, 20], [21, 16], [24, 21], [18, 23], [10, 22]]: t.stip([q], kruim[3])
+	if k > 1: for q: Array in [[[10.4, 15.0], [13.0, 14.0]], [[20.0, 14.6], [23.0, 14.6]]]: t.st(q, 1.2, [Color("#FFF6D8")], {"op": true, "glad": true, "lijn": false})
+	return t.klaar()
+
+const GLOED_L := [Color("#FFFDF0"), Color("#FFF0B8"), Color("#FFD98A"), Color("#FFB765"), Color("#F08F5B")]
+
+static func _krans(t: Penseel, m: Vector2, r: float, n: int, draai: float) -> void:
+	for i in n:
+		var a := TAU * i / n + draai
+		t.ov(m.x + cos(a) * r, m.y + sin(a) * r, r * 0.62, r * 0.62, GLOED_L, {"toon": 2, "lijn": false})
+	for i in n:
+		var a := TAU * i / n + draai
+		t.ov(m.x + cos(a) * r * 0.86, m.y + sin(a) * r * 0.86, r * 0.34, r * 0.34, [GLOED_L[1]], {"glad": true, "lijn": false})
+	t.ov(m.x, m.y, r * 0.62, r * 0.62, [GLOED_L[0]], {"glad": true, "lijn": false})
+
+static func _gloed(b: int, h: int, m: Vector2, r: float, sterk: float) -> Image:
+	var img := Image.create_empty(b, h, false, Image.FORMAT_RGBA8)
+	for y in h: for x in b:
+		var d := Vector2(x + 0.5, y + 0.5).distance_to(m) / r
+		var s := (1.0 - d) * sterk
+		if s > 0.0: img.set_pixel(x, y, Color(1.0, 0.88, 0.56, (floorf(s * 5.0 + (0.5 if (x + y) % 2 else 0.0)) / 5.0) * 0.75))
+	return img
+
+## Een bloem van licht op een steeltje. 0 een knop, 1 half open, 2 en 3 open: hij ademt. Zestien pixels breed, met een krans licht eromheen.
+static func lichtbloem(k: int) -> Image:
+	var t := Penseel.new(33, 34)
+	var m := Vector2(16.4, 13.6)
+	t.st([[16.4, 15], [16.4, 24]], 2.0, Palet.MINT, {"toon": 3})
+	if k > 0: t.ov(20.0, 21.0, 3.2, 1.7, Palet.MINT, {"toon": 2, "hoek": -24.0})
+	if k == 0: t.vh([[13.4, 15.4], [14.0, 11.0], [16.4, 8.0], [18.8, 11.0], [19.4, 15.4], [16.4, 17.4]], GLOED_L, {"toon": 3})
+	else: _krans(t, m, [0.0, 4.2, 6.0, 6.4][k], 6, 0.52 if k == 3 else 0.3)
+	var bloem := t.klaar(k == 0)
+	if k == 0: return bloem
+	var uit := _gloed(33, 34, m, 13.0 + k, [0.0, 0.5, 0.8, 0.9][k])
+	uit.blend_rect(bloem, Rect2i(0, 0, 33, 34), Vector2i.ZERO)
+	return uit
+
+## Dezelfde bloem los in de lucht: zo komt hij uit zijn bek.
+static func vliegbloem(k: int) -> Image:
+	var t := Penseel.new(29, 29)
+	_krans(t, Vector2(14.5, 14.5), 6.2, 6, 0.52 * k)
+	var uit := _gloed(29, 29, Vector2(14.5, 14.5), 14.4, 0.85)
+	uit.blend_rect(t.klaar(false), Rect2i(0, 0, 29, 29), Vector2i.ZERO)
+	return uit

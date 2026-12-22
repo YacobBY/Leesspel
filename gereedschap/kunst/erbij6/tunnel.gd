@@ -14,7 +14,7 @@ const Penseel := preload("res://tas/penseel.gd")
 
 const WEG := ["sjaal"]                                           ## de rood-gele das hangt niet meer aan de balk: de slang heeft hem om
 const LEVEND := ["lichtjes"]
-const GAT := [42, 262]
+const GAT := [68, 258]                                            ## rechts van de hoop steen met het houweel: de ronde deur is helemaal te zien
 
 static func tabel() -> Dictionary:
 	return M.tabel().merged({"kar_dwars": kar_dwars, "gat6": gat, "lichtjes": lichtjes, "slang_das": slang_das})
@@ -27,8 +27,8 @@ static func bouw(e) -> void:
 	e.bij("kar", [["leeg", "niets"]])
 	e.dingen.append({"id": "houweel", "atlas": "", "plaat": "houweel", "x": 69, "z": 132, "y": 0, "d": 0.1, "ver": false, "beeld": ["houweel"], "ms": 0, "lus": false})
 	q = e.p.voxel(GAT[0], GAT[1])
-	e.ding("gat", [["gat_leeg", "niets"], ["gat_klein", "gat6", {}], ["gat_groot", "gat6", {"groot": true}]], q.x, q.y, {"schaduw": false, "vlak": [8, 196, 64, 66], "blok": [37, 91, 55, 109]})
-	q = e.p.voxel(92, 236)
+	e.ding("gat", [["gat_leeg", "niets"], ["gat_klein", "gat6", {}], ["gat_groot", "gat6", {"groot": true}]], q.x, q.y, {"schaduw": false, "vlak": [34, 192, 64, 66], "blok": [41, 82, 60, 101]})
+	q = e.p.voxel(116, 250)
 	e.ding("kiezels", [["kiezels", "kiezels", {}]], q.x, q.y, {"d": -14, "schaduw": false, "wanneer": ["niet", "woorden_thuis"]})
 	e.bij("slang", [["slang_das#0", "slang_das", {"beeld": 0}], ["slang_das#1", "slang_das", {"beeld": 1}], ["slang_das#2", "slang_das", {"beeld": 2}], ["slang_das#3", "slang_das", {"beeld": 3}]])
 	e.ding("lichtjes", [["tunnellicht#0", "lichtjes", {"beeld": 0}], ["tunnellicht#1", "lichtjes", {"beeld": 1}]], 60, 60, {"d": 2900, "lus": 2, "ms": 520, "schaduw": false, "als": "licht_aan"})
@@ -36,7 +36,7 @@ static func bouw(e) -> void:
 static func gegevens() -> Dictionary:
 	return {
 		"staan": {"speler": [70, 84, 0], "maatje": [93, 113, 3], "steen": [87, 79, 0], "gast": [98, 68, 3]}, "eigen_zit": ["steen"],
-		"uitgangen": [{"id": "hol", "naar": "hol", "vlak": [14, 200, 50, 62], "loop": [62, 98], "richting": "links"}],
+		"uitgangen": [{"id": "hol", "naar": "hol", "vlak": [40, 196, 54, 62], "loop": [70, 94], "richting": "links"}],
 		"blok_ook": ["gat"], "niet_samen": ["kar_dwars", "lichtjes"],
 		"toestanden": M.krasstand(["tunnelbord"]).merged({"kar": [{"als": ["niet", "kar_weg"], "beeld": "leeg"}],
 			"gat": [{"als": "gat_groot", "beeld": "gat_groot"}, {"als": "gat_open", "beeld": "gat_klein"}, {"beeld": "gat_leeg"}], "slang": [{"beeld": "slang_das#0"}]}),
@@ -71,9 +71,9 @@ static func gat(p := {}) -> Art.Plaat:
 		var h := 2.1 + (n - b) * 5.0 + (y - 30) * 0.018 - (x - 30) * 0.014 + (0.3 if (x + y) % 2 else 0.0)
 		if Ruis.heel(x >> 1, y >> 1, 9) % 37 == 0: return Palet.ROTS[2]
 		return A[clampi(int(h), 0, 5)] if c.v > 0.36 else c)
-	var m := Vector2(33, 48)
-	var r := Vector2(16.5, 20) if groot else Vector2(8.6, 9.0)
-	if not groot: m.y = 58
+	var m := Vector2(34, 45)
+	var r := Vector2(20.0, 22.5) if groot else Vector2(8.6, 9.0)        # minstens zo wijd als het gat vlak daarvoor al groeide
+	if not groot: m = Vector2(33, 58)
 	t.ov(m.x, m.y, r.x + 3.0, r.y + 3.0, Palet.HOUT if groot else A, {"toon": 3 if groot else 3})
 	t.ov(m.x, m.y, r.x, r.y, [Color("#40304F"), Color("#40304F"), Color("#40304F")], {"toon": 1, "glad": true})
 	if groot:

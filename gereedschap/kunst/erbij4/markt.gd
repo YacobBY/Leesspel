@@ -33,7 +33,7 @@ static func bouw(e) -> void:
 	e.sporen("sporen", [["gans", _ring(138, 226, 68, 41, 40.0, 398.0)], ["streep", [[166, 112], [178, 140], [188, 176], [188, 214], [198, 250], [226, 270], [262, 286]]], ["beer", [[158, 112], [184, 150], [198, 190], [197, 226], [212, 254], [240, 268], [268, 276]]]],
 		{"wanneer": ["niet", "zon_op"], "vlak": [184, 226, 60, 50]})
 	e.sporen("molspoor", [["mol", [[2, 262], [30, 268], [66, 274], [84, 258], [86, 232], [88, 196], [92, 164], [116, 146], [150, 126], [160, 110]]]], {"wanneer": ["niet", "zon_op"], "vlak": [58, 252, 40, 34], "sterk": 1.15})
-	e.ding("plas", [["plas#0", "plas", {"beeld": 0}], ["plas#1", "plas", {"beeld": 1}]], 97, 70, {"ver": true, "lus": 2, "ms": 900, "avond": {"nacht": true}})
+	e.ding("plas", [["plas#0", "plas", {"beeld": 0}], ["plas#1", "plas", {"beeld": 1}], ["plas_nacht#0", "plas", {"beeld": 0, "diep": true}], ["plas_nacht#1", "plas", {"beeld": 1, "diep": true}]], 97, 70, {"ver": true, "lus": 2, "ms": 900})      # plas_nacht: donkerblauw ijs dat zelf licht geeft
 	# --- het sneeuwdier is een eind opgeschoven; ernaast staat een lantaarn
 	e.sporen("diersleep", [["baan", [[204, 262], [216, 250], [236, 246]]]])
 	for q: Array in [["sneeuwdier", "lijf_rond", 0.0], ["sneeuwdier_kop", "kop_oren", 0.2], ["sneeuwdier_buik", "buik_zaadje", 0.3], ["sneeuwdier_hoed", "hoed_muts", 0.4]]: e.vreemd(q[0], "dal3", [q[1]], DIER[0], DIER[1], {"d": q[2]})

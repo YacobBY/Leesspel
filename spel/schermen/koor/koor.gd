@@ -6,6 +6,7 @@ extends Speelvorm
 ##                   wat er gezongen is (`regent`)
 ##   deel "lelies"   vijf lelies, groen, oranje of open; op een open lelie zingt Piep, en bij de tweede landt ze. Geeft dal.wijsje
 ##   deel "rijm"     het rijm lezen op dat wijsje: elk woord dat kleurt is de volgende noot. Er zingt een gast mee
+##   deel "proef"    het koor oefent op dat wijsje, zo als het kind zegt: heel zacht, heel snel, op een poot
 ## Speelt in de wereld: de kikkers staan er als dingen (`boem`, `hik`, `piep`), en zolang dit duurt neemt dit scherm ze over. Wat ernaast staat (`mee`) wipt mee.
 ##   regels.gd    de standen, de oplossing en de keuring        zanger.gd     een kikker          spul.gd      belletjes, spetters, regen
 ##   dichtbij.gd  de strook water met de lelies                 liedregel.gd  de woorden          notenrij.gd  het wijsje in belletjes
@@ -83,7 +84,7 @@ func bouw() -> void:
 			_strook.stand = _stand
 			for wie: String in ["boem", "hik", "piep"]: _zet_zanger(wie)
 			_verberg("koord")
-		"rijm":
+		"rijm", "proef":
 			for wie: String in invoer.get("zangers", {"l": "boem", "m": "hik", "h": "piep"}).values(): _zet_zanger(wie)
 			_wijsje = _lees_wijsje(invoer.get("wijsje", ""))
 	resized.connect(_leg)
@@ -98,7 +99,7 @@ func _zet_zanger(wie: String) -> void:
 	if _zangers.has(wie): return
 	var z := Zanger.new(wie)
 	var ding := "lelieblad" if wie == "blad" else wie
-	if wie == "piep" and Regels.deel(invoer) == "rijm": ding = "piep_zit"            # voor het rijm is ze al geland
+	if wie == "piep" and Regels.deel(invoer) in ["rijm", "proef"]: ding = "piep_zit"            # voor het rijm is ze al geland
 	var d: Dictionary = wereld.ding(ding)
 	var p: Array = PLEKJE.get(ding, PLEKJE.get(wie, PLEKJE["boem"]))
 	z.position = Vector2(p[0], p[1])
@@ -186,12 +187,26 @@ func _noot(noot: String, db := 0.0) -> void: Geluid.speel("noot_" + noot, db)
 
 # ------------------------------------------------------------------ het verloop
 
+## Jij of het maatje staat soms net voor een kikker (daar tikte het kind): die loopt dan even naar zijn eigen plaats.
+func _maak_plaats() -> void:
+	if _strook != null: return
+	for id: String in ["speler", "maatje"]:
+		var n: Node2D = wereld.dier(id)
+		if n == null or wereld.staplek(id) == Vector2.INF: continue
+		for g: Zanger in _zangers.values():
+			var r := g.vlak()
+			if not n.vlak().grow(-6.0).intersects(Rect2(g.get_meta("thuis") + r.position - g.position, r.size)): continue
+			wereld.loop(id, id)
+			break
+
 func speel() -> void:
 	strook.add_child(_band)
+	_maak_plaats()
 	match Regels.deel(invoer):
 		"regel": _speel_regel()
 		"lelies": _speel_lelies()
 		"rijm": _speel_rijm()
+		"proef": _speel_proef()
 
 func toestand() -> Dictionary:
 	return {"stand": _stand, "gezongen": _gezongen} if Regels.deel(invoer) == "lelies" else {}
@@ -384,7 +399,24 @@ func _bellenrij(g: Zanger, n: int) -> Array:
 	var stap := minf(21.0, 210.0 / maxi(1, n))
 	var links: float = wereld.zicht().position.x + 14.0
 	var breed := stap * (n - 1)
-	return [clampf(g.position.x - breed * 0.5, links, links + 242.0 - breed), stap]
+	var x := clampf(g.position.x - breed * 0.5, links, links + 242.0 - breed)
+	# Staat er een dier waar de belletjes komen te hangen, dan schuift de rij ernaast: niet over zijn gezicht.
+	var hoog := Rect2(0.0, g.position.y - 18.0 - Spul.HOOG["h"] - 8.0, 1.0, Spul.HOOG["h"] - Spul.HOOG["l"] + 16.0)
+	for a: Node2D in wereld.dieren().values():
+		var r: Rect2 = a.vlak()
+		if not a.visible or r.end.y < hoog.position.y or r.position.y > hoog.end.y or r.end.x < x - 8.0 or r.position.x > x + breed + 8.0: continue
+		var naast := [r.end.x + 8.0, r.position.x - 8.0 - breed].filter(func(q: float) -> bool: return q >= links and q <= links + 242.0 - breed)
+		naast.sort_custom(func(p: float, q: float) -> bool: return absf(p - x) < absf(q - x))
+		if not naast.is_empty(): x = naast[0]
+		elif n > 1:                                          # past de rij er niet naast, dan dichter op elkaar, aan de kant waar de meeste plaats is
+			var rechts: float = links + 242.0 - r.end.x - 8.0
+			var links_: float = r.position.x - 8.0 - links
+			var nauw := maxf(rechts, links_) / (n - 1)
+			if nauw < 11.0: continue
+			stap = minf(stap, floorf(nauw))
+			breed = stap * (n - 1)
+			x = r.end.x + 8.0 if rechts > links_ else r.position.x - 8.0 - breed
+	return [x, stap]
 
 ## Wat er na het laatste woord gebeurt: daar zit de grap van dit kaartje.
 func _erna(wie: String, doet: String) -> void:
@@ -882,6 +914,98 @@ func _speel_rijm() -> void:
 	await wacht(700)
 	poging(true)
 	af("goed")
+
+# ------------------------------------------------------------------ deel "proef"
+
+func _speel_proef() -> void:
+	var over: Array = invoer["kaartjes"].duplicate()
+	if not invoer.get("begin", []).is_empty(): await strook.zeg(invoer["begin"])
+	var keer := int(invoer.get("keer", 1))
+	for beurt in keer:
+		_beurt = beurt
+		deel = "kiezen"
+		strook.vel = false
+		_band.hide()
+		var u := await strook.vraag(over.map(func(k: Dictionary) -> String: return Regels.tekst(k["zin"])), {"per_woord": true,
+			"ids": over.map(func(k: Dictionary) -> String: return str(k["zin"][0]) if k["zin"] is Array else str(k["zin"].get("id", "")))})
+		var k: Dictionary = over.pop_at(int(u["keuze"]))
+		deel = "zingt"
+		bezig = true
+		strook.vel = true
+		_band.zet(Regels.tekst(k["zin"]), strook.ruimte())
+		await wacht(420)
+		match str(k["doet"]):
+			"zacht": await _oefen_zacht()
+			"snel": await _oefen_snel()
+			"poot": await _oefen_poot()
+		_spul.plop()
+		bezig = false
+		await _zeg(k.get("na", []))
+		if beurt < keer - 1: await _zeg(invoer.get("tussen", []))
+	await _zeg(invoer.get("slot", []))
+	strook.vel = false
+	poging(true)
+	af("goed")
+
+func _van(noot: String) -> Zanger: return _zangers.get(str(invoer.get("zangers", {}).get(noot, NOOT_VAN.find_key(noot))), _zangers.values()[0])
+
+## Zo zacht als een slak: hun bekken gaan open en dicht, er komt een heel klein belletje uit, en verder niets. Dan een krekel: die is harder.
+func _oefen_zacht() -> void:
+	for i in _band.aantal():
+		var n := Regels.noot(_wijsje, i)
+		var g := _van(n)
+		_band.licht(i, n)
+		g.kwaak(260, 0.0)
+		_spul.bel(n, g.mond(), g.mond() + Vector2(-6.0 + (i * 5) % 13, -16.0), false, true)
+		await wacht(430)
+	await wacht(700)
+	await _krekel(2)
+	await wacht(400)
+
+## Zo snel als het kan: alles in een adem. Alleen Boem heeft voor een noot zijn tijd nodig, en die komt dus na.
+func _oefen_snel() -> void:
+	for i in _band.aantal():
+		var n := Regels.noot(_wijsje, i)
+		_band.licht(i, n)
+		_zing_noot(n, -2.0, i)
+		await wacht(120)
+	await wacht(900)
+	var b := z("boem")
+	if b == null: return
+	_noot("l", 1.0)
+	b.kwaak(1100, 2.0)
+	_spul.bel("l", b.mond(), b.mond() + Vector2(0, -Spul.HOOG["l"]), false)
+	_maat(0)
+	await wacht(1200)
+
+## Op een poot: ze wiebelen bij elke noot, en dan valt de een na de ander in het water. Piep het laatst.
+func _oefen_poot() -> void:
+	for i in _band.aantal():
+		var n := Regels.noot(_wijsje, i)
+		_band.licht(i, n)
+		_zing_noot(n, 0.0, i)
+		for wie: String in _zangers: if wie != _van(n).wie: _zangers[wie].spring(_zangers[wie].get_meta("thuis") + Vector2(3.0 if i % 2 else -3.0, 0.0), 5.0, 240.0, "spring#0")
+		await wacht(330)
+	await wacht(260)
+	for q: Array in [["hik", 330.0], ["boem", 1100.0], ["piep", 900.0]]:
+		if not _zangers.has(q[0]): continue
+		_valt(z(q[0]))
+		await wacht(q[1])
+
+func _valt(g: Zanger) -> void:
+	await g.spring(g.position, 16.0, 300.0, "spring#1")
+	if not is_instance_valid(g): return
+	Geluid.speel("plons" if g.wie == "boem" else "plonsje", -3.0)
+	_spul.kring(g.position + Vector2(0, 2))
+	_spul.spat(g.position, 11, 1.2)
+	if Hoofd.rust: return
+	g.hide()
+	await wacht(650)
+	if not is_instance_valid(g): return
+	g.position = g.get_meta("thuis")
+	g.show()
+	_spul.spat(g.position, 5, 0.6)
+	g.kwaak(300, 0.0)
 
 func _regels() -> Array:
 	var afl: Aflevering = Verhaal.nu.afl if Verhaal.nu != null else null

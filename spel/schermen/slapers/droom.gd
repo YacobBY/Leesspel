@@ -83,7 +83,17 @@ func _ruimte(x: float) -> float:
 	var rand := 42.0 * get_global_transform().x.x
 	if hier.x > raam.end.x - rand: return -1.0
 	if hier.x < raam.position.x + rand: return 1.0
-	return duw if duw != 0.0 else 1.0
+	var wil := duw if duw != 0.0 else 1.0
+	return -wil if _hangt_daar(wil) and not _hangt_daar(-wil) else wil
+
+## Hangt daar al een pijl of een praatwolkje? Dan is de andere kant beter.
+func _hangt_daar(k: float) -> bool:
+	var w := get_parent().get_parent().get_parent()
+	if w == null or not w.has_method("op_scherm"): return false
+	var vak := Rect2(_kop() + Vector2(k * (17.0 + _opzij) - 19.0, -34.0), Vector2(38, 32))
+	for p: Node2D in (w.get("_pijlen") as Dictionary).values(): if p.visible and vak.grow(9.0).has_point(p.get_meta("px", p.position)): return true
+	var praat: Variant = w.get("_praatwolk")
+	return is_instance_valid(praat) and praat != null and (praat as Node2D).visible and vak.intersects((praat as Object).call("vlak"))
 
 func _teken(naam: String, p: Vector2) -> void:
 	var q := Platen.plaat("slaap", naam)

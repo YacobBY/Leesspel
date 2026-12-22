@@ -12,6 +12,7 @@ const Pop := preload("res://schermen/stenen/pop.gd")
 const Dier := preload("res://schermen/wereld/dier.gd")
 
 const VEL := "stenen"
+const KLEIN := 0.375                     ## op de plank thuis: zo groot is alles daar (met de camera op 2,0 is dat 3 van de 4 schermpixels)
 const MAAT := 0.40                       ## s per pas van de dans
 const NOOT := 0.50                       ## s per noot
 ## Zo lang kijkt iedereen voor er iemand iets zegt (s), na het begin.
@@ -26,7 +27,7 @@ const KOOR := {"tunnel/kar": [Vector2(92, 53), Vector2(111, 44), Vector2(130, 36
 ## losse stuk staat vanaf het voetpunt van het ding].
 const DEEL := {"tunnel/gat": ["gat_klein", "gat_los", "gat_hap", Vector2(-3, 2)]}
 ## Waar iets zonder voeten langs schuift: over de wand, langs de graat, om de paal, en terug (voetpunten in kunstpixels).
-const SCHUIFT := {"tunnel/gat": [Vector2(39, 264), Vector2(98, 214), Vector2(133, 132), Vector2(160, 62), Vector2(190, 124), Vector2(148, 206), Vector2(39, 264)]}
+const SCHUIFT := {"tunnel/gat": [Vector2(65, 260), Vector2(98, 214), Vector2(133, 132), Vector2(160, 62), Vector2(190, 124), Vector2(148, 206), Vector2(65, 260)]}
 
 var wereld: Scherm
 var vloer: Node2D
@@ -71,6 +72,7 @@ func begin(w: Scherm, in_: Dictionary) -> void:
 	plek = w.plek
 	echt = in_.get("echt", {})
 	klein = bool(in_.get("klein", false))
+	_jullie(false)
 
 ## Het dier van de plek dat nu zelf meedoet; waar het plaatje nu is (voor een ballonnetje); en of het net weer op zijn plaats gaat.
 func dier() -> Node2D: return _dier
@@ -153,7 +155,7 @@ func _kies() -> void:
 	_pop = Pop.new()
 	_pop.pak(vloer, v[0], [_los], v[1], false)
 	_pop.schaduw = 0.0 if wie == "gat" else 1.0
-	if klein: _pop.scale = Vector2(0.5, 0.5)
+	if klein: _pop.scale = Vector2.ONE * KLEIN
 
 func _kies_deel(deel: Array) -> void:
 	_mee = [_ding]
@@ -303,7 +305,13 @@ func laat_los() -> void:
 	doet = ""
 	_terug = false
 
-func _exit_tree() -> void: laat_los()
+func _exit_tree() -> void:
+	laat_los()
+	_jullie(true)
+
+## Op de plank kijk je met je eigen ogen: van zo dichtbij zou je anders alleen de bovenkant van je kop zien.
+func _jullie(ja: bool) -> void:
+	if klein and is_instance_valid(wereld): for id: String in ["speler", "maatje"]: if wereld.dier(id) != null: wereld.dier(id).visible = ja
 
 ## Waar de oplossing eindigt: [het ding, zijn beeld ("" = dat heeft het niet), de plaat daarvan]. Dat is hetzelfde ding in een ander beeld (`beeld`; het gat wordt een deur), of een ander ding dat
 ## er tot nu toe niet stond (`naar`; de kar op het spoor).
@@ -354,7 +362,7 @@ func _beweeg(t: float) -> void:
 	if t < _in:
 		if _is_los():                                        # hij valt uit de lucht, en stuitert een keer
 			var q := t / _in
-			_pop.hoog = (1.0 - q * q / 0.36) * 70.0 if q < 0.6 else sin((q - 0.6) / 0.4 * PI) * 9.0
+			_pop.hoog = (1.0 - q * q / 0.36) * (70.0 if not klein else 30.0) if q < 0.6 else sin((q - 0.6) / 0.4 * PI) * 9.0
 			_pop.rek = Vector2.ONE if q < 0.6 else Vector2(1.0, 1.0) + Vector2(0.16, -0.2) * (1.0 - (q - 0.6) / 0.4)
 			if q >= 0.6 and _eerste("land"):
 				Geluid.speel("plof", -6.0)
@@ -559,7 +567,7 @@ func _noot(hoogte: String) -> void:
 	s.z_index = Dier.VOOR + 4
 	if klein:
 		s.scale = Vector2(0.5, 0.5)
-		s.op *= 0.6
+		s.op *= 0.45
 	vloer.add_child(s)
 
 ## Wat aan de balk hangt wordt wakker en zingt mee.
@@ -810,7 +818,7 @@ func _zet_erbij() -> void:
 	for i in _voeten.size():
 		var x: float = ([-0.34, 0.34] if _voeten.size() == 2 else [-0.50, 0.40, -0.10, 0.02])[i]
 		var til: float = _voeten[i].get_meta("til", 0.0)
-		_voeten[i].position = (Vector2(x * _pop.vlak().size.x * 0.5 + _pop.vlak().get_center().x, _pop.hoog + _bodem() - til - (0.0 if i < 2 or _voeten.size() == 2 else -3.0))).round()
+		_voeten[i].position = (Vector2(x * _pop.vlak().size.x * 0.5 + _pop.vlak().get_center().x, _pop.hoog + _bodem() - til - (_onder_de_wielen() if _voeten.size() == 4 else 0.0) - (0.0 if i < 2 or _voeten.size() == 2 else -3.0))).round()
 		var q := Platen.plaat(VEL, "pootje#%d" % (1 if til > 1.0 else 0))
 		if q != null: _voeten[i].texture = q.tex
 	if _muts != null:
@@ -823,6 +831,8 @@ func _zet_erbij() -> void:
 	if _bel != null: _bel.position = _pop.punt(0.55, 0.5 if wie != "gat" else 0.0)
 
 func _bodem() -> float: return _pop.vlak().end.y - 5.0
+## Een kar heeft wielen, en zijn plaat houdt een stuk lager op dan die: met de schaduw en de rails erbij. Zoveel hoger zitten de pootjes.
+func _onder_de_wielen() -> float: return 9.0
 
 ## Waar de muts zit, vanaf het midden van de bovenrand.
 const MUTS := {"soep": Vector2(0, 26), "put": Vector2(0, 8), "kaas": Vector2(-1, 7), "kar": Vector2(0, 14), "hoed": Vector2(0, 8), "muis": Vector2(0, 12)}

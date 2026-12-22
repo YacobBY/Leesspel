@@ -41,7 +41,7 @@ static func bouw(e) -> void:
 	e.los_op(q.x, q.y, 0, [["brievenpap", "brievenpap"]])
 	var img: Image = e.vel()
 	M.wol(img, [[207, 142], [196, 166], [188, 196], [194, 226], [190, 250], [208, 284], [236, 288], [272, 272]], 2.2, 3)
-	e.teken("woldraad", [["woldraad_markt", img]], {"als": ["en", "muts_af", ["lot", "muts", "draad"]]})
+	e.teken("woldraad", [["woldraad_markt", img]], {"als": "flap_rent"})
 	M.plas(e, 158, 330)
 
 static func gegevens() -> Dictionary:

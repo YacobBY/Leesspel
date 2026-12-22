@@ -127,6 +127,34 @@ static func _ballen(uit: Dictionary) -> void:
 	t.ov(24, 26, 15, 14, [S[0], S[0], S[1], S[3], S[4]], {"bol": true, "toon": 1})
 	for q: Array in [[18, 32], [28, 34], [31, 25]]: t.ov(q[0], q[1], 3, 1.8, [S[2]], {"lijn": false, "glad": true, "toon": 0})
 	uit["einde/balletje"] = Spullen.mid(t)
+	for k in 2: _bol(uit, k)
+
+## Een sneeuwbal met een kuil erin waar een kop uit komt: `bol/k` ligt erachter, `bol/k_voor` eroverheen. De rand van de kuil is laag in het midden (daar komt
+## de kin) en loopt opzij omhoog. 0 gewoon, 1 voor een brede kop. Voetpunt = het midden van de rand.
+static func _bol(uit: Dictionary, k: int) -> void:
+	var rx: float = [21.0, 27.0][k]
+	var ry: float = [18.0, 21.0][k]
+	var c := Vector2(36, 32)
+	var rij: Array = [S[0], S[0], S[1], S[3], S[4]]
+	var t := Penseel.new(72, 64)
+	t.ov(c.x, c.y, rx, ry, rij, {"bol": true, "toon": 1})
+	for q: Array in [[-9, 9], [5, 12], [13, 5], [-2, 5]]: t.ov(c.x + q[0], c.y + q[1], 3.2, 1.8, [S[2]], {"lijn": false, "glad": true, "toon": 0})
+	var heel: Image = t.klaar()
+	var achter: Image = heel.duplicate()
+	var voor: Image = heel.duplicate()
+	for x in 72:
+		var u := absf(x - c.x) / rx
+		var rand := c.y - 1.0 - (ry * 0.62) * pow(minf(u, 1.0), 2.4) + roundf(sin(x * 0.9 + k) * 0.9)
+		for y in 64:
+			if voor.get_pixel(x, y).a == 0.0: continue
+			if y < rand:
+				voor.set_pixel(x, y, Color(0, 0, 0, 0))
+				if u < 0.86 and y > c.y - ry * sqrt(maxf(0.0, 1.0 - u * u)) + 4.0: achter.set_pixel(x, y, S[4] if y < rand - 5.0 else S[5])      # in de kuil is het donkerder
+			elif y < rand + 1.0: voor.set_pixel(x, y, Color("#8D9CCB"))
+			elif y < rand + 3.0: voor.set_pixel(x, y, S[0])
+	for q: Array in [["", achter], ["_voor", voor]]:
+		var r: Rect2i = q[1].get_used_rect()
+		uit["einde/bol/%d%s" % [k, q[0]]] = Art.Plaat.new(q[1].get_region(r), r.position.x - int(c.x), r.position.y - int(c.y))
 
 # ------------------------------------------------------------------ acht vakjes voor het plakboek, 40 x 30
 

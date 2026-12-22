@@ -42,7 +42,7 @@
     {"id":"oven","ding":"oven","vlak":[62,100,88,50],"geluid":"kristal","zin":"Kijk! Een pegel aan mijn neus. Die had ik nog nooit.","doet":[{"beeld":"oven_kijkt","ms":900},{"schud":1},{"beeld":"oven_kijkt","ms":700},{"beeld":"oven_pegel","ms":100}],"derde_zin":"Koud! Dat ken ik niet. Nog een keer.","derde":[{"beeld":"oven_kijkt","ms":400},{"geluid":"slurp"},{"beeld":"oven_likt","ms":700},{"geluid":"oei"},{"schud":3},{"beeld":"oven_kijkt","ms":600},{"beeld":"oven_likt","ms":500},{"beeld":"oven_pegel","ms":100}]}]},
   "haven": {
    "dingen": [
-    {"id":"kussen","atlas":"afl3","plaat":"kussen","x":95,"z":66,"y":0,"d":-14,"ver":false,"beeld":["kussen"],"ms":200,"lus":false,"vlak":[150,231,84,49],"als":["niet","sneeuw_buiten"]},
+    {"id":"kussen","atlas":"afl3","plaat":"kussen","x":95,"z":66,"y":0,"d":-14,"ver":false,"beeld":["kussen"],"ms":200,"lus":false,"vlak":[150,231,84,49],"als":["niet","sleep_klaar"]},
     {"id":"ruimsneeuw","atlas":"afl3","plaat":"ruimsneeuw#0","x":21,"z":49,"y":-7,"d":0.5,"ver":false,"beeld":["ruimsneeuw#0","ruimsneeuw#1","ruimsneeuw#2","ruimsneeuw#3"],"ms":520,"lus":true,"vlak":[12,165,58,34],"als":["niet","sneeuw_buiten"]}],
    "staan": {"kussen":[95,66,3]},
    "grapjes": [
@@ -86,7 +86,9 @@
     {"id":"mussen_steen","atlas":"afl3","plaat":"leeg","x":75,"z":125.5,"y":0,"d":1,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[34,311,0,0]}],
    "staan": {"gast":[95,82.5,3]}},
   "post": {
+   "weg": ["vast_8"],
    "dingen": [
+    {"id":"lapje_post","atlas":"afl3","plaat":"lapje_post","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["lapje_post"],"ms":0,"lus":false,"avond":"lapje_post@avond"},
     {"id":"helling","atlas":"afl3","plaat":"helling","x":0,"z":0,"y":0,"d":61,"ver":false,"beeld":["helling"],"ms":200,"lus":false,"vlak":[0,53,149,169],"als":["niet","sneeuw_buiten"]},
     {"id":"slee_trap","atlas":"afl3","plaat":"leeg","x":0,"z":0,"y":0,"d":240,"ver":false,"beeld":["leeg"],"ms":200,"lus":false,"vlak":[118,140,0,0]}],
    "grapjes": [

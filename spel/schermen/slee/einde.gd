@@ -48,7 +48,7 @@ func bouw(id: String, e: Dictionary, wagen_: Wagen, tijd: Dictionary) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	beeld = Plekbeeld.new()
 	add_child(beeld)
-	beeld.bouw(str(e["plek"]), tijd, {"wak": ["wak", "slee"], "hut": ["slee"], "bed": ["bed", "snurkblad"], "oven": ["broden"], "hoop": ["put", "haan", "drup"]}.get(_naam, []) + (["sneeuwpop"] if "mee_pop" in wagen.mee else []))
+	beeld.bouw(str(e["plek"]), tijd, {"wak": ["wak", "slee"], "hut": ["slee"], "bed": ["bed", "snurkblad"], "oven": ["broden"], "hoop": ["put", "haan", "drup", "tafel", "stoeltje", "hoopje"]}.get(_naam, []) + (["sneeuwpop"] if "mee_pop" in wagen.mee else []))
 	slee = Slee.new()
 	slee.wagen = wagen
 	slee.licht = Color(0.72, 0.74, 0.96) if beeld.avond else Color.WHITE
@@ -240,7 +240,7 @@ func _meel() -> void:
 	beeld.zet("einde/meel", Vector2(150, 318), -30.0)
 	beeld.zet("einde/zak", Vector2(142, 306), -20.0)
 	var voor := beeld.zet("einde/zak_voor", Vector2(142, 306), 60.0)
-	_bewoner("molenaar", Vector2(222, 274), 3)
+	_bewoner("molenaar", Vector2(209, 234), 3)               # voor het donkere hout: tussen de zakken is een witte poes zoek
 	slee.schaduw = false
 	slee.bij = 20.0
 	Geluid.speel("schuiffluit_neer")
@@ -342,41 +342,55 @@ func _zaal() -> void:
 func _balsoort() -> String:
 	return wagen.speler.soort if Wagen.heeft("bal/%s/0" % wagen.speler.soort) else "hond"
 
-## Met zijn allen in een hoop sneeuw: acht ballen, met oren eruit.
+## Met zijn allen in een hoop sneeuw: tien ballen, met oren eruit. De slee komt aangestoven met iedereen erop, plof, en uit de hoop rollen de ballen het plein op.
+## Drie rijen, zodat elke kop vrij te zien is; wie een brede kop heeft staat achteraan in een grote bal.
+const RIJEN := {"wasbeer": Vector2(97, 206), "leeuw": Vector2(138, 200), "pinguin": Vector2(179, 206),
+	"kluit": Vector2(84, 240), "schaap": Vector2(128, 238), "dot": Vector2(174, 238),
+	"dons": Vector2(80, 273), "speler": Vector2(120, 277), "maatje": Vector2(160, 277), "dommel": Vector2(200, 273)}
 func _hoop() -> void:
-	var hoop := beeld.zet("hoop/groot", Vector2(140, 268), -20.0)
-	slee.hide()
-	if not Hoofd.rust:
-		var lang := beeld.zet("lang/1", Vector2(-240, 96), 40.0)
+	var hoop := beeld.zet("hoop/groot", Vector2(140, 262), -20.0)
+	var midden := Vector2(140, 246)
+	slee.schaduw = false
+	slee.bij = 40.0
+	if Hoofd.rust: slee.hide()
+	else:
+		slee.position = Vector2(-60, 118)
+		wagen.allen("juich")
 		Geluid.speel("sleebel")
-		var t := create_tween()
-		t.tween_property(lang, "position", Vector2(20, 226), 0.55)
-		await t.finished
-		lang.queue_free()
-	_klap("plof", ["stuif/2", "stuif/1", "vlok/0", "stuif/2"], 90, 170.0, Vector2(140, 250))
+		Geluid.speel("zoef")
+		await _ga(Vector2(-60, 118), Vector2(150, 223), 0.95, 0.0, Tween.TRANS_SINE, Tween.EASE_IN)
+		slee.hide()
+	_klap("plof", ["stuif/2", "stuif/1", "vlok/0", "stuif/2"], 90, 170.0, midden)
 	Geluid.speel("sneeuwbal")
 	_schud(6.0)
 	hoop.hide()
-	var plek := [Vector2(48, 244), Vector2(92, 226), Vector2(140, 218), Vector2(190, 226), Vector2(230, 246), Vector2(66, 284), Vector2(214, 286), Vector2(112, 270), Vector2(168, 272), Vector2(140, 312)]
+	wagen.allen("juich")
 	var i := 0
-	for r in wagen.rijders:
+	for wie: String in ["leeuw", "wasbeer", "pinguin", "schaap", "dot", "kluit", "dommel", "speler", "dons", "maatje"]:
+		var r := wagen.rijder(wie)
+		if r == null: continue
 		var b := Bol.new()
 		b.rijder = r
 		b.licht = slee.licht
-		b.position = plek[i % plek.size()]
-		_bollen[r.wie] = b.position
-		b.z_index = Plekbeeld.laag(beeld.diepte(b.position))
-		b.wacht = i * 0.07
+		b.van = midden
+		b.naar = RIJEN[wie]
+		b.wacht = i * 0.06
+		_bollen[wie] = b.naar + Vector2(0, -8)
+		b.z_index = Plekbeeld.laag(beeld.diepte(b.naar))
 		beeld.add_child(b)
 		i += 1
-	wagen.allen("juich")
-	await wacht(1.6)
+	await wacht(1.9)
 	Geluid.speel("giechel")
 
-## Een sneeuwbal met een kop erin: eerst alleen de oren, dan komt hij omhoog.
+## Een sneeuwbal met een kop erin: hij rolt met een boog uit de hoop, ligt stil, en dan komen eerst de oren en dan de kop omhoog. De bal ligt half achter en half
+## voor de kop (einde/bol/k en einde/bol/k_voor), dus waar hij in de sneeuw verdwijnt is nooit te zien.
 class Bol extends Node2D:
+	const BREED: Array[String] = ["leeuw", "wasbeer", "schaap", "dot", "pinguin"]
+	const KIN := {"leeuw": 18.0, "schaap": 17.0, "dot": 17.0, "dons": 17.0, "pinguin": 19.0, "wasbeer": 19.0, "maatje": 17.0, "dommel": 15.0}      ## van zijn voorhoofd tot de rand van de kuil
 	var rijder: Wagen.Rijder
 	var licht := Color.WHITE
+	var van := Vector2.ZERO
+	var naar := Vector2.ZERO
 	var wacht := 0.0
 	var t := 0.0
 	func _process(delta: float) -> void:
@@ -384,14 +398,26 @@ class Bol extends Node2D:
 		rijder.t += delta
 		queue_redraw()
 	func _draw() -> void:
-		var op := 1.0 if Hoofd.rust else clampf((t - 0.5 - wacht) * 2.6, 0.0, 1.0)
-		var val := 0.0 if Hoofd.rust else maxf(0.0, 1.0 - t * 3.0)
-		var q := rijder.plaat()
-		var bal := Wagen.plaat("einde/balletje")
-		var hup := absf(sin((t + wacht) * 5.0)) * 2.0 * op
-		var w := Vector2(0, -val * val * 90.0 - hup).round()
-		# van het dier zie je de bovenkant; hoe verder hij komt, hoe meer
-		var hoog := minf(q.maat().y, lerpf(15.0, 31.0, op))
-		var r := q.tex.region
-		draw_texture_rect_region(q.tex.atlas, Rect2(w + Vector2(q.schuif.x, -9.0 - hoog).round(), Vector2(r.size.x, hoog)), Rect2(r.position, Vector2(r.size.x, hoog)), licht)
-		draw_texture(bal.tex, w + bal.schuif, licht)
+		var weg := 1.0 if Hoofd.rust else clampf((t - wacht) / 0.42, 0.0, 1.0)
+		var op := 1.0 if Hoofd.rust else clampf((t - 0.75 - wacht * 1.5) * 2.2, 0.0, 1.0)
+		op = 1.0 - pow(1.0 - op, 3.0)
+		var hup := absf(sin((t + wacht * 3.0) * 4.0)) * 2.0 * op if rijder.gewoon != "slaapt" else 0.0
+		var w := (van.lerp(naar, weg) + Vector2(0, -58.0 * 4.0 * weg * (1.0 - weg) * 0.6)).round()
+		var k := int(rijder.wie in BREED)
+		Wagen._zet(self, "einde/bol/%d" % k, w, licht)
+		if weg >= 1.0 and op > 0.0:
+			var q := rijder.plaat()
+			var kop := rijder.kop()
+			# zijn voorhoofd komt altijd op dezelfde plaats in de kuil, hoe hij ook springt; opzij is de kuil rond
+			var hoog := float(KIN.get(rijder.wie, 15.0))
+			var voet := w - kop.round() + Vector2(0, roundf(-hoog - hup + (1.0 - op) * 26.0))
+			var r := q.tex.region
+			var half := [20.0, 26.0][k] as float
+			for x in range(0, int(r.size.x), 2):
+				var af := absf(voet.x + q.schuif.x + x + 1.0 - w.x) / half
+				if af > 1.25: continue
+				var onder := w.y + (8.0 if af < 0.8 else -1.0 - 26.0 * (af - 0.8))         # tot hier zit hij achter de rand; aan de zijkant houdt hij eerder op
+				var y0 := voet.y + q.schuif.y
+				var h := minf(r.size.y, onder - y0)
+				if h > 0.0: draw_texture_rect_region(q.tex.atlas, Rect2(voet.x + q.schuif.x + x, y0, 2, h), Rect2(r.position.x + x, r.position.y, 2, h), licht)
+		Wagen._zet(self, "einde/bol/%d_voor" % k, w, licht)

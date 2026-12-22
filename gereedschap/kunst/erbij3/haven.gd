@@ -13,7 +13,7 @@ const LEVEND := ["ruimsneeuw"]
 static func tabel() -> Dictionary: return {"kussen": kussen, "ruimsneeuw": ruimsneeuw}
 
 static func bouw(e) -> void:
-	e.ding("kussen", [["kussen", "kussen", {}], ["kussen#1", "kussen", {"beeld": 1}]], 95, 66, {"d": -14, "wanneer": TOT})
+	e.ding("kussen", [["kussen", "kussen", {}], ["kussen#1", "kussen", {"beeld": 1}]], 95, 66, {"d": -14, "wanneer": ["niet", "sleep_klaar"]})      # zolang zij erop ligt
 	var boot: Dictionary = e.p.dingen.filter(func(d): return d.id == "boot")[0]
 	var l: Array = []
 	for i in 4: l.append(["ruimsneeuw#%d" % i, "ruimsneeuw", {"beeld": i}])

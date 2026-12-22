@@ -27,6 +27,7 @@ var gehad: Array = []                     ## elk bord dat ooit gekozen is
 var gevonden: Array = []                  ## elk einde waar je al uitkwam
 var omwegen := 0
 var ritten := 0
+var kort: Array = []                      ## het begin dat de vorige rit al goed was: dat slaan we over
 
 var _hop := Button.new()
 var _klaar := Button.new()
@@ -46,6 +47,9 @@ var _dot: Dictionary = {}
 var _vraagt := false
 var _wijst_straks := false
 var _riep: Ballon
+var _riep_wie := "speler"                 ## boven wie die losse ballon hangt
+var _hops := 0
+var _aan := ""                            ## hier staat de slee al: wie nu herlaadt hoeft niet nog eens
 var _pijl := Sprite2D.new()
 var _bordknop: Array[Button] = []
 
@@ -67,6 +71,9 @@ func bouw() -> void:
 	berg.wagen.zet(speler, maatje, invoer.get("lang", []).map(func(f: String) -> Array: return [f, plaat_van(f)]))
 	if invoer.has("achteraan"): berg.wagen.op_het_blik()
 	berg.licht = _licht()
+	berg.lichtjes = berg.wagen.lang
+	berg.kijkers = invoer.get("kijkers", []).map(func(f: String) -> Array: return [f, plaat_van(f)])
+	for k: Array in berg.kijkers: Platen.dier(str(k[1]).get_slice("@", 0), "wuifA", 0, str(k[1]).get_slice("@", 1) if "@" in k[1] else "")      # nu inlezen, niet onder het rijden
 	berg.riep.connect(_op_roep)
 	berg.geland.connect(_op_geland)
 	add_child(berg)
@@ -89,6 +96,7 @@ func bouw() -> void:
 	gevonden = oud.get("gevonden", []).duplicate()
 	omwegen = int(oud.get("omwegen", 0))
 	ritten = int(oud.get("ritten", 0))
+	kort = oud.get("kort", []).duplicate()
 	for g: String in oud.get("gezegd", []): _gezegd[g] = true
 	resized.connect(_leg)
 	_leg()
@@ -103,7 +111,7 @@ func _leg() -> void:
 	_hop.pivot_offset = _hop.size * 0.5
 	_hop.position = Vector2((size.x - _hop.size.x) * 0.5, onder - 92.0)
 	_klaar.size = Vector2(92, 46)
-	_klaar.position = Vector2(Hoofd.randen[0] + 8.0, Hoofd.randen[1] + 8.0)
+	_klaar.position = Vector2(Hoofd.randen[0] + 88.0, Hoofd.randen[1] + 10.0)      # naast het maatje, niet eroverheen
 	if _brief != null: _brief.call("leg", size)
 
 ## Welke lucht hoort hierbij? Het verhaal weet het; los gespeeld zeggen de gegevens het (`licht`).
@@ -150,27 +158,49 @@ func speel() -> void:
 		_gezegd["begin"] = true
 		await _zeg(invoer.get("begin", []))
 	while is_inside_tree():
-		var e := await _rit()
+		var e := str(oud.get("aan", ""))
+		if e != "" and not vrij and invoer["eindes"].has(e) and Regels.uitkomst(invoer, e, gehad) != "":      # herladen toen de slee er al was: niet nog eens de hele berg
+			oud = {}
+			if berg.wagen.lang and berg.wagen.rijder("leeuw") != null: berg.wagen.rijder("leeuw").eigen = "krul"
+			e = await _einde(e)
+		else: e = await _rit()
 		if e == "": return
 		var u := Regels.uitkomst(invoer, e, gehad)
 		if u != "" and not vrij:
+			if invoer.get("nacht", false): await _nacht()
 			af(u)
 			return
+		if u == "": kort = Regels.goed_begin(invoer, weg)
 		await _naar_boven()
 		if u == "":
-			await _zeg(_om_en_om(invoer.get("terug", [])))
+			await _zeg(_om_en_om(invoer.get("terug", []) if kort.is_empty() else invoer.get("terug_kort", invoer.get("terug", []))))
 			await poging(false)
+
+## Het feest is uit: het wordt langzaam donker. Pas in de wagon wordt het weer licht (verhaal.gd, `ga .. nacht`).
+func _nacht() -> void:
+	bezig = true
+	donker = true
+	if Hoofd.rust: return
+	var r := ColorRect.new()
+	r.color = Color(Color("2b2547"), 0.0)
+	r.z_index = 4090
+	r.mouse_filter = MOUSE_FILTER_STOP
+	add_child(r)
+	r.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	await create_tween().tween_property(r, "color:a", 1.0, 1.1).finished
 
 ## Een keer de berg af. Geeft het einde.
 func _rit() -> String:
-	weg = []
+	weg = kort.duplicate()                               # wat de vorige keer goed was hoeft niet nog eens; wat er toen meekwam zit er vast op
+	for b: String in weg.slice(0, -1): if invoer.get("mee", {}).has(b): berg.wagen.neem(str(invoer["mee"][b]))
 	ritten += 1
 	_hop.show()
 	await _duw()
-	var bord := ""
-	for laag in Regels.splitsingen(invoer) + 1:
+	var bord: String = weg[-1] if not weg.is_empty() else ""
+	var eerste := weg.size()
+	for laag in range(eerste, Regels.splitsingen(invoer) + 1):
 		var volgend: Array = Regels.paar(invoer, weg)
-		var hier := Streken.leg(berg, bord, int(invoer["bobbels"][laag]), volgend.map(func(b: Array) -> String: return b[2]), str(invoer.get("mee", {}).get(bord, "")),
+		var hier := Streken.leg(berg, bord, int(invoer["bobbels"][laag]) if laag > eerste or ritten < 2 or vrij else 1, volgend.map(func(b: Array) -> String: return b[2]), str(invoer.get("mee", {}).get(bord, "")),
 			berg.licht == "grijs" and (laag >= 3 or bord in ["kasteel", "bos"]))
 		for x: float in hier["bobbels"]:
 			await _glij(x)
@@ -186,6 +216,7 @@ func _rit() -> String:
 		weg.append(bord)
 		if not bord in gehad: gehad.append(bord)
 		berg.kies(i)
+		if invoer.has("onderweg"): berg.straks(berg.s + 150.0, func() -> void: _roep_los(invoer["onderweg"][-1]))
 		berg.kijk_x = _thuis_x()
 	_hop.hide()
 	deel = "einde"
@@ -196,6 +227,7 @@ func _thuis_x() -> float: return 196.0 if berg.wagen.lang else 132.0 if berg.wag
 
 func _glij(naar: float, laatste := false) -> void:
 	deel = "glijdt"
+	if _brief != null: _brief.call("dicht")              # onder het rijden kijk je naar de slee; met een tik ligt het er weer
 	bezig = true
 	if laatste: await _erin(naar)
 	else: await berg.naar(naar)
@@ -272,6 +304,20 @@ func _spring(hard: float) -> void:
 	berg.duw(168.0 + 50.0 * hard)
 	berg.hop((0.35 + 0.65 * hard) * (0.6 if berg.wagen.lang else 1.0))
 	berg.wagen.allen("juich", 0.75 + 0.35 * hard)
+	if berg.wagen.lang: _feest()
+
+## Elke hop van de lange slee: slingers, en een van de acht roept iets. Wie er niets te lezen heeft piept gewoon mee.
+func _feest() -> void:
+	berg.confetti(berg.s - 40.0, 26)
+	var zinnen: Array = invoer.get("onderweg", [])
+	var krul := berg.wagen.rijder("leeuw")
+	if krul != null and krul.eigen == "" and _hops < zinnen.size() - 1 and str(zinnen[_hops][1]) == "leeuw":      # hij zegt het, dus het gebeurt ook
+		berg.rollen(Vector2(berg.s + krul.a * 2.0, berg.hoogte(berg.s + krul.a * 2.0) - 54.0))
+		krul.eigen = "krul"
+		krul.doe("schrik", 1.3)
+	if _hops < zinnen.size() - 1: _roep_los(zinnen[_hops])
+	else: Geluid.dier(str(invoer["lang"][(_hops * 3 + 1) % invoer["lang"].size()]), "blij", 2)
+	_hops += 1
 
 func _op_geland(klap: float) -> void:
 	Geluid.speel("sneeuwbal" if klap > 0.55 else "plof", -8.0 + 6.0 * klap)
@@ -347,6 +393,7 @@ func _einde(id_: String) -> String:
 	if not Hoofd.rust: _doek(0.0, 0.18)
 	await einde.kom_aan()
 	if not id_ in gevonden: gevonden.append(id_)
+	_aan = id_
 	bewaar.emit(toestand())
 	bezig = false
 	var hier: bool = invoer.get("doel", "") == id_
@@ -357,6 +404,7 @@ func _einde(id_: String) -> String:
 
 func _naar_boven() -> void:
 	bezig = true
+	_aan = ""
 	if not Hoofd.rust: await _doek(1.0, 0.25)
 	einde.queue_free()
 	einde = null
@@ -377,28 +425,60 @@ func _doek(naar: float, s: float) -> void:
 ## Een ballon onder het rijden: niemand hoeft ervoor te stoppen. Hij blijft een tel per woord staan.
 func _op_roep(bord: String) -> void:
 	var zinnen: Array = invoer.get("meeroep", {}).get(bord, [])
-	if zinnen.is_empty() or Hoofd.rust: return
-	var z: Dictionary = (Verhaal.nu.afl.zinnen(zinnen)[0] if Verhaal.nu != null and Verhaal.nu.afl != null else {"tekst": zinnen[0][3]})
+	if not zinnen.is_empty(): _roep_los(zinnen[0])
+
+func _roep_los(rij: Variant) -> void:
+	if Hoofd.rust: return
+	var z: Dictionary = (Verhaal.nu.afl.zinnen([rij])[0] if Verhaal.nu != null and Verhaal.nu.afl != null else {"tekst": rij[3], "wie": rij[1]})
+	_riep_wie = str(z.get("wie", "")) if berg.wagen.rijder(str(z.get("wie", ""))) != null else "speler"
+	if _riep_wie != "speler": Geluid.stem(str(z.get("id", "")))
 	if _riep != null and is_instance_valid(_riep): _riep.queue_free()
-	_riep = Ballon.maak(str(z["tekst"]), 0.25, false)
+	var onder := _riep_wie != "speler"                         # wie op de lange slee roept heeft zijn ballon onder de baan: daar zit niemand
+	_riep = Ballon.maak(_over_regels(str(z["tekst"]), minf(250.0, size.x - 80.0)), 0.25, onder)
 	_riep.mouse_filter = MOUSE_FILTER_IGNORE
 	(_riep.get_child(0) as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
 	add_child(_riep)
 	_riep.reset_size()
 	var b := _riep
-	b.pivot_offset = Vector2(40, 40)
+	b.pivot_offset = Vector2(40, 0 if onder else 40)
 	b.scale = Vector2(0.3, 0.3)
 	create_tween().tween_property(b, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	await wacht(1000.0 * str(z["tekst"]).split(" ").size())
 	if is_instance_valid(b): b.queue_free()
+
+## Een zin over regels die ongeveer even lang zijn en nooit breder dan `ruim`.
+static func _over_regels(tekst: String, ruim: float) -> String:
+	var maat := func(t: String) -> float: return Stijl.LEES.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.MAAT_DIER).x
+	var heel: float = maat.call(tekst)
+	if heel <= ruim * 0.75: return tekst
+	var beste := ""                                            # het liefst tussen twee zinnen
+	var scheef := INF
+	for i in range(1, tekst.length() - 1):
+		if tekst[i] != " " or not tekst[i - 1] in ".!?": continue
+		var a: float = maat.call(tekst.left(i))
+		var b: float = maat.call(tekst.substr(i + 1))
+		if maxf(a, b) <= ruim and absf(a - b) < scheef:
+			scheef = absf(a - b)
+			beste = tekst.left(i) + "\n" + tekst.substr(i + 1)
+	if beste != "": return beste
+	var doel := heel / ceilf(heel / ruim) * 1.12
+	var uit := ""
+	var regel := ""
+	for w: String in tekst.split(" "):
+		if regel != "" and maat.call(regel + " " + w) > minf(ruim, doel):
+			uit += regel + "\n"
+			regel = w
+		else: regel += (" " if regel != "" else "") + w
+	return uit + regel
 
 func _zeg(zinnen: Array) -> void:
 	if zinnen.is_empty(): return
 	var was := deel
 	deel = "praat"
 	if Verhaal.nu != null and Verhaal.nu.afl != null: zinnen = Verhaal.nu.afl.zinnen(zinnen)
-	await strook.zeg(zinnen.map(func(z: Variant) -> Dictionary:             # een losse ballon wijst naar wat er roept
+	await strook.zeg(zinnen.map(func(z: Variant) -> Dictionary:             # een losse ballon wijst naar wat er roept; `namen` zegt wie dat is
 		var d: Dictionary = SpelStrook.Gesprek.regel(z)
+		if d["wie"] == "": PratendPortret.figuren["roep"] = {"naam": invoer.get("namen", {}).get(d["id"], "")}
 		return d.merged({"wie": "roep"}, true) if d["wie"] == "" else d))
 	deel = was
 
@@ -411,7 +491,7 @@ func _om_en_om(zinnen: Array) -> Array:
 func vondsten() -> Array: return gevonden.map(func(e: String) -> String: return "slee/" + e)
 
 func toestand() -> Dictionary:
-	return {"gehad": gehad.duplicate(), "gevonden": gevonden.duplicate(), "omwegen": omwegen, "ritten": ritten, "gezegd": _gezegd.keys()}
+	return {"gehad": gehad.duplicate(), "gevonden": gevonden.duplicate(), "omwegen": omwegen, "ritten": ritten, "gezegd": _gezegd.keys(), "kort": kort.duplicate(), "aan": _aan}
 
 # ------------------------------------------------------------------ de lange slee: twee roepen, een krijgt zijn zin
 
@@ -421,13 +501,17 @@ func _muziek(aan: bool) -> void:
 
 func _roep(paar: Array) -> void:
 	strook.wijs = Callable()                          # nu groot in beeld
+	strook.groot = true
 	for b: Array in paar: await _zeg(invoer["roept"].get(b[0], []))
+	strook.groot = false
 	strook.wijs = _mond_van
 
 func _wint(paar: Array, i: int) -> void:
 	strook.wijs = Callable()
+	strook.groot = true
 	await _zeg(invoer["wint"].get(paar[i][0], []))
 	await _zeg(invoer.get("verliest", {}).get(paar[1 - i][0], []))
+	strook.groot = false
 	strook.wijs = _mond_van
 
 # ------------------------------------------------------------------ een tik op een bord, en op wat er langs de baan staat
@@ -570,8 +654,14 @@ func _process(delta: float) -> void:
 	_leg_bordknoppen()
 	_leg_pijl()
 	if _riep != null and is_instance_valid(_riep):
-		_riep.visible = berg.visible
-		_riep.position = (berg.plek(berg.s) + Vector2(-44, -88)) * _p - Vector2(0, _riep.size.y)
+		_riep.visible = berg.visible and not strook.bezig()
+		var r := berg.wagen.rijder(_riep_wie)
+		var boven := (berg.plek(berg.s) + Vector2(-44, -88)) * _p
+		if r != berg.wagen.speler:
+			var bij := berg.plek(berg.s + r.a * 2.0, 26.0) * _p           # net onder de slee, met de punt naar wie het roept
+			_riep.position = Vector2(clampf(bij.x - 0.25 * _riep.size.x, 16.0, maxf(16.0, size.x - _riep.size.x - 16.0)), bij.y + 14.0)
+			_riep.punt = clampf((bij.x - _riep.position.x) / maxf(1.0, _riep.size.x), 0.08, 0.92)
+		else: _riep.position = Vector2(clampf(boven.x, 16.0, maxf(16.0, size.x - _riep.size.x - 16.0)), maxf(boven.y - _riep.size.y, Hoofd.randen[1] + 78.0 if boven.x < 90.0 else Hoofd.randen[1] + 8.0))
 	_knijp = maxf(0.0, _knijp - delta)
 	_hop.visible = deel in ["glijdt", "hangt"] and not strook.bezig()
 	var t := Time.get_ticks_msec() / 1000.0

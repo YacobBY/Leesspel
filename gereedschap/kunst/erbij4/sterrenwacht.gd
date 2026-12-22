@@ -203,8 +203,7 @@ static func maanbal(_p := {}) -> Art.Plaat:
 # ------------------------------------------------------------------ de rand van de lucht
 
 ## De warme streep aan de rand van de lucht: 1 roze, 2 oranje, 3 goud, 4 licht tot halverwege. Alleen op de lucht, dus achter de bergen; die krijgen er zelf een zachte rand van.
-static func _gloed(e, t: int) -> Art.Plaat:
-	const EIND := 146
+static func _gloed(e, t: int, EIND := 146, midden_x := 96.0) -> Art.Plaat:
 	var hoog: float = [0, 44.0, 62.0, 84.0, 116.0][t]
 	var rij: Array = [null, [Palet.ROZE[2], Palet.ROZE[3], Palet.LILA[3]], [Palet.HERFST[1], Palet.ROZE[2], Palet.ROZE[3], Palet.LILA[3]], [Palet.GEEL[1], Palet.HERFST[1], Palet.HERFST[2], Palet.ROZE[2], Palet.LILA[3]],
 		[Palet.GEEL[0], Palet.GEEL[1], Palet.HERFST[1], Palet.ROZE[2], Palet.ROZE[3], Palet.LILA[3]]][t]
@@ -221,7 +220,7 @@ static func _gloed(e, t: int) -> Art.Plaat:
 		for x in e.p.b:
 			var i: int = y * e.p.b + x
 			if dicht.has(Vector2i(x, y)): continue
-			var midden := 1.0 - absf(x - 96.0) / 520.0                      # links achter de bergen komt hij op
+			var midden := 1.0 - absf(x - midden_x) / 520.0                      # links achter de bergen komt hij op
 			var h := (EIND - y) / (hoog * midden) + (Ruis.vlek(x, y * 3, 40.0, 5) - 0.5) * 0.10
 			if e.p._laag[i] == 0:
 				if h > 1.0: continue
@@ -233,9 +232,9 @@ static func _gloed(e, t: int) -> Art.Plaat:
 				if h > 0.86 and (x + y) % 2: continue
 				var onder: Color = e.beeld_af.get_pixel(x, y)
 				img.set_pixel(x, y, onder.lerp(c, s))
-			elif e.p._laag[i] == 1 and y < 142 and y > 40:                     # de toppen van de bergen vangen het licht
+			elif e.p._laag[i] == 1 and y < EIND - 4 and y > 40:                     # de toppen van de bergen vangen het licht
 				var onder: Color = e.beeld_af.get_pixel(x, y)
-				var s := [0, 0.10, 0.18, 0.28, 0.40][t] as float * clampf((142.0 - y) / 30.0, 0.2, 1.0)
+				var s := [0, 0.10, 0.18, 0.28, 0.40][t] as float * clampf((EIND - 4.0 - y) / 30.0, 0.2, 1.0)
 				img.set_pixel(x, y, onder.lerp(rij[mini(2, rij.size() - 1)], roundf(s * 10.0) / 10.0))
 	var r := img.get_used_rect()
 	return Art.Plaat.new(img.get_region(r), r.position.x, r.position.y)
