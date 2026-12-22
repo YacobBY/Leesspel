@@ -5,10 +5,12 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-22: aflevering 1, "De wind is weg", is van begin tot eind te
-spelen op https://yacobby.github.io/Leesspel/spel/ .** Nog niet op een telefoon
-en niet door een kind geprobeerd. Een deel van de zinnen heeft al een stem; de
-rest wordt ingesproken. Drie keurders lopen het spel nu na.
+**Stand 2026-12-22: aflevering 1, "De wind is weg", is af en te spelen op
+https://yacobby.github.io/Leesspel/spel/ .** 24 plekken, vijftien sprekende
+dieren met een ingesproken stem, drie mogelijke daders en 384 varianten. Door
+de automatische speler uitgespeeld, met het echte oor en kunstmatige stemmen,
+en nagekeken door drie keurders. Nog niet op een telefoon en niet door een kind
+geprobeerd.
 
 | map | wat |
 |---|---|
@@ -16,6 +18,7 @@ rest wordt ingesproken. Drie keurders lopen het spel nu na.
 | `gereedschap/spel/` | exporteren, proeven, automatisch uitspelen, online zetten (`zet-online.sh`) |
 | `gereedschap/kunst/` | dieren, voorwerpen en plekken bakken; elke plek en elk dier heeft een eigen bestand |
 | `gereedschap/stemmen/`, `gereedschap/geluid/` | de stemmen en het geluid maken |
+| `oor/` | de spraakherkenning zoals het spel haar gebruikt: microfoon, woorden volgen, kiezen, en onze wijziging op tinyasr |
 | `proef/` | de losse proefpagina voor de spraakherkenning |
 
 De rest van dit bestand is het verslag van hoe de keuzes tot stand kwamen.
@@ -185,6 +188,14 @@ woorden, en nooit de helft of meer van de zin. Vlotte lezers met een goede
 opname halen 80 tot 100 %, een kind dat net begint 30 tot 50 %. De maatstaf
 heeft zelf ook fouten, dus 100 % is niet haalbaar. De opnames blijven op de
 computer van de eigenaar en komen niet in git.
+
+**Nu telt de zin op het scherm wel mee (2026-12-22).** Er is een eigen versie van
+tinyasr (`oor/tinyasr/`) en een eigen onderdeel eromheen (`oor/`). Op 149 andere
+opnames van dezelfde soort, bijna niet gebruikt bij het afstellen: 93 % van de
+gelezen woorden kleurt (was 76 %), 97 % goede keuzes uit drie (was 76 %), geen
+verkeerde. Leest een kind iets anders, dan kiest het spel in 2 % van de gevallen
+toch een zin. Dit is nagerekend op een computer; op een telefoon is het nog niet
+gemeten.
 
 **Nog te doen: tinyasr en Vosk op de S23 meten, met een kind**, op
 https://yacobby.github.io/Leesspel/proef/ . De uitslag kopiëren en aan de
