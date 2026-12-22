@@ -43,7 +43,7 @@ func gegevens() -> Dictionary:
 			{"id": "zakje", "ding": "zakje", "vlak": [70, 100, 40, 116], "geluid": "touw",
 				"doet": [{"beeld": "zakje#1", "ms": 220}, {"beeld": "zakje#2", "ms": 500}, {"geluid": "druppel"}, {"beeld": "zakje#1", "ms": 120}, {"geluid": "plons"}, {"beeld": "zakje#3", "ms": 260}, {"deeltjes": "druppel"}, {"beeld": "zakje#1", "ms": 260}, {"geluid": "plonsje"}, {"beeld": "zakje#3", "ms": 240}, {"beeld": "zakje#0", "ms": 100}],
 				"derde": [{"beeld": "zakje#1", "ms": 220}, {"beeld": "zakje#4", "ms": 1300}, {"geluid": "hee"}, {"beeld": "zakje#5", "ms": 1200}, {"beeld": "zakje#1", "ms": 100}, {"geluid": "plons"}, {"beeld": "zakje#3", "ms": 260}, {"deeltjes": "druppel"}, {"beeld": "zakje#0", "ms": 100}],
-				"derde_zin": "Hee! Dat is mijn kussen."},
+				"derde_zin": "Hé! Dat is mijn kussen."},
 			{"id": "kopje", "ding": "kopje", "vlak": [104, 176, 50, 46], "geluid": "piep", "zin": "Ga je mee op reis?",
 				"doet": [{"beeld": "kopje#1", "ms": 700}, {"geluid": "roeispaan"}, {"beeld": "kopje#2", "ms": 60}, {"schuif": [-4, -8], "ms": 420}, {"geluid": "roeispaan"}, {"beeld": "kopje#3", "ms": 60}, {"schuif": [-4, -8], "ms": 420}, {"geluid": "roeispaan"}, {"beeld": "kopje#2", "ms": 60}, {"schuif": [2, -6], "ms": 420}, {"beeld": "kopje#1", "ms": 500}, {"terug": true}, {"beeld": "kopje#1", "ms": 300}, {"beeld": "kopje#0", "ms": 100}]},
 			{"id": "koor", "ding": "koor", "geluid": "kwaak",

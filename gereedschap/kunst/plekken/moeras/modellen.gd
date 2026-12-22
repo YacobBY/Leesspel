@@ -414,7 +414,7 @@ static func zakje(p := {}):
 	var ogen: Array = []
 	if k >= 4:
 		# de salamander slaapt op zijn kussen
-		var r: Array = Palet.ROZE
+		var r: Array = [Palet.GEEL[1], Palet.GEEL[2], Palet.GEEL[3], Color("#DB8F5E"), Palet.HOUT[5]]
 		Vorm.ell(v, 2.4, y0 + 7.0, 0.5, 1.9, 5.4, 2.8, r[1], {"e": 2.4})
 		Vorm.ell(v, 3.0, y0 + 13.6, 0, 2.6, 2.8, 4.2, r[1], {"e": 2.6})
 		for z in [-5, 4]:
@@ -478,7 +478,7 @@ static func _balogen(x: int, y: int, z: int, r: float, soort: String) -> Array:
 
 const GROOT := [Color("#D6EA9C"), Color("#A9CF77"), Color("#82B064"), Color("#5B8758")]
 const MIDDEL := [Color("#FFE2A0"), Color("#F6B871"), Color("#DB8F5E"), Color("#A9644F")]
-const KLEIN := [Color("#FDDCE4"), Color("#F09DB2"), Color("#D67C96"), Color("#985572")]
+const KLEIN := [Color("#D9ECFA"), Color("#8DBCE4"), Color("#6A9CCF"), Color("#44658F")]        # blauw: roze en rond leest als een ander dier
 const PLEK_G := Vector3i(0, 1, 0)
 const PLEK_M := Vector3i(3, 1, 18)
 const PLEK_K := Vector3i(17, 1, 13)
