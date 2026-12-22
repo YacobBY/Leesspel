@@ -12,6 +12,9 @@ const Maat := preload("res://kern/gasten_maat.gd")
 const OOG := Color("#4A3F47")
 const VACHT := [Color("#C9A184"), Color("#AD8467"), Color("#8D6752")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["eend", "kikker", "vis", "libel", "rimpel", "glans", "vlinder"]
+
 static func tabel() -> Dictionary:
 	return {"eend": func(p := {}): return _klein(eend(p)), "kikker": kikker, "vis": vis, "otterboot": otterboot, "schildpad": schildpad, "stronk_egel": stronk_egel,
 		"libel": libel, "rimpel": rimpel, "glans": glans, "vlinder": vlinder}

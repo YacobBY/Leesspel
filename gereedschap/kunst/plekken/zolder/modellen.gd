@@ -12,6 +12,9 @@ const DONKER := Color("#5A4450")
 const BALK := [Color("#C39A72"), Color("#A98060"), Color("#8E6A54"), Color("#74564A")]
 const MUIS := [Color("#D9CDD6"), Color("#BFB2C2"), Color("#A296AC")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["spin", "duif", "stof"]
+
 static func tabel() -> Dictionary:
 	return {"balk": balk, "reiskist": reiskist, "paspop": paspop, "passpiegel": passpiegel, "hobbelpaard": hobbelpaard, "muizendeur": muizendeur,
 		"spin": spin, "duif": duif, "stof": stof, "zolderbrief": zolderbrief, "trapleuning": trapleuning, "sokkenlijn": sokkenlijn,

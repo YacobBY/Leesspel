@@ -14,6 +14,9 @@ const MUUR := [Color("#FFF1BE"), Color("#FFE9A8"), Color("#FBDD94")]
 const LEI: Array = Palet.LILA
 const DONKER := Color("#5D5670")
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["rook", "reuzenrad", "ballonnen", "schaap"]
+
 static func tabel() -> Dictionary:
 	return {"stationshuis": stationshuis, "tunnelmond": tunnelmond, "loco": loco, "wagon": wagon, "rook": rook, "klokplaat": klokplaat,
 		"reuzenrad": reuzenrad, "wisselstand": wisselstand, "koffers": koffers, "tulpenbak": tulpenbak, "kermisbord": kermisbord,
@@ -565,6 +568,9 @@ static func tulpenbak(p := {}) -> Array:
 	for i in 6:
 		var x := -13 + i * 5
 		var z: int = [-2, 2, -1, 2, -2, 1][i]
+		if p.has("plant"):                                       # jaargetijden.gd: asters in de herfst, hulst in de winter
+			_struikje(v, x + roundi(buig * 0.5), z, p.plant, i, k)
+			continue
 		var h: int = [11, 7, 12, 8, 13, 8][i]
 		var kl: Array = [Palet.ROOD, Palet.GEEL, Palet.ROZE, Palet.LILA, Palet.ROOD, Palet.GEEL][i]
 		var top := Vector3(x + buig, 8 + h, z)
@@ -577,6 +583,17 @@ static func tulpenbak(p := {}) -> Array:
 			Vorm.ell(v, top.x, top.y + 1.5, top.z, r, r + 0.8, r, kl[2], {"e": 2.8})
 			for q in [[-1, -1], [1, 1], [-1, 1], [1, -1]]: Vorm.bx(v, top.x + q[0], roundi(top.y + 1.5 + r), top.z + q[1], 1, 2, 1, kl[1])
 	return v
+
+## Wat er in de bak staat als er geen tulpen zijn: een bolletje asters of hulst. Niest net zo hard (k = 2 en 3).
+static func _struikje(v: Array, x: int, z: int, plant: String, i: int, k: int) -> void:
+	var r := 3.4 + (0.5 if k == 2 else 0.0) - (0.8 if k in [3, 4] else 0.0)
+	var n := v.size()
+	Vorm.ell(v, x, 10 + i % 2, z, r, r, r, Color("#5E8F72"), {"e": 2.2, "ymin": 8})
+	var kl: Array = [Palet.HERFST[2], Palet.LILA[2], Palet.ROOD[2]]
+	for q in v.slice(n):
+		var w := Ruis.heel(q["x"] * 3 + q["y"], q["z"] * 5 - q["y"], i)
+		if plant == "aster" and w % 5 < 3: q["k"] = kl[i % 3] if w % 5 else Palet.GEEL[1]
+		elif plant == "hulst": q["k"] = Palet.ROOD[2] if w % 6 == 0 and not k in [3, 4] else [Color("#4F8068"), Color("#5E9474"), Color("#46735F")][w % 3]
 
 ## De wegwijzer naar de kermis: een paal als een zuurstok, met een pijl waar een tent op staat.
 static func _bordvorm(_p := {}) -> Array:

@@ -10,6 +10,9 @@ const Ruis := preload("res://kern/ruis.gd")
 const OOG := Color("#4A3F47")
 const WIT := Color("#FFFFFF")
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["glim"]
+
 static func tabel() -> Dictionary:
 	return {"kristal": kristal, "eiland": eiland, "druipsteen": druipsteen, "mijnpoort": mijnpoort, "plafondtafel": plafondtafel, "vleermuis": vleermuis, "kleintje": kleintje,
 		"tekening": tekening, "hert": hert, "slakkop": slakkop, "olm": olm, "molgat": molgat, "steenplaat": steenplaat, "wormen": wormen, "glim": glim, "druppel": druppel, "voorrand": voorrand}

@@ -36,7 +36,7 @@ static func _vlek(px: Vector2i, zaad: int, dicht: float) -> float:
 ##   Licht.vlekjes(self, ovaal(60, 60, 50, 40))
 ## `opties`: dicht (0..1, standaard 0.5), sterk (0..1, 0.34), kleur, zaad.
 static func vlekjes(plek, gebied, opties := {}) -> void:
-	if plek.avond: return
+	if plek.avond or plek.Jaar.nu == "winter": return            # kale takken: geen vlekjes, en op sneeuw worden ze geel
 	var z: int = opties.get("zaad", plek.zaad)
 	var dicht: float = opties.get("dicht", 0.5)
 	var sterk: float = opties.get("sterk", 0.34)

@@ -12,6 +12,9 @@ const OOG := Color("#4A3F47")
 const DONKER := Color("#4E3B39")        # het zwart van een hol: warm donkerbruin
 const STEEL := [Color("#FFF9EC"), Color("#FBEFDC"), Color("#F1DFC8"), Color("#E0C9B2")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["dwaallicht"]
+
 static func tabel() -> Dictionary:
 	return {"kring": kring, "hoeden": hoeden, "stamhuis": stamhuis, "oudeboom": oudeboom, "holleboom": holleboom, "ogen": ogen, "aardbei": aardbei,
 		"notendop": notendop, "dwaallicht": dwaallicht, "raadselbord": raadselbord, "varen_voor": varen_voor, "tinteling": tinteling}

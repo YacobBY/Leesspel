@@ -3,6 +3,7 @@ extends RefCounted
 ## Eigen grond van de grot. px telt vanaf de pixel van voxel (0, 0, 0).
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 const SOORTEN := ["meer", "vloer", "pad", "zand"]
 
 ## Donker water dat oplicht rond de glinstersteen (die staat op px GLOED).
@@ -76,4 +77,5 @@ static func _zand(px: Vector2i, zaad: int) -> Color:
 	var t := d / 34.0 + (v - 0.5) * 1.2 + (0.25 if (px.x + px.y) % 2 else 0.0)
 	var k := [Palet.ZAND[0], Palet.ZAND[1], Palet.ZAND[2].lerp(Palet.ROZE[1], 0.25), Color("#D9BFB0"), Color("#C3ABB0"), Color("#AF9CB0")]
 	if Ruis.heel(px.x, px.y, zaad + 5) % 90 == 0: t += 1.0
+	if Jaar.nu == "winter" and t < 2.0: return Palet.SNEEUW[1 + int(t)].lerp(k[int(maxf(t, 0.0))], 0.12)          # er is sneeuw naar binnen gewaaid
 	return k[clampi(int(t), 0, 5)]

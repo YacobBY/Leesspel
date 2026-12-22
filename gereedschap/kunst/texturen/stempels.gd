@@ -62,6 +62,11 @@ static func tabel() -> Dictionary:
 		"helm": ["h..h..", ".g.h.g", ".ghg.g", "..GgG."], "helm_kort": ["h.g", "gGg", ".G."],
 		"halm_kort": ["l", "y", "Y"], "halm_kort2": ["y", "Y"],
 		"kras": ["...w", ".ww.", "w..."],
+		# jaargetijden (kern/jaargetijde.gd zet ze vanzelf neer, maar ze zijn van iedereen)
+		"blad_rood": ["rR", ".r"], "blad_goud": [".yo", "yy."], "blad_om": ["OA.", ".O."], "blad_groot": [".oo.", "oOoo", ".RO."], "blad_groot_y": [".yl.", "yYyy", ".YO."], "pluis": [".t.", "tWt", ".G."],
+		"dor": ["t..z.", ".z.Z.", ".Zz..", "..Z.."], "dor_klein": ["t.z", ".Z."], "kei_sneeuw": ["..ww..", ".wwwwW.", "twwWsSS", ".SSSSS."],
+		"narcis": [".l.", "lYl", ".l.", ".G.", "gG."], "krokus": ["v.v", "vVv", ".G."], "krokus_wit": ["w.w", "wyw", ".G."], "tulp_rood": ["r.r", "rRr", ".R.", ".G.", "gG."], "druifje": ["b", "B", "B", "G"],
+		"blaadje_roze": ["pp"], "blaadje_wit": ["w"],
 	}
 
 # ------------------------------------------------------------------ stempels in een textuur

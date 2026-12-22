@@ -5,6 +5,7 @@ extends RefCounted
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 
 const O := Vector2i(160, 110)                          ## de hoek van de tunnel: voxel (0, 0, 0)
 
@@ -193,9 +194,12 @@ static func _buiten(x: int, y: int) -> Color:
 	var u: float = m[1] - BOOG_A - VLUCHT.x
 	var h: float = m[2] - VLUCHT.y
 	var q := Vector2i(-roundi(u * 2.0) + 7, 12 - roundi(h * 2.0 - u * 0.5))
-	if q.y >= 0 and q.y < STATION.size() and q.x >= 0 and q.x < STATION[0].length() and STATION[q.y][q.x] != ".": return ST_KL[STATION[q.y][q.x]]
-	if q.y < 7: return Color("#CDEBF5") if q.y < 1 else Color("#E4F4F3")
-	return Palet.GRAS[1] if q.y < 17 else Palet.ZAND[1]
+	if q.y >= 0 and q.y < STATION.size() and q.x >= 0 and q.x < STATION[0].length() and STATION[q.y][q.x] != ".":
+		var c: Color = ST_KL[STATION[q.y][q.x]]
+		return Palet.SNEEUW[1] if Jaar.nu == "winter" and (q.y == 0 or STATION[q.y - 1][q.x] == "." or STATION[q.y - 2][q.x] == ".") and q.y < 9 else (Jaar.gras(3) if Jaar.nu != "" and STATION[q.y][q.x] == "g" else c)
+	if q.y < 7: return (Color("#CDEBF5") if q.y < 1 else Color("#E4F4F3")) if Jaar.nu == "" else Jaar.LUCHT[Jaar.nu][3 if q.y < 1 else 5]
+	if q.y >= 17: return Palet.ZAND[1] if Jaar.nu != "winter" else Jaar.PLAT[0]
+	return Palet.GRAS[1] if Jaar.nu == "" else (Palet.SNEEUW[0] if Jaar.nu == "winter" else Jaar.gras(1))
 
 ## Het stationnetje van de plek hiernaast: paars dak met een torentje, en een gele klok.
 const STATION := [

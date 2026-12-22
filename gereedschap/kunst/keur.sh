@@ -4,18 +4,39 @@
 #   keur.sh dier <hond|poes|konijn|gans|vos|muis>[@rol] [houding ...]    snel kijken (rond 15 s): tmp/keur/dier-<id>.png (portretten, telefoonmaat, 1x),
 #                        -3x-<n>.png (alle houdingen, vier richtingen) en -rollen.png (in alle kostuums). Het spel blijft zoals het is.
 #   keur.sh dier <id>    bakt een nieuw dier en zijn portret, en maakt tmp/keur/dier-<id>.png
+#   keur.sh jaar <plek|alles>   herfst, winter en lente: tmp/keur/jaargetijden/<plek>.png (vier naast elkaar op telefoonmaat), -avond.png en -klein.png
 #   keur.sh sjabloon     hetzelfde voor het sjabloon
 #   keur.sh alles        alle plekken (KEUR_TEGELIJK=8)
 # KEUR_BAK=nee slaat het bakken over.
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,9p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,11p' "$0"; exit 2; }
 WAT="$1"
 if [ "$WAT" = dier ] && ls "$HIER/kern/gast/" | grep -qx "$(echo "${2:-}" | sed 's/@.*//').gd"; then export KUNST_HIER=ja; fi      # dat duurt maar even
 if "$HIER/ver.sh" kan 2>/dev/null; then exec "$HIER/ver.sh" keur.sh "$@"; fi   # deze pc vol: op een andere machine
 if [ "$WAT" = alles ]; then
 	find "$HIER/plekken" -mindepth 2 -maxdepth 2 -name plek.gd -printf '%h\n' | sed 's#.*/##' | sort | xargs -P "${KEUR_TEGELIJK:-8}" -n 1 "$0"
+	exit
+fi
+if [ "$WAT" = jaar ]; then
+	ID="${2:-}"; VEL="$WORTEL/tmp/keur/jaargetijden"; mkdir -p "$VEL" "$WORTEL/tmp/kunst"
+	if [ "$ID" = alles ]; then
+		{ find "$HIER/plekken" -mindepth 2 -maxdepth 2 -name plek.gd -printf '%h\n' | sed 's#.*/##'; echo titel; echo kaart; } | sort | xargs -P "${KEUR_TEGELIJK:-8}" -n 1 "$0" jaar || FOUT=1
+		XDG_DATA_HOME="$WORTEL/tmp/kunst" timeout 90 "${GODOT:-godot}" --headless --path "$HIER" --script res://kern/jaarvel.gd -- alles "$VEL" "$VEL/alles.png" >/dev/null 2>&1 || true
+		echo "bekijk: $VEL/alles.png"
+		exit "${FOUT:-0}"
+	fi
+	JAREN="$WORTEL/spel/jaargetijden"; W="$WORTEL/spel/plekken/$ID"
+	if [ "$ID" = titel ] || [ "$ID" = kaart ]; then W="$ID"; fi
+	if [ "$ID" = sjabloon ]; then JAREN="$WORTEL/tmp/kunst/jaargetijden"; W="$WORTEL/tmp/kunst/sjabloon"; "$HIER/bak.sh" sjabloon; fi
+	[ "${KEUR_BAK:-ja}" = nee ] || "$HIER/bak.sh" jaar "$ID"
+	WERK="$(mktemp -d "$WORTEL/tmp/kunst/keur-jaar-XXXXXX")"; trap 'rm -rf "$WERK"' EXIT
+	export XDG_DATA_HOME="$WERK" XDG_CONFIG_HOME="$WERK" XDG_CACHE_HOME="$WERK"
+	timeout -k 5 90 "${GODOT:-godot}" --headless --path "$HIER" --script res://kern/jaarvel.gd -- "$W" "$JAREN" "$WERK/$ID.png" "$WORTEL/spel" >"$WERK/log" 2>&1 || true
+	if grep -qE 'SCRIPT ERROR|^ERROR|Parse Error' "$WERK/log" || ! grep -q '^KLAAR' "$WERK/log"; then echo "jaar $ID: het kijkvel is mislukt" >&2; grep -v '^$' "$WERK/log" | head -20 >&2; exit 1; fi
+	for f in "$WERK"/*.png; do mv -f "$f" "$VEL/"; done; echo "bekijk: $VEL/$ID.png"
+	node "$HIER/kern/keur_jaar.mjs" "$W" "$JAREN" "$WORTEL/spel"
 	exit
 fi
 if [ "$WAT" = dier ]; then

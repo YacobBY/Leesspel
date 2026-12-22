@@ -12,6 +12,9 @@ const STRAAL := 53.0            ## binnenkant van de stam, in voxels
 const TREDEN := 7
 const SLAK_TREE := 5             ## hier zit de slak, van onderen geteld
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["vuurvlieg", "specht", "damp"]
+
 static func tabel() -> Dictionary:
 	return {"trap": trap, "rand": rand, "bed": bed, "snurkblad": snurkblad, "lamp": lamp, "vuurvlieg": vuurvlieg, "kast": kast, "slak": slak, "specht": specht,
 		"mat": mat, "kruk": kruk, "tafel_stam": tafel_stam, "damp": damp, "stofjes": stofjes, "boombordje": boombordje, "portret": portret,

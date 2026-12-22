@@ -14,6 +14,9 @@ const PAPIER := Color("#FFF9EA")
 const VOUW := Color("#E9D8BC")
 const KARTON := [Color("#EBC694"), Color("#DDB27C"), Color("#C99A66"), Color("#AC7F55")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["duif"]
+
 static func tabel() -> Dictionary:
 	return {"trapkast": trapkast, "duif": duif, "buis": buis, "koker": koker, "slurper": slurper, "postbord": postbord,
 		"toren": toren, "torentop": torentop, "pakje": pakje, "loket": loket, "stempels": stempels, "stokkenbak": stokkenbak,

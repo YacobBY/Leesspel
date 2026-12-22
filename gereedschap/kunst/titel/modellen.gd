@@ -184,10 +184,15 @@ static func toren(p := {}) -> Array:
 	Vorm.verf(v, 3, 5, 0, 5, -1, 1, Palet.MINT[4])
 	return v
 
-## 0 graast, 1 kijkt op, 2 springt.
+## 0 graast, 1 kijkt op, 2 springt, 3 slaapt.
 static func schaap(p := {}) -> Array:
 	var v: Array = []
 	var k := int(p.get("beeld", 0))
+	if k == 3:
+		Vorm.ell(v, 0, 2, 0, 3.8, 2.4, 2.9, WIT[0], {"e": 2.3, "ymin": 0})
+		Vorm.bx(v, 3, 1, -1, 3, 3, 3, Color("#7E6C76"))
+		Vorm.bx(v, 3, 4, -1, 2, 1, 3, WIT[0])
+		return v
 	var y := 3 if k == 2 else 0
 	for q in [[-2, -1], [-2, 1], [2, -1], [2, 1]]: Vorm.bx(v, q[0], y, q[1], 1, 2, 1, OOG)
 	Vorm.ell(v, 0, y + 4, 0, 3.6, 2.7, 2.7, WIT[0], {"e": 2.3})

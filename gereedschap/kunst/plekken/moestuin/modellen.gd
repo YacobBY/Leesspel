@@ -16,6 +16,9 @@ const MOL := [Color("#A08BA6"), Color("#86718F"), Color("#6C5A78"), Color("#5749
 const RUPS := [Color("#DCEB9A"), Color("#BFDB7E"), Color("#9CC56C"), Color("#7BA963")]
 const BONT := [Color("#D9B391"), Color("#BC9072"), Color("#94705E")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["vliegers", "molentje", "bij"]
+
 static func tabel() -> Dictionary:
 	return {"pompoen": pompoen, "lampje": lampje, "kas": kas, "stroman": stroman, "bonentent": bonentent, "regenton": regenton,
 		"druppel": druppel, "wortelbed": wortelbed, "slabed": slabed, "molshoop": molshoop, "vliegers": vliegers,

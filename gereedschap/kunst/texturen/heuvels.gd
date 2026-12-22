@@ -2,6 +2,7 @@
 extends RefCounted
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 const GEBRUIK := "verte"
 const WAT := "glooiende heuvels met struikjes; velden = lappendeken van akkers, ver = blauwgroen, duin, sneeuw"
 const SOORTEN := ["", "velden", "ver", "duin", "sneeuw"]
@@ -20,6 +21,11 @@ static func kleur(p: Vector2i, px: Vector2i, zaad: int, soort: String) -> Color:
 			var bx := c * 13 + Ruis.heel(c, 2, zaad) % 10
 			var by := _top(bx, px.y, zaad) - Ruis.heel(c, 3, zaad) % maxi(1, px.y / 2)
 			var r := 2.0 + Ruis.punt(c, 4, zaad) * 2.4
+			if Jaar.nu == "winter":                       # kale boompjes op een stam, met sneeuw op de zonkant: anders zijn het zwevende bollen
+				var u := Vector2(p.x - bx, p.y - by - r - 2.0)
+				if u.length() < r + 0.4: return Color("#E9EDF6") if u.x + u.y > r * 0.35 else (Color("#A9A3C0") if u.y < -r * 0.2 else Color("#C3C1D8"))
+				if p.x == bx and p.y >= by - 1 and u.y < 0.0: return Color("#8B829F")
+				continue
 			var d := Vector2(p.x - bx, (p.y - by - r * 0.6) * 0.95).length()
 			if d < r: return Palet.LOOF[2 if p.x - bx > 0 and p.y - by > r * 0.5 else 3] if soort != "ver" else Palet.MINT[3]
 	if p.y > top: return Color(0, 0, 0, 0)

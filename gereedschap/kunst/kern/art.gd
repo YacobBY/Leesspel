@@ -1,6 +1,8 @@
 # Herkomst: autoload/art.gd van het rekenspel (Dierenhotel Kwispelsteeg, zelfde eigenaar), ingekort tot de pixelstijl.
 # Hier onder GPL-3.0-or-later, zie LICENSE in de projectwortel.
 extends RefCounted
+const Jaar := preload("res://kern/jaargetijde.gd")
+const Palet := preload("res://kern/palet.gd")
 ## De voxelbakker: een lijst voxels {x, y, z, k: Color} wordt een plaatje met een pixel per voxel-px (g = 1).
 ## Alles op de processor, dus ook zonder scherm, en elke keer precies hetzelfde.
 ##
@@ -86,6 +88,7 @@ static func omvang(v: Array) -> Array:
 
 ## Bak een voxellijst: vlakken stempelen, lichtrandjes, en een omlijning van een pixel om het silhouet.
 static func bak(voxels: Array, omlijnen := true) -> Plaat:
+	if not Jaar.bezig.is_empty(): voxels = load("res://kern/jaarmodel.gd").voxels(Jaar.bezig[0], Jaar.bezig[1], voxels.duplicate(true))       # een model dat zelf een plaatje bakt
 	var lijst := _vlakken(voxels)
 	if lijst["n"] == 0:
 		return null
@@ -306,12 +309,19 @@ static func _doos(lijst: Dictionary) -> Array:
 		if py[i] + S + HG > b[3]: b[3] = py[i] + S + HG
 	return b
 
+static func _is_gloed(c: int) -> bool:
+	return Palet.GLOEI.any(func(k): return c in [rgb(k), _licht(rgb(k), P_TOP), _donker(rgb(k), P_RECHTS), _donker(rgb(k), P_LINKS)])
+
 ## De kleur van een vlak: drie vlakke tinten.
 static func _tint(kleur: int, vlak: int) -> int:
-	var sl := (kleur << 2) | vlak
+	var warm := Jaar.warm()                    # herfst: laag, warm licht op de zonkant
+	var sl := (kleur << 3) | vlak | (4 if warm else 0)
 	if _tint_cache.has(sl):
 		return _tint_cache[sl]
 	var uit := _licht(kleur, P_TOP) if vlak == Vlak.TOP \
 		else (_donker(kleur, P_RECHTS) if vlak == Vlak.RECHTS else _donker(kleur, P_LINKS))
+	if warm and vlak != Vlak.LINKS and not Palet.GLOEI.any(func(k): return rgb(k) == kleur):
+		uit = _donker(uit, Jaar.LAAG[1 if vlak == Vlak.TOP else 2])
+		if _is_gloed(uit): uit -= 0x0800        # toevallig precies de kleur van een lamp: dan zou dit blad 's avonds branden
 	_tint_cache[sl] = uit
 	return uit

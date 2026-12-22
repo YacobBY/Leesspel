@@ -134,6 +134,7 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 | `gemeen` | `molentje#0..3`, `kop/komma#0..3`, `vraagteken`, `bewijs/<spoor>_<dader>`, `einde/vlieger`, `strik/0..5`, `lint` | `tas/verhaal.gd` |
 | `kaart` | `dal` (het blad, 270 x 465), `wolk/0..2`, `wolk/weg#0..2`, `hier#0..1`, `gloed`, `plek/<id>` (46 x 46); in `plekken` per id het midden, het tikvlak, het wolkje en `procent` voor `wereld.kaart` | `onderdelen/kaart.gd`, `tas/plekjes.gd` |
 | `boekje` | `blad` (270 x 465), `tab/<naam>#0` dicht en `#1` open, `foto`, `foto_leeg`, `strik_leeg`, `streepjes`, `kopje/<naam>`; in `vlak` waar alles komt | `onderdelen/boekje.gd` |
+| `leven` | klein leven en weer: beestjes als `mus/pik/0` (0 = rechts, 3 = links), dingen als `hoed#0`, `plas#0..2`, `regenboog`, witte `spoor/<soort>/<r>`; regels in `spel/leven/LEESMIJ.md`. `leven_grond.json` (`bak.sh leven_grond`, een minuut): per plek waarop je kijkt en hoe ver de lucht loopt | `onderdelen/leven.gd`, `kern/klein/leven.gd`, `kern/klein/leven_plat.gd`, `onderdelen/leven_grond.gd` |
 | `leesding` | `<soort>#<n>`: bord brief koek steen vlag lied korf, elk voor 1, 2 of 3 regels, 252 breed; in `vlak` het lichte stuk voor de tekst | `onderdelen/leesding.gd` |
 
 - **Kaart:** teken `dal`, dan per plek waar het kind nog niet was `wolk` op (x, y), dan de speld `hier#0` op `top`. Tikken gaat op `vlak`:
@@ -143,6 +144,57 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 - **Een nieuw leesding:** een functie in `onderdelen/leesding.gd` die `[penseel, tekstvlak]` geeft, en de naam in `SOORTEN`. Hou het tekstvlak
   licht en stil: `INKT` en `GELEZEN` moeten er 4,5 : 1 op halen.
 - **Tekenen** gaat met `tas/penseel.gd`: `Penseel.new(breed, hoog)`, vormen met een rij uit het palet, `verf()` voor nerf en vlekken.
+
+## Jaargetijden
+
+```bash
+./keur.sh jaar <id>              # bakt herfst, winter en lente (15 tot 20 s), keurt, en maakt tmp/keur/jaargetijden/<id>.png (vier naast elkaar op telefoonmaat) en <id>-avond.png
+./keur.sh jaar alles             # alle plekken, de titel en de kaart (rond 1,5 minuut), met een groot vel alles.png
+./keur.sh jaar sjabloon          # proef: naar tmp/kunst/jaargetijden/, niet in het spel
+```
+
+Een plek hoeft er **niets** voor te doen. `kern/jaargetijde.gd` is de schakelaar (`Jaar.nu`: "" = zomer) en weet hoe lucht, grond, verte en stempels eruitzien; `kern/jaarmodel.gd` doet de modellen: blad,
+bloesem, sneeuw en pegels. `plekbouw.gd` bouwt je `bouw()` gewoon nog een keer en vraagt het onderweg. Daarom:
+
+- **Kleuren uit het palet, letterlijk.** Wat `Palet.LOOF`, `WILG`, `GRAS`, `MOS`, `WEI` of `NAALD` is verkleurt vanzelf. Een zelf gemengde groene tint in een model niet (zet het model dan in `groen`).
+- **Gras, paden, water, bos en bergen** gaan vanzelf goed: gras wordt sneeuw, een pad blijft als platgetrapt spoor te zien, op steen, hout en zand ligt sneeuw in vlekken, stil water vriest dicht
+  (met een wak om alles wat drijft), een beek alleen langs de kant, de zee niet. Een eigen textuur krijgt een soort naar haar kleur; klopt die niet, zeg het dan in `grond`.
+- **Modellen** krijgen sneeuw op wat de lucht ziet, een randje over de kant, en pegels onder een dakrand. Op een schuin dak ligt ze bovenaan en langs de goot. Losse plukjes ruimt de kern op.
+- **Beesten en alles wat vliegt of brandt** zet je in `modellen.gd` in `const LEVEND := ["eend", "rook"]`, boven `tabel()`: daar blijft geen sneeuw op liggen.
+- **Grapjes:** wat stilstaat houdt in elk beeldje precies dezelfde sneeuw, wat verschuift neemt haar mee, en een nieuwkomer (een rups uit de pompoen) komt kaal tevoorschijn. Daarvoor moet het model
+  `p["beeld"]` gebruiken. `keur.sh jaar` meldt sneeuw die knippert.
+- **Gedeelde bomen en bloemen** weten hun weg: loofbomen worden goud, rood, wit of kaal, of staan in bloei; tulpen worden paddenstoelen of een hoopje sneeuw. In `voorwerpen/jaargetijden.gd` staan dingen
+  om zelf neer te zetten: `narcissen krokussen bloemkrans lentebak tulpenkisten bloesemkuip bloesemboom`, `pompoenhoop bladerhoop asterpol heide`, `sneeuwpol sneeuwhoop`.
+- **Herfst** heeft laag, warm licht: de zon staat lager, de schaduw is langer en de zonkant van alles is geler. Dat gaat vanzelf.
+- **De zomer verandert nooit**: alles hangt aan `Jaar.nu != ""`. Verander je iets in `kern/`, bak dan een paar plekken met `BAK_UIT` en vergelijk.
+
+**Een kind moet het in een oogopslag zien.** Kijk op het vel of de lente niet op de zomer lijkt: heeft je plek weinig bomen, geef haar dan een groot ding dat erbij hoort (bloembakken aan de kraam, een
+bloesemboom, kisten vol tulpen). Wit op wit is de valkuil van de winter: leg op lichte steen of een ding met veel kleine stukjes minder sneeuw (`dun`, `bedekt`).
+
+Wat er bij jouw plek anders moet staat in `plekken/<id>/jaargetijden.gd` (mag ontbreken; niets eruit is verplicht). Sleutels onder `alle`, `herfst`, `winter` en `lente`:
+
+| sleutel | wat |
+|---|---|
+| `uit` | ids van dingen die er dan niet zijn (vlinders, een kikker). Hun plaat, schaduw en spiegelbeeld blijven leeg, en ze komen in `spel/jaargetijden/uit.json` |
+| `grond` | `{"eigen/plein": "steen"}`: gras grasdiep pad akker steen hout zand water; in de verte: verte kruin (bos van dichtbij) schemer (bos met licht erachter) wilg velden bollen (tulpenveld in de lente) dorpje; dooi (altijd sneeuw, met plekken gras in herfst en lente); "" = blijft zo. `"steen:0.3"` = maar 0,3 onder de sneeuw |
+| `stof` | `{"hooi/stoppel": "gras/wei"}`: een andere textuur op die plek |
+| `bomen`, `bloei` | modellen waarvan het groen een boom is (vlammend in de herfst, bloesem in de lente; ander groen, zoals sla, blijft rustig); `{"toren": "roze"}`: roze, wit of geen bloesem |
+| `model` | `{"tulpen": ["sneeuwpol", {"hoog": 5}]}`: een ander model op die plek, met andere instellingen; `["", {}]` = niets. Het moet in de rechthoek van het oude passen: `let op` zegt het als het niet past |
+| `kaal`, `laat` | modellen zonder sneeuw; modellen die helemaal blijven zoals ze zijn. `*` achteraan mag |
+| `spaar`, `vrucht`, `wissel` | kleuren waar geen sneeuw op komt (een kraai); vruchtkleuren die buiten de herfst blad worden; `{model: [[van, naar]]}` met kleuren of hele rijen uit het palet |
+| `dak`, `dun`, `bedekt` | hoeveel van een schuin dak bloot blijft (0,40); alleen vlekken sneeuw op een model, op zoveel van de bovenkant (`{"loco": 0.5}`), zonder randje en pegels; hoeveel van steen, hout of zand bedekt is (rond 0,5) |
+| `vast` | modellen die in een grapje zelf bewegen of van kleur verschieten en hun sneeuw toch moeten houden (een schildpad die opstaat, een kas) |
+| `wak`, `ijs` | `[[x, z, straal]]`: hier blijft het water open; een kleur die door het ijs schemert |
+| `strooi`, `blad`, `extra` | andere stempels (`{"klaproos": ["blad_rood"]}`); hoeveel blad er ligt (1,0); hoeveel bloemen en paddenstoelen er vanzelf bij komen (1,0) |
+| `gelijk` | true: dit jaargetijde is precies de gewone plek |
+
+`static func erbij(plek, jaar)` draait na `bouw()`. Met `const Model := preload("res://kern/jaarmodel.gd")` zet je er iets bij: `Model.neer(plek, "bladerhoop", px, py, {"maat": 0.8})` op een pixel,
+`Model.bed(plek, ["narcis"], px, py, rx, rz, aantal)` een bed bloemen, `Model.rook(plek, x, z, y)`, `Model.ganzen(plek, px, py)`. Het komt in de achtergrond, dus een dier loopt er altijd voorlangs: zet het
+naast de loopvloer. Staat het erop, dan zegt `let op` waar.
+
+**Uitkomst:** `spel/jaargetijden/<jaargetijde>/<plek>/{achter,voor,dingen,avond}.png`, alleen wat van de zomer verschilt. Zelfde maten, zelfde namen en dezelfde rechthoeken: `plek.json` en `dingen.json` van de zomer
+blijven gelden. `index.json` zegt welke plaatjes er zijn, `zomer.json` op welke zomer ze passen. Ook `titel/` (dal, heuvel, dingen, nacht, film) en `kaart/kaart.png` staan erbij. **Bak je een plek opnieuw, bak
+dan ook `bak.sh jaar <id>`**: anders kloppen de rechthoeken niet meer. `keur.sh jaar <id>` geeft dan een fout.
 
 ## Een dier maken
 

@@ -15,6 +15,9 @@ const LIJF := [Color("#FBD9A8"), Color("#F0B987"), Color("#C98A66")]      ## de 
 const STEKEL := [Color("#D9B697"), Color("#A47C62"), Color("#7F5C4B")]   ## de egel
 const LAMPEN := 20                 ## lampjes rond het dak van de draaimolen
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["reuzenrad", "ballonnen", "snoer"]
+
 static func tabel() -> Dictionary:
 	return {"tent": tent, "tentdeur": tentdeur, "molenvoet": molenvoet, "draaimolen": draaimolen, "molendak": molendak, "daklampjes": daklampjes,
 		"radvoet": radvoet, "reuzenrad": reuzenrad, "suikerwagen": suikerwagen, "suikerspin": suikerspin, "jut_toren": jut_toren, "jut": jut,

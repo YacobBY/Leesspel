@@ -17,6 +17,8 @@ const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Teken := preload("res://kern/teken.gd")
 const Gebied := preload("res://kern/gebied.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")     ## herfst, winter, lente; Jaar.nu == "" is de gewone (zomer)plek
+const JaarModel := preload("res://kern/jaarmodel.gd")
 
 enum {LUCHT, VERTE, GROND, WATER, MUUR, SPUL}
 const SCHADUW := Vector3(0.80, 0.80, 0.91)
@@ -50,6 +52,7 @@ var _mt := PackedInt32Array()    # stof boven, -1 = niets
 var _zy := PackedInt32Array()    # stof opzij
 var _sch := PackedByteArray()    # 1 = in de schaduw
 var _oev := PackedByteArray()    # water: afstand tot de oever x 4
+var _ijs := PackedByteArray()    # winter: 1 = dicht, 2 = de rand van een wak
 var _cel := PackedInt32Array()   # per pixel de cel eronder, -1 = geen
 var _stoffen: Array = []
 var _stof_nr := {}
@@ -105,7 +108,7 @@ func voxel(px: float, py: float) -> Vector2:
 func punt(x: int, y: int, k: Color, t := 1.0) -> void:
 	if x < 0 or y < 0 or x >= b or y >= h: return
 	var i := y * b + x
-	var c := Art.rgb(k)
+	var c := Art.rgb(k if Jaar.nu == "" else Jaar.kleur(k))
 	_kl[i] = c if t >= 1.0 or _kl[i] < 0 else _meng(_kl[i], c, t)
 
 ## Laat `f` (zonder argumenten) tekenen als grond en muren af zijn, voor de spullen erop komen.
@@ -129,6 +132,7 @@ func overal() -> Gebied: return Gebied.new()
 func _stof(naam: String, opties := {}) -> int:
 	var sl := naam + str(opties)
 	if _stof_nr.has(sl): return _stof_nr[sl]
+	if Jaar.nu != "": naam = Jaar.stofnaam(naam)
 	var d := naam.split("/")
 	var scr = _texturen() if d[0] == "eigen" else null
 	if d[0] != "eigen":
@@ -139,11 +143,13 @@ func _stof(naam: String, opties := {}) -> int:
 	var soort := d[1] if d.size() > 1 else ""
 	if not soort in scr.SOORTEN: push_error("Plek: '%s' kent geen soort '%s', wel %s" % [d[0], soort, scr.SOORTEN])
 	var s := {"f": Callable(scr, "kleur"), "soort": soort, "zaad": int(opties.get("zaad", zaad)), "naam": d[0], "rek": Vector3.ONE, "tint": opties.has("kleur")}
-	if opties.has("kleur"):
-		var som := Vector3.ZERO
+	var som := Vector3.ZERO
+	if s.tint or Jaar.nu != "":
 		for i in 64:
 			var c: Color = s.f.call(Vector2i(i % 8 * 3, i / 8 * 3), Vector2i(i % 8 * 5, i / 8 * 5), s.zaad, soort)
 			som += Vector3(c.r, c.g, c.b) / 64.0
+	if Jaar.nu != "": s["jaar"] = Jaar.stof(naam, opties.get("kleur", Color(som.x, som.y, som.z)))
+	if s.tint:
 		var k: Color = opties["kleur"]
 		s["licht"] = (som.x + som.y + som.z) / 3.0
 		s["rek"] = Vector3(k.r, k.g, k.b)
@@ -151,13 +157,15 @@ func _stof(naam: String, opties := {}) -> int:
 	_stof_nr[sl] = _stoffen.size() - 1
 	return _stoffen.size() - 1
 
-func _kleur(s: Dictionary, p: Vector2i, px: Vector2i) -> int:
+## `hoe` en `boven` tellen alleen in een ander jaargetijde: zie Jaar.stofkleur().
+func _kleur(s: Dictionary, p: Vector2i, px: Vector2i, hoe := "", boven := true) -> int:
 	var c: Color = s.f.call(p, px, s.zaad, s.soort)
 	if c.a < 0.5: return -1
 	if s.tint:
 		var l: float = (c.r + c.g + c.b) / 3.0 / s.licht
 		var r: Vector3 = s.rek
-		return Art.rgb(Color(minf(1.0, r.x * l), minf(1.0, r.y * l), minf(1.0, r.z * l)))
+		c = Color(minf(1.0, r.x * l), minf(1.0, r.y * l), minf(1.0, r.z * l))
+	if Jaar.nu != "" and (hoe != "" or not Jaar.binnen): c = Jaar.stofkleur(hoe if hoe != "" else s.jaar, p, px, s.zaad, c, boven)
 	return Art.rgb(c)
 
 func _texturen():
@@ -171,6 +179,7 @@ func _texturen():
 func lucht(soort = "dag", tot := 110, opties := {}) -> void:
 	if avond: soort = opties.get("avond", "avond")
 	var rij: Array = Palet.LUCHT[soort] if soort is String else soort
+	if Jaar.nu != "": rij = Jaar.lucht(soort, rij)
 	var n := rij.size()
 	for y in mini(tot, h):
 		var t := float(y) / tot * n
@@ -190,7 +199,7 @@ func lucht(soort = "dag", tot := 110, opties := {}) -> void:
 			if i % 11 == 0:
 				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: punt(x + d.x, y + d.y, Color("#FFF6D8"), 0.35)
 	var hemel = opties.get("maan" if donker else "zon", opties.get("zon", opties.get("maan")))
-	if hemel != null: _zon(hemel, donker, rij)
+	if hemel != null: _zon(hemel if Jaar.nu == "" or donker else Jaar.zon(hemel, tot), donker, rij)
 	for i in int(opties.get("wolken", 0)):
 		var z: int = opties.get("zaad", zaad)
 		wolk(Ruis.heel(i, 11, z) % b, 12 + int((tot * 0.62 - 12) * Ruis.punt(i, 12, z)), 26 + Ruis.heel(i, 13, z) % 30, z + i)
@@ -233,12 +242,16 @@ func verte(naam: String, voet: int, hoog: int, opties := {}) -> void:
 	var nevel: float = opties.get("nevel", 0.0)
 	var nk := Art.rgb(opties.get("nevelkleur", Color("#DDEBF2") if not avond else Color("#B493BC")))
 	var dx: int = opties.get("schuif", 0)
+	var hoe := ""
+	if Jaar.nu != "":
+		hoe = Jaar.stof_ver(s)
+		if not avond: nk = Art.rgb(Jaar.nevel(opties.get("nevelkleur", Color("#DDEBF2"))))
 	var gloed := [Art.rgb(Palet.LICHT), Art.rgb(Palet.LICHT_D), Art.rgb(Palet.VUUR)]
 	for y in hoog:
 		var py := voet - 1 - y
 		if py < 0 or py >= h: continue
 		for x in b:
-			var c := _kleur(s, Vector2i(x + dx, y), Vector2i(x + dx, hoog))
+			var c := _kleur(s, Vector2i(x + dx, y), Vector2i(x + dx, hoog), hoe)
 			if c < 0: continue
 			_kl[py * b + x] = _meng(c, nk, nevel) if nevel > 0.0 and not (avond and gloed.has(c)) else c
 			_laag[py * b + x] = VERTE
@@ -485,20 +498,36 @@ func _tabel_eigen() -> Dictionary:
 
 ## Voxels (Array) of een getekend plaatje (Plaat) van een eigen of gedeeld model.
 func _model(naam: String, p: Dictionary):
-	var sl := naam + str(p)
+	var sl := Jaar.nu + naam + str(p)
 	if _voxels.has(sl): return _voxels[sl]
 	var t := _tabel_eigen()
-	var v = t[naam].call(p) if t.has(naam) else Art.model(naam, p)
+	var v
+	if Jaar.nu == "": v = t[naam].call(p) if t.has(naam) else Art.model(naam, p)
+	else: v = _model_nu(t, naam, p)
 	if v is Array:
 		for _k in int(p.get("draai", 0)): v = Art.kwartslag(v)
+		if Jaar.nu != "": v = JaarModel.voxels(naam, p, v)
 	_voxels[sl] = v
 	return v
 
+## Het model van dit jaargetijde: soms een ander (tulpen worden paddenstoelen), soms niets. Bakt een model zelf een Plaat uit voxels, dan
+## krijgt Art.bak() via Jaar.bezig de naam mee en komen blad en sneeuw daar goed.
+func _model_nu(t: Dictionary, naam: String, p: Dictionary):
+	var m := JaarModel.model(naam, p)
+	if m[0] == "": return []
+	Jaar.bezig = [m[0], m[1]]
+	var v = t[m[0]].call(m[1]) if t.has(m[0]) else Art.model(m[0], m[1])
+	Jaar.bezig = []
+	return v
+
 func _plaat(naam: String, p: Dictionary) -> Art.Plaat:
-	var sl := naam + str(p)
+	var sl := Jaar.nu + naam + str(p)
 	if _platen.has(sl): return _platen[sl]
 	var v = _model(naam, p)
 	var uit: Art.Plaat = v if v is Art.Plaat else Art.bak(v, not p.get("zonder_rand", false))
+	if Jaar.nu != "":
+		if uit == null: uit = Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
+		elif v is Art.Plaat: uit = Art.Plaat.new(JaarModel.plaat(naam, uit.img), uit.dx, uit.dy)
 	if uit == null:
 		push_error("Plek: model '%s' is leeg" % naam)
 		uit = Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
@@ -528,12 +557,13 @@ func _schaduw_en_blok(naam: String, x: float, z: float, op: Dictionary, p: Dicti
 	var laag := Rect2()
 	var leeg := true
 	var sch: bool = op.get("schaduw", true)
+	var lang := Jaar.schaduw()
 	for q in v:
 		var y: float = q["y"] + y0
 		if y < 0.0: continue
 		if sch:
-			var xi := roundi(x + q["x"] + SCHADUW_X * (y + 1.0))
-			var zi := roundi(z + q["z"] + SCHADUW_Z * (y + 1.0))
+			var xi := roundi(x + q["x"] + SCHADUW_X * lang * (y + 1.0))
+			var zi := roundi(z + q["z"] + SCHADUW_Z * lang * (y + 1.0))
 			if _in(xi, zi): _sch[_i(xi, zi)] = 1
 		if y < 5.0:
 			if leeg: laag = Rect2(x + q["x"], z + q["z"], 1, 1)
@@ -570,6 +600,7 @@ func ding(ding_id: String, naam: String, x: float, z: float, beeld := 1, opties 
 	var d := {"id": ding_id, "plaat": namen[0], "x": x, "z": z, "y": opties.get("y", 0), "d": opties.get("d", 0),
 		"ver": opties.get("ver", false), "beeld": namen if opties.get("lus", true) or dn > 0 else [namen[0]], "ms": opties.get("ms", 120), "lus": opties.get("lus", true) and namen.size() > 1 or dn > 0}
 	dingen.append(d)
+	if Jaar.nu != "" and ding_id in Jaar.regels.get("uit", []): return           # die is er nu niet: ook geen schaduw of spiegelbeeld
 	if opties.get("spiegel", dn > 0): _drijvers.append([naam, x, z, opties])
 	var pp := p0.duplicate()
 	if beeld > 1: pp["beeld"] = 0
@@ -598,7 +629,27 @@ static func _meng(a: int, c: int, t: float) -> int:
 	return (int((a >> 16 & 255) + ((c >> 16 & 255) - (a >> 16 & 255)) * t + 0.5) << 16) \
 		| (int((a >> 8 & 255) + ((c >> 8 & 255) - (a >> 8 & 255)) * t + 0.5) << 8) | int((a & 255) + ((c & 255) - (a & 255)) * t + 0.5)
 
+## Winter: stil water vriest dicht, een beek alleen langs de kant, de zee niet. Om alles wat drijft blijft een wak open, net als op de
+## plekken in REGELS.wak ([x, z, straal]).
+func _vries() -> void:
+	_ijs.resize(_nx * _nz)
+	if Jaar.nu != "winter" or Jaar.binnen or Jaar.regels.get("ijs") is bool: return
+	var wak: Array = Jaar.regels.get("wak", []).duplicate()
+	for s in _drijvers: wak.append([s[1], s[2], 8.0])
+	for i in _nx * _nz:
+		if not _is_water(i): continue
+		var s: Dictionary = _stoffen[_mt[i]]
+		if s.soort == "zee": continue
+		var x := i / _nz + _x0
+		var z := i % _nz + _z0
+		var af := 99.0
+		for w in wak: af = minf(af, Vector2((x - w[0]), (z - w[1])).length() - w[2])
+		if s.soort == "beek": af = minf(af, 3.0 - _oev[i] / 4.0)
+		af += (Ruis.vlek(x, z, 5.0, zaad + 71) - 0.5) * 3.0
+		_ijs[i] = 0 if af < 0.0 else (2 if af < 1.3 else 1)
+
 func _teken_grond() -> void:
+	if Jaar.nu != "": _vries()
 	var vl := PackedByteArray()      # 1 boven, 2 rechts, 3 links
 	vl.resize(b * h)
 	var diepte := PackedInt32Array() # px onder de bovenrand, bij zijkanten
@@ -650,7 +701,10 @@ func _teken_grond() -> void:
 		var c: int
 		if vl[q] == 1 or diepte[q] == 0:
 			c = _kleur(s, Vector2i(x, z), pp)
-			if s.has("water"):
+			if Jaar.nu != "" and _ijs[i] > 0:
+				c = Art.rgb(Jaar.ijskleur(Vector2i(x, z), pp, zaad, _ijs[i], _oev[i]))
+				_laag[q] = GROND
+			elif s.has("water"):
 				var d := _oev[i]
 				if d < 5: c = _meng(c, 0xF4FFFB, 0.55 if (x * 3 + z) % 5 > 1 else 0.25)
 				elif d < 14: c = Art._licht(c, 0.24)
@@ -671,12 +725,12 @@ func _teken_grond() -> void:
 		else:
 			var kant := vl[q] - 2
 			var zs: Dictionary = _stoffen[_zy[i]] if _zy[i] >= 0 else s
-			c = _kleur(zs, Vector2i(x - z, (g - diepte[q]) >> 1), Vector2i(q % b - o.x, g - diepte[q]))
+			c = _kleur(zs, Vector2i(x - z, (g - diepte[q]) >> 1), Vector2i(q % b - o.x, g - diepte[q]), "", false)
 			# gras hangt een pixel of twee over de rand
-			if s.naam in ["gras", "mos", "sneeuw"] and diepte[q] <= 1 + Ruis.heel(x, z, 5) % 3: c = Art._donker(_kleur(s, Vector2i(x, z), pp), 0.86)
+			if (s.naam in ["gras", "mos", "sneeuw"] or (Jaar.nu == "winter" and not Jaar.binnen and not s.has("water"))) and diepte[q] <= 1 + Ruis.heel(x, z, 5) % 3: c = Art._donker(_kleur(s, Vector2i(x, z), pp), 0.86)
 			c = Art._donker(c, Art.P_RECHTS if kant == 0 else Art.P_LINKS)
 			_laag[q] = GROND
-		if _sch[i] == 1: c = Art._donker(c, SCHADUW if _laag[q] != WATER else Vector3(0.88, 0.90, 0.95))
+		if _sch[i] == 1: c = Art._donker(c, (SCHADUW if Jaar.nu != "winter" or Jaar.binnen else Jaar.SCHADUW_WINTER) if _laag[q] != WATER else Vector3(0.88, 0.90, 0.95))
 		elif not _muren.is_empty() and (x < 2 or z < 2): c = Art._donker(c, 0.92)
 		else:
 			# aan de voet van iets hogers is het wat donkerder
@@ -684,6 +738,7 @@ func _teken_grond() -> void:
 				if _in(k.x, k.y) and _mt[_i(k.x, k.y)] >= 0 and _hg[_i(k.x, k.y)] - g > 4:
 					c = Art._donker(c, Vector3(0.88, 0.88, 0.94))
 					break
+		if Jaar.warm() and _sch[i] == 0 and _laag[q] != WATER: c = Art._donker(c, Jaar.LAAG[0])
 		_kl[q] = c
 
 func _teken_strooi() -> void:
@@ -711,11 +766,16 @@ func _teken_strooi() -> void:
 				if _mt[i] < 0: continue
 				var fam: String = _stoffen[_mt[i]].naam
 				if op.has("op"):
-					if not fam in op["op"]: continue
+					if not fam in op["op"] and not ("@gras" in op["op"] and _stoffen[_mt[i]].get("jaar", "") == "gras"): continue
 				elif _is_water(i): continue
 				var p := pixel(xx, zz, _hg[i] / 2.0)
 				if p.x < -4 or p.x > b + 4 or p.y < 0 or p.y > h + 6: continue
-				lijst.append([p, s[0][Ruis.heel(poging, 70 + k, s[4]) % s[0].size()], _sch[i]])
+				var st: String = s[0][Ruis.heel(poging, 70 + k, s[4]) % s[0].size()]
+				if Jaar.nu != "":
+					st = Jaar.stempel(st, Ruis.heel(poging, 90 + k, s[4]))
+					raak = true
+					if st == "": continue
+				lijst.append([p, st, _sch[i]])
 				raak = true
 			if raak: over -= 1
 		lijst.sort_custom(func(a, c): return a[0].y < c[0].y if a[0].y != c[0].y else a[0].x < c[0].x)
@@ -724,6 +784,7 @@ func _teken_strooi() -> void:
 				push_error("Plek: stempel '%s' bestaat niet" % l[1])
 				break
 			var pl: Art.Plaat = Teken.vel(stempels[l[1]])
+			if Jaar.nu != "": pl = Art.Plaat.new(JaarModel.plaat(l[1], pl.img), pl.dx, pl.dy)
 			_plak(pl.img, l[0].x + pl.dx, l[0].y + pl.dy, -1, SCHADUW if l[2] == 1 else Vector3.ONE)
 
 func _plak(img: Image, x0: int, y0: int, laag := -1, keer := Vector3.ONE) -> void:
@@ -752,7 +813,7 @@ func _spiegel(naam: String, x: float, z: float, op: Dictionary) -> void:
 				if p.x >= 0 and p.y >= 0 and p.x < b and p.y < h and _laag[p.y * b + p.x] == WATER: raak = _cel[p.y * b + p.x]
 	if raak < 0: return
 	var wy := _hg[raak] / 2
-	var sl := "spiegel " + naam + str(op.get("p", {}))
+	var sl := Jaar.nu + "spiegel " + naam + str(op.get("p", {}))
 	if not _platen.has(sl):
 		var w: Array = []
 		for q in v: w.append({"x": q["x"], "y": -q["y"], "z": q["z"], "k": q["k"]})
@@ -780,6 +841,7 @@ func maak_af() -> Image:
 			_kl[i] = _kl[i - b]
 			_laag[i] = _laag[i - b]
 	_teken_muren()
+	if Jaar.nu != "" and not Jaar.binnen: Jaar.strooi(self)
 	_teken_strooi()
 	for f: Callable in _hooks: f.call()
 	var lijst: Array = []
@@ -835,6 +897,38 @@ func naar_voren(vloer: Array, avond_ = null) -> void:
 			platen["%s@avond_%d" % [naam, i]] = avond_.uitsnede(pl, p)
 			d["avond"] = "%s@avond_%d" % [naam, i]
 		dingen.append(d)
+
+## Alle losse platen van deze plek in de maat van de zomer (`z` = dezelfde plek, zomers gebakken, na naar_voren): zelfde namen, zelfde
+## rechthoeken, dus het spel laadt alleen een ander plaatje. Wat er nu niet is (REGELS.uit) wordt leeg.
+func platen_als(z, vloer: Array, avond_ = null) -> Dictionary:
+	for i in _spullen.size():                     # wat in de zomer los moest, moet dat nu ook
+		if not _spullen[i][3].has("los"): _spullen[i][3] = _spullen[i][3].merged({"los": z.dingen.any(func(d): return d.id == "vast_%d" % i)})
+	naar_voren(vloer, avond_)
+	var weg := {}
+	var blijft := {}
+	for d in z.dingen:
+		for n: String in d.beeld: (weg if d.id in Jaar.regels.get("uit", []) else blijft)[n.split("#")[0]] = true
+	var uit := {}
+	for n: String in z.platen:
+		var oud: Art.Plaat = z.platen[n]
+		var img := Image.create_empty(oud.img.get_width(), oud.img.get_height(), false, Image.FORMAT_RGBA8)
+		var groep := n.split("#")[0]
+		if platen.has(n) and (blijft.has(groep) or not weg.has(groep)):
+			var pl: Art.Plaat = platen[n]
+			var bron: Image = pl.img.duplicate()
+			bron.convert(Image.FORMAT_RGBA8)
+			var hoek := Vector2i(pl.dx - oud.dx, pl.dy - oud.dy)
+			img.blit_rect(bron, Rect2i(Vector2i.ZERO, bron.get_size()), hoek)
+			var kwijt := _vol(bron) - _vol(img)
+			if kwijt > 24 and not n.contains("@"): meldingen.append("let op: %s steekt met %d pixels buiten de rechthoek van de zomer; die vallen weg" % [n, kwijt])
+		uit[n] = Art.Plaat.new(img, oud.dx, oud.dy)
+	return uit
+
+static func _vol(img: Image) -> int:
+	var d := img.get_data()
+	var n := 0
+	for i in range(3, d.size(), 4): n += int(d[i] > 127)
+	return n
 
 ## Valt er 's avonds licht op dit stuk beeld?
 func is_licht(r: Rect2i) -> bool:

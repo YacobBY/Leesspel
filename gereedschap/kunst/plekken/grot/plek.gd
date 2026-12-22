@@ -72,7 +72,7 @@ func bouw() -> void:
 	verte("zee", 146, 22, {"zaad": 3})
 	for y in range(143, 190):
 		for x in range(0, 90):
-			if y > 146 or Ruis.vlek(x, 0.0, 12.0, 8) * 4.0 > 146 - y: _buiten(x, y, Palet.ZAND[1 if Ruis.vlek(x, y * 3.0, 14.0, 3) > 0.4 else 0])
+			if y > 146 or Ruis.vlek(x, 0.0, 12.0, 8) * 4.0 > 146 - y: _buiten(x, y, (Palet.ZAND if Jaar.nu != "winter" else Palet.SNEEUW)[1 if Ruis.vlek(x, y * 3.0, 14.0, 3) > 0.4 else 0])
 	_verre_kust()
 	Wand.schilder(self)
 	Wand.dak(self, [[4, 66, 8.0], [17, 34, 5.0], [DRUIP, DRUIPLANG, 6.5], [226, 40, 6.0], [264, 60, 8.0], [251, 34, 5.0]])
@@ -155,7 +155,8 @@ func _verre_kust() -> void:
 			var u := x - 40.0
 			var dek := 131.0 - pow(absf(u) / 17.0, 2.0) * 9.0 - u * 0.12       # de lijn van het dek loopt aan beide kanten op
 			var kiel := 144.0 - pow(absf(u) / 15.0, 4.0) * 6.0
-			if absf(u) < 17.0 and y >= dek and y <= kiel: _buiten(x, y, ho[2] if y < dek + 1.0 or y > kiel - 1.0 else (ho[0] if u > 3.0 and int(y - dek) % 4 else ho[1]))
+			if absf(u) < 17.0 and y >= dek and y < dek + 2.0 and Jaar.nu == "winter": _buiten(x, y, Palet.SNEEUW[0 if y < dek + 1.0 else 2])
+			elif absf(u) < 17.0 and y >= dek and y <= kiel: _buiten(x, y, ho[2] if y < dek + 1.0 or y > kiel - 1.0 else (ho[0] if u > 3.0 and int(y - dek) % 4 else ho[1]))
 	for y in range(101, 131): _buiten(37 + int((131 - y) * 0.12), y, ho[2])
 	for x in range(-3, 13): _buiten(41 + x, 106 - int(x * 0.2), ho[2])
 	for y in range(107, 125):

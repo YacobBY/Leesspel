@@ -23,6 +23,9 @@ const HB := 20.0
 const HH := 48
 const HL := 32
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["vlokken"]
+
 static func tabel() -> Dictionary:
 	# van wat er zacht uit moet zien staat de vorm (voxels, voor schaduw en blok) apart: <naam>_vorm
 	var uit := {"raam": raam, "muts": muts, "sleetje": sleetje, "wak": wak, "waslijn": waslijn, "berg": berg, "vlokken": vlokken, "wolmand": wolmand, "wolmand_vorm": mand}

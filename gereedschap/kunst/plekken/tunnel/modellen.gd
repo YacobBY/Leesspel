@@ -12,6 +12,9 @@ const HOUT: Array = Palet.HOUT
 const OOG := Color("#4A3F47")
 const NACHT := Color("#4C4364")
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["rook", "snoer"]
+
 static func tabel() -> Dictionary:
 	return {"stut": stut, "hoekpaal": hoekpaal, "borden": borden, "sjaal": sjaal, "paddos": paddos, "slang": slang, "houweel": houweel, "karretje": karretje, "stootblok": stootblok, "dasluik": dasluik, "pijpje": pijpje, "rook": rook,
 		"potten3": potten3, "snoer": snoer, "lamp_t": lamp, "wortels_t": wortels, "donker": donker, "fonkel": fonkel, "brok": brok}

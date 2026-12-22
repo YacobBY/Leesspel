@@ -14,6 +14,7 @@ extends RefCounted
 ## glad (true: geen lichte en donkere rand), hoek (graden, met de klok mee), op (true: alleen op wat er al staat).
 const Art := preload("res://kern/art.gd")
 const Palet := preload("res://kern/palet.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 const MAAT := 32
 
 var _kl: Array = []      ## Color of null
@@ -178,6 +179,7 @@ func _vorm(binnen: Callable, rij, o: Dictionary, waar := Rect2(-9999, -9999, 199
 
 ## `omlijn` = false laat de omlijning weg.
 func klaar(omlijn := true) -> Image:
+	if Jaar.nu != "": _kl = Jaar.tekening(_kl, _b, _h)
 	var img := Image.create_empty(_b, _h, false, Image.FORMAT_RGBA8)
 	for y in _h:
 		for x in _b:

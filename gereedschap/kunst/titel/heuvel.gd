@@ -26,7 +26,7 @@ func maak_af() -> Image:
 		for y in h:
 			var af := y - top
 			if af < -spriet: img.set_pixel(x, y, Color.TRANSPARENT)
-			elif af < 0.0: img.set_pixel(x, y, Palet.GRAS[2] if af > -2.0 else Palet.GRAS[1])
-			elif af < 3.0: img.set_pixel(x, y, Palet.GRAS[0])
-			elif af < 6.0 and (x + y) % 2 == 0: img.set_pixel(x, y, Palet.GRAS[1])
+			elif af < 0.0: img.set_pixel(x, y, Jaar.kleur(Palet.GRAS[2] if af > -2.0 else Palet.GRAS[1]))
+			elif af < 3.0: img.set_pixel(x, y, Jaar.kleur(Palet.GRAS[0]) if Jaar.nu != "winter" else Palet.SNEEUW[0])
+			elif af < 6.0 and (x + y) % 2 == 0: img.set_pixel(x, y, Jaar.kleur(Palet.GRAS[1]) if Jaar.nu != "winter" else Palet.SNEEUW[1])
 	return img

@@ -13,6 +13,9 @@ const STEEN: Array = Palet.STEEN
 const HOUT: Array = Palet.HOUT
 const VLOER := 31                     ## zo hoog ligt de vloer van het draakje
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["draak", "draak_op", "rook", "vlag", "spin", "web", "kuiken", "kuiken_paraplu", "kauwen", "wolkje"]
+
 static func tabel() -> Dictionary:
 	return {"toren": toren, "ringmuur": ringmuur, "trap_nergens": trap_nergens, "podium": podium, "troon": troon, "draak": draak, "draak_op": draak_op,
 		"rook": rook, "vlag": vlag, "harnas": harnas, "torendeur": torendeur, "spin": spin, "web": web, "kuiken": kuiken, "kuiken_paraplu": kuiken_paraplu,

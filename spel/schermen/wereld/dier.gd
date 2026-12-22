@@ -30,6 +30,7 @@ var wie := ""                      ## "speler", "maatje" of het id van een bewon
 var plaat := ""                    ## "vos" of "vos@bakker"
 var soort := ""
 var pak := ""
+var drager := ""                   ## "speler" of "komma": die dragen wat het kind koos (Kleren), een bewoner nooit
 var voxel := Vector2.ZERO
 var kijkt := 0
 var wacht_op_je := false           ## wuift af en toe en heeft een tekstwolkje
@@ -78,6 +79,8 @@ func _begin(plek: Dictionary, wie_: String, plaat_: String, waar: Vector2, kijkt
 		soort = "hond"
 		pak = ""
 	_wie = plaat_ if Platen.heeft("dieren", plaat_ + "/rust/0") else soort
+	drager = Kleren.drager_van(_wie)
+	if drager != "": Kleren.nu.veranderd.connect(_omgekleed)
 	_gangmaat = LOOP[soort] if LOOP.has(soort) else Platen.loop(soort, LOOP["hond"])
 	name = wie_
 	_schaduw.texture = _maak_schaduw(soort in KLEIN)
@@ -325,10 +328,16 @@ func _beeld(naam: String) -> void:
 	if _lijf.get_meta("beeld", "") == sleutel: return
 	_lijf.set_meta("beeld", sleutel)
 	_naam = naam
-	var q := Platen.dier(soort, naam, kijkt, pak)
+	var q: Platen.Plaat = Kleren.plaat(drager, soort, naam, kijkt) if drager != "" else null
+	if q == null: q = Platen.dier(soort, naam, kijkt, pak)
 	if q == null: return
 	_lijf.texture = q.tex
 	_lijf.offset = q.schuif
+
+func _omgekleed(wie_: String) -> void:
+	if wie_ != drager: return
+	_lijf.set_meta("beeld", "")
+	_beeld(_naam)
 
 static func _maak_schaduw(klein: bool) -> Texture2D:
 	if not _schaduwen.has(klein):

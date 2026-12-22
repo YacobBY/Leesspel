@@ -1,0 +1,24 @@
+{
+ "herfst":{
+  "bijenwei":["vlinder"],
+  "markt":["vlinder"],
+  "moestuin":["koolwit"],
+  "molen":["vlinder","vlinder_blauw"],
+  "vijver":["libel"]
+ },
+ "winter":{
+  "bijenwei":["bijen","bij1","bij2","vlinder"],
+  "boomhut":["vlinder","dwarrel"],
+  "bosrand":["bij"],
+  "markt":["vlinder"],
+  "moeras":["koor"],
+  "moestuin":["koolwit","bij","druppel"],
+  "molen":["vlinder","vlinder_blauw"],
+  "vijver":["vlinder","libel","kikker","vis","rimpel0","rimpel1","rimpel2","rimpel3"]
+ },
+ "lente":{
+  "bijenwei":["appel"],
+  "boomhut":["dwarrel"],
+  "sneeuwtop":["vlok0","vlok1","vlok2","vlok3"]
+ }
+}

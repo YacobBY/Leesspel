@@ -17,6 +17,9 @@ const MUTS := [Color("#FBD673"), Color("#F6CD69"), Color("#E3B057")]
 
 const WATER_Y := -3
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["koor", "reiger", "dwaallicht", "stoom", "mist"]
+
 static func tabel() -> Dictionary:
 	return {"theehut": theehut, "zakje": zakje, "kopboot": kopboot, "kopje": kopje, "wilg_dichtbij": wilg_dichtbij, "rietpol": rietpol, "koor": koor, "reiger": reiger, "dwaallicht": dwaallicht,
 		"koord": koord, "knuppels": knuppels, "kromtak": kromtak, "stoom": stoom, "mist": mist, "suiker": suiker, "slierten": slierten}

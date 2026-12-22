@@ -299,7 +299,7 @@ func naar_voren(vloer: Array, avond_ = null) -> void:
 			_helder = l[0]
 			_schijn = l[1]
 			_wit = l[2]
-			_helderkleur = Vector3(0.58, 0.76, 0.66) if d.id == "struik" else GEWOON
+			_helderkleur = Vector3(0.58, 0.76, 0.66) if d.id == "struik" and Jaar.nu == "" else GEWOON
 			platen[n] = uitsnede(platen[n], pixel(d.x, d.z, d.y))
 	_helder = 0.0
 	_schijn = 1.0

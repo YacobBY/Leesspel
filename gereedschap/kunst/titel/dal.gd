@@ -3,6 +3,7 @@ extends "res://kern/plekbouw.gd"
 ## Klaverdal zoals je het ziet als je aankomt: de molen, het dorp om de markt, de vijver met de brug, het bos, en achter alles de zee
 ## met de vuurtoren. Alles in het klein. De heuvel waar jij op staat is een eigen laag (heuvel.gd).
 ## Punten zijn pixels op het beeld: g(px, py). De einder ligt op rij EINDER.
+## Met `avond` waar wordt het nacht.png, voor de film in het begin: maan, sterren, en licht achter de ramen.
 
 const EINDER := 330
 const O := Vector2i(135, EINDER)
@@ -25,7 +26,8 @@ func neer(naam: String, px: float, onder: float, hoe := {}, op := {}) -> void:
 
 func bouw() -> void:
 	maat(270, EINDER + 190, O)
-	lucht("dag", EINDER + 4, {"zon": Vector2i(150, EINDER - 62)})
+	lucht("dag", EINDER + 4, {"zon": Vector2i(150, EINDER - 62) if not avond else null, "avond": "nacht"})
+	if avond: _nachtlucht()
 	verte("wolken", EINDER - 3, 30, {"zaad": 5, "nevel": 0.25, "schuif": 60})
 	verte("bergen/groen", EINDER + 2, 34, {"nevel": 0.5, "zaad": 7, "schuif": 130})
 	verte("heuvels/ver", EINDER + 4, 26, {"nevel": 0.25, "zaad": 5, "schuif": 150})
@@ -56,9 +58,13 @@ func bouw() -> void:
 	strooi(["madelief_klein", "boterbloem", "klaproos"], overal(), 26, {"op": ["gras"], "groep": 3})
 	# --- het bos rechts en achter
 	for q in [[268, 92, 17, 1], [254, 104, 18, 3], [270, 110, 21, 4]]: neer("mini_den", q[0], q[1], {"h": q[2], "zaad": q[3]})
+	for q in [[10, 74, 5.0, "loof", 1], [22, 54, 4.2, "bloesem", 2], [6, 100, 5.6, "geel", 8], [128, 50, 3.4, "loof", 9], [90, 56, 3.4, "loof", 11], [100, 50, 3.0, "bloesem", 12],
+		[146, 66, 3.6, "geel", 10]]: neer("mini_boom", q[0], q[1], {"r": q[2], "kleur": q[3], "zaad": q[4]})
+	# de bomen vooraan staan los: ze wiegen in de wind, en staan stil als hij weg is
 	for q in [[252, 132, 6.4, "loof", 3], [232, 140, 5.0, "bloesem", 4], [264, 150, 7.0, "geel", 5], [240, 156, 5.6, "loof", 6], [216, 146, 4.4, "loof", 7],
-		[10, 74, 5.0, "loof", 1], [22, 54, 4.2, "bloesem", 2], [6, 100, 5.6, "geel", 8], [128, 50, 3.4, "loof", 9], [90, 56, 3.4, "loof", 11], [100, 50, 3.0, "bloesem", 12],
-		[66, 150, 5.6, "appel", 14], [48, 160, 4.8, "loof", 15], [142, 140, 4.4, "bloesem", 16], [146, 66, 3.6, "geel", 10]]: neer("mini_boom", q[0], q[1], {"r": q[2], "kleur": q[3], "zaad": q[4]})
+		[66, 150, 5.6, "appel", 14], [48, 160, 4.8, "loof", 15], [142, 140, 4.4, "bloesem", 16]]:
+		var plek := gp(q[0], q[1])
+		ding("boom%d" % q[4], "mini_boom", plek[0], plek[1], 1, {"als": "boom%d" % q[4], "p": {"r": q[2], "kleur": q[3], "zaad": q[4]}})
 	# --- het dorp: een krans huisjes om de markt, met de kerk erachter
 	for q in [
 		[158, 78, {"b": 8, "d": 8, "h": 8, "muur": "blauw", "dak": "rood", "nok": "z"}],
@@ -80,7 +86,7 @@ func bouw() -> void:
 	for k in 6: beeldje("rook_stil#%d" % k, "mini_rook", {"beeld": k, "waait": false})
 	for s in [["schaap1", 24, 110, 0], ["schaap2", 52, 118, 3], ["schaap3", 80, 128, 0]]:
 		var q := gp(s[1], s[2])
-		ding(s[0], "mini_schaap", q[0], q[1], 3, {"als": s[0], "lus": false, "p": {"draai": s[3]}})
+		ding(s[0], "mini_schaap", q[0], q[1], 4, {"als": s[0], "lus": false, "p": {"draai": s[3]}})
 	for s in [["boot1", 196, 16], ["boot2", 128, 8]]:
 		var q := gp(s[1], s[2])
 		ding(s[0], "mini_boot", q[0], q[1], 1, {"als": "boot", "y": -1, "schaduw": false})
@@ -90,6 +96,30 @@ func bouw() -> void:
 		ding(s[0], "mini_eend", q[0], q[1], 1, {"als": "eend", "y": -2, "schaduw": false})
 	for k in 3: beeldje("wolk#%d" % k, "mini_wolk", {"breed": [58, 40, 28][k], "zaad": k + 3})
 	na_grond(_glans)
+	# --- licht in de nacht: achter de ramen, in de molen en bij de put
+	for q in [[158, 78, 30], [226, 88, 24], [150, 100, 34], [234, 114, 28], [164, 124, 34], [192, 88, 30], [62, 84, 34], [208, 116, 26]]:
+		var g_ := gp(q[0], q[1])
+		lichtje(g_[0], g_[1], 4.0, q[2])
+
+## De maan en meer sterren dan een gewone nacht: tot vlak boven de bergen, want op een laag scherm is de bovenkant niet te zien.
+const MAAN := Vector2i(166, 212)
+func _nachtlucht() -> void:
+	for i in 90:
+		var x := Ruis.heel(i, 21, 6) % b
+		var y := Ruis.heel(i, 22, 6) % (EINDER - 26)
+		if Vector2(x - MAAN.x, y - MAAN.y).length() < 34.0: continue
+		punt(x, y, Color("#FFF6D8"), 0.85 if i % 4 == 0 else 0.4)
+		if i % 9 == 0:
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: punt(x + d.x, y + d.y, Color("#FFF6D8"), 0.4)
+	for y in range(-40, 41):
+		for x in range(-40, 41):
+			var af := Vector2(x, y).length()
+			var p_ := MAAN + Vector2i(x, y)
+			if af < 13.4:
+				var krater := false
+				for k: Array in [[-5, -3, 2.6], [4, 3, 3.2], [-2, 6, 1.9], [5, -6, 1.6]]: krater = krater or Vector2(x - k[0], y - k[1]).length() < k[2]
+				punt(p_.x, p_.y, Color("#EFE0C4") if krater or Vector2(x - 3, y + 3).length() > 13.6 else Color("#FFF9E4") if Vector2(x - 4, y + 4).length() < 9.0 else Color("#FFF3CF"))
+			elif af < 39.0 and (af < 21.0 or (af < 30.0 and (x + y) % 2 == 0) or (y % 2 == 0 and posmod(x, 4) == (absi(y) / 2 % 2) * 2)): punt(p_.x, p_.y, Color("#8F9CC4"), 0.3 if af < 21.0 else 0.22)
 
 ## Een paar glinsteringen op de zee onder de zon.
 func _glans() -> void:
@@ -98,3 +128,8 @@ func _glans() -> void:
 		var y := EINDER + Ruis.heel(i, 2, 4) % 16
 		if _laag[y * b + x] != WATER: continue
 		for k in 2 + i % 3: punt(x + k, y, Palet.ZEE[0], 0.8)
+	if not avond: return
+	for i in 46:                                       # het pad van de maan over de zee
+		var y := EINDER - 2 + i / 2
+		var x := MAAN.x - 3 + int((Ruis.punt(i, 5, 4) - 0.5) * (6.0 + i * 0.5))
+		for k in 3 + Ruis.heel(i, 6, 4) % 5: if y < h and _laag[y * b + x + k] == WATER: punt(x + k, y, Palet.LICHT, 0.9)

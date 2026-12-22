@@ -146,6 +146,7 @@ func _stempel(naam: String, p: Dictionary, px: int, py: int) -> void:
 func _kruin(px: int, py: int, p: Dictionary, nevel: float, rij: int) -> void:
 	var pl := _plaat("kruin", p)
 	var nk := Color("#CFE6E4") if not avond else Color("#B493BC")
+	if not avond and Jaar.nu in ["herfst", "winter"]: nk = Color("#F3DFC6") if Jaar.nu == "herfst" else Color("#DEE6F6")
 	var laag := clampf((rij - 4) / 5.0, 0.0, 1.0)
 	for y in pl.img.get_height():
 		# elke kruin is boven licht en onder donker en blauw: zo blijven het losse bollen

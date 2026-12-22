@@ -37,7 +37,7 @@ Vel: `lijst/texturen.png`. Schrijf `naam` of `naam/soort`.
 
 ## Stempels voor strooi()
 
-Vel: `lijst/stempels.png`. `spriet`, `spriet_hoog`, `pol`, `klaver`, `madelief`, `madelief_klein`, `boterbloem`, `klaproos`, `korenbloem`, `klokje`, `tulp_roze`, `tulp_geel`, `paardenbloem`, `kiezel`, `kiezels`, `kei`, `schelp`, `zeester`, `blad_oranje`, `blad_geel`, `takje`, `eikel`, `paddo`, `paddo_bruin`, `riet_stomp`, `stro`, `plas_glans`, `scheur`, `pootje`, `sneeuwpol`, `glinster`, `graspluim`, `hartjesblad`, `naald_l`, `naald_r`, `naald_plat`, `naald_donker`, `dennenappel`, `twijgje`, `steentje`, `steentje_plat`, `kroos`, `kroos_groot`, `kiem`, `plantje`, `sla`, `kiem_klein`, `halm_l`, `halm_r`, `halm_plat`, `halm_licht`, `hooi_l`, `hooi_r`, `hooi_d`, `hooi_e`, `confetti_r`, `confetti_b`, `confetti_y`, `confetti_p`, `confetti_v`, `confetti_w`, `slinger_r`, `slinger_b`, `slinger_y`, `schelp_wit`, `wier`, `wier_kort`, `helm`, `helm_kort`, `halm_kort`, `halm_kort2`, `kras`
+Vel: `lijst/stempels.png`. `spriet`, `spriet_hoog`, `pol`, `klaver`, `madelief`, `madelief_klein`, `boterbloem`, `klaproos`, `korenbloem`, `klokje`, `tulp_roze`, `tulp_geel`, `paardenbloem`, `kiezel`, `kiezels`, `kei`, `schelp`, `zeester`, `blad_oranje`, `blad_geel`, `takje`, `eikel`, `paddo`, `paddo_bruin`, `riet_stomp`, `stro`, `plas_glans`, `scheur`, `pootje`, `sneeuwpol`, `glinster`, `graspluim`, `hartjesblad`, `naald_l`, `naald_r`, `naald_plat`, `naald_donker`, `dennenappel`, `twijgje`, `steentje`, `steentje_plat`, `kroos`, `kroos_groot`, `kiem`, `plantje`, `sla`, `kiem_klein`, `halm_l`, `halm_r`, `halm_plat`, `halm_licht`, `hooi_l`, `hooi_r`, `hooi_d`, `hooi_e`, `confetti_r`, `confetti_b`, `confetti_y`, `confetti_p`, `confetti_v`, `confetti_w`, `slinger_r`, `slinger_b`, `slinger_y`, `schelp_wit`, `wier`, `wier_kort`, `helm`, `helm_kort`, `halm_kort`, `halm_kort2`, `kras`, `blad_rood`, `blad_goud`, `blad_om`, `blad_groot`, `blad_groot_y`, `pluis`, `dor`, `dor_klein`, `kei_sneeuw`, `narcis`, `krokus`, `krokus_wit`, `tulp_rood`, `druifje`, `blaadje_roze`, `blaadje_wit`
 
 ## Voorwerpen
 
@@ -62,6 +62,8 @@ Per groep een vel `lijst/voorwerpen-<groep>.png`. Maat = voxels x (rechtsonder) 
 **hotel**: `klok` 11x11x3, `bloemen` 7x12x5, `bankje` 20x12x8, `bankjez` 8x12x20, `koffer` 8x9x4, `kapstok` 16x16x3, `poster_poot` 12x10x2, `poster_boom` 12x10x2, `voordeur` 14x28x3, `welkomsmat` 12x1x7, `voordeuromlijst` 28x40x1
 
 **hout**: `brug` 44x18x23, `steiger` 36x10x14, `roeiboot` 34x11x17, `wegwijzer` 19x33x19, `hek` 29x13x2, `bord` 18x20x4, `ton` 13x16x13, `emmer` 9x7x9, `krat` 12x9x10, `ladder` 2x40x11, `vissersstok` 5x27x16, `put` 27x36x21
+
+**jaargetijden**: `narcissen` 11x10x14, `druifjes` 10x7x11, `krokussen` 10x4x11, `heide` 11x7x10, `asterpol` 10x9x11, `bladerhoop` 23x10x23, `sneeuwpol` 10x9x10, `sneeuwhoop` 19x6x18, `dorre_zonnebloemen` 14x20x18, `bloemkrans` 34x7x34, `lentebak` 22x13x9, `bloesemkuip` 18x31x17, `bloesemboom` 31x43x30, `pompoenhoop` 21x11x22, `tulpenkisten` 14x8x10
 
 **kas**: `moesbak` 30x10x12, `moesbakz` 12x10x30, `moesinhoud` 29x4x10, `aardbeienbak` 34x12x11, `aardbeienbakz` 11x12x34, `potkast` 18x25x6, `potkastz` 6x25x18, `zaadkist` 12x13x11, `kruiwagen` 23x10x9, `gieter` 11x9x5, `hangplant` 5x15x8, `hangplantz` 8x15x5, `zonnebloem` 11x38x10, `pompoenen` 22x8x18, `kasluifel` 16x7x7, `kasluifelz` 7x7x16, `kaspot` 5x9x5
 

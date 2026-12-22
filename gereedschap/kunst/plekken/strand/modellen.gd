@@ -10,6 +10,9 @@ const Art := preload("res://kern/art.gd")
 const OOG := Color("#4A3F47")
 const LEUN := 0.10                     ## zo scheef (radialen) ligt het wrak, van de kijker af
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["inktvis", "meeuw", "krab", "vliegers", "leeg"]
+
 static func tabel() -> Dictionary:
 	return {"wrak": wrak, "inktvis": inktvis, "meeuw": meeuw, "krab": krab, "poel": poel, "poel_glans": poel_glans, "kasteel": kasteel,
 		"zonnebader": zonnebader, "walvis": walvis, "vuurtoren": vuurtoren, "grotmond": grotmond, "krabbord": krabbord, "helm": helm,

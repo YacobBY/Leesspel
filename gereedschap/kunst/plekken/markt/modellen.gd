@@ -12,6 +12,9 @@ const Rijden := preload("res://voorwerpen/rijden.gd")
 const OOG := Color("#4A3F47")
 const WIT: Array = Palet.WITHOUT
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["duif", "vlag", "slinger", "rook", "vlinder", "ballonnen", "molentje"]
+
 static func tabel() -> Dictionary:
 	return {"gevel": gevel, "luiken": luiken, "marktput": marktput, "haan": haan, "kraam": kraam, "kazen": kazen, "hoedenkar": hoedenkar,
 		"feestbord": feestbord, "gulzig": gulzig, "duif": duif, "vlag": vlag, "slinger": slinger, "rook": rook, "drup": drup,
@@ -250,6 +253,15 @@ static func marktput(p := {}) -> Array:
 		var d := Vector2(q["x"], q["z"]).length()
 		if q["y"] == 0: q["k"] = Palet.STEEN[2]
 		elif int(rad_to_deg(Vector2(q["x"], q["z"]).angle()) + 360) % 30 < 5 and d > 10.0: q["k"] = Palet.STEEN[2]
+	if p.get("tulpen", false):                              # lente (jaargetijden.gd): bloemen op de stoep rond de put
+		for i in 24:
+			var h := TAU * i / 24.0
+			var m := Vector2i(roundi(cos(h) * 12.0), roundi(sin(h) * 12.0))
+			var kl: Array = [Palet.ROOD, Palet.GEEL, Palet.ROZE, Palet.WITHOUT][i % 4]
+			Vorm.bx(v, m.x, 2, m.y, 1, 3 + i % 2, 1, Color("#578C63"))
+			Vorm.bx(v, m.x + 1, 2, m.y, 1, 2, 1, Color("#8ABF74"))
+			Vorm.bx(v, m.x, 5 + i % 2, m.y, 2, 2, 2, kl[2 if kl != Palet.WITHOUT else 0])
+			Vorm.bx(v, m.x, 7 + i % 2, m.y, 1, 1, 1, kl[1])
 	for x in range(-10, 11):
 		for z in range(-10, 11):
 			var d := Vector2(x, z).length()
@@ -381,7 +393,23 @@ static func kraam(p := {}) -> Array:
 			# een kaasje op het bord aan de voorkant
 			Vorm.bx(v, -9, 1, 5, 9, 7, 1, WIT[0])
 			_plat(v, ["....yy.", "..yyyyy", "yyyYyyy", "yYyyyYy"], -8, 2, 5, {"y": Palet.GEEL[2], "Y": Palet.GEEL[4]})
+	if p.get("tulpen", false): _lentekraam(v)
 	return _om(v, p)
+
+## Lente (jaargetijden.gd): een bak tulpen aan de toonbank en een slinger van bloemen langs het doek.
+static func _lentekraam(v: Array) -> void:
+	Vorm.bx(v, 1, 2, 5, 11, 3, 3, WIT[0])
+	Vorm.bx(v, 1, 2, 7, 11, 1, 1, WIT[2])
+	for i in 4:
+		var kl: Array = [Palet.ROOD, Palet.GEEL, Palet.ROZE, Palet.ROOD][i]
+		Vorm.bx(v, 2 + i * 3, 5, 6, 1, 3, 1, Color("#578C63"))
+		Vorm.bx(v, 1 + i * 3, 5, 7, 1, 2, 1, Color("#8ABF74"))
+		Vorm.bx(v, 2 + i * 3 - i % 2, 8 - i % 2, 6, 2, 2, 2, kl[2])
+		Vorm.bx(v, 2 + i * 3 - i % 2, 10 - i % 2, 6, 1, 1, 1, kl[0])
+	for i in 10:
+		var x := -15 + i * 3
+		Vorm.bx(v, x, 25 + i % 2, 7, 3, 1, 1, Color("#6FA76B"))
+		Vorm.bx(v, x, 25 + i % 2, 7, 2, 2, 1, [Palet.ROZE[1], WIT[0], Palet.ROZE[2], Palet.GEEL[1]][i % 4])
 
 static func _kaasje(v: Array, x: float, y: int, z: float, rij: Array) -> void:
 	Vorm.cil(v, x, y, z, 3.4, 3, rij[2])

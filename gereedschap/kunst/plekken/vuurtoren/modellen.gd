@@ -13,6 +13,9 @@ const GEEL: Array = Palet.GEEL
 const ROOD: Array = Palet.ROOD
 const BLAUW: Array = Palet.BLAUW
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["meeuw"]
+
 static func tabel() -> Dictionary:
 	return {"zuil": zuil, "lens": lens, "schijnsel": schijnsel, "deurblad": deurblad, "torenbord": torenbord, "kijker": kijker,
 		"laarzen": laarzen, "zeekist": zeekist, "hangmat": hangmat, "visbord": visbord, "visjes": visjes, "vaas": vaas, "bootje": bootje, "walvis": walvis, "meeuw": meeuw, "nest": nest}

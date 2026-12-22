@@ -11,7 +11,8 @@ extends Scherm
 ##       "tikbaar": ["modder"],                        # dingen van het verhaal: daar loop je eerst naartoe
 ##       "ongelezen": ["bord"],                        # borden die nog niet gelezen zijn: die glinsteren af en toe
 ##       "namen": {"modder": "de modder"},             # naamkaartje dat bij een tik even boven het ding staat
-##       "dicht": ["ladder"], "avond": false})         # uitgangen waar je blijft staan (een plek die er niet is, is vanzelf dicht)
+##       "dicht": ["ladder"], "avond": false,          # uitgangen waar je blijft staan (een plek die er niet is, is vanzelf dicht)
+##       "jaargetijde": "herfst", "weer": "buien", "leven": true})      # klein leven en weer: zie leven.gd en weer.gd; "leven": false = geen
 ##
 ## Een tik: op een klikgrapje -> meteen `getikt(id)` en het grapje; op een ding van het verhaal -> erheen lopen, dan `getikt(id)` (en
 ## zijn grapje, als het er een heeft); op een dier -> erheen, dan `dier_getikt(id)`; op een voorwerp -> erheen, het vliegt naar de tas
@@ -119,6 +120,7 @@ var _ballon: Ballon
 var _in_hand := ""
 var _spreker := ""                 ## het dier dat boven een blad uit moet komen
 var _til := 0.0                    ## eenheden die het toneel daarvoor omhoog is
+var _leven: Leven                  ## kleine beestjes en het weer (leven.gd); null = niet hier
 
 # ------------------------------------------------------------------ opbouwen
 
@@ -168,6 +170,7 @@ func begin(g: Dictionary) -> void:
 	_cam = _cam_doel
 	_zet_camera()
 	Geluid.sfeer(str(plek.get("geluid", "")))
+	_leven = Leven.leg(self)
 	if not Hoofd.rust and Verhaal.nu == null: _naambord()       # in een verhaal zegt het onderpaneel al waar je bent
 
 func _exit_tree() -> void:
@@ -641,6 +644,7 @@ func tik(p: Vector2) -> void:
 	if doel != "" and doel == _bezig and soort != "uitgang":
 		if _leider() != null: _leider().haast()
 		return
+	if _leven != null and _leven.tik(_naar_px(p), doel): return      # de vinger ligt echt op een beestje
 	match soort:
 		"ding": _tik_ding(id)
 		"dier": _tik_dier(id)
@@ -1241,7 +1245,7 @@ func _terug(d: Dictionary) -> void:
 			s.self_modulate.a = 0.0
 			create_tween().tween_property(s, "self_modulate:a", 1.0, 0.3)
 
-## Een ballonnetje bij een vlak op het beeld (kunstpixels). Gaat vanzelf weg.
+## Een ballonnetje bij een vlak op het beeld (kunstpixels). Gaat vanzelf weg, als ook een rustige lezer het uit heeft.
 func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	if _ballon != null: _ballon.queue_free()
 	var b := Ballon.maak(tekst, 0.5, false)
@@ -1265,7 +1269,7 @@ func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	b.boven = r.position.y - b.size.y - 12.0 < veilig().position.y + 4.0
 	b.position.y = r.end.y + 12.0 if b.boven else r.position.y - b.size.y - 12.0
 	b.modulate.a = 1.0
-	if not await _wacht(maxf(2200.0, tekst.length() * 95.0)) or not is_instance_valid(b): return
+	if not await _wacht(1500.0 + 1000.0 * tekst.split(" ").size()) or not is_instance_valid(b): return
 	b.queue_free()
 	if _ballon == b: _ballon = null
 
@@ -1366,7 +1370,8 @@ func _erbij(uit: Dictionary, id: String, r: Rect2) -> void:
 func stand() -> Dictionary:
 	var l := _leider()
 	return {"plek": plek.get("id", ""), "avond": avond, "loopt": _dieren.values().any(func(n: Node2D) -> bool: return n.loopt()),
-		"speler": [roundf(l.voxel.x), roundf(l.voxel.y)] if l != null else [], "ligt": _ligt.keys(), "grapjes": _speelt.keys()}
+		"speler": [roundf(l.voxel.x), roundf(l.voxel.y)] if l != null else [], "ligt": _ligt.keys(), "grapjes": _speelt.keys(),
+		"leven": _leven.stand() if _leven != null else {}}
 
 # ------------------------------------------------------------------ kleine dingen
 

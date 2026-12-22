@@ -14,6 +14,9 @@ const WIT: Array = Palet.WITHOUT
 const NAAF := 72                      ## zo hoog zit het midden van de wieken
 const EZEL := [Color("#B7AFBC"), Color("#9D94A6"), Color("#837A8F")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["wieken", "schaapwolk", "vlinder"]
+
 static func tabel() -> Dictionary:
 	return {"molen": molen, "wieken": wieken, "hooiwagen": hooiwagen, "slaapsteen": slaapsteen, "modder": modder, "muisdeur": muisdeur,
 		"windhaan": windhaan, "molshoop": molshoop, "molenslak": molenslak, "waslijntje": waslijntje, "schaapwolk": schaapwolk, "drijfwolk": drijfwolk,

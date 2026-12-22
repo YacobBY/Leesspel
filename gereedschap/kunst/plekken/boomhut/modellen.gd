@@ -11,6 +11,9 @@ const OOG := Color("#4A3F47")
 const TOUW := [Color("#EBD3A4"), Color("#D3B384"), Color("#B08F68")]
 const BAST := [Color("#C9A184"), Color("#B48A6C"), Color("#9C7459"), Color("#83604F"), Color("#6B4E45")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["vlag", "molentje", "uil", "vlieger_lach", "vlinder", "zwerm", "dwarrel"]
+
 static func tabel() -> Dictionary:
 	return {"huis_boot": huis_boot, "huisdeur": huisdeur, "oude_boom": oude_boom, "kruin": kruin, "blad_boven": blad_boven, "buurboom": buurboom, "hangbrug": hangbrug,
 		"touwleuning": touwleuning, "touwladder": touwladder, "vlag": vlag, "pijp": pijp, "molentje": molentje, "uil": uil, "vlieger_lach": vlieger_lach,
@@ -655,9 +658,19 @@ static func bloembak(p := {}):
 	var scheef: int = [0, 2, -2, 0, 0, 0][k]
 	for i in 5:
 		if i == 2 and k > 2: continue                       # die staat nu op zijn helm
-		_tulp(voor if i == 4 else v, [-7, -4, 0, 4, 7][i], [3, 2, 4, 2, 4][i], [6, 9, 7, 8, 5][i], scheef, [Palet.ROZE, Palet.GEEL, Palet.ROOD, Palet.LILA, Palet.GEEL][i])
+		if p.has("plant"): _bol_plant(voor if i == 4 else v, [-6, -4, 0, 4, 6][i] + scheef / 2, [3, 2, 4, 2, 4][i], p.plant, i)
+		else: _tulp(voor if i == 4 else v, [-7, -4, 0, 4, 7][i], [3, 2, 4, 2, 4][i], [6, 9, 7, 8, 5][i], scheef, [Palet.ROZE, Palet.GEEL, Palet.ROOD, Palet.LILA, Palet.GEEL][i])
 	if k < 3: return v + voor
 	return _erin(v, _mol(k - 3), -7, 0, voor)
+
+## In plaats van een tulp (jaargetijden.gd): een bolletje asters in de herfst, hulst met bessen in de winter.
+static func _bol_plant(v: Array, x: int, z: int, plant: String, i: int) -> void:
+	var n := v.size()
+	Vorm.ell(v, x, 7 + i % 2, z, 2.9, 2.9, 2.9, Color("#5E8F72"), {"e": 2.2, "ymin": 5})
+	for q in v.slice(n):
+		var w := Ruis.heel(q["x"] * 3 + q["y"], q["z"] * 5 - q["y"], i)
+		if plant == "aster" and w % 5 < 3: q["k"] = [Palet.HERFST[2], Palet.LILA[2], Palet.ROOD[2]][i % 3] if w % 5 else Palet.GEEL[1]
+		elif plant == "hulst": q["k"] = Palet.ROOD[2] if w % 6 == 0 else [Color("#4F8068"), Color("#5E9474"), Color("#46735F")][w % 3]
 
 static func _tulp(v: Array, x: int, z: int, hoog: int, scheef: int, kl: Array) -> void:
 	for j in hoog: v.append({"x": x + roundi(float(scheef * j) / hoog), "y": 5 + j, "z": z, "k": Palet.GRAS[4]})

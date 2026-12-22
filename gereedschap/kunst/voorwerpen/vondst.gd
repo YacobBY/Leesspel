@@ -12,6 +12,9 @@ const PAPIER := [Color("#FFFDF6"), Color("#F9EAD2"), Color("#E6D3B8"), Color("#C
 const GLAS := Color("#C2E9EE")
 const INKT := Color("#5B4A55")
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["ballon", "vlieger"]
+
 static func tabel() -> Dictionary:
 	return {"taart": taart, "taart_hap": func(_p := {}): return taart({"hap": true}), "taartpunt": taartpunt, "leeg_bord": leeg_bord, "koek": koek,
 		"brood": brood, "appel": appel, "wortel": wortel, "honingpot": honingpot, "kaas": kaas, "chocomunt": chocomunt, "vergrootglas": vergrootglas,

@@ -14,6 +14,9 @@ const MEEL := Color("#FFFDF6")
 const STANDEN := 9               ## zoveel beeldjes voor drie tanden
 const HART := 50                 ## zo hoog zit het midden van het grote rad
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["uil"]
+
 static func tabel() -> Dictionary:
 	return {"raderen": raderen, "steenbak": steenbak, "takel": takel, "radenbord": radenbord, "uil": uil,
 		"klompen": klompen, "vliering": vliering, "kaas": kaas, "zak": zak, "schoof": schoof, "deurblad": deurblad, "lantaarn_haak": lantaarn_haak,

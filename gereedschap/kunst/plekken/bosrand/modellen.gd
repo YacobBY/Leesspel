@@ -21,6 +21,9 @@ const K := {
 	"L": Palet.LICHT, "l": Palet.LICHT_D, "u": Color("#A9763F"), "U": Color("#7A5B45"), "j": Color("#D0A87A"), "J": Color("#B98F62"),
 }
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["rook", "specht", "eekhoorn", "stof", "vuurvlieg", "vlieger", "bij"]
+
 static func tabel() -> Dictionary:
 	return {"reus": reus, "ladder": ladder, "wijzer": wijzer, "holen": holen, "deur": deur, "wortels": wortels, "pijp": pijp, "rook": rook,
 		"specht": specht, "eekhoorn": eekhoorn, "raam": raam, "paddohuis": paddohuis, "paddo_klein": paddo_klein, "stof": stof, "vuurvlieg": vuurvlieg, "vlieger": vlieger, "bij": bij, "varens": varens, "vingerhoed": vingerhoed}

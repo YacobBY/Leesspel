@@ -12,6 +12,9 @@ const INKT := Color("#5B4A55")
 const OOG := Color("#4A3F47")
 const HONING := [Color("#FFE6A4"), Color("#FBD673"), Color("#F2BC58"), Color("#E09F48"), Color("#C07F42")]
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["koor", "zwerm", "bijtje", "rook", "mol", "vlinder"]
+
 static func tabel() -> Dictionary:
 	return {"huisje": huisje, "toren": toren, "deurtje": deurtje, "koor": koor, "was": was, "stapelmuur": stapelmuur, "oude_korf": oude_korf,
 		"zwerm": zwerm, "bijtje": bijtje, "oude_boom": oude_boom, "schommel": schommel, "valappel": valappel, "kraam": kraam, "vat": vat, "rook": rook,

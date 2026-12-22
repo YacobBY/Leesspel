@@ -16,6 +16,7 @@ const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 
 const B := 270
 const H := 465
@@ -133,9 +134,14 @@ static func dal() -> Image:
 				var d := _ver_van(w, bk[0], false)
 				if bk[0] == beek2: d = minf(d, (Vector2((w.x - 124) / 15.0, (w.y - 154) / 8.0).length() - 1.0) * 9.0 + 2.6)
 				if d < bk[1] + 1.2 and _ver_van(w, zee) > 0.0: img.set_pixel(x, y, Palet.ZAND[2] if d > bk[1] else (Palet.WATER[3] if d > 1.2 else Palet.WATER[2]))
+	var zomer := img
+	if Jaar.nu != "":
+		zomer = img.duplicate()                                 # hieraan ziet _stempels() waar bos en wei is
+		for y in H: for x in B: img.set_pixel(x, y, Jaar.kaartgrond(x, y, img.get_pixel(x, y)))
+		_paden(zomer)
 	_paden(img)
 	_bruggen(img)
-	_stempels(img)
+	_stempels(img, zomer)
 	_papier(img)
 	return img
 
@@ -157,6 +163,7 @@ static func _land(x: int, y: int, g: float) -> Color:
 	return Palet.GRAS[1] if u > 0.56 else (Palet.GRAS[2] if u > 0.3 else Palet.WEI[2])
 
 static func _streep(img: Image, lijn: PackedVector2Array, dik: float, k: Color, over := []) -> void:
+	if Jaar.nu != "": k = Jaar.kaartpad(k)
 	for i in lijn.size() - 1:
 		var n := maxi(1, int(lijn[i].distance_to(lijn[i + 1]) * 2.0))
 		for j in n + 1:
@@ -218,7 +225,7 @@ static func _bruggen(img: Image) -> void:
 		t.st([[2, 13.6], [22, 13.6]], 2.0, Palet.HOUT, {"toon": 4})
 		_plak(img, t.klaar(), q[0] - 12, q[1] - 9)
 
-static func _stempels(img: Image) -> void:
+static func _stempels(img: Image, land: Image) -> void:
 	var lijst: Array = []            # [rij van de voet, plaatje, x, y]
 	var bezet: Array = []
 	for id: String in PLEKKEN:
@@ -244,7 +251,7 @@ static func _stempels(img: Image) -> void:
 	var staan: Array = []
 	for i in 900:
 		var p := Vector2(12 + Ruis.punt(i, 1, 40) * (B - 24), 36 + Ruis.punt(i, 2, 40) * (H - 60))
-		var k := img.get_pixelv(Vector2i(p))
+		var k := land.get_pixelv(Vector2i(p))
 		var in_bos := k == Palet.GRAS[3] or k == Palet.GRAS[4]
 		var hoog := k == Palet.ROTS[0] or k == Palet.ROTS[1] or k == Palet.ROTS[2] or k == Palet.SNEEUW[2]
 		var wei := k == Palet.GRAS[1] or k == Palet.GRAS[2] or k == Palet.WEI[2] or k == Palet.WEI[3]
@@ -355,7 +362,8 @@ static func wolk(i: int) -> Image:
 		# bolle schaduw onder en links, per bol
 		var beste := 9.0
 		for q in b: beste = minf(beste, Vector2((x - q[0] - 2.5) / q[2], (y - q[1] + 3.5) / q[3]).length())
-		return Palet.SNEEUW[0] if beste < 0.78 else (Palet.SNEEUW[2] if beste < 1.0 else Palet.LILA[0].lerp(Palet.LILA[1], 0.35)))
+		var k: Color = Palet.SNEEUW[0] if beste < 0.78 else (Palet.SNEEUW[2] if beste < 1.0 else Palet.LILA[0].lerp(Palet.LILA[1], 0.35))
+		return k if Jaar.nu != "winter" else k.lerp(Color("#A9B3DA"), 0.38))       # witte wolkjes zie je niet boven een wit dal
 	return t.klaar()
 
 static func wolk_weg(i: int) -> Image:

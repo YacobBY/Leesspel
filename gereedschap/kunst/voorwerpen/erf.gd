@@ -12,6 +12,9 @@ const PROEF := [["hekpoort", {"beeld": 2}], ["muurtje", {"ruine": true, "hoog": 
 const HOUT: Array = Palet.HOUT
 const INKT := Color("#5B4A55")
 
+## Leeft, vliegt of geeft licht: daar blijft in de winter geen sneeuw op liggen.
+const LEVEND := ["vlaggenmast"]
+
 static func tabel() -> Dictionary:
 	return {"hekpoort": hekpoort, "muurtje": muurtje, "trap": trap, "brievenbus": brievenbus, "waslijn": waslijn, "fontein": fontein,
 		"vogelhuisje": vogelhuisje, "bijenkast": bijenkast, "bijenkorf": bijenkorf, "vogelverschrikker": vogelverschrikker, "hooibaal": hooibaal,
