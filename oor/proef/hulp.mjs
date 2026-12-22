@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Gereedschap voor de proeven: een servertje, geluid in elkaar zetten, en de browser met de nepmicrofoon.
-import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path';
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 
 export const PROEF = path.dirname(fileURLToPath(import.meta.url)), OOR = path.dirname(PROEF);
@@ -60,8 +60,7 @@ export function serveer(o = {}, poort = 0) {
 }
 
 // ------------------------------------------------------------------ de browser
-const PLAYWRIGHT = [process.env.PLAYWRIGHT_PAD, (process.env.HOME + '/.cache/leesspel/playwright'), path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
-  .find((p) => p && fs.existsSync(p)) || 'playwright';
+const { PLAYWRIGHT } = createRequire(import.meta.url)('../../gereedschap/instellingen.js');
 export async function browser({ wav, mag = true, apparaat = true, profiel }) {
   let pw;
   try { pw = createRequire(import.meta.url)(PLAYWRIGHT); }

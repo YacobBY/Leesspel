@@ -40,7 +40,7 @@
   {"id":"was","ding":"was","geluid":"bij","zin":"Hé, dat is mijn trui!","doet":[{"beeld":"was#1","ms":900},{"beeld":"was#2","ms":500},{"geluid":"plop"},{"beeld":"was#3","ms":300},{"beeld":"was#4","ms":260},{"beeld":"was#3","ms":300},{"beeld":"was#4","ms":260},{"deeltjes":"ster"},{"beeld":"was#3","ms":500},{"beeld":"was#0","ms":100}]},
   {"id":"vat","ding":"vat","geluid":"druppel","doet":[{"beeld":"vat#1","ms":500},{"beeld":"vat#2","ms":500},{"beeld":"vat#3","ms":500},{"beeld":"vat#4","ms":700},{"geluid":"boing"},{"beeld":"vat#5","ms":700},{"geluid":"plof"},{"beeld":"vat#6","ms":160},{"schud":1},{"beeld":"vat#7","ms":900},{"beeld":"vat#0","ms":100}]},
   {"id":"appel","ding":"appel","vlak":[172,58,92,74],"geluid":"blaadjes","doet":[{"schud":2},{"deeltjes":"blad"},{"beeld":"appel#1","ms":110},{"beeld":"appel#2","ms":90},{"beeld":"appel#3","ms":60},{"geluid":"stuiter"},{"beeld":"appel#4","ms":130},{"beeld":"appel#3","ms":500},{"beeld":"appel#5","ms":350},{"beeld":"appel#6","ms":450},{"geluid":"hee"},{"beeld":"appel#7","ms":1000},{"beeld":"appel#6","ms":150},{"beeld":"appel#5","ms":200},{"beeld":"appel#0","ms":100}]},
-  {"id":"mol","ding":"mol","geluid":"grind","zin":"Zijn de bijen al weg?","doet":[{"beeld":"mol#1","ms":200},{"beeld":"mol#0","ms":150},{"beeld":"mol#1","ms":200},{"beeld":"mol#2","ms":450},{"beeld":"mol#3","ms":900},{"beeld":"mol#4","ms":700},{"geluid":"oei"},{"beeld":"mol#5","ms":400},{"beeld":"mol#2","ms":120},{"beeld":"mol#0","ms":100}],"derde_zin":"Zit er iets op mijn hoed?","derde":[{"beeld":"mol#1","ms":200},{"beeld":"mol#2","ms":400},{"beeld":"mol#3","ms":500},{"geluid":"bij"},{"beeld":"mol#6","ms":1100},{"beeld":"mol#7","ms":180},{"beeld":"mol#6","ms":180},{"beeld":"mol#7","ms":180},{"geluid":"giechel"},{"beeld":"mol#6","ms":900},{"beeld":"mol#2","ms":120},{"geluid":"poef"},{"deeltjes":"stof"},{"beeld":"mol#0","ms":100}]}
+  {"id":"mol","ding":"mol","geluid":"grind","zin":"Hoor jij ook steeds gezoem?","doet":[{"beeld":"mol#1","ms":200},{"beeld":"mol#0","ms":150},{"beeld":"mol#1","ms":200},{"beeld":"mol#2","ms":450},{"beeld":"mol#3","ms":900},{"beeld":"mol#4","ms":700},{"geluid":"oei"},{"beeld":"mol#5","ms":400},{"beeld":"mol#2","ms":120},{"beeld":"mol#0","ms":100}],"derde_zin":"Zit er iets op mijn hoed?","derde":[{"beeld":"mol#1","ms":200},{"beeld":"mol#2","ms":400},{"beeld":"mol#3","ms":500},{"geluid":"bij"},{"beeld":"mol#6","ms":1100},{"beeld":"mol#7","ms":180},{"beeld":"mol#6","ms":180},{"beeld":"mol#7","ms":180},{"geluid":"giechel"},{"beeld":"mol#6","ms":900},{"beeld":"mol#2","ms":120},{"geluid":"poef"},{"deeltjes":"stof"},{"beeld":"mol#0","ms":100}]}
  ],
  "verstop":[
   {"id":"bij_muur","x":52,"z":68,"y":0,"achter":""},
@@ -50,5 +50,5 @@
   {"id":"bij_molshoop","x":117,"z":121,"y":0,"achter":""},
   {"id":"holle_boom","x":76,"z":23,"y":12,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[103,132,36],[57,247,38]]}
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[103,132,36],[57,247,38]]}
 }

@@ -50,7 +50,7 @@
   {"id":"vast_25","plaat":"bloempol~25","x":66.0,"z":142.0,"y":0,"d":0,"ver":false,"beeld":["bloempol~25"],"ms":0,"lus":false}
  ],
  "grapjes":[
-  {"id":"eend","ding":"eend","geluid":"kwak","zin":"Kwak! Ik zoek een visje.","doet":[{"beeld":"eend#1","ms":350},{"geluid":"plons"},{"beeld":"eend#2","ms":700},{"deeltjes":"druppel"},{"beeld":"eend#3","ms":200},{"schud":2},{"beeld":"eend#0","ms":100}],"derde":[{"geluid":"plons"},{"beeld":"eend#2","ms":1100},{"geluid":"plop"},{"deeltjes":"druppel"},{"beeld":"eend#4","ms":900},{"geluid":"kwak"},{"beeld":"eend#5","ms":450},{"beeld":"eend#4","ms":900},{"beeld":"eend#2","ms":500},{"beeld":"eend#0","ms":100}]},
+  {"id":"eend","ding":"eend","geluid":"kwak","zin":"Kwak! Ik duik zo graag.","doet":[{"beeld":"eend#1","ms":350},{"geluid":"plons"},{"beeld":"eend#2","ms":700},{"deeltjes":"druppel"},{"beeld":"eend#3","ms":200},{"schud":2},{"beeld":"eend#0","ms":100}],"derde":[{"geluid":"plons"},{"beeld":"eend#2","ms":1100},{"geluid":"plop"},{"deeltjes":"druppel"},{"beeld":"eend#4","ms":900},{"geluid":"kwak"},{"beeld":"eend#5","ms":450},{"beeld":"eend#4","ms":900},{"beeld":"eend#2","ms":500},{"beeld":"eend#0","ms":100}]},
   {"id":"kikker","ding":"kikker","geluid":"kwaak","doet":[{"beeld":"kikker#1","ms":160},{"beeld":"kikker#2","ms":420},{"beeld":"kikker#0","ms":120},{"beeld":"kikker#3","ms":200},{"hop":14},{"deeltjes":"druppel"},{"beeld":"kikker#0","ms":100}],"derde":[{"beeld":"kikker#1","ms":250},{"geluid":"tring"},{"beeld":"kikker#4","ms":700},{"geluid":"kwaak"},{"beeld":"kikker#5","ms":500},{"deeltjes":"noot","aantal":4},{"beeld":"kikker#4","ms":200},{"geluid":"kwaak"},{"beeld":"kikker#5","ms":500},{"beeld":"kikker#4","ms":700},{"beeld":"kikker#0","ms":100}]},
   {"id":"vis","ding":"vis","vlak":[146,176,38,34],"geluid":"plons","doet":[{"beeld":"vis#1","ms":110},{"beeld":"vis#2","ms":110},{"beeld":"vis#3","ms":130},{"beeld":"vis#4","ms":110},{"beeld":"vis#5","ms":110},{"geluid":"plons"},{"beeld":"vis#6","ms":260},{"deeltjes":"druppel"},{"beeld":"vis#0","ms":100}]},
   {"id":"bootje","ding":"bootje","geluid":"gaap","zin":"Stil, ik slaap hier!","doet":[{"schud":2},{"beeld":"bootje#1","ms":400},{"beeld":"bootje#2","ms":500},{"beeld":"bootje#3","ms":900},{"beeld":"bootje#2","ms":250},{"beeld":"bootje#1","ms":250},{"beeld":"bootje#0","ms":100}]},
@@ -65,5 +65,5 @@
   {"id":"bij_riet","x":76,"z":100,"y":0,"achter":"riet_voor"},
   {"id":"pad_links","x":80,"z":122,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[215,190,70],[215,256,60]]}
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[215,190,70],[215,256,60]]}
 }

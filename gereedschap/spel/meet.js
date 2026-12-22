@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // MEET het spel: laadtijd, beelden per seconde bij stilstaan, lopen en luisteren, tijd per plekwissel, geheugen, en hoe groot alles is.
-//   gereedschap/spel/export.sh debug tmp/x/web && node gereedschap/spel/meet.js --map tmp/x/web
+//   gereedschap/spel/export.sh debug tmp/x/web && node gereedschap/spel/meet.js --map tmp/x/web         (in een gewone export alleen het laden: die laat zich niet van plek sturen)
 //   node gereedschap/spel/meet.js --map tmp/x/web --cpu 4               een telefoon: de processor vier keer zo traag
 //   node gereedschap/spel/meet.js --map tmp/x/web --oor echt --wav a.wav   met het echte oor erbij (tekenen en luisteren tegelijk)
 // Opties:  --browser chromium|webkit (webkit = Safari; dan alleen --oor nep of geen)   --gl auto|soft|gpu   --toestel telefoon|...   --zichtbaar
+//          --verhaal aflevering2 (haar plekken, in haar jaargetijde, met haar pakketten; gewoonlijk aflevering 1 vanaf het allereerste begin)
 //          --rem 1100000 (een lijn van 9 Mbit/s)   --scherp 2 (minder pixels)   --wissels 30   --uit meting.json   --foto map   --keer 1
 // Op de MacBook (echte grafische kaart, ARM):  gereedschap/spel/meet.js --mac [zelfde opties] zet deze map en de export daar neer, meet daar
 //          en toont hier de uitkomst. Alleen wat veranderd is gaat over de lijn.
@@ -12,9 +13,10 @@
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), zlib = require('zlib');
 const { execFileSync, spawnSync } = require('child_process');
-const { start, wacht, uitPakket, opMac } = require('./besturing.js');
+const { start, wacht, uitPakket, naarVerhaal, opMac } = require('./besturing.js');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; }, vlag = (n) => argv.includes('--' + n);
 const MB = 1024 * 1024;
+class Gewoon extends Error {}
 
 const lees = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
 /** Wat alle processen van deze browser samen echt gebruiken (gedeeld geheugen naar rato), in MB per soort. */
@@ -62,12 +64,12 @@ function maten(map) {
 
 (async () => {
   if (vlag('mac')) return opMac('meet.js', argv);
-  const map = path.resolve(opt('map', path.join(__dirname, '../../tmp/spel/debug'))), oor = opt('oor', 'nep'), browser = opt('browser', 'chromium'), foto = opt('foto');
+  const map = path.resolve(opt('map', path.join(__dirname, '../../tmp/spel/debug'))), oor = opt('oor', 'nep'), browser = opt('browser', 'chromium'), foto = opt('foto'), verhaal = opt('verhaal', 'aflevering1');
   if (foto) fs.mkdirSync(foto, { recursive: true });
-  const m = { machine: `${os.hostname()} ${os.cpus()[0].model} (${os.cpus().length})`, browser, cpu: +opt('cpu', 1), oor, map, datum: new Date().toISOString().slice(0, 16), belasting: os.loadavg()[0].toFixed(1) };
+  const m = { machine: `${os.hostname()} ${os.cpus()[0].model} (${os.cpus().length})`, browser, cpu: +opt('cpu', 1), oor, verhaal, map, datum: new Date().toISOString().slice(0, 16), belasting: os.loadavg()[0].toFixed(1) };
   m.maten = maten(map);
   const gehaald = new Set(); let bytes = 0, beeld = 0;       // beeld = alles voor het eerste beeld: zonder het oor en zonder de pakketten, die komen daarna, en elk bestand een keer (sw.js haalt de kleine nog eens, voor zijn kast)
-  const spel = await start({ map, oor, wav: opt('wav'), browser, toestel: opt('toestel'), gl: opt('gl'), cpu: +opt('cpu', 1), rem: +opt('rem', 0), gzip: true, kas: 600, zichtbaar: vlag('zichtbaar'), vraag: { stil: 1, lot: 'dader:knol', ...(opt('scherp') ? { scherp: opt('scherp') } : {}) },
+  const spel = await start({ map, oor, wav: opt('wav'), browser, toestel: opt('toestel'), gl: opt('gl'), cpu: +opt('cpu', 1), rem: +opt('rem', 0), gzip: true, kas: 600, zichtbaar: vlag('zichtbaar'), vraag: { stil: 1, ...(verhaal === 'aflevering1' ? { lot: 'dader:knol' } : { verhaal, klaar: 'aflevering1' }), ...(opt('scherp') ? { scherp: opt('scherp') } : {}) },
     serverlog: (r) => { bytes += r.bytes; if (!/\/oor\/|\.pck\.gz/.test(r.naam) && !gehaald.has(r.naam)) { gehaald.add(r.naam); beeld += r.bytes; } } });
   const { page } = spel, klok = async (f) => { const t = Date.now(); await f(); return Date.now() - t; };
   const kiek = (n) => foto && spel.foto(path.join(foto, n + '.png'));
@@ -95,11 +97,12 @@ function maten(map) {
     // van de titel naar de eerste plek, zoals een kind het doet
     const t0 = Date.now();
     let kiezen = 0;
+    if (verhaal !== 'aflevering1') await naarVerhaal(spel, verhaal, { lees: async (s) => (s.fase === 'tikken' ? spel.tik('zin1') : oor === 'nep' ? spel.lees(1) : spel.terug()) });
+    else {
     const eerst = (s) => s.blad === 'luister' || s.blad === 'kiesdier' || ((s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt);
-    await spel.tik((await spel.stand()).knoppen.speel ? 'speel' : 'nieuw');
-    let s1 = await spel.tot(eerst, 20000, 'luister, kiesdier of de eerste plek');
-    if (s1.blad === 'luister') { m.laden['titel tot luister ms'] = Date.now() - t0; await wacht(600); await kiek('luister'); await spel.tik('luister'); s1 = await spel.tot((s) => s.blad !== 'luister' && eerst(s), 20000, 'kiesdier na luister'); }
-    if (s1.blad === 'kiesdier') { m.laden['titel tot kiesdier ms'] = Date.now() - t0; await wacht(600); await kiek('kiesdier'); kiezen = Date.now(); await spel.tik(Object.keys((await spel.stand()).knoppen).find((k) => /^dier_/.test(k)) || 'dicht'); }
+    let s1 = await spel.tikTot('speel', eerst, 20000, 'luister, kiesdier of de eerste plek');
+    if (s1.blad === 'luister') { m.laden['titel tot luister ms'] = Date.now() - t0; await wacht(600); await kiek('luister'); s1 = await spel.tikTot('luister', (s) => s.blad !== 'luister' && eerst(s), 20000, 'kiesdier na luister'); }
+    if (s1.blad === 'kiesdier') { m.laden['titel tot kiesdier ms'] = Date.now() - t0; await wacht(600); await kiek('kiesdier'); kiezen = Date.now(); await spel.tikTot('dier_hond', (s) => s.scherm !== 'titel', 20000, 'na het dier'); }
     const s2 = await spel.tot((s) => (s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt, 20000, 'de film of de eerste plek');
     if (s2.scherm === 'intro') {                                             // de film helemaal uitkijken, en dan de naam van het verhaal
       m.laden['tot de film ms'] = Date.now() - (kiezen || t0);
@@ -111,17 +114,27 @@ function maten(map) {
       kiezen = Date.now();
       if (s3.fase === 'tikken') await spel.tik('zin1'); else if (oor === 'nep') { await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); await spel.lees(1); } else await spel.terug();          // zonder opname van deze zin: de terugknop gaat door naar de markt
     }
+    }
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt, 20000, 'de eerste plek');
     m.laden['tot de eerste plek ms'] = Date.now() - (kiezen || t0);
 
     // wisselen: de wereld zelf, zonder het verhaal erbij (de debugknop `ga`)
-    const plekken = [...uitPakket(map).keys()].map((n) => n.match(/^plekken\/(\w+)\/plek\.json$/)?.[1]).filter(Boolean).sort();
+    const pck = uitPakket(map, 'p-'), afl = JSON.parse(pck.get(`verhaal/${verhaal}/aflevering.json`)()).wereld, plekken = [...new Set([...afl.plekken, ...(afl.uitstapjes || [])])].sort();
     const ga = (plek) => page.evaluate((p) => new Promise((ok, mis) => {
       const t = performance.now(); window.LeesBrug.meld('ga', { naam: 'wereld', gegevens: { plek: p, dieren: [{ id: 'gast', plaat: 'kangoeroe@bakker' }] } });
-      requestAnimationFrame(function k() { let s; try { s = window.LeesBrug.stand(); } catch { s = {}; } if (s.plek === p && !s.wisselt && !s.blad) ok(performance.now() - t); else if (performance.now() - t > 20000) mis(new Error('plek ' + p + ' komt niet')); else requestAnimationFrame(k); });
+      requestAnimationFrame(function k() { let s; try { s = window.LeesBrug.stand(); } catch { s = {}; } if (s.plek === p && !s.wisselt && !s.blad) ok(performance.now() - t); else if (performance.now() - t > 20000) mis(new Error(`plek ${p} komt niet; er staat ${s.scherm} ${s.plek || ''} ${s.blad || ''}${s.wisselt ? ', wisselt' : ''}`)); else requestAnimationFrame(k); });
     }), plek);
-    await page.evaluate(() => window.LeesBrug.meld('terug'));               // een gesprek dat al begonnen was weg
-    await wacht(300);
+    // Eerst het verhaal echt uit, anders legt het midden in een wissel een gesprek over de plek. Op de titel is het gestopt.
+    for (let i = 0; ; i++) {
+      const s = await spel.stand();
+      if (s?.scherm === 'titel' && !s.blad && !s.wisselt) break;
+      if (i > 40) throw new Error(`het verhaal gaat niet dicht; er staat ${s?.scherm} ${s?.blad}`);
+      if (s && !s.wisselt) await spel.meld('terug');
+      await wacht(300);
+    }
+    // Een gewone export doet niets met `ga` (daar liep dit vroeger vast: "plek bakkerij komt niet"); een debug-export haalt er eerst een pakket met losse dieren bij op.
+    await spel.meld('ga', { naam: 'wereld', gegevens: { plek: plekken.at(-1) } });
+    if (!await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt, 30000, 'de wereld').catch(() => null)) throw new Gewoon();
     const tijden = [], n = +opt('wissels', 30);
     for (let i = 0; i < n; i++) { tijden.push(await ga(plekken[i % plekken.length])); if (i === 2) { await wacht(500); m.geheugen['na drie plekken'] = await geheugen(spel); } await wacht(120); }
     const op = [...tijden].sort((a, b) => a - b);
@@ -143,7 +156,7 @@ function maten(map) {
       m['beeld ms'].luisteren = await beelden(spel, oor === 'nep' ? 5000 : 8000, async () => { if (oor === 'nep') await spel.lees(2, 1).catch(() => {}); await wacht(200); await open().catch(() => {}); });
       m.geheugen['na het luisteren'] = await geheugen(spel);
     }
-  } catch (e) { reden = e.message.split('\n')[0]; await kiek('fout')?.catch(() => {}); }
+  } catch (e) { if (e instanceof Gewoon) m['plekken en beeldtijd'] = 'niet gemeten: dit is geen debug-export'; else reden = e.message.split('\n')[0]; await kiek('fout')?.catch(() => {}); }
   m.fouten = [...new Set(spel.fouten)].filter((f) => !/^\s|^WARNING/.test(f)); if (reden) m.fouten.push(reden);
   await Promise.race([spel.sluit(), wacht(4000)]);
 
@@ -160,6 +173,6 @@ function maten(map) {
   console.log(kop); console.log('groot (MB)', m.maten); console.log('laden', laden); console.log('plekwissel (ms)', p); console.log('beeldtijd (ms)'); console.table(b); console.log('geheugen (MB)'); console.table(g);
   for (const r of grens) console.log(`${r[0].padEnd(8)} ${r[1].padEnd(28)} ${r[2].padEnd(12)} ${r[3]}`);
   if (opt('uit')) fs.writeFileSync(opt('uit'), JSON.stringify({ ...m, grenzen: grens }, null, 1));
-  console.log(m.fouten.length ? `MEET FOUT: ${m.fouten[0]}` : `MEET KLAAR: ${grens.filter((r) => r[0] !== 'goed').length} grenzen overschreden`);
+  console.log(m.fouten.length ? `MEET FOUT: ${m.fouten[0]}` : `MEET KLAAR: ${grens.filter((r) => r[0] !== 'goed').length} grenzen overschreden${m['plekken en beeldtijd'] ? '; plekken en beeldtijd ' + m['plekken en beeldtijd'] : ''}`);
   process.exit(m.fouten.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });

@@ -107,7 +107,7 @@ func bouw() -> void:
 	for wie in ["knol", "dommel", "bol"]: beeldje("modder_" + wie, "modder", {"wie": wie})
 	# --- wie hier woont
 	q = g(136, 232)
-	zet("meelzakken", q[0], q[1])
+	ding("meelzakken", "meelzakken", q[0], q[1])                       # graan, geen meel: Komma zegt het bij een tik
 	ding("muisdeur", "muisdeur", m[0], m[1] + 16, 6, {"p": {"draai": 3}, "lus": false, "blok": false})
 	ding("was", "waslijntje", m[0], m[1] + 20, 4, {"als": "was", "y": 24, "lus": false, "blok": false, "schaduw": false})
 	ding("windhaan", "windhaan", m[0], m[1], 6, {"y": 83, "d": 0.5, "lus": false})

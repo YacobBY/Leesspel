@@ -2,8 +2,8 @@
 # De kleren: bakken naar spel/beeld en ernaar kijken. Wat er is staat in lijst.gd, hoe het eruitziet in stukken.gd. Zie LEESMIJ.md.
 #   kleren.sh bak [stuk ...]      bakt alles, of alleen deze stukken (de blote dieren alleen bij alles, of met BLOOT=ja)
 #   kleren.sh kijk <uit.png> <kleur> <dier,...> <houding/richting,...> <stuk[+stuk],...> [schaal] [kolommen]     bakt niets, laat alleen zien
-# Alles: 10 minuten rekenen op 1 draad, dus met 28 tegelijk een halve minuut. KLEREN_OP=<ssh-naam> draait het op een andere machine met godot, rsync en xargs
-# (neem daar eerst een cshare-claim); KLEREN_TEGELIJK is hoeveel er naast elkaar mogen (hier 6, daar 28).
+# Alles: 10 minuten rekenen op 1 draad, dus met 28 tegelijk een halve minuut. KLEREN_OP=<ssh-naam> draait het op een andere machine met godot, rsync en xargs;
+# KLEREN_TEGELIJK is hoeveel er naast elkaar mogen (hier 6, daar 28).
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; KUNST="$(dirname "$HIER")"; WORTEL="$(cd "$KUNST/../.." && pwd)"
 [ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 2; }

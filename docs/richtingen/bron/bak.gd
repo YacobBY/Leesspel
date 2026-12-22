@@ -1,9 +1,9 @@
 extends SceneTree
-# Kladscript: bakt een rij platen uit het rekenspel in beide stijlen naar tmp/platen.
+# Kladscript: bakt een rij platen uit het rekenspel in beide stijlen naar de map in PLATEN_UIT.
 func _initialize() -> void:
 	await process_frame
 	var art = root.get_node("Art")
-	var uit := "/home/pc/Documents/xnw/leesspel/tmp/platen/"
+	var uit := OS.get_environment("PLATEN_UIT").path_join("")
 	var namen := ["boom","bakoven","kar","lantaarn","bloemstruik","hekx","hekz","souvenirkraam","hoedenkraam","bankje","pol0","pol1","pol2","pol3","koekbord","pompoenen","zonnebloem","luifel","bloembak","bloemen","mand","kist","winkelbord","rozenboog","parasol","keukenkar","bakplaat","plant","poort","kruiwagen","zak"]
 	for stijl in ["voxel", "pixel"]:
 		art.zet_stijl(stijl)

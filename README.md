@@ -2,7 +2,7 @@
 
 Een leesspel voor eind groep 4 waarin het kind zelf hardop voorleest en het
 spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
-(Dierenhotel Kwispelsteeg, `../rkn`, github.com/YacobBY/Rekenspel), maar een
+(Dierenhotel Kwispelsteeg, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
 **Stand 2026-12-22: aflevering 1, "De wind is weg", is af en te spelen op

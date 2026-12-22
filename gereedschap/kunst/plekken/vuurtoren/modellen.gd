@@ -252,9 +252,9 @@ static func kijker(p := {}) -> Art.Plaat:
 	d.ei(o.x + 0.6, o.y - 20.6, 1.6, 1.4, GEEL[2])
 	return d.plaat(int(o.x), int(o.y))
 
-## De scheepskist van Dommel: de gedeelde schatkist, maar dan blauw geverfd.
+## De scheepskist van Dommel: de gedeelde schatkist, maar dan blauw geverfd, en zonder slot: anders zoekt een kind de sleutel.
 static func zeekist(_p := {}) -> Array:
-	var v := Art.model("schatkist", {})
+	var v := Art.model("schatkist", {}).filter(func(q: Dictionary) -> bool: return q["z"] < 7)
 	for q in v:
 		var i := HOUT.find(q["k"])
 		if i >= 0: q["k"] = BLAUW[clampi(i, 2, 4)]

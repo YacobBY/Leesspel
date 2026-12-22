@@ -35,12 +35,12 @@
 //   --map EXPORT --uit MAP --verhaal aflevering2 --aflevering BESTAND --geenfoto --weinig (alleen foto's van plekken, titel, einde en fouten) --stil     --mooi (met --echt: wacht met elke foto tot de zin er helemaal staat)     --traag 3 (drie keer zo lang wachten voor hij opgeeft)
 //   --mac                        op de MacBook spelen (echte grafische kaart en een vrije processor; goed voor --oor echt)
 //   --browser firefox|webkit     in een andere browser (nodig: Playwright met die browser)
-//   --url https://...            speelt op die site; --map blijft nodig, voor het verhaal (dezelfde versie)
+//   --url https://...            speelt op die site, en haalt het verhaal daar ook op; met --map komt dat uit een export (dezelfde versie)
 //   --droog                      zonder browser, tegen een nagemaakt spel (droogspel.js): toetst de speler zelf, een paar seconden
 // Uitkomst: <uit>/index.html (alle foto's op volgorde), <uit>/verslag.json, en als laatste regel SPELER GOED of SPELER FOUT.
 'use strict';
 const fs = require('fs'), path = require('path');
-const { start, wacht, uitPakket, waarIn, opMac } = require('./besturing.js');
+const { start, wacht, uitPakket, haalMap, waarIn, opMac } = require('./besturing.js');
 const WORTEL = path.join(__dirname, '../..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; }, vlag = (n) => argv.includes('--' + n);
 
@@ -891,7 +891,7 @@ async function hoofd() {
   if (vlag('mac')) return opMac('speler.js', argv);
   const keuslijst = opt('runs') === 'lijst', P = await puzzels();
   const seizoen = opt('seizoen')?.split(',');
-  const map = path.resolve(opt('map', path.join(WORTEL, 'tmp/spel/debug'))), droog = vlag('droog'), { afl, plekken, dal } = gegevens(map, droog || keuslijst, seizoen ? seizoen[0] : undefined), I = await import('./invul.mjs');
+  const map = opt('url') && !opt('map') ? await haalMap(opt('url')) : path.resolve(opt('map', path.join(WORTEL, 'tmp/spel/debug'))), droog = vlag('droog'), { afl, plekken, dal } = gegevens(map, droog || keuslijst, seizoen ? seizoen[0] : undefined), I = await import('./invul.mjs');
   const alle = P.lotingen(afl, dal), vast = maakRuns(alle, afl), keus = opt('runs', '');
   let runs;
   if (keus === 'lijst') { for (const r of vast) console.log(r.naam.padEnd(9), JSON.stringify({ ...r, naam: undefined })); return 0; }

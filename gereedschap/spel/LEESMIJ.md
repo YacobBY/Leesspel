@@ -1,15 +1,17 @@
 # Het spel bouwen, testen en spelen
 
-Nodig: Godot 4.7.2 met de webexport-sjablonen, Node, Python 3, en Playwright met Chromium (zet `PLAYWRIGHT_PAD` als het niet op
-de standaardplek staat). De eerste export haalt het model van het oor op (40 MB).
+Nodig: Godot 4.7.2 met de webexport-sjablonen, Node, Python 3, en Playwright met Chromium. Wat bij jouw machines hoort (waar Playwright staat, namen van
+andere machines) staat niet in de code maar in `~/.config/leesspel.env`; welke regels er mogen staan zegt `gereedschap/instellingen.sh`. De eerste export haalt het model van het oor op (40 MB).
 
-    gereedschap/spel/test.sh                 # alle proeven, vier tot zes minuten; `test.sh lezen` = alleen test_lezen.gd
+    gereedschap/spel/test.sh                 # alle proeven, drie tot zes minuten, elk bestand in een eigen Godot naast elkaar; `test.sh lezen` = alleen test_lezen.gd
     gereedschap/spel/export.sh debug         # -> tmp/spel/debug: om te spelen en te testen, meldt fouten in de console
     gereedschap/spel/export.sh               # -> tmp/spel/gewoon: voor het kind, zwijgt over fouten; alleen afleveringen die af zijn
     gereedschap/spel/export.sh alles         # -> tmp/spel/alles: dezelfde, met wat nog niet af is erbij (?proef=1&verhaal=proef2)
     node gereedschap/spel/serveer.js         # http://localhost:8655/
     node gereedschap/spel/speel.js --vraag "verhaal=proef" --doe "speel; verder; ding:eend; tot blad=lezen; lees; stil; lees 3"
     gereedschap/spel/verhaal.sh --streng     # keurt de verhalen; noemt ook wat er aan plekken en platen nog mist
+    gereedschap/spel/uitgave.sh tmp/spel/gewoon      # voor een uitgave: alle controles naast elkaar, een regel per controle, binnen tien minuten; UITGAVE GOED of UITGAVE FOUT
+    gereedschap/spel/zet-online.sh tmp/spel/gewoon   # zet hem op de site, met een verse voorpagina (voorpagina.mjs), en probeert de echte site
 
 Speel na elke wijziging zelf en **bekijk de foto's** (`tmp/spel/fotos/`; `vel.py` zet ze naast elkaar). Groene proeven zeggen niet
 dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. Handig:
@@ -35,12 +37,13 @@ puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBoo
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/ronde --echt --mooi               # een ronde op gewone snelheid, met nette foto's
     node gereedschap/spel/speler.js ... --verhaal proef2 --runs alles --weinig                   # een latere aflevering: 19 runs, met omweg, speelweg, leeg, vol en opnieuw erbij
     node gereedschap/spel/speler.js ... --seizoen aflevering1,proef2 --weinig                    # achter elkaar in een browser; kijkt of het dal alles onthoudt
+    node gereedschap/spel/speler.js --url https://... --verhaal aflevering2 --runs loting1        # op de echte site; het verhaal haalt hij daar ook op (--map hoeft niet)
     node gereedschap/spel/speler.js ... --oor echt --stemmen MAP     # het echte oor, met opnames van de kindzinnen in de microfoon; --ballonnen MAP: leest ook de ballonnen hardop
     node gereedschap/spel/bezoek.js --map tmp/x/web --mbit 10 --cpu 4 --stemmen MAP     # een eerste bezoek: hoe lang tot het spel er staat, en wordt de eerste zin voorgelezen?
-    node gereedschap/spel/meet.js --map tmp/x/web                    # laadtijd, plekwissels, beeldtijd en geheugen naast de grenzen
-    node gereedschap/spel/versie.js --map tmp/x/web                  # een nieuwe versie, met een lijn die wegvalt, en zonder internet
+    node gereedschap/spel/meet.js --map tmp/x/web                    # laadtijd, plekwissels, beeldtijd en geheugen naast de grenzen; `--verhaal aflevering2` = haar plekken. Een gewone export meet alleen het laden
+    node gereedschap/spel/versie.js --map tmp/x/web                  # een nieuwe versie, met een lijn die wegvalt, en zonder internet; ook met een gewone export
     node gereedschap/spel/overstap.js --oud tmp/x/gh/spel --map tmp/x/web      # een half verhaal uit de uitgave die nu online staat, uitgespeeld in deze
-    node gereedschap/spel/bewaarproef.js --map tmp/x/web             # meer spellen, kopieren, weggooien, vol toestel, twee ramen, bestand heen en terug; ook --browser firefox|webkit
+    node gereedschap/spel/bewaarproef.js --map tmp/x/web             # meer spellen, kopieren, weggooien, vol toestel, twee ramen, bestand heen en terug, twee verhalen in een spel; ook --browser firefox|webkit
 
 `test.sh` en `export.sh` draaien `verhaal.sh` zelf: die bakt `spel/verhaal/index.json` en keurt elke aflevering (`toets_e4.mjs`,
 `toets_inhoud.mjs`, `toets_puzzels.js`; dat laatste kost anderhalve minuut, maar alleen als het verhaal veranderde). Verandert er iets aan
@@ -125,12 +128,13 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
   een gewone Firefox. `speler.js --browser firefox` speelt er een heel verhaal in (zonder scherm heeft Firefox geen WebGL2: `SPEEL_ZICHTBAAR=1 xvfb-run -a node ...`); `knopproef.js` toetst de knop "volledig scherm" op zes maten.
 - **Geluid:** de automatische speler speelt met het geluid uit. `geluidproef.js` luistert mee aan de uitgang van de browser: microfoon open en dicht, even weg, stilgelegd.
 - **Online zetten** eindigt met `online.js`: die probeert de echte site als een kind dat er voor het eerst komt, tot en met het voorlezen van de eerste zin (een computerstem, `proefzin.flac`),
-  herladen, en zonder internet. Alleen `ONLINE GOED` telt; proeven op deze pc zien niet wat het publiceren met de bestanden doet.
+  herladen, en zonder internet. Daarna opent hij elk later verhaal een keer kort (`online.js --verhaal aflevering2`): kiezen, ophalen, de eerste zin, en hij noemt een pakket dat ontbreekt. Alleen `ONLINE GOED` telt, bij elk verhaal; proeven op deze pc zien niet wat het publiceren met de bestanden doet.
 - **Pakketten.** Hoort iets pas bij een latere aflevering (een dier, een plek, een vel, geluid), zet het dan in `spel/pakketten.json`; anders maakt het het eerste bezoek groter. `node gereedschap/spel/toets_pakketten.mjs`
   zegt wat een aflevering mist, wat dubbel zit en wat aflevering 1 niet gebruikt; `export.sh` draait hem, maakt de pakketten en zegt hoe groot het eerste beeld is (grens 11,2 miljoen bytes door gzip; `meet.js` keurt erop).
   Code blijft altijd in `index.pck`. In de editor en in de proeven staat alles er gewoon: speel dus ook de export. Geluid van een pakket: `geluid/geluid_afl2.json` en `taal_afl2.*`, dat vindt `Geluid.erbij()` zelf.
   Dieren zonder pak (`hond`, `vos`) zitten niet in het spel; in een debug-export haalt `ga` of `open` ze op.
 - **Jaargetijden en wat er bij komt:** `Platen.zet_jaar("winter")` en `Platen.leg_erbij(plek, stuk)`, voor er iets in beeld komt; daarna geven `Platen.plek()`, `beeld()` en `ding()` vanzelf het goede. Een vel in `beeld/` mag een `_winter`-versie hebben.
+- **Een eigen script voor de browser:** `besturing.js` start het spel en tikt; `naarVerhaal(spel, "aflevering2")` brengt je van de titel tot in het dal, ook als er meer verhalen zijn (dan staat daar `kies`, en niet altijd `speel`).
 - **In het adres, alleen in een proef:** `?verhaal=proef2` of `?verhaal=aflevering2,aflevering3` (die staan dan tussen de verhalen, ook als ze niet af zijn; Speel begint bij de eerste), `?klaar=aflevering1`, `?dal=kleur:roze,wagon:stille_sok`.
 - **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden en elk pakket dat al op het toestel lag. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.
 - **Geluid:** leg `spel/geluid/<naam>.ogg` of `spel/geluid/sfeer/<naam>.ogg` neer; meer hoeft niet.

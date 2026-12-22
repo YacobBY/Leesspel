@@ -3,19 +3,49 @@
 // Controleert het spel zoals het ECHT online staat, als een kind dat er voor het eerst komt. Een proef op deze pc ziet dat niet: gaat de service
 // worker aan, krijgt de pagina de koppen die het oor nodig heeft, komt alles binnen, en start het spel daarna ook zonder internet?
 //   node gereedschap/spel/online.js [adres] [--webkit|--firefox] [--foto MAP]        laatste regel: ONLINE GOED of ONLINE FOUT
+//   node gereedschap/spel/online.js [adres] --verhaal aflevering2                   een later verhaal, kort: staan zijn pakketten er, is het te kiezen, komt het binnen, en staat de eerste zin er?
 // De weg: Speel, "Ja, dat mag!" (als de browser de microfoon nog niet gaf), een dier, de film overslaan, en dan leest een opname (proefzin.flac, een computerstem) de naam van het verhaal
 // voor. Het oor moet dat horen zonder dat er iemand op "Lees voor" tikt. In WebKit en Firefox kan Playwright geen geluid in de microfoon stoppen, of
 // rekent het oor te traag: daar mag de microfoon niet, en moet het verhaal toch beginnen. Een adres op deze pc mag ook (serveer.js).
 'use strict';
 const fs = require('fs'), path = require('path');
-const { start, wacht } = require('./besturing.js');
+const { start, wacht, naarVerhaal } = require('./besturing.js');
 const argv = process.argv.slice(2), foto = argv.includes('--foto') ? argv[argv.indexOf('--foto') + 1] : null;
-const adres = argv.find((a) => !a.startsWith('--') && a !== foto) || 'https://yacobby.github.io/Leesspel/spel/';
+const verhaal = argv.includes('--verhaal') ? argv[argv.indexOf('--verhaal') + 1] : null;
+const adres = argv.find((a) => !a.startsWith('--') && a !== foto && a !== verhaal) || 'https://yacobby.github.io/Leesspel/spel/';
 const soort = argv.includes('--webkit') ? 'webkit' : argv.includes('--firefox') ? 'firefox' : 'chromium', stem = soort === 'chromium';
 
 let fout = 0;
 const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  ') + naam + (bij !== '' ? '  ' + bij : '')); if (!goed) fout++; };
+/** Een later verhaal, zoals een kind het voor het eerst kiest, met tikken. */
+async function later() {
+  const spel = await start({ url: adres, browser: soort, oor: 'geen' }), t = () => 'na ' + ((Date.now() - spel.t0) / 1000).toFixed(1) + ' s';
+  if (foto) fs.mkdirSync(foto, { recursive: true });
+  await spel.open(); await spel.begonnen(240000); proef('het spel staat er', true, t());
+  const nodig = JSON.parse(fs.readFileSync(path.join(__dirname, '../../spel/pakketten.json'))).afleveringen[verhaal] || [];
+  const mist = await spel.page.evaluate(async (namen) => {
+    const { LOS, MATEN } = await import('./bestanden.js'), uit = [];
+    for (const n of new Set([...namen.map((x) => x + '.pck.gz'), ...Object.keys(LOS)])) {
+      if (!LOS[n]) { uit.push(n + ' staat niet in de lijst van de site'); continue; }
+      const a = await fetch(`${n}?h=${LOS[n]}&x=${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).catch(() => ({ status: 'geen antwoord' })), groot = +a.headers?.get('content-length');
+      if (a.status !== 200) uit.push(`${n} (${a.status})`); else if (groot && groot !== MATEN[n]) uit.push(`${n} is ${groot} bytes, hoort ${MATEN[n]}`);
+    }
+    return uit;
+  }, nodig);
+  proef(mist.length ? 'ER ONTBREEKT EEN PAKKET' : 'alle pakketten staan er', !mist.length, mist.join(', ') || nodig.join(' '));
+  const s = await naarVerhaal(spel, verhaal, { ms: mist.length ? 40000 : 240000 }).catch((e) => proef(`${verhaal} kiezen en ophalen`, false, e.message));
+  if (s) {
+    proef(`${verhaal} is gekozen en binnen`, true, `${s.plek}, ${t()}`);
+    const z = await spel.tot((q) => q.scherm === 'wereld' && q.blad && q.tekst, 60000, 'de eerste zin').catch((e) => proef('de eerste zin', false, e.message));
+    if (z) proef('de eerste zin staat er', true, `"${z.tekst}", ${t()}`);
+  }
+  if (foto) await spel.foto(path.join(foto, `${soort}-${verhaal}.jpg`));
+  const mis = spel.fouten.filter((f) => !/^\s|^WARNING/.test(f)); proef('geen fouten op de pagina, en niets gaat naar buiten', !mis.filter((f) => !/HEAD/.test(f)).length, mis.slice(0, 3).join(' | '));
+  await Promise.race([spel.sluit(), wacht(4000)]);
+  console.log((fout ? 'ONLINE FOUT' : 'ONLINE GOED') + ` (${verhaal})`); process.exit(fout ? 1 : 0);
+}
 (async () => {
+  if (verhaal) return later();
   const spel = await start({ url: adres, browser: soort, oor: 'echt', mond: stem, vraagt: true }), { page } = spel;
   if (foto) fs.mkdirSync(foto, { recursive: true });
   const kiek = (naam) => foto && spel.foto(path.join(foto, `${soort}-${naam}.jpg`)).catch(() => {});
