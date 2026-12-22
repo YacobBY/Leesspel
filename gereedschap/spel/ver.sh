@@ -7,7 +7,7 @@
 #   ver.sh doe <opdracht ...>      een eigen opdracht in de overgezette map; de map tmp/terug daar komt hier terug in tmp/terug
 # De machines staan in tmp/ver-machines (niet in git): <ssh-naam> <map> <pad naar godot en node>; de rustigste wint, voor doe altijd de eerste. Lukt het niet, dan draait alles gewoon hier. SPEL_HIER=ja zet uitwijken uit.
 set -uo pipefail
-HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"; LIJST="$WORTEL/tmp/ver-machines"; UIT="$WORTEL/tmp/ver-spel-uit"
+HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"; . "$WORTEL/gereedschap/instellingen.sh"; LIJST="$WORTEL/tmp/ver-machines"; UIT="$WORTEL/tmp/ver-spel-uit"
 # De rustigste machine uit de lijst, gerekend per kern; niets als deze pc zelf het rustigst is of er geen antwoordt.
 kies() {
   { sort -u "$LIJST" | grep -v '^#' | while read -r N M B; do
@@ -40,7 +40,7 @@ if [ "$WAT" = export.sh ]; then
 elif [ "$WAT" = doe ]; then OPDRACHT="$1"; shift; ARGS=("$@")
 else OPDRACHT="gereedschap/spel/$WAT"; ARGS=("$@"); fi
 REST=""; for a in ${ARGS[@]+"${ARGS[@]}"}; do REST+=" $(printf %q "$a")"; done
-timeout "${VER_TIJD:-560}" $SSH "$NAAM" "cd $MAP && export PATH=$BIN:\$PATH SPEL_HIER=ja PLAYWRIGHT_PAD=\$HOME/Documents/leesspel/firefox/node_modules/playwright && nice -n 5 $OPDRACHT$REST" | sed "s#/home/[^/ ]*/$MAP#$WORTEL#g"
+timeout --foreground "${VER_TIJD:-560}" $SSH "$NAAM" "cd $MAP && export PATH=$BIN:\$PATH SPEL_HIER=ja PLAYWRIGHT_PAD=${VER_PLAYWRIGHT:-\$HOME/.cache/leesspel/playwright} && nice -n 5 $OPDRACHT$REST" | sed "s#/home/[^/ ]*/$MAP#$WORTEL#g"
 CODE=${PIPESTATUS[0]}
 if [ "$CODE" -eq 255 ]; then touch "$UIT"; echo "ver.sh: $NAAM viel weg, dus op deze pc" >&2; [ "$WAT" = doe ] && exit 1; if [ "$WAT" = export.sh ]; then set -- $([ "$NAAMDOEL" = gewoon ] || echo "$NAAMDOEL") "$DOEL"; fi; SPEL_HIER=ja exec "$HIER/$WAT" "$@"; fi
 if [ -n "$DOEL" ]; then [ "$CODE" -ne 0 ] || rsync -a --delete --timeout=60 -e "$SSH" "$NAAM:$MAP/$VER/" "$DOEL/"; $SSH "$NAAM" "rm -rf $MAP/$VER"; [ "$CODE" -ne 0 ] || echo "de export staat in $DOEL"; fi

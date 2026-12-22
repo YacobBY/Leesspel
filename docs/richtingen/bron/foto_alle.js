@@ -1,4 +1,4 @@
-const { chromium } = require((process.env.HOME + '/.cache/leesspel/playwright'));
+const { chromium } = require(process.env.PLAYWRIGHT_PAD || 'playwright');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 2360, height: 880 }, deviceScaleFactor: 3 });

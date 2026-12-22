@@ -5,10 +5,11 @@
 //   --oud MAP    ook de overgang van een echte oude versie (een export van voor de spellen): daar begint het kind, en dan komt de nieuwe
 // Wat hij doet: een opslag van vroeger overnemen (ook uit de database die alle Godot-spellen op een adres delen), drie spellen maken, wisselen, een
 // kopie maken en terugzetten, weggooien en terughalen, een vol toestel, twee ramen, alles naar een bestand (downloaden en delen), dat bestand op een
-// leeg toestel erin, een oud raam dat nog doorspeelde, een kapot en een te groot bestand, en dat alles nog eens zonder internet. Laatste regel: BEWAREN GOED of BEWAREN FOUT.
+// leeg toestel erin, een oud raam dat nog doorspeelde, een kapot en een te groot bestand, en dat alles nog eens zonder internet. Zitten er meer verhalen
+// in de export, dan ook: een spel met twee verhalen tegelijk, naar een bestand en op een ander toestel terug. Laatste regel: BEWAREN GOED of BEWAREN FOUT.
 'use strict';
 const fs = require('fs'), path = require('path');
-const { start, wacht, raakpunt } = require('./besturing.js');
+const { start, wacht, raakpunt, uitPakket, naarVerhaal } = require('./besturing.js');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; };
 const map = path.resolve(opt('map', path.join(__dirname, '../../tmp/spel/debug'))), browser = opt('browser', 'chromium'), uit = opt('uit') && path.resolve(opt('uit')), oud = opt('oud');
 const klad = path.join(__dirname, '../../tmp/spel/bewaarproef-' + process.pid);
@@ -16,6 +17,7 @@ const ONS = '/userfs/godot/app_userdata/Leesspel';
 const OUD = { versie: 2, plek: 'vijver', tas: ['koek'], vlaggen: { begin_klaar: true, 'was:markt': true, 'was:vijver': true, 'lot:dader': 'knol', 'lot:meel': 'ruil' },
   verhaal: { aflevering: 'aflevering1', speler: 'vos', zaad: 4294967295, begonnen: true, intro: true }, boek: { dagen: { '2026-12-01': { gelezen: 4 } } }, instellingen: { mic_gevraagd: true } };
 
+const TWEE = JSON.parse(uitPakket(map).get('verhaal/index.json')()).afleveringen.find((a) => a.af && a.nummer > 1)?.id;      // een export met een verhaal kan ook
 let mis = 0, nr = 0;
 const zeg = (goed, wat, erbij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}${goed ? '' : '   ' + erbij}`); if (!goed) mis++; return goed; };
 
@@ -52,18 +54,23 @@ class Raam {
   async foto(naam) { if (uit) { await wacht(400); await this.page.screenshot({ path: path.join(uit, `${browser}-${String(++nr).padStart(2, '0')}-${naam}.png`) }); } }
   /** Van een blad of de wereld naar de titel. */
   async titel() { for (let i = 0; i < 6; i++) { const s = await this.tot((q) => q.scherm); if (s.scherm === 'titel' && !s.blad) return s; await this.terug(); } throw new Error('de titel komt niet'); }
-  async lijst() { await this.titel(); await this.tik('spellen'); return (await this.tot((s) => s.blad === 'spellen')).spellen; }
+  /** Alle spellen. De knop staat op de titel als er meer dan een spel is, en altijd bij "Voor grote mensen". */
+  async lijst() { if (!(await this.titel()).knoppen.spellen) { await this.tik('ouder'); await this.tot((s) => s.blad === 'ouder'); } await this.tik('spellen'); return (await this.tot((s) => s.blad === 'spellen')).spellen; }
   async speel(naam) { const r = (await this.lijst()).find((x) => x.naam === naam); await this.tik('spel_' + r.id); return this.tot((s) => s.scherm === 'wereld', 20000, naam + ' speelt'); }
-  /** Op de titel: een nieuw spel naast dit, tot aan het begin van het verhaal. */
+  /** Op de titel: een nieuw spel naast dit, tot aan het begin van het verhaal. Is er een verhaal, dan met "Nieuw verhaal"; zijn er meer, dan staat daar "Andere verhalen", en gaat het bij de spellen. */
   async nieuw(naam, dier) {
-    await this.titel(); await this.tik('speel');
-    if ((await this.tot((s) => s.knoppen.ja || s.blad)).knoppen.ja) { await this.foto('vraagje'); await this.tik('ja'); }
+    if ((await this.titel()).knoppen.speel) {
+      await this.tik('speel');
+      if ((await this.tot((s) => s.knoppen.ja || s.blad)).knoppen.ja) { await this.foto('vraagje'); await this.tik('ja'); }
+    } else { await this.lijst(); await this.tik('nieuw_spel'); }
     await this.tot((s) => s.blad === 'naam'); await this.foto('naam-leeg');
     await this.typ(naam);
     await this.tot((s) => s.blad === 'kiesdier'); await wacht(600); await this.tik('dier_' + dier);
     await this.tot((s) => s.scherm !== 'titel');
     await this.titel();
   }
+  /** Een ander verhaal in dit spel, tot het kind in het dal staat. */
+  async verhaal(id) { await this.titel(); return naarVerhaal(this, id); }
 }
 /** Zo lag het er vroeger: het spel in de database die ook van het rekenspel is. */
 const legOud = (tekst) => (async ([t, ons]) => {
@@ -94,10 +101,10 @@ const geenMenu = (page) => page.evaluate(() => {
 });
 
 const toestel = browser === 'webkit' ? 'laptop' : 'telefoon';          // de WebKit van een telefoon kent geen rolwiel, en daar schuift deze proef mee
-const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { rust: 1, stil: 1 }, ...o });
+const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { proef: 1, rust: 1, stil: 1 }, ...o });
 
 (async () => {
-  fs.mkdirSync(klad, { recursive: true }); if (uit) fs.mkdirSync(uit, { recursive: true });
+  fs.mkdirSync(klad, { recursive: true }); process.on('exit', () => fs.rmSync(klad, { recursive: true, force: true })); if (uit) fs.mkdirSync(uit, { recursive: true });
   let spel = await begin(), r = new Raam(spel.page), s, l;
   // ---- een opslag van vroeger
   await spel.page.goto(spel.url + 'icoon.svg');
@@ -237,6 +244,31 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { r
   zeg((await r.stand()).knoppen['bak_' + weg] !== undefined, 'en een dubbele tik op de bak ook niet');
   await Promise.race([spel.sluit(), wacht(4000)]);
 
+  // ---- een spel met twee verhalen tegelijk: allebei mee in het bestand, en op een ander toestel gaan ze allebei verder waar ze waren
+  if (TWEE) {
+    const hoe = (q) => JSON.stringify([q.verhaal?.aflevering, q.plek, [...(q.verhaal?.vlaggen || [])].sort(), [...(q.verhaal?.tas || [])].sort(), q.verhaal?.dal]);
+    spel = await begin(); r = new Raam(spel.page);
+    await spel.page.goto(spel.url + 'icoon.svg'); await spel.page.evaluate(`(${legOud().toString()})(${JSON.stringify([JSON.stringify(OUD), ONS])})`);
+    await r.open(spel.adres); await r.tik('verder'); const was = hoe(await r.tot((q) => q.scherm === 'wereld' && q.verhaal, 30000, 'het eerste verhaal'));
+    s = await r.verhaal(TWEE);
+    for (let i = 0; i < 40 && !s.verhaal?.vlaggen.length; i++) { const k = ['verder', 'zin1'].find((n) => s.knoppen[n]); if (k) await r.tik(k).catch(() => {}); await wacht(300); s = await r.tot((q) => q.verhaal); }      // een stukje spelen, tot er iets te onthouden valt
+    await wacht(1500); await r.herlaad();
+    await r.tik('verder'); s = await r.tot((q) => q.scherm === 'wereld' && q.verhaal, 30000, 'het tweede verhaal gaat verder'); await wacht(1200);
+    const een = hoe(await r.verhaal('aflevering1')), twee = hoe(await r.verhaal(TWEE)); await r.foto('tweede-verhaal');
+    zeg(een === was && JSON.parse(twee)[0] === TWEE && JSON.parse(twee)[2].length > 0, 'twee verhalen in een spel: heen en weer, en het eerste staat waar het stond', `${een} hoort ${was}; ${twee}`);
+    const b2 = path.join(klad, 'twee.json');
+    await wacht(700); await r.titel(); await r.tik('ouder'); await r.tik('naar_bestand'); await r.tot((q) => q.blad === 'bestand'); await geenMenu(spel.page);
+    const [d2] = await Promise.all([spel.page.waitForEvent('download', { timeout: 15000 }), r.tik('zet_eerste')]); await d2.saveAs(b2);
+    fouten.push(...spel.fouten.filter((f) => !/Failed to load|net::/.test(f))); await Promise.race([spel.sluit(), wacht(4000)]);
+    spel = await begin(); r = new Raam(spel.page); await r.open(spel.adres);
+    await kies(b2); await r.tik('erbij_1'); await r.tot((q) => /Klaar/.test(q.tekst));
+    l = await r.lijst(); await r.tik('spel_' + l[0].id); s = await r.tot((q) => q.scherm === 'wereld' && !q.wisselt || q.blad === 'ophalen' && q.knoppen.nogeens, 60000, 'het teruggezette spel speelt');
+    zeg(l.length === 1 && hoe(s) === twee, 'teruggezet op een ander toestel: het tweede verhaal gaat verder waar het was', `${l.length} ${hoe(s)} hoort ${twee}`);
+    s = await r.verhaal('aflevering1'); zeg(hoe(s) === een, 'en het eerste verhaal ook', `${hoe(s)} hoort ${een}`);
+    await r.herlaad(); s = await r.verhaal(TWEE); zeg(hoe(s) === twee, 'en na herladen het tweede weer', hoe(s)); await r.foto('tweede-teruggezet');
+    fouten.push(...spel.fouten.filter((f) => !/Failed to load|net::/.test(f))); await Promise.race([spel.sluit(), wacht(4000)]);
+  }
+
   // ---- van een echte oude versie naar deze
   if (oud) {
     spel = await start({ map: path.resolve(oud), browser, toestel, oor: 'geen', vraag: { rust: 1, stil: 1 } }); r = new Raam(spel.page);
@@ -249,7 +281,6 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { r
     await Promise.race([spel.sluit(), wacht(4000)]);
   }
   zeg(!fouten.length, 'geen fouten in de console', fouten.slice(0, 3).join(' | '));
-  fs.rmSync(klad, { recursive: true, force: true });
   console.log(mis ? `BEWAREN FOUT: ${mis}` : 'BEWAREN GOED (' + browser + ')');
   process.exit(mis ? 1 : 0);
 })().catch((e) => { console.error(e.stack.slice(0, 1500)); console.log('BEWAREN FOUT: ' + e.message.split('\n')[0].slice(0, 300)); process.exit(2); });
