@@ -107,19 +107,20 @@ func _vinger(waar_: Vector2, neer: bool) -> void:
 	e.global_position = waar_
 	_vp.push_input(e, true)
 
+## Zwoemel en zwoef bestaan niet: daar is nooit een opname van, dus dan vraagt het spel het aan de telefoon.
 func test_een_woord_in_de_ballon_vasthouden_geeft_hulp() -> void:
 	var h := await hoofd()
-	var b := _open(h, {"zeg": [["", "dons", "blij", "Hier hoort een zwengel in."], ["", "dons", "blij", "Zie je wel?"]], "kies": LANG})
+	var b := _open(h, {"zeg": [["", "dons", "blij", "Hier hoort een zwoemel in."], ["", "dons", "blij", "Zwoef je wel?"]], "kies": LANG})
 	await beelden(3)
 	var p: Vector2 = b.vlakken()["woord0_4"].get_center()
 	_vinger(p, true)
 	b._process(LeesRonde.HOUD_S + 0.05)
 	_vinger(p, false)
-	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"], b.stand()["tekst"]], ["zeg", "zwengel", "Hier hoort een zwengel in."], "hulp, en de zin blijft staan")
+	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"], b.stand()["tekst"]], ["zeg", "zwoemel", "Hier hoort een zwoemel in."], "hulp, en de zin blijft staan")
 	_vinger(p, true)
-	gelijk(b.stand()["tekst"], "Hier hoort een zwengel in.", "op een woord telt een tik pas bij het loslaten")
+	gelijk(b.stand()["tekst"], "Hier hoort een zwoemel in.", "op een woord telt een tik pas bij het loslaten")
 	_vinger(p, false)
-	gelijk(b.stand()["tekst"], "Zie je wel?", "een gewone tik gaat verder")
+	gelijk(b.stand()["tekst"], "Zwoef je wel?", "een gewone tik gaat verder")
 	await beelden(3)
 	gelijk(b.stand()["fase"], "luistert", "het kind is aan de beurt")
 	oor_zegt("microfoon", [])
@@ -127,7 +128,7 @@ func test_een_woord_in_de_ballon_vasthouden_geeft_hulp() -> void:
 	_vinger(p, true)
 	b._process(LeesRonde.HOUD_S + 0.05)
 	_vinger(p, false)
-	gelijk([Brug.verstuurd[-1]["tekst"], Oor.nu, b.stand()["fase"]], ["zie", "klaar", "luistert"], "ook dan; het oor is even dicht")
+	gelijk([Brug.verstuurd[-1]["tekst"], Oor.nu, b.stand()["fase"]], ["zwoef", "klaar", "luistert"], "ook dan; het oor is even dicht")
 	b.ronde._hulp.queue_free()
 	await beelden(2)
 	gelijk([Brug.verstuurd[-1]["soort"], b.get("pogingen")], ["luister", 0], "en luistert daarna verder")

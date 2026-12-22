@@ -4,6 +4,7 @@ extends Proef
 
 const EEN := ["De eend zoekt een visje."]
 const DRIE := ["We gaan naar het bos.", "Ik wil in de boot.", "Kom mee."]
+const ZONDER := ["We gaan naar het zwoembos.", "Ik zwoef in de boot.", "Kom mee."]      ## met woorden die niet bestaan, en waar dus nooit een opname van is
 
 var _uit := []
 
@@ -443,7 +444,7 @@ func _muis(k: LeesKaart, woord: int, neer: bool, i: int, r: LeesRonde) -> void:
 
 func test_een_woord_vasthouden_zegt_het_voor() -> void:
 	var h := await hoofd()
-	var b := _lees(h, DRIE)
+	var b := _lees(h, ZONDER)
 	await beelden(3)
 	waar(b.vlakken().has("woord1_5"), "de woorden zijn te vinden")
 	var r: LeesRonde = b.ronde
@@ -452,14 +453,14 @@ func test_een_woord_vasthouden_zegt_het_voor() -> void:
 	_muis(r._kaarten[0], 4, true, 0, r)
 	r._process(LeesRonde.HOUD_S + 0.1)
 	_muis(r._kaarten[0], 4, false, 0, r)
-	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"]], ["zeg", "bos"], "zonder opname zegt de telefoon het")
+	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"]], ["zeg", "zwoembos"], "zonder opname zegt de telefoon het")
 	gelijk([b.get("fase"), b.get("pogingen")], ["klaar", 0], "verder verandert er niets")
 	r._hulp.free()
 	_luister(b)
 	_muis(r._kaarten[1], 1, true, 1, r)
 	r._process(LeesRonde.HOUD_S + 0.1)
 	_muis(r._kaarten[1], 1, false, 1, r)
-	gelijk(Brug.verstuurd[-1]["tekst"], "wil", "ook tijdens het luisteren")
+	gelijk(Brug.verstuurd[-1]["tekst"], "zwoef", "ook tijdens het luisteren")
 	gelijk([b.get("fase"), Oor.nu], ["luistert", "klaar"], "het oor hoort het voorzeggen niet")
 	past(h, "hulp bij een woord")
 	r._hulp.queue_free()
@@ -508,14 +509,14 @@ func test_met_je_vinger_langs_de_woorden() -> void:
 func test_een_woord_vasthouden_kiest_niet() -> void:
 	var h := await hoofd(Vector2i(360, 780), "geen")
 	Oor.reden = "microfoon"
-	var b := _lees(h, DRIE)
+	var b := _lees(h, ZONDER)
 	await beelden(3)
 	var r: LeesRonde = b.ronde
 	_muis(r._kaarten[0], 4, true, 0, r)
 	r._process(LeesRonde.HOUD_S + 0.1)
 	_muis(r._kaarten[0], 4, false, 0, r)
 	gelijk(_uit, [], "vasthouden is om hulp vragen")
-	gelijk(Brug.verstuurd[-1]["tekst"], "bos", "en die komt")
+	gelijk(Brug.verstuurd[-1]["tekst"], "zwoembos", "en die komt")
 	ruim_op()
 
 func test_stukjes() -> void:
