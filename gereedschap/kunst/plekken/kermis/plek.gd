@@ -34,7 +34,7 @@ func gegevens() -> Dictionary:
 					{"beeld": "tentdeur#6", "ms": 260}, {"beeld": "tentdeur#5", "ms": 500}, {"deeltjes": "ster"}, {"beeld": "tentdeur#7", "ms": 900}, {"beeld": "tentdeur#1", "ms": 200}, {"beeld": "tentdeur#0", "ms": 100}]},
 			{"id": "suikerspin", "ding": "suikerspin", "vlak": [2, 186, 78, 130], "geluid": "bee", "zin": "Bee! Niet aan mij likken!",
 				"doet": [{"beeld": "suikerspin#1", "ms": 160}, {"beeld": "suikerspin#3", "ms": 700}, {"beeld": "suikerspin#4", "ms": 900}, {"geluid": "slurp"}, {"beeld": "suikerspin#5", "ms": 450}, {"beeld": "suikerspin#4", "ms": 200}, {"beeld": "suikerspin#5", "ms": 450}, {"deeltjes": "hart"}, {"beeld": "suikerspin#2", "ms": 700}, {"beeld": "suikerspin#1", "ms": 200}, {"beeld": "suikerspin#0", "ms": 100}]},
-			{"id": "ballonnen", "ding": "ballonnen", "geluid": "plof", "zin": "Hee! Wie prikt daar steeds?",
+			{"id": "ballonnen", "ding": "ballonnen", "geluid": "plof", "zin": "Hé! Wie prikt daar steeds?",
 				"doet": [{"beeld": "ballonnen#4", "ms": 180}, {"beeld": "ballonnen#5", "ms": 1500}, {"geluid": "zucht"}, {"beeld": "ballonnen#6", "ms": 500}, {"beeld": "ballonnen#7", "ms": 700}, {"geluid": "plop"}, {"beeld": "ballonnen#0", "ms": 100}, {"hop": 3}]},
 			# niet hoog genoeg; de derde keer vliegt de bel eraf en komt als een hoed terug
 			{"id": "jut", "ding": "jut", "vlak": [220, 88, 50, 136], "geluid": "zwiep",
