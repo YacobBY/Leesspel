@@ -1,4 +1,4 @@
-const { chromium } = require('/home/pc/work/ergomouse/node_modules/playwright');
+const { chromium } = require((process.env.HOME + '/.cache/leesspel/playwright'));
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 2360, height: 880 }, deviceScaleFactor: 3 });
