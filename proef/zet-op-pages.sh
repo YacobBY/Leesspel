@@ -17,7 +17,8 @@ touch "$SITE/.nojekyll"
 [ -f "$SITE/index.html" ] || printf '<!doctype html><html lang="nl"><meta charset="utf-8"><title>Leesspel</title><p><a href="proef/">Leesproef</a></p></html>' > "$SITE/index.html"
 cd "$SITE"
 git init -q -b gh-pages
-git add -A
+echo "* -text" > .gitattributes          # git mag niets aan de bestanden veranderen: het spel controleert vingerafdrukken
+git -c core.autocrlf=false add -A
 git -c user.name="$NAAM" -c user.email="$POST" commit -q -m "Proefpagina van $VERSIE"
 du -sh -- */
 if [ "${1:-}" = --droog ]; then echo "droog: niets gepusht"; exit; fi
