@@ -558,3 +558,24 @@ func test_doelen_en_sporen() -> void:
 	gelijk([a.doelen(), a.sporen()], [[{"id": "een", "tekst": "Een", "klaar": false}], [{"id": "s", "tekst": ""}]], "vooraan")
 	Staat.zet("op")
 	gelijk([a.doelen().map(func(d: Dictionary) -> bool: return d["klaar"]), a.sporen()], [[true, false], [{"id": "s", "tekst": "Rood haar."}]], "onderweg")
+
+## Het verhaal kan uit zijn zonder dat Oma Dons alles vertelde. Dan stuurt Komma het kind niet meer naar haar toe.
+func test_na_het_feest_geen_hint_van_het_begin() -> void:
+	_begin()
+	for v: String in ["regel1", "regel2", "regel3", "dader_bekend", "wind_terug", "feest_klaar"]: Staat.zet(v)
+	Staat.zet("begin_klaar", false)
+	gelijk(a._welke_hint("strand")["id"], "na", "loop maar lekker rond")
+
+## Wie tikt krijgt niet te horen dat hij hardop moet lezen.
+func test_een_zin_die_past_bij_hoe_het_kind_speelt() -> void:
+	var laatste := func() -> String: return a.zinnen(a.knoop(str(a.gegevens["wereld"]["start"]["dan"][0][1]), a.begin_knoop(str(a.gegevens["wereld"]["start"]["dan"][0][1])))["zeg"])[-1]["tekst"]
+	var was := Oor.nu
+	Oor.nu = "klaar"
+	Staat.stel_in("liever_tikken", false)
+	waar(laatste.call().contains("hardop"), "voorlezen: %s" % laatste.call())
+	Staat.stel_in("liever_tikken", true)
+	waar(laatste.call().contains("tik erop"), "tikken: %s" % laatste.call())
+	Staat.stel_in("liever_tikken", false)
+	Oor.nu = "geen"
+	waar(laatste.call().contains("tik erop"), "zonder oor: %s" % laatste.call())
+	Oor.nu = was

@@ -29,7 +29,7 @@ func test_elk_vlak_is_groot_genoeg_en_past() -> void:
 		_knop("tas_emmer").pressed.emit()
 		await beelden(2)
 		var knoppen: Dictionary = h.stand()["knoppen"]
-		for naam: String in ["menu", "boekje", "kaart", "maatje", "kijk", "tas_gieter", "tas_emmer", "tas_zwengel"]:
+		for naam: String in ["menu", "boekje", "kaart", "maatje", "lampje", "kijk", "tas_gieter", "tas_emmer", "tas_zwengel"]:
 			waar(knoppen.has(naam), "%s is er op %s" % [naam, maat])
 			if knoppen.has(naam): waar(knoppen[naam][2] >= 44.0 and knoppen[naam][3] >= 44.0, "%s is groot genoeg op %s: %s" % [naam, maat, knoppen[naam]])
 		_past_blad(p, h, "paneel %s" % maat)
@@ -191,6 +191,43 @@ func test_het_molentje_en_het_oor_vertellen_wat_ze_zijn() -> void:
 	waar(p.molentje_draait(), "en het molentje draait even")
 	for a in Aflevering.lijst():
 		if a["id"] == "aflevering1": for s: String in ["molentje", "oor_oor", "oor_laadt", "oor_hand"]: waar(Aflevering.laad(a["id"]).gegevens["vast"].has(s), "zin voor " + s)
+	ruim_op()
+
+func test_het_lampje_opent_de_keus() -> void:
+	await _paneel()
+	var keer := [0]
+	p.hoe.connect(func() -> void: keer[0] += 1)
+	Oor.met_pagina = func() -> bool: return true
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	p._lampje.gui_input.emit(e)
+	gelijk(keer[0], 1, "voorlezen of tikken")
+	Oor.met_pagina = func() -> bool: return Brug.aan()
+	ruim_op()
+
+## Het kind leest zelf: de zin blijft staan tot de volgende tik, maar altijd lang genoeg.
+func test_de_zin_van_het_maatje_blijft_staan() -> void:
+	await _paneel()
+	Hoofd.rust = false
+	p.zet_tekst("Hier woont een mol.", "komma")
+	p._process(30.0)
+	gelijk(p.tekst(), "Hier woont een mol.", "na een halve minuut staat hij er nog")
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	p._input(e)
+	p._process(0.1)
+	gelijk(p.tekst(), "De markt", "gelezen, en een tik ruimt hem op")
+	p.zet_tekst("Hier woont een mol.", "komma")
+	p._input(e)
+	p._process(2.0)
+	gelijk(p.tekst(), "Hier woont een mol.", "een snelle tik haalt hem niet weg voor hij uit is")
+	p._process(5.0)
+	gelijk(p.tekst(), "De markt", "daarna wel")
+	p.zet_tekst("Hier woont een mol.", "komma")
+	p._process(61.0)
+	gelijk(p.tekst(), "De markt", "en na een minuut vanzelf")
 	ruim_op()
 
 func test_een_plaatje_bij_de_hint() -> void:

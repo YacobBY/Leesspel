@@ -55,6 +55,7 @@ func _ready() -> void:
 			add_child(l)
 			l.add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(Potlood.new())            # "bewaard": het schrijft even, boven de wereld en onder elk blad
 	Brug.stand_van = stand
 	Brug.bericht.connect(_op_bericht)
 	rust = rust or Brug.uit_adres("rust") == "1"
@@ -67,6 +68,7 @@ func _ready() -> void:
 	var afl := str(Staat.verhaal.get("aflevering", ""))
 	if afl != "" and not Aflevering.lijst().any(func(a: Dictionary) -> bool: return a["id"] == afl):
 		push_warning("Hoofd: aflevering '%s' is er niet (meer); anders deed Verder spelen niets" % afl)
+		Spellen.naar_bak()
 		Staat.begin_opnieuw()
 	await ga("titel")
 	print("[proef] spel staat versie=%s ms=%d" % [ProjectSettings.get_setting("application/config/version"), Time.get_ticks_msec()])
@@ -117,7 +119,8 @@ func ga(naam_: String, gegevens := {}) -> Scherm:
 	return nieuw
 
 ## Een blad over het scherm heen. Het gaat vanzelf weg bij zijn signaal `klaar`. Ligt er al een, dan wacht dat onzichtbaar.
-## `"stil": true` in de gegevens: het volgt meteen op een ander blad, dus zonder geluid en zonder inschuiven.
+## `"stil": true` in de gegevens: het volgt meteen op een ander blad, dus zonder geluid en zonder inschuiven. `"blijft": true`: na een antwoord blijft het
+## liggen tot het volgende scherm er staat, want op een trage telefoon komt anders het scherm eronder nog even terug.
 func leg_op(naam_: String, gegevens := {}) -> Scherm:
 	var b := _maak(naam_)
 	if b == null: return null
@@ -125,7 +128,8 @@ func leg_op(naam_: String, gegevens := {}) -> Scherm:
 	if onder != null: onder.hide()
 	_hang(_boven, b)
 	_meld_scherm()
-	b.klaar.connect(func(_u: Dictionary) -> void:
+	b.klaar.connect(func(u: Dictionary) -> void:
+		if bool(gegevens.get("blijft", false)) and not u.is_empty(): return
 		_weg(b)
 		_meld_scherm()
 		if blad() != null: blad().show()
@@ -255,7 +259,7 @@ func stand() -> Dictionary:
 func _zoek_knoppen(n: Node, uit: Dictionary) -> void:
 	for k in n.get_children():
 		if k is CanvasItem and not (k as CanvasItem).visible: continue
-		if k is BaseButton and not k.disabled and not k.name.begins_with("@"): _vlak(uit, k.name, k, Rect2(Vector2.ZERO, k.size))
+		if (k is BaseButton and not k.disabled or k.is_in_group("tikbaar")) and not k.name.begins_with("@"): _vlak(uit, k.name, k, Rect2(Vector2.ZERO, k.size))
 		_zoek_knoppen(k, uit)
 
 func _vlak(uit: Dictionary, id: String, van: CanvasItem, r: Rect2) -> void:

@@ -48,11 +48,12 @@ func ruim_op() -> void:
 	Hoofd.rust = false
 
 ## Wat het oor zou sturen bij de laatste beurt.
-func oor_zegt(soort: String, raak: Array, keuze := -1, reden := "stilte") -> void:
+## `erbij` = per zin wat het oor verder nog zegt: {"anders": [...], "doorgelezen": false}
+func oor_zegt(soort: String, raak: Array, keuze := -1, reden := "stilte", erbij := []) -> void:
 	var nr := 0
 	for b in Brug.verstuurd: if b["soort"] == "luister": nr = b["nr"]
 	Brug.ontvang(JSON.stringify({"soort": soort, "nr": nr, "stand": "open", "keuze": keuze, "reden": reden, "sterkte": 0.4,
-		"zinnen": raak.map(func(r: Array) -> Dictionary: return {"raak": r})}))
+		"zinnen": range(raak.size()).map(func(i: int) -> Dictionary: return {"raak": raak[i]}.merged(erbij[i] if i < erbij.size() else {}))}))
 
 ## Alles wat zichtbaar is en tekst of een knop heeft, moet binnen het scherm liggen.
 func past(h: Hoofd, wat: String) -> void:

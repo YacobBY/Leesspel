@@ -57,7 +57,7 @@ function maten(map) {
   const alle = [];
   (function loop(m) { for (const n of fs.readdirSync(m)) { const p = path.join(m, n); if (fs.statSync(p).isDirectory()) loop(p); else alle.push([path.relative(map, p), fs.statSync(p).size]); } })(map);
   const mb = (f) => Math.round(alle.filter(([n]) => f.test(n)).reduce((a, [, b]) => a + b, 0) / MB * 100) / 100, gz = (n) => Math.round(zlib.gzipSync(fs.readFileSync(path.join(map, n)), { level: 6 }).length / MB * 100) / 100;
-  return { 'index.pck': mb(/^index\.pck$/), 'andere pakketten': mb(/^(?!index).*\.pck$/), 'index.wasm': mb(/^index\.wasm$/), 'index.wasm ingepakt': gz('index.wasm'), 'oor en model': mb(/(^oor\/|^lib\/|^modellen\/)/), alles: mb(/./) };
+  return { 'index.pck': mb(/^index\.pck$/), 'andere pakketten': mb(/^(?!index).*\.pck(\.gz)?$/), 'index.wasm': mb(/^index\.wasm$/), 'index.wasm ingepakt': gz('index.wasm'), 'oor en model': mb(/(^oor\/|^lib\/|^modellen\/)/), alles: mb(/./) };
 }
 
 (async () => {
@@ -94,9 +94,22 @@ function maten(map) {
     // van de titel naar de eerste plek, zoals een kind het doet
     const t0 = Date.now();
     let kiezen = 0;
+    const eerst = (s) => s.blad === 'hoe' || s.blad === 'kiesdier' || ((s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt);
     await spel.tik((await spel.stand()).knoppen.speel ? 'speel' : 'nieuw');
-    const s1 = await spel.tot((s) => s.blad === 'kiesdier' || (s.scherm === 'wereld' && !s.wisselt), 20000, 'kiesdier of de eerste plek');
+    let s1 = await spel.tot(eerst, 20000, 'hoe, kiesdier of de eerste plek');
+    if (s1.blad === 'hoe') { m.laden['titel tot hoe ms'] = Date.now() - t0; await wacht(600); await kiek('hoe'); await spel.tik('hoe_lees'); s1 = await spel.tot((s) => s.blad !== 'hoe' && eerst(s), 20000, 'kiesdier na hoe'); }
     if (s1.blad === 'kiesdier') { m.laden['titel tot kiesdier ms'] = Date.now() - t0; await wacht(600); await kiek('kiesdier'); kiezen = Date.now(); await spel.tik(Object.keys((await spel.stand()).knoppen).find((k) => /^dier_/.test(k)) || 'dicht'); }
+    const s2 = await spel.tot((s) => (s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt, 20000, 'de film of de eerste plek');
+    if (s2.scherm === 'intro') {                                             // de film helemaal uitkijken, en dan de naam van het verhaal
+      m.laden['tot de film ms'] = Date.now() - (kiezen || t0);
+      await wacht(2000); await kiek('film'); m.geheugen['tijdens de film'] = await geheugen(spel);
+      m['beeld ms film'] = await beelden(spel, 3000);
+      for (const eind = Date.now() + 90000; Date.now() < eind;) { const s = await spel.stand(); if (s?.blad === 'lezen') break; if (s?.knoppen?.begin) await spel.tik('begin'); await wacht(200); }
+      const s3 = await spel.tot((s) => s.blad === 'lezen' && ['luistert', 'klaar', 'tikken'].includes(s.fase), 20000, 'de naam van het verhaal');
+      m.geheugen['na de film'] = await geheugen(spel); await kiek('naam');
+      kiezen = Date.now();
+      if (s3.fase === 'tikken') await spel.tik('zin1'); else if (oor === 'nep') { await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); await spel.lees(1); } else await spel.terug();          // zonder opname van deze zin: de terugknop gaat door naar de markt
+    }
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt, 20000, 'de eerste plek');
     m.laden['tot de eerste plek ms'] = Date.now() - (kiezen || t0);
 

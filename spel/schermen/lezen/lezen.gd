@@ -2,11 +2,16 @@
 extends "res://schermen/gesprek/gesprek.gd"
 ## De voorleesronde: 1 tot 3 zinnen, het kind leest er een voor, met een vraag van een dier erboven.
 ##   begin({"zinnen": ["Ik wil koek.", ...], "vraag": "Wat wil je?", "wie": "vos", "gevoel": "blij", "stem": "vos_3",
-##          "ids": [stem-id per zin], "grijs": [al eens gevraagd, per zin], "vanzelf": true})
+##          "ids": [stem-id per zin], "grijs": [al eens gevraagd, per zin], "vanzelf": true, "geduld": true, "kop": "t_kop", "licht": true})
 ##   klaar({"keuze": 0, "hoe": "gelezen" | "getikt" | "vanzelf"})        {"weg": true, "keuze": -1} als het kind weggaat
-## `vanzelf` false = altijd eerst de knop "Lees voor". Hoe het luisteren, de hulp en het vergeven gaat staat in ronde.gd.
+## `vanzelf` false = altijd eerst de knop "Lees voor". `geduld` false = niet op het oor wachten: laadt het nog, dan is deze ronde met tikken.
+## `licht`: geen schaduw over wat erachter staat. `kop`: een van LeesRonde.KOPPEN; dan is het de naam van het verhaal, over het slot van de film.
+## Boven staat daar het naambord: het vel is zo laag als het kan, er is geen kruisje, en de knop `hoe` staat onderin.
+## Hoe het luisteren, de hulp en het vergeven gaat staat in ronde.gd.
 
 var _vanzelf := true
+var _geduld := true
+var _kop := ""
 
 func _lees_in(g: Dictionary) -> void:
 	var zeg := []
@@ -18,8 +23,22 @@ func _lees_in(g: Dictionary) -> void:
 		var k := keus(g["zinnen"][i])
 		kies.append({"zin": [str(ids[i]) if i < ids.size() else k["stem"], k["tekst"]], "gehad": k["gehad"] or (i < grijs.size() and bool(grijs[i]))})
 	_vanzelf = bool(g.get("vanzelf", true))
+	_geduld = bool(g.get("geduld", true))
+	_kop = str(g.get("kop", ""))
 	super._lees_in({"zeg": zeg, "kies": kies, "met": g.get("wie", ""), "figuren": g.get("figuren", {})})
+
+func _bouw() -> void:
+	super()
+	if _kop == "": return
+	_weg.hide()
+	ronde.zet_links(_wissel)
+
+func _op_maat() -> void:
+	super()
+	if _kop != "": _vel.custom_minimum_size.y = 0.0
 
 func _maak_ronde() -> void:
 	super._maak_ronde()
 	ronde.vanzelf = _vanzelf
+	ronde.geduld = _geduld
+	ronde.kop = _kop

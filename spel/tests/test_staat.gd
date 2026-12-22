@@ -33,7 +33,7 @@ const Ouder := preload("res://schermen/ouder/ouder.gd")
 func test_rare_waarden_vallen_weg() -> void:
 	var s := _los()
 	waar(s.uit_tekst('{"vlaggen":{"a":[1],"b":true,"c":null,"lot:dader":"knol"},"instellingen":{"geluid":[1],"muziek":false,"stemmen":"x"},'
-		+ '"verhaal":{"aflevering":"aflevering1","klaar":[2],"begonnen":"x"},"boek":{"klaar":{"aflevering1":{"lintjes":[3],"keer":2,"daders":"x"}},"dagen":{"2026-12-01":{"s":{},"gelezen":4}},"hulpwoorden":{"koek":[]}}}'), "leesbaar")
+		+ '"verhaal":{"aflevering":"aflevering1","klaar":[2],"begonnen":"x","intro":"ja"},"boek":{"klaar":{"aflevering1":{"lintjes":[3],"keer":2,"daders":"x"}},"dagen":{"2026-12-01":{"s":{},"gelezen":4}},"hulpwoorden":{"koek":[]}}}'), "leesbaar")
 	gelijk([s.vlaggen, s.instellingen, s.verhaal], [{"b": true, "lot:dader": "knol"}, {"muziek": false}, {"aflevering": "aflevering1"}], "alleen wat klopt blijft")
 	gelijk(s.boek, {"klaar": {"aflevering1": {"keer": 2}}, "dagen": {"2026-12-01": {"gelezen": 4}}, "hulpwoorden": {}}, "ook in het boek")
 	gelijk([s.heeft("a"), s.is_uit(), bool(s.instelling("geluid", true))], [false, false, true], "en niets struikelt erover")

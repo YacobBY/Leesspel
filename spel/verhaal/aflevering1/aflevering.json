@@ -2115,7 +2115,7 @@
        "a1_begin_a_1",
        "komma",
        "blij",
-       "Pst! Hier beneden, in je tas! Niet op mij gaan zitten."
+       "Hier ben ik weer, in je tas! Niet op mij gaan zitten."
       ],
       [
        "a1_begin_a_2",
@@ -2129,12 +2129,25 @@
        "sip",
        "Niemand hoort een kleine muis. Ik schrijf, en jij roept!"
       ],
-      [
-       "a1_begin_a_4",
-       "komma",
-       "blij",
-       "Kijk, Oma Dons zoekt iets. Lees dit kaartje maar hardop!"
-      ]
+      {
+       "per": "hoe",
+       "anders": [
+        [
+         "a1_begin_a_4",
+         "komma",
+         "blij",
+         "Kijk, Oma Dons zoekt iets. Lees dit kaartje maar hardop!"
+        ]
+       ],
+       "tik": [
+        [
+         "a1_begin_a_5",
+         "komma",
+         "blij",
+         "Kijk, Oma Dons zoekt iets. Lees dit kaartje, en tik erop!"
+        ]
+       ]
+      }
      ],
      "kies": [
       {
@@ -9150,8 +9163,15 @@
   {
    "id": "begin",
    "als": [
-    "niet",
-    "begin_klaar"
+    "en",
+    [
+     "niet",
+     "begin_klaar"
+    ],
+    [
+     "niet",
+     "wind_terug"
+    ]
    ],
    "dringend": true,
    "zeg": [
@@ -10631,6 +10651,14 @@
   ],
   "wacht": [
    [
+    "a1_vast_wacht_2",
+    "komma",
+    "neutraal",
+    "Neem de tijd. Ik wacht wel."
+   ]
+  ],
+  "kiesmaar": [
+   [
     "a1_vast_wacht_1",
     "komma",
     "neutraal",
@@ -10711,10 +10739,10 @@
   ],
   "toestaan": [
    [
-    "a1_vast_toestaan_1",
+    "a1_vast_toestaan_2",
     "komma",
     "neutraal",
-    "Kies maar Toestaan. Dan hoor ik je."
+    "Je toestel vraagt iets. Kies: toestaan."
    ]
   ],
   "leesvoor": [

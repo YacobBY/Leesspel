@@ -72,12 +72,17 @@ func speel() -> void:
 	_zet_klaar()
 	# Nieuw is een verhaal zonder speler: de titel mag alvast een aflevering kiezen met Staat.verhaal = {"aflevering": id}.
 	if str(Staat.verhaal.get("speler", "")) == "":
+		var kiezen := Oor.te_kiezen()
+		if kiezen and str((await Hoofd.nu.vraag("hoe", {"eerste": true})).get("hoe", "")) == "":      # voorlezen of tikken?
+			_naar_titel()
+			return
 		var spelers: Array = afl.gegevens["spelers"]
-		var u: Dictionary = await Hoofd.nu.vraag("kiesdier", {"spelers": spelers})
+		var u: Dictionary = await Hoofd.nu.vraag("kiesdier", {"spelers": spelers, "stil": kiezen, "blijft": true})
 		if str(u.get("speler", "")) == "":
 			_naar_titel()
 			return
 		afl.begin(str(u["speler"]), Hoofd.zaad())
+	if not bool(Staat.verhaal.get("begonnen", false)) and not bool(Staat.verhaal.get("intro", false)) and Hoofd.bestaat("intro"): await _intro()
 	var start: Dictionary = afl.gegevens["wereld"]["start"]
 	if _is_uit():                                           # de pagina ging dicht tussen het feest en het slotbeeld
 		await _einde()
@@ -95,6 +100,21 @@ func speel() -> void:
 		var h := _hint()
 		if not h.is_empty(): _zeg_los(h[0])
 	else: _zeg_vast("welkomterug")
+
+## Het filmpje, en dan leest het kind de naam van het verhaal voor: daarmee begint het. Pas daarna is het onthouden; wie eerder weggaat ziet
+## de film nog eens.
+func _intro() -> void:
+	var g := {"speler": "", "titel": str(afl.gegevens["titel"]) + "!", "gezien": bool(Staat.instelling("film_gezien", false)),
+		"wacht_op_oor": not bool(Staat.instelling("liever_tikken", false)) and Oor.nu in ["uit", "laadt"]}
+	for s: Dictionary in afl.gegevens["spelers"]: if s["id"] == Staat.verhaal.get("speler", ""): g["speler"] = s["plaat"]
+	var film: Scherm = await Hoofd.nu.ga("intro", g)
+	var uit: Dictionary = film.get("uitkomst")              # hij kan al klaar zijn voor de overgang om is
+	if uit.is_empty(): uit = await film.klaar
+	Staat.stel_in("film_gezien", true)
+	var u := await _blad("lezen", {"zinnen": [g["titel"]], "ids": ["%s_titel" % afl.id.replace("aflevering", "a")], "kop": "t_kop", "licht": true,
+		"geduld": bool(uit.get("geduld", true))})
+	_tel(str(u.get("hoe", "")), g["titel"])
+	_onthoud("intro", true)
 
 ## Wat andere onderdelen van deze aflevering moeten weten.
 func _zet_klaar() -> void:
@@ -168,6 +188,7 @@ func _op_opgebouwd(s: Scherm) -> void:
 	paneel.kaart.connect(_op_kaart)
 	paneel.boekje.connect(_op_boekje)
 	paneel.menu.connect(_naar_titel)
+	paneel.hoe.connect(_op_hoe)
 	paneel.vast.connect(func(soort: String) -> void:
 		_tik_nr += 1
 		if _diep == 0: _zeg_vast(soort))
@@ -485,7 +506,7 @@ func _tel(hoe: String, tekst: String) -> void:
 	Staat.tel_zin(hoe, woorden, clampf((Time.get_ticks_msec() - _begon_ms) / 1000.0 + 0.5, 0.0, 60.0) if _begon_ms > 0 else 0.0)
 	_begon_ms = 0
 	if hoe == "getikt":
-		if Oor.nu == "laadt": _tikte = true
+		if Oor.nu == "laadt" and not bool(Staat.instelling("liever_tikken", false)): _tikte = true
 		return
 	_noten += woorden
 	_gelezen += 1
@@ -647,6 +668,14 @@ func _op_kaart() -> void:
 	_diep -= 1
 	var doel := str(u.get("plek", ""))
 	if doel != "" and doel != Staat.plek: await naar(doel)
+
+## Het lampje: voorlezen of tikken. Wat het kind kiest geldt vanaf de volgende zin.
+func _op_hoe() -> void:
+	_tik_nr += 1
+	if _diep > 0: return
+	_diep += 1
+	await _blad("hoe", {})
+	_diep -= 1
 
 func _op_boekje() -> void:
 	_tik_nr += 1

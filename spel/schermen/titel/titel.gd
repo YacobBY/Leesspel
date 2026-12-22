@@ -3,17 +3,20 @@ extends Scherm
 ## Het begin: Klaverdal, de naam van het verhaal en hoogstens drie knoppen. Beginnen kan meteen; het oor wordt intussen wakker.
 ## Loopt er een verhaal, dan staat jouw eigen dier op de heuvel, en waait het pas weer als de wind terug is.
 ## Is het verhaal uit, dan is een nieuw verhaal de grote knop, en mag je nog rondlopen in het dal.
-## Knoppen: verder, speel (nieuw verhaal), ouder, feest (als het slot al eens gehaald is); in het vraagje: ja, nee.
+## Knoppen: verder, speel (nieuw verhaal), ouder, feest (als het slot al eens gehaald is), spellen (als er meer dan een spel is); in het vraagje: ja
+## (bewaar dit spel, er komt een nieuw naast), nee (de tweede keer heet hij nee_ja: opnieuw beginnen in dit spel), toch.
 
 const Dal := preload("res://schermen/titel/dal.gd")
 const Naambord := preload("res://schermen/titel/naambord.gd")
 const DIEREN := ["hond", "poes", "konijn", "vos"]
-const VRAAG := "Dan begin je opnieuw. Goed?"
+const MijnSpellen := preload("res://schermen/spellen/spellen.gd")
+const VRAAG := "Wil je dit spel bewaren?"
 
 var _dal: Dal = Dal.new()
 var _naam: Naambord = Naambord.new()
 var _onder := VBoxContainer.new()
 var _vraagje: Control
+var _bezig := false                      ## er wordt een nieuw spel gemaakt: tot de opslag antwoordt is er niets anders te tikken
 var _wolkje: Ballon                      ## wat Komma zegt als je hem aantikt
 var _wolk_s := 0.0
 var _klaar: Dictionary = {}
@@ -38,14 +41,29 @@ func begin(_gegevens: Dictionary) -> void:
 	_onder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hoog.add_child(_onder)
 	var uit := Staat.is_uit()
-	if bezig and not uit: _knop(_onder, "verder", "Verder spelen", "", 64.0, func() -> void: Hoofd.nu.begin_verhaal())
-	_knop(_onder, "speel", "Nieuw verhaal" if bezig else "Speel", "Zacht" if bezig and not uit else "", 64.0, _nieuw)
+	var kiezen := Spellen.te_kiezen()
+	var naast := HBoxContainer.new() if kiezen and bezig and not uit else null      # dan staan er twee naast elkaar, en blijft er evenveel dal over
+	if bezig and not uit:
+		var v := _knop(_onder, "verder", "Verder als " + Staat.wie["naam"] if kiezen and Staat.wie.get("naam", "") != "" else "Verder spelen", "", 64.0, func() -> void: Hoofd.nu.begin_verhaal())
+		for maat in range(22, 14, -1):                                       # een lange naam wordt iets kleiner
+			v.add_theme_font_size_override("font_size", maat)
+			if v.get_combined_minimum_size().x <= 312.0: break
+	if naast != null:
+		naast.add_theme_constant_override("separation", 12)
+		naast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_onder.add_child(naast)
+	var nieuw := _knop(naast if naast != null else _onder, "speel", "Nieuw verhaal" if bezig else "Speel", "Zacht" if bezig and not uit else "", 64.0, _nieuw)
+	if kiezen:
+		var s := _knop(naast if naast != null else _onder, "spellen", "Mijn spellen", "Zacht", 64.0 if naast != null else 52.0, func() -> void: _open("spellen"))
+		for k: Button in [nieuw, s]:
+			k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if naast != null: k.add_theme_font_size_override("font_size", 17)
 	if uit: _knop(_onder, "verder", "Nog even rondlopen", "Zacht", 56.0, func() -> void: Hoofd.nu.begin_verhaal())
 	var rij := HBoxContainer.new()
 	rij.add_theme_constant_override("separation", 12)
 	rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_onder.add_child(rij)
-	var o := _knop(rij, "ouder", "Voor grote mensen", "Zacht", 48.0, func() -> void: Hoofd.nu.leg_op("ouder", {}))
+	var o := _knop(rij, "ouder", "Voor grote mensen", "Zacht", 48.0, func() -> void: _open("ouder"))
 	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	o.add_theme_font_size_override("font_size", 16)
 	if not _klaar.is_empty():
@@ -67,7 +85,7 @@ func _knop(waar: Control, id: String, tekst: String, soort: String, hoog: float,
 	if hoog > 60.0 and soort == "Zacht": k.add_theme_font_size_override("font_size", 20)
 	k.pressed.connect(func() -> void:
 		Geluid.speel("tik")
-		doe.call())
+		if doe.is_valid(): doe.call())
 	waar.add_child(k)
 	return k
 
@@ -93,11 +111,39 @@ func _haal_dieren(wie: String) -> void:
 # ------------------------------------------------------------------ knoppen
 
 func _nieuw() -> void:
-	if Staat.bezig() and not Staat.is_uit() and _vraagje == null:
-		_vraag()
+	if Staat.bezig() and not Staat.is_uit():
+		if _vraagje == null: _vraag()
 		return
 	Staat.begin_opnieuw()
 	Hoofd.nu.begin_verhaal()
+
+## Dit spel blijft, en er komt een nieuw naast.
+func _ernaast() -> void:
+	if _bezig: return
+	_bezig = true
+	var vak := _vraagje.get_child(1)
+	for k in vak.get_child(0).get_children(): k.visible = k is Label
+	(vak.get_child(0).get_child(0) as Label).text = MijnSpellen.TEKST["even"]
+	var u: String = await MijnSpellen.maak_nieuw()
+	_bezig = false
+	_weg_vraag()
+	if u == "ja": Hoofd.nu.begin_verhaal()
+	elif u != "": _open("spellen", {"zeg": u})
+
+## Hetzelfde spel, van voren af aan. Een kopie van hoe het was ligt nog in de bak (Voor grote mensen).
+func _opnieuw(k: Button) -> void:
+	if not NogEens.mag(k, "nee_ja", "Zeker weten? Tik nog eens."): return
+	Spellen.naar_bak()
+	Staat.begin_opnieuw()
+	Hoofd.nu.begin_verhaal()
+
+## Een blad waar een ander spel gekozen kan worden: daarna verder in dat spel, of een titel die weer klopt.
+func _open(blad: String, g := {}) -> void:
+	var merk := str(Spellen.lijst())
+	var u: Dictionary = await Hoofd.nu.vraag(blad, g)
+	if not is_inside_tree() or Hoofd.nu.scherm != self: return
+	if u.get("speel", false): Hoofd.nu.begin_verhaal()
+	elif str(Spellen.lijst()) != merk: Hoofd.nu.ga("titel")
 
 func _vraag() -> void:
 	_vraagje = CenterContainer.new()
@@ -123,8 +169,11 @@ func _vraag() -> void:
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kolom.add_child(t)
-	_knop(kolom, "nee", "Nee, ga verder", "", 60.0, func() -> void: Hoofd.nu.begin_verhaal())
-	_knop(kolom, "ja", "Ja, opnieuw", "Zacht", 60.0, _nieuw)
+	_knop(kolom, "ja", "Ja, bewaar het", "", 64.0, _ernaast)
+	var nee := _knop(kolom, "nee", "Nee, begin opnieuw", "Zacht", 52.0, Callable())
+	nee.pressed.connect(_opnieuw.bind(nee))
+	_knop(kolom, "toch", "Toch verder spelen", "Zacht", 52.0, func() -> void: Hoofd.nu.begin_verhaal())
+	for k: String in ["nee", "toch"]: kolom.get_node(k).add_theme_font_size_override("font_size", 18)
 	Geluid.speel("blad")
 
 func _weg_vraag() -> void:
@@ -133,7 +182,7 @@ func _weg_vraag() -> void:
 
 func terug() -> bool:
 	if _vraagje == null: return false
-	_weg_vraag()
+	if not _bezig: _weg_vraag()
 	return true
 
 func _naar_feest() -> void:
@@ -144,15 +193,16 @@ func _naar_feest() -> void:
 func _gui_input(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT): return
 	if _vraagje != null:
-		_weg_vraag()
+		if not _bezig: _weg_vraag()
 		return
 	if _dal.tik(e.position) == "komma": _komma_zegt()
 
 ## Komma vertelt hoe het met zijn oren gaat: zo zie je of het spel je al kan horen.
 func oor_tekst() -> String:
+	if bool(Staat.instelling("liever_tikken", false)): return "Lees maar. Tik dan op de zin."
 	match Oor.nu:
 		"laadt", "uit": return "Mijn oren worden nog wakker."
-		"geen": return "Lees maar voor. Tik dan op de zin."
+		"geen": return "Lees maar. Tik dan op de zin."
 	return "Ik kan je horen lezen!"
 
 func _komma_zegt() -> void:

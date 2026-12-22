@@ -45,12 +45,14 @@ func test_een_hele_beurt() -> void:
 	Oor.tussenstand.connect(a)
 	Oor.uitslag.connect(b)
 	_zegt("tussen", {"nr": nr, "zinnen": [{"raak": [true, false, false]}], "praat": true, "sterkte": 0.3})
-	gelijk(tussen[0]["zinnen"], [{"raak": [true, false, false], "aantal": 1, "totaal": 3}], "tussenstand")
+	gelijk(tussen[0]["zinnen"], [{"raak": [true, false, false], "anders": [false, false, false], "doorgelezen": true, "aantal": 1, "totaal": 3}], "tussenstand")
+	_zegt("tussen", {"nr": nr, "zinnen": [{"raak": [false, true, false], "anders": [true, false, false], "doorgelezen": false}]})
+	gelijk([tussen[1]["zinnen"][0]["anders"], tussen[1]["zinnen"][0]["doorgelezen"]], [[true, false, false], false], "een ander lidwoord, en het kind denkt na")
 	Oor.klaar()
 	gelijk(_soorten()[-1], "klaar", "het kind is klaar")
 	_zegt("uitslag", {"nr": nr, "zinnen": [{"raak": [true, true, true]}], "keuze": 0, "reden": "knop"})
 	gelijk(uit, [[0, "luistert"]], "de uitslag komt voor de toestand klaar")
-	gelijk([Oor.nu, Oor.microfoon_open(), Engine.max_fps], ["klaar", true, 0], "na de beurt")
+	gelijk([Oor.nu, Oor._los_over > 0.0, Engine.max_fps], ["klaar", true, 0], "na de beurt blijft de microfoon nog even open")
 	Oor.tussenstand.disconnect(a)
 	Oor.uitslag.disconnect(b)
 	_eind()
@@ -60,9 +62,53 @@ func test_microfoon_mag_niet() -> void:
 	var nr := Oor.luister(["Hoi."])
 	_zegt("oorfout", {"nr": nr - 1, "fout": "microfoon"})
 	gelijk(Oor.nu, "opent", "een oude beurt doet niets")
-	_zegt("oorfout", {"nr": nr, "fout": "microfoon"})
-	gelijk([Oor.nu, Oor.reden, Oor.kan(), Engine.max_fps], ["geen", "microfoon", false, 0], "dan tikken")
+	var mis := []
+	var a := func(nee: bool) -> void: mis.append(nee)
+	Oor.mic_mis.connect(a)
+	Staat.stel_in("mic_gevraagd", true)
+	Oor.met_tik = false
+	_zegt("oorfout", {"nr": nr, "fout": "microfoon", "waarom": "NotReadableError: bezet"})
+	gelijk([Oor.nu, Oor.reden, Oor.mic_nee, mis, Engine.max_fps], ["klaar", "", "kan niet", [false], 0], "bezet: een volgende beurt probeert het weer")
+	nr = Oor.luister(["Hoi."])
+	_zegt("oorfout", {"nr": nr, "fout": "microfoon", "waarom": "NotAllowedError: geen tik"})
+	gelijk([Oor.nu, Oor.mic_nee, mis], ["klaar", "geweigerd", [false, true]], "hij mocht al eens: misschien wil de browser alleen een tik")
+	Oor.met_tik = true
+	nr = Oor.luister(["Hoi."])
+	_zegt("oorfout", {"nr": nr, "fout": "microfoon", "waarom": "NotAllowedError: nee"})
+	gelijk([Oor.nu, Oor.reden, Oor.kan(), mis.size()], ["geen", "microfoon", false, 2], "ook na een tik niet: dan tikken")
 	gelijk(Oor.luister(["Hoi."]), 0, "geen beurt zonder oor")
+	Oor.met_tik = false
+	Oor.mic_nee = ""
+	Oor.mic_mis.disconnect(a)
+	_eind()
+
+## Alleen om toestemming vragen, voor het blad "hoe".
+func test_toestemming_vragen() -> void:
+	_begin()
+	var kreeg := []
+	var a := func(s: String) -> void: kreeg.append(s)
+	Oor.microfoon.connect(a)
+	Oor.vraag_microfoon()
+	gelijk(kreeg, ["nee"], "zonder pagina is het antwoord meteen nee")
+	Oor.met_pagina = func() -> bool: return true
+	kreeg.clear()
+	Staat.instellingen.erase("mic_gevraagd")
+	waar(Oor.te_kiezen() and Oor.moet_vragen(), "er valt te kiezen, en het is nog niet gevraagd")
+	Oor.vraag_microfoon()
+	gelijk(_soorten()[-1], "mic", "de vraag aan de pagina")
+	_zegt("mic", {"stand": "vraagt"})
+	_zegt("mic", {"stand": "mag"})
+	gelijk([kreeg, Oor.moet_vragen(), Oor.nu], [["vraagt", "mag"], false, "klaar"], "hij mag, en dat hoeft niet nog eens")
+	Staat.instellingen.erase("mic_gevraagd")
+	_zegt("mic", {"stand": "nee", "waarom": "geweigerd"})
+	gelijk([kreeg[-1], Oor.mic_nee, Oor.moet_vragen()], ["nee", "geweigerd", true], "hij mag niet")
+	Oor.nu = "geen"
+	Oor.reden = "microfoon"
+	_zegt("mic", {"stand": "mag"})
+	waar(Oor.nu != "geen" or Oor.reden != "microfoon", "mag hij later wel, dan doet het oor weer mee")
+	gelijk(Oor.mic_nee, "", "en is het nee vergeten")
+	Oor.met_pagina = func() -> bool: return Brug.aan()
+	Oor.microfoon.disconnect(a)
 	_eind()
 
 func test_oor_gaat_stuk() -> void:
@@ -73,7 +119,7 @@ func test_oor_gaat_stuk() -> void:
 	var nr := Oor.luister(["Hoi."])
 	_zegt("microfoon", {"nr": nr, "stand": "open"})
 	_zegt("oorfout", {"nr": nr, "fout": "gestopt"})
-	gelijk([Oor.nu, Oor.microfoon_open(), uit.size()], ["geen", false, 0], "geen poging, geen open microfoon")
+	gelijk([Oor.nu, Oor._los_over > 0.0, uit.size()], ["geen", false, 0], "geen poging, geen open microfoon")
 	_zegt("uitslag", {"nr": nr, "keuze": 0, "zinnen": []})
 	gelijk(uit.size(), 0, "wat daarna nog komt telt niet")
 	_zegt("geladen", {"draden": 4})
@@ -86,11 +132,11 @@ func test_app_even_weg() -> void:
 	var nr := Oor.luister(["Hoi."])
 	_zegt("microfoon", {"nr": nr, "stand": "open"})
 	_zegt("afgebroken")
-	gelijk([Oor.nu, Oor.microfoon_open()], ["klaar", false], "de microfoon is los")
+	gelijk([Oor.nu, Oor._los_over > 0.0], ["klaar", false], "de microfoon is los")
 	# ook tussen twee beurten: de microfoon stond nog open, de pagina sloot hem
 	Oor._los_over = 20.0
 	_zegt("afgebroken")
-	gelijk(Oor.microfoon_open(), false, "de volgende beurt vraagt weer een tik")
+	waar(Oor._los_over <= 0.0, "ook dan is hij los")
 	_eind()
 
 func test_microfoon_gaat_na_een_tijd_los() -> void:

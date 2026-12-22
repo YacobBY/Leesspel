@@ -3,12 +3,15 @@ extends Control
 ## De naam van het verhaal in grote pixelletters die op de wind deinen. De letters worden een keer op kunstpixels getekend en daarna
 ## los verplaatst, zodat ze even scherp en even grof zijn als de wereld.
 ##   n.toon("De wind is weg", 336.0, 110.0)      hoogstens zo breed en zo hoog (eenheden)
-##   n.wind = 0.0                                stil      n.vlaag()      een windvlaag gaat er van rechts naar links doorheen
+##   n.wind = 0.0                                stil: de letters hangen slordig, en vallen zwaar binnen
+##   n.vlaag()                                   een windvlaag gaat er van rechts naar links doorheen      n.val()   de letters komen nog eens binnen
 
 const LETTER := preload("res://letters/Nunito-Bold.ttf")
 const RAND := 3                         ## dikte van de rand om een letter
 const DIEP := 3                         ## zoveel pixels steekt de letter naar onder uit
 const MARGE := 8                        ## ruimte om een letter in het vel
+
+const SLAP := [0.0, 1.0, 2.0, 0.0, 2.0, 1.0, 3.0]      ## zonder wind hangt elke letter net iets anders
 
 var wind := 1.0
 var tekst := ""
@@ -25,6 +28,9 @@ func _init() -> void:
 
 func vlaag() -> void:
 	_vlaag = 0.0
+
+func val() -> void:
+	_binnen = 0.0
 
 func toon(tekst_: String, breed: float, hoog: float) -> void:
 	tekst = tekst_
@@ -121,6 +127,11 @@ func _draw() -> void:
 		var dy := sin(_t * 2.1 - p.x * 0.045) * 1.5 * wind
 		var af := _vlaag * 300.0 - (270.0 - p.x)                    # de vlaag komt van rechts
 		if af > 0.0 and af < 130.0: dy -= sin(af / 130.0 * PI) * 7.0 * wind
-		var t := 1.0 if Hoofd.rust else clampf((_binnen - i * 0.035) / 0.36, 0.0, 1.0)
-		if t < 1.0: dy -= pow(1.0 - t, 3.0) * 90.0 - sin(t * PI) * 5.0
+		var t := 1.0 if Hoofd.rust else clampf((_binnen - i * (0.035 if wind > 0.0 else 0.055)) / (0.36 if wind > 0.0 else 0.62), 0.0, 1.0)
+		if wind <= 0.0:                                             # geen wind: de letters ploffen neer, stuiteren even en blijven scheef hangen
+			dy = SLAP[i % SLAP.size()] * t
+			if t < 0.45: dy -= (1.0 - pow(t / 0.45, 2.0)) * 110.0
+			elif t < 0.78: dy -= sin((t - 0.45) / 0.33 * PI) * 9.0
+			elif t < 1.0: dy -= sin((t - 0.78) / 0.22 * PI) * 2.0
+		elif t < 1.0: dy -= pow(1.0 - t, 3.0) * 90.0 - sin(t * PI) * 5.0
 		if t > 0.0: draw_texture_rect_region(tex, Rect2((p + Vector2(0, dy)).round(), l["vak"].size), l["vak"], Color(1, 1, 1, minf(1.0, t * 3.0)))

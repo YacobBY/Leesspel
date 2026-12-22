@@ -12,9 +12,9 @@ extends Control
 ##   p.draai_molentje(6)      p.wip_maatje(true)      p.laat_los()
 ##
 ## Een voorwerp pak je met een tik uit zijn vakje, of je sleept het zo naar een dier of ding: dan is het in een beweging gebruikt.
-## Een brief in de tas die nog niet gelezen is (de fles) gaat bij de eerste tik open. Een tik op het molentje of het oor laat het maatje
-## vertellen wat dat is (signaal `vast`, een soort uit "vast" van de aflevering).
-## Knoppen: tas_<voorwerp>, kijk, maatje, kaart, boekje, menu. Maten: tmp/plan/PLAN.md hoofdstuk 4.
+## Een brief in de tas die nog niet gelezen is (de fles) gaat bij de eerste tik open. Een tik op het molentje laat het maatje
+## vertellen wat dat is (signaal `vast`, een soort uit "vast" van de aflevering); een tik op het lampje opent de keus voorlezen of tikken (`hoe`).
+## Knoppen: tas_<voorwerp>, kijk, maatje, kaart, boekje, menu, lampje, molentje. Maten: tmp/plan/PLAN.md hoofdstuk 4.
 
 signal voorwerp(id: String)        ## in de hand; "" = weer losgelaten
 signal kijk(id: String)
@@ -23,6 +23,7 @@ signal kaart()
 signal boekje()
 signal menu()
 signal vast(soort: String)
+signal hoe()                       ## het lampje: voorlezen of tikken?
 
 const PX := PixelVak.PX
 const MARGE := 12.0
@@ -31,13 +32,13 @@ const STAP := 69.0                 ## van vakje tot vakje, bij hoogstens vijf
 const STAP_VOL := 64.0             ## bij meer: dan steekt het zesde vakje er half uit en zie je dat er meer is
 const HOOG_GENOEG := 232.0         ## is er onder het toneel zoveel ruimte, dan staan `kijk` en het molentje op een eigen rij
 const LAAG := 150.0                ## minder ruimte dan dit neemt het paneel niet
+const TEKST_S := 60.0              ## zo lang blijft een zin van het maatje hoogstens staan
 const STEEK := 14.0                ## zover komt een gepakt voorwerp uit zijn vakje
 
 const DOEK := Color("e6c49b")      ## de stof van de tas
 const DOEK_LICHT := Color("f0d6b4")
 const DOEK_DONKER := Color("cda276")
 const BINNEN := Color("a57c62")
-const DRAAD := Color("fff3dc")
 
 static var nu: Paneel               ## het paneel dat er hangt, of null
 
@@ -54,6 +55,7 @@ var _tijd := 0.0
 var _wip := false
 var _knik := 0.0                   ## s dat het maatje nog knikt
 var _tekst_tot := 0.0
+var _tekst_uit := 0.0              ## dan heeft ook een rustige lezer hem uit; een tik ruimt hem dan op
 var _blijft := false               ## de naam van wat je vasthoudt blijft staan
 
 var _tas := Control.new()
@@ -158,11 +160,17 @@ func _ready() -> void:
 	_kijk.theme_type_variation = "Zacht"
 	_kijk.pressed.connect(func() -> void: if hand != "": kijk.emit(hand))
 	pictogram(_kijk, "oog", "Kijk")
+	_molen.name = "molentje"
+	_lampje.name = "lampje"
+	for c: Control in [_molen, _lampje]: c.add_to_group("tikbaar")
 	_molen.gui_input.connect(func(e: InputEvent) -> void:
 		if not _is_tik(e): return
 		_molen.draai(3)
 		vast.emit("molentje"))
-	_lampje.gui_input.connect(func(e: InputEvent) -> void: if _is_tik(e): vast.emit("oor_" + _lampje.wat()))
+	_lampje.gui_input.connect(func(e: InputEvent) -> void:
+		if not _is_tik(e): return
+		if Oor.te_kiezen(): hoe.emit()
+		else: vast.emit("oor_" + _lampje.wat()))
 	_zweef.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_zweef.hide()
 	for r: Array in [["menu", "huis", menu], ["boekje", "boekje", boekje], ["kaart", "kaart", kaart]]:
@@ -390,7 +398,8 @@ func _einde_sleep(mag: bool, p := Vector2.ZERO) -> void:
 
 # ------------------------------------------------------------------ het maatje, de tekst en het molentje
 
-## Een ballon van het maatje (`wie` gevuld), of een kaartje met de naam van een ding. "" ruimt op.
+## Een ballon van het maatje (`wie` gevuld), of een kaartje met de naam van een ding. "" ruimt op. Het kind leest zelf, dus de tekst blijft staan
+## tot de volgende tik (maar altijd lang genoeg om hem te lezen) of tot TEKST_S.
 func zet_tekst(tekst: String, wie := "", plaatje := "") -> void:
 	_blijft = false
 	if tekst == "": _rust_tekst()
@@ -401,7 +410,8 @@ func tekst() -> String:
 
 func _zet(tekst_: String, wie: String, plaatje := "") -> void:
 	_zeg.zet(tekst_, wie != "", plaatje)
-	_tekst_tot = INF if _blijft else _tijd + 3.0 + 0.9 * tekst_.count(" ")      # tijd genoeg voor wie langzaam leest
+	_tekst_tot = INF if _blijft else _tijd + TEKST_S
+	_tekst_uit = _tijd + 1.5 + tekst_.split(" ").size()
 	if wie != "": _knik = 0.9
 
 ## Niets te zeggen: het kaartje vertelt waar je bent, of wat je vasthoudt.
@@ -423,6 +433,9 @@ func wip_maatje(aan: bool) -> void:
 
 func stand() -> Dictionary:
 	return {"hand": hand, "paneel": _zeg.tekst, "wipt": _wip, "molentje": molentje_draait()}
+
+func _input(e: InputEvent) -> void:
+	if not _blijft and _is_tik(e) and is_visible_in_tree() and Hoofd.nu.blad() == null: _tekst_tot = minf(_tekst_tot, _tekst_uit)
 
 func _process(delta: float) -> void:
 	_tijd += delta
@@ -696,7 +709,7 @@ class Molentje extends Control:
 				draw_colored_polygon(PackedVector2Array([Vector2(28, 24), p.call(0.0, 23.0), p.call(0.7, 14.0)]), Stijl.ROZE if i % 2 == 0 else Stijl.GEEL)
 		for n in _noten: Paneel.teken(self, "deeltje/noot#%d" % mini(2, int(n.z / 0.4)), Vector2(n.x, n.y), Color(1, 1, 1, clampf((1.2 - n.z) * 3.0, 0.0, 1.0)))
 
-## Kan het oor luisteren? Een oor, een handje als er getikt wordt, of een draaiend rondje tijdens het laden. Een tik: het maatje vertelt het.
+## Kan het oor luisteren? Een oor, een handje als er getikt wordt, of een draaiend rondje tijdens het laden. Een tik: voorlezen of tikken.
 class Lampje extends Control:
 	var _tijd := 0.0
 	var _was := ""

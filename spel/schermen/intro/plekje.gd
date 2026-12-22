@@ -1,0 +1,175 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Control
+## Het speelplekje na de film, zolang het oor nog laadt: Komma klimt langzaam uit de tas. Aan hem zie je hoe ver het is: eerst de puntjes
+## van zijn oren, dan zijn dichte ogen, dan zijn hele kopje, en aan het eind zit hij op de rand. In zijn ballon lopen acht klavertjes vol.
+## Intussen kan het kind alles in de film aantikken. Duurt het lang of lukt het niet, dan komt er een knop om vast te beginnen.
+##   klaar(geduld)     true = het oor is er; false = het kind begint vast
+
+signal klaar(geduld: bool)
+
+const LANG := 30.0                     ## s: dan mag het kind ook vast beginnen
+const NA_KLAAR := 5.5                  ## s: even juichen, tijd om te lezen dat zijn oren wakker zijn, en dan door; de knop gaat meteen door
+const ZIN := {"wacht": "Mijn oren worden wakker. Tik maar wat aan!", "klaar": "Mijn oren zijn wakker!", "lang": "Mijn oren zijn traag vandaag. Begin maar vast!", "geen": "Mijn oren doen het nu niet. Tikken mag ook!"}
+const KNOP := "Begin maar"
+const DOOR := "Verder"
+const KLAVERS := 8
+const ONDER := 561.0                   ## rij van het dal waar de ballon begint: onder de vliegers in het gras
+
+var _film: Node2D
+var _ballon := Ballon.maak("", 0.4, true)
+var _knop := Button.new()
+var _meter := _Meter.new()
+var _nu := ""                          ## welke ZIN er staat
+var _s := 0.0
+var _af := -1.0
+var _uit := false
+var _pop := 0.0
+var _wenk := 1.5
+
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+func begin(film: Node2D, waar: Control) -> void:
+	_film = film
+	waar.add_child(_ballon)
+	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tekst: Label = _ballon.get_child(0)
+	_ballon.remove_child(tekst)
+	tekst.autowrap_mode = TextServer.AUTOWRAP_OFF          # elke zin past op een regel; dan klopt de hoogte meteen
+	var kolom := VBoxContainer.new()
+	kolom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kolom.add_theme_constant_override("separation", 6)
+	_ballon.add_child(kolom)
+	kolom.add_child(tekst)
+	var rij := HBoxContainer.new()
+	rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rij.add_theme_constant_override("separation", 10)
+	kolom.add_child(rij)
+	rij.add_child(_meter)
+	_knop.name = "begin"
+	_knop.text = KNOP
+	_knop.custom_minimum_size = Vector2(134, 48)
+	_knop.add_theme_font_size_override("font_size", 18)
+	_knop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_knop.visible = false
+	_knop.pressed.connect(func() -> void:
+		Geluid.speel("tik")
+		_einde(_af >= 0.0))
+	rij.add_child(_knop)
+	Oor.toestand.connect(_op_oor)
+	_film.tas.wakker = 0.0
+	_zeg("wacht")
+	if Oor.nu not in ["uit", "laadt"]: _op_oor(Oor.nu)
+
+func leg(maat: Vector2, veilig: Rect2) -> void:
+	_ballon.size = Vector2(maat.x - 24.0, 0.0)
+	var h := _ballon.get_combined_minimum_size().y
+	var s: float = _film.dal.schaal
+	var over: float = (ONDER - _film.slot()) * s + h + 12.0 - veilig.end.y         # past hij er op een laag scherm niet onder, dan zakt de camera wat
+	_film.zak(ceilf(maxf(0.0, over) / s))
+	_ballon.position = Vector2(12.0, minf(_film.dal.position.y + ONDER * s, veilig.end.y - h - 12.0))
+	_ballon.punt = (_film.TASPLEK.x * s - 12.0) / _ballon.size.x
+
+func tekst() -> String:
+	return str(ZIN.get(_nu, ""))
+
+func _zeg(wat: String) -> void:
+	if _nu == wat: return
+	_nu = wat
+	_ballon.zeg(str(ZIN[wat]).replace(". ", ".\n"))          # elke zin op zijn eigen regel
+	_meter.visible = wat != "geen"
+	_knop.visible = wat != "wacht"
+	_knop.text = DOOR if wat == "klaar" else KNOP
+	_pop = 1.0
+	_piep("blij" if wat == "klaar" else "neutraal", ZIN[wat].count(" ") + 1)
+
+func _piep(gevoel: String, woorden: int) -> void:
+	_film.tas.praat()
+	_film.roep("komma", gevoel, woorden, "piepmuis")
+
+func _op_oor(naam: String) -> void:
+	if _uit or _af >= 0.0: return
+	if naam in ["klaar", "opent", "vraagt", "luistert"]:
+		_af = 0.0
+		_film.tas.wakker = 1.0
+		_film.tas.juich()
+		_meter.vol = KLAVERS
+		_zeg("klaar")
+		Geluid.speel("goed", -4.0)
+		_film.dal.strooi("ster", _film.tas.kop() + Vector2(0, 8), 7, 16.0)
+		_film.held.doe("blij", 1100)
+	elif naam == "geen": _zeg("geen")
+	elif _nu == "geen": _zeg("lang" if _s > LANG else "wacht")          # het oor probeert het opnieuw
+
+func _process(delta: float) -> void:
+	if _uit or _film == null: return
+	delta = minf(delta, 0.1)                # app even weg: hier staat de tijd dan ook stil
+	_s += delta
+	_pop = maxf(0.0, _pop - delta * 6.0)
+	_ballon.modulate.a = 1.0
+	_ballon.scale = Vector2.ONE * (1.0 + 0.03 * sin(_pop * PI))
+	leg(size if size.x > 0.0 else get_parent_control().size, get_parent().veilig())
+	if _af >= 0.0:
+		_af += delta
+		if _af > NA_KLAAR or Hoofd.rust: _einde(true)
+		return
+	_wenk -= delta
+	if _wenk < 0.0:                          # af en toe glinstert er iets waar je op kunt tikken, of springt er een schaap
+		_wenk = randf_range(2.2, 3.6)
+		if randf() < 0.3: _film.dal.hup("schaap%d" % randi_range(1, 3))
+		else: _film.glinster()
+	if Oor.nu == "laadt" or Oor.nu == "uit":
+		_film.tas.wakker = Oor.voortgang * 0.9
+		_meter.vol = mini(KLAVERS - 1, int(Oor.voortgang * KLAVERS))
+	if _s > LANG and _nu == "wacht": _zeg("lang")
+
+func _einde(geduld: bool) -> void:
+	if _uit: return
+	_uit = true
+	klaar.emit(geduld)
+
+func weg() -> void:
+	_uit = true
+	_ballon.hide()
+	_film.zak(0.0)
+
+# ------------------------------------------------------------------ tikken
+
+func vlakken() -> Dictionary:
+	var d: Node2D = _film.dal
+	var k: Vector2 = _film.tas.kop()
+	var r := Rect2(k + Vector2(-22, -2), Vector2(44, _film.tas.position.y - k.y - 8.0))
+	return {"komma": Rect2(r.position * d.schaal + d.position, r.size * d.schaal)}
+
+func tik(p: Vector2) -> String:
+	if not vlakken()["komma"].has_point(p): return ""
+	_pop = 1.0
+	_piep("blij", 4)
+	if _film.tas.wakker < 0.35: _film.tas.duik()
+	return "komma"
+
+## Acht klavertjes die vol worden; het eerste lege wiebelt.
+class _Meter extends Control:
+	const PLATEN := "res://schermen/intro/beeld/film"
+	const STAP := 16.0
+	var vol := 0:
+		set(w):
+			if w > vol: _nieuw = 0.35
+			vol = w
+	var _nieuw := 0.0
+	var _t := 0.0
+	func _init() -> void:
+		custom_minimum_size = Vector2(STAP * KLAVERS * PixelVak.PX, 17.0 * PixelVak.PX)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	func _process(delta: float) -> void:
+		_t += delta
+		_nieuw = maxf(0.0, _nieuw - delta)
+		queue_redraw()
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * PixelVak.PX)
+		for i in KLAVERS:
+			var q := Platen._plaat(PLATEN, "klaver#%d" % int(i < vol))
+			var hup := roundf(sin(_nieuw / 0.35 * PI) * 4.0) if i == vol - 1 else roundf(maxf(0.0, sin(_t * 5.0)) * 1.0) if i == vol else 0.0
+			if q != null: draw_texture(q.tex, Vector2(STAP * i + 8.0, 17.0 - hup) + q.schuif)

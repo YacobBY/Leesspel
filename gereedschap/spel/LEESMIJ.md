@@ -3,7 +3,7 @@
 Nodig: Godot 4.7.2 met de webexport-sjablonen, Node, Python 3, en Playwright met Chromium (zet `PLAYWRIGHT_PAD` als het niet op
 de standaardplek staat). De eerste export haalt het model van het oor op (40 MB).
 
-    gereedschap/spel/test.sh                 # alle proeven, ongeveer een minuut; `test.sh lezen` = alleen test_lezen.gd
+    gereedschap/spel/test.sh                 # alle proeven, ongeveer twee minuten; `test.sh lezen` = alleen test_lezen.gd
     gereedschap/spel/export.sh debug         # -> tmp/spel/debug: om te spelen en te testen, meldt fouten in de console
     gereedschap/spel/export.sh               # -> tmp/spel/gewoon: voor het kind, zwijgt over fouten
     node gereedschap/spel/serveer.js         # http://localhost:8655/
@@ -16,6 +16,11 @@ dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. 
     --doe 'open lezen {"zinnen":["Ik zie een vis."]}'    een scherm of blad los bekijken, zonder verhaal
     --toestel tabblad                                    dezelfde telefoon met de adresbalk erbij (360 x 660)
     --oor echt --wav opname.wav   --oor geen   --geenmic   --rem 1100000   --opslag stand.json
+    --doe 'begin hond'                                   van de titel tot de eerste zin op de markt: voorlezen, de film overslaan, de naam lezen (`begin hond tik`: met tikken)
+    --doe 'beurt; mee 1; lees 2'                         Verder tikken tot het kind aan de beurt is; het leest de ballon hardop mee, en dan zin 2
+    --doe 'houd woord0_3'                                een woord vasthouden: hulp (woord0_<nr> = in de ballon, woord<kaartje>_<nr> = op een kaartje)
+    --vraag 'mic=ja|nee|stil'                            het nep-oor vraagt om de microfoon: hij mag, mag niet, of niemand antwoordt
+    --vraag 'traag=30000'                                het nep-oor laadt zo lang: het speelplekje, en de ronde die wacht
 
     --vraag "zaad=5&lot=dader:knol,meel:ruil"            een vaste loting (in een debug-export, of met `proef=1` erbij); `stand().verhaal` zegt waar het verhaal is
 
@@ -25,36 +30,60 @@ hoek, `?scherp=2` tekent met minder pixels, `?oor=geen` is alles met tikken.
 **De automatische speler** speelt een hele aflevering uit, met tikken en het nep-oor, en vergelijkt na elke zet de vlaggen en de tas met het
 puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBook (echte grafische kaart), `--gl gpu` op de kaart van deze pc.
 
-    node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # 13 runs: elke dader, tikken, doof, storen ...
+    node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # 14 runs: elke dader, tikken, tikkeuze, doof, storen ...
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/ronde --echt --mooi               # een ronde op gewone snelheid, met nette foto's
-    node gereedschap/spel/speler.js ... --oor echt --stemmen MAP     # het echte oor, met opnames van de kindzinnen in de microfoon
+    node gereedschap/spel/speler.js ... --oor echt --stemmen MAP     # het echte oor, met opnames van de kindzinnen in de microfoon; --ballonnen MAP: leest ook de ballonnen hardop
+    node gereedschap/spel/bezoek.js --map tmp/x/web --mbit 10 --cpu 4 --stemmen MAP     # een eerste bezoek: hoe lang tot het spel er staat, en wordt de eerste zin voorgelezen?
     node gereedschap/spel/meet.js --map tmp/x/web                    # laadtijd, plekwissels, beeldtijd en geheugen naast de grenzen
     node gereedschap/spel/versie.js --map tmp/x/web                  # een nieuwe versie, met een lijn die wegvalt, en zonder internet
+    node gereedschap/spel/overstap.js --oud tmp/x/gh/spel --map tmp/x/web      # een half verhaal uit de uitgave die nu online staat, uitgespeeld in deze
+    node gereedschap/spel/bewaarproef.js --map tmp/x/web             # meer spellen, kopieren, weggooien, vol toestel, twee ramen, bestand heen en terug; ook --browser firefox|webkit
 
 `test.sh` en `export.sh` draaien `verhaal.sh` zelf: die bakt `spel/verhaal/index.json` en keurt elke aflevering (`toets_e4.mjs`,
 `toets_inhoud.mjs`, `toets_puzzels.js`; dat laatste kost anderhalve minuut, maar alleen als het verhaal veranderde). Verandert er iets aan
 de zetten, maak dan `spel/tests/paden/` opnieuw met `paden.mjs`. `test.sh <filter>` slaat het keuren over; een debug-export gaat door als het verhaal niet goed is.
 
 Werk je met meer agents tegelijk: geef export een eigen map en speel daaruit (`export.sh debug tmp/x/web`, `speel.js --map tmp/x/web
---uit tmp/x/fotos`). Import en export wachten vanzelf op elkaar.
+--uit tmp/x/fotos`). Import en export wachten vanzelf op elkaar. Is deze pc druk, dan draaien `test.sh` en `export.sh` uit zichzelf op een andere
+machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op: `pkill chrome` breekt ook de spelruns van een ander af.
 
 ## Hoe het in elkaar zit
 
 | waar | wat |
 |---|---|
 | `spel/hoofd.gd` | `Hoofd.nu.ga(naam, gegevens)`, `await Hoofd.nu.vraag(blad, gegevens)`, terugknop, stand voor speel.js |
-| `spel/kern/` | autoloads `Brug`, `Staat`, `Geluid`, `Oor`; verder `Scherm` (basis), `LeesRegels` (alle drempels), `Platen` (beeld), `Aflevering` (de gegevens van een verhaal bevragen), `Verhaal` (de regie) |
+| `spel/kern/` | autoloads `Brug`, `Staat` (het spel dat loopt), `Geluid`, `Oor`; verder `Spellen` (alle spellen op dit toestel), `Scherm` (basis), `LeesRegels` (alle drempels), `Platen` (beeld), `Aflevering` (de gegevens van een verhaal bevragen), `Verhaal` (de regie) |
 | `spel/ui/` | `Stijl` (kleuren, letters, thema), `PixelVak`, `Ballon`, `LeesZin` (woorden die mee kleuren) |
 | `spel/schermen/gesprek/`, `lezen/`, `leesding/` | praten, een zin kiezen door te lezen, een bord voorlezen. Alle drie draaien op `lezen/ronde.gd` (luisteren, hulp, vergeven); de gegevens staan boven in elk bestand |
+| `spel/schermen/lezen/meelezer.gd` | wat het oor van de ballon hoort, en welke woorden dan nog iets over een kaartje zeggen |
+| `spel/schermen/hoe/` | "Hoe wil jij spelen?": voorlezen of tikken, en de vraag om de microfoon. De keus is de instelling `liever_tikken`; `mic_gevraagd` = hij mocht hier al |
+| `spel/schermen/intro/` | de film van het begin (`film.gd`, 30 s, vijf beelden), het speelplekje zolang het oor laadt (`plekje.gd`), de tas met Komma (`tas.gd`) en de paardenbloemen (`bloemen.gd`). Alles hangt aan het dal van de titel (`titel/dal.gd`); `intro.gd` zet de zinnen en knoppen eromheen |
 | `spel/schermen/<naam>/` | een scherm of blad per map. Een nieuwe map is genoeg, er is geen lijst |
-| `spel/verhaal/<id>/` | een aflevering: `aflevering.json` en `stemmen/`; geen code. `proef/` is een proefje van een minuut |
-| `spel/kern/stemmen.gd` | haalt na de start de delen `stemmen-<id>-<deel>.pck.gz` op, het eerst wat het kind nodig heeft (export.sh maakt ze); tot dan, en als dat mislukt, is er alleen tekst |
-| `spel/schermen/titel/beeld`, `einde/beeld` | eigen beeld van titel en slotfeest: `gereedschap/kunst/titel/bak.sh` |
-| `spel/web/` | de pagina: `shell.html`, `brug.js`, `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op tablet en laptop), `waker.js` en `sw.js` (koppen, offline, versie) |
+| `spel/verhaal/<id>/` | een aflevering: `aflevering.json` en `stemmen/woord/`; geen code. `proef/` is een proefje van een minuut |
+| `spel/kern/stemmen.gd` | haalt na de start de losse woorden op, `woorden-<id>.pck.gz` (export.sh maakt het); tot dan, en als dat mislukt, helpt de stem van het toestel |
+| `spel/kern/kleren_pakket.gd` | haalt de kleren van een spelersdier of van Komma op, `kleren-<dier>.pck.gz` (ook van export.sh), pas als die iets anders draagt dan zijn gewone kleren |
+| `spel/schermen/titel/beeld`, `intro/beeld`, `einde/beeld`, en het plaatje in `spel/web/shell.html` | eigen beeld van titel, film, slotfeest en wachtvel, alles van `gereedschap/kunst/titel/bak.sh` (5 s) |
+| `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op tablet en laptop), `waker.js` en `sw.js` (koppen, offline, versie) |
 | `spel/letters/` | Leesletter (Andika, ingekort met `letters.py`) en Nunito, met hun licenties |
 
 - **Maten:** 1 eenheid = 1 css-pixel op 360 breed. Alles moet passen op 360 x 640. Een kunstpixel is 4/3 eenheid (`PixelVak.PX`).
-- **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()`, eigen toestand in `stand()`.
+- **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()` of zet je in de groep `tikbaar`, eigen toestand in `stand()`.
+- **De weg van een nieuw verhaal** staat in `Verhaal.speel()`: het blad `hoe` (niet zonder pagina of met `?oor=geen`), `kiesdier`, het scherm `intro` (de film), het blad `lezen` met de naam van het
+  verhaal, en dan de markt. `Staat.verhaal["intro"]` is pas waar als die naam gelezen is; wie eerder weggaat ziet de film nog eens.
+- **Een ronde begint vanzelf** (`lezen/ronde.gd`): met voorlezen, tenzij het kind liever tikt of er geen oor is. Fase `slaapt` = het oor laadt nog. De knop "Lees voor" is er alleen nog als de app weg
+  was, na lang zwijgen, en als de browser de microfoon niet zonder tik opent (na 3 s).
+- **De ballon leest mee.** Roep bij elke andere tekst in de ballon `ronde.zet_mee(ballon.zin())`. Het oor krijgt hem als laatste zin, met een woord erachter dat niemand zegt; de ronde haalt die rij er
+  zelf weer af, en beslist dan ook zelf wanneer het kind klaar is.
+- **Wat telt als een poging** staat in `_wat_was_dat()` in `lezen/ronde.gd`: de ballon voorlezen nooit, een kuch of een los woord niet, en verder alles wat lang genoeg klonk om een kaartje te
+  zijn. Een keer niet verstaan is een vraag, twee keer is door. Zegt het kind niets, dan luistert het oor een paar minuten door. Een microfoon die bezet is of een tik wil zet alleen deze ene zin
+  op tikken (`Oor.mic_mis`); de volgende ronde probeert het weer.
+- **Wat een dier zegt staat er meteen helemaal**, en niets gaat vanzelf verder. Losse tekst blijft lang genoeg staan om te lezen: een woord per tel.
+- **De film** kijk je na met `film.zet_tijd(s)` in een proef; `Hoofd.rust` slaat hem over. Een zin veranderen: `ZINNEN` in `intro.gd`; reken een woord per seconde en anderhalve tel (`DUUR` in `film.gd`,
+  bewaakt door `test_intro.gd`). Tikken op een ding doet iets leuks; alleen de strook met de zin (`door`) gaat verder.
+- **De wind** in het dal: `dal.zet_wind(0.0, 5.0)` laat hem in vijf tellen wegzakken; wolken, wieken, was, rook, bootjes, bomen, gras en golfjes doen vanzelf mee. `dal.zet_nacht(1.0, 2.0)` maakt het
+  nacht. De wieken eindigen altijd als een kruis, dan steken ze niet door het naambord.
+- **Het wachtvel** (`#wacht` in `shell.html`) is css met een plaatje in de pagina zelf, op dezelfde plek en in dezelfde pixels als de titel, zodat het vanzelf overgaat in het spel. Verander je `_leg()` in
+  `titel.gd`, pas dan `leesSchil.leg` mee aan. Keuren: `node gereedschap/kunst/titel/wachtvel_proef.js` (hoogstens 20 kB, niets van buiten, past op elke maat).
 - **Platen:** nieuwe png's krijgen vanzelf `fix_alpha_border=false` (project.godot); dat scheelde 2,3 MB en is bij harde pixels niet nodig.
 - **Godot in de browser** is een eigen, kleine bouw zonder 3D, physics, deeltjes, RegEx en meer (`gereedschap/godot/LEESMIJ.md`). Gebruik je een klasse die er
   niet in zit, dan stopt de export en zegt welke. Fouten in functies ziet alleen een debug-export die je speelt.
@@ -62,15 +91,26 @@ Werk je met meer agents tegelijk: geef export een eigen map en speel daaruit (`e
   met `Platen.dier()` en `Platen.portret()`; `Platen.vergeet_dieren()` ruimt op bij elke andere plek.
 - **Browsers:** Chromium, Firefox en WebKit (Safari) doen het alle drie. Playwright hangt aan Firefox een debugger, en dan rekent het oor daar 5 keer te traag: meet snelheid in
   een gewone Firefox. `speler.js --browser firefox` speelt er een heel verhaal in; `knopproef.js` toetst de knop "volledig scherm" op zes maten.
-- **Online zetten** eindigt met `online.js`: die probeert de echte site als een kind dat er voor het eerst komt. Alleen `ONLINE GOED` telt; proeven
-  op deze pc zien niet wat het publiceren met de bestanden doet.
+- **Geluid:** de automatische speler speelt met het geluid uit. `geluidproef.js` luistert mee aan de uitgang van de browser: microfoon open en dicht, even weg, stilgelegd.
+- **Online zetten** eindigt met `online.js`: die probeert de echte site als een kind dat er voor het eerst komt, tot en met het voorlezen van de eerste zin (een computerstem, `proefzin.flac`),
+  herladen, en zonder internet. Alleen `ONLINE GOED` telt; proeven op deze pc zien niet wat het publiceren met de bestanden doet.
 - **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.
-- **Geluid:** leg `spel/geluid/<naam>.ogg`, `spel/geluid/sfeer/<naam>.ogg` of `spel/verhaal/<id>/stemmen/<zin_id>.ogg` neer; meer hoeft niet.
+- **Geluid:** leg `spel/geluid/<naam>.ogg` of `spel/geluid/sfeer/<naam>.ogg` neer; meer hoeft niet.
+- **Dierentaal:** `Geluid.stem(zin_id)` laat horen wie die zin zegt, zonder dat er iets te verstaan is; `Geluid.dier(wie, gevoel, woorden)` doet dat bij een tekst zonder id. Hoe een
+  figuur klinkt staat in `gereedschap/geluid/taal.py`; een nieuwe zin krijgt vanzelf een geluid. Alleen `woord/<woord>` (hulp bij een woord) is verstaanbaar, en gemaakt met `gereedschap/stemmen/`.
 - **Een plaatje bij een zin:** een zin in `aflevering.json` mag een vijfde veld hebben, een plaat uit `beeld/gemeen` (`"bewijs/afdruk_knol"`, `"tas/zwengel"`).
   In een gesprek staat die groot op een kaartje in plaats van het dier; in het tekstvak van het maatje staat hij klein naast de tekst.
 - **Het feest:** een gesprek met `"licht": true` legt geen schaduw over de wereld; het gevolg `["beeld", "hoeden"|"kaas"|"vlieger"]` laat zien wat het kind riep (`ui/roepbeeld.gd`).
-- **Een zin veranderen:** geef hem een nieuw id, anders spreekt de oude opname de oude tekst. Tot de stemmenmaker geweest is staat er dan alleen tekst.
+- **Een zin die anders is voor wie tikt:** `{"per": "hoe", "tik": [...], "anders": [...]}` in een lijst dierzinnen.
+- **Een zin veranderen** kan gewoon. Komt er een nieuw woord bij in een zin die het kind leest, draai dan `gereedschap/stemmen/maak.sh`; tot dan zegt het toestel dat woord.
 - **Het oor** staat in `oor/` (zie `oor/LEESMIJ.md`); export.sh zet het met `oor/zet-klaar.sh` in `oor/` naast het spel. Wanneer een beurt om is
-  (3 s stil, 1 s als de zin af is) staat in `oor/beurt.js`; de regels van de ronde staan in `lezen/ronde.gd`. Bestanden boven 0,4 MB bewaart het oor zelf.
+  (3 s stil, 1 s als de zin af is, langer als het nadenkt) staat in `oor/beurt.js`; de regels van de ronde staan in `lezen/ronde.gd`. Bestanden boven 0,4 MB bewaart het oor zelf.
+- **Bewaren:** elk spel heeft een map, `user://spellen/<id>/`; `Staat.map()` is die van het spel dat loopt. Wat een verhaal bewaart naast `spel.json` (`.json`, `.png`) leg je daar neer met
+  `Spellen.schrijf(pad, tekst)` of `schrijf_bytes`: dan gaat het vanzelf mee bij wisselen, kopieren, weggooien en naar een bestand. In de browser is `true` nog geen bewijs: is het toestel vol,
+  dan blijkt dat pas na de schrijfbeurt (`Spellen.vol`, of `await Spellen.zeker(id)`). Haal weg wat er dan niet in paste, anders mislukt de grote beurt elke keer weer.
+  Verandert het formaat, verhoog dan `Staat.VERSIE`: een spel met een hoger nummer, of met een verhaal dat er niet is, blijft in een oudere versie ongemoeid liggen (`Spellen.hier`).
+  De naam en de kopie-vlag staan in `Staat.wie`; `index.json` is alleen een overzicht en mag weg zijn. In de browser staat het spel in een eigen database, `/userfs-leesspel`: `/userfs` is
+  van elk Godot-spel op hetzelfde adres, en een ander tabblad met het rekenspel zette daar oude bestanden terug. Speelt daar een raam met een oude versie nog door, dan komt dat er bij de volgende start bij.
+- **Een knop die iets weggooit** vraagt het eerst: `NogEens.mag(knop, "weg_ja", "Echt weg? Tik nog eens.")` geeft pas `true` bij een tweede, losse tik.
 - **Valkuilen:** `await` in een scherm: het kan intussen weg zijn. JSON-getallen zijn floats. Een autoload ken je niet in
   `run_tests.gd` zelf. Dingen in de wereld hebben een hoge `z_index`; bladen liggen daarom in een eigen laag.

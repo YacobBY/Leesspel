@@ -11,7 +11,7 @@ const PX := PixelVak.PX
 const VOUW_S := 0.24
 const HUP_S := 0.17                  ## per sprong van de speld, van plek tot plek
 const SCHADUW := Color("b9a58c")
-const PAD_S := 4.5                   ## zo lang blijft het pad naar een wolkje te zien, met wat het maatje erover zegt
+const PAD_S := 4.5                   ## zo lang blijft het pad naar een wolkje minstens te zien, met wat het maatje erover zegt; lang genoeg om dat te lezen
 const WAAI_S := 0.42                 ## zo lang doet een wolkje over wegwaaien
 
 ## Wat het kind de vorige keer al open zag liggen: wat er sindsdien bij kwam, waait nu open.
@@ -249,7 +249,7 @@ func _process(delta: float) -> void:
 	if _tijd > VOUW_S and _dicht.modulate.a < 1.0: _dicht.modulate.a = 1.0
 	if _zegt.visible:
 		_pad_t += delta
-		if _pad_t > PAD_S:
+		if _pad_t > maxf(PAD_S, 1.5 + _zegt_l.text.split(" ").size()):
 			_zegt.hide()
 			_pad.clear()
 			_vel.queue_redraw()

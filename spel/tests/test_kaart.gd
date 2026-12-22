@@ -103,7 +103,7 @@ func test_een_wolkje_wijst_de_weg() -> void:
 	waar(k.stand()["zegt"] != "", "het maatje zegt dat je er eerst heen moet lopen")
 	gelijk(k.stand()["pad"], 3, "het pad: markt, vijver, haven")
 	gelijk(uit, [], "en je gaat nergens heen")
-	k._process(k.PAD_S + 0.1)
+	k._process(k.PAD_S + 10.0)                              # lang genoeg om het te lezen
 	gelijk([k.stand()["zegt"], k.stand()["pad"]], ["", 0], "daarna is het weer rustig")
 	k.call("_wijs", "sneeuwtop")
 	gelijk(k.stand()["pad"], 0, "een plek van een later verhaal heeft geen pad")

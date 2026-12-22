@@ -184,9 +184,10 @@ func klopt(v: Variant) -> bool:
 	push_error("Aflevering: onbekende voorwaarde %s" % [v])
 	return false
 
-## Een loting, een naam uit `afgeleid`, of "speler": het dier dat het kind koos.
+## Een loting, een naam uit `afgeleid`, "speler": het dier dat het kind koos, of "hoe": "lees" of "tik", zoals het nu speelt.
 func waarde(naam: String) -> String:
 	if naam == "speler": return str(Staat.verhaal.get("speler", ""))
+	if naam == "hoe": return "tik" if bool(Staat.instelling("liever_tikken", false)) or Oor.nu == "geen" else "lees"
 	for r: Array in gegevens.get("afgeleid", {}).get(naam, []):
 		if klopt(r[1]): return r[0]
 	return _tekst("lot:" + naam)

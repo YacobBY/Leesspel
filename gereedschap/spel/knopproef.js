@@ -4,7 +4,7 @@
 //   node gereedschap/spel/knopproef.js chromium|firefox|webkit <exportmap> [fotomap]        KOP=1 = met venster (Firefox: onder xvfb-run)
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path');
-const pw = require(process.env.PLAYWRIGHT_PAD || ['/home/pc/work/ergomouse/node_modules/playwright', path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')].find((p) => fs.existsSync(p)) || 'playwright');
+const pw = require(process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/leesspel/playwright'), path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')].find((p) => fs.existsSync(p)) || 'playwright');
 const { serveer } = require('./serveer.js');
 const MATEN = { ipad_staand: [820, 1180, 2, true], ipad_liggend: [1180, 820, 2, true], tab_android: [800, 1280, 1.5, true], macbook: [1440, 900, 2, false], macbook_venster: [1200, 700, 2, false], telefoon: [360, 780, 3, true] };
 (async () => {

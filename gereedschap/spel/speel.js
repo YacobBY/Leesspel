@@ -6,7 +6,11 @@
 // Stappen, gescheiden door ;
 //   <naam>  of  tik <naam>   tik op een knop of ding (de namen staan achter "knoppen" in de uitvoer). Wacht tot 5 s tot hij er is
 //   lees 2 0.3               het kind leest zin 2 voor en het oor verstaat 30 % (standaard: zin 1, alles). Tikt zelf eerst op "Lees voor"
+//   mee 0.6                  het kind leest de ballon van het dier hardop mee; het oor verstaat 60 %
 //   stil                     het kind zegt niets (tikt ook zelf eerst op "Lees voor")
+//   houd <naam>              een vinger die blijft liggen, ook op een woord in de ballon: houd woord0_3
+//   beurt                    tikt op Verder tot het kind aan de beurt is
+//   begin hond               van de titel tot de eerste zin op de markt: voorlezen, dat dier, film overslaan, de naam lezen. `begin hond tik`: met de keus "Ik tik"
 //   tot blad=lezen           wacht tot de stand dit zegt, ook met een punt: tot oor.nu=klaar      tot blad=  (geen blad)
 //   ga wereld {"plek":"x"}   spring naar een scherm         open lezen {"zinnen":["Ik zie een vis."]}   leg een blad op (alleen debug)
 //   veeg 300 200 60 200      een vinger schuift van x y naar x y (css-pixels)
@@ -43,15 +47,34 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
   };
   const rustig = () => spel.tot((s) => !s.wisselt, 15000, 'de overgang is klaar');
   const luister = async () => { if ((await spel.tot((s) => s.knoppen?.lees || s.oor.nu === 'luistert', 15000, 'het kind is aan de beurt')).knoppen.lees) await spel.tik('lees'); await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); };
+  const leest = (s) => ['slaapt', 'mag', 'klaar', 'luistert', 'tikken'].includes(s.fase) && s.zinnen?.length > 0;
+  const beurt = async () => { for (let i = 0; i < 40; i++) { const s = await spel.tot((q) => leest(q) || q.knoppen?.verder, 15000, 'er is iemand aan de beurt'); if (leest(s)) return; await spel.tik('verder'); await wacht(300); } };
+  const leesNaam = async () => {
+    const s = await spel.tot((q) => q.fase === 'tikken' || q.oor.nu === 'luistert', 15000, 'het kind is aan de beurt');
+    if (s.fase === 'tikken') await spel.tik('zin1'); else await spel.lees(1);
+  };
+  const begin = async (dier, hoe = 'lees') => {
+    await spel.tik('speel');
+    if ((await spel.tot((s) => s.blad === 'hoe' || s.blad === 'kiesdier', 8000, 'hoe of kiesdier')).blad === 'hoe') { await wacht(600); await spel.tik('hoe_' + hoe); }
+    await spel.tot((s) => s.blad === 'kiesdier', 8000, 'kiesdier'); await wacht(600); await spel.tik('dier_' + dier);
+    if ((await spel.tot((s) => !s.wisselt && (s.scherm === 'intro' || s.scherm === 'wereld'), 15000, 'de film of de markt')).scherm === 'intro') {
+      await spel.tik('overslaan'); await spel.tot((s) => s.blad === 'lezen', 40000, 'de naam van het verhaal'); await leesNaam();
+    }
+    await spel.tot((s) => s.scherm === 'wereld' && s.blad, 20000, 'het eerste gesprek'); await beurt();
+  };
   try {
     await spel.open();
     await spel.begonnen();
-    if (oor === 'nep') await spel.tot((s) => s.oor.nu === 'klaar', 10000, 'het nep-oor is klaar');
+    if (oor === 'nep' && !vraag.traag && !vraag.laadt) await spel.tot((s) => s.oor.nu === 'klaar', 10000, 'het nep-oor is klaar');
     if (!vlag('alleen-eind')) await foto('begin');
     for (const stap of opt('doe', '').split(';').map((s) => s.trim()).filter(Boolean)) {
       const [wat, a, ...meer] = stap.split(/\s+/), rest = meer.join(' ');
       if (wat === 'wacht') await wacht(+a);
+      else if (wat === 'beurt') await beurt();
+      else if (wat === 'begin') await begin(a || 'hond', meer[0]);
       else if (wat === 'lees' && oor === 'nep') { await luister(); await spel.lees(+(a || 1), +(meer[0] || 1)); }
+      else if (wat === 'mee') { await luister(); await spel.mee(+(a || 1)); }
+      else if (wat === 'houd') await spel.houd(a);
       else if (wat === 'stil') { await luister(); await spel.stil(); }
       else if (wat === 'tot') { const [pad, w = ''] = a.split('='); await spel.tot((s) => String(pak(s, pad) ?? '') === w, 60000, stap); }
       else if (wat === 'ga' || wat === 'open') { await spel.meld(wat, { naam: a, gegevens: rest ? JSON.parse(rest) : {} }); await spel.tot((s) => (wat === 'ga' ? s.scherm : s.blad) === a, 5000, stap); }

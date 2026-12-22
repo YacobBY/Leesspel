@@ -12,7 +12,6 @@ var _uit := []
 
 func _open(h: Hoofd, g: Dictionary) -> Scherm:
 	_uit = []
-	LeesRonde.gewend = false
 	g["figuren"] = FIG
 	var b := h.leg_op("gesprek", g)
 	b.klaar.connect(func(u: Dictionary) -> void: _uit.append(u))
@@ -33,7 +32,7 @@ func test_alle_zinnen_en_dan_klaar() -> void:
 func test_daarna_kiest_het_kind() -> void:
 	var h := await hoofd()
 	var b := _open(h, {"zeg": [["a", "dons", "blij", "Wat staat er op dat bord?"]], "kies": [{"id": "lees", "zin": ["k1", "Ik lees het voor."]}, {"id": "weg", "zin": ["k2", "Dag oma, ik ga weer."], "gehad": true}]})
-	gelijk(b.stand()["fase"], "klaar", "het kind is aan de beurt")
+	gelijk(b.stand()["fase"], "luistert", "het kind is aan de beurt")
 	b.call("_begin_luisteren")
 	oor_zegt("uitslag", [[false, false, false, false], [true, true, true, true, true]], 1)
 	gelijk(_uit, [{"keuze": 1, "hoe": "gelezen", "id": "weg"}], "met de id van de keuze")
@@ -64,20 +63,86 @@ func test_onbekend_dier_praat_gewoon() -> void:
 	gelijk(_uit, [{}], "klaar")
 	ruim_op()
 
-func test_woord_voor_woord_op_het_tempo() -> void:
-	var t := SpreekBallon.tijden("Hoi, ik ben Komma.", 2.0)
-	gelijk(t.size(), 4, "vier woorden")
-	gelijk(int(t[-1].y), "Hoi, ik ben Komma.".length(), "alle tekens")
-	waar(t[-1].x < 2.0 and t[1].x > 0.0, "binnen de duur van de stem")
-	var zonder := SpreekBallon.tijden("Hoi, ik ben Komma.")
-	waar(zonder[1].x - zonder[0].x > zonder[2].x - zonder[1].x, "na de komma een adempauze")
+## Het kind leest zelf: de zin staat er meteen helemaal, en er gaat niets vanzelf verder.
+func test_de_tekst_staat_er_meteen_en_niets_gaat_vanzelf() -> void:
 	var h := await hoofd()
 	Hoofd.rust = false
-	var b := _open(h, {"zin": "Hoi, ik ben Komma.", "wie": "komma"})
+	var b := _open(h, {"zeg": [["", "komma", "blij", "Hoi, ik ben Komma."], ["", "dons", "blij", "Dag kuiken!"]]})
 	waar(b.stand()["praat"], "hij is bezig")
 	await beelden(2)
+	var labels: Array = b._ballon.zin().get_children()
+	gelijk(labels.map(func(l: Label) -> String: return l.text if l.visible and l.visible_ratio == 1.0 else "?"), ["Hoi,", "ik", "ben", "Komma."], "alle woorden")
+	b._ballon.set_process(false)
+	for i in 40: b._ballon._process(0.5)
+	await beelden(2)
+	gelijk([b.stand()["tekst"], _uit], ["Hoi, ik ben Komma.", []], "twintig tellen later staat er nog hetzelfde")
 	b.call("_verder")
-	gelijk(_uit, [{}], "Verder kan meteen")
+	gelijk(b.stand()["tekst"], "Dag kuiken!", "Verder kan meteen")
+	b.call("_verder")
+	gelijk(_uit, [{}], "en dan is het uit")
+	ruim_op()
+
+## Een echte vinger op het scherm: zo merken we het ook als er iets over de ballon heen ligt.
+func _vinger(waar_: Vector2, neer: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = neer
+	e.position = waar_
+	e.global_position = waar_
+	_vp.push_input(e, true)
+
+func test_een_woord_in_de_ballon_vasthouden_geeft_hulp() -> void:
+	var h := await hoofd()
+	var b := _open(h, {"zeg": [["", "dons", "blij", "Hier hoort een zwengel in."], ["", "dons", "blij", "Zie je wel?"]], "kies": LANG})
+	await beelden(3)
+	var p: Vector2 = b.vlakken()["woord0_4"].get_center()
+	_vinger(p, true)
+	b._process(LeesRonde.HOUD_S + 0.05)
+	_vinger(p, false)
+	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"], b.stand()["tekst"]], ["zeg", "zwengel", "Hier hoort een zwengel in."], "hulp, en de zin blijft staan")
+	_vinger(p, true)
+	gelijk(b.stand()["tekst"], "Hier hoort een zwengel in.", "op een woord telt een tik pas bij het loslaten")
+	_vinger(p, false)
+	gelijk(b.stand()["tekst"], "Zie je wel?", "een gewone tik gaat verder")
+	await beelden(3)
+	gelijk(b.stand()["fase"], "luistert", "het kind is aan de beurt")
+	oor_zegt("microfoon", [])
+	p = b.vlakken()["woord0_1"].get_center()
+	_vinger(p, true)
+	b._process(LeesRonde.HOUD_S + 0.05)
+	_vinger(p, false)
+	gelijk([Brug.verstuurd[-1]["tekst"], Oor.nu, b.stand()["fase"]], ["zie", "klaar", "luistert"], "ook dan; het oor is even dicht")
+	b.ronde._hulp.queue_free()
+	await beelden(2)
+	gelijk([Brug.verstuurd[-1]["soort"], b.get("pogingen")], ["luister", 0], "en luistert daarna verder")
+	ruim_op()
+
+## De knop naast het kruisje: voorlezen of tikken, midden in een gesprek.
+func test_wisselen_midden_in_een_gesprek() -> void:
+	var h := await hoofd()
+	Oor.met_pagina = func() -> bool: return true
+	Staat.stel_in("mic_gevraagd", true)
+	var b := _open(h, {"zeg": [["", "dons", "blij", "Wat wil je?"]], "kies": LANG})
+	await beelden(3)
+	gelijk([b.stand()["fase"], h.stand()["knoppen"].has("hoe")], ["luistert", true], "voorlezen, en de knop staat er")
+	past(h, "de knop hoe")
+	b._wissel.pressed.emit()
+	await beelden(2)
+	gelijk([h.stand()["blad"], Oor.bezig()], ["hoe", false], "het oor is dicht zolang het kind kiest")
+	h.blad()._kaarten["tik"].pressed.emit()
+	await beelden(2)
+	gelijk([h.stand()["blad"], b.stand()["fase"], b.stand()["tekst"]], ["gesprek", "tikken", "Wat wil je?"], "terug in het gesprek, met tikken")
+	b._wissel.pressed.emit()
+	await beelden(2)
+	h.terug()
+	await beelden(2)
+	gelijk(b.stand()["fase"], "tikken", "de terugknop verandert niets")
+	b._wissel.pressed.emit()
+	await beelden(2)
+	h.blad()._kaarten["lees"].pressed.emit()
+	await beelden(2)
+	gelijk([b.stand()["fase"], Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "en weer voorlezen")
+	Oor.met_pagina = func() -> bool: return Brug.aan()
 	ruim_op()
 
 func test_portret_mond_en_knipperen() -> void:
@@ -112,10 +177,9 @@ func test_lange_zinnen_passen() -> void:
 				await beelden(3)
 				past(h, "zin %d op %s groot=%s" % [i, maat, groot])
 				if i < LANGE_ZEG.size() - 1: b.call("_verder")
-			for fase: String in ["klaar", "luistert", "tikken"]:
-				if fase == "luistert":
-					b.call("_begin_luisteren")
-					oor_zegt("microfoon", [])
+			for fase: String in ["luistert", "klaar", "tikken"]:
+				if fase == "luistert": oor_zegt("microfoon", [])
+				elif fase == "klaar": Brug.ontvang('{"soort":"afgebroken"}')
 				elif fase == "tikken": b.ronde._wil_tikken()
 				await beelden(3)
 				gelijk(b.stand()["fase"], fase, "fase")

@@ -19,7 +19,8 @@ func terug() -> bool:
 func stand() -> Dictionary:
 	return {}
 
-## Tikvlakken die geen Button zijn: naam -> Rect2 in de coordinaten van dit scherm. Buttons vindt Hoofd zelf, op hun `name`.
+## Tikvlakken die geen Button zijn: naam -> Rect2 in de coordinaten van dit scherm. Buttons vindt Hoofd zelf, op hun `name`; ook wat in de groep
+## "tikbaar" zit.
 func vlakken() -> Dictionary:
 	return {}
 

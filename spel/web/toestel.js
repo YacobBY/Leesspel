@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // De telefoon om het spel heen: terugknop, veegbalk en cameragat, het scherm aan houden, en de opslag laten staan.
 // Naar ui/web.gd van het rekenspel.
+import './brug.js';                        // die wacht even op de opslag (bewaar.js); zonder deze regel begint dit bestand te vroeg
+import { velWeg } from './bewaar.js';
 const meld = (soort, g) => window.LeesBrug.meld(soort, g);
 
 // --- De terugknop. Een eigen stap in de geschiedenis ligt bovenop; "terug" haalt hem eraf en is dan een bericht aan het spel.
@@ -10,7 +12,7 @@ function legStap() {
   if (eigen()) return;
   try { history.replaceState({ leesspel: 'basis' }, ''); history.pushState({ leesspel: 'terug' }, ''); } catch { /* dan niet */ }
 }
-addEventListener('popstate', () => { if (!eigen()) { legStap(); meld('terug'); } });
+addEventListener('popstate', () => { if (!eigen()) { legStap(); if (!velWeg()) meld('terug'); } });
 
 // --- Na de eerste tik: vraag de browser het verhaal en het spraakmodel niet weg te gooien.
 let gevraagd = false;

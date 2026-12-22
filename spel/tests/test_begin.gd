@@ -42,7 +42,8 @@ func test_met_een_verhaal_dat_loopt() -> void:
 	waar(not h.stand()["knoppen"].has("ja") and h.naam == "titel", "terugknop sluit het vraagje")
 	_tik(h, "speel")
 	await beelden(2)
-	_tik(h, "ja")
+	_tik(h, "nee")
+	_tik(h, "nee_ja")                                # niet bewaren: twee keer tikken (bewaren staat in test_spellen.gd)
 	await beelden(3)
 	gelijk([Staat.plek, h.stand()["blad"]], ["", "kiesdier"], "opnieuw begonnen")
 	h.stop_verhaal()
@@ -165,12 +166,22 @@ func test_tempo_pas_als_er_genoeg_is() -> void:
 	gelijk(Ouder.overzicht({"dagen": {"2026-12-01": {"woorden": 299, "s": 300}}})["tempo"], [], "te weinig")
 	gelijk(Ouder.overzicht({"dagen": {"2026-12-07": {"woorden": 200, "s": 200}, "2026-12-13": {"woorden": 200, "s": 200}, "2026-12-14": {"woorden": 400, "s": 300}}})["tempo"], [60, 80], "maandag tot en met zondag is een week")
 
+## CC BY vraagt om de namen zelf: het blad voor grote mensen loopt gelijk met de lijst van het gereedschap.
+func test_ouder_noemt_wie_de_dieren_opnam() -> void:
+	var f := ProjectSettings.globalize_path("res://").path_join("../gereedschap/geluid/opname/HERKOMST.md")
+	if not FileAccess.file_exists(f): return
+	gelijk(Ouder.OPNAMES + ".", FileAccess.get_file_as_string(f).get_slice("wie genoemd moet worden: ", 1).get_slice("\n", 0), "dezelfde namen als in HERKOMST.md")
+	var h := await hoofd()
+	h.leg_op("ouder", {})
+	waar(str(h.stand()["tekst"]).contains(Ouder.OPNAMES), "en ze staan er")
+	ruim_op()
+
 func test_ouder_instellingen_en_wissen() -> void:
 	var h := await hoofd()
 	var voor: Dictionary = Staat.instellingen.duplicate()
 	h.leg_op("ouder", {})
 	await beelden(3)
-	for q: Array in [["geluid", false], ["stemmen", false], ["achtergrond", false], ["muziek", false], ["grote_letters", true], ["liever_tikken", true]]:
+	for q: Array in [["geluid", false], ["dierengeluiden", false], ["achtergrond", false], ["muziek", false], ["grote_letters", true], ["liever_tikken", true]]:
 		_tik(h, q[0])
 		gelijk(Staat.instelling(q[0]), q[1], q[0])
 	Staat.stel_in("mic_gevraagd", true)

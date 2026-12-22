@@ -31,9 +31,8 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
   await Promise.all(Object.entries(KLEIN).map(([naam, hash]) => haal(kas, naam, hash)));
   if (eerste) await self.skipWaiting();                              // de allereerste keer: meteen aan het werk
   else {
-    // Godot zelf altijd; van de stemmen alleen de delen die dit toestel al had. De rest haalt het spel op als het kind er komt.
-    const had = new Set((await kas.keys()).map((k) => new URL(k.url).pathname.slice(MAP.length)));
-    for (const [naam, hash] of Object.entries(GROOT)) if (naam.startsWith('index.') || had.has(naam)) await haal(kas, naam, hash);
+    const lag = (await kas.keys()).map((k) => k.url);
+    for (const [naam, hash] of Object.entries(GROOT)) if (!naam.startsWith('kleren-') || lag.some((u) => u.includes(naam))) await haal(kas, naam, hash);      // alleen de kleren die dit kind al eens ophaalde
   }
 })()));
 

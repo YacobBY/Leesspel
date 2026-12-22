@@ -89,13 +89,6 @@ func test_opslag_versie_2_en_1() -> void:
 	S.free()
 	T.free()
 
-func test_vroeg_klaar() -> void:
-	var s := {"praat": false, "zinnen": [_z([true, true, true, false])]}
-	waar(LeesRegels.vroeg_klaar(s, 0.8), "genoeg en stil")
-	waar(not LeesRegels.vroeg_klaar(s, 0.3), "nog niet lang genoeg stil")
-	s["praat"] = true
-	waar(not LeesRegels.vroeg_klaar(s, 0.8), "praat nog")
-
 func test_lotingen_zijn_geldig() -> void:
 	waar(Aflevering.lijst().size() >= 1, "de lijst is gebakken")
 	var a := Aflevering.laad("aflevering1")

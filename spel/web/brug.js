@@ -3,6 +3,8 @@
 // Een JSON-tekst per bericht, in beide richtingen. De verstane tekst (`gehoord`) gaat er NIET overheen.
 //   ?oor=nep   het nep-oor (nep-oor.js), voor speel.js        ?oor=geen   doen alsof er geen oor is
 
+import { bewaar } from './bewaar.js';        // voor Godot start: de opslag, en spellen naar een bestand en terug
+
 /** Zo lang na de vraag is het spel stil (Geluid.STIL_MS in spel/kern/geluid.gd): pas daarna telt wat de microfoon hoort. */
 const STIL_MS = 450;
 const kies = new URLSearchParams(location.search).get('oor');
@@ -13,13 +15,18 @@ async function haalOor() {
   return Oor;
 }
 
-let naarGodot = null, geefStand = null, standTekst = '{}', beurt = 0;
+let naarGodot = null, geefStand = null, standTekst = '{}', beurt = 0, gaatOpen = 0;      // gaatOpen: de beurt waarvoor de microfoon nu opengaat
 const wachtrij = [];
 function meld(soort, gegevens = {}) {
   const tekst = JSON.stringify({ soort, ...gegevens });
   if (naarGodot) naarGodot(tekst); else wachtrij.push(tekst);
 }
 const tekstVan = (e) => (e?.message ? `${e.name}: ${e.message}` : String(e));
+/** Belt `vraagt` als de browser nu een vraag laat zien. Zegt hij dat niet, dan is een halve seconde wachten het antwoord. */
+function alsHijVraagt(vraagt) {
+  const mag = navigator.permissions?.query({ name: 'microphone' }).then((m) => m.state).catch(() => '') ?? Promise.resolve('');
+  mag.then((m) => { if (m === 'prompt') vraagt(); else if (!m) setTimeout(vraagt, 500); });
+}
 const net = (s, nr) => { const { gehoord, meting, ...rest } = s; return { ...rest, nr }; };
 
 const doe = {
@@ -33,23 +40,21 @@ const doe = {
     if (!Oor) { meld('oorfout', { nr: b.nr, fout: 'niet geladen' }); return; }
     Oor.stop();
     const stil = new Promise((ok) => { setTimeout(ok, STIL_MS); });      // loopt gelijk op met het openen van de microfoon
-    // Het spel wil weten of de browser een vraag laat zien. Zegt hij dat niet, dan is een halve seconde wachten het antwoord.
     let open = false;
-    const vraagt = () => { if (mijn === beurt && !open && kies !== 'nep') meld('microfoon', { nr: b.nr, stand: 'vraagt' }); };
-    const mag = navigator.permissions?.query({ name: 'microphone' }).then((m) => m.state).catch(() => '') ?? Promise.resolve('');
-    mag.then((m) => { if (m === 'prompt') vraagt(); else if (!m) setTimeout(vraagt, 500); });
+    gaatOpen = mijn;
+    if (kies !== 'nep') alsHijVraagt(() => { if (mijn === beurt && !open) meld('microfoon', { nr: b.nr, stand: 'vraagt' }); });
     try { await Oor.open(); open = true; }
     catch (e) {
       open = true;
       console.info('[proef] microfoon gaat niet open:', tekstVan(e));
       if (mijn === beurt) meld('oorfout', { nr: b.nr, fout: 'microfoon', waarom: tekstVan(e) });
       return;
-    }
+    } finally { if (gaatOpen === mijn) gaatOpen = 0; }
     await stil;
     if (mijn !== beurt) { if (document.visibilityState === 'hidden') Oor.sluit(); return; }
     meld('microfoon', { nr: b.nr, stand: 'open' });
     try {
-      Oor.luister(b.zinnen, { ...(b.stilteS && { stilteS: b.stilteS }), ...(b.maxS && { maxS: b.maxS }),
+      Oor.luister(b.zinnen, { ...(b.stilteS && { stilteS: b.stilteS }), ...(b.maxS && { maxS: b.maxS }), ...(b.vanaf && { vanaf: b.vanaf }),
         opTussen: (s) => { if (mijn === beurt) meld('tussen', net(s, b.nr)); },
         opKlaar: (u) => {
           if (mijn !== beurt) return;
@@ -59,13 +64,31 @@ const doe = {
         } });
     } catch (e) { console.warn('luisteren lukt niet:', e); meld('oorfout', { nr: b.nr, fout: tekstVan(e) }); }
   },
+  /** Alleen om toestemming vragen (blad "hoe"). Mag het, dan gaat de microfoon meteen weer dicht, tot de eerste zin. */
+  async mic() {
+    let open = false;
+    alsHijVraagt(() => { if (!open) meld('mic', { stand: 'vraagt' }); });
+    for (;;) {
+      const keer = wegNr;
+      try { const o = await haalOor(); await o.open(); o.sluit(); open = true; meld('mic', { stand: 'mag' }); return; }
+      catch (e) {
+        if (keer !== wegNr) { await terugInBeeld(); continue; }      // de app was even weg terwijl de vraag er stond: dat is geen nee
+        open = true;
+        console.info('[proef] de microfoon mag niet:', tekstVan(e));
+        meld('mic', { stand: 'nee', waarom: e?.soort || 'kan niet' });
+        return;
+      }
+    }
+  },
   klaar() { Oor?.klaar(); },
-  stop() { beurt++; Oor?.stop(); },
+  /** Ging de microfoon nog open, dan laten we die poging vallen: sommige browsers blijven hangen tot er een tik komt, en die tik moet het opnieuw vragen. */
+  stop() { beurt++; Oor?.stop(); if (gaatOpen) { gaatOpen = 0; Oor?.sluit(); } },
   sluit() { Oor?.sluit(); },
   zeg(b) { zegVoor(b.tekst); },
   wakker(b) { window.leesToestel?.wakker(b.aan); },
   scherm(b) { document.documentElement.dataset.scherm = b.naam; },
   pong(b) { window.LeesBrug.pong?.(b.nr); },
+  ...bewaar(meld),
 };
 
 // Een woord voorzeggen als er geen opname van is. Alleen met een Nederlandse stem die OP het toestel staat; anders blijft het stil.
@@ -99,8 +122,14 @@ window.LeesBrug = {
   },
   meld,
 };
-/** De app gaat weg, of de telefoon ligt dwars: de microfoon los. Het kind tikt straks gewoon opnieuw op "Lees voor". */
+/** De app gaat weg, of de telefoon ligt dwars: de microfoon los. Het kind tikt straks op "Lees voor". */
+let wegNr = 0;                                 // hoe vaak de app al weg was
+const terugInBeeld = () => new Promise((ok) => {
+  const kijk = () => { if (document.visibilityState === 'hidden') return; document.removeEventListener('visibilitychange', kijk); ok(); };
+  document.addEventListener('visibilitychange', kijk); kijk();
+});
 window.LeesBrug.evenWeg = () => {
+  wegNr++;
   if (!Oor) return;
   beurt++;
   Oor.stop(); Oor.sluit();

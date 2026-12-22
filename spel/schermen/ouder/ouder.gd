@@ -3,13 +3,17 @@ extends Scherm
 ## Voor grote mensen: wat er gelezen is en de instellingen. Geen toets: geen score, geen percentage, en nooit een woord dat het oor
 ## niet hoorde. Alleen woorden die het kind ZELF liet voorzeggen staan er, als leuk om samen te lezen.
 ##   begin({})   klaar({})
-## Knoppen: dicht, geluid, stemmen, achtergrond, muziek, grote_letters, liever_tikken, microfoon_opnieuw, wis (twee keer tikken; de tweede keer heet hij wis_ja).
+## Knoppen: dicht, geluid, dierengeluiden, achtergrond, muziek, grote_letters, liever_tikken, microfoon_opnieuw, wis (twee keer tikken; de tweede keer heet hij wis_ja),
+## en die van het vak Spellen (schermen/spellen/voor_ouder.gd). klaar({"speel": true}): daar is een ander spel gekozen, en dat gaat nu verder.
 
 const DAGNAAM := ["zo", "ma", "di", "wo", "do", "vr", "za"]
 const LANG_GENOEG := 300                ## woorden, voor het tempo iets zegt
-const SCHAKELS := [["geluid", "Geluid", true], ["stemmen", "Stemmen", true], ["achtergrond", "Achtergrondgeluid", true], ["muziek", "Muziek", true],
+const SCHAKELS := [["geluid", "Geluid", true], ["dierengeluiden", "Dierengeluiden", true], ["achtergrond", "Achtergrondgeluid", true], ["muziek", "Muziek", true],
 		 ["grote_letters", "Grote letters", false], ["liever_tikken", "Liever tikken dan voorlezen", false]]
 const MAAT := 16
+## Wie een dier opnam en vraagt om genoemd te worden (gereedschap/geluid/opname/HERKOMST.md, onderaan de tabel).
+const OPNAMES := "18hiltc, arundasstp, Benchill, blimp66, CGEffex, ConnorM94, dobroide, InspectorJ, Kyster, Piink_Aces, soundbytez, SquaredGlasses, tberger2168"
+const VakSpellen := preload("res://schermen/spellen/voor_ouder.gd")
 
 var _kolom := VBoxContainer.new()
 var _wis: Button
@@ -57,7 +61,7 @@ func begin(_gegevens: Dictionary) -> void:
 
 func _vul() -> void:
 	var o := overzicht(Staat.boek)
-	var a := _vak("Wat er gelezen is")
+	var a := _vak("Wat er gelezen is" if str(Staat.wie.get("naam", "")) == "" else "Wat %s las" % Staat.wie["naam"])
 	if o["ooit"] == 0:
 		_tekst(a, "Nog niets. Lees samen het begin van het verhaal; daarna staat hier hoeveel er hardop gelezen is.")
 	else:
@@ -72,10 +76,12 @@ func _vul() -> void:
 			a.add_child(lijn)
 	var w := _vak("Wat is dit voor spel?")
 	_tekst(w, "Een verhaal om hardop voor te lezen, voor kinderen van eind groep 4 (AVI E4) en iedereen die dat ongeveer leest.")
-	_tekst(w, "Een verhaal duurt ongeveer 20 tot 40 minuten. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")
+	_tekst(w, "Een verhaal duurt ongeveer een half uur tot een uur. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")
+	_vak("Spellen").add_child(VakSpellen.new(self))
 	var e := _vak("Instellingen")
 	for s: Array in SCHAKELS: _schakel(e, s[0], s[1], s[2])
 	var f := _vak("De microfoon")
+	_tekst(f, "Je kind koos zelf: voorlezen of tikken. Wisselen kan hier, en in het spel met het rondje naast de pijl terug.")
 	_mic_tekst = _tekst(f, mic_uitleg())
 	_tekst(f, "Hoort het spel je kind niet goed? Een stille kamer helpt, en het toestel op een armlengte. Na twee keer gaat het verhaal vanzelf door, en een zin aantikken mag ook: na even wachten staat er een handje naast het oor.")
 	_knop(f, "microfoon_opnieuw", "Vraag het opnieuw", _mic_opnieuw)
@@ -88,10 +94,10 @@ func _vul() -> void:
 	_tekst(d, "Dit is geen toets. Het spel volgt waar je kind is; het beoordeelt niet hoe goed het leest.")
 	_tekst(d, "Er wordt geen opname bewaard. Het geluid blijft op dit toestel.")
 	var g := _vak("Opnieuw beginnen")
-	_tekst(g, "Wist het verhaal, de lintjes en wat hierboven staat. De instellingen blijven.")
-	_wis = _knop(g, "wis", "Wis alles", _tik_wis)
-	_tekst(_kolom, "%s %s. Vrije software onder de GPL, versie 3 of later. Letters: Andika en Nunito (OFL). Spraakherkenning: tinyasr (GPL)."
-		% [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version")])
+	_tekst(g, "Wist in dit spel het verhaal, de lintjes en wat hierboven staat. De naam en de instellingen blijven, en andere spellen ook. Bij \"Spellen\" ligt er dan nog een kopie, tot je die ook weggooit.")
+	_wis = _knop(g, "wis", "Wis dit spel", _tik_wis)
+	_tekst(_kolom, "%s %s. Vrije software onder de GPL, versie 3 of later. Letters: Andika en Nunito (OFL). Spraakherkenning: tinyasr (GPL). Dierengeluiden: echte dieren, opgenomen door %s (CC BY 3.0, bewerkt) en anderen (CC0 en publiek domein). De hele lijst: licenties/Dierengeluiden.txt. De losse woorden: VoxCPM2 (Apache-2.0), door een computer."
+		% [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version"), OPNAMES])
 
 # ------------------------------------------------------------------ wat er staat (los te proeven)
 
@@ -148,7 +154,7 @@ static func _tempo(dagen: Dictionary) -> Array[int]:
 	return uit.slice(-10)
 
 static func mic_uitleg() -> String:
-	if Oor.nu == "geen" and Oor.reden == "microfoon":
+	if Oor.mic_nee == "geweigerd" or Oor.nu == "geen" and Oor.reden == "microfoon":
 		return "De browser geeft de microfoon niet. Tik op het slotje naast het adres, zet de microfoon aan, en tik dan hieronder."
 	if bool(Staat.instelling("liever_tikken", false)): return "Het spel luistert nu niet; alles gaat met tikken. Hieronder kan het weer aan."
 	if Oor.nu == "geen": return "Luisteren lukt hier niet. Alles gaat met tikken, en het hele verhaal is zo te spelen."
@@ -202,6 +208,7 @@ func _schakel(waar: Control, id: String, tekst: String, anders: bool) -> void:
 	l.custom_minimum_size.x = 200.0
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if id == "dierengeluiden": anders = bool(Staat.instelling("stemmen", anders))        # zo heette de schakelaar eerst
 	var b := _knop(rij, id, "", func() -> void: Staat.stel_in(id, not bool(Staat.instelling(id, anders))))
 	b.pressed.connect(func() -> void:
 		_toon_schakel(b, bool(Staat.instelling(id, anders)))
@@ -217,18 +224,17 @@ func _mic_opnieuw() -> void:
 	Staat.stel_in("liever_tikken", false)
 	Staat.stel_in("mic_gevraagd", false)
 	Oor.reden = ""
+	Oor.mic_nee = ""
 	if Oor.nu in ["geen", "uit"]:
 		Oor.nu = "uit"
 		Oor.laad()
 	_toon_schakel(_kolom.find_child("liever_tikken", true, false), false)
-	_mic_tekst.text = "Goed. Bij de volgende keer \"Lees voor\" vraagt Komma het nog eens."
+	_mic_tekst.text = "Goed. Bij de volgende zin vraagt Komma het nog eens."
 
 func _tik_wis() -> void:
-	if _wis.name == &"wis":
-		_wis.name = "wis_ja"
-		_wis.text = "Zeker weten? Tik nog eens."
-		_wis.add_theme_color_override("font_color", Stijl.LET_OP)
-		return
+	if not NogEens.mag(_wis, "wis_ja", "Zeker weten? Tik nog eens.", Stijl.LET_OP): return
+	Spellen.naar_bak()
+	Spellen.wis_bijlagen()
 	Staat.wis_alles()
 	Hoofd.nu.stop_verhaal()
 	Hoofd.nu.ga("titel")

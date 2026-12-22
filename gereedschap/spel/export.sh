@@ -7,6 +7,7 @@
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
+if "$WORTEL/gereedschap/spel/ver.sh" kan; then exec "$WORTEL/gereedschap/spel/ver.sh" export.sh "$@"; fi      # deze pc vol? dan op een andere machine
 PROJ="${LEES_PROJ:-$WORTEL/spel}"; KLAD="$WORTEL/tmp/spel"; mkdir -p "$KLAD"
 SOORT=release; NAAM=gewoon
 if [ "${1:-}" = debug ]; then SOORT=debug; NAAM=debug; shift; fi
@@ -34,26 +35,30 @@ if [ -s "$SJABLONEN/$ZIP" ] && [ "$(cat "$SJABLONEN/versie.txt" 2>/dev/null)" = 
 else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
 timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
 poort "$WERK/export.log"
-for m in "$PROJ"/verhaal/*/stemmen; do          # de stemmen zijn per aflevering een los pakket, dat het spel na de start ophaalt
+for m in "$PROJ"/verhaal/*/stemmen; do          # de losse woorden (hulp bij een woord) zijn een los pakket, dat het spel na de start ophaalt
   [ -d "$m" ] || continue; n="$(basename "$(dirname "$m")")"
-  timeout 300 "$GODOT" --headless --path "$PROJ" --script "$WORTEL/gereedschap/stemmen/pakket.gd" -- "$n" "$UIT/stemmen-$n.pck.gz" | grep PAKKET
+  timeout 300 "$GODOT" --headless --path "$PROJ" --script "$WORTEL/gereedschap/stemmen/pakket.gd" -- "$n" "$UIT/woorden-$n.pck.gz" | grep PAKKET
+done
+for d in hond poes konijn vos muis; do           # de kleren ook: een kind haalt alleen die van zijn eigen dier en van Komma, en pas als ze iets anders dragen
+  timeout 300 "$GODOT" --headless --path "$PROJ" --script "$WORTEL/gereedschap/kunst/kleren/pakket.gd" -- "$d" "$UIT/kleren-$d.pck.gz" | grep PAKKET
 done
 exec 9>&-
 grep -q 'leesspel-schil' "$UIT/index.html" || { echo "EXPORT FOUT: index.html is niet de eigen schil"; exit 1; }
 rm -f "$UIT"/index.{png,apple-touch-icon.png,icon.png}
 
 # wat naast Godot staat
-cp "$PROJ"/web/{waker,brug,toestel,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"/web/icoon-*.png "$UIT/"
+cp "$PROJ"/web/{waker,brug,bewaar,toestel,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"/web/icoon-*.png "$UIT/"
 cp "$PROJ/icoon.svg" "$UIT/icoon.svg"
 cp "$PROJ/letters/Leesletter-Regular.ttf" "$UIT/Leesletter.ttf"; cp "$PROJ/letters/Nunito-Bold.ttf" "$UIT/Knopletter.ttf"
 mkdir -p "$UIT/licenties"; cp "$PROJ"/letters/OFL-*.txt "$UIT/licenties/"; cp "$WORTEL/LICENSE" "$UIT/licenties/GPL-3.0.txt"
 cp "$WORTEL/gereedschap/godot/LICENTIE-Godot.txt" "$UIT/licenties/Godot-MIT.txt"
+cp "$WORTEL/gereedschap/geluid/opname/HERKOMST.md" "$UIT/licenties/Dierengeluiden.txt"      # wie de dieren opnam: CC BY vraagt om hun namen
 "$WORTEL/oor/zet-klaar.sh" "$UIT/oor"                      # het luisteren: tinyasr en het model
 python3 - "$UIT" "$PROJ/web/sw.js" <<'PY'
 import hashlib, json, os, sys
 uit, sw = sys.argv[1:]
 def h(n): return hashlib.sha256(open(os.path.join(uit, n), 'rb').read()).hexdigest()[:12]
-groot = {n: h(n) for n in ['index.wasm', 'index.pck'] + sorted(n for n in os.listdir(uit) if n.startswith('stemmen-'))}
+groot = {n: h(n) for n in ['index.wasm', 'index.pck'] + sorted(n for n in os.listdir(uit) if n.startswith(('woorden-', 'kleren-')))}
 open(os.path.join(uit, 'bestanden.js'), 'w').write(
     '// Gemaakt door gereedschap/spel/export.sh\nexport const GROOT = %s;\n' % json.dumps(groot))
 klein = {}

@@ -7,8 +7,9 @@ extends RefCounted
 const GENOEG := 0.6            ## deel van de woorden bij een zin van vijf woorden of meer
 const GENOEG_KORT := 0.5       ## ... bij een zin tot en met vier woorden
 const MET_EIND := 0.34         ## ... als het laatste woord gehoord is
-const STIL_KLAAR := 0.7        ## s stil na genoeg woorden: dan rondt het spel zelf af
 const VOORSPRONG := 0.15       ## zoveel meer dan de op een na beste zin
+
+const LID := ["de", "het", "een", "die", "dat", "dit", "deze"]     ## zoals in oor/volg.js
 
 static func deel(raak: Array) -> float:
 	return float(raak.count(true)) / maxf(1.0, raak.size())
@@ -35,6 +36,20 @@ static func keuze(uitslag: Dictionary) -> int:
 	if beste < 0 or not genoeg(zinnen[beste]["raak"]): return -1
 	return beste if zinnen.size() == 1 or deel(zinnen[beste]["raak"]) - tweede >= VOORSPRONG else -1
 
-## Tijdens het luisteren: er is al genoeg gehoord en het kind is `stil_s` seconden stil. Dan mag het spel om de uitslag vragen.
-static func vroeg_klaar(stand: Dictionary, stil_s: float) -> bool:
-	return not bool(stand.get("praat", false)) and stil_s >= STIL_KLAAR and keuze(stand) >= 0
+## Klinken twee woorden zo gelijk dat het oor het ene voor het andere kan houden? Zoals `lijkt` in oor/volg.js: een letter anders vanaf vier
+## letters, twee vanaf zeven, en een lidwoord moet precies kloppen. Zonder leestekens en hoofdletters; "één" is "een".
+static func lijkt(a: String, b: String) -> bool:
+	a = Voorzeg.kaal(a).replace("é", "e")
+	b = Voorzeg.kaal(b).replace("é", "e")
+	if a == b: return true
+	var lang := maxi(a.length(), b.length())
+	var mag := 2 if lang >= 7 else 1 if lang >= 4 and a not in LID and b not in LID else 0
+	return mag > 0 and absi(a.length() - b.length()) <= mag and _afstand(a, b) <= mag
+
+static func _afstand(a: String, b: String) -> int:
+	var rij := range(b.length() + 1)
+	for i in a.length():
+		var nu := [i + 1]
+		for j in b.length(): nu.append(mini(mini(rij[j + 1], nu[j]) + 1, rij[j] + (0 if a[i] == b[j] else 1)))
+		rij = nu
+	return rij[-1]

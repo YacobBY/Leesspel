@@ -17,7 +17,10 @@ extends Scherm
 ## het vel naar boven zolang dat nodig is.
 ## `wie` is een figuur uit PratendPortret.figuren (door het verhaal gezet) of een naam uit portretten.json. Staan er twee in het gesprek,
 ## dan staat het maatje links en de ander rechts; wie praat staat vooraan.
-## Een tik waar dan ook maakt de zin af, en dan verder; is het kind aan de beurt, dan zegt een tik op het dier de zin nog eens. Het blad "lezen" is hierop gebouwd.
+## De dieren praten dierentaal: wat ze zeggen staat meteen helemaal in de ballon, en het kind leest het zelf. Niets gaat vanzelf verder.
+## Een tik waar dan ook maakt het geluid af, en dan verder; is het kind aan de beurt, dan zegt een tik op het dier de zin nog eens. Een woord in de
+## ballon vasthouden geeft hulp bij dat woord. Leest het kind de ballon hardop, dan kleurt hij mee (LeesRonde.zet_mee).
+## Knop `hoe` (alleen als er wat te kiezen valt, en het kind aan de beurt is): voorlezen of tikken. Het blad "lezen" is hierop gebouwd.
 
 const MARGE := 12.0
 const BOVEN_VEL := 25.0            ## ruimte boven de ballon in het vel: daar komt het naamkaartje
@@ -62,6 +65,8 @@ var _kaartje := Control.new()
 var _bord: Control                 ## alleen bij "lezen": waar het van voorgelezen wordt
 var _zacht_tot := 0
 var _tussendoor := false           ## de ballon vraagt nu iets over de microfoon
+var _houdt := -1                   ## het woord in de ballon onder de vinger, of -1
+var _hou_s := 0.0
 
 var _alles := Control.new()
 var _sluier := ColorRect.new()
@@ -76,6 +81,8 @@ var _grond := Panel.new()
 var _inhoud := VBoxContainer.new()
 var _knop := Button.new()
 var _weg := Button.new()
+var _wissel := Button.new()
+var _wissel_icoon := ""
 var _spreker := ""
 var _vooraan := ""                 ## tegen wie het kind praat, als dat niet de laatste spreker is
 var _top := INF                    ## waar het vel de vorige keer begon
@@ -178,6 +185,7 @@ func _bouw() -> void:
 		_grond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_alles.add_child(_grond)
 		_alles.move_child(_grond, _sluier.get_index() + 1)
+	_vel.gui_input.connect(_op_tik)      # het vel houdt een tik zelf tegen, en de ballon ligt erop
 	_kolom.add_child(_vel)
 	_inhoud.add_theme_constant_override("separation", int(TUSSEN))
 	_inhoud.alignment = BoxContainer.ALIGNMENT_END
@@ -205,6 +213,13 @@ func _bouw() -> void:
 	_weg.size = Vector2(46, 46)
 	_weg.pressed.connect(_op_weg)
 	_alles.add_child(_weg)
+	_wissel.name = "hoe"
+	_wissel.theme_type_variation = "Rond"
+	_wissel.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wissel.size = _weg.size
+	_wissel.pressed.connect(_op_wissel)
+	_wissel.hide()
+	_alles.add_child(_wissel)
 
 	if not _kies.is_empty(): _maak_ronde()
 	_ballon.uitgesproken.connect(_op_uitgesproken)
@@ -293,6 +308,7 @@ func _kies_pixel() -> void:
 func _plaats(deel: float) -> void:
 	_alles.size = size
 	_weg.position = Vector2(veilig().end.x - _weg.size.x - 6.0, veilig().position.y + 6.0)
+	if _wissel.get_parent() == _alles: _wissel.position = _weg.position - Vector2(_wissel.size.x + 8.0, 0.0)
 	var top := _anker().global_position.y - (global_position.y if not _alles.top_level else 0.0)
 	var vooraan := _vooraan if _vooraan != "" else _spreker
 	if _top != INF and _top != top: for wie: String in _portretten: _portretten[wie].position.y += top - _top
@@ -362,6 +378,11 @@ func _teken_kaartje() -> void:
 
 func _process(delta: float) -> void:
 	_plaats(1.0 if Hoofd.rust else 1.0 - exp(-delta * 14.0))
+	if _houdt >= 0:
+		_hou_s += delta
+		if _hou_s >= LeesRonde.HOUD_S:
+			_help(_houdt)
+			_houdt = -1
 	var luistert := fase == "luistert" and Oor.nu == "luistert"
 	var bij := _vooraan if _vooraan != "" else _spreker
 	for wie: String in _portretten:
@@ -370,7 +391,7 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ verloop
 
-func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: Callable) -> void:
+func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: Callable, met_geluid := true) -> void:
 	_na_spreken = daarna
 	if _in_ronde: _portret(wie, gevoel)
 	if _in_ronde: _ballon.custom_minimum_size.y = _ballon.size.y            # een kortere zin laat de kaarten niet verspringen
@@ -383,7 +404,17 @@ func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: C
 	_vooraan = ""
 	_naam_l.text = PratendPortret.naam_van(wie)
 	_ballonrand.show()
-	_ballon.spreek(tekst, stem)
+	_ballon.zeg(tekst)
+	if _in_ronde: ronde.zet_mee(_meelezer())          # voor het geluid: daarna luistert de ronde misschien meteen
+	if met_geluid: _ballon.spreek(tekst, stem, wie, gevoel)
+
+## De ballon die meeluistert als het kind aan de beurt is.
+func _meelezer() -> LeesZin:
+	return _ballon.zin() if _ballonrand.visible and _ballon.tekst() != "" else null
+
+## Begint de beurt van het kind vanzelf als het dier uitgepraat is? Anders staat er eerst de knop Verder.
+func _vanzelf_verder() -> bool:
+	return true
 
 func _volgende(i: int) -> void:
 	_i = i
@@ -391,10 +422,10 @@ func _volgende(i: int) -> void:
 		_na_regels()
 		return
 	var r := _regels[i]
-	var laatste := i == _regels.size() - 1
-	_knop.visible = not (laatste and ronde != null and not _in_ronde)
+	var naar_kind := i == _regels.size() - 1 and ronde != null and not _in_ronde and _vanzelf_verder()
+	_knop.visible = not naar_kind
 	_toon_plaat(r.get("plaat", ""))
-	_spreek(r["wie"], r["gevoel"], r["tekst"], r["id"], _na_regels if laatste and ronde != null and not _in_ronde else Callable())
+	_spreek(r["wie"], r["gevoel"], r["tekst"], r["id"], _na_regels if naar_kind else Callable())
 
 func _op_uitgesproken() -> void:
 	var c := _na_spreken
@@ -409,8 +440,28 @@ func _na_regels() -> void:
 	_in_ronde = true
 	_knop.hide()
 	ronde.kaarten.show()
+	_wissel.visible = Oor.te_kiezen()
+	_wissel_teken()
 	if _portretten.has(_met) and _met != _spreker and _is_maatje(_spreker): _vooraan = _met       # het kind praat tegen de ander
+	ronde.zet_mee(_meelezer())
 	ronde.begin()
+
+## Een microfoon of een hand: zo gaat het nu.
+func _wissel_teken() -> void:
+	var t := "vinger" if Oor.nu == "geen" or bool(Staat.instelling("liever_tikken", false)) else "mic"
+	if t != _wissel_icoon: PixelIcoon.op(_wissel, t)
+	_wissel_icoon = t
+
+## Voorlezen of tikken: het kind kiest opnieuw, en dan begint zijn beurt weer.
+func _op_wissel() -> void:
+	if not _in_ronde or fase == "af": return
+	Geluid.speel("tik")
+	ronde.pauze()
+	await Hoofd.nu.vraag("hoe", {})
+	if not is_inside_tree() or is_queued_for_deletion(): return
+	_wissel_teken()
+	_vraag_terug()
+	ronde.opnieuw()
 
 func _op_verder() -> void:
 	if Time.get_ticks_msec() < _zacht_tot: return
@@ -438,11 +489,27 @@ func _stop() -> void:
 	Oor.stop()
 	_sluit({"weg": true, "keuze": -1} if ronde != null else {"weg": true})
 
+## Een tik telt bij het neerzetten van de vinger; op een woord in de ballon pas bij het loslaten, want vasthouden is om hulp vragen.
 func _op_tik(e: InputEvent) -> void:
-	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed): return
+	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
+	var punt: Vector2 = e.global_position - global_position
+	if e.pressed:
+		_houdt = _ballon.woord_op(e.global_position) if _ballonrand.is_visible_in_tree() else -1
+		_hou_s = 0.0
+		if _houdt < 0: _getikt(punt)
+	elif _houdt >= 0:
+		_houdt = -1
+		_getikt(punt)
+
+## Hulp bij een woord uit de ballon. Is het kind aan de beurt, dan regelt de ronde het: het oor moet dan even dicht.
+func _help(woord: int) -> void:
+	if _in_ronde and ronde.fase != "af": ronde.help(_ballon.zin(), woord)
+	else: LeesRonde.zeg_woord(_alles, _ballon.zin(), woord)
+
+func _getikt(punt: Vector2) -> void:
 	if _ballon.bezig(): _ballon.maak_af()
 	elif _knop.visible: _op_verder()
-	elif _portretten.has(_spreker) and Rect2(_portretten[_spreker].position, _portretten[_spreker].size).has_point(e.position):
+	elif _portretten.has(_spreker) and Rect2(_portretten[_spreker].position, _portretten[_spreker].size).has_point(punt):
 		_portretten[_spreker].hop()
 		if fase != "luistert" and fase != "af" and _i < _regels.size():
 			var r := _regels[_i]
@@ -456,21 +523,30 @@ func _op_gebeurt(wat: String) -> void:
 		"mag", "vraagt":
 			_vaste("mag" if wat == "mag" else "toestaan")
 			_tussendoor = true
-		"wacht": _vaste("wacht")
-		"woord": if _portretten.has(wie): _portretten[wie].hop(2.0)      # elk woord komt aan: een knikje
-		"luistert":                      # de tussenvraag is beantwoord: wat het dier vroeg staat er weer, zonder geluid
-			if _tussendoor and _i < _regels.size(): _ballon.zeg(_regels[_i]["tekst"])
-			_tussendoor = false
+		"wacht": _vaste("wacht" if _kies.size() < 2 else "kiesmaar")
+		"woord", "meegelezen": if _portretten.has(wie): _portretten[wie].hop(2.0)      # elk woord komt aan: een knikje
+		"ja": _vraag_terug()
+		"luistert":                      # de tussenvraag is beantwoord
+			if _tussendoor: _vraag_terug()
 			if _portretten.has(wie) and _portretten[wie].gevoel in ["denkt", "sip", "schrik"]: _portretten[wie].zet(wie, "neutraal")
-		"tikken":                        # geen microfoon: de vraag van het dier staat er gewoon weer
-			if _i < _regels.size() and _ballon.tekst() != _regels[_i]["tekst"]:
-				var r := _regels[_i]
-				_spreek(r["wie"], r["gevoel"], r["tekst"], "", Callable())
+		"tikken":                        # geen microfoon
+			_wissel_teken()
+			_vraag_terug()
 		"begint": if _portretten.has(wie): _portretten[wie].hop(4.0)
 		"goed":
 			if _portretten.has(wie):
 				_portretten[wie].zet(wie, "lacht")
 				_portretten[wie].hop(8.0)
+
+## Wat het dier vroeg staat er weer, zonder geluid. Vroeg er niemand iets, dan gaat de ballon weg.
+func _vraag_terug() -> void:
+	_tussendoor = false
+	if _i < _regels.size():
+		var r := _regels[_i]
+		if _ballon.tekst() != r["tekst"]: _spreek(r["wie"], r["gevoel"], r["tekst"], "", Callable(), false)
+	elif _ballonrand.visible:
+		_ballonrand.hide()
+		ronde.zet_mee(null)
 
 func _vaste(soort: String, daarna := Callable()) -> void:
 	var z := LeesRonde.vaste(soort)
@@ -503,5 +579,11 @@ func stand() -> Dictionary:
 	uit["fase"] = fase
 	return uit
 
+## woord0_<nr>: de woorden van de ballon; vasthouden geeft hulp.
 func vlakken() -> Dictionary:
-	return ronde.vlakken(self) if _in_ronde else {}
+	var uit := ronde.vlakken(self) if _in_ronde else {}
+	if _ballonrand.is_visible_in_tree() and _ballon.tekst() != "":
+		for j in _ballon.tekst().split(" ").size():
+			var r := _ballon.zin().woord_vlak(j)
+			uit["woord0_%d" % (j + 1)] = Rect2(r.position - global_position, r.size)
+	return uit

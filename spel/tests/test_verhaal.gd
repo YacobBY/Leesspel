@@ -214,7 +214,22 @@ func begin(lot: Dictionary, oor := "klaar") -> void:
 	await beelden(2)
 	gelijk(blad(), "kiesdier", "eerst een dier kiezen")
 	h.blad().klaar.emit({"speler": "vos"})
+	await naam_lezen()
 	await verder()
+
+## De film staat meteen op zijn slotbeeld; het kind leest de naam van het verhaal, en dan zijn we op de markt.
+func naam_lezen() -> void:
+	if not Hoofd.bestaat("intro"): return
+	for i in GEDULD:
+		if blad() == "lezen" or st()["scherm"] == "wereld": break
+		await beelden()
+	gelijk([st()["scherm"], blad(), st().get("zinnen")], ["intro", "lezen", ["De wind is weg!"]], "de naam van het verhaal")
+	waar(not bool(Staat.verhaal.get("intro", false)), "nog niet onthouden")
+	await lees(0)
+	for i in GEDULD:
+		if st()["scherm"] == "wereld" and not st()["wisselt"]: break
+		await beelden()
+	gelijk([st()["scherm"], Staat.verhaal.get("intro")], ["wereld", true], "en dan naar het dal")
 
 ## Het laatste gesprek uitpraten, tot het slotbeeld.
 func slot() -> void:
@@ -375,6 +390,94 @@ func test_iets_op_de_verkeerde_plek() -> void:
 	gelijk(blad(), "", "geen gesprek")
 	sluit()
 
+# ------------------------------------------------------------------ het begin: hoe, dier, film, naam
+
+func _met_pagina(ja: bool) -> void:
+	Oor.met_pagina = (func() -> bool: return true) if ja else (func() -> bool: return Brug.aan())
+
+func test_eerst_kiezen_hoe_je_speelt() -> void:
+	h = await hoofd()
+	Staat.boek = {}
+	_met_pagina(true)
+	Staat.stel_in("mic_gevraagd", true)
+	h.begin_verhaal()
+	await beelden(2)
+	gelijk(blad(), "hoe", "voorlezen of tikken")
+	h.terug()
+	await beelden(3)
+	gelijk([h.naam, blad(), Verhaal.nu], ["titel", "", null], "de terugknop: weer naar de titel")
+	h.begin_verhaal()
+	await beelden(2)
+	await tik("hoe_lees")
+	gelijk(blad(), "kiesdier", "dan een dier")
+	h.terug()
+	await beelden(3)
+	gelijk([h.naam, Staat.bezig()], ["titel", false], "ook daar kun je terug, en er is nog geen verhaal")
+	h.begin_verhaal()
+	await beelden(2)
+	await tik("hoe_tik")
+	await tik("dier_poes")
+	for i in GEDULD:
+		if blad() == "lezen" or st()["scherm"] == "wereld": break
+		await beelden()
+	if Hoofd.bestaat("intro"):
+		gelijk([st()["fase"], st()["kop"]], ["tikken", "Lees de naam en tik erop."], "wie tikt, tikt ook hier")
+		tikken = true
+		await lees(0)
+		gelijk(Staat.boek["dagen"][Time.get_date_string_from_system()]["getikt"], 1, "die zin telt al mee")
+	Staat.stel_in("liever_tikken", false)
+	_met_pagina(false)
+	sluit()
+
+func test_herladen_in_het_begin() -> void:
+	if not Hoofd.bestaat("intro"): return
+	h = await hoofd()
+	Staat.boek = {}
+	h.begin_verhaal()
+	await beelden(2)
+	h.blad().klaar.emit({"speler": "vos"})
+	for i in GEDULD:
+		if blad() == "lezen": break
+		await beelden()
+	await herstart()                                            # midden in de titelronde dicht: de film komt nog eens
+	gelijk([st()["scherm"], Staat.verhaal.get("speler")], ["intro", "vos"], "de film opnieuw, zonder weer te kiezen")
+	for i in GEDULD:
+		if blad() == "lezen": break
+		await beelden()
+	h.terug()                                                   # wie de naam niet leest gaat gewoon door
+	for i in GEDULD:
+		if st()["scherm"] == "wereld" and not st()["wisselt"]: break
+		await beelden()
+	gelijk([Staat.plek, Staat.verhaal.get("intro")], ["markt", true], "naar de markt")
+	await verder()
+	await herstart()
+	gelijk(st()["scherm"], "wereld", "en daarna geen film meer")
+	sluit()
+
+func test_een_oud_verhaal_krijgt_geen_film() -> void:
+	h = await hoofd()
+	_met_pagina(true)
+	Staat.uit_tekst('{"versie":2,"plek":"molen","tas":[],"vlaggen":{"begin_klaar":true,"lot:dader":"bol"},"verhaal":{"aflevering":"aflevering1","speler":"hond","zaad":3,"begonnen":true}}')
+	h.begin_verhaal()
+	await beelden(4)
+	gelijk([st()["scherm"], blad(), Staat.plek], ["wereld", "", "molen"], "gewoon verder waar het was")
+	_met_pagina(false)
+	sluit()
+
+func test_het_lampje() -> void:
+	await begin({})
+	await zet("weg begin")
+	_met_pagina(true)
+	Verhaal.nu.paneel.hoe.emit()
+	await beelden(2)
+	gelijk([blad(), st()["verhaal"]["bezig"]], ["hoe", true], "kiezen")
+	await tik("hoe_tik")
+	await beelden(2)
+	gelijk([blad(), Verhaal.nu.paneel._lampje.wat()], ["", "hand"], "het lampje is een hand")
+	Staat.stel_in("liever_tikken", false)
+	_met_pagina(false)
+	sluit()
+
 # ------------------------------------------------------------------ vier vaste gevallen: weglopen op het slechtste moment
 
 ## Zet het verhaal neer vlak voor iets, met deze vlaggen en tas.
@@ -443,6 +546,8 @@ func test_dicht_na_het_lied_en_na_het_feest() -> void:
 	waar(not Staat.heeft("wind_terug"), "niet gelezen, geen wind")
 	await tik("ding:slaapsteen")
 	await _tot_blad("leesding")
+	await tik("verder")                                            # eerst wat Komma zegt; dan maakt de ballon plaats voor de molen
+	gelijk(st()["fase"], "luistert", "nu het lied")
 	await lees(0)
 	for i in 60:
 		if Staat.heeft("wind_terug"): break

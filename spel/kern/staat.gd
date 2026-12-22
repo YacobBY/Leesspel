@@ -8,17 +8,26 @@ extends Node
 ##   Staat.stel_in("grote_letters", true)   Staat.instelling("grote_letters", false)
 ##   Staat.verhaal = {"aflevering": ...}
 ##   Staat.tel_zin("gelezen", 6, 4.2)   Staat.tel_hulp("zwengel")        voor het blad "Voor grote mensen"
+##   Staat.map()                        de map van dit spel: wat een verhaal er verder in legt hoort bij dit kind (Spellen: meer spellen naast elkaar)
 ##   Staat.rond_af(9)                   Staat.daders("aflevering1")      Staat.klaar_met("aflevering1")
 
 signal vlag_veranderd(naam: String, waarde: Variant)
 signal tas_veranderd()
 signal instelling_veranderd(naam: String, waarde: Variant)
+signal bewaard()                        ## er is iets nieuws opgeschreven
 
 const VERSIE := 2
 const DAGEN := 120                      ## zoveel dagen blijven in het boek
 
 ## Tests en gereedschap mogen een ander bestand kiezen.
-var bestand := "user://spel.json"
+var bestand := "user://spel.json"        ## van het spel dat loopt; Spellen zegt welk
+## Het spel staat nu in een ander raam open: hier wordt niets meer opgeschreven.
+var dicht := false
+## Van wie dit spel is: {"naam": "Sam"}, en "kopie": true zolang het een bewaarpunt is. Allebei mogen ontbreken.
+var wie := {}:
+	set(w):
+		wie = w
+		_straks()
 var plek := "":
 	set(w):
 		if plek != w:
@@ -26,7 +35,8 @@ var plek := "":
 			_straks()
 var vlaggen := {}
 var tas: Array[String] = []
-## Welk verhaal er loopt: {"aflevering", "speler", "zaad", "staplek"}; leeg = geen. Alleen een toewijzing bewaart vanzelf.
+## Welk verhaal er loopt: {"aflevering", "speler", "zaad", "staplek", "intro" (de film is geweest), "begonnen", "klaar"}; leeg = geen. Alleen een
+## toewijzing bewaart vanzelf.
 var verhaal := {}:
 	set(w):
 		verhaal = w
@@ -40,9 +50,24 @@ var boek := {}:
 var instellingen := {}
 
 var _wacht := false
+var _staat_er := ""                     ## wat er in het bestand staat
 
 func _ready() -> void:
+	bestand = Spellen.begin()
 	laad()
+
+func map() -> String:
+	return bestand.get_base_dir().trim_suffix("/") + "/"
+
+## Een ander spel. Alleen Spellen roept dit: die schreef eerst op wat hier liep.
+func open_spel(naar: String) -> void:
+	bestand = naar
+	wie = {}
+	instellingen = {}
+	wis_alles()
+	laad()
+	for naam: String in ["geluid", "dierengeluiden", "grote_letters"]: instelling_veranderd.emit(naam, instelling(naam, naam != "grote_letters"))
+	tas_veranderd.emit()
 
 ## Is er een verhaal om in verder te gaan? Ook als het uit is: dan loopt het kind nog rond in het dal.
 func bezig() -> bool:
@@ -161,7 +186,7 @@ func begin_opnieuw() -> void:
 	tas_veranderd.emit()
 
 func als_tekst() -> String:
-	return JSON.stringify({"versie": VERSIE, "plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal, "boek": boek,
+	return JSON.stringify({"versie": VERSIE, "wie": wie, "plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal, "boek": boek,
 		"instellingen": instellingen})
 
 ## Neemt over wat leesbaar is en laat de rest zoals het was. Onleesbaar: false. Versie 1 had nog geen `verhaal` en `boek`.
@@ -171,8 +196,10 @@ func uit_tekst(tekst: String) -> bool:
 	var d: Dictionary = _heel(json.data)
 	vlaggen = _plat(d.get("vlaggen"))
 	if d.get("instellingen") is Dictionary: instellingen = _plat(d["instellingen"], true)
+	wie = _plat(d.get("wie"))
+	if not wie.get("naam", "") is String: wie.erase("naam")
 	var w := _plat(d.get("verhaal"))
-	for naam: String in ["klaar", "begonnen"]: if w.get(naam) is String: w.erase(naam)
+	for naam: String in ["klaar", "begonnen", "intro"]: if w.get(naam) is String: w.erase(naam)
 	verhaal = w
 	var b = d.get("boek")
 	boek = b if b is Dictionary else {}
@@ -215,19 +242,22 @@ static func _heel(w: Variant) -> Variant:
 	return w
 
 func laad() -> void:
-	if FileAccess.file_exists(bestand) and not uit_tekst(FileAccess.get_file_as_string(bestand)):
-		push_warning("Staat: %s is onleesbaar, we beginnen opnieuw" % bestand)
+	_staat_er = ""
+	if not FileAccess.file_exists(bestand): return
+	if uit_tekst(FileAccess.get_file_as_string(bestand)): _staat_er = als_tekst()
+	else: push_warning("Staat: %s is onleesbaar, we beginnen opnieuw" % bestand)
 
-## Eerst een nieuw bestand, dan pas op zijn plaats: een afgebroken bewaring maakt het oude niet stuk.
-func bewaar() -> void:
+## Eerst een nieuw bestand, dan pas op zijn plaats: een afgebroken bewaring maakt het oude niet stuk. false = het lukte niet.
+func bewaar(ook_hetzelfde := false) -> bool:
 	_wacht = false
-	var f := FileAccess.open(bestand + ".nieuw", FileAccess.WRITE)
-	if f == null:
-		push_warning("Staat: bewaren lukt niet (%s)" % error_string(FileAccess.get_open_error()))
-		return
-	f.store_string(als_tekst())
-	f.close()
-	DirAccess.rename_absolute(bestand + ".nieuw", bestand)
+	var tekst := als_tekst()
+	if tekst == _staat_er and not ook_hetzelfde: return true
+	if not Spellen.schrijf(bestand, tekst): return false
+	_staat_er = tekst
+	if self == Staat:
+		Spellen.bij()
+		bewaard.emit()
+	return true
 
 func _straks() -> void:
 	if _wacht or not is_inside_tree(): return

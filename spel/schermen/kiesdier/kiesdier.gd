@@ -125,7 +125,7 @@ func _kies(id: String) -> void:
 	if _gekozen != "" or not Hoofd.rust and Time.get_ticks_msec() - _open_ms < WACHT_MS: return
 	_gekozen = id
 	Geluid.speel("kies")
-	Geluid.speel(STEM.get(id, "hee"))
+	if not Geluid.dier("speler_" + id, "blij", 3): Geluid.speel(STEM.get(id, "hee"))      # zo klinkt dit dier straks ook in het verhaal
 	if not Hoofd.rust:
 		for ander: String in _knoppen:
 			if ander == id: continue

@@ -11,23 +11,71 @@ var _uit := []
 
 func _open(h: Hoofd, erbij := {}) -> Scherm:
 	_uit = []
-	LeesRonde.gewend = false
 	var g := BORD.duplicate()
 	g.merge(erbij, true)
 	var b := h.leg_op("leesding", g)
 	b.klaar.connect(func(u: Dictionary) -> void: _uit.append(u))
+	b.ronde._lees_over = 0.0           # het kind heeft de ballon uit ...
+	b.ronde._mee_keer = 1              # ... en de eerste keer dat het oor niets verstond is voorbij: die telt niet
 	return b
 
 func test_alles_achter_elkaar_gelezen() -> void:
 	var h := await hoofd()
 	var b := _open(h)
-	b.call("_begin_luisteren")
-	gelijk(Brug.verstuurd[-1]["zinnen"], ["Vanavond is het grote feest! Kom met je vlieger naar het strand. De wind doet de rest."], "het oor hoort een tekst")
+	gelijk(b.stand()["fase"], "luistert", "zonder tik")
+	gelijk(Brug.verstuurd[-1]["zinnen"], ["Vanavond is het grote feest! Kom met je vlieger naar het strand. De wind doet de rest.", b.stand()["tekst"] + " " + Meelezer.SLOT], "het oor hoort een tekst, en de ballon erbij")
 	oor_zegt("microfoon", [])
 	oor_zegt("tussen", [JA + [true, true, false, false, false, false, false] + NEE])
 	gelijk(b.stand()["voor"], 1, "het kind is op de tweede regel")
 	oor_zegt("uitslag", [JA + [true, true, false, true, false, false, true] + [false, false, true, true, true]], 0)
 	gelijk(_uit, [{"hoe": ["gelezen", "gelezen", "gelezen"]}], "klaar")
+	ruim_op()
+
+func test_een_overgeslagen_regel_blijft_zoals_hij_is() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	oor_zegt("microfoon", [])
+	var nee7 := [false, false, false, false, false, false, false]
+	oor_zegt("tussen", [[true, true, false, false, true] + nee7 + [false, true, true, false, false]], -1, "", [{"doorgelezen": false}])
+	gelijk(b.stand()["voor"], 2, "het kind is al bij de derde regel")
+	gelijk(b.stand()["raak"].map(func(r: Array) -> int: return r.count(true)), [5, 0, 3], "de eerste mag helemaal, de tweede las het niet")
+	ruim_op()
+
+func test_na_een_regel_even_ademhalen() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	oor_zegt("microfoon", [])
+	oor_zegt("tussen", [JA + [true, true, true, true, true, true, true] + NEE], -1, "", [{"doorgelezen": false}])
+	b.ronde._process(4.0)
+	gelijk(Brug.verstuurd[-1]["soort"], "luister", "twaalf van de zeventien is genoeg, maar het kind is nog niet klaar")
+	gelijk(b.stand()["gloei"], [-1, -1, 0], "daar gaat het verder")
+	oor_zegt("uitslag", [JA + [true, true, true, true, true, true, true] + NEE], 0, "stilte", [{"doorgelezen": false}])
+	gelijk(_uit, [], "het kind heeft de laatste regel nog niet gelezen, ook al vond het oor het genoeg")
+	waar(str(b.stand()["tekst"]).contains("rest"), "het maatje vraagt om de rest: %s" % b.stand()["tekst"])
+	oor_zegt("microfoon", [])
+	b.ronde._lees_over = 0.0
+	b.ronde._process(3.0)
+	gelijk(Brug.verstuurd[-1]["soort"], "luister", "en het wacht tot het kind die leest")
+	oor_zegt("uitslag", [NEE + [false, false, false, false, false, false, false] + JA], 0)
+	gelijk(_uit, [{"hoe": ["gelezen", "gelezen", "gelezen"]}], "klaar")
+	ruim_op()
+
+func test_de_laatste_regel_onverstaanbaar_gelezen_is_ook_goed() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	oor_zegt("microfoon", [])
+	oor_zegt("uitslag", [JA + [true, true, true, true, true, true, true] + NEE], 0, "stilte", [{"doorgelezen": true}])
+	gelijk(_uit.size(), 1, "het kind las door: klaar")
+	ruim_op()
+
+func test_het_oor_weet_waar_het_kind_was() -> void:
+	var h := await hoofd()
+	var b := _open(h)
+	gelijk(Brug.verstuurd[-1]["vanaf"], [0], "vooraan")
+	oor_zegt("microfoon", [])
+	oor_zegt("uitslag", [JA + [false, false, false, false, false, false, false] + NEE])
+	var laatste: Array = Brug.verstuurd.filter(func(m: Dictionary) -> bool: return m["soort"] == "luister")
+	gelijk(laatste[-1]["vanaf"], [5], "de rest begint bij het zesde woord")
 	ruim_op()
 
 func test_halverwege_blijven_steken() -> void:
@@ -80,7 +128,7 @@ func test_tikken_regel_voor_regel() -> void:
 	var b := _open(h, {"na": [["n", "muis", "blij", "Ik wil ook een vlieger!"]]})
 	await beelden(3)
 	for i in 3:
-		gelijk(b.vlakken().keys(), ["zin%d" % (i + 1)], "de regel die aan de beurt is")
+		gelijk(b.vlakken().keys().filter(func(k: String) -> bool: return not k.begins_with("woord0")), ["zin%d" % (i + 1)], "de regel die aan de beurt is")
 		b.ronde.tik_zin(i)
 		await beelden(1)
 	gelijk(_uit, [], "eerst zegt het maatje nog iets")
@@ -108,7 +156,9 @@ func test_alle_soorten_passen() -> void:
 				await beelden(4)
 				past(h, "%s op %s groot=%s" % [soort, maat, groot])
 				if soort == "lied":                      # een laag blad: de molen blijft in beeld
-					b.call("_begin_luisteren")
+					gelijk([b.stand()["fase"], h.stand()["knoppen"].has("verder")], ["spreekt", true], "eerst leest het kind de ballon uit")
+					b.call("_verder")
+					gelijk([b.stand()["fase"], b._ballonrand.visible, Brug.verstuurd[-1]["zinnen"].size()], ["luistert", false, 1], "dan het lied")
 					oor_zegt("microfoon", [])
 					await beelden(3)
 					waar(b._vel.size.y < 400.0 if groot else b._vel.size.y < 360.0, "het lied blijft laag: %s" % b._vel.size.y)

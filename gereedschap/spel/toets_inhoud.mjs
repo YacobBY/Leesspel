@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Leest een aflevering na op tekst en samenhang (niet op oplosbaarheid: dat doet toets_puzzels.js).
-//   node toets_inhoud.mjs [aflevering.json] [--plekken ../../spel/plekken] [--beeld ../../spel/beeld] [--stemmen <map>] [--lijst]
-//   --lijst: per regel `zin-id <tab> stem <tab> tekst`, voor de stemmenmaker: alle dierzinnen, alle kindzinnen (stem van het
-//   maatje: hulp op een woord en de zin bij tikken) en met --plekken ook de zinnen van de klikgrapjes (id <plek>_<grapje>, en
+//   node toets_inhoud.mjs [aflevering.json] [--plekken ../../spel/plekken] [--beeld ../../spel/beeld] [--lijst]
+//   --lijst: per regel `zin-id <tab> wie <tab> tekst`, om na te lezen: alle dierzinnen, alle kindzinnen en met --plekken ook de zinnen van de klikgrapjes (id <plek>_<grapje>, en
 //   <plek>_<grapje>_derde voor de verrassing bij elke derde tik). Die zinnen gaan met --plekken ook langs de E4-toets.
 // Fout (uitgang 1): een zin die niet door toets_e4.mjs komt, twee keuzes in een knoop die het oor niet uit elkaar houdt, een
 // dubbel zin-id, een verwijzing naar iets dat niet bestaat. Met --plekken ook: plek, ding, staplek en uitgang bestaan in het
-// gebakken beeld. Met --beeld: de platen van figuren, spelers, portretten en voorwerpen staan in de gedeelde atlassen. Met --stemmen: welke dierzinnen nog geen geluidsbestand hebben (een melding, geen fout).
+// gebakken beeld. Met --beeld: de platen van figuren, spelers, portretten en voorwerpen staan in de gedeelde atlassen. Een melding, geen fout: wie heeft nog geen dierentaal (gereedschap/geluid/taal.py)?
 import fs from 'node:fs';
 import { toetsZin, toetsRonde, toetsTekst } from './toets_e4.mjs';
 
@@ -20,7 +19,7 @@ function nietSamen(v, w) {
 
 const args = process.argv.slice(2);
 const neem = (n) => { const i = args.indexOf(n); return i < 0 ? null : args.splice(i, 2)[1]; };
-const plekmap = neem('--plekken'), stemmap = neem('--stemmen'), beeldmap = neem('--beeld'), lijst = args.includes('--lijst');
+const plekmap = neem('--plekken'), beeldmap = neem('--beeld'), lijst = args.includes('--lijst');
 const SOORTEN = ['bord', 'brief', 'steen', 'koek', 'vlag', 'lied', 'korf'];       // beeld/leesding.png heeft ze voor een, twee en drie regels
 const GEVOLGEN = ['zet', 'wis', 'geef', 'neem', 'zeg', 'kijk', 'gesprek', 'lees', 'ga', 'hint', 'geluid', 'grapje', 'wacht', 'waai', 'beeld'];
 const afl = JSON.parse(fs.readFileSync(args.find((a) => !a.startsWith('--')) || new URL('../../spel/verhaal/aflevering1/aflevering.json', import.meta.url), 'utf8'));
@@ -43,7 +42,7 @@ function dz(l, bak, waar) {
       if (!bak.some((z) => z.id === i)) bak.push({ id: i, wie, tekst });
     } else {
       const bron = z.per;
-      const waarden = bron === 'speler' ? afl.spelers.map((x) => x.id) : (afl.lotingen.find((x) => x.id === bron) || {}).uit || (afl.afgeleid[bron] || []).map((x) => x[0]);
+      const waarden = bron === 'speler' ? afl.spelers.map((x) => x.id) : bron === 'hoe' ? ['lees', 'tik'] : (afl.lotingen.find((x) => x.id === bron) || {}).uit || (afl.afgeleid[bron] || []).map((x) => x[0]);
       if (!waarden.length) fout(`${waar}: per "${bron}" is geen loting en geen afgeleide waarde`);
       for (const w of waarden) if (!z[w] && !z.anders) fout(`${waar}: per ${bron} mist de waarde ${w}`);
       for (const [k, v] of Object.entries(z)) if (k !== 'per') { if (k !== 'anders' && !waarden.includes(k)) fout(`${waar}: per ${bron} kent ${k} niet`); dz(v, bak, waar); }
@@ -185,18 +184,15 @@ const VERBODEN = [[/varken|knor|\bspek\b|\bham\b|worst/i, 'geen varkens in dit s
 const zinnen = [...dier, ...kijk, ...hint, ...kind, ...grap, ...los.map((tekst) => ({ id: 'los', tekst }))];
 for (const z of zinnen) for (const [re, waarom] of VERBODEN) if (re.test(z.tekst)) fout(`${z.id} "${z.tekst}": ${waarom}`);
 for (const f of [...Object.values(afl.figuren), ...afl.spelers]) if (/varken/.test(f.dier + f.plaat)) fout(`${f.naam}: geen varkens in dit spel`);
-if (stemmap) {
-  const mis = [...dier, ...kijk, ...hint].filter((z) => !['ogg', 'mp3', 'wav'].some((e) => fs.existsSync(`${stemmap}/${z.id}.${e}`)));
-  console.log(`stemmen: ${dier.length + kijk.length + hint.length - mis.length} van ${dier.length + kijk.length + hint.length} dierzinnen hebben geluid`);
-  if (mis.length) console.log('  nog niet: ' + mis.slice(0, 8).map((z) => z.id).join(', ') + (mis.length > 8 ? ' ...' : ''));
-}
+const taal = JSON.parse(fs.readFileSync(new URL('../../spel/geluid/taal.json', import.meta.url), 'utf8'));
+for (const [f, wie] of [...Object.entries(afl.figuren), ...afl.spelers.map((v) => ['speler_' + v.id, v])]) if (!taal.stem[f] && !taal.dier[wie.dier]) letOp.push(`${wie.naam} heeft nog geen dierentaal`);
 if (lijst) for (const z of [...dier, ...kijk, ...hint, ...kind.map((k) => ({ ...k, wie: maatje })), ...grap]) console.log(`${z.id}\t${z.wie}\t${z.tekst}`);
 
 const tk = toetsTekst(kind.map((z) => z.tekst)), td = toetsTekst([...dier, ...kijk, ...hint].map((z) => z.tekst));
 const perFiguur = {};
 for (const z of [...dier, ...kijk, ...hint]) perFiguur[z.wie] = (perFiguur[z.wie] || 0) + 1;
 if (!lijst) {
-  if (plekmap) console.log(`zinnen bij klikgrapjes: ${grap.length} (stem ${maatje}, id <plek>_<grapje>)`);
+  if (plekmap) console.log(`zinnen bij klikgrapjes: ${grap.length}`);
   console.log(`kindzinnen: ${kind.length} (${Object.values(afl.gesprekken).reduce((n, g) => n + Object.values(g.knopen).reduce((m, k) => m + (k.kies || []).length, 0), 0)} in gesprekken, ${Object.values(afl.leesdingen).reduce((n, l) => n + l.regels.length, 0)} op leesdingen)`);
   console.log(`  ${tk.woorden} woorden, ${tk.woordenPerZin.toFixed(1)} per zin, ${tk.letters.toFixed(2)} letters en ${tk.lettergrepen.toFixed(2)} lettergrepen per woord, ${tk.langProcent.toFixed(1)} % lang ${tk.opmerkingen.join('; ')}`);
   console.log(`dierzinnen: ${dier.length} in gesprekken, ${kijk.length} kijk- en reactiezinnen, ${hint.length} hintzinnen`);

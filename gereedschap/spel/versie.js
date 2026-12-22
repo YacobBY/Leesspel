@@ -5,6 +5,8 @@
 // Maakt van de export een tweede versie (andere index.pck, andere index.html) en kijkt:
 //   1. de lijn valt weg terwijl de nieuwe versie binnenkomt: het spel start gewoon, met de oude; ook daarna zonder internet
 //   2. de lijn is er weer: de nieuwe versie komt, een keer herladen, en de oude bestanden zijn weg; ook die werkt zonder internet
+//      en ook wat een oude versie bewaarde en deze niet meer kent (de ingesproken zinnen per plek) is dan van het toestel; van de kleren komt alleen
+//      het pakket mee van een dier waar dit kind mee speelt
 //   3. de server geeft onder de nieuwe naam nog het oude bestand: dat wordt niet bewaard
 'use strict';
 const fs = require('fs'), path = require('path'), { createHash } = require('crypto');
@@ -42,6 +44,8 @@ const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); 
   zeg(await open(), 'versie 1 start');
   for (let k = 0; k < 60 && !(await kas()).includes(oud); k++) await wacht(300);
   zeg((await kas()).includes(oud), 'en staat daarna in de kas');
+  const OUD = 'stemmen-aflevering1-haven.pck.gz', heeft = (naam) => page.evaluate(async (n) => (await (await caches.open('leesspel-bestanden')).keys()).some((k) => k.url.includes(n)), naam);
+  for (const naam of [OUD, 'kleren-hond.pck.gz']) await page.evaluate(async (n) => (await caches.open('leesspel-bestanden')).put(new URL(n + '?h=oud', location.href).href, new Response('oud')), naam);
   server.srv.map = TWEE;
   stuk = true;
   const t0 = Date.now();
@@ -60,6 +64,8 @@ const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); 
   zeg(await open() && await welke() === 2, 'de lijn is er weer: de nieuwe versie start');
   await wacht(500);
   zeg(String(await kas()) === nieuw, `alleen de nieuwe staat nog in de kas (${await kas()})`);
+  zeg(!await heeft(OUD) && await heeft('woorden-'), 'de oude stemmen zijn opgeruimd, de losse woorden staan er');
+  zeg(!await heeft('h=oud') && await heeft('kleren-hond') && !await heeft('kleren-poes'), 'de kleren van zijn eigen dier zijn ververst, die van een ander blijven weg');
   zonderNet(true);
   zeg(await open() && await welke() === 2, 'en die start ook zonder internet');
   await Promise.race([spel.sluit(), wacht(3000)]);

@@ -8,7 +8,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawnSync } = require('child_process');
 const { serveer } = require('./serveer.js');
-const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || ['/home/pc/work/ergomouse/node_modules/playwright', path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
+const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || [(process.env.HOME + '/.cache/leesspel/playwright'), path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
   .find((p) => fs.existsSync(p)) || 'playwright';
 
 // breed, hoog, dpr. telefoon = het doel (360x780, dpr 3 zoals de S23); tabblad = dezelfde met de adresbalk van Chrome erbij; smal = het kleinste
@@ -46,7 +46,10 @@ async function start(o = {}) {
   const page = ctx.pages()[0] || await ctx.newPage();
   const regels = [], fouten = [], t0 = Date.now(), eigen = new URL(url).origin;
   const noteer = (r) => { regels.push({ t: Date.now() - t0, r }); if (o.praat) console.log(`${((Date.now() - t0) / 1000).toFixed(2).padStart(6)}s ${r}`); };
-  page.on('console', (m) => { noteer(m.text()); if (m.type() === 'error') fouten.push(m.text()); });
+  page.on('console', (m) => {
+    const r = /^Failed to load/.test(m.text()) ? `${m.text()} ${m.location()?.url || ''}` : m.text();          // dan staat erbij welk bestand
+    noteer(r); if (m.type() === 'error') fouten.push(r);
+  });
   page.on('pageerror', (e) => { noteer('PAGINAFOUT ' + e.message); fouten.push(e.message); });
   page.on('crash', () => fouten.push('de pagina is gecrasht'));
   // Het geluid en de tekst blijven op het toestel: elk verzoek naar buiten, en elk verzoek dat iets meestuurt, is een fout.
@@ -96,6 +99,12 @@ async function start(o = {}) {
       await page.touchscreen.tap(x, y);
     },
     tikOp: (x, y) => page.touchscreen.tap(x, y),
+    /** Een vinger die blijft liggen: op een woord geeft dat hulp. */
+    async houd(id, ms = 900) {
+      const s = await spel.tot((t) => t.knoppen?.[id], 5000, `"${id}" is er`), [x, y] = raakpunt(s.knoppen, id);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await wacht(ms);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    },
     /** Een vinger die schuift, van [x, y] naar [x, y], in css-pixels. */
     async veeg([x0, y0], [x1, y1], stappen = 8) {
       const punt = (d) => [{ x: x0 + (x1 - x0) * d, y: y0 + (y1 - y0) * d }];
@@ -116,6 +125,8 @@ async function start(o = {}) {
     async netWeg() { server.srv.closeAllConnections(); await new Promise((ok) => server.srv.close(ok)); },
     /** Voorlezen met het nep-oor. */
     lees: (welke = 1, deel = 1) => page.evaluate(([w, d]) => window.nepOor.lees(w, d), [welke, deel]),
+    /** Het kind leest de ballon van het dier hardop mee (de laatste zin die het oor kreeg). */
+    mee: (deel = 1) => page.evaluate((d) => window.nepOor.mee(d), deel),
     stil: () => page.evaluate(() => window.nepOor.stil()),
     /** Echt voorlezen: speelt een wav in de microfoon en wacht tot hij uit is (alleen met `mond: true`, en als er geluisterd wordt). */
     spreek: (bestand) => page.evaluate((b) => window.nepMond.spreek(b), fs.readFileSync(bestand).toString('base64')),

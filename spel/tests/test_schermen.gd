@@ -114,6 +114,11 @@ func test_speel_begint_het_verhaal() -> void:
 	gelijk(h.stand()["blad"], "kiesdier", "eerst een dier kiezen")
 	h.blad().klaar.emit({"speler": "vos"})
 	await beelden(5)
+	if Hoofd.bestaat("intro"):                                  # de film, en dan de naam van het verhaal
+		for i in 60: if h.stand()["blad"] != "lezen": await beelden()
+		gelijk([h.naam, h.stand()["zinnen"]], ["intro", ["De wind is weg!"]], "de naam van het verhaal")
+		oor_zegt("uitslag", [[true, true, true, true]], 0)
+		for i in 60: if h.naam != "wereld": await beelden()
 	var s := h.stand()
 	gelijk(s["scherm"], "wereld", "scherm")
 	gelijk(Staat.plek, "markt", "plek")

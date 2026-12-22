@@ -1,39 +1,60 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Controleert het spel zoals het ECHT online staat, als een kind dat er voor het eerst komt: gaat de service worker aan, krijgt de pagina de
-// koppen die het oor nodig heeft, luistert het oor, en start het spel daarna ook zonder internet? Een proef op deze pc ziet dit niet.
-//   node gereedschap/spel/online.js [adres] [--webkit|--firefox]        laatste regel: ONLINE GOED of ONLINE FOUT
+// Controleert het spel zoals het ECHT online staat, als een kind dat er voor het eerst komt. Een proef op deze pc ziet dat niet: gaat de service
+// worker aan, krijgt de pagina de koppen die het oor nodig heeft, komt alles binnen, en start het spel daarna ook zonder internet?
+//   node gereedschap/spel/online.js [adres] [--webkit|--firefox] [--foto MAP]        laatste regel: ONLINE GOED of ONLINE FOUT
+// De weg: Speel, "Ik lees voor", een dier, de film overslaan, en dan leest een opname (proefzin.flac, een computerstem) de naam van het verhaal
+// voor. Het oor moet dat horen zonder dat er iemand op "Lees voor" tikt. In WebKit en Firefox kiest het kind "Ik tik": daar kan Playwright geen
+// geluid in de microfoon stoppen, of rekent het oor te traag. Een adres op deze pc mag ook (serveer.js).
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path');
-const PLAYWRIGHT = process.env.PLAYWRIGHT_PAD || ['/home/pc/work/ergomouse/node_modules/playwright', path.join(os.homedir(), 'Documents/leesspel/gereedschap/node_modules/playwright')]
-  .find((p) => fs.existsSync(p)) || 'playwright';
-const adres = process.argv.slice(2).find((a) => !a.startsWith('--')) || 'https://yacobby.github.io/Leesspel/spel/';
-const webkit = process.argv.includes('--webkit'), soort = webkit ? 'webkit' : process.argv.includes('--firefox') ? 'firefox' : 'chromium';
+const fs = require('fs'), path = require('path');
+const { start, wacht } = require('./besturing.js');
+const argv = process.argv.slice(2), foto = argv.includes('--foto') ? argv[argv.indexOf('--foto') + 1] : null;
+const adres = argv.find((a) => !a.startsWith('--') && a !== foto) || 'https://yacobby.github.io/Leesspel/spel/';
+const soort = argv.includes('--webkit') ? 'webkit' : argv.includes('--firefox') ? 'firefox' : 'chromium', stem = soort === 'chromium';
 
+let fout = 0;
+const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  ') + naam + (bij !== '' ? '  ' + bij : '')); if (!goed) fout++; };
 (async () => {
-  const browser = await require(PLAYWRIGHT)[soort].launch();
-  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true });
-  const p = await context.newPage(), regels = [];
-  p.on('console', (m) => regels.push(m.text())); p.on('pageerror', (e) => regels.push('FOUT ' + e.message));
-  let fout = 0;
-  const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  ') + naam + (bij ? '  ' + bij : '')); if (!goed) fout++; };
-  const gestart = async () => { const n = regels.length; for (let i = 0; i < 120; i++) { if (regels.slice(n > 0 ? gestart.van : 0).some((r) => r.includes('godot gestart'))) return true; await p.waitForTimeout(500); } return false; };
-  gestart.van = 0;
-  const stand = () => p.evaluate(async () => { const g = await navigator.serviceWorker.getRegistration(); return { koppen: self.crossOriginIsolated, werker: !!(g && g.active), baas: !!navigator.serviceWorker.controller }; });
+  const spel = await start({ url: adres, browser: soort, oor: 'echt', mond: stem }), { page } = spel;
+  if (foto) fs.mkdirSync(foto, { recursive: true });
+  const kiek = (naam) => foto && spel.foto(path.join(foto, `${soort}-${naam}.jpg`)).catch(() => {});
+  const t = () => ((Date.now() - spel.t0) / 1000).toFixed(1) + ' s';
+  const koppen = () => page.evaluate(async () => { const g = await navigator.serviceWorker.getRegistration(); return { koppen: self.crossOriginIsolated, werker: !!g?.active, baas: !!navigator.serviceWorker.controller }; }).catch(() => ({}));
+  /** Tikt op `knop` zodra die er staat; de eerste halve seconde van een blad telt een tik niet (dubbel tikken). */
+  const kies = async (knop) => { await spel.tot((s) => s.knoppen?.[knop], 60000, `"${knop}" staat er`); await wacht(700); await kiek(knop); await spel.tik(knop); };
 
-  await p.goto(adres);
-  proef('het spel start', await gestart());
-  const s = await stand();
+  await spel.open(); await spel.begonnen(240000);
+  proef('het spel staat er', true, 'na ' + t());
+  const s = await koppen();
   proef('de service worker is aan', s.werker && s.baas, JSON.stringify(s));
-  proef('de pagina heeft de koppen voor het oor', s.koppen);
-  if (!webkit) {                                       // Playwright kan WebKit niet zonder internet laten herladen
-    await p.waitForTimeout(3000); await context.setOffline(true); gestart.van = regels.length;
-    await p.reload().catch((e) => regels.push('FOUT ' + e.message));
-    proef('het start ook zonder internet', await gestart());
-    proef('zonder internet nog steeds de koppen', (await stand().catch(() => ({}))).koppen === true);
+  proef('de pagina heeft de koppen voor het oor', s.koppen === true);
+
+  await kies('speel'); await kies(stem ? 'hoe_lees' : 'hoe_tik'); await kies('dier_hond'); await kies('overslaan');
+  const naam = await spel.tot((q) => q.blad === 'lezen' && ['luistert', 'klaar', 'mag', 'tikken'].includes(q.fase) && (q.fase !== 'luistert' || q.oor.nu === 'luistert'), 240000, 'de naam van het verhaal');
+  await kiek('naam');
+  if (stem) {
+    proef('bij de naam van het verhaal luistert het oor, zonder tik', naam.fase === 'luistert', `${naam.fase}, na ${t()}`);
+    await wacht(300); if (naam.fase === 'luistert') await spel.spreek(path.join(__dirname, 'proefzin.flac'));
+    await spel.tot((q) => q.fase === 'af' || q.blad !== 'lezen', 30000, 'er gebeurt iets met de zin').catch(() => {});
+    const u = spel.regels.map((r) => r.r).filter((r) => /uitslag keuze/.test(r)).pop() || 'geen uitslag';
+    proef(`"${naam.zinnen[0]}" is voorgelezen en verstaan`, /keuze=0/.test(u), u.replace('[proef] ', ''));
+  } else { proef('wie tikt, tikt ook hier', naam.fase === 'tikken', naam.fase); await spel.tik('zin1'); }
+  const m = await spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 30000, 'het verhaal begint');
+  proef('en het verhaal begint', m.plek === 'markt', `${m.plek}, na ${t()}`);
+  const mis = () => [...spel.fouten.filter((f) => !/^\s|^WARNING/.test(f)), ...spel.regels.map((r) => r.r).filter((r) => /andere inhoud/.test(r))];      // = het publiceren veranderde een bestand
+  await wacht(2500);                                       // de browser schrijft de opslag niet meteen weg
+  await spel.herlaad(); proef('na herladen staat er "Verder spelen"', !!(await spel.stand()).knoppen.verder); await kiek('verder');
+  proef('geen fouten op de pagina, en niets gaat naar buiten', mis().length === 0, mis().slice(0, 3).join(' | '));
+
+  if (soort !== 'webkit') {                                // Playwright kan WebKit niet zonder internet laten herladen
+    if (stem) await spel.tot((q) => q.oor.nu === 'klaar', 180000, 'het oor is er');
+    await wacht(3000); await spel.ctx.setOffline(true);
+    const weer = await spel.herlaad().then(() => spel.stand(), () => null);
+    proef('zonder internet start het ook, met het verhaal erin', !!weer?.knoppen.verder);
+    proef('en nog steeds met de koppen', (await koppen()).koppen === true);
+    if (stem) proef('en met het oor', (await spel.tot((q) => ['klaar', 'geen'].includes(q.oor.nu), 60000, 'het oor').catch(() => null))?.oor.nu === 'klaar');
   }
-  const mis = regels.filter((r) => r.startsWith('FOUT') || /SCRIPT ERROR|andere inhoud/.test(r));
-  proef('geen fouten op de pagina', mis.length === 0, mis.slice(0, 3).join(' | '));
-  await browser.close();
+  await Promise.race([spel.sluit(), wacht(4000)]);
   console.log(fout ? 'ONLINE FOUT' : 'ONLINE GOED'); process.exit(fout ? 1 : 0);
-})().catch((e) => { console.log('ONLINE FOUT ' + e.message); process.exit(1); });
+})().catch((e) => { console.log('ONLINE FOUT ' + e.message.slice(0, 600)); process.exit(1); });

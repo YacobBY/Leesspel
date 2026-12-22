@@ -4,6 +4,7 @@
 # Zonder filter keurt het ook de verhalen (verhaal.sh). Faalt ook op elke ERROR-regel van de motor die niet is aangekondigd. Mag naast andere runs draaien.
 set -uo pipefail
 WORTEL="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+if "$WORTEL/gereedschap/spel/ver.sh" kan; then exec "$WORTEL/gereedschap/spel/ver.sh" test.sh "$@"; fi      # deze pc vol? dan op een andere machine
 PROJ="${LEES_PROJ:-$WORTEL/spel}"; KLAD="$WORTEL/tmp/spel"; mkdir -p "$KLAD"
 GODOT="${GODOT:-godot}"
 WERK="$(mktemp -d "$KLAD/test-XXXXXX")"; trap 'rm -rf "$WERK"' EXIT

@@ -6,7 +6,8 @@ extends "res://schermen/gesprek/gesprek.gd"
 ##          "regels": [[stem, tekst] of {"id", "tekst"} of tekst, ...], "voor": [regel, ...], "na": [regel, ...], "wie": "komma"})
 ##   klaar({"hoe": ["gelezen" | "getikt" | "vanzelf", per regel]})        {} als het kind weggaat voor alles gelezen is
 ## Een stuk uit "leesdingen" van een aflevering past hier zo in.
-## Het lied is anders: een laag blad zonder dier en zonder schaduw, zodat de molen in beeld blijft en meewaait terwijl het kind leest.
+## Het lied is anders: een laag blad zonder dier en zonder schaduw, zodat de molen in beeld blijft en meewaait terwijl het kind leest. Daar
+## leest het kind eerst de ballon uit (Verder), en gaat die dan weg.
 
 const PER_KEER := 4                 ## meer regels passen niet op een bord
 
@@ -48,6 +49,7 @@ func _bouw() -> void:
 	if _lied:
 		_sluier.hide()
 		ronde.kaarten.size_flags_vertical = Control.SIZE_SHRINK_END
+		ronde.kaarten.hide()             # eerst de ballon; het lied komt na Verder
 		_inhoud.add_child(ronde.kaarten)
 	_inhoud.add_child(ronde)
 
@@ -55,10 +57,25 @@ func _bouw() -> void:
 func _portret(wie: String, gevoel: String) -> void:
 	if not _lied: super(wie, gevoel)
 
+func _vanzelf_verder() -> bool:
+	return not _lied
+
+func _na_regels() -> void:
+	if _lied and not _in_ronde: _ballonrand.hide()              # nu is het lied aan de beurt
+	super()
+
+func _vraag_terug() -> void:
+	super()
+	if not _lied: return
+	_ballonrand.hide()
+	ronde.zet_mee(null)
+
 func _op_gebeurt(wat: String) -> void:
 	super(wat)
 	if not _lied: return
-	if wat in ["luistert", "tikken"]: _ballonrand.hide()        # nu is het lied aan de beurt
+	if wat in ["begint", "woord", "tikken"] and _ballonrand.visible:        # het maatje vroeg nog iets, en het kind leest alweer
+		_ballonrand.hide()
+		ronde.zet_mee(null)
 	if wat == "regel" and Verhaal.nu != null: Verhaal.nu.wind(0.35 + 0.15 * ronde.begonnen_regels())      # wie tikt krijgt ook wind
 
 func _op_af(_keuze: int, hoe: String) -> void:
@@ -66,6 +83,7 @@ func _op_af(_keuze: int, hoe: String) -> void:
 	if _na.is_empty():
 		_sluit({})
 		return
+	_wissel.hide()
 	ronde.hide()                     # eerst zegt het maatje er nog iets over; het bord blijft staan
 	_regels.clear()
 	for r in _na: _regels.append(regel(r))

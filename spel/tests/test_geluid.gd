@@ -93,15 +93,13 @@ func test_schakelaars() -> void:
 	gelijk(Geluid._bij_plek(), ["", ""], "zonder muziek")
 	Geluid.wijsje(4)
 	waar(Geluid._rij.is_empty(), "dan ook geen wijsje")
-	Geluid.zet_aan("stemmen", false)
-	Geluid.stemmap = "res://geluid/"
-	waar(not Geluid.stem("zingt"), "zonder stemmen")
-	Geluid.zet_aan("stemmen", true)
-	waar(Geluid.stem("zingt"), "met stemmen")
-	Geluid.zet_aan("stemmen", false)
-	waar(not Geluid.praat(), "uitzetten stopt de stem meteen")
-	Geluid.stemmap = "res://stemmen/"
-	for q: String in ["stemmen", "achtergrond", "muziek"]:
+	Geluid.zet_aan("dierengeluiden", false)
+	waar(not Geluid.dier("komma"), "zonder dierengeluiden")
+	Geluid.zet_aan("dierengeluiden", true)
+	waar(Geluid.dier("komma"), "met dierengeluiden")
+	Geluid.zet_aan("dierengeluiden", false)
+	waar(not Geluid.praat(), "uitzetten stopt het dier meteen")
+	for q: String in ["dierengeluiden", "achtergrond", "muziek"]:
 		Geluid.zet_aan(q, true)
 		waar(Geluid.staat_aan(q), q)
 		Staat.instellingen.erase(q)
@@ -117,8 +115,7 @@ func test_stil_als_het_oor_luistert() -> void:
 	Geluid.sfeer("bos")
 	for i in 20: Geluid._stap(0.1)
 	Geluid.speel("plons")
-	Geluid.stemmap = "res://geluid/"
-	Geluid.stem("zingt")
+	Geluid.dier("dons", "blij", 10)
 	waar(not Geluid.stil() and Geluid._sfeer.luid > 0.3, "er klinkt iets")
 	var klok: float = Geluid._sfeer.klok
 	Geluid.demp(true)
@@ -136,7 +133,7 @@ func test_stil_als_het_oor_luistert() -> void:
 	Geluid.speel("goed")
 	Geluid.wijsje(4)
 	Geluid.stap("hout")
-	waar(not Geluid.stem("zingt") and Geluid.stil(), "geen knop, geen stem, geen wijsje")
+	waar(not Geluid.dier("dons") and Geluid.stil(), "geen knop, geen dier, geen wijsje")
 	for i in 100: Geluid._stap(1.0)
 	waar(Geluid.stil(), "hoe lang het ook duurt")
 	Geluid.speel("goed")
@@ -148,7 +145,6 @@ func test_stil_als_het_oor_luistert() -> void:
 	waar(absf(Geluid._sfeer.klok - klok) < 0.8, "en gaat verder waar hij was")
 	for i in 9: Geluid._stap(0.1)
 	waar(Geluid._sfeer.luid > 0.95 or Geluid._deun_tot > Time.get_ticks_msec(), "na een seconde is hij terug")
-	Geluid.stemmap = "res://stemmen/"
 	Geluid.set_process(true)
 	Staat.plek = ""
 	await _rust()
@@ -213,21 +209,18 @@ func test_variaties_en_onbekend() -> void:
 	waar(Geluid.mist.has("bestaat_ook_niet"), "ook een onbekende sfeer")
 	await _rust()
 
-func test_stemmen_woorden_en_wijsje() -> void:
+func test_wie_wacht_mag_door_en_wijsje() -> void:
 	await _rust()
-	Geluid.stemmap = "res://geluid/"                       # een gewoon geluid doet hier voor stem
-	Geluid._tijden["res://geluid/"] = {"zingt": [[0, 200], [300, 400]]}
 	var af := []
 	var hoor := func(id: String) -> void: af.append(id)
 	Geluid.stem_klaar.connect(hoor)
-	waar(Geluid.stem("zingt") and Geluid.praat(), "stem uit de eigen map")
-	waar(Geluid.woord("zingt", 1), "het tweede woord")
-	waar(Geluid._stem_tot - Time.get_ticks_msec() <= 100, "en niet verder")
-	waar(not Geluid.woord("zingt", 2) and not Geluid.woord("lach", 0), "onbekend woord")
-	Geluid.brabbel(1.9, 5)
-	waar(Geluid._rij.is_empty(), "zonder stem: geen nepgeluid")
-	gelijk(af, ["zingt", "zingt"], "wie wachtte mag door")
+	Geluid.stemmap = "res://verhaal/aflevering1/stemmen/"
+	waar(Geluid.stem("woord/wind") and Geluid.praat(), "een los woord")
+	waar(Geluid.stem_duur() > 0.2 and Geluid.stem_duur() < 2.0, "duurt %.2f s" % Geluid.stem_duur())
+	Geluid.dier("komma")
+	gelijk(af, ["woord/wind"], "wie op de vorige wachtte mag door")
 	Geluid.zwijg()
+	gelijk(af, ["woord/wind", "dier"], "en bij zwijgen ook")
 	Geluid.wijsje(7, "bos")
 	gelijk(Geluid._rij.size(), 4, "vier noten, hoe lang de zin ook was")
 	gelijk(Geluid._rij[3][2], 1.0, "eindigt op de grondtoon")
