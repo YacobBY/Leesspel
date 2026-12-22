@@ -31,9 +31,21 @@ func gegevens() -> Dictionary:
 # ------------------------------------------------------------------------------ de beer
 
 func model() -> void:
+	_onder_arm = false
 	if p["lig"]: _ligt()
 	elif int(p["stap"]) > 0 or p.get("zweef", 0): _loopt()
 	else: _staat()
+
+## Van achteren steken er van het vosje onder zijn arm alleen losse stukjes uit; dan laten we het weg.
+func _kijk(zicht: int) -> Dictionary:
+	if zicht == 0 or not _onder_arm: return super(zicht)
+	var alles := _vorm
+	_vorm = alles.filter(func(q: Dictionary) -> bool: return not (q["g"] as String).begins_with("vos"))
+	var z := super(zicht)
+	_vorm = alles
+	return z
+
+var _onder_arm := false
 
 func _staat() -> void:
 	var hop := float(p.get("hop", 0))
@@ -101,6 +113,7 @@ func _staat() -> void:
 		vos = _stelsel(Vector3(3.6, -2.8, 13.4), 0.0, 0.6, -0.12 if dut < 2 else 0.1)
 		recht = 0.0
 	_arm(s, e, h, "arm")
+	_onder_arm = recht > 0.0
 	_vosje(LIJF * vos, recht)
 
 func _benen(heup: Vector3, zit: bool, hop: float) -> void:

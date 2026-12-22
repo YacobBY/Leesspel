@@ -52,7 +52,7 @@ func gegevens() -> Dictionary:
 					{"beeld": "meeuw#4", "ms": 20}, {"schuif": [14, -2], "ms": 160}, {"beeld": "meeuw#5", "ms": 20}, {"schuif": [12, 8], "ms": 160}, {"beeld": "meeuw#6", "ms": 700}, {"hop": 5}, {"geluid": "plof"}, {"beeld": "meeuw#7", "ms": 1300}, {"geluid": "slurp"}, {"beeld": "meeuw#0", "ms": 100}]}],
 		"verstop": [
 			{"id": "bij_hout", "x": 62, "z": 70, "y": 0, "achter": ""},
-			{"id": "bij_poel", "x": 97, "z": 66, "y": 0, "achter": ""},
+			{"id": "op_zand", "x": 80, "z": 60, "y": 0, "achter": ""},
 			{"id": "bij_kasteel", "x": 138, "z": 92, "y": 0, "achter": ""},
 			{"id": "bij_bord", "x": 57, "z": 36, "y": 0, "achter": ""},
 			{"id": "badlaken", "x": 92, "z": 138, "y": 0, "achter": ""}],

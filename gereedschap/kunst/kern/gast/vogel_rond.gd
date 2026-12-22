@@ -182,6 +182,10 @@ func _gezicht(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
 	var e: Color = C["e"]
 	var K := {"p": Color("#F2A9AC"), "h": e.lightened(0.25), "e": e, "E": e.darkened(0.16), "O": e.darkened(0.42), "m": KEEL, "t": TONG}
 	_ogen_erop(img, z, o, spiegel)
+	if int(p["oog"]) == 2:                    # sip: wenkbrauwen die naar buiten afhangen, anders kijkt hij boos
+		K["b"] = (C["b"] as Color).darkened(0.45)
+		_erop(img, z, "oog", ["...bb", ".bb..", "b...."], K, o, spiegel, Vector2i(0, -4))
+		_erop(img, z, "oog_ver", ["bb..", "..b."], K, o, spiegel, Vector2i(0, -5))
 	_erop(img, z, "blos", ["ppp", "ppp"], K, o, spiegel)
 	_erop(img, z, "blos_ver", ["pp", "pp"], K, o, spiegel)
 	_erop(img, z, "snavel", SNAVEL if not int(p["mond"]) in [1, 3] else (OPEN if int(p["mond"]) == 1 else WIJD), K, o, spiegel)

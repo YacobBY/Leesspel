@@ -8,6 +8,7 @@ extends "res://kern/dier.gd"
 ## heeft. Zelfde stand van de kijker, zelfde licht en zelfde maat van een pixel als bij de andere dieren (Art en Gasten).
 ##
 ## Raster: dat van de hond, maar gerekend vanaf het voetpunt: x naar voren, y omhoog (0 = de vloer), z opzij (+ is de kant die je ziet).
+const Deel := preload("res://kern/gast/_deel.gd")
 const PAPIER := Color("#FDFAF1")
 const WANG := Color("#F6B3B0")
 const ROOD := Color("#DD6B62")
@@ -23,15 +24,15 @@ const STIL := {"helt": 0.0, "rol": 0.0, "op": 0.0, "bol": 0.0, "kop": [0.0, 0.0]
 const DOE := {
 	"kijk": {"draai": -16.0, "scheef": 9.0, "knik": -9.0, "kop": [0.0, 0.5], "dicht": [0.2, -0.75, 0.8]},
 	"zit": {"stand": "zit", "helt": -7.0, "dicht": [0.35, -0.9, 0.75], "ver": [0.35, -0.9, 0.75], "knik": 3.0},
-	"slaaptA": {"stand": "lig", "dicht": [-0.55, -0.32, 1.0], "ver": [-0.55, -0.32, 1.0], "knik": 13.0},
-	"slaaptB": {"stand": "lig", "dicht": [-0.55, -0.26, 1.0], "ver": [-0.55, -0.26, 1.0], "knik": 11.0, "bol": 0.55, "kop": [0.0, 0.35]},
+	"slaaptA": {"stand": "zit", "helt": 3.0, "kop": [0.6, -1.0], "knik": 5.0, "scheef": 9.0, "dicht": [0.3, -1.0, 0.5], "ver": [0.3, -1.0, 0.5]},
+	"slaaptB": {"stand": "zit", "helt": 3.0, "kop": [0.6, -0.6], "knik": 3.0, "scheef": 9.0, "bol": 0.55, "dicht": [0.3, -1.0, 0.55], "ver": [0.3, -1.0, 0.55]},
 	"blijA": {"dicht": [-0.2, -0.3, 1.0], "ver": [0.1, -0.35, 1.0], "rol": 4.0, "knik": -6.0},
-	"blijB": {"dicht": [-0.4, 0.45, 1.0], "ver": [0.1, 0.35, 1.0], "rol": -4.0, "op": 1.4, "knik": -8.0},
+	"blijB": {"dicht": [-0.4, 0.45, 1.0], "ver": [0.5, 0.0, 1.0], "rol": -4.0, "op": 1.4, "knik": -8.0},
 	"sip": {"helt": 5.0, "knik": 4.0, "kop": [0.5, -1.0], "dicht": [0.45, -1.0, 0.22], "ver": [0.45, -1.0, 0.22]},
-	"schrikA": {"op": 3.6, "helt": -6.0, "knik": -8.0, "dicht": [-0.3, 1.0, 1.2], "ver": [0.1, 0.8, 0.8], "voetd": [0.8, 0.0, 24.0], "voetv": [-0.4, 0.4, 24.0]},
-	"schrikB": {"helt": -9.0, "knik": -4.0, "dicht": [-0.3, 0.3, 1.0], "ver": [0.3, 0.1, 1.0]},
-	"juichA": {"op": 4.4, "knik": -14.0, "dicht": [-0.3, 1.0, 1.0], "ver": [0.0, 1.0, 0.62], "voetd": [0.0, 0.0, -24.0], "voetv": [0.0, 0.0, -24.0], "sleep": 1.0},
-	"juichB": {"knik": -8.0, "rol": 5.0, "dicht": [-0.3, 0.45, 1.0], "ver": [0.0, 0.9, 0.75]},
+	"schrikA": {"op": 3.6, "helt": -6.0, "knik": -8.0, "dicht": [-0.3, 1.0, 1.2], "ver": [0.7, 0.25, 1.0], "voetd": [0.8, 0.0, 24.0], "voetv": [-0.4, 0.4, 24.0]},
+	"schrikB": {"helt": -9.0, "knik": -4.0, "dicht": [-0.3, 0.3, 1.0], "ver": [0.7, -0.1, 1.0]},
+	"juichA": {"op": 4.4, "knik": -14.0, "dicht": [-0.3, 1.0, 1.0], "ver": [0.7, 0.45, 1.0], "voetd": [0.0, 0.0, -24.0], "voetv": [0.0, 0.0, -24.0], "sleep": 1.0},
+	"juichB": {"knik": -8.0, "rol": 5.0, "dicht": [-0.3, 0.45, 1.0], "ver": [0.7, 0.1, 1.0]},
 	"praatA": {"knik": -7.0, "kop": [0.2, 0.4], "wijst": [1.0, 0.75, 0.45], "reik": 1.5},
 	"praatB": {"knik": 3.0, "kop": [0.3, -0.2], "wijst": [1.0, -0.05, 0.55], "reik": 1.0},
 	"wijs": {"helt": 5.0, "draai": -6.0, "wijst": [1.0, 0.32, 0.12], "reik": 2.6},
@@ -251,8 +252,8 @@ func plaat(naam: String, rot: int) -> Art.Plaat:
 			var w := _pixel(q, rot) - voet
 			l.append([w.x - pl.dx, w.y - pl.dy])
 		var q := p
-		if int(p["oog"]) in [2, 4]: q = p.merged({"oog": 0 if int(p["oog"]) == 4 else -1}, true)
-		Ogen.teken(img, "muis" if int(p["oog"]) == 4 else "hond", q, C.merged({"b": geg["huid"]}, true), l)      # schrik: grote kijkers
+		if int(p["oog"]) == 2: q = p.merged({"oog": -1}, true)
+		Ogen.teken(img, "hond", q, C.merged({"b": geg["huid"]}, true), l, [], {4: Deel.SCHRIK["groot"]})
 		if int(p["oog"]) == 2:                         # sip: een wenkbrauw die naar buiten afhangt
 			var uit := -1 if rot == 0 else 1
 			for i in 2:

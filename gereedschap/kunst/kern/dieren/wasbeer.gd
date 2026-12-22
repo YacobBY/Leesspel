@@ -95,7 +95,7 @@ func _staat() -> void:
 	elif klok == "schudA": e = Vector3(2.6, 6.0, 8.0); h = Vector3(7.8, 7.4, 5.8); kl = Vector3(10.4, 7.8, 2.6)
 	elif klok == "schudB": e = Vector3(2.6, 3.8, 8.0); h = Vector3(7.8, 2.4, 6.4); kl = Vector3(10.4, 2.2, 3.4)
 	elif klok != "": e = Vector3(2.6, 4.4, 7.8); h = Vector3(7.8, 3.4, 5.4); kl = Vector3(10.4, 3.4, 2.4)
-	elif stap > 0: e.x += 1.0 if stap == 1 else -1.0; h.x += 1.4 if stap == 1 else -0.8; kl.x += 1.0 if stap == 1 else -0.8
+	elif stap > 0: e = Vector3(1.0 if stap == 1 else -1.0, 4.2, 8.8); h = Vector3(3.6 if stap == 1 else -0.6, 0.4, 9.6); kl = Vector3(7.6, 2.4, 1.6)
 	elif happen: h = Vector3(4.4, 1.6, 9.0); kl = Vector3(6.0, -1.6, 9.4)
 	_arm(s, e, h, "arm")
 	_wijs("klok", kl)

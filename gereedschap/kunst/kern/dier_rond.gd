@@ -333,5 +333,5 @@ func _ogen_erop(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
 			if z["gr"][i] == z["kopgroep"]: img.set_pixel(x, y, ogen_img.get_pixel(x, y))
 	var K := {"z": Ogen.OOG, "w": Color.WHITE}
 	if int(p["oog"]) == 4:             # schrik: ronde grote ogen (die van de andere dieren worden op deze kop vierkant)
-		_erop(img, z, "oog_ver", [".zzz.", "zwwwz", "zwwwz", "zwzwz", "zwzwz", "zwwwz", ".zzz."], K, o, spiegel)
+		_erop(img, z, "oog_ver", ["..zz..", ".zwwz.", "zwwwwz", "zwzzwz", "zwzzwz", ".zwwz.", "..zz.."], K, o, spiegel)
 		_erop(img, z, "oog", ["..zzz..", ".zwwwz.", "zwwwwwz", "zwwzzwz", "zwwzzwz", ".zwwwz.", "..zzz.."], K, o, spiegel)

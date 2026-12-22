@@ -257,8 +257,8 @@ class Gans extends "res://kern/dier_rond.gd":
 		_wijs("oog", Vector3(3.0, 0.7, 2.8))
 		_wijs("blos", Vector3(2.6, -1.7, 3.6))
 		_wijs("blos_ver", Vector3(3.0, -1.7, -3.5))
-		_wijs("bril", Vector3(2.4, 3.3, 2.5))
-		_wijs("bril_ver", Vector3(2.8, 3.3, -2.3))
+		_wijs("bril", Vector3(2.0, 4.7, 2.5))
+		_wijs("bril_ver", Vector3(2.4, 4.7, -2.3))
 
 	# --------------------------------------------------------------------------------------- kleding
 
@@ -356,10 +356,10 @@ class Gans extends "res://kern/dier_rond.gd":
 		1: [[".....", ".XXX.", "XX.XX", "X...X", "....."], ["....", ".XX.", "X..X", "X..X", "...."]],
 		2: [["ddddd", "ddddd", "XXXoX", "XXXXX", ".XXX."], ["dddd", "dddd", "XXoX", "XXXX", ".XX."]],
 		3: [[".....", ".....", "X...X", "XX.XX", ".XXX."], ["....", "....", "X..X", "XXXX", ".XX."]],
-		4: [[".XXXX.", "XwwwwX", "XwXXwX", "XwXXwX", "XwwwwX", ".XXXX."], [".XXX.", "XwwwX", "XwXwX", "XwXwX", "XwwwX", ".XXX."]],
+		4: [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], ["..XX..", ".XwwX.", "XwwwwX", "XwXXwX", "XwXXwX", ".XwwX.", "..XX.."]],
 	}
 	const BRIL := [[".#####.", "#lllll#", "#lllll#", "#lllll#", "#lllll#", "#lllll#", ".#####."], [".####.", "#llll#", "#llll#", "#llll#", "#llll#", "#llll#", ".####."]]
-	const BRIL_OP := [["..####.", ".#gwgg#", "##ggwg#", ".#gggg#", "..####."], [".####.", "#wggg#", "#gwgg#", "#gggg#", ".####."]]
+	const BRIL_OP := [["..####.", ".#gggg#", "##gggg#", ".#gggg#", "..####."], [".####.", "#gggg#", "#gggg#", "#gggg#", ".####."]]
 
 	## Als _erop, maar het plaatje zelf spiegelt niet mee: de glans blijft rechtsboven.
 	func _zet(img: Image, z: Dictionary, naam: String, rijen: Array, kl: Dictionary, o: Vector2i, spiegel: bool, schuif := Vector2i.ZERO, vrij := false) -> void:
@@ -388,6 +388,10 @@ class Gans extends "res://kern/dier_rond.gd":
 			_erop(img, z, "blos_ver", ["rr", "rr"], kl, o, spiegel)
 		_zet(img, z, "oog_ver", kijk[1], kl, o, spiegel)
 		_zet(img, z, "oog", kijk[0], kl, o, spiegel)
+		if oog == 2:                                  # sip: wenkbrauwen die naar buiten afhangen, anders kijkt hij boos
+			kl["b"] = huid.darkened(0.42)
+			_erop(img, z, "oog", ["...bb", ".bb..", "b...."], kl, o, spiegel, Vector2i(0, -3))
+			_erop(img, z, "oog_ver", ["bb..", "..b."], kl, o, spiegel, Vector2i(0, -4))
 		_erop(img, z, "gaatjes", ["n..n"], kl, o, spiegel)
 		if "wimper" in trek and oog != 4:
 			_erop(img, z, "oog", ["X......", ".X.....", "X......"], kl, o, spiegel, Vector2i(-1, -1 if oog != 3 else 1))

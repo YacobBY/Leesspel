@@ -153,7 +153,7 @@ func _kop(t: Transform3D) -> void:
 ## Achter zijn oor, met de punt naar zijn voorhoofd; van achteren steekt het gummetje uit.
 func _potlood() -> void:
 	var a := Vector3(2.8, 3.5, -3.9) if not achter else Vector3(1.0, 1.6, -4.4)
-	var b := Vector3(1.9, -0.8, -8.2) if not achter else Vector3(-1.8, -0.8, -8.6)
+	var b := Vector3(1.6, -1.2, -9.4) if not achter else Vector3(-1.8, -1.6, -9.8)
 	var as_ := (b - a).normalized()
 	_staf(a, b, 0.62, 0.62, GEEL, "potlood")
 	_staf(b - as_ * 0.3, b, 0.85, 0.85, Color("#DB6A62"), "potlood")

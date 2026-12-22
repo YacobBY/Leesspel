@@ -58,7 +58,7 @@ func model() -> void:
 	var tz: float = {"l": -1.6, "r": 1.6}.get(p["staart"], 0.0)
 	krul(1.0, a + (-1.6 if p["staart"] == "laag" else 1.4), 7.5 + tz, 2.2, {"groep": "staart"})
 	_kop()
-	v.append({"x": 8, "y": roundi(a + 8), "z": 7, "k": C["w"], "merk": ["rug", "pen"]})
+	v.append({"x": 8, "y": roundi(a + 8), "z": 7, "k": C["w"], "merk": ["rug"]})
 	v.append({"x": 3, "y": roundi(a + 4), "z": 10, "k": C["w"], "merk": ["draad"]})
 
 func _poten(brei: int) -> void:
@@ -76,7 +76,7 @@ func _poten(brei: int) -> void:
 	var zs := [4, 9]
 	for i in 4:
 		var x: int = [5, 14][i / 2] + int(duw[i]) * 2
-		if i == 3 and p.get("poot", 0):
+		if i == 3 and p.get("poot", 0) and not p.get("steiger", 0):      # bij het juichen springt ze met alle vier
 			_arm(int(p["poot"]))
 			continue
 		var y := 1 if int(duw[i]) > 0 or p.get("zweef", 0) and i in [0, 3] else 0
@@ -91,11 +91,11 @@ func rijtje(a: Vector3, b: Vector3, ra: float, rb: float, rij: Array, groep: Str
 		var q := a.lerp(b, float(i) / n)
 		krul(q.x, q.y, q.z, lerpf(ra, rb, float(i) / n), {"groep": groep, "rij": rij})
 
-## De voorpoot die je ziet: 1 wijst, 2 en 3 zwaait, opzij van haar kop.
+## De voorpoot die je ziet: 1 wijst, 2 en 3 zwaait. Niet hoger dan haar wang: dan ligt hij als een riem over haar wol.
 func _arm(hoe: int) -> void:
 	var s := Vector3(14.5, 7.6, 12.5)
-	var e: Vector3 = {1: Vector3(20.6, 7.4, 14.6), 2: Vector3(13.2, 11.6, 15.6)}.get(hoe, Vector3(14.4, 11.0, 16.4))
-	var h: Vector3 = {1: Vector3(28.0, 12.0, 13.4), 2: Vector3(10.4, 19.4, 16.0)}.get(hoe, Vector3(14.6, 18.6, 17.6))
+	var e: Vector3 = {1: Vector3(20.6, 7.4, 14.6), 2: Vector3(18.6, 9.0, 16.0)}.get(hoe, Vector3(18.6, 8.0, 16.0))
+	var h: Vector3 = {1: Vector3(28.0, 12.0, 13.4), 2: Vector3(20.0, 16.0, 18.6)}.get(hoe, Vector3(22.4, 13.4, 18.4))
 	rijtje(s, e, 1.5, 1.45, BEEN, "arm")
 	rijtje(e, h, 1.45, 1.4, BEEN, "arm")
 	rijtje(e.lerp(h, 0.86), h, 1.75, 1.75, HOEF, "arm")
@@ -122,6 +122,7 @@ func _kop() -> void:
 	# de krullen op haar kop
 	for q in [[-3.4, 3.2, 0.0, 3.8], [-1.2, 5.0, -2.8, 2.8], [-1.2, 5.0, 2.8, 2.8], [1.0, 5.6, 0.0, 2.9], [-2.6, 6.8, 0.0, 3.0]]:
 		krul(x + q[0], y + q[1], 7.5 + q[2], q[3], {"groep": "kop"})
+	v.append({"x": roundi(x - 2.4), "y": roundi(y + 8.0), "z": 7, "k": C["w"], "merk": ["pen"]})
 	var yi := int(y)
 	ogen(yi + 1, 4, 11)
 	merk("oog0", 5, yi + 1)
@@ -153,7 +154,7 @@ func plaat(naam: String, rot: int) -> Art.Plaat:
 	var pen := bak.punt(m["merken"]["pen"])
 	var over := bak.punt(m["merken"]["draad"])
 	var bol := bak.punt(bal["c"] + Vector3(0, 1.6, 0))
-	if not brei: bak.draad([pen + Vector2i(0, 4), over, bol], GAREN[2])
+	if not brei: bak.draad([bak.punt(m["merken"]["rug"]) + Vector2i(0, 4), over, bol], GAREN[2])
 	else: bak.draad_diep([bal["c"] + Vector3(0, 1.6, 0), Vector3(5, 3.4, 13.4), Vector3(13, 5.2, 11.6), m["merken"]["handen"]], GAREN[2])
 	if rot in [0, 3]: _gezicht(bak, m["merken"])
 	if not brei: _pennen(bak, pen)

@@ -181,12 +181,12 @@ func _bouw_nek() -> void:
 
 ## De snuit, met het streepje van zijn mond.
 func _snuit(q: Vector3) -> Array:
-	var mo := int(p["mond"])
+	var mo := int(p["mond"]) if int(p["oog"]) != 4 else 4
 	var y := q.y + q.z * q.z * (0.05 if mo == 2 else -0.07)
 	return [(C["d"] as Color).darkened(0.25) if mo in [0, 2] and absf(y - 0.45) < 0.4 and absf(q.z) < 2.9 else C["l"], 0]
 
 func _bouw_kop() -> void:
-	var mo := int(p["mond"])
+	var mo := int(p["mond"]) if int(p["oog"]) != 4 else 4
 	bol(Vector3(0, 0, 0), Vector3(4.7, 4.3, 4.9), C["b"], {"t": _kop, "deel": 13})
 	if mo in [1, 3]:                          # de bek open: donker, met een kin eronder
 		var laag := -4.5 if mo == 3 else -3.8
@@ -402,7 +402,10 @@ func _gezicht(img: Image, ogen_: Array, rot: int) -> void:
 			for x in (rij[y] as String).length():
 				if rij[y][x] == ".": continue
 				_zet(img, q[0] - (rij[0] as String).length() / 2 + x, q[1] - 4 + y, BRIL if rij[y][x] == "#" else glas, true)
-	Ogen.teken(img, "hond", p, C.merged({"b": glas}, true), plek)
+	Ogen.teken(img, "hond", p, C.merged({"b": glas}, true), plek, [], {4: [["wwww", "wXXw", "wXXw", "wwww"], ["www", "wXX", "wXX", "www"]]})
+	if int(p["oog"]) == 4:                    # schrik: een rond mondje, geen lach
+		var m := _px(_kop * Vector3(6.2, -1.4, 1.2), rot).floor()
+		for q: Vector2i in [Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(0, 2), Vector2i(1, 2)]: _zet(img, int(m.x) + q.x - 1, int(m.y) + q.y, MOND)
 	for i in range(1, 12):                    # het bruggetje
 		var w := Vector2(plek[1][0], plek[1][1]).lerp(Vector2(plek[0][0], plek[0][1]), i / 12.0).round()
 		if absi(int(w.x) - plek[1][0]) >= 4 and absi(int(w.x) - plek[0][0]) >= 4: _zet(img, int(w.x), int(w.y) - 1, BRIL)

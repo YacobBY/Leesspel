@@ -47,7 +47,7 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "molshoop#1", "ms": 250}, {"geluid": "schuiffluit_op"}, {"beeld": "molshoop#2", "ms": 700}, {"beeld": "molshoop#3", "ms": 700}, {"beeld": "molshoop#4", "ms": 900}, {"geluid": "plop"}, {"beeld": "molshoop#1", "ms": 200}, {"beeld": "molshoop#0", "ms": 100}],
 				"derde_zin": "Stil toch! Ik drink thee.",
 				"derde": [{"schud": 2}, {"beeld": "molshoop#1", "ms": 300}, {"deeltjes": "stof"}, {"beeld": "molshoop#5", "ms": 1300}, {"geluid": "slurp"}, {"beeld": "molshoop#6", "ms": 800}, {"beeld": "molshoop#5", "ms": 700}, {"beeld": "molshoop#1", "ms": 200}, {"beeld": "molshoop#0", "ms": 100}]}],
-		"verstop": [_verstop("bij_tent", 74, 312), _verstop("bij_muur", 98, 242), _verstop("bij_pompoen", 158, 242), _verstop("bij_sla", 238, 310, "sla"), _verstop("bij_bord", 138, 330, "tuinbord")],
+		"verstop": [_verstop("bij_tent", 74, 312), _verstop("bij_muur", 98, 242), _verstop("bij_pompoen", 158, 242), _verstop("bij_sla", 238, 310, "sla"), _verstop("bij_pad", 72, 262)],
 	}
 
 func bouw() -> void:

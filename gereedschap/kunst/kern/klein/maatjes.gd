@@ -207,9 +207,10 @@ func uil() -> void:
 	_deel(km, 0.12 if p["oog"] == 2 else 0.0, 0.66 if not achter else 1.9, 0.2 if doet == "kijk" else 0.0)
 	_bol(Vector3.ZERO, Vector3(5.0, 4.6, 5.9), C["b"], "kop", 1.0)
 	_paar(func(s: float): _kleur(Vector3(3.6, -0.2, s * 2.6), Vector3(3.0, 3.3, 3.0), C["l"], "kop"))
-	_bol(Vector3(5.0, -1.9, 0), Vector3(1.1, 1.5, 0.95), C["e"], "snavel")
+	var gil: bool = p["mond"] == 3 and int(p["oog"]) == 4          # schrik: de snavel staat wijd open
+	_bol(Vector3(5.0, -1.9 if not gil else -0.9, 0), Vector3(1.1, 1.5 if not gil else 1.0, 0.95), C["e"], "snavel")
 	if p["mond"] in [1, 3]:
-		_bol(Vector3(4.8, -3.0, 0), Vector3(0.9, 0.9 if p["mond"] == 1 else 1.3, 0.8), Color("#8C4650"), "keel")
+		_bol(Vector3(4.8, -3.0 if not gil else -2.6, 0), Vector3(0.9, 0.9 if p["mond"] == 1 else 1.3, 0.8 if not gil else 1.0), Color("#8C4650"), "keel")
 	_punt["oog"] = _T * Vector3(4.6, 0.7, 2.7)
 	_punt["oog_ver"] = _T * Vector3(4.6, 0.7, -2.7)
 	_punt["bek"] = _T * Vector3(5.8, -2.6, 0)
@@ -264,9 +265,9 @@ const UIL := {
 	1: [[".......", ".XXXXX.", "XX...XX", "X.....X", ".......", ".......", "......."], ["......", ".XXXX.", "XX..XX", "X....X", "......", "......", "......"]],
 	2: [[".ddddd.", "ddddddd", "ddddddd", "iXXooXi", "iXXXXXi", "iiXXXii", ".iiiii."], [".dddd.", "dddddd", "dddddd", "iXooXi", "iXXXXi", "iiXXii", ".iiii."]],
 	3: [[".......", ".......", ".......", "X.....X", "XX...XX", ".XXXXX.", "......."], ["......", "......", "......", "X....X", "XX..XX", ".XXXX.", "......"]],
-	4: [["..rrr..", ".riiir.", "riiXoir", "riiXXir", "riiiiir", ".riiir.", "..rrr.."], [".rrr.", "riiir", "riXoi", "riXXi", "riiir", "riiir", ".rrr."]],
+	4: [["..XXXX..", ".XiiiiX.", "XiiiiiiX", "XiiXoiiX", "XiiXXiiX", "XiiiiiiX", ".XiiiiX.", "..XXXX.."], ["..XX..", ".XiiX.", "XiiiiX", "XiXoiX", "XiXXiX", "XiiiiX", ".XiiX.", "..XX.."]],
 }
-const SCHRIK := [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], [".XXX.", "XwwwX", "XwwwX", "XwXXX", "XwXXX", "XwwwX", ".XXX."]]
+const SCHRIK := [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], ["..XX..", ".XwwX.", "XwwwwX", "XwXXwX", "XwXXwX", ".XwwX.", "..XX.."]]
 
 func _gezicht(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
 	var stand := int(p["oog"])

@@ -178,7 +178,7 @@ func _arm(kant: float, hoe: String) -> void:
 		"wijst": if dicht: el = Vector3(5.4, 10.8, kant * 5.0); h = Vector3(11.4, 12.4, kant * 5.4); hang = false
 		"wuif1": if dicht: el = Vector3(2.0, 11.6, kant * 7.6); h = Vector3(1.8, 17.0, kant * 10.4); hang = false
 		"wuif2": if dicht: el = Vector3(2.2, 11.2, kant * 7.8); h = Vector3(3.2, 15.4, kant * 12.2); hang = false
-		"blij": el = Vector3(2.8, 9.0, kant * 6.4); h = Vector3(5.6, 12.4, kant * 6.8); hang = false
+		"blij": el = Vector3(2.8, 8.8, kant * 6.6); h = Vector3(5.4, 8.0, kant * 9.6); hang = false
 		"hoog": el = Vector3(2.0, 13.4, kant * 7.4); h = Vector3(2.2, 19.2, kant * 10.2); hang = false
 		"hoog2": el = Vector3(2.4, 11.6, kant * 7.4); h = Vector3(3.2, 16.4, kant * 10.6); hang = false
 		"schrik": el = Vector3(3.0, 10.2, kant * 6.8); h = Vector3(5.0, 14.4, kant * 8.0); hang = false
@@ -237,13 +237,15 @@ func _oor(kant: float) -> void:
 	match p["oor"]:
 		"perk": r = Vector3(-0.04, 1.0, kant * (0.34 if not hoed else 0.60))
 		"vooruit": r = Vector3(0.30, 1.0, kant * (0.46 if not hoed else 0.70))
-		"hang": r = Vector3(-0.18, -0.36, kant); w = Vector3(-1.0, 2.8, kant * 3.9)
+		"hang":
+			r = Vector3(-0.18, -0.36, kant); w = Vector3(-1.0, 2.8, kant * 3.9)
+			if not achter: r = Vector3(-0.20, -1.0, kant * 0.9); w = Vector3(-0.4, 3.4, kant * 4.0); naar = Vector3(0.9, 0.35, kant * 0.35)      # breed en slap, zoals op het portret
 	if achter and p["oor"] != "hang": r = Vector3(kant * (0.36 if not hoed else 0.62), 1.0, kant * (0.36 if not hoed else 0.62)); w += Vector3(kant * (0.6 if not hoed else 1.6) + 0.6, 0, 0)
 	if p["lig"]: r = Vector3(-0.42, 1.0, kant * 0.78); w = Vector3(-1.4, 2.8, kant * 3.2)
 	r = r.normalized()
 	var g := "oor%d" % kant
 	var dwars := r.cross(naar)
-	_blad(w + r * 4.2, r, dwars, Vector3(5.4, 2.5, 1.0), C["d"], g)
+	_blad(w + r * 4.2, r, dwars, Vector3(5.4, 2.5 if p["oor"] != "hang" else 3.0, 1.0), C["d"], g)
 	_blad(w + r * 2.6, r, dwars, Vector3(3.4, 2.7, 1.1), C["d"], g, 0.8)
 	_kleur(w + r * 4.1 + naar * 1.0, Vector3.ONE, C["e"], g)
 	_vlek[-1][0] = (_T * Transform3D(_vlak(r, dwars), w + r * 3.9 + naar * 0.9)).affine_inverse()

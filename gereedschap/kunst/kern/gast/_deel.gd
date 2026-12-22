@@ -296,8 +296,8 @@ static func mond(v: Array, p: Dictionary, x: int, y: int, z1: int, z2: int, zach
 
 ## Schrikogen: groot, rond en wit met een kleine pupil, zoals op het portret. [dichtbij, ver]; per soort oog uit gasten_oog.gd.
 const SCHRIK := {
-	"gewoon": [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], [".XXX.", "XwwwX", "XwwwX", "XwXwX", "XwXwX", "XwwwX", ".XXX."]],
-	"groot": [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], [".XXX.", "XwwwX", "XwwwX", "XwXwX", "XwXwX", "XwwwX", ".XXX."]],
+	"gewoon": [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], ["..XX..", ".XwwX.", "XwwwwX", "XwXXwX", "XwXXwX", ".XwwX.", "..XX.."]],
+	"groot": [["..XXX..", ".XwwwX.", "XwwwwwX", "XwwXXwX", "XwwXXwX", ".XwwwX.", "..XXX.."], ["..XX..", ".XwwX.", "XwwwwX", "XwXXwX", "XwXXwX", ".XwwX.", "..XX.."]],
 	"gans": [["..XX..", ".XwwX.", "XwwwwX", "XwXXwX", "XwXXwX", ".XwwX.", "..XX.."], ["..X", ".Xw", "Xww", "XwX", "XwX", ".Xw", "..X"]],
 }
 ## Wat dit dier in gasten_oog.gd vervangt: schrikogen, en zijn eigen OGEN.

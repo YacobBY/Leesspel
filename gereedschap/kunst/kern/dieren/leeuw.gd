@@ -94,7 +94,7 @@ func _skelet() -> void:
 	var hop := Vector3(0, float(p.get("hop", 0)) * 0.75, 0)
 	_s = {"heup": heup + hop, "borst": borst + hop, "kop": kop + hop, "hop": hop, "schuin": schuin, "been": been, "arm": arm, "pluis": pluis}
 	# hij draait zijn gezicht een beetje naar je toe: dan staan de manen er helemaal omheen
-	_R = Basis(Vector3(0, 1, 0), -0.34 if not _achter else -1.60) * Basis(Vector3(0, 0, 1), -knik) * Basis(Vector3(1, 0, 0), rol)
+	_R = Basis(Vector3(0, 1, 0), -0.34 if not _achter else -1.22) * Basis(Vector3(0, 0, 1), -knik) * Basis(Vector3(1, 0, 0), rol)
 
 # ------------------------------------------------------------------ onderdelen
 

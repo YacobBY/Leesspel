@@ -212,6 +212,8 @@ func _rechtop() -> void:
 func _arm(s: Vector3, wat: int, kant: float, g: String) -> void:
 	var w: Array = {1: [[4.6, -0.4, 2.6], [9.4, 2.0, 4.6]], 2: [[1.4, -0.4, 4.4], [2.0, 6.4, 7.8]], 3: [[1.6, -0.4, 4.2], [4.6, 6.2, 6.0]],
 		4: [[0.6, 1.4, 4.4], [-0.6, 8.8, 9.6]], 5: [[1.0, -0.2, 4.4], [0.4, 5.0, 9.8]]}[wat]
+	if wat >= 4 and kant < 0.0: w = [[1.8, -0.6, 4.4], [4.4, 4.6 if wat == 4 else 2.4, 9.4]]      # naar opzij: naast zijn kop lijkt hij een derde oor
+	elif wat == 4: w = [[0.8, 0.0, 4.6], [1.0, 5.4, 10.4]]                 # en deze blijft vrij van zijn wang
 	var e := s + Vector3(w[0][0], w[0][1], w[0][2] * kant)
 	var h := s + Vector3(w[1][0], w[1][1], w[1][2] * kant)
 	_T = Transform3D.IDENTITY
