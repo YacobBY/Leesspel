@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Node2D
+## Het beeld van een plek zoals ze er nu bij ligt, zonder rond te lopen: de achtergrond, de dingen die er staan, en wat er in deze aflevering bij kwam.
+## Alles op 1 kunstpixel; wat je erbij zet krijgt met `diepte` zijn plaats tussen de dingen (hoger op het beeld = verder weg).
+
+const Dier := preload("res://schermen/wereld/dier.gd")
+const Avondlicht := preload("res://schermen/wereld/avondlicht.gd")
+const VOOR := 3900
+
+var id := ""
+var plek := {}
+var avond := false
+var jaar := ""
+var dieren := {}
+var _licht := "dag"
+var _dingen: Array[Dictionary] = []
+var _materialen: Array[ShaderMaterial] = []
+var _dier_m: ShaderMaterial
+var _ding_m: ShaderMaterial
+var _t := 0.0
+
+## `weg` = dingen van de plek die er nu even niet zijn (daar komt iets van ons).
+func bouw(id_: String, tijd: Dictionary, weg: Array = []) -> void:
+	id = id_
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var was := Platen.jaar
+	jaar = str(tijd.get("jaar", ""))
+	Platen.zet_jaar(jaar)
+	plek = Platen.plek(id)
+	_licht = str(tijd.get("licht", "dag"))
+	avond = _licht != "dag" and Platen.beeld(id, "avond") != null
+	if avond:
+		_ding_m = _bij(Avondlicht.materiaal(plek, true, 0.0, _licht))
+		_dier_m = _bij(Avondlicht.materiaal(plek, false, 0.5, _licht))
+	var achter := _plaat(Platen.beeld(id, "avond" if avond else "achter"), 0)
+	achter.material = _blad("res://plekken/%s/achter" % id, str(tijd.get("kleur", "")), avond)
+	var voor := Platen.beeld(id, "voor")
+	if voor != null: _plaat(voor, VOOR).material = _ding_m
+	var toestanden: Dictionary = Verhaal.nu.afl.toestanden(id) if Verhaal.nu != null and Verhaal.nu.afl != null else {}
+	var gehad := {}
+	for g: Dictionary in _er_nu(plek.get("dingen", [])):
+		if g["id"] in weg or gehad.has(g["id"]): continue
+		gehad[g["id"]] = true
+		var lijst: Array = g["beeld"] if g.get("lus", false) else [g.get("plaat", g["beeld"][0])]
+		if toestanden.has(g["id"]):
+			lijst = [str(toestanden[g["id"]].get("beeld", lijst[0]))]
+			if lijst[0] != "" and not Platen.heeft_ding(id, lijst[0]): lijst = [lijst[0] + "#0"]      # de naam van een lus
+		if lijst[0] == "" or str(lijst[0]).contains("{"): continue
+		var s := Sprite2D.new()
+		s.centered = false
+		s.position = Platen.op_plek(plek, g["x"], g["z"], g.get("y", 0))
+		s.z_index = 1 if g.get("ver", false) else Dier.laag(Platen.diepte(g["x"], g["z"], g.get("d", 0)))
+		add_child(s)
+		var d := {"s": s, "lijst": lijst, "ms": maxf(30.0, g.get("ms", 200)), "g": g, "nr": -1}
+		_dingen.append(d)
+		_toon(d, 0)
+	Platen.zet_jaar(was)
+
+func _er_nu(l: Array) -> Array:
+	var afl: Aflevering = Verhaal.nu.afl if Verhaal.nu != null else null
+	var uit := l.filter(func(q: Dictionary) -> bool: return not q.has("als") or afl != null and afl.klopt(q["als"]))
+	uit.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.has("als") and not b.has("als"))      # wat er nu speciaal is gaat voor
+	return uit
+
+func _bij(m: ShaderMaterial) -> ShaderMaterial:
+	_materialen.append(m)
+	return m
+
+## Het blad in de kleur die het kind koos.
+func _blad(vel: String, kleur: String, gebakken: bool) -> ShaderMaterial:
+	if kleur == "" or not Platen.jaargetijde() in ["herfst", "lente"] or gebakken: return null
+	var masker := Platen._textuur("res://jaargetijden/blad%s/%s.png" % ["_lente" if Platen.jaargetijde() == "lente" else "", vel.trim_prefix("res://plekken/")])
+	return _bij(Avondlicht.met_blad(Avondlicht.materiaal(plek, false, 0.0, "dag"), masker, kleur)) if masker != null else null
+
+func _toon(d: Dictionary, nr: int) -> void:
+	if d["nr"] == nr: return
+	d["nr"] = nr
+	var naam: String = d["lijst"][nr]
+	var g: Dictionary = d["g"]
+	var eigen: bool = avond and g.has("avond") and naam == g["beeld"][0]
+	var q := Platen.ding(id, g["avond"] if eigen else naam) if not d.has(naam) else d[naam] as Platen.Plaat
+	if q == null: return
+	d[naam] = q                                       # zelf vasthouden: het jaargetijde gaat zo terug naar dat van de berg
+	d["s"].texture = q.tex
+	d["s"].offset = q.schuif
+	d["s"].material = null if eigen else _ding_m
+
+func _plaat(t: Texture2D, z: int) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = t
+	s.z_index = z
+	add_child(s)
+	return s
+
+static func laag(diepte: float) -> int: return clampi(roundi(diepte * 4.0) + 1000, 2, VOOR - 1)
+
+## De diepte van een punt op de vloer: hoe lager op het beeld, hoe dichterbij.
+func diepte(px: Vector2) -> float:
+	var v := Platen.van_plek(plek, px)
+	return v.x + v.y
+
+## Zet er een ding van de slee bij. `bij` = zoveel dichterbij dan zijn voet zegt.
+func zet(naam: String, waar: Vector2, bij := 0.0) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	s.position = waar
+	s.z_index = laag(diepte(waar) + bij)
+	s.material = _dier_m
+	add_child(s)
+	wissel(s, naam)
+	return s
+
+static func wissel(s: Sprite2D, naam: String) -> void:
+	var q := Platen.plaat("slee", naam)
+	if q == null: return
+	s.texture = q.tex
+	s.offset = q.schuif
+
+func dier(wie: String, plaat: String, waar: Vector2, kijkt := 3) -> Node2D:
+	var d := Dier.maak(plek, wie, plaat, Platen.van_plek(plek, waar), kijkt)
+	d.zet_materiaal(_dier_m)
+	add_child(d)
+	dieren[wie] = d
+	return d
+
+func materiaal() -> ShaderMaterial: return _dier_m
+
+func _process(delta: float) -> void:
+	_t += delta * 1000.0
+	for d in _dingen: if d["lijst"].size() > 1: _toon(d, int(_t / d["ms"]) % d["lijst"].size())
+	for m in _materialen: Avondlicht.zet_neer(m, get_global_transform())
