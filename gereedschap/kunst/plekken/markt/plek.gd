@@ -32,7 +32,7 @@ func gegevens() -> Dictionary:
 					{"beeld": "put#4", "ms": 260}, {"beeld": "put#5", "ms": 260}, {"beeld": "put#4", "ms": 260}, {"beeld": "put#5", "ms": 500}, {"beeld": "put#3", "ms": 200}, {"beeld": "put#1", "ms": 260}, {"geluid": "plons"}, {"beeld": "put#2", "ms": 260}, {"beeld": "put#0", "ms": 100}]},
 			{"id": "kaas", "ding": "kaas", "geluid": "giechel", "zin": "Sst! Wij zijn de gaten.",
 				"doet": [{"beeld": "kaas#1", "ms": 500}, {"beeld": "kaas#2", "ms": 500}, {"beeld": "kaas#4", "ms": 600}, {"beeld": "kaas#3", "ms": 160}, {"beeld": "kaas#2", "ms": 700}, {"beeld": "kaas#3", "ms": 160}, {"beeld": "kaas#0", "ms": 100}]},
-			{"id": "kar", "ding": "kar", "geluid": "rommel", "zin": "Staat deze mij goed?",
+			{"id": "kar", "ding": "kar", "geluid": "rommel", "zin": "Staat deze hoed mij goed?",
 				"doet": [{"schud": 2}, {"beeld": "kar#1", "ms": 350}, {"beeld": "kar#2", "ms": 900}, {"geluid": "plop"}, {"beeld": "kar#3", "ms": 900}, {"geluid": "plop"}, {"beeld": "kar#4", "ms": 900}, {"beeld": "kar#5", "ms": 500}, {"beeld": "kar#1", "ms": 250}, {"beeld": "kar#0", "ms": 100}]},
 			{"id": "luik", "ding": "luik", "geluid": "klop", "zin": "Het is dag. Dus ik slaap!",
 				"doet": [{"beeld": "luik#1", "ms": 350}, {"geluid": "knars"}, {"beeld": "luik#2", "ms": 600}, {"beeld": "luik#3", "ms": 700}, {"geluid": "gaap"}, {"beeld": "luik#4", "ms": 600}, {"beeld": "luik#2", "ms": 500}, {"geluid": "bonk"}, {"beeld": "luik#0", "ms": 100}, {"schud": 1}]},
