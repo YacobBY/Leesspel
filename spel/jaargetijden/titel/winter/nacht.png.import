@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://corp4ht4ny27v"
-path="res://.godot/imported/nacht.png-f9018f287bc05b8e06bd4609ff8a7f19.ctex"
+uid="uid://bahhr4rq4fag0"
+path="res://.godot/imported/nacht.png-43bcfa667a956a5e550ec8d0d6409a8f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/herfst/titel/nacht.png"
-dest_files=["res://.godot/imported/nacht.png-f9018f287bc05b8e06bd4609ff8a7f19.ctex"]
+source_file="res://jaargetijden/titel/winter/nacht.png"
+dest_files=["res://.godot/imported/nacht.png-43bcfa667a956a5e550ec8d0d6409a8f.ctex"]
 
 [params]
 

@@ -46,7 +46,7 @@ func _alles(map: String, uit: String) -> void:
 func _titel(jaren: String, uit: String, spel: String) -> void:
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(spel + "/schermen/titel/beeld/dingen.json"))
 	platen = d.platen
-	var pak := func(i: int, f: String) -> Image: return _laad(("%s/%s/titel/%s.png" % [jaren, JAREN[i], f]) if i > 0 else ("%s/schermen/%s/beeld/%s.png" % [spel, "intro" if f == "nacht" else "titel", f]))
+	var pak := func(i: int, f: String) -> Image: return _laad(("%s/titel/%s/%s.png" % [jaren, JAREN[i], f]) if i > 0 else ("%s/schermen/%s/beeld/%s.png" % [spel, "intro" if f == "nacht" else "titel", f]))
 	_naast(uit, 270, 600, 4, func(i: int) -> Image:
 		var img := Image.create_empty(270, 760, false, Image.FORMAT_RGBA8)
 		img.blit_rect(pak.call(i, "dal"), Rect2i(0, 0, 270, 520), Vector2i.ZERO)

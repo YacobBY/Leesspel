@@ -55,13 +55,15 @@ const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); 
   zeg((await kas()).includes(oud), 'en staat daarna in de kas');
 
   // ---- een verhaal dat nog opgehaald moet worden
-  const teken = () => spel.tot((s) => s.blad === 'kies' && s.verhalen, 8000, 'het blad kies').then((s) => s.verhalen[LATER]), kies = async () => { await spel.tot((s) => s.knoppen.kies, 8000, 'de knop kies'); await wacht(300); await spel.tik('kies'); await wacht(500); };
+  const teken = (wil) => spel.tot((s) => s.verhalen?.[LATER] === wil, 8000, `het teken ${wil} bij ${LATER}`).then(() => true, (e) => console.log(e.message));
+  zeg(await teken('wolk'), 'een verhaal dat hier nog niet ligt heeft een wolkje');
   zonderNet(true); await spel.ctx.setOffline(true);
-  await kies();
-  zeg(await teken() === 'wolk', 'een verhaal dat hier nog niet ligt heeft een wolkje');
-  await wacht(600); await spel.tik('afl_' + LATER); await wacht(300);
-  zeg((await spel.stand()).tekst === 'Dit verhaal ligt nog niet klaar.', 'zonder internet blijft het dicht, met een rustige zin');
-  await spel.tik('dicht'); zonderNet(false); await spel.ctx.setOffline(false);
+  zeg(await teken('geen'), 'en zonder internet een grijs wolkje');
+  if ((await spel.stand()).gekozen !== LATER) await spel.tik('afl_' + LATER);
+  await wacht(600); await spel.tik('speel'); await wacht(300);
+  zeg((await spel.stand()).tekst === 'Zonder internet kan ik dit verhaal niet halen.' && (await spel.stand()).scherm === 'titel', 'zonder internet blijft het dicht, met een rustige zin');
+  zonderNet(false); await spel.ctx.setOffline(false);
+  zeg(await teken('wolk'), 'is er weer internet, dan is het wolkje weer wit');
   half = 2;
   await wacht(400);
   const inSpel = await naarVerhaal(spel, LATER, { ms: 90000 }).then(() => true, (e) => console.log(e.message));

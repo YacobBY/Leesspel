@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drk3ne5e2opi"
-path="res://.godot/imported/heuvel.png-6fa2837061eaeae397637587a2b045aa.ctex"
+uid="uid://cdcr4i0nqid2k"
+path="res://.godot/imported/film.png-8e5cbba5278e6e432bc286d9879c6bee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/lente/titel/heuvel.png"
-dest_files=["res://.godot/imported/heuvel.png-6fa2837061eaeae397637587a2b045aa.ctex"]
+source_file="res://jaargetijden/titel/winter/film.png"
+dest_files=["res://.godot/imported/film.png-8e5cbba5278e6e432bc286d9879c6bee.ctex"]
 
 [params]
 

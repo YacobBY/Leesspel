@@ -9,6 +9,7 @@ const { waarIn } = require('./besturing.js');
 exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmic = false, dal = {}, I = null, klaar = [] }) {
   const doet = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
   let st = { v: new Set(), t: new Set(), lot, zag: new Set(), was: new Set(), pak: new Set() };
+  let gekozen = 'aflevering1', vakje = '', loopt = false;      // op de titel staat eerst het eerste verhaal klaar
   let scherm = 'titel', blad = null, plek = '', gesprek = '', kaartjes = [], hand = '', bezig = 0, beurt = 0;
   const tikt = oor === 'geen' || tikken; let mic = geenmic ? 'nee' : 'ja';      // zo gaat het nu; en mag de microfoon?
   const wie = (z) => z[1], klopt = (v) => waarIn(P, v, { ...st, plek, was: st.was, dal: hetDal(), weet: weet() });
@@ -101,16 +102,15 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       if (blad.naam === 'gesprek') return ['verder', 'weg'];
       if (blad.spel) return ['goed', 'weg'];
       if (blad.naam === 'rust') return ['verder_lezen', 'stoppen'];
-      if (blad.naam === 'kies') return ['afl_' + afl.id];
       if (blad.naam === 'luister') return blad.nee ? ['luister', 'weg'] : ['luister'];
       if (blad.naam === 'kiesdier') return afl.spelers.map((s) => 'dier_' + s.id);
       if (blad.naam === 'kaart') return ['dicht', ...[...st.was].map((p) => 'plek_' + p)];
       if (blad.naam === 'boekje') return ['dicht', 'tab_lied', 'tab_sporen', 'tab_watnu', 'tab_lintjes'];
       return [tikt ? (blad.bord ? 'zin' + (blad.regel + 1) : null) : blad.luistert ? 'klaar' : 'lees', 'weg', ...(!blad.bord && tikt ? blad.zinnen.map((_, i) => 'zin' + (i + 1)) : [])].filter(Boolean);
     }
-    if (scherm === 'titel' && nieuw) return st.was.size ? ['verder', 'kies'] : ['kies', 'speel'];
+    if (scherm === 'titel' && vakje) return ['ja', 'nee', 'toch'];
+    if (scherm === 'titel') return gekozen !== afl.id ? ['afl_' + afl.id, 'foto', 'speel'] : ['foto', ...(loopt ? ['verder', 'opnieuw'] : ['speel'])];
     if (scherm === 'vorige') return ['verder', 'overslaan'];
-    if (scherm === 'titel') return st.was.size ? ['verder', 'speel'] : ['speel'];
     if (scherm === 'intro') return ['overslaan', 'door'];
     if (scherm === 'einde') return ['nogeens', 'titel'];
     if (bezig) return [];
@@ -123,7 +123,7 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
     droog: true, fouten: mis, stap: 0, regels: [],
     async stand() {
       await new Promise((ok) => setImmediate(ok));
-      return { scherm, blad: blad?.naam || '', wisselt: false, plek, loopt: false, ligt: ligt(), tekst: blad?.tekst, wie: blad?.wie, fase: scherm === 'intro' && !blad ? 'film' : fase(), zinnen: blad?.zinnen, pogingen: blad?.pogingen, regel: blad?.regel, hand,
+      return { scherm, ...(scherm === 'titel' && { gekozen, vakje }), blad: blad?.naam || '', wisselt: false, plek, loopt: false, ligt: ligt(), tekst: blad?.tekst, wie: blad?.wie, fase: scherm === 'intro' && !blad ? 'film' : fase(), zinnen: blad?.zinnen, pogingen: blad?.pogingen, regel: blad?.regel, hand,
         mic: blad?.nee ? 'nee' : undefined, oor: { nu: oor === 'geen' ? 'geen' : blad?.luistert ? 'luistert' : 'klaar' }, knoppen: Object.fromEntries(knoppen().map((k, i) => [k, [i * 50, 0, 48, 48]])), stap: spel.stap,
         ...(blad?.spel && { spel: blad.spel }), verhaal: { dal: hetDal(), weet: weet(), aflevering: afl.id, lot, vlaggen: [...st.v], tas: [...st.t], gesprek, kaartjes, bezig: bezig > 0 } };
     },
@@ -134,8 +134,8 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       if (id === 'verder' && blad) return blad.klaar({});
       if (id === 'goed' || id === 'verder_lezen') return blad.klaar({});
       if (id === 'stoppen') return blad.klaar({ weg: true });
-      if (id === 'kies') { leg({ naam: 'kies' }).then(() => (geenmic ? leg({ naam: 'luister', tekst: 'Mag ik luisteren?' }) : null)).then(() => leg({ naam: 'kiesdier' })).then(() => { scherm = 'vorige'; }); return; }
-      if (id.startsWith('afl_')) return blad.klaar({});
+      if (id.startsWith('afl_')) { gekozen = afl.id; return; }
+      if (id === 'opnieuw') { vakje = gekozen; return; }
       if (scherm === 'vorige' && !blad) { leg({ naam: 'lezen', zinnen: [afl.titel + '!'], pogingen: 0 }).then(() => { scherm = 'wereld'; plek = afl.wereld.start.plek; werk(async () => { await doe(afl.wereld.start.dan); await aan(); }); }); return; }
       if (id === 'weg') return blad.klaar({ weg: true });
       if (id === 'dicht') return blad.klaar({});
@@ -150,8 +150,8 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       if (id.startsWith('dier_')) return blad.klaar({});
       if (id.startsWith('tab_')) return;
       if (id.startsWith('plek_')) { plek = id.slice(5); st.was.add(plek); blad.klaar({}); werk(aan); return; }
-      if (id === 'speel') {                       // mag ik luisteren (als dat nog niet mocht), welk dier, de film, en de naam van het verhaal
-        (geenmic ? leg({ naam: 'luister', tekst: 'Mag ik luisteren?' }) : Promise.resolve()).then(() => leg({ naam: 'kiesdier' })).then(() => { scherm = 'intro'; });
+      if (id === 'speel') { loopt = true;         // mag ik luisteren (als dat nog niet mocht), welk dier, de film, en de naam van het verhaal
+        (geenmic ? leg({ naam: 'luister', tekst: 'Mag ik luisteren?' }) : Promise.resolve()).then(() => leg({ naam: 'kiesdier' })).then(() => { scherm = nieuw ? 'vorige' : 'intro'; });
         return;
       }
       if (id === 'overslaan' || (id === 'door' && scherm === 'intro')) {

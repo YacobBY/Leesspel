@@ -42,8 +42,9 @@ if [ "$1" = jaar ]; then
 	if [ "$2" = alles ]; then over --exclude "*.import" "$NAAM:$MAP/spel/jaargetijden/" "$WORTEL/spel/jaargetijden/"
 	else                                                     # alleen deze plek; de lijstjes werkt jaar_index hier bij, naast die van anderen
 		for J in herfst winter lente; do
-			rm -f "$WORTEL/spel/jaargetijden/$J/$2/"*.png; mkdir -p "$WORTEL/spel/jaargetijden/$J/$2"
-			over --exclude "*.import" "$NAAM:$MAP/spel/jaargetijden/$J/$2/" "$WORTEL/spel/jaargetijden/$J/$2/"
+			N="$J/$2"; [ "$2" != titel ] || N="titel/$J"
+			rm -f "$WORTEL/spel/jaargetijden/$N/"*.png; mkdir -p "$WORTEL/spel/jaargetijden/$N"
+			over --exclude "*.import" "$NAAM:$MAP/spel/jaargetijden/$N/" "$WORTEL/spel/jaargetijden/$N/"
 		done
 		over "$NAAM:$MAP/spel/jaargetijden/"{uit,zomer}.json "$WORTEL/tmp/kunst/" && flock "$WORTEL/tmp/kunst/jaar.slot" node "$HIER/kern/jaar_index.mjs" "$WORTEL/spel/jaargetijden" "$2" --van "$WORTEL/tmp/kunst"
 	fi

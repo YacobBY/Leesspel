@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://534vphx5pnps"
-path="res://.godot/imported/dal.png-28898fadb006bafc02672bedcc37035c.ctex"
+uid="uid://ffbpr4tgxl2g"
+path="res://.godot/imported/dingen.png-ddb80d91aaba191e79d0e41134732f2a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/winter/titel/dal.png"
-dest_files=["res://.godot/imported/dal.png-28898fadb006bafc02672bedcc37035c.ctex"]
+source_file="res://jaargetijden/titel/herfst/dingen.png"
+dest_files=["res://.godot/imported/dingen.png-ddb80d91aaba191e79d0e41134732f2a.ctex"]
 
 [params]
 

@@ -458,6 +458,36 @@ herfst, de naam van zijn wagon, zijn dier van sneeuw.
 - **Eerst de staande telefoon en de staande tablet.** Een staande tablet wordt van
   rand tot rand gevuld; liggend en breed komen later.
 
+## Het beginscherm: alle verhalen in beeld (eigenaar, 23 december 2026)
+
+"De selector in het hoofdmenu met "andere afleveringen" is niet heel duidelijk
+misschien die wat prominenter laten zien naast aflevering 1 of een menu redesign?"
+Dat er meer verhalen waren zag je pas achter een knop. Gekozen is een nieuw
+beginscherm:
+
+- **Onder het dal staat een rij kaartjes, een per verhaal, met een foto en een
+  nummer.** Het gekozen kaartje is groter en zit als tabblad vast aan de grote knop:
+  "Speel", "Verder spelen" of "Speel nog eens". Een tik op een ander kaartje kiest
+  dat verhaal; er begint nog niets, en er verandert niets aan wat bewaard is. Wie al
+  bezig was speelt nog steeds met een tik verder. Is een verhaal uit, dan staat het
+  volgende klaar.
+- **Elke foto is een gezicht of een ding dat je in een oogopslag herkent**, ook op het
+  kleinste kaartje: de vlieger, de hond van de post, de iglo, de zon. Elke maat is
+  apart getekend.
+- **Boven op het kaartje zie je hoe het ervoor staat:** niets is nieuw, je eigen dier
+  kijkt over de rand als je bezig bent, een strik is uit, een wolkje met een pijl moet
+  nog opgehaald worden, een grijs wolkje kan nu niet omdat er geen internet is.
+  Niets zit op slot.
+- **Het dal wisselt mee van jaargetijde**, meteen en zonder internet. Daarvoor
+  verhuisden de titelplaten van herfst, winter en lente naar het eerste pakket. Een
+  eerste bezoek is nu 11,0 miljoen bytes.
+- **Weinig knoppen.** "Spelletjes" en "Voor grote mensen" staan klein onderaan. Je
+  dier staat linksboven, recht van voren getekend zoals zijn portret (een ander dier, of je andere spellen als er meer zijn).
+  Opnieuw beginnen is het rondje in de grote knop, en vraagt eerst of dit spel
+  bewaard moet worden. "Nog even rondlopen" en het eerste feest zitten achter
+  "Speel nog eens".
+- Een verhaal dat af is komt er vanzelf bij; zes passen er op het kleinste scherm.
+
 ## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
 
 **Keuze van de eigenaar (2026-12-20): richting 5, de pastel pixelstijl van het

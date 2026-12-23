@@ -218,7 +218,7 @@ Wat er bij jouw plek anders moet staat in `plekken/<id>/jaargetijden.gd` (mag on
 naast de loopvloer. Staat het erop, dan zegt `let op` waar.
 
 **Uitkomst:** `spel/jaargetijden/<jaargetijde>/<plek>/{achter,voor,dingen,avond}.png`, alleen wat van de zomer verschilt. Zelfde maten, zelfde namen en dezelfde rechthoeken: `plek.json` en `dingen.json` van de zomer
-blijven gelden. `index.json` zegt welke plaatjes er zijn, `zomer.json` op welke zomer ze passen. Ook `titel/` (dal, heuvel, dingen, nacht, film) en `kaart/kaart.png` staan erbij. **Bak je een plek opnieuw, bak
+blijven gelden. `index.json` zegt welke plaatjes er zijn, `zomer.json` op welke zomer ze passen. Ook `kaart/kaart.png` staat erbij. De titel (dal, heuvel, dingen, nacht, film) ligt apart, in `spel/jaargetijden/titel/<jaargetijde>/`: dat zit in het eerste pakket, want het beginscherm wisselt meteen van jaargetijde. **Bak je een plek opnieuw, bak
 dan ook `bak.sh jaar <id>`**: anders kloppen de rechthoeken niet meer. `keur.sh jaar <id>` geeft dan een fout.
 
 ## Wat er in een latere aflevering bij komt (`erbij/` tot `erbij6/`)

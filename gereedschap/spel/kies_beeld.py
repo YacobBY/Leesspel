@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""De plaatjes van het blad `kies` en van "En nu ...": per aflevering 48 x 48 kunstpixels, uitgesneden uit beeld dat er al is en gehalveerd -> spel/beeld/kies.png en .json.
+"""De kleine plaatjes voor het scherm `vorige` en van "En nu ..." (de grote foto's van het beginscherm: gereedschap/kunst/bak.sh kies_groot): per aflevering 48 x 48 kunstpixels, uitgesneden uit beeld dat er al is en gehalveerd -> spel/beeld/kies.png en .json.
 Ligt er een eigen plaatje in kies/aflevering<nr>.png (vierkant, 48 of 96, liefst 1 op 1 uit het spel), dan gaat dat voor."""
 import json, os
 from PIL import Image

@@ -56,7 +56,7 @@ func test_elk_blad_past() -> void:
 	for maat: Vector2i in TELEFOONS + TABLETS:
 		var h := await hoofd(maat)
 		Staat.plek = "markt"
-		for q: Array in [["luister", {}], ["luister", {"nee": true}], ["spelletjes", {}], ["cadeau", {"kleed": "vergiet", "zeg": ["x", "knol", "blij", "Je zit vol spetters! Dat komt van het rennen. Mooi!"]}], ["kiesdier", {"spelers": spelers}], ["kies", {}], ["naam", {}], ["spellen", {}], ["kleerkast", {"speler": "vos"}], ["rust", {}], ["boekje", {}], ["ophalen", {"vol": true}]]:
+		for q: Array in [["luister", {}], ["luister", {"nee": true}], ["spelletjes", {}], ["cadeau", {"kleed": "vergiet", "zeg": ["x", "knol", "blij", "Je zit vol spetters! Dat komt van het rennen. Mooi!"]}], ["kiesdier", {"spelers": spelers}], ["naam", {}], ["spellen", {}], ["kleerkast", {"speler": "vos"}], ["rust", {}], ["boekje", {}], ["ophalen", {"vol": true}]]:
 			Oor.nu = "geen" if q[1].has("nee") else "klaar"          # doet het oor het, dan gaat het wachtblad meteen weg
 			var b := h.leg_op(q[0], q[1])
 			await beelden(4)
@@ -112,15 +112,15 @@ func _niet_te_tikken(w: Scherm, vrij: float) -> Array:
 func test_draaien_met_een_blad_open() -> void:
 	var h := await hoofd(Vector2i(360, 780))
 	var kreeg := []
-	var wacht := func() -> void: kreeg.append(await h.vraag("kies"))
+	var wacht := func() -> void: kreeg.append(await h.vraag("kiesdier", {"spelers": [{"id": "hond", "naam": "de hond", "plaat": "hond@speler"}, {"id": "poes", "naam": "de poes", "plaat": "poes@speler"}]}))
 	wacht.call()
 	await beelden(2)
 	_vp.size = Vector2i(540, 720)
 	await beelden(2)
 	h._na_draaien()
 	await beelden(2)
-	past(h, "kies na draaien")
-	waar(h.blad().find_child("afl_aflevering1", true, false).size.x > 400.0, "de rijen zijn nu breder")
+	past(h, "kiesdier na draaien")
+	waar(h.blad().find_child("dier_poes", true, false).get_global_rect().end.x > 380.0, "de vakken staan nu weer in het midden")
 	h.terug()
 	await beelden(2)
 	gelijk([kreeg, h.blad()], [[{}], null], "het blad is dicht en het antwoord kwam aan")

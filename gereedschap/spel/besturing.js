@@ -160,9 +160,19 @@ async function start(o = {}) {
   return spel;
 }
 
-/** Van de titel naar een verhaal, zoals een kind dat haast heeft: het blad met de verhalen, ophalen, film of "vorige keer" overslaan, een dier, en de naam van
+/** Welke knop op de titel brengt je bij verhaal `id`? hoe = 'verder' (waar het kind was; is het nieuw, dan begint het gewoon) of 'nieuw' (van voren af aan). Een
+ *  uitgave van voor 24 december 2026 had nog geen kaartjes: daar staat `gekozen` niet in de stand, en liggen de verhalen op een blad achter de knop `kies`. */
+function titelKnop(s, id, hoe = 'verder') {
+  const k = s.knoppen || {}, eerste = (...n) => n.find((x) => k[x]);
+  if (s.blad === 'kies') return s.vakje ? hoe : 'afl_' + id;
+  if (s.gekozen === undefined) return eerste('kies', 'speel', 'verder');
+  if (s.vakje) return hoe === 'nieuw' ? eerste('nieuw', 'nee_ja', 'nee') : eerste('rond', 'toch', 'nieuw');
+  if (s.gekozen !== id) return 'afl_' + id;
+  return eerste('speel', 'nogeens', hoe === 'nieuw' ? 'opnieuw' : 'verder');
+}
+/** Van de titel naar een verhaal, zoals een kind dat haast heeft: kiezen, ophalen, film of "vorige keer" overslaan, een dier, en de naam van
  *  het verhaal lezen. Geeft de stand zodra het kind in het dal staat; met `tot: 'naam'` al als de naam er ligt.
- *  wie = iets met stand() en tik(id);  hoe = de knop als het verhaal al loopt;  praat = hoe_lees of hoe_tik (een oude uitgave);  lees = leest de naam (gewoonlijk met het nep-oor; mag er getikt worden, dan een tik op de zin). */
+ *  wie = iets met stand() en tik(id);  hoe = zie titelKnop;  praat = hoe_lees of hoe_tik (een oude uitgave);  lees = leest de naam (gewoonlijk met het nep-oor; mag er getikt worden, dan een tik op de zin). */
 async function naarVerhaal(wie, id, { hoe = 'verder', praat = 'hoe_tik', tot = 'dal', ms = 120000, lees = (q) => (q.fase === 'tikken' ? wie.tik('zin1') : wie.lees(1)) } = {}) {
   let was = '', s;
   for (const eind = Date.now() + ms; Date.now() < eind; await wacht(150)) {
@@ -172,7 +182,7 @@ async function naarVerhaal(wie, id, { hoe = 'verder', praat = 'hoe_tik', tot = '
     if (s.scherm === 'wereld') return s;
     const naam = s.blad === 'lezen' && (luistert || k.zin1 && s.fase === 'tikken' || k.lees);
     if (naam && tot === 'naam') return s;
-    const knop = s.scherm === 'titel' && !s.blad ? ['kies', 'speel', 'verder'].find((n) => k[n]) : s.blad === 'kies' ? (s.vakje ? hoe : 'afl_' + id) : s.blad === 'hoe' ? praat : naam ? 'naam'
+    const knop = s.scherm === 'titel' && (!s.blad || s.blad === 'kies') ? titelKnop(s, id, hoe) : s.blad === 'hoe' ? praat : naam ? 'naam'
       : ['luister', 'dier_hond', 'overslaan', 'begin', 'nogeens', 'verder'].find((n) => k[n]);
     const nu = [s.scherm, s.blad, s.vakje, s.tekst, knop].join();
     if (nu !== was) { was = nu; await wacht(600); continue; }          // de eerste halve seconde van een blad telt een tik niet
@@ -302,4 +312,4 @@ function opMac(script, argv) {
   for (const [van, naar] of haal) { const m = !path.extname(naar); if (m) fs.mkdirSync(naar, { recursive: true }); doe('rsync', ['-rz', `${mac}:${daar}/${van}${m ? '/' : ''}`, naar + (m ? '/' : '')]); }
   process.exit(uit);
 }
-module.exports = { start, wacht, raakpunt, uitPakket, haalMap, naarVerhaal, waarIn, opMac, TOESTELLEN };
+module.exports = { start, wacht, raakpunt, uitPakket, haalMap, naarVerhaal, titelKnop, waarIn, opMac, TOESTELLEN };

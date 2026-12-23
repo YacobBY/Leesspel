@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bj8dyg06l54eo"
-path="res://.godot/imported/heuvel.png-fa0c111c68219108f16f193ee4ea2780.ctex"
+uid="uid://54mfox7ex3h7"
+path="res://.godot/imported/dal.png-aef440486023b97cd2e9f03b1d519342.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/herfst/titel/heuvel.png"
-dest_files=["res://.godot/imported/heuvel.png-fa0c111c68219108f16f193ee4ea2780.ctex"]
+source_file="res://jaargetijden/titel/herfst/dal.png"
+dest_files=["res://.godot/imported/dal.png-aef440486023b97cd2e9f03b1d519342.ctex"]
 
 [params]
 

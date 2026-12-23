@@ -2,7 +2,8 @@
 extends Scherm
 ## Welk dier ben jij? Vier grote vakken; een tik is meteen de keus, met een sprongetje erbij.
 ##   begin({"spelers": [{id, naam, plaat, ...}]})   klaar({"speler": id})     {} bij de terugknop
-## Knoppen: dier_<id>.
+## Knoppen: dier_<id>, terug (rechtsboven: toch niet).
+##   if await KiesDier.ander(): ...        een ander dier voor dit kind, in al zijn verhalen (de titel, en Mijn spellen)
 
 const Dier := preload("res://schermen/wereld/dier.gd")
 const DalBeeld := preload("res://schermen/titel/dal.gd")
@@ -15,12 +16,23 @@ const WACHT_MS := 450                   ## een dubbele tik op "Speel" of "Ja, op
 const GROOT := 2.0                      ## kunstpixels van het dier zijn hier twee keer zo groot
 const VLOER := [Color("bde09a"), Color("ffe9a0"), Color("fbcbd5"), Color("b5d8f2")]
 
+const DIEREN := [["hond", "de hond"], ["poes", "de poes"], ["konijn", "het konijn"], ["vos", "de vos"]]
+
 var _dieren := {}                      ## id -> Dier
 var _knoppen := {}
 var _gekozen := ""
 var _groei := 1.0                      ## op een tablet zijn de vakken groter, met hele pixels
 var _vak := VAK
 var _open_ms := Time.get_ticks_msec()
+
+## Je dier blijft je dier, in alle verhalen. Hier kiest het kind een ander; false = toch niet.
+static func ander() -> bool:
+	var u: Dictionary = await Hoofd.nu.vraag("kiesdier", {"spelers": DIEREN.map(func(d: Array) -> Dictionary: return {"id": d[0], "naam": d[1], "plaat": d[0] + "@speler"})})
+	if str(u.get("speler", "")) == "": return false
+	Staat.boek["speler"] = str(u["speler"])
+	Staat.boek = Staat.boek                                 # alleen een toewijzing bewaart
+	if str(Staat.verhaal.get("speler", "")) != "": Staat.verhaal = Staat.verhaal.merged({"speler": u["speler"]}, true)
+	return true
 
 func begin(g: Dictionary) -> void:
 	var dal: Node2D = DalBeeld.new()
@@ -53,7 +65,19 @@ func begin(g: Dictionary) -> void:
 	kop.add_child(tekst)
 	hoog.add_child(kop)
 	kop.position = Vector2(roundf((size.x - 2.0 * _vak.x - TUSSEN) * 0.5), top)
-	kop.size = Vector2(2.0 * _vak.x + TUSSEN, 52.0)
+	kop.size = Vector2(2.0 * _vak.x + TUSSEN - 58.0, 52.0)
+	var weg := Button.new()                      # niet elk toestel heeft een terugknop
+	weg.name = "terug"
+	weg.theme_type_variation = "Rond"
+	weg.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	weg.size = Vector2(50, 50)
+	weg.position = Vector2(kop.position.x + kop.size.x + 8.0, top + 1.0)
+	weg.pressed.connect(func() -> void:
+		if not Hoofd.rust and Time.get_ticks_msec() - _open_ms < WACHT_MS: return
+		Geluid.speel("terug")
+		terug())
+	PixelIcoon.op(weg, "weg")
+	hoog.add_child(weg)
 	for i in spelers.size():
 		var s: Dictionary = spelers[i]
 		var k := Button.new()

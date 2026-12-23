@@ -4,7 +4,7 @@ extends Scherm
 ## van het plakboek, zin voor zin, met je lintjes en wat er aan je vlieger komt.
 ##   begin({"aflevering": "aflevering2", "tekst": [[id, tekst], ...], "lintjes": 7})
 ## Na het laatste verhaal van het jaar komt er nog een blad achteraan (ui/slotblad.gd): de knop `omslaan`.
-## Knoppen: lees (de bladzij voorlezen), volgende (het blad met de verhalen), rond (rondlopen in het dal), titel.
+## Knoppen: lees (de bladzij voorlezen), volgende (naar de titel, waar het volgende verhaal klaarstaat), rond (rondlopen in het dal), titel.
 
 var _blad: Bladzij
 var _onder := VBoxContainer.new()

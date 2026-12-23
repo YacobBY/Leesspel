@@ -107,10 +107,11 @@ func _nachtlucht() -> void:
 	for i in 90:
 		var x := Ruis.heel(i, 21, 6) % b
 		var y := Ruis.heel(i, 22, 6) % (EINDER - 26)
-		if Vector2(x - MAAN.x, y - MAAN.y).length() < 34.0: continue
+		if Jaar.nu == "" and Vector2(x - MAAN.x, y - MAAN.y).length() < 34.0: continue
 		punt(x, y, Color("#FFF6D8"), 0.85 if i % 4 == 0 else 0.4)
 		if i % 9 == 0:
 			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: punt(x + d.x, y + d.y, Color("#FFF6D8"), 0.4)
+	if Jaar.nu != "": return                          # op de titel hangt de maan waar de naam van het verhaal niet staat: die tekent het spel zelf (titel/dal.gd)
 	for y in range(-40, 41):
 		for x in range(-40, 41):
 			var af := Vector2(x, y).length()

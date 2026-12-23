@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b26emald6uoeu"
-path="res://.godot/imported/film.png-c25c672a825beafdb40d7652389e6643.ctex"
+uid="uid://534vphx5pnps"
+path="res://.godot/imported/dal.png-9a496b926e80a470e40ec2ebcd9dc4cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/lente/titel/film.png"
-dest_files=["res://.godot/imported/film.png-c25c672a825beafdb40d7652389e6643.ctex"]
+source_file="res://jaargetijden/titel/winter/dal.png"
+dest_files=["res://.godot/imported/dal.png-9a496b926e80a470e40ec2ebcd9dc4cc.ctex"]
 
 [params]
 

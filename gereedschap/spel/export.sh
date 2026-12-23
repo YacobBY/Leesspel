@@ -53,6 +53,8 @@ exec 9>&-
 grep -q 'leesspel-schil' "$UIT/index.html" || { echo "EXPORT FOUT: index.html is niet de eigen schil"; exit 1; }
 rm -f "$UIT"/index.{png,apple-touch-icon.png,icon.png}
 
+# hoeveel verhalen er op het beginscherm staan: dan ligt de heuvel van het wachtvel waar die van het spel komt
+sed -i "s#/\*VERHALEN\*/[0-9]*#$(grep -c '"af": true' "$PROJ/verhaal/index.json")#" "$UIT/index.html"
 # wat naast Godot staat
 cp "$PROJ"/web/{waker,brug,bewaar,toestel,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"/web/icoon-*.png "$UIT/"
 cp "$PROJ/icoon.svg" "$UIT/icoon.svg"

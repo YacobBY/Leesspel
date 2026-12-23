@@ -355,10 +355,10 @@ func test_een_raar_bestand_verandert_niets() -> void:
 func test_de_titel_vraagt_en_bewaart() -> void:
 	_toestel()
 	var h := await hoofd()
-	waar(not h.stand()["knoppen"].has("spellen"), "een spel: geen knop")
+	waar(not h.stand()["knoppen"].has("mijn_dier"), "nog geen spel: geen knop")
 	_speel("vos", "molen")
 	await h.ga("titel")
-	_tik(h, "speel")
+	_tik(h, "opnieuw")
 	await beelden(2)
 	_tik(h, "ja")
 	await beelden(2)
@@ -371,8 +371,8 @@ func test_de_titel_vraagt_en_bewaart() -> void:
 	h.blad().klaar.emit({})
 	await beelden(3)
 	gelijk(h.naam, "titel", "toch niet: terug")
-	waar(h.stand()["knoppen"].has("spellen") and h.stand()["knoppen"].has("speel"), "nu valt er te kiezen")
-	_tik(h, "spellen")
+	waar(h.stand()["knoppen"].has("mijn_dier") and h.stand()["knoppen"].has("speel"), "nu valt er te kiezen")
+	_tik(h, "mijn_dier")
 	await beelden(3)
 	gelijk(h.stand()["blad"], "spellen", "mijn spellen")
 	_tik(h, "spel_" + Spellen.lijst()[1]["id"])
@@ -387,7 +387,7 @@ func test_nee_laat_een_kopie_in_de_bak() -> void:
 	var h := await hoofd()
 	_speel("vos", "molen")
 	await h.ga("titel")
-	_tik(h, "speel")
+	_tik(h, "opnieuw")
 	await beelden(2)
 	_tik(h, "nee")
 	gelijk(Staat.plek, "molen", "een keer tikken doet nog niets")
@@ -435,8 +435,18 @@ func test_mijn_spellen() -> void:
 	var h := await hoofd()
 	_speel("hond", "molen")
 	await h.ga("titel")
-	_tik(h, "spellen")
+	waar(h.scherm._strook.knop["tekst"] == "Verder als Sam", "met meer spellen zegt de grote knop van wie het is")
+	_tik(h, "mijn_dier")
 	await beelden(3)
+	gelijk(h.stand()["blad"], "spellen", "je dier: mijn spellen")
+	_tik(h, "meer_" + Spellen.nu)
+	await beelden(2)
+	_tik(h, "ander_dier")
+	await beelden(2)
+	_tik(h, "dier_poes")
+	await beelden(3)
+	gelijk([Staat.boek["speler"], h.stand()["blad"], h.stand()["spel"]], ["poes", "spellen", Spellen.nu], "een ander dier kan ook hier")
+	_tik(h, "lijst")
 	_tik(h, "meer_eerste")
 	await beelden(2)
 	_tik(h, "kopie")
@@ -477,7 +487,7 @@ func test_de_bladen_passen() -> void:
 		await beelden(3)
 		past(h, "titel %s" % maat)
 		_groot(h, "titel %s" % maat)
-		_tik(h, "speel")
+		_tik(h, "opnieuw")
 		await beelden(3)
 		past(h, "vraagje %s" % maat)
 		h.terug()
@@ -500,7 +510,7 @@ func test_de_bladen_passen() -> void:
 
 func _groot(h: Hoofd, wat: String) -> void:
 	var s := h.stand()["knoppen"] as Dictionary
-	for n: String in s: if h.blad() != null or n in ["verder", "speel", "spellen", "ouder"]: waar(s[n][2] >= 42.0 and s[n][3] >= 44.0, "%s: %s is groot genoeg: %s" % [wat, n, s[n]])
+	for n: String in s: if h.blad() != null or n in ["verder", "opnieuw", "foto", "mijn_dier", "ouder"]: waar(s[n][2] >= 42.0 and s[n][3] >= 44.0, "%s: %s is groot genoeg: %s" % [wat, n, s[n]])
 
 func test_erbij_zetten_met_knoppen() -> void:
 	_toestel(OUD)
@@ -539,7 +549,7 @@ func test_overal_op_tikken_raakt_niets_kwijt() -> void:
 		dobbel.seed = zaad
 		for i in 150:
 			var k: Array = h.stand()["knoppen"].keys().filter(func(n: String) -> bool: return not n.begins_with("bak_leeg"))
-			if dobbel.randf() < 0.3: k = k.filter(func(n: String) -> bool: return n in ["weg_spel", "weg_ja", "nee", "nee_ja"] or n.begins_with("meer_") or n == "spellen")      # graag daar waar iets weg kan
+			if dobbel.randf() < 0.3: k = k.filter(func(n: String) -> bool: return n in ["weg_spel", "weg_ja", "nee", "nee_ja"] or n.begins_with("meer_") or n in ["mijn_dier", "spellen", "opnieuw"])      # graag daar waar iets weg kan
 			var top: Scherm = h.blad() if h.blad() != null else h.scherm
 			var b := top.find_child(k[dobbel.randi() % k.size()], true, false) as Button if not k.is_empty() else null
 			if b != null and dobbel.randf() > 0.1:

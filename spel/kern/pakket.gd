@@ -26,21 +26,23 @@ static var verouderd := false
 static var vol := false
 ## Iets waar een kind op wacht wil al twee keer niet komen: geen lijn, of een server die niets geeft.
 static var hapert := false
+static var mist := []            ## in een proef: deze pakketten zijn er niet (anders ligt daar alles er)
 static var _open := {}
 static var _loopt := {}          ## naam -> Pakket
 static var _deel := {}           ## naam -> 0 tot 1
 static var _luistert := false
+static var _lijst := {}          ## pakketten.json
 
 var naam := ""
 var stil := false
 
 ## Wat een aflevering nodig heeft; [] = alles zit al in het eerste pakket.
 static func van(aflevering: String) -> Array:
-	var d = JSON.parse_string(FileAccess.get_file_as_string(LIJST)) if FileAccess.file_exists(LIJST) else null
-	return d.get("afleveringen", {}).get(aflevering, []) if d is Dictionary else []
+	if _lijst.is_empty() and FileAccess.file_exists(LIJST): _lijst = JSON.parse_string(FileAccess.get_file_as_string(LIJST))
+	return _lijst.get("afleveringen", {}).get(aflevering, [])
 
 static func open(naam_: String) -> bool:
-	return _open.has(naam_) or not OS.has_feature("web")
+	return _open.has(naam_) or not OS.has_feature("web") and not naam_ in mist
 
 ## Is deze aflevering nu te spelen zonder dat er iets van internet moet komen?
 static func op_toestel(aflevering: String) -> bool:

@@ -55,15 +55,16 @@ class Raam {
   async foto(naam) { if (uit) { await wacht(400); await this.page.screenshot({ path: path.join(uit, `${browser}-${String(++nr).padStart(2, '0')}-${naam}.png`) }); } }
   /** Van een blad of de wereld naar de titel. */
   async titel() { for (let i = 0; i < 6; i++) { const s = await this.tot((q) => q.scherm); if (s.scherm === 'titel' && !s.blad) return s; await this.terug(); } throw new Error('de titel komt niet'); }
-  /** Alle spellen. De knop staat op de titel als er meer dan een spel is, en altijd bij "Voor grote mensen". */
-  async lijst() { if (!(await this.titel()).knoppen.spellen) { await this.tik('ouder'); await this.tot((s) => s.blad === 'ouder'); } await this.tik('spellen'); return (await this.tot((s) => s.blad === 'spellen')).spellen; }
+  /** Alle spellen. Zijn er meer, dan liggen ze achter je dier op de titel (anders kies je daar een ander dier), en altijd achter "Voor grote mensen". */
+  async lijst() {
+    if ((await this.titel()).knoppen.mijn_dier) { await this.tik('mijn_dier'); const s = await this.tot((q) => q.blad); if (s.blad === 'spellen') return s.spellen; await this.titel(); }
+    await this.tik('ouder'); await this.tot((s) => s.blad === 'ouder'); await this.tik('spellen'); return (await this.tot((s) => s.blad === 'spellen')).spellen;
+  }
   async speel(naam) { const r = (await this.lijst()).find((x) => x.naam === naam); await this.tik('spel_' + r.id); return this.tot((s) => s.scherm === 'wereld', 20000, naam + ' speelt'); }
-  /** Op de titel: een nieuw spel naast dit, tot aan het begin van het verhaal. Is er een verhaal, dan met "Nieuw verhaal"; zijn er meer, dan staat daar "Andere verhalen", en gaat het bij de spellen. */
+  /** Een nieuw spel naast dit, tot aan het begin van het verhaal: met het rondje naast "Verder spelen" (en dan: bewaren), of bij de spellen. */
   async nieuw(naam, dier) {
-    if ((await this.titel()).knoppen.speel) {
-      await this.tik('speel');
-      if ((await this.tot((s) => s.knoppen.ja || s.blad)).knoppen.ja) { await this.foto('vraagje'); await this.tik('ja'); }
-    } else { await this.lijst(); await this.tik('nieuw_spel'); }
+    if ((await this.titel()).knoppen.opnieuw) { await this.tik('opnieuw'); await this.tot((s) => s.knoppen.ja); await this.foto('vraagje'); await this.tik('ja'); }
+    else { await this.lijst(); await this.tik('nieuw_spel'); }
     await this.tot((s) => s.blad === 'naam'); await this.foto('naam-leeg');
     await this.typ(naam);
     await this.tot((s) => s.blad === 'kiesdier'); await wacht(600); await this.tik('dier_' + dier);
@@ -112,7 +113,7 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'nep', vraag: { pr
   await spel.page.evaluate(`(${legOud().toString()})(${JSON.stringify([JSON.stringify(OUD), ONS])})`);
   await r.open(spel.adres);
   s = await r.stand();
-  zeg(s.knoppen.verder && s.held === 'vos@speler' && !s.knoppen.spellen, 'het spel van vroeger is er, en de titel is zo rustig als altijd', JSON.stringify(s));
+  zeg(s.knoppen.verder && s.held === 'vos@speler' && s.dier === 'vos', 'het spel van vroeger is er, en Verder spelen staat klaar', JSON.stringify(s));
   await wacht(500);
   const eigen = await inKast(spel.page, '/userfs-leesspel'), gedeeld = await inKast(spel.page, '/userfs');
   zeg(eigen[ONS + '/spel.json'] === JSON.stringify(OUD) && eigen[ONS + '/spellen/eerste/spel.json'], 'het staat in zijn eigen map, en het oude bestand ligt er nog', Object.keys(eigen).join(' '));

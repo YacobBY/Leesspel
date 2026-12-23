@@ -16,7 +16,7 @@ const lees = (soort, titel, regels, erbij = {}) => `open leesding ${j({ soort, t
 // naam: [het adres, de stappen]. `foto <naam>` maakt een plaatje. Een sessie die blijft steken levert de foto's tot daar.
 const SESSIES = {
   titel: ['rust=1', 'foto titel; komma; foto titel_komma; ouder; wacht 400; foto ouder; dicht; open naam {"vraag":"Hoe heet jij?","naam":"Sam"}; wacht 300; foto naam; terug; open spellen; wacht 300; foto spellen; terug; open bestand {"wat":"heen"}; wacht 300; foto bestand'],
-  titel2: ['rust=1&verhaal=aflevering2&klaar=aflevering1', 'foto titel_meer; kies; wacht 400; foto kies'],
+  titel2: ['rust=1&verhaal=aflevering2&klaar=aflevering1', 'foto titel_meer; afl_aflevering1; wacht 900; foto titel_uit; nogeens; wacht 400; foto titel_vakje'],
   begin: ['', 'speel; tot blad=kiesdier; wacht 700; foto kiesdier; dier_vos; tot scherm=intro; wacht 1500; foto film1; door; wacht 1800; foto film2; door; wacht 2200; foto film3; door; wacht 2200; foto film4; overslaan; tot blad=lezen; wacht 1200; foto lezen_naam; lees; tot scherm=wereld; wacht 2500; foto gesprek_markt; beurt; wacht 600; foto gesprek_beurt'],
   wereld: ['klaar=aflevering1', 'aflevering aflevering2 vos@markt; wacht 2500; beurt?; foto wereld; kaart; wacht 500; foto kaart; dicht; boekje; wacht 500; foto boekje; tab_jaar; wacht 600; foto boekje_jaar; dicht; maatje; wacht 900; foto wereld_hint'],
   kast: ['rust=1', `open kleerkast {"speler":"vos"}; wacht 700; foto kleerkast; terug; open rust; wacht 300; foto rust; terug; open ophalen {"vol":true}; wacht 400; foto ophalen`],

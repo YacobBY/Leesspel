@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i7cu58adh3lj"
-path="res://.godot/imported/nacht.png-e8a410171ec5c9fadaf2bac4e93de338.ctex"
+uid="uid://drk3ne5e2opi"
+path="res://.godot/imported/heuvel.png-237bbaa4c49786266d7c3c0bab0c4209.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/lente/titel/nacht.png"
-dest_files=["res://.godot/imported/nacht.png-e8a410171ec5c9fadaf2bac4e93de338.ctex"]
+source_file="res://jaargetijden/titel/lente/heuvel.png"
+dest_files=["res://.godot/imported/heuvel.png-237bbaa4c49786266d7c3c0bab0c4209.ctex"]
 
 [params]
 

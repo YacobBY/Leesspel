@@ -70,7 +70,7 @@ function maten(map) {
   m.maten = maten(map);
   const gehaald = new Set(); let bytes = 0, beeld = 0;       // beeld = alles voor het eerste beeld: zonder het oor en zonder de pakketten, die komen daarna, en elk bestand een keer (sw.js haalt de kleine nog eens, voor zijn kast)
   const spel = await start({ map, oor, wav: opt('wav'), browser, toestel: opt('toestel'), gl: opt('gl'), cpu: +opt('cpu', 1), rem: +opt('rem', 0), gzip: true, kas: 600, zichtbaar: vlag('zichtbaar'), vraag: { stil: 1, ...(verhaal === 'aflevering1' ? { lot: 'dader:knol' } : { verhaal, klaar: 'aflevering1' }), ...(opt('scherp') ? { scherp: opt('scherp') } : {}) },
-    serverlog: (r) => { bytes += r.bytes; if (!/\/oor\/|\.pck\.gz/.test(r.naam) && !gehaald.has(r.naam)) { gehaald.add(r.naam); beeld += r.bytes; } } });
+    serverlog: (r) => { bytes += r.bytes; if (!/\/oor\/|\.pck\.gz/.test(r.naam) && !gehaald.has(r.naam.split('?')[0])) { gehaald.add(r.naam.split('?')[0]); beeld += r.bytes; } } });
   const { page } = spel, klok = async (f) => { const t = Date.now(); await f(); return Date.now() - t; };
   const kiek = (n) => foto && spel.foto(path.join(foto, n + '.png'));
   let reden = null;

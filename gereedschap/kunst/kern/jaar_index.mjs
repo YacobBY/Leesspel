@@ -21,7 +21,9 @@ for (const j of JAREN) {
   delete uit[j][plek];
   if (nu[j]?.length) uit[j][plek] = nu[j];
   index[j] = {};
-  if (existsSync(`${map}/${j}`)) for (const p of readdirSync(`${map}/${j}`)) index[j][p] = readdirSync(`${map}/${j}/${p}`).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
+  const platen = (m) => readdirSync(m).filter((f) => f.endsWith('.png')).map((f) => f.slice(0, -4)).sort();
+  if (existsSync(`${map}/${j}`)) for (const p of readdirSync(`${map}/${j}`)) index[j][p] = platen(`${map}/${j}/${p}`);
+  if (existsSync(`${map}/titel/${j}`)) index[j].titel = platen(`${map}/titel/${j}`);                    // ligt apart: dat zit in het eerste pakket
 }
 schrijf(`${map}/uit.json`, uit);
 schrijf(`${map}/index.json`, index);

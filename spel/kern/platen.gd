@@ -46,7 +46,7 @@ static func in_jaar(pad: String) -> String:
 	if jaar == "" or not pad.ends_with(".png"): return pad
 	var map := pad.get_base_dir()
 	var hier := "titel" if map in ["res://schermen/titel/beeld", "res://schermen/intro/beeld"] else ("kaart" if pad == "res://beeld/kaart.png" else (map.get_file() if map.begins_with("res://plekken/") else ""))
-	var nieuw := "res://jaargetijden/%s/%s/%s" % [jaar, hier, pad.get_file()] if hier != "" else pad.trim_suffix(".png") + "_%s.png" % jaar      # beeld/dal_winter.png
+	var nieuw := "res://jaargetijden/%s/%s" % ["titel/" + jaar if hier == "titel" else jaar + "/" + hier, pad.get_file()] if hier != "" else pad.trim_suffix(".png") + "_%s.png" % jaar      # beeld/dal_winter.png
 	return nieuw if (hier != "" or map == "res://beeld") and (ResourceLoader.exists(nieuw) or FileAccess.file_exists(nieuw)) else pad
 
 # ------------------------------------------------------------------ wat er in latere afleveringen bij staat

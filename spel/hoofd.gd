@@ -21,6 +21,8 @@ const PROEFVERHAAL := "res://verhaal/proef/proef.gd"
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
 static var randen: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Zoveel eenheden is een css-pixel van de pagina (haar knop "volledig scherm" is in css-pixels).
+static var css := 1.0
 ## Zonder overgangen en wachttijden: voor tests en voor ?rust=1.
 static var rust := false
 ## De automatische speler mag meekijken en de loting kiezen: altijd in een debug-export, met ?proef=1 ook in de gewone. Zo speelt hij wat het
@@ -83,7 +85,7 @@ func _ready() -> void:
 	Oor.laad()                   # pas nu: anders delen Godot en het model de lijn
 	Pakket.vraag_kas()
 	Stemmen.haal()
-	_alvast_open(str(Staat.verhaal.get("aflevering", "")))
+	Pakket.zorg(Pakket.van(str(Staat.verhaal.get("aflevering", ""))), Callable(), true)      # midden in een later verhaal: haar pakketten vast open, dan begint Verder spelen meteen
 
 ## Op de achtergrond: eerst de dierentaal, een miljoen bytes (tot die er is klinken de dieren niet), en dan de losse spelletjes, zodat ze er ook zonder internet zijn.
 func _haal_rustig() -> void:
@@ -212,17 +214,16 @@ static func verhaal_nu() -> String:
 	if id == "" and not dwing.is_empty() and verhalen().any(func(a: Dictionary) -> bool: return a["id"] == dwing[0]): id = dwing[0]
 	return id if id != "" or verhalen().is_empty() else str(verhalen()[0]["id"])
 
-## Het blad met alle verhalen, en dan verder met wat het kind koos. Ook voor de knop `volgende` van het slot.
+## Naar alle verhalen: die staan op de titel, en het volgende staat er klaar. Voor de knop `volgende` van het slot.
 func kies() -> void:
-	if blad() != null and blad().get_meta("naam") == "kies": return
-	var u := await vraag("kies")
-	if u.has("aflevering"): await start(str(u["aflevering"]), str(u["hoe"]))
+	stop_verhaal()
+	ga("titel")
 
 ## Begin aan een aflevering (`hoe` = "nieuw"), of ga verder waar het kind was. Eerst wordt opgehaald wat er nog niet is; lukt dat niet, dan is er niets
 ## veranderd. Het verhaal dat nu loopt gaat aan de kant, en komt zo weer terug.
 func start(id: String, hoe := "verder") -> void:
 	if not await _haal(id, hoe == "nieuw"):
-		if naam != "titel": ga("titel")
+		if naam != "titel": ga("titel", {"gekozen": id})
 		return
 	if str(Staat.verhaal.get("aflevering", "")) != id:
 		var lag := Staat.wissel(id)
@@ -233,7 +234,7 @@ func start(id: String, hoe := "verder") -> void:
 	if hoe == "nieuw":
 		Staat.begin_opnieuw()
 		Staat.verhaal = {"aflevering": id}
-		if verhalen().size() < 2: Staat.boek.erase("speler")          # geen blad met verhalen waar je een ander dier kunt kiezen: dan vraagt het spel het weer
+		if verhalen().size() < 2: Staat.boek.erase("speler")          # er is er maar een: dan vraagt het spel je dier opnieuw
 	elif str(Staat.boek.get("speler", "")) != "" and str(Staat.verhaal.get("speler", "")) != "":      # je dier blijft je dier
 		Staat.verhaal = Staat.verhaal.merged({"speler": Staat.boek["speler"]}, true)
 	Platen.zet_jaar("")                                     # de wereld zegt straks zelf welk jaargetijde het is
@@ -255,16 +256,6 @@ func _haal(id: String, nieuw := false) -> bool:
 			if s.get("af") == true: al_gezien = id
 	if nodig.all(Pakket.open): return true
 	return bool((await vraag("ophalen", {"pakketten": nodig})).get("goed", false))
-
-## De pagina ging open midden in een latere aflevering: open haar pakketten alvast, en geef de titel dan haar jaargetijde.
-func _alvast_open(id: String) -> void:
-	var nodig := Pakket.van(id)
-	if nodig.is_empty() or not await Pakket.zorg(nodig, Callable(), true) or naam != "titel" or _wisselt or blad() != null or verhaal != null: return
-	if str(Staat.verhaal.get("aflevering", "")) != id: return      # het kind koos intussen een ander verhaal
-	var a := Aflevering.laad(id)
-	if a == null: return
-	Platen.zet_jaar(str(a.tijd(Staat.plek).get("jaar", "")))
-	if Platen.jaar != "": ga("titel")
 
 ## Begin het verhaal. Het is een Node met `speel()`, die zelf schermen en bladen vraagt.
 func begin_verhaal(pad := VERHAAL) -> void:
@@ -310,6 +301,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			_zet_breed(int(b.get("maat", 0)))
 			var f := get_viewport_rect().size.x / maxf(1.0, float(b.get("breed", size.x)))
 			for i in 4: randen[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
+			css = f
 			randen_veranderd.emit()
 		"ga", "open":
 			if not OS.is_debug_build(): return
@@ -326,13 +318,10 @@ func _zet_breed(b: int) -> void:
 	if scherm != null: _na_draaien.call_deferred()
 
 ## De tablet is gedraaid (of het venster werd breder): wat zich niet zelf opnieuw legt komt er opnieuw, op dezelfde plek.
-const LIGT_VAST: Array[String] = ["kies", "kiesdier", "ouder", "bestand"]
+const LIGT_VAST: Array[String] = ["kiesdier", "ouder", "bestand"]
 func _na_draaien() -> void:
 	var oud := blad()
-	if oud == null:
-		if naam == "titel" and not _wisselt: ga("titel")
-		return
-	if not oud.get_meta("naam") in LIGT_VAST: return
+	if oud == null or not oud.get_meta("naam") in LIGT_VAST: return
 	var b := _maak(oud.get_meta("naam"))
 	oud.hide()
 	_hang(_boven, b)
@@ -348,8 +337,9 @@ func terug() -> void:
 	if b != null:
 		b.terug()
 	elif scherm != null and not scherm.terug() and naam != "titel":
+		var hier := {"gekozen": scherm.van_wie()} if naam == "vorige" and verhaal == null else {}      # nog niet begonnen: dan staat het op de titel weer klaar
 		stop_verhaal()
-		ga("titel")
+		ga("titel", hier)
 
 func _process(delta: float) -> void:
 	_beelden.append(delta * 1000.0)

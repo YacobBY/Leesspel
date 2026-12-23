@@ -4,9 +4,10 @@ extends Scherm
 ## De drie puntjes geven meer: een andere naam, een kopie, weggooien. Er gaat niets per ongeluk weg: weggooien is twee keer tikken, en een groot
 ## mens kan het nog terughalen (Spellen.bak).
 ##   begin({"zeg": "" | een sleutel van TEKST})      klaar({"speel": true}) = begin nu (Spellen.nu is al gewisseld), anders {}
-## Knoppen: spel_<id>, meer_<id>, nieuw_spel, dicht; van een spel: verder_spel, andere_naam, kopie, weg_spel (de tweede keer heet hij weg_ja), lijst.
+## Knoppen: spel_<id>, meer_<id>, nieuw_spel, dicht; van een spel: verder_spel, andere_naam, ander_dier (alleen het spel van nu), kopie, weg_spel (de tweede keer heet hij weg_ja), lijst.
 
 const Gesprek := preload("res://schermen/gesprek/gesprek.gd")
+const KiesDier := preload("res://schermen/kiesdier/kiesdier.gd")
 const Speldier := preload("res://schermen/spellen/speldier.gd")
 const TEKST := {"vanzelf": "Alles wordt vanzelf bewaard.", "acht": "Er zijn al acht spellen. Gooi er eerst een weg.", "toestel": "Dat past niet meer op dit toestel. Vraag een groot mens.",
 	"kopie": "De kopie staat erbij.", "weg": "Weg. Een groot mens kan het nog halen.", "leeg": "Er is nog geen spel.", "stuk": "Dit spel kan ik niet lezen.", "niet_hier": "Dat verhaal is hier nog niet.", "even": "Even wachten.",
@@ -235,6 +236,7 @@ func _toon_een(id: String, zeg := "") -> void:
 	if not r["stuk"]:
 		_knop("verder_spel", "Speel hier verder", "", 62.0, func() -> void: _speel(id))
 		_knop("andere_naam", "Andere naam", "Zacht", 52.0, _op_naam)
+		if r["nu"] and not r["leeg"]: _knop("ander_dier", "Ander dier", "Zacht", 52.0, _op_dier)
 		if not r["leeg"]: _knop("kopie", "Maak een kopie", "Zacht", 52.0, _op_kopie)
 	_weg = _knop("weg_spel", "Gooi weg", "Zacht", 52.0, _op_weg)
 	_knop("lijst", "Terug", "Zacht", 52.0, func() -> void: _toon_lijst())
@@ -259,6 +261,11 @@ func _op_naam() -> void:
 	var u: Dictionary = await Hoofd.nu.vraag("naam", {"vraag": "Hoe heet dit spel?", "naam": ""})
 	if u.has("naam") and u["naam"] != "": Spellen.noem(id, u["naam"])
 	_toon_een(id)
+
+func _op_dier() -> void:
+	var id := _id
+	await KiesDier.ander()
+	if is_inside_tree(): _toon_een(id)
 
 func _op_kopie() -> void:
 	if Spellen.is_vol():

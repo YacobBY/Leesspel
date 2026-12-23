@@ -173,3 +173,5 @@ window.LeesBrug.evenWeg = () => {
   meld('afgebroken');
 };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') window.LeesBrug.evenWeg(); });
+// Valt het internet weg of komt het terug, dan horen de wolkjes op het beginscherm dat.
+for (const soort of ['online', 'offline']) addEventListener(soort, () => doe.pakketten().catch(() => {}));

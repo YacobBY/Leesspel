@@ -2,13 +2,17 @@
 extends Control
 ## De naam van het verhaal in grote pixelletters die op de wind deinen. De letters worden een keer op kunstpixels getekend en daarna
 ## los verplaatst, zodat ze even scherp en even grof zijn als de wereld.
-##   n.toon("De wind is weg", 336.0, 110.0)      hoogstens zo breed en zo hoog (eenheden)
+##   n.toon("De wind is weg", 336.0, 110.0)      hoogstens zo breed en zo hoog (eenheden); een vierde ding = vlakken waar geen letter in mag komen (eenheden,
+##                                               vanaf de linkerbovenhoek van het naambord): dan wordt de naam zo klein als nodig is
+##   Naambord.past(...)                          dezelfde vier: hoe groot de letters dan worden (kunstpixels), zonder iets te tekenen
 ##   n.wind = 0.0                                stil: de letters hangen slordig, en vallen zwaar binnen
-##   n.vlaag()                                   een windvlaag gaat er van rechts naar links doorheen      n.val()   de letters komen nog eens binnen
+##   n.vlaag()                                   een windvlaag gaat er van rechts naar links doorheen      n.val()   een andere naam: de letters vallen nog eens, maar kort
 
 const LETTER := preload("res://letters/Nunito-Bold.ttf")
 const RAND := 3                         ## dikte van de rand om een letter
 const DIEP := 3                         ## zoveel pixels steekt de letter naar onder uit
+const GROOTST := 46                     ## letters, in kunstpixels
+const KLEINST := 16
 const MARGE := 8                        ## ruimte om een letter in het vel
 
 const SLAP := [0.0, 1.0, 2.0, 0.0, 2.0, 1.0, 3.0]      ## zonder wind hangt elke letter net iets anders
@@ -16,12 +20,13 @@ const SLAP := [0.0, 1.0, 2.0, 0.0, 2.0, 1.0, 3.0]      ## zonder wind hangt elke
 var wind := 1.0
 var tekst := ""
 
-var _eerste := 0.0
+var maat := 0                           ## van de letters, in kunstpixels
 var _letters: Array[Dictionary] = []    ## {"vak": in het vel, "p": plek}
 var _beeld: SubViewport
 var _t := 0.0
 var _vlaag := 9.0
 var _binnen := 0.0                      ## de letters vallen een voor een binnen
+var _diep := 1.0                        ## van hoe hoog; bij een andere naam minder dan een regel, anders vallen de letters van de tweede door de eerste heen
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -32,19 +37,14 @@ func vlaag() -> void:
 
 func val() -> void:
 	_binnen = 0.0
+	_diep = 0.14
 
-func toon(tekst_: String, breed: float, hoog: float) -> void:
+func toon(tekst_: String, breed: float, hoog: float, wijk: Array[Rect2] = []) -> void:
 	tekst = tekst_
 	for c in get_children(): c.queue_free()
 	_letters.clear()
 	var regels := _regels(tekst)
-	var ruimte := breed / PixelVak.PX - 2.0 * RAND
-	var maat := 46
-	while maat > 16:
-		var h := roundi(maat * 0.92) * regels.size() + RAND * 2 + DIEP
-		if h <= hoog / PixelVak.PX and regels.all(func(r: String) -> bool: return _breed(r, maat) <= ruimte): break
-		maat -= 1
-	_eerste = _breed(regels[0], maat) + 2.0 * RAND
+	maat = past(tekst, breed, hoog, wijk)
 	var letter: FontFile = LETTER.duplicate()
 	letter.antialiasing = TextServer.FONT_ANTIALIASING_NONE
 	letter.hinting = TextServer.HINTING_NONE
@@ -77,9 +77,21 @@ func toon(tekst_: String, breed: float, hoog: float) -> void:
 	_beeld.size = Vector2i(512, vel.y + stap + maat / 4 + MARGE * 3)
 	queue_redraw()
 
-## Zo breed is de bovenste regel (eenheden).
-func eerste_regel() -> float:
-	return _eerste * PixelVak.PX
+static func past(tekst_: String, breed: float, hoog: float, wijk: Array[Rect2] = []) -> int:
+	var regels := _regels(tekst_)
+	for m in range(GROOTST, KLEINST, -1):
+		var v := vakken(regels, breed, m)
+		if v[-1].end.y <= hoog and v.all(func(r: Rect2) -> bool: return r.size.x <= breed and not wijk.any(func(w: Rect2) -> bool: return r.intersects(w))): return m
+	return KLEINST
+
+## Waar de letters van elke regel staan, in eenheden vanaf de linkerbovenhoek.
+static func vakken(regels: Array[String], breed: float, m: int) -> Array[Rect2]:
+	var uit: Array[Rect2] = []
+	var stap := roundi(m * 0.92)
+	for i in regels.size():
+		var b := (_breed(regels[i], m) + 2.0 * RAND) * PixelVak.PX
+		uit.append(Rect2(roundf((breed - b) * 0.5), stap * i * PixelVak.PX, b, (stap + RAND * 2 + DIEP) * PixelVak.PX))
+	return uit
 
 ## Tekent het vel een keer: eerst de rand, dan de donkere onderkant, dan de letter zelf.
 class _Vel extends Node2D:
@@ -92,11 +104,16 @@ class _Vel extends Node2D:
 			draw_string(letter, r[1] + Vector2(0, 1), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("fbd673") if r[2] else Color("e4d3c4"))
 			draw_string(letter, r[1] + Vector2(0, -1), r[0], HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Stijl.GEEL.lerp(Color.WHITE, 0.35) if r[2] else Stijl.PAPIER)
 
-static func _breed(regel: String, maat: int) -> float:
-	var som := 0.0
-	for w in regel.split(" "):
-		for c in w: som += LETTER.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x
-	return som + regel.count(" ") * maat * 0.3
+static var _breedtes := {}               ## "maat|regel" -> hoe breed; het passen vraagt dezelfde vaak
+
+static func _breed(regel: String, m: int) -> float:
+	var id := "%d|%s" % [m, regel]
+	if not _breedtes.has(id):
+		var som := 0.0
+		for w in regel.split(" "):
+			for c in w: som += LETTER.get_string_size(c, HORIZONTAL_ALIGNMENT_LEFT, -1, m).x
+		_breedtes[id] = som + regel.count(" ") * m * 0.3
+	return _breedtes[id]
 
 ## Verdeeld over twee regels die zo gelijk mogelijk zijn; een kort of los woord blijft op een regel.
 static func _regels(t: String) -> Array[String]:
@@ -136,8 +153,8 @@ func _draw() -> void:
 		var t := 1.0 if Hoofd.rust else clampf((_binnen - i * (0.035 if wind > 0.0 else 0.055)) / (0.36 if wind > 0.0 else 0.62), 0.0, 1.0)
 		if wind <= 0.0:                                             # geen wind: de letters ploffen neer, stuiteren even en blijven scheef hangen
 			dy = SLAP[i % SLAP.size()] * t
-			if t < 0.45: dy -= (1.0 - pow(t / 0.45, 2.0)) * 110.0
-			elif t < 0.78: dy -= sin((t - 0.45) / 0.33 * PI) * 9.0
+			if t < 0.45: dy -= (1.0 - pow(t / 0.45, 2.0)) * 110.0 * _diep
+			elif t < 0.78: dy -= sin((t - 0.45) / 0.33 * PI) * minf(9.0, 40.0 * _diep)
 			elif t < 1.0: dy -= sin((t - 0.78) / 0.22 * PI) * 2.0
-		elif t < 1.0: dy -= pow(1.0 - t, 3.0) * 90.0 - sin(t * PI) * 5.0
+		elif t < 1.0: dy -= pow(1.0 - t, 3.0) * 90.0 * _diep - sin(t * PI) * 5.0
 		if t > 0.0: draw_texture_rect_region(tex, Rect2((p + Vector2(0, dy)).round(), l["vak"].size), l["vak"], Color(1, 1, 1, minf(1.0, t * 3.0)))

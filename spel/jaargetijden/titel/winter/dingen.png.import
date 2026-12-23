@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbchr6gagtq4x"
-path="res://.godot/imported/dingen.png-c405c2794fe5196a7c9bb55148d1eae0.ctex"
+path="res://.godot/imported/dingen.png-85835c2498c5518aa92f70ba8cebc7ba.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/winter/titel/dingen.png"
-dest_files=["res://.godot/imported/dingen.png-c405c2794fe5196a7c9bb55148d1eae0.ctex"]
+source_file="res://jaargetijden/titel/winter/dingen.png"
+dest_files=["res://.godot/imported/dingen.png-85835c2498c5518aa92f70ba8cebc7ba.ctex"]
 
 [params]
 

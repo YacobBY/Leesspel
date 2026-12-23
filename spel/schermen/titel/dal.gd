@@ -4,7 +4,11 @@ extends Node2D
 ## Beeld: titel/beeld/, gemaakt door gereedschap/kunst/titel/bak.sh.
 ##   d.begin(true)                      true = het waait; false = de wind is weg: wieken stil, rook recht omhoog, geen vlieger
 ##   d.leg(breed, hoog, kam)            maat van het scherm (eenheden), en hoe hoog de heuvelrand mag komen
-##   d.zet_held("hond@speler")          komt met Komma de heuvel op lopen
+##   d.zet_held("hond@speler")          komt met Komma de heuvel op lopen; met `false` erachter staan ze er meteen
+##   d.leg(..., 512.0)                  jij en Komma staan op deze rij in plaats van op VOET: hoger op de heuvel, dan blijft er onder hen plaats
+##   d.zet_maan(150.0)                  het midden van de maan (eenheden van boven) in de nacht van een later verhaal; NAN = geen maan
+##   d.vlieger_onder(120.0)             de vlieger blijft hier onder (eenheden van boven, een tablet): daarboven staat de naam
+##   d.zoals(ander)                     wolken en wieken staan zoals in een ander dal, voor een wissel van jaargetijde (dat is van Platen, bij begin)
 ##   d.tik(p)                           p in eenheden; geeft het id van wat er geraakt is ("" = lucht of gras)
 ## Voor de film in het begin (schermen/intro):
 ##   d.zet_wind(0.0, 4.0)               de wind zakt weg in 4 s: wolken, wieken, was, rook, bootjes en gras doen vanzelf mee
@@ -23,7 +27,7 @@ const SCHEMER := Color(1.0, 0.84, 0.79)
 const BREED := 270.0
 const HEUVEL := 460.0                  ## rij waar heuvel.png begint
 const HEUVEL_HOOG := 300.0
-const VOET := 520.0                    ## rij waar jij staat
+const VOET := 520.0                    ## rij waar jij staat (`voet`: waar je nu staat)
 const HELD := 200.0
 const KOMMA := 142.0
 const EINDER := 330.0
@@ -33,14 +37,18 @@ const WOLKEN := [[0, 40.0, 214.0, 3.1], [1, 190.0, 182.0, 4.4], [2, 118.0, 246.0
 const POLLEN := [[10, 516, 1], [27, 527, 0], [268, 511, 1], [264, 524, 2], [6, 548, 2], [84, 518, 0], [266, 572, 1], [22, 578, 1], [246, 590, 2], [118, 584, 0], [184, 566, 2], [60, 604, 2],
 	[160, 616, 1], [222, 622, 0], [14, 632, 1], [100, 640, 2]]        ## x, rij, soort: gras dat meebuigt
 const KRUIS := 2.5                     ## het beeldje waarin de wieken schuin staan: hun hoogste punt is dan het laagst
+const BLAADJES := {"": [Color("fddce4"), Color("fffaf0"), Color("f8c2d1")], "herfst": [Color("e8954a"), Color("f6cf72"), Color("d4694a")], "winter": [Color("ffffff"), Color("d6e8f6"), Color("ffffff")],
+	"lente": [Color("f8c2d1"), Color("ffffff"), Color("fbb6cc")]}      ## wat er meewaait: bloesem, blad of sneeuw
 const EIGEN := {"hond": "woef", "poes": "miauw", "konijn": "snuif", "vos": "kef"}      ## als een dier geen dierentaal heeft
 const STER := Vector2(102, 200)        ## de ster die je kunt aantikken
+const MAAN := 166.5                    ## kolom van de maan: recht boven haar pad op zee
 
 var waait := true
 var wind := 1.0                        ## 0 = stil, 1 = zoals op de titel
 var nacht := 0.0
 var tint := Color.WHITE
 var held := ""
+var voet := VOET
 var schaal := 1.0
 var rij := 0.0                         ## de rij die boven in beeld staat
 
@@ -57,6 +65,7 @@ var _o := Vector2.ZERO
 var _dieren := {}                      ## "held", "komma"
 var _deel := Deeltjes.new()
 var _eigen: Node2D                     ## de vlieger van de held
+var _ligt: Sprite2D                    ## dezelfde, als er geen wind is
 var wolkvaart := 1.0                   ## in de film drijven de wolken harder, dan zie je ze stilvallen
 var _was := _Was.new()
 var _zee := _Zee.new()
@@ -78,7 +87,10 @@ var _vlaag := 5.0
 var _opdracht := 0
 var _hoog := 585.0
 var _breed := 360.0
+var _vlieger_onder := 0.0
 var _buig_t := 0.0
+var _jaar := ""                        ## het jaargetijde van dit dal: het blijft zo, ook als Platen al naar een ander gaat
+var _gras := {}                        ## de pollen, om dezelfde reden een keer opgezocht
 
 func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -86,6 +98,7 @@ func _init() -> void:
 ## `lintjes` onder nul: geen eigen vlieger.
 func begin(waait_: bool, lintjes := 3) -> void:
 	waait = waait_
+	_jaar = Platen.jaar
 	wind = float(waait)
 	_wind_doel = wind
 	add_child(_dal)
@@ -123,6 +136,9 @@ func begin(waait_: bool, lintjes := 3) -> void:
 	var onder := _plaat(_heuvel.texture, _heuvel)       # een heel hoog scherm: dezelfde heuvel nog eens, ondersteboven
 	onder.flip_v = true
 	onder.position.y = HEUVEL_HOOG
+	for i in 3: for j in 5: _gras["%d#%d" % [i, j]] = Platen._plaat(FILM, "pol%d#%d" % [i, j])
+	for i in 3: for j in 14: _was.goed["%d#%d" % [i, j]] = Platen._plaat(FILM, "laken%d#%d" % [i, j])
+	_strepen.kleur = BLAADJES.get(_jaar, BLAADJES[""])
 	for p: Array in POLLEN:
 		var s := _plaat(null, self)
 		s.position = Vector2(p[0], p[1])
@@ -140,6 +156,7 @@ func begin(waait_: bool, lintjes := 3) -> void:
 			var l := _plaat(q.tex, self)
 			l.offset = q.schuif
 			l.position = Vector2(HELD + 38.0, VOET + 6.0)
+			_ligt = l
 	_deel.z_index = Dier.VOOR - 1
 	add_child(_deel)
 
@@ -161,7 +178,7 @@ func _zet_beeld(s: Sprite2D, naam: String) -> void:
 	s.offset = Vector2(q["dx"], q["dy"])
 
 ## `kam`: hier (in eenheden van boven) komt de rand van de heuvel; daaronder is het gras, voor de knoppen.
-func leg(breed: float, hoog: float, kam: float) -> void:
+func leg(breed: float, hoog: float, kam: float, voet_ := VOET) -> void:
 	_breed = breed
 	schaal = breed / BREED
 	scale = Vector2.ONE * schaal
@@ -172,6 +189,55 @@ func leg(breed: float, hoog: float, kam: float) -> void:
 	position = Vector2(0, y * schaal)
 	# laag scherm: het dal zakt wat weg achter de heuvel, dan blijft er lucht over voor de naam
 	_dal.position.y = clampf(roundf(150.0 - (EINDER + y)), 0.0, ZAK)
+	vlieger_onder(_vlieger_onder, true)
+	if voet == voet_: return
+	voet = voet_
+	if _ligt != null: _ligt.position.y = voet + 6.0
+	if held != "": zet_held(held, false)
+
+## Hier hangt de vlieger van de held: rechts in de lucht, op een laag scherm vlak boven het dorp. Een tablet heeft de minste lucht: daar zakt hij zo nodig
+## tot naast de vuurtoren, dan past de naam erboven.
+func vlieger_plek() -> Vector2:
+	if _breed >= Scherm.TABLET: return Vector2(231.0, clampf((_vlieger_onder - position.y) / schaal + 23.0, EINDER + _dal.position.y - 26.0, _vlieger_laagst()))
+	return Vector2(230.0, EINDER + _dal.position.y - 26.0) if _dal.position.y > 8.0 else Vector2(231.0, EINDER - 54.0)
+
+func _vlieger_laagst() -> float: return EINDER + _dal.position.y + (40.0 if _breed >= Scherm.TABLET else -26.0 if _dal.position.y > 8.0 else -54.0)
+
+func vlieger_onder(y: float, meteen := false) -> void:
+	_vlieger_onder = y
+	if _eigen == null: return
+	_eigen.doel = vlieger_plek()
+	if meteen and _eigen.visible: _eigen.neer(_eigen.doel)
+
+## Waar hij onder het deinen komt, in eenheden van het scherm: daar hoort geen naam. `laagst` = als hij zo ver gezakt is als het mag. Zonder vlieger niets.
+func vlieger_vlak(laagst := false) -> Rect2:
+	if _eigen == null: return Rect2()
+	var p := vlieger_plek()
+	return _naar(Rect2(p.x - 23.0, (_vlieger_laagst() if laagst else p.y) - 23.0, 49.0, 47.0), self, 0.0)
+
+## De kop van de vuurtoren, met het licht en de hele kap, in eenheden van het scherm.
+func toren_vlak() -> Rect2:
+	var s: Sprite2D = _dingen["toren"]["s"]
+	return _naar(Rect2(s.position + s.offset, Vector2(s.region_rect.size.x, 40.0)), _dal, 1.0)
+
+func zet_maan(y: float) -> void:
+	if _jaar == "": return                                     # in de zomernacht van de film zit ze in het plaatje
+	_hemel.maan = (y - position.y) / schaal - _dal.position.y
+	_hemel.queue_redraw()
+
+## Waar de maan hangt, in eenheden van het scherm; zonder maan niets.
+func maan_vlak() -> Rect2:
+	if nacht <= 0.3 or _jaar == "" or is_nan(_hemel.maan): return Rect2()
+	return _naar(Rect2(MAAN - 13.5, _hemel.maan - 13.5, 27.0, 27.0), _dal, 0.0)
+
+## Waar de wieken draaien, in eenheden van het scherm.
+func wieken_vlak() -> Rect2: return _naar(Rect2(24, 264, 97, 106), _dal, 0.0)
+
+func zoals(ander: Node2D) -> void:
+	for i in _wolken.size(): _wolken[i]["x"] = ander._wolken[i]["x"]
+	if not waait or not ander.waait: return
+	_hoek = ander._hoek
+	_draai = ander._draai
 
 ## De camera, op echte pixels van het scherm: zo schuift het beeld vloeiend en blijven de kunstpixels toch gelijk. `groot` 2 = van dichtbij, en dan
 ## telt ook de kolom links.
@@ -187,10 +253,6 @@ func kijk(rij_: float, groot := 1.0, kolom := 0.0) -> void:
 ## De rij van de einder, in eenheden van boven.
 func einder() -> float:
 	return position.y + (_dal.position.y + EINDER) * schaal
-
-## De rij waar de wieken boven beginnen, ook in eenheden van boven.
-func wiek() -> float:
-	return position.y + (_dal.position.y + 264.0) * schaal
 
 # ------------------------------------------------------------------ wind en nacht
 
@@ -225,6 +287,8 @@ func _kleur() -> void:
 	_los.modulate = tint
 	_heuvel.modulate = tint
 	_zee.modulate = tint
+	for id: String in _dieren: _dieren[id].modulate = tint.lerp(Color.WHITE, 0.15)      # iets lichter dan de heuvel, zoals in de film
+	if _eigen != null: _eigen.modulate = tint.lerp(Color.WHITE, 0.15)
 	for h: _Hemel in [_hemel, _licht]:
 		h.sterk = nacht
 		h.queue_redraw()
@@ -238,7 +302,7 @@ func bries(x: float) -> float:
 
 func _buig() -> void:
 	for i in POLLEN.size():
-		var q := Platen._plaat(FILM, "pol%d#%d" % [POLLEN[i][2], clampi(roundi(bries(POLLEN[i][0]) * 4.0), 0, 4)])
+		var q: Platen.Plaat = _gras["%d#%d" % [POLLEN[i][2], clampi(roundi(bries(POLLEN[i][0]) * 4.0), 0, 4)]]
 		if q == null or _pollen[i].texture == q.tex: continue
 		_pollen[i].texture = q.tex
 		_pollen[i].offset = q.schuif
@@ -249,21 +313,25 @@ func _buig() -> void:
 
 # ------------------------------------------------------------------ de dieren op de heuvel
 
-func zet_held(plaat: String) -> void:
+func zet_held(plaat: String, loopt := true) -> void:
+	loopt = loopt and not Hoofd.rust
 	held = plaat
 	_opdracht += 1
 	for id: String in _dieren: _dieren[id].queue_free()
 	_dieren.clear()
 	if plaat == "": return
 	for q: Array in [["held", plaat, HELD, 0], ["komma", "muis@komma", KOMMA, 0]]:
-		var doel := _voxel(Vector2(q[2], VOET + (4.0 if q[0] == "komma" else 0.0)))
+		var doel := _voxel(Vector2(q[2], voet + (4.0 if q[0] == "komma" else 0.0)))
 		var n: Node2D = Dier.maak({"oorsprong": [0, 0]}, q[0], q[1], doel, q[3])
 		add_child(n)
 		_dieren[q[0]] = n
-		if not Hoofd.rust:
-			n.zet_neer(_voxel(Vector2(320.0 if q[0] == "held" else 308.0, VOET + (4.0 if q[0] == "komma" else 0.0))))
+		n.modulate = tint.lerp(Color.WHITE, 0.15)
+		if loopt:
+			n.zet_neer(_voxel(Vector2(320.0 if q[0] == "held" else 308.0, voet + (4.0 if q[0] == "komma" else 0.0))))
 			_kom(n, doel, q[0], _opdracht)
-		else: _er(q[0])
+		else:
+			n.draai(0 if q[0] == "komma" else 3)
+			_er(q[0], false)
 
 func _voxel(p: Vector2) -> Vector2:
 	return Platen.naar_voxel(p)
@@ -275,14 +343,14 @@ func _kom(n: Node2D, doel: Vector2, id: String, nr: int) -> void:
 	_er(id)
 	n.doe("wuif", 1200)
 
-func _er(id: String) -> void:
+func _er(id: String, vliegt := true) -> void:
 	if id != "held" or _eigen == null or _eigen.visible: return
-	_eigen.hand = Vector2(HELD + 10.0, VOET - 24.0)
+	_eigen.hand = Vector2(HELD + 10.0, voet - 24.0)
 	_eigen.kant = 1.0
-	_eigen.doel = Vector2(230.0, EINDER + _dal.position.y - 26.0) if _dal.position.y > 8.0 else Vector2(212.0, EINDER - 58.0)       # op een laag scherm rechts onder de naam
-	_eigen.neer(_eigen.doel if Hoofd.rust else _eigen.hand)
+	_eigen.doel = vlieger_plek()
+	_eigen.neer(_eigen.hand if vliegt else _eigen.doel)
 	_eigen.visible = true
-	Geluid.speel("vlieger", -12.0)
+	if vliegt: Geluid.speel("vlieger", -12.0)
 
 # ------------------------------------------------------------------ bewegen
 
@@ -377,7 +445,7 @@ func staan_stil() -> bool:
 	return wind <= 0.02 and not is_nan(_rust) and absf(_draai) < 0.4 and absf(_hoek - _rust) < 0.5
 
 func _draw() -> void:
-	if rij < 0.0: draw_rect(Rect2(0, rij - 4.0, BREED, 6.0 - rij), Color({"herfst": "9cc3e6", "winter": "a5cbea", "lente": "6fc4f4"}.get(Platen.jaar, "8cc6ee")).lerp(LUCHT[1], nacht))
+	if rij < 0.0: draw_rect(Rect2(0, rij - 4.0, BREED, 6.0 - rij), Color({"herfst": "9cc3e6", "winter": "a5cbea", "lente": "6fc4f4"}.get(_jaar, "8cc6ee")).lerp(LUCHT[1], nacht))
 
 ## Een windvlaag: de wieken gaan harder en alles zwiept even.
 signal vlaagt()
@@ -402,6 +470,7 @@ class _Was extends Node2D:
 	const PAAL := 21.0
 	const GOED := [3, 18, 29]              ## plek op de lijn
 	const SLAG := [11, 12, 13, 13, 12, 11]
+	var goed := {}                         ## "0#3" -> Plaat: het laken en zijn stand
 	var wind := 1.0
 	var klap := 0.0
 	var _t := 0.0
@@ -428,7 +497,7 @@ class _Was extends Node2D:
 			draw_rect(Rect2(p.x, p.y - PAAL + 1, 1, PAAL - 1), Color("d0a87a"))
 		_trek(int(B.x - A.x), _lijn_op, Color("fffaf0"))
 		for i in 3:
-			var q := Platen._plaat(FILM, "laken%d#%d" % [i, _stand(i)])
+			var q: Platen.Plaat = goed.get("%d#%d" % [i, _stand(i)])
 			if q != null: draw_texture(q.tex, _lijn_op(GOED[i]).round() + q.schuif)
 	## Een bijna platte lijn van `n` pixels, in stukken met dezelfde hoogte: dat scheelt veel tekenwerk.
 	func _trek(n: int, op: Callable, k: Color) -> void:
@@ -468,9 +537,9 @@ class _Zee extends Node2D:
 
 ## De wind zelf: witte halen die over het dal trekken en omkrullen, met wat bloesem erbij.
 class _Strepen extends Node2D:
-	const KLEUR := [Color("fddce4"), Color("fffaf0"), Color("f8c2d1")]
 	const LANG := 78.0
 	var wind := 1.0
+	var kleur: Array = []                  ## drie kleuren van wat er meewaait
 	var _lijst: Array[Dictionary] = []
 	var _wacht := 0.8
 	var _blaadjes: Array[Vector4] = []
@@ -532,7 +601,7 @@ class _Strepen extends Node2D:
 				af = stap
 				vorig = p
 		if wind <= 0.05: return
-		for b in _blaadjes: draw_rect(Rect2(roundf(b.x), roundf(b.y), 2.0 if sin(b.z * 1.7) > 0.0 else 1.0, 2.0 if sin(b.z * 1.7) < -0.4 else 1.0), Color(KLEUR[int(b.w)], minf(1.0, wind * 1.6)))
+		for b in _blaadjes: draw_rect(Rect2(roundf(b.x), roundf(b.y), 2.0 if sin(b.z * 1.7) > 0.0 else 1.0, 2.0 if sin(b.z * 1.7) < -0.4 else 1.0), Color(kleur[int(b.w)], minf(1.0, wind * 1.6)))
 
 ## Wat de nacht erbij heeft: sterren die twinkelen (achter de wolken), en het licht van de vuurtoren dat over zee draait (`voor`).
 class _Hemel extends Node2D:
@@ -542,6 +611,7 @@ class _Hemel extends Node2D:
 	const PLUS := [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 	const KRUIS := [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1), Vector2(-3, 0), Vector2(3, 0), Vector2(0, -3), Vector2(0, 3)]
 	var voor := false
+	var maan := NAN                      ## rij van haar midden
 	var sterk := 0.0
 	var groot := 0.0                     ## de ster die je aantikte
 	var _t := 0.0
@@ -573,6 +643,7 @@ class _Hemel extends Node2D:
 		draw_rect(Rect2(LAMP.x - 4, LAMP.y - 2, 9, 5), Color("ffebaa", a))
 		draw_rect(Rect2(LAMP.x - 2, LAMP.y - 2, 5, 5), Color("fff9e4", a))
 	func _sterren(a: float) -> void:
+		if not is_nan(maan): draw_texture(_maan(), Vector2(MAAN - 39.5, roundf(maan - 39.5)), Color(1, 1, 1, a))
 		for s: Array in STERREN:
 			var p: Vector2 = s[0]
 			var g := maxf(sin(_t * (1.6 + s[1]) + s[1] * 9.0), 0.0) + (groot * 3.0 if p == STER else 0.0)
@@ -581,6 +652,23 @@ class _Hemel extends Node2D:
 			if g > 0.35 or p == STER: for d: Vector2 in PLUS: draw_rect(Rect2(p + d, Vector2.ONE), Color(k, a * 0.8))
 			if g > 0.8: for d: Vector2 in PLUS: draw_rect(Rect2(p + d * 2.0, Vector2.ONE), Color(k, a * 0.55))
 			if g > 1.4: for d: Vector2 in KRUIS: draw_rect(Rect2(p + d, Vector2.ONE), Color(k, a * 0.5))
+
+	static var _schijf: ImageTexture
+	## De volle maan met een krans van stippen, zoals die van de zomernacht (gereedschap/kunst/titel/dal.gd). Een keer getekend.
+	static func _maan() -> ImageTexture:
+		if _schijf != null: return _schijf
+		var b := Image.create_empty(79, 79, false, Image.FORMAT_RGBA8)
+		for y in range(-39, 40): for x in range(-39, 40):
+			var af := Vector2(x, y).length()
+			var k := Color.TRANSPARENT
+			if af < 13.4:
+				var krater := [[-5, -3, 2.6], [4, 3, 3.2], [-2, 6, 1.9], [5, -6, 1.6]].any(func(q: Array) -> bool: return Vector2(x - q[0], y - q[1]).length() < q[2])
+				k = Color("efe0c4") if krater or Vector2(x - 3, y + 3).length() > 13.6 else Color("fff9e4") if Vector2(x - 4, y + 4).length() < 9.0 else Color("fff3cf")
+			elif af < 21.0: k = Color("8f9cc4", 0.3)
+			elif af < 39.0 and (af < 30.0 and (x + y) % 2 == 0 or y % 2 == 0 and posmod(x, 4) == (absi(y) / 2 % 2) * 2): k = Color("8f9cc4", 0.22)
+			b.set_pixel(x + 39, y + 39, k)
+		_schijf = ImageTexture.create_from_image(b)
+		return _schijf
 
 ## Voor de film: een wolkje stof (plof!) of iets anders uit deeltjes.gd, een twinkeling, en een schaap dat zomaar een sprongetje maakt.
 func stof(p: Vector2, aantal: int, breed: float) -> void: _deel.strooi("stof", p, aantal, breed)

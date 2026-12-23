@@ -63,11 +63,14 @@ func begin(g: Dictionary) -> void:
 	gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _volgende())
 	_volgende()
 
+## Het verhaal dat nu komt.
+func van_wie() -> String: return _id
+
 func nu() -> void:
 	if _blad != null: _blad.hide()
 	_kop.text = NU
 	if has_node("plaat"): return
-	var eigen := "res://verhaal/%s/nu.png" % _id             # een foto van waar het nu begint; anders het plaatje van het blad met verhalen
+	var eigen := "res://verhaal/%s/nu.png" % _id             # een foto van waar het nu begint; anders het plaatje uit beeld/kies
 	if ResourceLoader.exists(eigen):
 		var f := _NuFoto.new()
 		f.name = "plaat"

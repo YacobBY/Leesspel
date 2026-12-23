@@ -77,11 +77,12 @@ if [ $status -ne 0 ] || grep -qE 'SCRIPT ERROR|^ERROR|Parse Error' "$WERK/log" |
 	exit 1
 fi
 mkdir -p "$DOEL"
-if [ "$WAT" = jaar ]; then                                      # uit/<jaargetijde>/x.png -> <jaargetijde>/<plek>/x.png
+if [ "$WAT" = jaar ]; then                                      # uit/<jaargetijde>/x.png -> <jaargetijde>/<plek>/x.png; de titel zit in het eerste pakket en ligt daarom apart: titel/<jaargetijde>/x.png
 	mkdir "$WERK/om"; mv "$WERK/uit/uit.json" "$WERK/weg.json"; mv "$WERK/uit/zomer.json" "$WERK/zomer.json"
 	for j in herfst winter lente; do
-		mkdir -p "$WERK/om/$j"; mv "$WERK/uit/$j" "$WERK/om/$j/$ID"
-		for f in "$DOEL/$j/$ID"/*.png; do if [ -f "$f" ] && [ ! -f "$WERK/om/$j/$ID/$(basename "$f")" ]; then rm -f "$f" "$f.import"; fi; done
+		N="$j/$ID"; [ "$ID" != titel ] || N="titel/$j"
+		mkdir -p "$(dirname "$WERK/om/$N")"; mv "$WERK/uit/$j" "$WERK/om/$N"
+		for f in "$DOEL/$N"/*.png; do if [ -f "$f" ] && [ ! -f "$WERK/om/$N/$(basename "$f")" ]; then rm -f "$f" "$f.import"; fi; done
 	done
 	rmdir "$WERK/uit"; mv "$WERK/om" "$WERK/uit"
 fi

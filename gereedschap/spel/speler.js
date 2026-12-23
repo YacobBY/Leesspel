@@ -41,7 +41,7 @@
 // Uitkomst: <uit>/index.html (alle foto's op volgorde), <uit>/verslag.json, en als laatste regel SPELER GOED of SPELER FOUT.
 'use strict';
 const fs = require('fs'), path = require('path');
-const { start, wacht, uitPakket, haalMap, waarIn, opMac } = require('./besturing.js');
+const { start, wacht, uitPakket, haalMap, waarIn, opMac, titelKnop } = require('./besturing.js');
 const WORTEL = path.join(__dirname, '../..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; }, vlag = (n) => argv.includes('--' + n);
 
@@ -644,14 +644,15 @@ class Speler {
     if (!this.run.zwerf && (this.keer[kring] = (this.keer[kring] || 0) + 1) > (b === 'wereld' ? 80 : 12)) throw new Vast(`hij draait in een kring: ${b} ${kort(s.tekst || s.zinnen || '')}`);
     switch (b) {
       case 'titel': {
-        const id = (this.nieuw || this.run.seizoen ? (this.begonnen ? ['verder', 'kies'] : ['kies', 'speel']) : ['verder', 'speel', 'nieuw', 'kies']).find((n) => s.knoppen[n]);
-        if (!id) throw new Vast('geen knop om te beginnen; wel: ' + Object.keys(s.knoppen));
+        const id = titelKnop(s, this.afl.id, this.begonnen || !this.tweede && s.knoppen.verder ? 'verder' : 'nieuw');      // een verhaal dat al loopt gaat verder, tenzij deze run nog eens begint
+        if (!s.knoppen[id]) throw new Vast('geen knop om te beginnen; wel: ' + Object.keys(s.knoppen));
         if (this.run.tikken && !this.gezet) await this.zetTikken();
-        await this.noteer('titel', id, s, 'titel');
+        await this.noteer('titel', id, s, s.vakje ? 'titel-vakje' : /^afl_/.test(id) ? 'titel' : 'titel-' + id);
+        if (id === 'nee_ja' && !this.spel.droog) await wacht(800);                 // een dubbele tik telt daar niet
         await this.tik(id);
         return this.totAnders(voor, 15000, 'beginnen');
       }
-      case 'kies': {                                                  // het blad met alle verhalen; loopt dit verhaal al, dan komt er een vraagje
+      case 'kies': {                                                  // het blad met alle verhalen van een oude uitgave (overstap.js); loopt dit verhaal al, dan komt er een vraagje
         const id = s.knoppen.nieuw ? (this.begonnen ? 'verder' : 'nieuw') : 'afl_' + this.afl.id;
         await this.noteer('kiest', id, s, 'kies-' + id);
         if (!s.knoppen[id]) throw new Vast(`${id} staat niet op het blad met verhalen; wel: ${Object.keys(s.knoppen)}`);
@@ -798,8 +799,8 @@ class Speler {
     if (this.storingen.some((x) => x.bij === 'einde')) {
       await wacht(this.spel.droog ? 0 : 1200); await this.spel.herlaad();
       const t = await this.wachtBeurt(60000, 'de titel na het einde');
-      await this.noteer('titel', `na het einde: ${['verder', 'speel', 'feest'].filter((k) => t.knoppen[k])}`, t, 'titel-na-einde');
-      if (this.beurt(t) !== 'titel' || !t.knoppen.speel && !t.knoppen.kies) await this.meld('fout', 'na het einde en herladen is er geen nieuw verhaal te beginnen', t);
+      await this.noteer('titel', `na het einde: ${['verder', 'speel', 'nogeens', 'kies'].filter((k) => t.knoppen[k])}, ${t.gekozen}`, t, 'titel-na-einde');
+      if (this.beurt(t) !== 'titel' || !['speel', 'nogeens', 'kies'].some((n) => t.knoppen[n])) await this.meld('fout', 'na het einde en herladen is er geen nieuw verhaal te beginnen', t);
     } else if (this.run.grondig && s.knoppen.rond) {
       await this.tik('rond');
       const t = await this.spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 15000, 'verder rondlopen na het einde').catch((e) => { throw new Vast(e.message); });

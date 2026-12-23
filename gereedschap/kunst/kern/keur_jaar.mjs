@@ -59,7 +59,7 @@ function knippert(z, p, n, r, r0) {
 
 const kb = {};
 for (const j of JAREN) {
-  const map = `${jaren}/${j}/${id}`, hier = existsSync(map) ? readdirSync(map).filter((f) => f.endsWith('.png')) : [];
+  const waar = (p) => (p === 'titel' ? `${jaren}/titel/${j}` : `${jaren}/${j}/${p}`), map = waar(id), hier = existsSync(map) ? readdirSync(map).filter((f) => f.endsWith('.png')) : [];
   kb[j] = hier.reduce((n, f) => n + statSync(`${map}/${f}`).size, 0) / 1024;
   const weg = uit[j]?.[id] ?? [];
   for (const w of weg) if (!plek.dingen.some((d) => d.id === w)) fouten.push(`${j}: uit.json noemt "${w}", dat ding is er niet`);
@@ -88,7 +88,7 @@ for (const j of JAREN) {
     for (const n of leeg) if (n !== 'water_beweegt') letOp.push(`${j}: plaat ${n} is nu leeg; is dat de bedoeling? (zet het ding anders in REGELS.uit)`);
   }
   if (kb[j] > 150) fouten.push(`${j}: ${kb[j].toFixed(0)} kB; het mag hoogstens 150 kB zijn`);
-  const maat = (p) => readdirSync(`${jaren}/${j}/${p}`).filter((f) => f.endsWith('.png')).reduce((m, f) => m + statSync(`${jaren}/${j}/${p}/${f}`).size, 0);
+  const maat = (p) => readdirSync(waar(p)).filter((f) => f.endsWith('.png')).reduce((m, f) => m + statSync(`${waar(p)}/${f}`).size, 0);
   const alles = Object.keys(index[j] ?? {}).reduce((n, p) => n + maat(p), 0) / 1048576;
   if (alles > 3) fouten.push(`${j}: alle plekken samen ${alles.toFixed(2)} MB; het mag hoogstens 3 MB zijn`);
 }

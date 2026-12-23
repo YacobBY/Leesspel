@@ -12,13 +12,16 @@ SPEL="$(cd "$HIER/../../spel" && pwd)"; GOED="$HIER/../../tmp/spel/verhaal-goed"
 python3 - "$SPEL/verhaal" <<'PY' || exit 1
 import json, os, sys
 map_ = sys.argv[1]; uit = []
+# Het jaargetijde van het dal op het beginscherm als dit verhaal gekozen is ("nacht": het is er dan ook nacht); wat hier niet staat is zomer.
+JAAR = {'aflevering2': {'jaar': 'herfst'}, 'aflevering3': {'jaar': 'winter'}, 'aflevering4': {'jaar': 'winter', 'nacht': True}, 'aflevering5': {'jaar': 'lente'}, 'proef2': {'jaar': 'herfst'}}
 for m in sorted(os.listdir(map_)):
     p = os.path.join(map_, m, 'aflevering.json')
     if not os.path.exists(p): continue
     try: d = json.load(open(p, encoding='utf-8'))
     except ValueError as e: sys.exit('FOUT: %s is geen goede JSON: %s' % (p, e))
     if d.get('id') != m: sys.exit('FOUT: %s heeft id %r; dat moet de naam van de map zijn' % (p, d.get('id')))
-    uit.append({k: d[k] for k in ('id', 'nummer', 'titel', 'motor', 'af') if k in d})      # zonder "af": true staat een aflevering niet tussen de verhalen, en niet in de gewone export
+    d = {**d, **JAAR.get(m, {})}
+    uit.append({k: d[k] for k in ('id', 'nummer', 'jaar', 'nacht', 'titel', 'motor', 'af') if k in d})      # zonder "af": true staat een aflevering niet tussen de verhalen, en niet in de gewone export
 tekst = json.dumps({'afleveringen': sorted(uit, key=lambda a: a['nummer'])}, ensure_ascii=False, indent=1) + '\n'
 doel = os.path.join(map_, 'index.json')
 if not os.path.exists(doel) or open(doel, encoding='utf-8').read() != tekst:

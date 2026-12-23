@@ -9,6 +9,7 @@
   {
    "id": "aflevering2",
    "nummer": 2,
+   "jaar": "herfst",
    "titel": "Wat zei je?",
    "motor": 2,
    "af": true
@@ -16,6 +17,7 @@
   {
    "id": "aflevering3",
    "nummer": 3,
+   "jaar": "winter",
    "titel": "Het sneeuwt binnen",
    "motor": 2,
    "af": true
@@ -23,12 +25,15 @@
   {
    "id": "aflevering4",
    "nummer": 4,
+   "jaar": "winter",
+   "nacht": true,
    "titel": "De zon komt later",
    "motor": 2
   },
   {
    "id": "aflevering5",
    "nummer": 5,
+   "jaar": "lente",
    "titel": "Het regent post",
    "motor": 2
   },
@@ -41,6 +46,7 @@
   {
    "id": "proef2",
    "nummer": 9,
+   "jaar": "herfst",
    "titel": "Het brood is boos",
    "motor": 2
   }

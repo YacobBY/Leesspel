@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmpqipnaac784"
-path="res://.godot/imported/heuvel.png-9a3a915d62e4cca66aa24391a5337ac6.ctex"
+uid="uid://dngkteoj2fcpb"
+path="res://.godot/imported/kies_groot.png-64628aca044d300722cf2c1c285847fc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://jaargetijden/winter/titel/heuvel.png"
-dest_files=["res://.godot/imported/heuvel.png-9a3a915d62e4cca66aa24391a5337ac6.ctex"]
+source_file="res://beeld/kies_groot.png"
+dest_files=["res://.godot/imported/kies_groot.png-64628aca044d300722cf2c1c285847fc.ctex"]
 
 [params]
 
