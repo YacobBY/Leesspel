@@ -97,7 +97,7 @@ function maten(map) {
     // van de titel naar de eerste plek, zoals een kind het doet
     const t0 = Date.now();
     let kiezen = 0;
-    if (verhaal !== 'aflevering1') await naarVerhaal(spel, verhaal, { lees: async (s) => (s.fase === 'tikken' ? spel.tik('zin1') : oor === 'nep' ? spel.lees(1) : spel.terug()) });
+    if (verhaal !== 'aflevering1') await naarVerhaal(spel, verhaal, { lees: async (s) => (s.fase === 'tikken' ? spel.tik('zin1') : oor === 'nep' ? spel.lees(1) : spel.alsGelezen(1)) });
     else {
     const eerst = (s) => s.blad === 'luister' || s.blad === 'kiesdier' || ((s.scherm === 'wereld' || s.scherm === 'intro') && !s.wisselt);
     let s1 = await spel.tikTot('speel', eerst, 20000, 'luister, kiesdier of de eerste plek');
@@ -112,7 +112,7 @@ function maten(map) {
       const s3 = await spel.tot((s) => s.blad === 'lezen' && ['luistert', 'klaar', 'tikken'].includes(s.fase), 20000, 'de naam van het verhaal');
       m.geheugen['na de film'] = await geheugen(spel); await kiek('naam');
       kiezen = Date.now();
-      if (s3.fase === 'tikken') await spel.tik('zin1'); else if (oor === 'nep') { await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); await spel.lees(1); } else await spel.terug();          // zonder opname van deze zin: de terugknop gaat door naar de markt
+      if (s3.fase === 'tikken') await spel.tik('zin1'); else if (oor === 'nep') { await spel.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); await spel.lees(1); } else await spel.alsGelezen(1);          // er is geen opname van deze zin
     }
     }
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt, 20000, 'de eerste plek');

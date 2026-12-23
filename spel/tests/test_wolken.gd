@@ -15,7 +15,7 @@ func _vorm() -> GDScript: return load("res://schermen/wolken/wolken.gd")
 
 func open(in_: Dictionary, g := {}, maat := Vector2i(360, 640)) -> void:
 	h = await hoofd(maat)
-	Oor.nu = "geen"
+	Oor.nu = "klaar"
 	PratendPortret.figuren = {"dommel": {"naam": "Soes", "plaat": "poes@dommel", "portret": "poes@dommel"}, "komma": {"naam": "Komma", "plaat": "muis@komma", "portret": "muis@komma", "volgt": true}}
 	await leg(in_, g)
 
@@ -47,7 +47,7 @@ func midden(naam: String) -> Vector2:
 	return Rect2(r[0], r[1], r[2], r[3]).get_center()
 
 func stap(z: Dictionary) -> void:
-	if z.has("lees"): b.strook.ronde.tik_zin(0)
+	if z.has("lees"): lees_zin(b.strook.ronde, 0)
 	elif z.has("tik"):
 		var p := midden(z["tik"])
 		vinger(p, true)
@@ -221,3 +221,15 @@ func test_weg_en_terug_en_een_kapotte_stand() -> void:
 		b.terug()
 		await beelden(2)
 	dicht()
+
+## De wens van Soes leest het kind zelf: een tik op een woord spelt het, ernaast zegt Soes hem nog eens, en geen van beide kiest een wolk.
+func test_een_woord_van_de_wens_spellen() -> void:
+	await open({"zaad": 3, "kies": 1})
+	await speel_tot(func() -> bool: return b.deel == "kies" and b.ballon.visible)
+	await beelden(3)
+	var p: Vector2 = b.ballon.zin().woord_vlak(1).get_center()
+	vinger(p, true)
+	vinger(p, false)
+	gelijk([Voorzeg.nu.woord if Voorzeg.nu != null else "", b.deel], [Voorzeg.kaal(str(b.ballon.tekst()).split(" ")[1]), "kies"], "gespeld, en er is niets gekozen")
+	Voorzeg.stop_nu()
+	ruim_op()

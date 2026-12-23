@@ -1,96 +1,224 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 class_name Voorzeg
 extends PanelContainer
-## Hulp bij een woord: het woord staat groot in stukjes boven de zin (vlie-ger-feest) en de stukjes lichten een voor een op.
-## Dit is het enige dat het spel nog verstaanbaar zegt: de opname "woord/<woord>", of anders een Nederlandse stem van het toestel zelf.
-## Is die er ook niet, dan helpen de stukjes nog steeds.
+## Hulp bij een woord: het staat groot boven de zin en wordt gespeld. Elke letter licht op terwijl zijn naam klinkt (haa - ee - tee), dan is het even stil, en
+## dan licht het hele woord op en klinkt het (het). Dit is het enige dat het spel nog verstaanbaar zegt: de opnames "letter/<letter>" en "woord/<woord>", of
+## anders een Nederlandse stem van het toestel zelf. Is die er ook niet, dan lichten de letters nog steeds op.
+##   Voorzeg.bij(doek, zin, 2)      het derde woord van een LeesZin; nog een keer hetzelfde woord: meteen het hele woord
+##   Voorzeg.nu                     wat er nu staat, of null: er is er hoogstens een        Voorzeg.stop_nu()   weg ermee
 
-const PER_STUK := 0.32
-const BLIJFT := 1.3
-const KLANKEN: Array[String] = ["aai", "ooi", "oei", "eeu", "ieu", "aa", "ee", "oo", "uu", "ie", "oe", "eu", "ui", "ei", "ij", "ou", "au", "a", "e", "i", "o", "u", "y",
-	"é", "è", "ë", "ï", "ö", "ü"]
-## Hiermee mag een stukje beginnen als er meer medeklinkers op een rij staan.
-const BEGIN: Array[String] = ["schr", "spr", "str", "spl", "sch", "bl", "br", "dr", "dw", "fl", "fr", "gl", "gr", "kl", "kn", "kr", "kw", "pl", "pr", "sl", "sm", "sn", "sp",
-	"st", "sj", "tj", "tr", "tw", "vl", "vr", "wr", "zw", "ch", "th", "ph"]
+const PER_LETTER := 0.5             ## s per letter
+const VLOT := 0.4                   ## ... bij een woord van meer dan LANG letters
+const LANG := 8
+const TOESTEL := 0.75               ## ... en als het toestel de letter zegt: dat duurt langer, en we horen niet wanneer het klaar is
+const RUST := 0.35                  ## na de laatste letter, voor het hele woord
+const BLIJFT := 1.1                 ## zo lang blijft het woord nog staan als het uit is
+const MAAT := 46                    ## van de letters; een lang woord wordt zoveel kleiner dat het past
+const MAAT_RUIM := 60               ## ... op een tablet
+const KLEINST := 14
+const MARGE := 14.0
+const GROEI := 1.22                 ## de letter die klinkt is zoveel groter
+const GOUD := Color("ffd45e")
+
+const NAMEN := {"a": "aa", "b": "bee", "c": "see", "d": "dee", "e": "ee", "f": "ef", "g": "gee", "h": "haa", "i": "ie", "j": "jee", "k": "kaa", "l": "el", "m": "em",
+	"n": "en", "o": "oo", "p": "pee", "q": "kuu", "r": "er", "s": "es", "t": "tee", "u": "uu", "v": "vee", "w": "wee", "x": "iks", "y": "griekse ij", "z": "zet", "ij": "ij"}
+const ZONDER_TEKEN := {"a": "áàâäãå", "c": "ç", "e": "éèêë", "i": "íìîï", "n": "ñ", "o": "óòôöõ", "u": "úùûü", "y": "ýÿ"}
+
+static var nu: Voorzeg:
+	get: return nu if is_instance_valid(nu) and not nu.is_queued_for_deletion() else null
+
+var zin: LeesZin                    ## het woord staat in deze zin; dan schuift het mee en licht het daar ook op
+var nr := -1
+var woord := ""
+var fase := "letters"               ## letters, rust, woord
+var bij_letter := -1                ## welke van `letters` nu klinkt
+var letters: Array = []             ## [["H", "h"], ["ij", "ij"], ["-", ""], ...]: wat er staat, en de naam van zijn opname ("" = dat zegt niemand)
+var _over := 0.0
+var _vlak := Rect2()
+var _tekst := ""
+var _beeld := _Letters.new()
 
 ## "Vlieger," -> "vlieger"
-static func kaal(woord: String) -> String:
+static func kaal(w: String) -> String:
 	var uit := ""
-	for t in woord.to_lower():
+	for t in w.to_lower():
 		if t.to_upper() != t.to_lower(): uit += t
 	return uit
 
-## In stukjes, met de leestekens eraf. Geen woordenboek: een vaste regel die voor gewone woorden klopt.
-static func stukjes(woord: String) -> PackedStringArray:
-	var schoon := woord
+## De letters van een woord zoals ze in de zin staan; ij is er een. Leestekens aan de buitenkant vallen weg, die erin (foto's) staan er, maar niemand zegt ze.
+static func spel(w: String) -> Array:
+	var schoon := w
 	while schoon != "" and kaal(schoon[0]) == "": schoon = schoon.substr(1)
 	while schoon != "" and kaal(schoon[-1]) == "": schoon = schoon.left(-1)
-	var l := schoon.to_lower()
-	var klank := []                       # [begin, eind] van elke klinkergroep
+	var uit := []
 	var i := 0
-	while i < l.length():
-		var n := 1
-		for k in KLANKEN:
-			if l.substr(i, k.length()) == k:
-				klank.append([i, i + k.length()])
-				n = k.length()
-				break
-		i += n
-	var uit := PackedStringArray()
-	var van := 0
-	for j in maxi(klank.size() - 1, 0):
-		var a: int = klank[j][1]
-		var b: int = klank[j + 1][0]
-		var midden := l.substr(a, b - a)
-		var knip := b
-		if midden.length() == 1 or midden in ["ch", "sj", "th", "ph"]: knip = a
-		elif midden.length() > 1:
-			knip = b - 1
-			for s in BEGIN:
-				if midden.length() > s.length() and midden.ends_with(s) and s.length() > b - knip: knip = b - s.length()
-		uit.append(schoon.substr(van, knip - van))
-		van = knip
-	uit.append(schoon.substr(van))
+	while i < schoon.length():
+		var twee := schoon.substr(i, 2)
+		if twee.to_lower() == "ij":
+			uit.append([twee, "ij"])
+			i += 2
+			continue
+		var t := schoon[i].to_lower()
+		for k: String in ZONDER_TEKEN: if ZONDER_TEKEN[k].contains(t): t = k
+		uit.append([schoon[i], t if NAMEN.has(t) else ""])
+		i += 1
 	return uit
 
-## Zet het woord boven `vlak` (in het scherm) en ruimt zichzelf op.
-static func toon(ouder: Control, woord: String, vlak: Rect2) -> Voorzeg:
-	var v := Voorzeg.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_theme_stylebox_override("panel", PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2(14, 6), 3))
-	var rij := HBoxContainer.new()
-	rij.add_theme_constant_override("separation", 0)
-	rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	v.add_child(rij)
-	var delen: Array[Label] = []
-	var st := stukjes(woord)
-	for i in st.size():
-		var l := Label.new()
-		l.text = st[i]
-		l.add_theme_font_size_override("font_size", 34)
-		if i > 0:
-			var punt := Label.new()
-			punt.text = "·"
-			punt.add_theme_font_size_override("font_size", 34)
-			punt.add_theme_color_override("font_color", Color(Stijl.RAND, 0.6))
-			rij.add_child(punt)
-		rij.add_child(l)
-		delen.append(l)
+## Woord `nr` van een zin, in `ouder` (het hele scherm).
+static func bij(ouder: Control, zin_: LeesZin, nr_: int) -> Voorzeg:
+	var v := nu
+	if v != null and v.zin == zin_ and v.nr == nr_:
+		v.meteen()
+		return v
+	stop_nu()
+	v = Voorzeg.new()
+	v.zin = zin_
+	v.nr = nr_
+	v._tekst = zin_.zin
+	v._zet(zin_.zin.split(" ")[nr_])
 	ouder.add_child(v)
-	v.reset_size()
-	var m := v.get_combined_minimum_size()
-	v.position = Vector2(clampf(vlak.get_center().x - m.x * 0.5, 6.0, maxf(6.0, ouder.size.x - m.x - 6.0)), maxf(6.0, vlak.position.y - m.y - 8.0))
-	klink(kaal(woord))
-	v._speel(delen)
+	v._volg()
+	zin_.gloei = nr_
+	v.tree_exiting.connect(func() -> void: if is_instance_valid(zin_) and zin_.gloei == nr_: zin_.gloei = -1)
+	nu = v
+	v._volgende()
 	return v
 
-## Terwijl het oor luistert is het spel stil; wie dit roept zet het oor dus eerst even uit.
-static func klink(w: String) -> void:
-	if not Geluid.stem("woord/" + w): Brug.stuur("zeg", {"tekst": w})
+static func stop_nu() -> void:
+	if nu == null: return
+	nu._stil()
+	nu.queue_free()
 
-func _speel(delen: Array[Label]) -> void:
-	for l in delen:
-		l.add_theme_color_override("font_color", Stijl.GELEZEN)
-		await get_tree().create_timer(PER_STUK).timeout
-	await get_tree().create_timer(BLIJFT).timeout
-	queue_free()
+func _init() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_theme_stylebox_override("panel", PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2(MARGE, 7), 3))
+	_beeld.van = self
+	add_child(_beeld)
+
+func _zet(w: String) -> void:
+	woord = kaal(w)
+	letters = spel(w)
+	if letters.is_empty():                   # een getal: dat zegt het toestel in een keer
+		letters = [[w, ""]]
+		woord = w
+
+## Boven het woord, en binnen het scherm; is daar geen plaats (een ballon bovenin), dan eronder: het woord zelf blijft te zien. Staat er intussen een andere zin, dan is dit klaar.
+func _volg() -> void:
+	if not is_instance_valid(zin) or zin.zin != _tekst or not zin.is_visible_in_tree():
+		_stil()
+		queue_free()
+		return
+	var ouder := get_parent() as Control
+	_vlak = zin.woord_vlak(nr)
+	_vlak.position -= ouder.global_position
+	_beeld.pas(ouder.size.x - 12.0 - 2.0 * MARGE, MAAT_RUIM if ouder.size.x >= 480.0 else MAAT)
+	reset_size()
+	var m := size
+	var y := _vlak.position.y - m.y - 8.0
+	if y < 6.0: y = _vlak.end.y + 8.0 if _vlak.end.y + 8.0 + m.y <= ouder.size.y - 6.0 else 6.0
+	position = Vector2(clampf(_vlak.get_center().x - m.x * 0.5, 6.0, maxf(6.0, ouder.size.x - m.x - 6.0)), y).round()
+
+func _volgende() -> void:
+	bij_letter += 1
+	while bij_letter < letters.size() and letters[bij_letter][1] == "": bij_letter += 1
+	if bij_letter >= letters.size():
+		if fase == "letters" and letters.any(func(l: Array) -> bool: return l[1] != ""):
+			fase = "rust"
+			_over = RUST
+		else: _heel()
+	else:
+		var naam: String = letters[bij_letter][1]
+		_over = maxf(VLOT if letters.size() > LANG else PER_LETTER, Geluid.stem_duur()) if klink("letter/" + naam, NAMEN[naam]) else TOESTEL
+	_beeld.queue_redraw()
+
+func _heel() -> void:
+	fase = "woord"
+	bij_letter = letters.size()
+	_over = (Geluid.stem_duur() if klink("woord/" + woord, woord) else TOESTEL) + BLIJFT
+	_beeld.hup = 0.0
+
+## Nog een tik: niet verder spellen, meteen het hele woord.
+func meteen() -> void:
+	_heel()
+	_beeld.queue_redraw()
+
+func _stil() -> void:
+	if Geluid.stem_id().begins_with("letter/") or Geluid.stem_id().begins_with("woord/"): Geluid.zwijg()
+
+## Speelt een opname, of vraagt het aan het toestel; false = dat laatste. Er is een stem in het spel, dus er klinken er nooit twee door elkaar. Terwijl het oor
+## luistert is het spel stil; wie dit roept zet het oor dus eerst even uit.
+static func klink(id: String, tekst: String) -> bool:
+	var is_er := Geluid.stem(id)
+	if OS.is_debug_build(): print("[proef] voorzeg %s %s" % [id, "opname" if is_er else "toestel"])
+	if not is_er: Brug.stuur("zeg", {"tekst": tekst})
+	return is_er
+
+func _process(delta: float) -> void:
+	if is_queued_for_deletion(): return
+	_over -= minf(delta, 0.1)                # een hapering slaat geen letter over
+	if _over <= 0.0:
+		match fase:
+			"letters": _volgende()
+			"rust": _heel()
+			_:
+				queue_free()
+				return
+	_volg()
+
+func stand() -> Dictionary:
+	return {"woord": woord, "fase": fase, "letter": letters[bij_letter][1] if bij_letter < letters.size() else ""}
+
+## De letters naast elkaar. Wat geweest is blijft gekleurd; die nu klinkt staat groter op een gouden blokje.
+class _Letters extends Control:
+	var van: Voorzeg
+	var maat := 0
+	var hup := 1.0                           ## 0 tot 1: het hele woord springt even op
+	var _x: Array[float] = []                ## het midden van elke letter
+	var _b: Array[float] = []
+
+	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## De grootste letters waarmee het woord in `breed` past.
+	func pas(breed: float, grootst: int) -> void:
+		var m := grootst
+		while m > Voorzeg.KLEINST and _meet(m) > breed: m -= 1
+		if m != maat:
+			maat = m
+			queue_redraw()
+		custom_minimum_size = Vector2(ceilf(_meet(m)), ceilf(Stijl.LEES.get_height(m)))
+
+	func _meet(m: int) -> float:
+		_x.clear()
+		_b.clear()
+		var x := m * 0.12                    # aan de kanten plaats voor het blokje
+		for l: Array in van.letters:
+			var b := Stijl.LEES.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, m).x
+			_x.append(x + b * 0.5)
+			_b.append(b)
+			x += b + m * 0.09
+		return x + m * 0.03
+
+	func _process(delta: float) -> void:
+		if hup >= 1.0: return
+		hup = minf(1.0, hup + delta * 4.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		var heel := van.fase == "woord"
+		var ci := get_canvas_item()
+		var op := -5.0 * PixelVak.PX * sin(hup * PI) if heel and not Hoofd.rust else 0.0
+		if heel: PixelVak._vorm(ci, Rect2(Vector2(-6.0, 1.0), size + Vector2(12.0, -2.0)), Voorzeg.GOUD, 3)
+		var ruimte := 0.0                    # de letter die klinkt is breder: wat ernaast staat gaat even opzij
+		if not heel and van.bij_letter < van.letters.size():
+			var j := van.bij_letter
+			var b := maxf(_b[j] * Voorzeg.GROEI + maat * 0.16, maat * 0.46)
+			ruimte = minf((b - _b[j]) * 0.5 - maat * 0.03, Voorzeg.MARGE - 5.0)
+			PixelVak._vorm(ci, Rect2(_x[j] - b * 0.5, -3.0, b, size.y + 6.0), Voorzeg.GOUD, 2)
+		for i in van.letters.size():
+			var nu_ := i == van.bij_letter
+			var m := roundi(maat * Voorzeg.GROEI) if nu_ else maat
+			var t: String = van.letters[i][0]
+			var br := Stijl.LEES.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, m).x
+			var y := (size.y - Stijl.LEES.get_height(m)) * 0.5 + Stijl.LEES.get_ascent(m)
+			var x := _x[i] + (0.0 if nu_ else -ruimte if i < van.bij_letter else ruimte)
+			draw_string(Stijl.LEES, Vector2(x - br * 0.5, y + op), t, HORIZONTAL_ALIGNMENT_LEFT, -1, m, Stijl.GELEZEN if heel or i < van.bij_letter else Stijl.INKT)

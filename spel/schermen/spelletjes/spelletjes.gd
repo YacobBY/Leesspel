@@ -144,6 +144,7 @@ func _start(s: Dictionary) -> void:
 	if _bezig: return
 	_bezig = true
 	LeesRonde.gezegd = {}
+	Pakket.zorg(["woorden-aflevering1"], Callable(), true)      # de letters en de losse woorden: ook hier wordt een woord gespeld
 	Oor.probeer()                                           # deed het oor of de microfoon het eerst niet: nu misschien wel
 	if Oor.moet_vragen() and not (await Hoofd.nu.vraag("luister")).has("hoort"):
 		_bezig = false

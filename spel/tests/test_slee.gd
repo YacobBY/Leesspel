@@ -25,7 +25,7 @@ func st() -> Dictionary: return h.stand()
 
 func open(id: String, meer := {}, maat := Vector2i(360, 640)) -> Node:
 	h = await hoofd(maat)
-	Oor.nu = "geen"
+	Oor.nu = "klaar"
 	PratendPortret.figuren = JSON.parse_string(FileAccess.get_file_as_string(VERHAAL))["figuren"]
 	uit = []
 	bewaard = []
@@ -53,7 +53,7 @@ func tik(naam: String) -> void:
 
 func stap(b: Node, z: Dictionary) -> void:
 	if z.has("tik"): tik(z["tik"])
-	elif z.has("lees"): b.get("strook").ronde.tik_zin(int(z["lees"]) - 1)
+	elif z.has("lees"): lees_zin(b.get("strook").ronde, int(z["lees"]) - 1)
 	await beelden(2)
 
 ## Speelt tot het uit is. `kies(b)` = welk kaartje; leeg = wat zet() zegt. false = hij blijft hangen.
@@ -261,7 +261,7 @@ func test_in_het_verhaal() -> void:
 		for vlag: String in q[0]: Staat.zet(vlag, true)
 		uit = []
 		bewaard = []
-		Oor.nu = "geen"
+		Oor.nu = "klaar"
 		var g: Dictionary = afl.call("spel", "slee_los")
 		PratendPortret.figuren = afl.get("gegevens")["figuren"]
 		var b := h.leg_op("slee", {"id": "slee_los", "in": g["in"], "vrij": g["vrij"], "hints": g["hints"], "speler": "poes@speler", "maatje": "muis@komma"})
@@ -276,14 +276,19 @@ func test_in_het_verhaal() -> void:
 		v.free()
 		ruim_op()
 
-func test_een_bord_aantikken_is_ook_kiezen() -> void:
-	var b := await open("slee_los")
-	await speel(b, Callable(), func() -> bool: return st()["spel"]["zet"].has("lees"))
-	await beelden(2)
-	tik("bord2")
-	await beelden(3)
-	gelijk(b.get("weg"), ["den"], "het bord zelf is ook een knop")
-	ruim_op()
+## Het bord wil gelezen worden: een tik erop kiest niets. Alleen als er getikt mag worden is het een knop.
+func test_een_bord_aantikken() -> void:
+	for mag: bool in [false, true]:
+		tikken_mag = mag
+		Staat.stel_in("liever_tikken", mag)
+		var b := await open("slee_los")
+		await speel(b, Callable(), func() -> bool: return st()["spel"]["zet"].has("lees"))
+		await beelden(2)
+		tik("bord2")
+		await beelden(3)
+		gelijk(b.get("weg"), ["den"] if mag else [], "tikken mag: %s" % mag)
+		Staat.stel_in("liever_tikken", false)
+		ruim_op()
 
 ## Op de lange slee roept er na een hop iemand iets, onder de slee met de punt naar wie het roept, binnen het scherm, en niemand hoeft ervoor te stoppen.
 func test_de_lange_slee_roept_onderweg() -> void:

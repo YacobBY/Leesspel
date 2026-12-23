@@ -22,7 +22,8 @@ lijst() { rm -f "$WERK/te_doen.json"; for AFL in "${A[@]}"; do python3 regels.py
 over() { python3 -c "import json;print(len(json.load(open('$WERK/te_doen.json'))))"; }
 stuk() {
   if [ -z "$VER" ]; then hier maak.py --stuk "$STUK"; return; fi
-  ./ver.sh breng "$WERK/te_doen.json"; ssh "$M" "rm -f $D/log/leesspel-stemmen.log $D/log/leesspel-stemmen-b.log"
+  ./ver.sh breng "$WERK/te_doen.json"; rsync -a --include='*.ogg' --exclude='*' "$WORTEL/spel/verhaal/aflevering1/stemmen/woord/" "$M:$D/werk/rijm/"      # rijmwoorden voor de letternamen
+  ssh "$M" "rm -f $D/log/leesspel-stemmen.log $D/log/leesspel-stemmen-b.log"
   ./ver.sh start leesspel-stemmen maak.py --deel 0/2 --stuk "$STUK"; ./ver.sh start leesspel-stemmen-b maak.py --deel 1/2 --stuk "$STUK"
   wacht leesspel-stemmen leesspel-stemmen-b; ssh "$M" "grep -hE '^  |^deel|zinnen in|Error' $D/log/leesspel-stemmen.log $D/log/leesspel-stemmen-b.log" || true
   ./ver.sh haal uit/ "$WERK/uit/"

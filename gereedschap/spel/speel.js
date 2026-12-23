@@ -8,7 +8,8 @@
 //   lees 2 0.3               het kind leest zin 2 voor en het oor verstaat 30 % (standaard: zin 1, alles). Tikt zelf eerst op "Lees voor"
 //   mee 0.6                  het kind leest de ballon van het dier hardop mee; het oor verstaat 60 %
 //   stil                     het kind zegt niets (tikt ook zelf eerst op "Lees voor")
-//   houd <naam>              een vinger die blijft liggen, ook op een woord in de ballon: houd woord0_3
+//   woord1_2                 een tik op het tweede woord van kaartje 1: het wordt gespeld (woord0_<nr> = in de ballon)
+//   houd <naam>              een vinger die blijft liggen
 //   beurt                    tikt op Verder tot het kind aan de beurt is
 //   begin hond               van de titel tot de eerste zin op de markt: dat dier, film overslaan, de naam lezen
 //   tot blad=lezen           wacht tot de stand dit zegt, ook met een punt: tot oor.nu=klaar      tot blad=  (geen blad)
@@ -19,7 +20,7 @@
 //   veeg 300 200 60 200      een vinger schuift van x y naar x y (css-pixels)
 //   wacht 500 | terug (terugknop van de telefoon) | appweg (de app even weg en terug; `weg` ook, als er geen knop `weg` staat) | herlaad | netweg (geen internet meer) | foto naam
 //   js <code>                voer JavaScript uit in de pagina
-// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|ipad|laptop|liggend    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen    --wav BESTAND (bij --oor echt)
+// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|ipad|laptop|liggend    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen (geen: alles met tikken, alleen in een debug-export)    --wav BESTAND (bij --oor echt)
 //          --map EXPORTMAP   --url URL   --uit FOTOMAP   --vraag "rust=1&stil=1"   --opslag BESTAND.json (begin midden in het verhaal)
 //          --cpu 4 (trager)  --rem 1100000 (een lijn van 9 Mbit/s)  --geenmic (de browser weigert de microfoon)   --alleen-eind (een foto)   --praat (alle consoleregels)
 // Laatste regel: SPEEL GOED of SPEEL FOUT: <reden>. Ook een fout in de console is fout.

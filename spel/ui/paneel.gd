@@ -75,6 +75,7 @@ var _doel := Control.new()
 var _kijk := Button.new()
 var _molen := Molentje.new()
 var _zeg := Zegvak.new()
+var _woord := -1                   ## de vinger ligt op dit woord van de ballon
 var _lampje := Lampje.new()
 var _zweef := TextureRect.new()    ## wat er aan je vinger hangt
 var _boven: Array[Button] = []
@@ -538,9 +539,27 @@ func stand() -> Dictionary:
 	return {"rammelt": _rammelt, "hand": hand, "paneel": _zeg.tekst, "wipt": _wip, "molentje": molentje_draait()}
 
 func _input(e: InputEvent) -> void:
+	_spel_woord(e)
 	if not _blijft and _is_tik(e) and is_visible_in_tree() and Hoofd.nu.blad() == null: _tekst_tot = minf(_tekst_tot, _tekst_uit)
 
+## Een tik op een woord in de ballon van het maatje spelt het, net als in een gesprek, wat er ook achter ligt. De ballon blijft zolang staan. Kon het kind hem al
+## uitlezen, dan gaat hij daarna weg: wat erachter ligt (een pijl, een dier) is zo nooit lang bedekt. Naast de woorden is een tik voor de wereld.
+func _spel_woord(e: InputEvent) -> void:
+	if not e is InputEventMouseButton or e.button_index != MOUSE_BUTTON_LEFT: return
+	var n := _zeg.woord_op(e.position) if is_visible_in_tree() and Hoofd.nu.blad() == null else -1
+	if e.pressed: _woord = n
+	if _woord < 0: return
+	get_viewport().set_input_as_handled()
+	if e.pressed: return
+	if n == _woord:
+		Geluid.zwijg()                                       # het maatje is uitgepraat
+		LeesRonde.zeg_woord(self, _zeg.zin, n)
+	_woord = -1
+
 func _process(delta: float) -> void:
+	if Voorzeg.nu != null and Voorzeg.nu.zin == _zeg.zin:
+		_tekst_tot += delta
+		_tekst_uit += delta
 	_tijd += delta
 	_knik = maxf(0.0, _knik - delta)
 	if _tijd > _tekst_tot and not Hoofd.rust: _rust_tekst()
@@ -742,6 +761,15 @@ class Zegvak extends Control:
 	var _onder := 0.0
 	var _h := 0.0
 	var _hangt := false                  ## `onder` is de bovenkant, en het staat in het midden van `breed`
+	var zin := LeesZin.new()             ## wat het maatje zegt; de naam op een kaartje tekenen we zelf
+
+	func _init() -> void:
+		add_child(zin)
+		zin.add_to_group("woorden")
+
+	## Het woord van de ballon onder dit punt op het scherm, of -1.
+	func woord_op(punt: Vector2) -> int:
+		return zin.woord_op(punt - zin.global_position) if zin.is_visible_in_tree() and get_global_rect().has_point(punt) else -1
 
 	func zet_plek(x: float, breed: float, onder: float, hangt := false) -> void:
 		_hangt = hangt
@@ -770,6 +798,18 @@ class Zegvak extends Control:
 		var maat := Stijl.MAAT_DIER
 		_in = Vector2(16.0, 7.0) if _ballon else Vector2(28.0, 6.0)
 		var naast := _naast()
+		zin.visible = _ballon
+		if _ballon:
+			if zin.zin != tekst: zin.zet(tekst, maat)
+			var vol := minf(_breed, LeesZin.breedte(tekst, maat) + 1.0 + _in.x + 12.0 + naast)
+			var hoog := LeesZin.hoogte(tekst, maat, vol - _in.x - 12.0 - naast)
+			_h = maxf(44.0 if naast == 0.0 else 56.0, hoog + _in.y * 2.0)
+			size = Vector2(vol, _h)
+			position = Vector2(_x, _onder - _h)
+			zin.position = Vector2(_in.x, roundf((_h - hoog) * 0.5) - 1.0)
+			zin.size = Vector2(vol - _in.x - 12.0 - naast, hoog)
+			queue_redraw()
+			return
 		var b := minf(_breed, ceilf(Stijl.LEES.get_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x) + _in.x + 15.0 + naast)
 		_h = maxf(44.0 if naast == 0.0 else 56.0, ceilf(Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, b - _in.x - 12.0 - naast, maat).y) + _in.y * 2.0)
 		size = Vector2(b, _h)
@@ -796,6 +836,7 @@ class Zegvak extends Control:
 			for q: Rect2 in [Rect2(-2, -2, 4, 4)]: draw_rect(Rect2(g + q.position * PX, q.size * PX), Stijl.RAND)
 			draw_rect(Rect2(g - Vector2(PX, PX), Vector2(2, 2) * PX), DOEK_DONKER)
 			for i in 10: draw_rect(Rect2(g + Vector2(-2.0 - i, roundf(i * i * 0.06)) * PX, Vector2(PX, 2.0 * PX)), DOEK_DONKER.lerp(Stijl.RAND, 0.35))
+		if _ballon: return
 		var h := Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, size.x - _in.x - 12.0 - _naast(), Stijl.MAAT_DIER).y
 		draw_multiline_string(Stijl.LEES, Vector2(_in.x, (_h - h) * 0.5 + Stijl.LEES.get_ascent(Stijl.MAAT_DIER) - 1.0), tekst, HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - _in.x - 12.0 - _naast(), Stijl.MAAT_DIER, -1, Stijl.INKT)
@@ -842,7 +883,7 @@ class Molentje extends Control:
 				draw_colored_polygon(PackedVector2Array([Vector2(28, 24), p.call(0.0, 23.0), p.call(0.7, 14.0)]), Stijl.ROZE if i % 2 == 0 else Stijl.GEEL)
 		for n in _noten: Paneel.teken(self, "deeltje/noot#%d" % mini(2, int(n.z / 0.4)), Vector2(n.x, n.y), Color(1, 1, 1, clampf((1.2 - n.z) * 3.0, 0.0, 1.0)))
 
-## Kan het oor luisteren? Een oor, een handje als er getikt wordt, of een draaiend rondje tijdens het laden.
+## Kan het oor luisteren? Een oor, een bleek oor met een vraagteken als het niet gaat (een handje als er getikt mag worden), of een draaiend rondje tijdens het laden.
 class Lampje extends Control:
 	var _tijd := 0.0
 	var _was := ""
@@ -854,12 +895,12 @@ class Lampje extends Control:
 			_was = nu
 			queue_redraw()
 
-	## "oor", "hand" of "laadt"
+	## "oor", "doof", "hand" of "laadt"
 	func wat() -> String:
 		return _wat().get_slice("#", 0)
 
 	func _wat() -> String:
-		if Oor.nu == "geen" or Oor.liever_tikken(): return "hand"
+		if Oor.nu == "geen" or Oor.liever_tikken(): return "hand" if Oor.tikken_mag else "doof"
 		return "laadt#%d" % (int(_tijd * 6.0) % 4) if Oor.nu in ["laadt", "uit"] else "oor"
 
 	func _draw() -> void:
@@ -868,6 +909,10 @@ class Lampje extends Control:
 		PixelVak._vorm(ci, rond, Color(Stijl.RAND, 0.8), 5)
 		PixelVak._vorm(ci, rond.grow(-PX), Stijl.PAPIER, 4)
 		var w := _wat()
+		if w == "doof":
+			Paneel.teken(self, "klein/oor", rond.get_center(), Color(1, 1, 1, 0.35))
+			draw_string(Stijl.KNOP, Vector2(rond.position.x, rond.get_center().y + 8.0), "?", HORIZONTAL_ALIGNMENT_CENTER, rond.size.x, 22, Stijl.INKT)
+			return
 		if Paneel.teken(self, "klein/" + w, rond.get_center()): return
 		if w.begins_with("laadt"):
 			for i in 4: draw_rect(Rect2(rond.get_center() + Vector2.from_angle(TAU * i / 4.0) * 7.0 - Vector2(2, 2), Vector2(4, 4)), Color(Stijl.RAND, 1.0 if i == int(w.right(1)) else 0.3))

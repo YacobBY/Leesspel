@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Een beurt: het kind leest een van de zinnen voor. Hier staat wat er kleurt, wanneer het kind klaar is en welke zin het was.
 // Geen browser, geen klok: de tijd is het geluid dat binnenkwam. Daarom is dit in node te toetsen (proef/los.mjs).
-import { LID, woorden, plekken, volg, deel, genoeg, kies } from './volg.js';
+const { LID, woorden, plekken, volg, deel, genoeg, kies } = await import(`./volg.js${new URL(import.meta.url).search}`);      // zie oor.js
 
 export const HZ = 16000;
 

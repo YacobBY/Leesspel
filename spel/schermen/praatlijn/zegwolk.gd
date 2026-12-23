@@ -7,8 +7,7 @@ extends Ballon
 class Woorden extends LeesZin:
 	var anders: Array[bool] = []
 	var _wt := 0.0
-	func _ready() -> void:
-		set_process(anders.has(true) and not Hoofd.rust)
+	func _beweegt() -> bool: return anders.has(true) and not Hoofd.rust
 	func _process(delta: float) -> void:
 		super(delta)
 		_wt += delta
@@ -19,7 +18,6 @@ class Woorden extends LeesZin:
 			w.rotation = sin(_wt * 7.0 + i) * 0.045
 		queue_redraw()
 	func _draw() -> void:
-		super()
 		var i := 0
 		while i < mini(get_child_count(), anders.size()):       # woorden naast elkaar delen een vlak
 			if not anders[i]:
@@ -31,6 +29,7 @@ class Woorden extends LeesZin:
 				r = r.merge(Rect2(get_child(i).position, get_child(i).size))
 			PixelVak._vorm(get_canvas_item(), r.grow_individual(5, 0, 5, 0), Stijl.GEEL, 3)
 			i += 1
+		super()                                               # het woord dat gespeld wordt licht ook op het gele vlak op
 
 const RAND := 28.0                      ## links en rechts samen, binnen de ballon
 var zin := Woorden.new()
@@ -43,6 +42,7 @@ static func maak_wolk(tekst_: String, anders: Array[bool], weg: String, breed: f
 	b.add_child(b.zin)
 	b.zin.zet(tekst_, Stijl.MAAT_DIER)
 	b.zin.anders = anders
+	b.zin.tikbaar = true
 	var lang := 0.0
 	for w in tekst_.split(" "): lang += ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.MAAT_DIER).x) + LeesZin.tussen(Stijl.MAAT_DIER)
 	var ruim := minf(breed, lang + RAND + 2.0)

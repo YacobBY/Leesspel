@@ -278,9 +278,12 @@ func _gui_input(e: InputEvent) -> void:
 		if n >= 0: _druk.merge({"zin": ballon.zin(), "nr": n}, true)
 	elif not _druk.is_empty():
 		var i: int = _druk["wolk"]
+		var zin: LeesZin = _druk["zin"] if i < 0 else null
+		var nr: int = _druk["nr"]
 		var in_ballon := ballon.visible and Rect2(ballon.position, ballon.size).has_point(_druk["plek"])
 		_druk = {}
 		if i >= 0 and _vak(i).has_point(e.position): _gekozen.emit(i)
+		elif in_ballon and zin != null: LeesRonde.zeg_woord(self, zin, nr)
 		elif in_ballon: ballon.spreek(ballon.tekst(), Regels.wens(_opgaven[_nr][0])[0])
 		elif i < 0: lucht.tik(e.position / lucht.maat)
 

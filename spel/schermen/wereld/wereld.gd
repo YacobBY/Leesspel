@@ -1717,12 +1717,12 @@ func _terug(d: Dictionary) -> void:
 			s.self_modulate.a = 0.0
 			create_tween().tween_property(s, "self_modulate:a", 1.0, 0.3)
 
-## Een ballonnetje bij een vlak op het beeld (kunstpixels). Gaat vanzelf weg, als ook een rustige lezer het uit heeft.
+## Een ballonnetje bij een vlak op het beeld (kunstpixels). Gaat vanzelf weg, als ook een rustige lezer het uit heeft. Een tik op een woord spelt het.
 func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	if _ballon != null: _ballon.queue_free()
-	var b := Ballon.maak(tekst, 0.5, false)
+	var b := Ballon.maak(tekst, 0.5, false, true)
 	_ballon = b
-	var breed := minf(size.x - 24.0, Stijl.LEES.get_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.MAAT_DIER).x + 36.0)
+	var breed := minf(size.x - 24.0, LeesZin.breedte(tekst, Stijl.MAAT_DIER) + 36.0)
 	b.custom_minimum_size.x = breed
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.add_child(b)
@@ -1732,10 +1732,10 @@ func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	b.position = Vector2(clampf(midden - breed * 0.5, 12.0, size.x - 12.0 - breed), 0.0)
 	b.punt = clampf((midden - b.position.x) / breed, 0.08, 0.92)
 	Geluid.stem(stem)
-	# Een label met afbreken weet zijn hoogte pas een paar beelden later. Op beelden wachten, niet op tijd: na een traag beeld is 20 ms om voor er iets getekend is,
+	# Woorden die over regels lopen weten hun hoogte pas een paar beelden later. Op beelden wachten, niet op tijd: na een traag beeld is 20 ms om voor er iets getekend is,
 	# en dan is de ballon leeg en een half scherm hoog.
 	if not Hoofd.rust: b.modulate.a = 0.0
-	var hoogst := Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, breed - 44.0, Stijl.MAAT_DIER).y + 48.0
+	var hoogst := LeesZin.hoogte(tekst, Stijl.MAAT_DIER, breed - 32.0) + 24.0
 	for i in 12:
 		await get_tree().process_frame
 		if not is_instance_valid(b) or not is_inside_tree(): return
@@ -1751,6 +1751,10 @@ func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	b.position.y = r.end.y + 12.0 if b.boven else top
 	b.modulate.a = 1.0
 	if not await _wacht(1500.0 + 1000.0 * tekst.split(" ").size()) or not is_instance_valid(b): return
+	while b.woorden.wordt_gespeld():                      # een woord klinkt altijd helemaal, en daarna mag het kind de zin nog eens lezen
+		await get_tree().process_frame
+		if not is_instance_valid(b) or not is_inside_tree(): return
+		if not b.woorden.wordt_gespeld() and not await _wacht(2500.0) or not is_instance_valid(b): return
 	b.queue_free()
 	if _ballon == b: _ballon = null
 

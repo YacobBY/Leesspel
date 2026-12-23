@@ -61,6 +61,7 @@ func _blad(h: Hoofd, g: Dictionary) -> Scherm:
 const DONKER := {"soort": "donker", "titel": "", "wie": "komma", "regels": [["d1", "Het is hier erg donker."], ["d2", "Ik ben niet bang, zei de muis."]]}
 
 func test_twaalf_woorden_twaalf_tikken() -> void:
+	tikken_mag = true
 	var h := await hoofd()
 	Oor.nu = "geen"
 	var b := _blad(h, DONKER)

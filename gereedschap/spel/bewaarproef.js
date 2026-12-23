@@ -43,12 +43,13 @@ class Raam {
       if (r && r[3] > 40 && r[1] + r[3] < hoog - 2) {
         await wacht(120);
         const t = (await this.stand())?.knoppen[id];
-        if (t && Math.abs(t[1] - r[1]) < 1) { const [x, y] = raakpunt({ [id]: t }, id); await this.page.touchscreen.tap(x, y); await wacht(200); return; }
+        if (t && Math.abs(t[1] - r[1]) < 1) { const [x, y] = raakpunt({ knoppen: { [id]: t } }, id); await this.page.touchscreen.tap(x, y); await wacht(200); return; }
       } else if (i > 2) { await this.page.mouse.move(this.page.viewportSize().width / 2, hoog / 2); await this.page.mouse.wheel(0, 90); }
       await wacht(120);
     }
     throw new Error(`"${id}" is niet te tikken; wel: ${Object.keys((await this.stand())?.knoppen || {})}`);
   }
+  async lees(n = 1) { await this.tot((s) => s.oor.nu === 'luistert', 8000, 'het oor luistert'); await this.page.evaluate((w) => window.nepOor.lees(w), n); }
   async terug() { await this.page.evaluate(() => history.back()); await wacht(300); }
   async typ(naam) { await this.tot((s) => s.blad === 'naam'); await wacht(500); for (const l of naam) await this.tik('letter_' + l); await this.tik('klaar'); }
   async foto(naam) { if (uit) { await wacht(400); await this.page.screenshot({ path: path.join(uit, `${browser}-${String(++nr).padStart(2, '0')}-${naam}.png`) }); } }
@@ -101,7 +102,7 @@ const geenMenu = (page) => page.evaluate(() => {
 });
 
 const toestel = browser === 'webkit' ? 'laptop' : 'telefoon';          // de WebKit van een telefoon kent geen rolwiel, en daar schuift deze proef mee
-const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { proef: 1, rust: 1, stil: 1 }, ...o });
+const begin = (o = {}) => start({ map, browser, toestel, oor: 'nep', vraag: { proef: 1, rust: 1, stil: 1 }, ...o });
 
 (async () => {
   fs.mkdirSync(klad, { recursive: true }); process.on('exit', () => fs.rmSync(klad, { recursive: true, force: true })); if (uit) fs.mkdirSync(uit, { recursive: true });
@@ -237,10 +238,10 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { p
   await r.titel(); await r.herlaad(); l = await r.lijst(); zeg(l.length === 5 && l.some((x) => /^Vos \d$/.test(x.naam)), 'wat een oud raam nog opschreef komt erbij', JSON.stringify(l));
   await r.herlaad(); l = await r.lijst(); zeg(l.length === 5, 'een keer');
   // ---- een dubbele tik gooit niets weg, ook de bak niet
-  const weg = l.find((x) => !x.nu).id, snel = async (id, n) => { const [x, y] = raakpunt((await r.stand()).knoppen, id); for (let i = 0; i < n; i++) { await spel.page.touchscreen.tap(x, y); await wacht(150); } };
+  const weg = l.find((x) => !x.nu).id, snel = async (id, n) => { const [x, y] = raakpunt(await r.stand(), id); for (let i = 0; i < n; i++) { await spel.page.touchscreen.tap(x, y); await wacht(150); } };
   await r.tik('meer_' + weg); await wacht(300); await snel('weg_spel', 5); zeg((await r.stand()).spellen.length === 5, 'vijf snelle tikken op "Gooi weg" gooien niets weg');
   await wacht(900); await r.tik('weg_ja'); await r.tot((q) => q.spellen?.length === 4);
-  await r.titel(); await r.tik('ouder'); await r.tik('bak_leeg'); await wacht(100); const [x9, y9] = raakpunt((await r.stand()).knoppen, 'bak_leeg_ja'); await spel.page.touchscreen.tap(x9, y9); await wacht(600);
+  await r.titel(); await r.tik('ouder'); await r.tik('bak_leeg'); await wacht(100); const [x9, y9] = raakpunt(await r.stand(), 'bak_leeg_ja'); await spel.page.touchscreen.tap(x9, y9); await wacht(600);
   zeg((await r.stand()).knoppen['bak_' + weg] !== undefined, 'en een dubbele tik op de bak ook niet');
   await Promise.race([spel.sluit(), wacht(4000)]);
 
@@ -251,7 +252,7 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { p
     await spel.page.goto(spel.url + 'icoon.svg'); await spel.page.evaluate(`(${legOud().toString()})(${JSON.stringify([JSON.stringify(OUD), ONS])})`);
     await r.open(spel.adres); await r.tik('verder'); const was = hoe(await r.tot((q) => q.scherm === 'wereld' && q.verhaal, 30000, 'het eerste verhaal'));
     s = await r.verhaal(TWEE); const eerst = s.plek;
-    for (let i = 0; i < 120 && !s.verhaal?.vlaggen.length && s.plek === eerst; i++) { const k = ['verder', 'zin1', ...Object.keys(s.knoppen).filter((n) => n.startsWith('uitgang:'))].find((n) => s.knoppen[n]); if (k) await r.tik(k).catch(() => {}); await wacht(300); s = await r.tot((q) => q.verhaal && !q.wisselt); }      // een stukje spelen, tot er iets te onthouden valt: een vlag, of een andere plek
+    for (let i = 0; i < 120 && !s.verhaal?.vlaggen.length && s.plek === eerst; i++) { if (s.fase === 'luistert') await r.lees(1).catch(() => {}); const k = ['verder', ...Object.keys(s.knoppen).filter((n) => n.startsWith('uitgang:'))].find((n) => s.knoppen[n]); if (k) await r.tik(k).catch(() => {}); await wacht(300); s = await r.tot((q) => q.verhaal && !q.wisselt); }      // een stukje spelen, tot er iets te onthouden valt: een vlag, of een andere plek
     const daar = s.plek;
     await wacht(1500); await r.herlaad();
     await r.tik('verder'); s = await r.tot((q) => q.scherm === 'wereld' && q.verhaal, 30000, 'het tweede verhaal gaat verder'); await wacht(1200);

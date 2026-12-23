@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Proef
-## Komma vraagt een keer of hij mag luisteren. Mag of kan het niet, dan gaat het verhaal toch door, en is nog eens proberen een tik.
+## Komma vraagt een keer of hij mag luisteren. Mag of kan het niet, dan gaat het verhaal toch door, en is nog eens proberen een tik. Met `tikken_mag = true`: zoals het was met tikken; hoe het
+## nu gaat (het wachtblad) staat in test_zondertik.gd.
 
 const MATEN: Array[Vector2i] = [Vector2i(360, 780), Vector2i(360, 640), Vector2i(412, 915), Vector2i(480, 640)]
 
@@ -26,6 +27,7 @@ func _mic(stand_: String) -> void:
 	Brug.ontvang(JSON.stringify({"soort": "mic", "stand": stand_, "waarom": "geweigerd"}))
 
 func test_een_vraag_en_een_knop() -> void:
+	tikken_mag = true
 	for maat in MATEN:
 		for nee: bool in [false, true]:
 			var h := await hoofd(maat)
@@ -41,6 +43,7 @@ func test_een_vraag_en_een_knop() -> void:
 			_sluit()
 
 func test_de_microfoon_mag() -> void:
+	tikken_mag = true
 	var h := await hoofd()
 	var b := _open(h)
 	waar(Oor.moet_vragen(), "nog nooit gevraagd")
@@ -56,6 +59,7 @@ func test_de_microfoon_mag() -> void:
 	_sluit()
 
 func test_de_microfoon_mag_niet() -> void:
+	tikken_mag = true
 	var h := await hoofd()
 	var b := _open(h)
 	b._knop.pressed.emit()
@@ -73,6 +77,7 @@ func test_de_microfoon_mag_niet() -> void:
 	_sluit()
 
 func test_niemand_hoeft_te_wachten() -> void:
+	tikken_mag = true
 	for vraagt: bool in [false, true]:
 		var h := await hoofd()
 		var b := _open(h)
@@ -110,6 +115,7 @@ func test_geladen_is_niet_genoeg() -> void:
 	_sluit()
 
 func test_nog_eens_midden_in_het_verhaal() -> void:
+	tikken_mag = true
 	var h := await hoofd()
 	var b := _open(h, {"nee": true})
 	b._process(b.VERDER_S * 3.0)

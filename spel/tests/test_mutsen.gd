@@ -11,7 +11,6 @@ const BEDJE := {"opgaven": [[3, 5], [4, 7]]}
 
 func leg(in_: Dictionary, stand := {}, maat := KLEIN) -> Speelvorm:
 	h = await hoofd(maat)
-	Oor.nu = "geen"
 	return erop(in_, stand)
 
 func erop(in_: Dictionary, stand := {}) -> Speelvorm:
@@ -178,7 +177,6 @@ func test_weg_en_terug() -> void:
 
 func test_een_kapotte_stand() -> void:
 	h = await hoofd(KLEIN)
-	Oor.nu = "geen"
 	for kapot: Dictionary in [{"opgaven": "nee", "nr": {}}, {"opgaven": [[9, 9]], "nr": 7}, {"opgaven": [[4, 7]], "nr": 80, "getal": [], "anders": "x"}, {"opgaven": [[4, 7]], "nr": -3, "getal": 1000}]:
 		var b := erop({"zaad": 1}, kapot)
 		await beelden(4)

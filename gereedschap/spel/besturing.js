@@ -63,7 +63,8 @@ async function start(o = {}) {
   });
   const cdp = chroom ? await ctx.newCDPSession(page) : null;
   if (o.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: o.cpu });
-  const vraag = new URLSearchParams({ ...(o.oor === 'nep' || o.oor === 'geen' ? { oor: o.oor } : {}), ...(o.vraag || {}) }).toString();
+  // spelen door een zin aan te tikken staat uit (Oor.tikken_mag); zonder oor kan een proef niet anders, en in een debug-export mag het dan
+  const vraag = new URLSearchParams({ ...(o.oor === 'geen' || o.tikken ? { tikken: 1 } : {}), ...(o.oor === 'nep' || o.oor === 'geen' ? { oor: o.oor } : {}), ...(o.vraag || {}) }).toString();
   const adres = url + (vraag ? '?' + vraag : '');
 
   const spel = {
@@ -89,16 +90,16 @@ async function start(o = {}) {
     },
     /** Een echte vingertik op iets wat er staat (of binnen 5 s komt te staan). Midden erop, of ernaast als daar een knop overheen ligt. */
     async tik(id) {
-      let s = await spel.tot((t) => t.knoppen?.[id], 5000, `"${id}" is te tikken`);
+      let s = await spel.tot((t) => vlakVan(t, id), 5000, `"${id}" is te tikken`);
       for (let i = 0; i < 20; i++) {                                // schuift hij nog op zijn plaats? Zo snel tikt een kind niet
-        const oud = String(s.knoppen[id].map(Math.round));
+        const oud = String(vlakVan(s, id).map(Math.round));
         await wacht(40);
         const t = await spel.stand();
-        if (!t?.knoppen?.[id]) { s = await spel.tot((q) => q.knoppen?.[id], 5000, `"${id}" is te tikken`); continue; }
+        if (!vlakVan(t, id)) { s = await spel.tot((q) => vlakVan(q, id), 5000, `"${id}" is te tikken`); continue; }
         s = t;
-        if (String(t.knoppen[id].map(Math.round)) === oud) break;
+        if (String(vlakVan(t, id).map(Math.round)) === oud) break;
       }
-      const [x, y] = raakpunt(s.knoppen, id);
+      const [x, y] = raakpunt(s, id);
       await page.touchscreen.tap(x, y);
     },
     /** Tik, en wacht tot `test(stand)` waar is; gebeurt er vier tellen niets en staat de knop er nog, dan tikt een kind nog eens (op een drukke machine gaat er wel eens een tik verloren). */
@@ -113,7 +114,7 @@ async function start(o = {}) {
     tikOp: (x, y) => page.touchscreen.tap(x, y),
     /** Een vinger die blijft liggen: op een woord geeft dat hulp. */
     async houd(id, ms = 900) {
-      const s = await spel.tot((t) => t.knoppen?.[id], 5000, `"${id}" is er`), [x, y] = raakpunt(s.knoppen, id);
+      const s = await spel.tot((t) => vlakVan(t, id), 5000, `"${id}" is er`), [x, y] = raakpunt(s, id);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await wacht(ms);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     },
@@ -145,6 +146,11 @@ async function start(o = {}) {
     /** Het kind leest de ballon van het dier hardop mee (de laatste zin die het oor kreeg). */
     mee: (deel = 1) => page.evaluate((d) => window.nepOor.mee(d), deel),
     stil: () => page.evaluate(() => window.nepOor.stil()),
+    /** Alsof het oor zin n helemaal hoorde; ook met het echte oor, als er geen opname van de zin is. */
+    async alsGelezen(n = 1) {
+      const s = await spel.tot((q) => q.oor.nu === 'luistert' && q.zinnen?.length, 15000, 'het oor luistert'), zinnen = (s.samen ? [s.zinnen.join(' ')] : s.zinnen).map((z, i) => ({ raak: z.split(' ').map(() => i === n - 1) }));
+      await spel.meld('uitslag', { nr: s.oor.nr, keuze: n - 1, reden: 'alles', zinnen });
+    },
     /** Mag de microfoon van het nep-oor vanaf nu ("ja"), of niet ("nee")? */
     mic: (w) => page.evaluate((x) => { window.nepOor.mic = x; }, w),
     /** Echt voorlezen: speelt een wav in de microfoon en wacht tot hij uit is (alleen met `mond: true`, en als er geluisterd wordt). */
@@ -156,8 +162,8 @@ async function start(o = {}) {
 
 /** Van de titel naar een verhaal, zoals een kind dat haast heeft: het blad met de verhalen, ophalen, film of "vorige keer" overslaan, een dier, en de naam van
  *  het verhaal lezen. Geeft de stand zodra het kind in het dal staat; met `tot: 'naam'` al als de naam er ligt.
- *  wie = iets met stand() en tik(id);  hoe = de knop als het verhaal al loopt;  praat = hoe_lees of hoe_tik (een oude uitgave);  lees = leest de naam (gewoonlijk een tik op de zin). */
-async function naarVerhaal(wie, id, { hoe = 'verder', praat = 'hoe_tik', tot = 'dal', ms = 120000, lees = () => wie.tik('zin1') } = {}) {
+ *  wie = iets met stand() en tik(id);  hoe = de knop als het verhaal al loopt;  praat = hoe_lees of hoe_tik (een oude uitgave);  lees = leest de naam (gewoonlijk met het nep-oor; mag er getikt worden, dan een tik op de zin). */
+async function naarVerhaal(wie, id, { hoe = 'verder', praat = 'hoe_tik', tot = 'dal', ms = 120000, lees = (q) => (q.fase === 'tikken' ? wie.tik('zin1') : wie.lees(1)) } = {}) {
   let was = '', s;
   for (const eind = Date.now() + ms; Date.now() < eind; await wacht(150)) {
     s = await wie.stand();
@@ -197,12 +203,16 @@ function nepMond() {
   };
 }
 
-/** Waar tik je om `id` te raken? In de wereld liggen knoppen (zonder dubbele punt in de naam) over de dingen heen. */
-function raakpunt(knoppen, id) {
-  let [x, y, b, h] = knoppen[id]; const punten = [];
+/** Een knop of ding, of een woord van een losse zin (Hoofd.stand(): `woorden`). Op een kaartje en in een gesprek zit een woord bij de knoppen. */
+const vlakVan = (s, id) => s?.knoppen?.[id] || s?.woorden?.[id];
+
+/** Waar tik je om `id` te raken? In de wereld liggen knoppen (zonder dubbele punt in de naam) over de dingen heen, en woorden: een tik daarop spelt het woord. */
+function raakpunt(s, id) {
+  const { knoppen, woorden = {} } = s; let [x, y, b, h] = vlakVan(s, id); const punten = [];
+  if (woorden[id]) return [x + b / 2, y + h / 2];
   if (id.startsWith('uitgang:') && knoppen.molentje) { const g = knoppen.molentje[1] - 0.55 * knoppen.molentje[2]; if (y + h > g) h = Math.max(6, g - y); }                       // een uitgang naar voren loopt half onder de tas door: niet daar tikken
   if (/^zin\d$/.test(id)) return [x + b / 2, y + h - Math.min(6, h / 4)];          // op de rand: midden op een zin ligt een woord, en dat kan hulp geven
-  const erover = id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : [];
+  const erover = [...(id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : []), ...Object.values(woorden)];
   for (const dy of [0, -0.25, 0.25, -0.4, 0.4]) for (const dx of [0, -0.25, 0.25, -0.4, 0.4]) punten.push([x + b * (0.5 + dx), y + h * (0.5 + dy)]);
   if (id.startsWith('uitgang:')) { for (let i = 1; i < 20; i++) for (let j = 1; j < 10; j++) punten.push([x + b * j / 10, y + h * i / 20]);                                  // een kind tikt op de pijl, niet op het bord ernaast; staat je eigen dier ervoor, dan telt de pijl
     const ding = Object.entries(knoppen).filter(([n]) => /^(ding|dier|voorwerp):(?!speler$|maatje$)/.test(n)).map(([, r]) => r), vrij = punten.find(([px, py]) => ![...erover, ...ding].some((r) => px > r[0] - 2 && px < r[0] + r[2] + 2 && py > r[1] - 2 && py < r[1] + r[3] + 2));

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://schermen/gesprek/gesprek.gd"
 ## Zelf lezen: het kind leest een bord, briefje, steen, koek, vlag, lied of raadsel voor aan het maatje. De regels zijn samen een tekst;
-## het kind leest ze achter elkaar, het oor luistert door. Zonder oor: een tik per regel.
+## het kind leest ze achter elkaar, het oor luistert door. Een tik op een woord spelt het. Mag er getikt worden (Oor.tikken_mag), dan zonder oor een tik per regel.
 ##   begin({"id": "feestbord", "soort": "bord", "titel": "Het bord op de markt",
 ##          "regels": [[stem, tekst] of {"id", "tekst"} of tekst, ...], "voor": [regel, ...], "na": [regel, ...], "wie": "komma"})
 ##   klaar({"hoe": ["gelezen" | "getikt" | "vanzelf", per regel]})        {} als het kind weggaat voor alles gelezen is

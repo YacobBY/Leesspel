@@ -21,22 +21,22 @@ dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. 
     --oor echt --wav opname.wav   --oor geen   --geenmic   --rem 1100000   --opslag stand.json
     --doe 'begin hond'                                   van de titel tot de eerste zin op de markt: de film overslaan, de naam lezen
     --doe 'beurt; mee 1; lees 2'                         Verder tikken tot het kind aan de beurt is; het leest de ballon hardop mee, en dan zin 2
-    --doe 'houd woord0_3'                                een woord vasthouden: hulp (woord0_<nr> = in de ballon, woord<kaartje>_<nr> = op een kaartje)
-    --vraag 'mic=ja|nee|stil'                            het nep-oor vraagt om de microfoon: hij mag, mag niet, of niemand antwoordt
+    --doe 'woord0_3'                                     een tik op een woord: het wordt gespeld (woord0_<nr> = in de ballon, woord<kaartje>_<nr> = op een kaartje); `houd woord0_3` doet hetzelfde
+    --vraag 'mic=ja|nee|stil'                            het nep-oor vraagt om de microfoon: hij mag, mag niet (het wachtblad), of niemand antwoordt
     --vraag 'traag=30000'                                het nep-oor laadt zo lang: het speelplekje, en de ronde die wacht
 
     --vraag "zaad=5&lot=dader:knol,meel:ruil"            een vaste loting (in een debug-export, of met `proef=1` erbij); `stand().verhaal` zegt waar het verhaal is
 
 Op de pagina zelf (ook voor een kind of een telefoon): `?meet=1` toont laadtijden, beeldtijd, rekentijd van het oor en geheugen in een
-hoek, `?scherp=2` tekent met minder pixels, `?oor=geen` is alles met tikken.
+hoek, `?scherp=2` tekent met minder pixels, `?oor=geen` doet alsof er geen oor is: dan wacht het verhaal. In een debug-export zet `?tikken=1` spelen door te tikken weer aan (`Oor.tikken_mag`); `--oor geen` doet dat erbij.
 
 **Elk scherm op elke maat**, ook de speelvormen: `maten.js --map tmp/x/web --uit tmp/x/maten --maten telefoons,tablets` (of `390x844,768x1024`, en `--alleen wereld,gesprek`). Heeft deze pc het druk, dan laat de grafische
 kaart los en meldt hij dat; op de andere machine: `ver.sh doe bash -c 'gereedschap/spel/export.sh debug tmp/x/web && node gereedschap/spel/maten.js --map tmp/x/web --uit tmp/terug/maten'`.
 
-**De automatische speler** speelt een hele aflevering uit, met tikken en het nep-oor, en vergelijkt na elke zet de vlaggen en de tas met het
+**De automatische speler** speelt een hele aflevering uit; hij tikt in de wereld en leest de zinnen voor met het nep-oor, en vergelijkt na elke zet de vlaggen en de tas met het
 puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBook (echte grafische kaart), `--gl gpu` op de kaart van deze pc.
 
-    node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # 14 runs: elke dader, tikken, geenmic, doof, storen ...
+    node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # elke dader, geenmic (het verhaal moet blijven wachten), doof, storen ... Met de schakelaar aan: `--runs tikken`, alleen met een debug-export
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/ronde --echt --mooi               # een ronde op gewone snelheid, met nette foto's
     node gereedschap/spel/speler.js ... --verhaal proef2 --runs alles --weinig                   # een latere aflevering: 19 runs, met omweg, speelweg, leeg, vol en opnieuw erbij
     node gereedschap/spel/speler.js ... --seizoen aflevering1,proef2 --weinig                    # achter elkaar in een browser; kijkt of het dal alles onthoudt
@@ -65,7 +65,7 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 | `spel/ui/` | `Stijl` (kleuren, letters, thema), `PixelVak`, `Ballon`, `LeesZin` (woorden die mee kleuren) |
 | `spel/schermen/gesprek/`, `lezen/`, `leesding/` | praten, een zin kiezen door te lezen, een bord voorlezen. Alle drie draaien op `lezen/ronde.gd` (luisteren, hulp, vergeven); de gegevens staan boven in elk bestand |
 | `spel/schermen/lezen/meelezer.gd` | wat het oor van de ballon hoort, en welke woorden dan nog iets over een kaartje zeggen |
-| `spel/schermen/luister/` | "Mag ik luisteren als jij voorleest?": een knop, want de browser geeft de microfoon alleen na een tik. `Verhaal.speel()` legt het neer zolang hij nog niet mocht (`Oor.moet_vragen()`); `mic_gevraagd` = hij mocht hier al. Ook voor "nog eens proberen" |
+| `spel/schermen/luister/` | "Mag ik luisteren als jij voorleest?": een knop, want de browser geeft de microfoon alleen na een tik. `Verhaal.speel()` legt het neer zolang hij nog niet mocht (`Oor.moet_vragen()`); `mic_gevraagd` = hij mocht hier al. Zonder microfoon is dit ook het wachtblad: het verhaal gaat pas verder als hij het doet |
 | `spel/schermen/intro/` | de film van het begin (`film.gd`, 30 s, vijf beelden), het speelplekje zolang het oor laadt (`plekje.gd`), de tas met Komma (`tas.gd`) en de paardenbloemen (`bloemen.gd`). Alles hangt aan het dal van de titel (`titel/dal.gd`); `intro.gd` zet de zinnen en knoppen eromheen |
 | `spel/schermen/<naam>/` | een scherm of blad per map. Een nieuwe map is genoeg, er is geen lijst |
 | `spel/verhaal/<id>/` | een aflevering: `aflevering.json`, `stemmen/<zin-id>.ogg` (de gewone stem) en `stemmen/woord/`; geen code. `proef/` is een proefje van een minuut |
@@ -125,16 +125,21 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 - **De weg van een nieuw verhaal** staat in `Verhaal.speel()`: het blad `luister` (alleen als de microfoon nog niet mocht), `kiesdier`, het scherm `intro` (de film), het blad `lezen` met de naam van het
   verhaal, en dan de markt. `Staat.verhaal["intro"]` is pas waar als die naam gelezen is; wie eerder weggaat ziet de film nog eens.
 - **Een ronde begint vanzelf** (`lezen/ronde.gd`), en altijd met voorlezen. Fase `slaapt` = het oor laadt nog. De knop "Lees voor" is er alleen nog als de app weg was, na lang zwijgen, en als de
-  browser de microfoon niet zonder tik opent (na 3 s). Een tik op een kaartje kiest niets (`wijs_aan`), een woord vasthouden geeft hulp.
-- **Tikken is geen keus voor het kind** (eigenaar, 22 december 2026). Fase `tikken` heeft een reden (`waarom`): `""` = een groot mens zette `liever_tikken` aan (onderaan `ouder`) of er is hier geen oor
-  (`?oor=geen`), `slaapt` = het oor laadt al langer dan 5 s, `doof` = de microfoon mag niet of doet het niet (`Oor.hoort_niet()`), `bezet` = alleen deze zin, `wijs` = twee keer gelezen en niet verstaan.
-  Bij `doof` en `bezet` zegt het maatje dat een keer per verhaal en staat de knop `hoorniet` er. Komt het oor terug, dan springt de ronde meteen naar voorlezen; `brug.js` meldt het ook als iemand de microfoon
-  bij het slotje aanzet. Wie leest en niet gehoord wordt heeft na 12 s de knop Klaar, en die telt als gelezen.
+  browser de microfoon niet zonder tik opent (na 3 s). Een tik op een kaartje kiest niets (`wijs_aan`).
+- **Een tik op een woord spelt het** (`lezen/voorzeg.gd`; eigenaar, 23 december 2026). `Voorzeg.bij(doek, zin, nr)` zet het groot boven de zin, speelt `letter/h`, `letter/e`, `letter/t` en dan
+  `woord/het` (`Geluid.stem`, uit de map van de aflevering of die van aflevering 1; is er geen opname, dan zegt het toestel het), en ruimt zichzelf op. Er is er hoogstens een: `Voorzeg.nu`. `LeesRonde.help()` doet
+  het oor eromheen dicht en weer open; een ronde die begint terwijl er gespeld wordt wacht tot het uit is. Nieuwe tekst voor het kind? Gebruik een `LeesZin` met `woord_op()`, dan kan dit daar ook. `stand().voorzeg` zegt wat er klinkt.
+- **Spelen door te tikken is uit** (eigenaar, 23 december 2026). De enige schakelaar is `Oor.tikken_mag` (`kern/oor.gd`). Uit: laadt het oor nog, dan blijft de ronde in fase `slaapt`; kan er niet geluisterd worden, dan gaat ze in
+  fase `wacht`, met de reden in `waarom` (`doof` = de microfoon mag niet, doet niets of het oor laadt niet; `bezet` = alleen nu), en legt het gesprek het wachtblad neer (`gesprek._wachtblad`, blad `luister` met `nee`). Dat gaat pas weg
+  als het oor het weer doet; daar weglopen is weglopen uit het gesprek of het spelletje. Het blad roept om de zes tellen `Oor.probeer_zacht()`: `brug.js` opent de microfoon dan alleen als de browser er niets over hoeft te vragen, en
+  meldt het ook als iemand hem bij het slotje aanzet. Komt er uit een open microfoon precies niets (`Oor.mic_nee` = `stil`), dan telt hij pas weer als er geluid is. Twee keer niet verstaan met meer kaartjes: `_gok()`. Klaar telt alleen na
+  een stem (`STEM`). Aan (in een proef `tikken_mag = true` voor `hoofd()`, in een debug-export `?tikken=1`): alles als in uitgave 13, met fase `tikken`, de knop `hoorniet` en `liever_tikken` onderaan `ouder`. Wat er nu hoort te gebeuren
+  staat in `test_zondertik.gd`; laat een andere proef gewoon lezen met `lees_zin(ronde, n)`.
 - **De ballon leest mee.** Roep bij elke andere tekst in de ballon `ronde.zet_mee(ballon.zin())`. Het oor krijgt hem als laatste zin, met een woord erachter dat niemand zegt; de ronde haalt die rij er
   zelf weer af, en beslist dan ook zelf wanneer het kind klaar is.
 - **Wat telt als een poging** staat in `_wat_was_dat()` in `lezen/ronde.gd`: de ballon voorlezen nooit, een kuch of een los woord niet, en verder alles wat lang genoeg klonk om een kaartje te
-  zijn. Een keer niet verstaan is een vraag, twee keer is door. Zegt het kind niets, dan luistert het oor een paar minuten door. Een microfoon die bezet is of een tik wil zet alleen deze ene zin
-  op tikken (`Oor.mic_mis`); de volgende ronde probeert het weer.
+  zijn. Een keer niet verstaan is een vraag, twee keer is door. Zegt het kind niets, dan luistert het oor een paar minuten door. Een microfoon die een tik wil (`Oor.mic_mis`)
+  krijgt de knop "Lees voor".
 - **Wat een dier zegt staat er meteen helemaal**, en niets gaat vanzelf verder. Losse tekst blijft lang genoeg staan om te lezen: een woord per tel.
 - **De film** kijk je na met `film.zet_tijd(s)` in een proef; `Hoofd.rust` slaat hem over. Een zin veranderen: `ZINNEN` in `intro.gd`; reken een woord per seconde en anderhalve tel (`DUUR` in `film.gd`,
   bewaakt door `test_intro.gd`). Tikken op een ding doet iets leuks; alleen de strook met de zin (`door`) gaat verder.
@@ -170,7 +175,7 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 - **Een plaatje bij een zin:** een zin in `aflevering.json` mag een vijfde veld hebben, een plaat uit `beeld/gemeen` (`"bewijs/afdruk_knol"`, `"tas/zwengel"`).
   In een gesprek staat die groot op een kaartje in plaats van het dier; in het tekstvak van het maatje staat hij klein naast de tekst.
 - **Het feest:** een gesprek met `"licht": true` legt geen schaduw over de wereld; het gevolg `["beeld", "hoeden"|"kaas"|"vlieger"]` laat zien wat het kind riep (`ui/roepbeeld.gd`).
-- **Een zin die anders is voor wie tikt:** `{"per": "hoe", "tik": [...], "anders": [...]}` in een lijst dierzinnen.
+- **Een zin die anders is voor wie tikt** (komt alleen in beeld als `Oor.tikken_mag` aan staat): `{"per": "hoe", "tik": [...], "anders": [...]}` in een lijst dierzinnen.
 - **Een zin veranderen** kan gewoon. Komt er een nieuw woord bij in een zin die het kind leest, draai dan `gereedschap/stemmen/maak.sh`; tot dan zegt het toestel dat woord.
 - **Het oor** staat in `oor/` (zie `oor/LEESMIJ.md`); export.sh zet het met `oor/zet-klaar.sh` in `oor/` naast het spel. Wanneer een beurt om is
   (3 s stil, 1 s als de zin af is, langer als het nadenkt) staat in `oor/beurt.js`; de regels van de ronde staan in `lezen/ronde.gd`. Bestanden boven 0,4 MB bewaart het oor zelf.

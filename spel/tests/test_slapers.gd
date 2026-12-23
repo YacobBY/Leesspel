@@ -89,7 +89,7 @@ func test_omwegen_en_dan_toch() -> void:
 func _lees(b: Speelvorm, kaart: String) -> void:
 	await speel_uit(b, 0, 0, func() -> bool: return b.strook.leest())
 	var nr: int = Regels.nummer(b.invoer, b.waar, kaart)
-	for w in 14: if b.strook.leest() and st()["knoppen"].has("zin%d" % nr): await tik("zin%d" % nr)
+	await stap({"lees": nr})
 	await speel_uit(b, 0, 0, func() -> bool: return not is_instance_valid(b) or b.strook.leest())
 
 func test_weg_en_terug() -> void:

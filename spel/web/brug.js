@@ -9,23 +9,27 @@ import { bewaar } from './bewaar.js';        // voor Godot start: de opslag, en 
 const STIL_MS = 450;
 const kies = new URLSearchParams(location.search).get('oor');
 let Oor = null;                                // pas ophalen bij 'laad': een stuk oor houdt het spel niet tegen
+let haalt = null, keer = 0;
+/** Een browser onthoudt een module die niet binnenkwam, en vraagt hem nooit meer op. Na een mislukking krijgt hij dus een ander adres (oor.js geeft dat door aan wat het zelf haalt). */
 async function haalOor() {
   if (kies === 'geen') throw new Error('geen oor');
-  Oor ??= (await import(kies === 'nep' ? './nep-oor.js' : './oor/oor.js')).Oor;
-  return Oor;
+  haalt ??= import((kies === 'nep' ? './nep-oor.js' : './oor/oor.js') + (keer ? `?keer=${keer + 1}` : ''))
+    .then((m) => { Oor = m.Oor; return Oor; }, (e) => { keer++; haalt = null; throw e; });
+  return haalt;
 }
 
-let naarGodot = null, geefStand = null, standTekst = '{}', beurt = 0, gaatOpen = 0;      // gaatOpen: de beurt waarvoor de microfoon nu opengaat
+let naarGodot = null, geefStand = null, standTekst = '{}', beurt = 0, zachtBezig = false, ooitOpen = false, gaatOpen = 0;      // gaatOpen: de beurt waarvoor de microfoon nu opengaat
 const wachtrij = [];
 function meld(soort, gegevens = {}) {
   const tekst = JSON.stringify({ soort, ...gegevens });
   if (naarGodot) naarGodot(tekst); else wachtrij.push(tekst);
 }
 const tekstVan = (e) => (e?.message ? `${e.name}: ${e.message}` : String(e));
+/** 'granted', 'denied' of 'prompt'; '' als de browser het niet zegt. */
+const magMic = async () => navigator.permissions?.query({ name: 'microphone' }).then((m) => m.state).catch(() => '') ?? '';
 /** Belt `vraagt` als de browser nu een vraag laat zien. Zegt hij dat niet, dan is een halve seconde wachten het antwoord. */
 function alsHijVraagt(vraagt) {
-  const mag = navigator.permissions?.query({ name: 'microphone' }).then((m) => m.state).catch(() => '') ?? Promise.resolve('');
-  mag.then((m) => { if (m === 'prompt') vraagt(); else if (!m) setTimeout(vraagt, 500); });
+  magMic().then((m) => { if (m === 'prompt') vraagt(); else if (!m) setTimeout(vraagt, 500); });
 }
 /** Mag de microfoon al, of zet een groot mens hem later aan bij het slotje: dan hoort het spel dat meteen, en is het (weer) voorlezen. */
 if (!['nep', 'geen'].includes(kies)) navigator.permissions?.query({ name: 'microphone' }).then((m) => {
@@ -48,11 +52,12 @@ const doe = {
     let open = false;
     gaatOpen = mijn;
     if (kies !== 'nep') alsHijVraagt(() => { if (mijn === beurt && !open) meld('microfoon', { nr: b.nr, stand: 'vraagt' }); });
-    try { await Oor.open(); open = true; }
+    try { await Oor.open(); open = ooitOpen = true; }
     catch (e) {
       open = true;
       console.info('[proef] microfoon gaat niet open:', tekstVan(e));
-      if (mijn === beurt) meld('oorfout', { nr: b.nr, fout: 'microfoon', waarom: tekstVan(e) });
+      const vast = kies !== 'nep' && await magMic() === 'denied';        // hij is geweigerd, en een tik helpt dan niet
+      if (mijn === beurt) meld('oorfout', { nr: b.nr, fout: 'microfoon', waarom: tekstVan(e), vast });
       return;
     } finally { if (gaatOpen === mijn) gaatOpen = 0; }
     await stil;
@@ -64,18 +69,34 @@ const doe = {
         opKlaar: (u) => {
           if (mijn !== beurt) return;
           window.leesSchil.meting = u.meting;
-          // Een oor dat stukgaat is geen poging van het kind: het spel gaat tikken en laadt het oor bij de volgende ronde opnieuw.
-          if (u.reden === 'fout') meld('oorfout', { nr: b.nr, fout: 'gestopt' }); else meld('uitslag', net(u, b.nr));
+          // Een oor dat stukgaat is geen poging van het kind: het spel wacht en laadt het oor bij de volgende ronde opnieuw.
+          if (u.reden !== 'fout') meld('uitslag', net(u, b.nr));
+          else meld('oorfout', u.gedempt ? { nr: b.nr, fout: 'microfoon', waarom: 'stil' } : { nr: b.nr, fout: 'gestopt' });
         } });
     } catch (e) { console.warn('luisteren lukt niet:', e); meld('oorfout', { nr: b.nr, fout: tekstVan(e) }); }
   },
-  /** Alleen om toestemming vragen (blad "luister"). Mag het, dan gaat de microfoon meteen weer dicht, tot de eerste zin. */
-  async mic() {
+  /** Alleen om toestemming vragen (blad "luister"). Mag het, dan gaat de microfoon meteen weer dicht, tot de eerste zin.
+   *  `zacht`: het spel probeert het zelf, zonder tik. Zou de browser er iets over vragen, of zei hij al nee, dan laten we het. `stil`: hij was open en er kwam
+   *  niets uit (iemand zette hem op stil): dan mag het pas als er weer geluid binnenkomt. */
+  async mic({ zacht, stil } = {}) {
     let open = false;
+    if (zacht) {
+      if (gaatOpen || zachtBezig || document.visibilityState === 'hidden') return;
+      const m = kies === 'nep' ? (window.nepOor?.mic === 'ja' ? 'granted' : 'denied') : await magMic();
+      if (m !== 'granted' && (m || !ooitOpen)) return;      // een browser die het niet zegt: alleen als hij hier al eens open was
+      zachtBezig = true;
+      try { const o = await haalOor(); await o.open(); const hoort = !stil || !o.hoort || await o.hoort(); if (!gaatOpen) o.sluit(); if (hoort) meld('mic', { stand: 'mag' }); }
+      catch { /* nog niet: straks weer */ } finally { zachtBezig = false; }
+      return;
+    }
     alsHijVraagt(() => { if (!open) meld('mic', { stand: 'vraagt' }); });
     for (;;) {
       const keer = wegNr;
-      try { const o = await haalOor(); await o.open(); o.sluit(); open = true; meld('mic', { stand: 'mag' }); return; }
+      try {
+        const o = await haalOor(); await o.open(); open = ooitOpen = true;
+        const hoort = !stil || !o.hoort || await o.hoort();
+        o.sluit(); meld('mic', hoort ? { stand: 'mag' } : { stand: 'nee', waarom: 'stil' }); return;
+      }
       catch (e) {
         if (keer !== wegNr) { await terugInBeeld(); continue; }      // de app was even weg terwijl de vraag er stond: dat is geen nee
         open = true;
@@ -133,7 +154,7 @@ window.LeesBrug = {
   stand() {
     geefStand?.();                             // belt Godot, en die belt meteen zetStand
     const s = JSON.parse(standTekst), c = document.getElementById('canvas'), r = c.getBoundingClientRect(), fx = r.width / c.width, fy = r.height / c.height;
-    for (const [id, [x, y, b, h]] of Object.entries(s.knoppen || {})) s.knoppen[id] = [r.x + x * fx, r.y + y * fy, b * fx, h * fy];
+    for (const l of [s.knoppen || {}, s.woorden || {}]) for (const [id, [x, y, b, h]] of Object.entries(l)) l[id] = [r.x + x * fx, r.y + y * fy, b * fx, h * fy];
     return s;
   },
   meld,

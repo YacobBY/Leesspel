@@ -74,8 +74,6 @@ func test_elk_spel_uitgespeeld() -> void:
 				var wat := "%s op %d x %d, ronde %d" % [s["id"], maat.x, maat.y, ronde + 1]
 				h = await hoofd(maat)
 				Staat.boek = {}
-				Oor.nu = "geen"
-				Staat.stel_in("liever_tikken", true)
 				PratendPortret.figuren = Aflevering.laad("aflevering1").gegevens["figuren"].merged(Oefening.GASTEN)
 				var in_: Dictionary = s["in"].merged({"zaad": 100 * ronde + maat.x, "ging": [], "letters": {}, "keer": ronde}, true)
 				var b := leg(s, in_)
@@ -108,7 +106,6 @@ func test_elke_gast_heeft_een_stem() -> void:
 func test_een_hint_bij_het_voorlezen() -> void:
 	for s: Dictionary in Oefening.lijst():
 		h = await hoofd(KLEIN)
-		Oor.nu = "geen"
 		PratendPortret.figuren = Aflevering.laad("aflevering1").gegevens["figuren"].merged(Oefening.GASTEN)
 		var b := leg(s, s["in"].merged({"zaad": 3, "ging": [], "letters": {}, "keer": 0}, true))
 		var leest := func() -> bool: return b.strook.leest() and b.strook.ronde.kaart(1) == null
@@ -149,8 +146,6 @@ func _met_nep() -> void:
 	Oefening._lijst = NEP.duplicate(true)
 	h = await hoofd(KLEIN)
 	Staat.boek = {"speler": "vos", "klaar": {"aflevering1": {"keer": 1}}}
-	Oor.nu = "geen"
-	Staat.stel_in("liever_tikken", true)
 
 func _los() -> void:
 	Oefening._lijst = []
@@ -192,12 +187,12 @@ func test_een_spel_van_het_blad() -> void:
 	await beelden(4)
 	gelijk([h.stand()["blad"], h.stand()["wie"], Staat.boek.has("spelletje")], ["gesprek", "komma", false], "nog een keer?")
 	past(h, "nog een keer")
-	h.blad().ronde.tik_zin(0)
+	lees_zin(h.blad().ronde, 0)
 	await beelden(4)
 	gelijk([h.stand()["blad"], h.stand()["spel"]["deel"]], ["proefspel", "lezen"], "ja: van voren af aan")
 	await _speel_bal()
 	gelijk(h.stand()["blad"], "gesprek", "het cadeau komt een keer")
-	h.blad().ronde.tik_zin(1)
+	lees_zin(h.blad().ronde, 1)
 	await beelden(4)
 	gelijk([h.stand()["blad"], h.stand()["bezig"], Staat.boek["geoefend"]["keer"]["bal"], PratendPortret.figuren], ["spelletjes", false, 2, {}], "nee: terug op het blad, en alles is weer zoals het was")
 	waar(h.scherm.visible and h.scherm.process_mode == Node.PROCESS_MODE_INHERIT, "de titel eronder doet het weer")
@@ -226,8 +221,6 @@ func test_midden_in_een_verhaal() -> void:
 	verhaal = "aflevering1"
 	spelen()                                                # leest de json; hieronder krijgt Knol het proefspel
 	h = await hoofd(KLEIN)
-	Oor.nu = "geen"
-	Staat.stel_in("liever_tikken", true)
 	Staat.boek = {"speler": "vos"}
 	Staat.verhaal = {"aflevering": verhaal}
 	Aflevering.laad(verhaal).begin("vos", 5)
@@ -268,7 +261,7 @@ func _kaartje(id: String) -> void:
 			while s["knoppen"].has("meer") and h.blad().ronde.kaart(Verhaal.nu._kaartjes.find(id)) == null:
 				await tik("meer")
 				s = h.stand()
-			h.blad().ronde.tik_zin(Verhaal.nu._kaartjes.find(id))
+			lees_zin(h.blad().ronde, Verhaal.nu._kaartjes.find(id))
 			await beelden(5)
 			return
 		if s["knoppen"].has("verder"): await tik("verder")

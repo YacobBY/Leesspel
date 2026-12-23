@@ -9,7 +9,6 @@ func los() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string
 
 func leg(in_ := {}, stand := {}, meer := {}, maat := MATEN[0]) -> Speelvorm:
 	h = await hoofd(maat)
-	Oor.nu = "geen"
 	uit = []
 	bewaard = []
 	var g := los()

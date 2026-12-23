@@ -4,7 +4,7 @@ extends Proef
 ## Een speelvorm in zijn eigen verhaal: de echte plek met wat er dan bij staat, en gestart door de regie, zoals een kind hem krijgt.
 ##   verhaal = "aflevering5"                                    in _init()
 ##   var b := await open("koor_boem", {"plek": "haven", "maat": KLEIN})
-##      ook: "stand" (van de vorige keer), "hint", "in" (iets anders dan in het verhaal), "vlaggen", "lot", "dal", "oor" ("klaar"), "door" (true = daarna gaat het verhaal verder)
+##      ook: "stand" (van de vorige keer), "hint", "in" (iets anders dan in het verhaal), "vlaggen", "lot", "dal", "oor" ("geen" = met tikken; dat mag alleen in een proef), "door" (true = daarna gaat het verhaal verder)
 ##   await stap(st()["spel"]["zet"])      await speel_uit(b, 2)      uit = wat hij meldde, bewaard = elke stand
 
 const KLEIN := Vector2i(360, 640)
@@ -36,9 +36,11 @@ static func vlaggen_van(w: Variant) -> Array:
 	return uit_
 
 func open(id: String, o := {}) -> Speelvorm:
-	h = await hoofd(o.get("maat", Vector2i(360, 780)))
-	Oor.nu = o.get("oor", "geen")
-	Staat.stel_in("liever_tikken", Oor.nu == "geen")
+	var oor: String = o.get("oor", "klaar")
+	tikken_mag = oor == "geen"
+	h = await hoofd(o.get("maat", Vector2i(360, 780)), oor)
+	Staat.stel_in("mic_gevraagd", true)
+	Staat.stel_in("liever_tikken", tikken_mag)
 	Aflevering.dwing = o.get("lot", {})
 	Dal.dwing = o.get("dal", {})
 	Staat.boek = {"speler": "hond"}
@@ -122,7 +124,7 @@ func stap(z: Dictionary) -> void:
 		vinger(naar, false)
 		await beelden(2)
 	elif z.has("lees"):
-		(h.blad() as Speelvorm).strook.ronde.tik_zin(int(z["lees"]) - 1)
+		lees_zin((h.blad() as Speelvorm).strook.ronde, int(z["lees"]) - 1)
 		await beelden(2)
 
 ## Wacht tot er iets te doen is; {} = het is uit (dan is b er misschien al niet meer).
@@ -141,6 +143,7 @@ func speel_uit(b, omwegen := 0, kaart := 0, tot := Callable()) -> bool:
 		if tot.is_valid() and tot.call(): return true
 		var z := await volgende(b)
 		if z.is_empty(): return not uit.is_empty()
+		if tot.is_valid() and tot.call(): return true      # een zin is met voorlezen in een keer uit: het kan intussen al zover zijn
 		var om: Dictionary = st()["spel"]["omweg"]
 		if omwegen > 0 and not om.is_empty():
 			z = om

@@ -8,11 +8,11 @@ import regels as R; from tekst import *
 KW = sys.argv[sys.argv.index("--kwaliteit") + 1] if "--kwaliteit" in sys.argv else "0"
 HOUD = ("k", "wie", "tekst", "soort", "duur", "fout", "gehoord", "tiny1", "tiny", "tiny_gehoord", "mis", "mos", "eigen", "tempo", "vlot", "ritme", "ritmemis", "poging")
 def goed(u):
-    """Een los woord is al gekeurd. Een zin: elk woord verstaan (hoort Whisper er een anders en tinyasr niet, dan schrijft Whisper het alleen anders op), niets afgekapt, en hoogstens een kleinigheid in het ritme."""
-    if u["soort"] == "woord": return not u.get("geen")
+    """Een los woord en een letternaam zijn al gekeurd. Een zin: elk woord verstaan (hoort Whisper er een anders en tinyasr niet, dan schrijft Whisper het alleen anders op), niets afgekapt, en hoogstens een kleinigheid in het ritme."""
+    if u["soort"] in ("woord", "letter"): return not u.get("geen")
     fout, tiny = fouten(u["tekst"], u["gehoord"]), fouten(u["tekst"], u["tiny_gehoord"])                    # opnieuw geteld: in uitspraak.json kan er een schrijfwijze bij zijn
     return fout <= (0 if tiny else 1) and not u["mis"] and (not u["ritmemis"] or u["ritme"] <= .6)
-alle = R.alle(); G = R.gemaakt(); E = R.elders(); nieuw, mist = {}, []; os.makedirs(R.STEMMEN + "/woord", exist_ok=True)
+alle = R.alle(); G = R.gemaakt(); E = R.elders(); nieuw, mist = {}, []; [os.makedirs(f"{R.STEMMEN}/{m}", exist_ok=True) for m in {os.path.dirname(r["id"]) for r in alle}]
 wissel = []
 for r in alle:
     i, k = r["id"], r["k"]; bron = f"{WERK}/uit/{r['bron']}"; doel = f"{R.STEMMEN}/{i}.ogg"; g = G.get(i, {}); er = g.get("k") == k and (g.get("geen") or os.path.exists(doel))
@@ -35,7 +35,7 @@ def schrijf(pad, tekst):
 for p in wissel: os.replace(p + ".half", p)               # alles eerst klaar, dan in een keer verwisselen: wie het spel nu bouwt treft nooit een half brok
 os.makedirs(os.path.dirname(R.GEMAAKT), exist_ok=True); rij = ",\n".join(f"{json.dumps(i)}: {json.dumps(g, ensure_ascii=False)}" for i, g in nieuw.items()); schrijf(R.GEMAAKT, "{\n" + rij + "\n}\n")
 print(f"{R.AFL}: {len(wissel)} nieuw ingepakt, {len(weg)} oude weg, {len(nieuw)} van {len(alle)} klaar, {len(mist)} ontbreken" + (": " + ", ".join(mist[:8]) if mist else ""))
-for s in ("dier", "kind", "grap", "woord"):
+for s in ("dier", "kind", "grap", "letter", "woord"):
     p = [f"{R.STEMMEN}/{i}.ogg" for i, g in nieuw.items() if g["soort"] == s and not g.get("geen")]; geen = [g["tekst"] for g in nieuw.values() if g["soort"] == s and g.get("geen")]
-    if p or geen: print(f"  {s:5} {len(p):4} bestanden {sum(map(os.path.getsize, p)) / 1e6:6.2f} MB" + (f"; {len(geen)} zonder opname (niet goed genoeg): " + " | ".join(geen) if geen else ""))
+    if p or geen: print(f"  {s:6} {len(p):4} bestanden {sum(map(os.path.getsize, p)) / 1e6:6.2f} MB" + (f"; {len(geen)} zonder opname (niet goed genoeg): " + " | ".join(geen) if geen else ""))
 sys.exit(1 if mist else 0)

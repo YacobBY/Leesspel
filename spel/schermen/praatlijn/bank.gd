@@ -58,6 +58,10 @@ func zet_zin(tekst: String) -> void:
 	add_child(_zin)
 	leg()
 
+## Een tik op een woord van de zin spelt het. Niet zolang er iemand praat: dan ligt zijn vel eroverheen.
+func zet_tikbaar(ja: bool) -> void:
+	if _zin != null: _zin.tikbaar = ja
+
 ## `wat`: "koppen" (kiezen), "reis" (de zin is onderweg: alleen de knop Verder), of "" (weg).
 func toon(wat: String) -> void:
 	visible = wat != ""

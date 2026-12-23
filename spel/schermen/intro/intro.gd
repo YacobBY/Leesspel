@@ -3,9 +3,10 @@ extends Scherm
 ## Het begin van het verhaal: een korte film in Klaverdal (film.gd), en als het oor dan nog niet wakker is een speelplekje (plekje.gd).
 ##   Hoofd.nu.ga("intro", {"speler": "hond@speler", "titel": "De wind is weg!", "wacht_op_oor": bool, "gezien": bool})
 ##   klaar({"hoe": "uit" | "overgeslagen", "geduld": bool})     een keer; daarna blijft het slotbeeld staan (fase "titel") en mag er een blad op,
-##                        onder 4/3 van de breedte. `geduld` false = het kind wachtte al lang of het oor lukt niet: begin dan met tikken.
+##                        onder 4/3 van de breedte. `geduld` false = het oor lukt niet, of het kind wachtte al lang: begin dan met tikken als dat mag (Oor.tikken_mag), anders wacht de naam op het oor.
 ##   `uitkomst` is hetzelfde, voor wie pas later kijkt.
-## Aantikken doet onderweg iets leuks; alleen de strook met de zin (knop `door`) gaat verder. Er is geen stem: het kind leest zelf.
+## Aantikken doet onderweg iets leuks; alleen de strook met de zin (knop `door`) gaat verder. Er is geen stem: het kind leest zelf. Een tik op een woord van de zin spelt
+## het; de film wacht dan even, en gaat daarna door.
 ## Knoppen: overslaan, door, begin. Vlakken: molen, vlieger1..3, schaap1..3, boot1, boot2, was, slinger, ster, tas, komma, bloem1..3, held ...
 ## De terugknop: naar de titel (Hoofd); daar staat dan "Verder spelen".
 
@@ -18,6 +19,7 @@ const Dier := preload("res://schermen/wereld/dier.gd")
 const ZINNEN: Array[String] = ["Het waait in Klaverdal.", "Morgen is het vliegerfeest!", "In de nacht wordt het stil.", "Daar kom jij aan.", ""]
 const OVER := "Sla over"
 const DUBBEL := 0.35                   ## s: de tweede tik van een dubbele tik slaat geen zin over
+const NOG_LEZEN := 2.5                 ## s: zo lang blijft de zin minstens nog staan als er een woord gespeld is
 const NAAM_S := 1.3                    ## s: zo lang vallen de letters van het naambord; dan pas mag er iets overheen (en een dubbele tik op Sla over raakt niets)
 const SPELERS := ["hond@speler", "poes@speler", "konijn@speler", "vos@speler"]
 const WIEK := 285.0                    ## de hoogste rij van de wieken als ze stilstaan; het naambord blijft daarboven
@@ -33,7 +35,7 @@ var _dal: DalBeeld = DalBeeld.new()
 var _naam: Naambord = Naambord.new()
 var _hoog := Control.new()
 var _strook := Button.new()
-var _zin := Label.new()
+var _zin := LeesZin.new()
 var _pijl := TextureRect.new()
 var _over := Button.new()
 var _plekje: Plekje
@@ -85,11 +87,7 @@ func _maak_strook() -> void:
 		Geluid.speel("tik")
 		film.door())
 	_hoog.add_child(_strook)
-	_zin.theme_type_variation = "Dier"
-	_zin.add_theme_font_size_override("font_size", Stijl.maat_kind())
-	_zin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_zin.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_zin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zin.tikbaar = true
 	_strook.add_child(_zin)
 	var q := Platen.plaat("gemeen", "knop/verder")
 	if q != null: _pijl.texture = q.tex
@@ -125,8 +123,7 @@ func _leg() -> void:
 	var hoog := maxf(64.0, 28.0 + _hoogte_zin(breed - 74.0))
 	_strook.size = Vector2(breed, hoog)
 	_strook.position = Vector2(roundf((size.x - breed) * 0.5), v.end.y - hoog - 14.0)
-	_zin.position = Vector2(18.0, 0.0)
-	_zin.size = Vector2(breed - 74.0, hoog - 4.0)
+	_leg_zin()
 	_pijl.size = Vector2(24, 24) * PixelVak.PX
 	_over.position = Vector2(v.end.x - _over.size.x - 12.0, v.position.y + 12.0)
 	_dal.leg(size.x, size.y, size.y * 0.7)
@@ -144,29 +141,28 @@ func _hoogte_zin(breed: float) -> float:
 	for z in ZINNEN: if z != "": h = maxf(h, LeesZin.hoogte(z, maat, breed))
 	return h
 
-## Past een zin niet op een regel, dan twee regels die ongeveer even lang zijn: geen los woordje eronder.
-static func _verdeel(zin: String, breed: float) -> String:
+## Zo breed moet de zin worden. Past hij niet op een regel, dan twee regels die ongeveer even lang zijn: geen los woordje eronder.
+static func _verdeel(zin: String, breed: float) -> float:
 	var maat := Stijl.maat_kind()
-	var lang := func(t: String) -> float: return Stijl.LEES.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x
-	if lang.call(zin) <= breed: return zin
+	if LeesZin.breedte(zin, maat) <= breed: return breed
 	var w := zin.split(" ")
-	var uit := zin
-	var best := INF
-	for i in range(1, w.size()):
-		var a := " ".join(w.slice(0, i))
-		var b := " ".join(w.slice(i))
-		var m: float = maxf(lang.call(a), lang.call(b))
-		if m < best and m <= breed:
-			best = m
-			uit = a + "\n" + b
-	return uit
+	var best := breed
+	for i in range(1, w.size()): best = minf(best, maxf(LeesZin.breedte(" ".join(w.slice(0, i)), maat), LeesZin.breedte(" ".join(w.slice(i)), maat)) + 1.0)
+	return best
+
+func _leg_zin() -> void:
+	var vak := Vector2(_strook.size.x - 74.0, _strook.size.y - 4.0)
+	var breed := _verdeel(_zin.zin, vak.x)
+	_zin.size = Vector2(breed, LeesZin.hoogte(_zin.zin, Stijl.maat_kind(), breed))
+	_zin.position = Vector2(18.0, roundf((vak.y - _zin.size.y) * 0.5))
 
 # ------------------------------------------------------------------ de film
 
 func _op_beeld(nr: int) -> void:
 	var tekst := ZINNEN[nr - 1]
 	if tekst != "":
-		_zin.text = _verdeel(tekst, _zin.size.x)
+		_zin.zet(tekst, Stijl.maat_kind())
+		_leg_zin()
 		_t = 0.0
 		_strook.show()
 	else:
@@ -223,14 +219,17 @@ func _af(geduld: bool) -> void:
 	klaar.emit(uitkomst)
 
 func _process(delta: float) -> void:
-	_t += delta
+	var spelt := _zin.wordt_gespeld()
+	if film.wacht and not spelt: film.blijf(NOG_LEZEN)
+	film.wacht = spelt
+	if not spelt: _t += delta
 	if _naam_s >= 0.0: _naam_s += delta
 	if _klaar and _naam_s > NAAM_S: _verder()
 	if not _strook.visible: return
 	# de zin komt met een klein sprongetje binnen; het pijltje wenkt pas als het kind hem gelezen kan hebben
-	_zin.position.y = -roundf(maxf(0.0, 1.0 - _t / 0.18) * 4.0) * PixelVak.PX
+	_zin.position.y = roundf((_strook.size.y - 4.0 - _zin.size.y) * 0.5) - roundf(maxf(0.0, 1.0 - _t / 0.18) * 4.0) * PixelVak.PX
 	_zin.modulate.a = clampf(_t / 0.12, 0.0, 1.0)
-	var wenk := _t > _zin.text.count(" ") + _zin.text.count("\n") + 1.0 and fmod(_t, 1.1) < 0.3
+	var wenk := _t > _zin.zin.count(" ") + 1.0 and fmod(_t, 1.1) < 0.3
 	_pijl.position = Vector2(_strook.size.x - _pijl.size.x - 14.0 + (PixelVak.PX * 2.0 if wenk else 0.0), roundf((_strook.size.y - _pijl.size.y) * 0.5) - 2.0)
 
 # ------------------------------------------------------------------ tikken

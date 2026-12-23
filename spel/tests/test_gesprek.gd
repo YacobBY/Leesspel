@@ -108,30 +108,48 @@ func _vinger(waar_: Vector2, neer: bool) -> void:
 	_vp.push_input(e, true)
 
 ## Zwoemel en zwoef bestaan niet: daar is nooit een opname van, dus dan vraagt het spel het aan de telefoon.
-func test_een_woord_in_de_ballon_vasthouden_geeft_hulp() -> void:
+func test_een_woord_in_de_ballon_wordt_gespeld() -> void:
+	for houd: bool in [false, true]:
+		var h := await hoofd()
+		var b := _open(h, {"zeg": [["", "dons", "blij", "Hier hoort een zwoemel in."], ["", "dons", "blij", "Zwoef je wel?"]], "kies": LANG})
+		await beelden(3)
+		var p: Vector2 = b.vlakken()["woord0_4"].get_center()
+		_vinger(p, true)
+		waar(Voorzeg.nu == null, "nog niets bij het neerzetten")
+		if houd: b._process(LeesRonde.HOUD_S + 0.05)
+		_vinger(p, false)
+		gelijk([Hoofd.nu.stand().get("voorzeg", {}).get("woord"), b.stand()["tekst"]], ["zwoemel", "Hier hoort een zwoemel in."], "het woord wordt gespeld, en het verhaal gaat niet verder")
+		_vinger(p, true)
+		_vinger(p, false)
+		gelijk([Voorzeg.nu.fase, Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"], b.stand()["tekst"]], ["woord", "zeg", "zwoemel", "Hier hoort een zwoemel in."], "nog een tik: meteen het hele woord")
+		past(h, "een woord gespeld")
+		_vinger(b._ballon.get_global_rect().position + Vector2(5, 5), true)
+		gelijk([b.stand()["tekst"], Voorzeg.nu], ["Zwoef je wel?", null], "een tik naast een woord gaat verder, en dan is het spellen uit")
+		await beelden(3)
+		gelijk(b.stand()["fase"], "luistert", "het kind is aan de beurt")
+		oor_zegt("microfoon", [])
+		p = b.vlakken()["woord0_1"].get_center()
+		_vinger(p, true)
+		if houd: b._process(LeesRonde.HOUD_S + 0.05)
+		_vinger(p, false)
+		gelijk([Voorzeg.nu.woord, Oor.nu, b.stand()["fase"]], ["zwoef", "klaar", "luistert"], "ook dan; het oor is even dicht")
+		Voorzeg.nu.queue_free()
+		await beelden(2)
+		gelijk([Brug.verstuurd[-1]["soort"], b.get("pogingen")], ["luister", 0], "en luistert daarna verder")
+		ruim_op()
+
+## Het dier praat nog, het kind tikt op een woord en was daarna aan de beurt: eerst het woord, dan pas gaat de microfoon open.
+func test_spellen_terwijl_het_dier_nog_praat() -> void:
 	var h := await hoofd()
-	var b := _open(h, {"zeg": [["", "dons", "blij", "Hier hoort een zwoemel in."], ["", "dons", "blij", "Zwoef je wel?"]], "kies": LANG})
+	Hoofd.rust = false
+	var b := _open(h, {"zeg": [["", "dons", "blij", "Zwoef je wel?"]], "kies": LANG})
+	waar(b._ballon.bezig(), "het dier praat")
 	await beelden(3)
-	var p: Vector2 = b.vlakken()["woord0_4"].get_center()
-	_vinger(p, true)
-	b._process(LeesRonde.HOUD_S + 0.05)
-	_vinger(p, false)
-	gelijk([Brug.verstuurd[-1]["soort"], Brug.verstuurd[-1]["tekst"], b.stand()["tekst"]], ["zeg", "zwoemel", "Hier hoort een zwoemel in."], "hulp, en de zin blijft staan")
-	_vinger(p, true)
-	gelijk(b.stand()["tekst"], "Hier hoort een zwoemel in.", "op een woord telt een tik pas bij het loslaten")
-	_vinger(p, false)
-	gelijk(b.stand()["tekst"], "Zwoef je wel?", "een gewone tik gaat verder")
-	await beelden(3)
-	gelijk(b.stand()["fase"], "luistert", "het kind is aan de beurt")
-	oor_zegt("microfoon", [])
-	p = b.vlakken()["woord0_1"].get_center()
-	_vinger(p, true)
-	b._process(LeesRonde.HOUD_S + 0.05)
-	_vinger(p, false)
-	gelijk([Brug.verstuurd[-1]["tekst"], Oor.nu, b.stand()["fase"]], ["zwoef", "klaar", "luistert"], "ook dan; het oor is even dicht")
-	b.ronde._hulp.queue_free()
+	b._help(0)
+	gelijk([b._in_ronde, b.ronde._hulp_bij, Oor.nu, Voorzeg.nu.woord], [true, true, "klaar", "zwoef"], "de beurt begon, en het oor wacht")
+	Voorzeg.nu.queue_free()
 	await beelden(2)
-	gelijk([Brug.verstuurd[-1]["soort"], b.get("pogingen")], ["luister", 0], "en luistert daarna verder")
+	gelijk([b.stand()["fase"], Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "nu luistert het")
 	ruim_op()
 
 func test_portret_mond_en_knipperen() -> void:
@@ -157,6 +175,7 @@ func test_portret_mond_en_knipperen() -> void:
 	p.free()
 
 func test_lange_zinnen_passen() -> void:
+	tikken_mag = true                    # ook met tikken, dan staat er het meest
 	for groot: bool in [false, true]:
 		Staat.stel_in("grote_letters", groot)
 		for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 720), Vector2i(360, 640), Vector2i(400, 640)]:

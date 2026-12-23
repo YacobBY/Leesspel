@@ -31,7 +31,9 @@ proefpagina (`proef/`).
 - Een extra zin mag, als laatste: wat er in de ballon staat, voor een kind dat dat hardop meeleest. Voor het oor is het een gewone zin; het spel haalt
   hem er zelf weer af, en zet er een woord achter dat niemand zegt, anders sluit de beurt zodra de ballon uit is (`spel/schermen/lezen/meelezer.gd`).
 - `reden`: `alles` (de zin is echt uit), `stilte`, `knop`, `te lang`, of `fout` (de microfoon of de herkenner viel weg; dat is geen
-  poging van het kind). Na een `fout` van de herkenner moet `Oor.laad()` opnieuw; dat gaat uit de opslag.
+  poging van het kind). Na een `fout` van de herkenner moet `Oor.laad()` opnieuw; dat gaat uit de opslag. Met `gedempt: true` erbij gaf het toestel de microfoon
+  weg (een telefoongesprek): er is niets stuk, wacht tot `Oor.hoort()` weer geluid geeft.
+- Komt `oor.js` of een van zijn delen niet binnen, dan vraagt een browser hem nooit meer op. Importeer hem bij een nieuwe poging met iets achter het adres: `oor.js?keer=2`.
 - `Oor.open()` mislukt met een fout met `soort`: `geweigerd`, `geen microfoon`, `bezet` of `kan niet`. Hij mag daarna gewoon nog eens; na `Oor.sluit()` wacht een nieuwe poging niet op
   een oude die nog hangt.
 - `await Oor.meet()` rekent een vaste som uit en geeft `{ stroomMsPerS, volMsPerS, draden }`: hoe snel is dit toestel los? Duurt twee tot

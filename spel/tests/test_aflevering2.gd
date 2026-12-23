@@ -19,7 +19,6 @@ const KLAAR := ["begin_klaar", "ebbe_blij", "gelezen_roest", "gelezen_dommel", "
 
 func op(plek: String, vlaggen: Array, tas: Array = [], dal := {}, lot := {}) -> Node:
 	h = await hoofd()
-	Oor.nu = "geen"
 	Staat.boek = {"speler": "hond", "klaar": {"aflevering1": {"keer": 1, "dader": "knol", "laatste": {"dader": "knol"}}}, "dal": {"dader": "knol"}.merged(dal)}
 	Staat.verhaal = {"aflevering": "aflevering2"}
 	Aflevering.dwing = {"door": "roest", "bord": "tent", "opdracht": "terug", "nacht": "flap"}.merged(lot, true)

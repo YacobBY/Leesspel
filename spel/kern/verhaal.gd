@@ -104,8 +104,9 @@ func speel() -> void:
 		afl.begin(dier, Hoofd.zaad())
 	if not _oud(): Kleren.alvast(str(Staat.verhaal["speler"]))
 	if not bool(Staat.verhaal.get("begonnen", false)) and not bool(Staat.verhaal.get("intro", false)) and Hoofd.bestaat("intro"):
-		if afl.vooraf()["scherm"] == "vorige": await _vorige()
-		else: await _intro()
+		if not (await _vorige() if afl.vooraf()["scherm"] == "vorige" else await _intro()):
+			_naar_titel()                                   # het kind liep weg van de naam, of van het wachtblad erover: dan begint het nog niet
+			return
 	var start: Dictionary = afl.gegevens["wereld"]["start"]
 	if _is_uit():                                           # de pagina ging dicht tussen het feest en het slotbeeld
 		await _einde()
@@ -134,8 +135,8 @@ func _oud() -> bool:
 	return afl.formaat() == 1
 
 ## Het filmpje, en dan leest het kind de naam van het verhaal voor: daarmee begint het. Pas daarna is het onthouden; wie eerder weggaat ziet
-## de film nog eens.
-func _intro() -> void:
+## de film nog eens. false = het kind liep weg.
+func _intro() -> bool:
 	var g := {"speler": "", "titel": str(afl.gegevens["titel"]) + "!", "gezien": bool(Staat.instelling("film_gezien", false)),
 		"wacht_op_oor": not Oor.liever_tikken() and Oor.nu in ["uit", "laadt"]}
 	for s: Dictionary in afl.gegevens["spelers"]: if s["id"] == Staat.verhaal.get("speler", ""): g["speler"] = s["plaat"]
@@ -143,11 +144,11 @@ func _intro() -> void:
 	var uit: Dictionary = film.get("uitkomst")              # hij kan al klaar zijn voor de overgang om is
 	if uit.is_empty(): uit = await film.klaar
 	Staat.stel_in("film_gezien", true)
-	await _lees_titel(g, uit)
+	return await _lees_titel(g, uit)
 
 ## Een latere aflevering begint met de bladzij van de vorige, wat het maatje erover zegt, en dan de naam. Moest er iets opgehaald worden, dan kreeg het
 ## kind die bladzij toen al te zien.
-func _vorige() -> void:
+func _vorige() -> bool:
 	var gezien := Hoofd.nu.al_gezien == afl.id
 	Hoofd.nu.al_gezien = ""
 	if not gezien or Hoofd.nu.naam != "vorige":
@@ -157,13 +158,15 @@ func _vorige() -> void:
 	if not z.is_empty(): await _blad("gesprek", {"zeg": z, "licht": true})
 	if Hoofd.nu.naam == "vorige": Hoofd.nu.scherm.call("nu")
 	var titel := Dal.vul(str(afl.gegevens["titel"]))
-	await _lees_titel({"titel": titel + ("" if titel.right(1) in ["?", "!", "."] else "!")}, {})
+	return await _lees_titel({"titel": titel + ("" if titel.right(1) in ["?", "!", "."] else "!")}, {})
 
-func _lees_titel(g: Dictionary, uit: Dictionary) -> void:
+func _lees_titel(g: Dictionary, uit: Dictionary) -> bool:
 	var u := await _blad("lezen", {"zinnen": [g["titel"]], "ids": ["%s_titel" % afl.id.replace("aflevering", "a")], "kop": "t_kop", "licht": true,
 		"geduld": bool(uit.get("geduld", true))})
+	if u.get("weg", false) and not Oor.tikken_mag: return false
 	_tel(str(u.get("hoe", "")), g["titel"])
 	_onthoud("intro", true)
+	return true
 
 ## Wat andere onderdelen van deze aflevering moeten weten.
 func _zet_klaar() -> void:
@@ -928,7 +931,7 @@ func _draai() -> void:
 	if nr == _tekst_nr and _vrij(): _zeg_vast("lof")
 
 func _op_oor(naam: String) -> void:
-	if naam == "klaar" and _tikte:                          # tot nu toe moest het kind tikken; nu kan het lezen
+	if naam == "klaar" and _tikte:                          # alleen als tikken mag: tot nu toe moest het kind tikken; nu kan het lezen
 		_tikte = false
 		while not _vrij():
 			await _wacht(500)

@@ -5,9 +5,10 @@ extends Scherm
 ##   begin({})     klaar({"hoort": bool})     {} bij de terugknop
 ##   begin({"nee": true})     het ligt over wat er was: het oor doet het niet, en iemand wil het nog eens proberen
 ##
-## Mag het niet, of doet de microfoon het niet, dan zegt Komma dat hij het kind niet hoort, en wie hem kan helpen. Een tik probeert het nog eens; met
-## `verder`, of na een tijdje vanzelf, gaat het verhaal door met tikken. Mag het later toch, ook bij het slotje van de browser, dan is dit meteen klaar.
-## Knoppen: luister, verder.
+## Mag het niet, of doet het oor of de microfoon het niet, dan is dit het wachtblad: Komma zegt dat hij het kind niet hoort en wie hem kan helpen, en eronder
+## staat voor een groot mens wat er te doen is. Een tik probeert het nog eens, en om de paar tellen probeert het spel het zelf (Oor.probeer_zacht). Lukt het, ook bij
+## het slotje van de browser, dan is dit meteen klaar en gaat het verhaal verder. Weglopen kan altijd (het kruisje of de terugknop).
+## Knoppen: luister, weg. Alleen als Oor.tikken_mag aan staat ook `verder`: dan gaat het verhaal, ook vanzelf na een tijdje, door met tikken.
 
 const DalBeeld := preload("res://schermen/titel/dal.gd")
 const Gesprek := preload("res://schermen/gesprek/gesprek.gd")
@@ -16,6 +17,10 @@ const TEKST := {"vraag": "Mag ik luisteren als jij voorleest?", "toestaan": "Je 
 	"nee": "Ik hoor jou niet. Vraag een groot mens om hulp."}
 const JA := ["Ja, dat mag!", "Het geluid blijft in dit toestel."]
 const NOG_EENS := ["Hoor je mij?", "Voor grote mensen: zet bij het slotje naast het adres de microfoon aan."]
+## Mag er niet getikt worden (Oor.tikken_mag), dan staat wat een groot mens moet doen niet op de knop maar eronder.
+const PROBEER := ["Hoor je mij?", "Tik, dan luister ik nog eens."]
+const GROOT := "Voor grote mensen: zet de microfoon aan bij het slotje naast het adres. Lukt luisteren hier niet? Probeer dan Chrome."
+const HERPROBEER_S := 6.0               ## zo vaak probeert het spel het zelf nog eens
 const BREED := 312.0
 const HOOG := 176.0
 const TUSSEN := 14.0
@@ -58,7 +63,7 @@ class Knop extends Button:
 	func zet(t: Array) -> void:
 		_groot.text = t[0]
 		_klein.text = t[1]
-		_klein.add_theme_font_size_override("font_size", 18 if t == JA else 15)
+		_klein.add_theme_font_size_override("font_size", 15 if t == NOG_EENS else 18)
 
 class _Rond extends Control:
 	func _init() -> void:
@@ -78,6 +83,8 @@ var _komma := PratendPortret.new()
 var _ballon := SpreekBallon.nieuw()
 var _knop := Knop.new()
 var _verder := Button.new()
+var _groot := Label.new()               ## wat een groot mens moet doen
+var _weg := Button.new()
 var _mic := ""                          ## "" | "wacht" (gevraagd) | "vraagt" (de browser laat het zien) | "nee"
 var _s := 0.0                           ## s sinds dat veranderde
 var _uit := false
@@ -97,6 +104,7 @@ func begin(g: Dictionary) -> void:
 	hoog.add_child(_komma)
 	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ballon.minimum_size_changed.connect(_leg, CONNECT_DEFERRED)       # de hoogte volgt uit de breedte
+	_ballon.zin().tikbaar = true                                        # het oor is dicht: een tik op een woord spelt het
 	hoog.add_child(_ballon)
 	_knop.pressed.connect(_op_luister)
 	hoog.add_child(_knop)
@@ -111,6 +119,24 @@ func begin(g: Dictionary) -> void:
 		if _mic == "vraagt": Oor.geef_op()
 		_klaar(false))
 	hoog.add_child(_verder)
+	_groot.text = GROOT
+	_groot.theme_type_variation = "Klein"
+	_groot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_groot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_groot.add_theme_stylebox_override("normal", PixelVak.maak(Stijl.ROOM, Stijl.ROOM, Vector2(10, 6), 0))      # op het gras is het anders slecht te lezen
+	_groot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_groot.hide()
+	hoog.add_child(_groot)
+	_weg.name = "weg"
+	_weg.theme_type_variation = "Rond"
+	_weg.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	PixelIcoon.op(_weg, "weg")
+	_weg.size = Vector2(46, 46)
+	_weg.pressed.connect(func() -> void:
+		Geluid.speel("terug")
+		terug())
+	_weg.hide()
+	hoog.add_child(_weg)
 	Oor.microfoon.connect(_op_mic)
 	resized.connect(_leg)
 	if _over_iets: _zet_nee()
@@ -140,7 +166,8 @@ func _leg() -> void:
 	var hoogst := 0.0                               # de hoogste ballon: dan verspringt er niets
 	for t: String in TEKST.values(): hoogst = maxf(hoogst, SpreekBallon.hoogte(t, breed))
 	var komma := PratendPortret.GEZICHT * KOMMA_PX
-	var y := v.position.y + maxf(8.0, (v.size.y - komma - hoogst - HOOG - 2.0 * TUSSEN - LeesRonde.KNOP_HOOG) * 0.4)
+	var onder := LeesRonde.KNOP_HOOG if Oor.tikken_mag else ceilf(Stijl.LEES.get_multiline_string_size(GROOT, HORIZONTAL_ALIGNMENT_LEFT, breed - 20.0, 16).y) + 14.0
+	var y := v.position.y + maxf(8.0, (v.size.y - komma - hoogst - HOOG - 2.0 * TUSSEN - onder) * 0.4)
 	_komma.maat(KOMMA_PX)
 	_komma.position = Vector2((size.x - PratendPortret.BREED * KOMMA_PX) * 0.5, y).round()
 	y = roundf(y + komma)
@@ -152,6 +179,9 @@ func _leg() -> void:
 	_knop.size = Vector2(breed, HOOG)
 	_verder.position = Vector2(links, y + HOOG + TUSSEN)
 	_verder.size = Vector2(breed, LeesRonde.KNOP_HOOG)
+	_groot.position = _verder.position
+	_groot.size = Vector2(breed, onder)
+	_weg.position = Vector2(v.end.x - _weg.size.x - 6.0, v.position.y + 6.0)
 
 func _zeg(soort: String, gevoel: String) -> void:
 	_komma.zet(WIE if PratendPortret.plaat_van(WIE) != "" else "muis@komma", gevoel)
@@ -162,8 +192,10 @@ func _zet_nee() -> void:
 	_mic = "nee"
 	_s = 0.0
 	_open_ms = Time.get_ticks_msec()
-	_knop.zet(NOG_EENS)
-	_verder.show()
+	_knop.zet(NOG_EENS if Oor.tikken_mag else PROBEER)
+	_verder.visible = Oor.tikken_mag
+	_groot.visible = not Oor.tikken_mag
+	_weg.visible = not Oor.tikken_mag
 	_zeg("nee", "sip")
 
 func _te_vroeg() -> bool:
@@ -178,7 +210,7 @@ func _op_luister() -> void:
 
 func _op_mic(stand_: String) -> void:
 	match stand_:
-		"mag": _klaar(true)
+		"mag": if _mic != "nee" or not _over_iets or Oor.tikken_mag: _klaar(true)      # anders wachten we in _process tot ook het oor er is
 		"vraagt":
 			if _mic != "wacht": return
 			_mic = stand_
@@ -195,11 +227,15 @@ func _klaar(hoort: bool) -> void:
 func _process(delta: float) -> void:
 	_komma.praat = _ballon.praat()
 	_s += delta
-	if _mic == "vraagt" and _s > ANTWOORD_S: _verder.show()          # wachten hoeft niet
+	if _mic == "vraagt" and _s > ANTWOORD_S: (_verder if Oor.tikken_mag else _weg).show()          # wachten hoeft niet
 	if _mic == "wacht" and _s > ANTWOORD_S or _mic == "vraagt" and _s > VRAAGT_S:
 		Oor.geef_op()
 		_zet_nee()
-	elif _mic == "nee" and not _over_iets and _s > VERDER_S: _klaar(false)
+	elif Oor.tikken_mag:
+		if _mic == "nee" and not _over_iets and _s > VERDER_S: _klaar(false)
+	elif _mic == "nee":
+		if _over_iets and Oor.kan() and Oor.mic_nee == "": _klaar(true)          # het oor doet het weer
+		elif delta > 0.0 and fmod(_s, HERPROBEER_S) < delta: Oor.probeer_zacht()
 
 func terug() -> bool:
 	if _uit: return true

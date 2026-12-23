@@ -4,6 +4,7 @@ extends HFlowContainer
 ## Een zin waarvan de woorden mee kleuren. Elk woord is een eigen Label, gelijk aan `zin.split(" ")` en dus aan `raak` van het oor.
 ## Een gekleurd woord blijft gekleurd. Er is geen kleur voor "fout", en die komt er ook niet.
 ##   z.kleur([true, false, ...])   z.gloei = 2 (dat woord gloeit zacht; -1 = geen)   z.woord_op(punt) -> int   z.golf()
+##   z.tikbaar = true              een tik op een woord spelt het (voorzeg.gd), en niets erachter merkt er iets van; een tik ernaast is voor wat erachter ligt
 
 const WIJS := 3                 ## over zoveel woorden loopt de gloed van wijs()
 const WIJS_S := 0.45            ## ... zo lang per woord
@@ -27,13 +28,21 @@ var gloei := -1:
 		if w == gloei: return
 		gloei = w
 		_tijd = 0.0
-		set_process(w >= 0)
+		set_process(w >= 0 or _beweegt())
 		queue_redraw()
 var steen := -1                 ## dit woord staat op een losse steen (-1 = geen)
 var ijs := false                ## na het laatste woord staat er nog een, onder een bobbel ijs: het kind leest het niet
 var _midden := []               ## elk woord op zijn eigen steen: waar de stenen zijn (alleen op de mat, LeesBord)
 var _tijd := 0.0
 var _wijst: Tween
+## Voor een zin die los in beeld staat. Een kaartje, een gesprek en een bord regelen hun tikken zelf: daar moet eerst het oor dicht.
+var tikbaar := false:
+	set(w):
+		tikbaar = w
+		set_process_input(w)
+		if w: add_to_group("woorden")                       # Hoofd.stand() zegt waar ze staan
+		elif is_in_group("woorden"): remove_from_group("woorden")
+var _vinger := -1               ## de vinger ligt op dit woord
 
 static func maak(tekst: String, maat := 0) -> LeesZin:
 	var z := LeesZin.new()
@@ -48,7 +57,12 @@ func zet_donker() -> void:
 		w.add_theme_color_override("font_color", Color("f3ecff"))
 
 func _ready() -> void:
-	set_process(gloei >= 0)
+	set_process(gloei >= 0 or _beweegt())
+	set_process_input(tikbaar)
+
+## Beweegt er iets aan deze zin, ook als er niets gloeit?
+func _beweegt() -> bool:
+	return false
 
 func zet(tekst: String, maat: int) -> void:
 	zin = tekst
@@ -86,6 +100,12 @@ static func hoogte(tekst: String, maat: int, breed: float) -> float:
 			x = 0.0
 		x += b + tussen(maat)
 	return regels * ceilf(Stijl.LEES.get_height(maat))
+
+## Hoe breed wordt een zin op een regel?
+static func breedte(tekst: String, maat: int) -> float:
+	var x := -float(tussen(maat))
+	for w in tekst.split(" "): x += ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x) + tussen(maat)
+	return x
 
 func zet_op_stenen(midden: Array) -> void:
 	_midden = midden
@@ -171,6 +191,36 @@ func woord_op(punt: Vector2) -> int:
 func woord_vlak(i: int) -> Rect2:
 	var w: Woord = get_child(i)
 	return Rect2(w.global_position, w.size)
+
+func _input(e: InputEvent) -> void:
+	if not tikbaar or not (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
+	var n := woord_op(get_global_transform().affine_inverse() * e.position) if _ligt_bovenop() else -1
+	if e is InputEventScreenTouch:                              # eerst komt de aanraking zelf, en daar luistert een Button ook naar; wij doen iets met de muis die erop volgt
+		if n >= 0 or _vinger >= 0: get_viewport().set_input_as_handled()
+		return
+	if e.pressed: _vinger = n
+	if _vinger < 0: return
+	get_viewport().set_input_as_handled()
+	if e.pressed: return
+	if n == _vinger: spel(n)
+	_vinger = -1
+
+## Is de zin te zien, en ligt er geen blad overheen?
+func _ligt_bovenop() -> bool:
+	var b := Hoofd.nu.blad() if Hoofd.nu != null else null
+	return is_visible_in_tree() and (b == null or b.is_ancestor_of(self))
+
+## Spelt een woord, over het hele scherm heen. Wie het zei is dan uitgepraat.
+func spel(woord: int) -> void:
+	var op := get_parent()
+	while op != null and not op is Scherm: op = op.get_parent()
+	if op == null: return
+	Geluid.zwijg()
+	LeesRonde.zeg_woord(op, self, woord).z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 1
+
+## Wordt er nu een woord van deze zin gespeld?
+func wordt_gespeld() -> bool:
+	return Voorzeg.nu != null and Voorzeg.nu.zin == self
 
 func _process(delta: float) -> void:
 	_tijd += delta

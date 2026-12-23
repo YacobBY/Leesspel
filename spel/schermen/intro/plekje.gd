@@ -2,14 +2,16 @@
 extends Control
 ## Het speelplekje na de film, zolang het oor nog laadt: Komma klimt langzaam uit de tas. Aan hem zie je hoe ver het is: eerst de puntjes
 ## van zijn oren, dan zijn dichte ogen, dan zijn hele kopje, en aan het eind zit hij op de rand. In zijn ballon lopen acht klavertjes vol.
-## Intussen kan het kind alles in de film aantikken. Duurt het lang of lukt het niet, dan komt er een knop om vast te beginnen.
+## Intussen kan het kind alles in de film aantikken, ook een woord in de ballon: dat wordt gespeld. Lukt het niet, dan komt er een knop om door te gaan; duurt het
+## alleen lang, dan is die er alleen als er getikt mag worden (Oor.tikken_mag). Weglopen kan altijd, met het pijltje (knop `weg`).
 ##   klaar(geduld)     true = het oor is er; false = het kind begint vast
 
 signal klaar(geduld: bool)
 
 const LANG := 30.0                     ## s: dan mag het kind ook vast beginnen
 const NA_KLAAR := 5.5                  ## s: even juichen, tijd om te lezen dat zijn oren wakker zijn, en dan door; de knop gaat meteen door
-const ZIN := {"wacht": "Mijn oren worden wakker. Tik maar wat aan!", "klaar": "Mijn oren zijn wakker!", "lang": "Mijn oren zijn traag vandaag. Begin maar vast!", "geen": "Mijn oren doen het nu niet. Tikken mag ook!"}
+const ZIN := {"wacht": "Mijn oren worden wakker. Tik maar wat aan!", "klaar": "Mijn oren zijn wakker!", "lang": "Mijn oren zijn traag vandaag. Begin maar vast!", "geen": "Mijn oren doen het nu niet. Tikken mag ook!",
+	"nog": "Mijn oren zijn traag vandaag. Nog even!", "doof": "Mijn oren doen het nu niet. Vraag een groot mens!"}      ## deze twee als er niet getikt mag worden: dan heeft vast beginnen geen zin
 const KNOP := "Begin maar"
 const DOOR := "Verder"
 const KLAVERS := 8
@@ -17,6 +19,8 @@ const ONDER := 561.0                   ## rij van het dal waar de ballon begint:
 
 var _film: Node2D
 var _ballon := Ballon.maak("", 0.4, true)
+var _zinnen: Array[LeesZin] = [LeesZin.new(), LeesZin.new()]      ## elke zin op zijn eigen regel
+var _weg := Button.new()
 var _knop := Button.new()
 var _meter := _Meter.new()
 var _nu := ""                          ## welke ZIN er staat
@@ -33,14 +37,23 @@ func begin(film: Node2D, waar: Control) -> void:
 	_film = film
 	waar.add_child(_ballon)
 	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tekst: Label = _ballon.get_child(0)
-	_ballon.remove_child(tekst)
-	tekst.autowrap_mode = TextServer.AUTOWRAP_OFF          # elke zin past op een regel; dan klopt de hoogte meteen
+	_ballon.get_child(0).hide()
 	var kolom := VBoxContainer.new()
 	kolom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kolom.add_theme_constant_override("separation", 6)
 	_ballon.add_child(kolom)
-	kolom.add_child(tekst)
+	for z in _zinnen:
+		z.tikbaar = true
+		kolom.add_child(z)
+	_weg.name = "weg"
+	_weg.theme_type_variation = "Rond"
+	_weg.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	PixelIcoon.op(_weg, "weg")
+	_weg.size = Vector2(46, 46)
+	_weg.pressed.connect(func() -> void:
+		Geluid.speel("terug")
+		Hoofd.nu.terug())
+	waar.add_child(_weg)
 	var rij := HBoxContainer.new()
 	rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rij.add_theme_constant_override("separation", 10)
@@ -69,16 +82,22 @@ func leg(maat: Vector2, veilig: Rect2) -> void:
 	_film.zak(ceilf(maxf(0.0, over) / s))
 	_ballon.position = Vector2(12.0, minf(_film.dal.position.y + ONDER * s, veilig.end.y - h - 12.0))
 	_ballon.punt = (_film.TASPLEK.x * s - 12.0) / _ballon.size.x
+	_weg.position = Vector2(veilig.end.x - _weg.size.x - 6.0, veilig.position.y + 6.0)
 
 func tekst() -> String:
 	return str(ZIN.get(_nu, ""))
 
+func _traag() -> String: return "lang" if Oor.tikken_mag else "nog"
+
 func _zeg(wat: String) -> void:
 	if _nu == wat: return
 	_nu = wat
-	_ballon.zeg(str(ZIN[wat]).replace(". ", ".\n"))          # elke zin op zijn eigen regel
-	_meter.visible = wat != "geen"
-	_knop.visible = wat != "wacht"
+	var per := str(ZIN[wat]).replace(". ", ".|").split("|")
+	for i in 2:
+		_zinnen[i].visible = i < per.size()
+		_zinnen[i].zet(per[i] if i < per.size() else "", Stijl.MAAT_DIER)
+	_meter.visible = wat not in ["geen", "doof"]
+	_knop.visible = wat not in ["wacht", "nog"]
 	_knop.text = DOOR if wat == "klaar" else KNOP
 	_pop = 1.0
 	_piep("blij" if wat == "klaar" else "neutraal", ZIN[wat].count(" ") + 1)
@@ -98,8 +117,8 @@ func _op_oor(naam: String) -> void:
 		Geluid.speel("goed", -4.0)
 		_film.dal.strooi("ster", _film.tas.kop() + Vector2(0, 8), 7, 16.0)
 		_film.held.doe("blij", 1100)
-	elif naam == "geen": _zeg("geen")
-	elif _nu == "geen": _zeg("lang" if _s > LANG else "wacht")          # het oor probeert het opnieuw
+	elif naam == "geen": _zeg("geen" if Oor.tikken_mag else "doof")
+	elif _nu in ["geen", "doof"]: _zeg(_traag() if _s > LANG else "wacht")          # het oor probeert het opnieuw
 
 func _process(delta: float) -> void:
 	if _uit or _film == null: return
@@ -111,7 +130,7 @@ func _process(delta: float) -> void:
 	leg(size if size.x > 0.0 else get_parent_control().size, get_parent().veilig())
 	if _af >= 0.0:
 		_af += delta
-		if _af > NA_KLAAR or Hoofd.rust: _einde(true)
+		if (_af > NA_KLAAR or Hoofd.rust) and not _zinnen.any(func(z: LeesZin) -> bool: return z.wordt_gespeld()): _einde(true)
 		return
 	_wenk -= delta
 	if _wenk < 0.0:                          # af en toe glinstert er iets waar je op kunt tikken, of springt er een schaap
@@ -121,7 +140,7 @@ func _process(delta: float) -> void:
 	if Oor.nu == "laadt" or Oor.nu == "uit":
 		_film.tas.wakker = Oor.voortgang * 0.9
 		_meter.vol = mini(KLAVERS - 1, int(Oor.voortgang * KLAVERS))
-	if _s > LANG and _nu == "wacht": _zeg("lang")
+	if _s > LANG and _nu == "wacht": _zeg(_traag())
 
 func _einde(geduld: bool) -> void:
 	if _uit: return
@@ -131,6 +150,7 @@ func _einde(geduld: bool) -> void:
 func weg() -> void:
 	_uit = true
 	_ballon.hide()
+	_weg.hide()
 	_film.zak(0.0)
 
 # ------------------------------------------------------------------ tikken

@@ -19,7 +19,8 @@ een dier en kijkt het een film van een halve minuut. Dan leest het
 de naam van het verhaal voor, en daarmee begint het. De dieren praten in
 dierentaal, gemaakt van echte dieropnames: je hoort wie er praat en hoe hij zich
 voelt, maar wat hij zegt moet het kind zelf lezen. Alleen een los woord waar het
-kind hulp bij vraagt is te verstaan. Hoe dat zo kwam staat hieronder, bij
+kind op tikt is te verstaan: dat wordt gespeld, letter voor letter, en dan gezegd.
+Zonder microfoon wacht het verhaal. Hoe dat zo kwam staat hieronder, bij
 "Voorlezen vanaf het begin". Wie de dieren liever hoort praten kiest bij "Voor
 grote mensen" de gewone stem. Die opnames (door een computer, hier gemaakt) komen
 alleen dan van internet, zo'n 10 MB per verhaal, en zijn weer weg als je terugkiest
@@ -115,7 +116,8 @@ voorleest, gebeurt.
 - **Geen straf en geen rood kruis.** Een woord dat niet herkend wordt blijft
   gewoon staan. Na een stilte vraagt het dier of het kind de zin nog een keer
   wil lezen, of het verhaal gaat door.
-- **Hulp op verzoek.** Een tik op een woord en het dier zegt het voor.
+- **Hulp op verzoek.** Een tik op een woord en het wordt voorgezegd. (Sinds 23
+  december letter voor letter, zie "Een woord spellen, en niet meer tikken".)
 - **Begrip zit erin.** Wie niet begrijpt wat er staat, kiest op goed geluk.
   Wie het begrijpt, stuurt het verhaal.
 - **Voor ouders.** Woorden per minuut en de woorden waar het kind lang over
@@ -309,7 +311,8 @@ Spelregels die uit de techniek volgen:
   hoeft alleen te horen welke het was. De zinnen beginnen daarom met
   verschillende woorden.
 - Verstaat het spel de zin niet, dan zegt het dier "Wat zei je?". Na twee
-  keer mag de speler de zin ook aantikken. Niemand zit vast.
+  keer mag de speler de zin ook aantikken. Niemand zit vast. (Aantikken is
+  sinds 23 december uit: na twee keer gaat het verhaal vanzelf door.)
 - Alle vragen mogen na elkaar gesteld worden; een gestelde vraag wordt grijs.
   Meer voorlezen levert meer aanwijzingen op.
 - Het dier praat terug met een stem en zijn tekst kleurt mee. De dialoog ligt
@@ -336,7 +339,45 @@ tikken, en elke keer spelen loopt anders. De dialoog wordt voorgelezen.
   bron (`gereedschap/kunst/plekken/<id>/`) en uitkomst (`spel/plekken/<id>/`);
   wie een plek maakt, raakt niets gedeelds aan.
 
+## Een woord spellen, en niet meer tikken (eigenaar, 2026-12-23)
+
+De eigenaar: "In Leespel Nederlandse bij het voorlezen van woorden wanneer een
+gebruiker het aantikt, wil ik graag dat hij de individuele letters stuk voor stuk
+highlight en voorleest, dus het woord het wordt haa ee tee - het. Ook wil ik de optie
+om te spelen door te klikken voor nu in alle versies volledig uitzetten. Misschien wil
+ik het later ooit terugbrengen, dus verwijder het niet volledig uit de code, maar hou
+er voor nu geen rekening meer mee."
+
+- **Een tik op een woord spelt het.** Overal waar het kind leest: een kaartje, een
+  bord, de naam van het verhaal, de strook in de spelletjes en de ballon van een dier;
+  ook een ballonnetje in de wereld, en de zinnen van de film aan het begin (die wacht dan
+  even). Ligt er achter het woord een pijl of een ding, dan gaat het woord voor.
+  Het woord staat groot boven de zin, elke letter licht op terwijl zijn naam klinkt
+  (haa, ee, tee), en dan licht het hele woord op en klinkt het (het). De ij is een
+  letter. Nog een tik en je hoort meteen het hele woord. In een ballon gaat een tik
+  naast een woord, of op Verder, nog steeds verder.
+- **Spellen is geen lezen.** Het oor is zolang dicht en gaat daarna verder waar het
+  kind was; er telt niets, en het verhaal gaat er niet door verder.
+- **Een zin aantikken in plaats van lezen kan niet meer.** Het vak "Als voorlezen niet
+  kan" is weg uit "Voor grote mensen", en een oude keuze voor tikken telt niet. De code
+  is er nog, met een schakelaar: `Oor.tikken_mag` in `spel/kern/oor.gd`.
+- **Zonder microfoon wacht het verhaal.** Laadt het oor nog, dan staat er "Even
+  wachten. Komma wordt wakker." met een meter. Is er geen microfoon, mag hij niet, is
+  hij bezet of lukt het oor niet, dan komt het wachtblad: Komma zegt "Ik hoor jou niet.
+  Vraag een groot mens om hulp.", en eronder staat voor een groot mens wat er te doen
+  is. Dat geldt ook zolang het toestel de microfoon dempt, bij een telefoongesprek. De
+  knop "Hoor je mij?" probeert het opnieuw, het spel probeert het zelf om de zes
+  tellen, en zodra het oor het doet gaat het verhaal verder waar het was. Weglopen kan
+  altijd. In een browser waarin luisteren echt niet gaat is het spel dus niet te spelen.
+- **Vergevend blijft het.** Wie echt leest en twee keer niet verstaan wordt, gaat
+  vanzelf door: met de zin die het meest leek op wat het oor hoorde, en anders met een
+  zin die het kind nog niet koos. De knop Klaar telt als er iets van een stem te horen
+  was, ook een zachte; een klap of een tik op het glas is geen stem. Klonk er niets, dan zegt Komma "Lees maar hardop. Ik luister naar
+  jou." en luistert het oor door.
+
 ## Voorlezen vanaf het begin (eigenaar, 2026-12-22)
+
+Wat hier over tikken staat geldt sinds 23 december niet meer: zie hierboven.
 
 Op een telefoon heeft het oor bij een eerste bezoek 20 tot 50 seconden nodig, en
 het kind was eerder bij zijn eerste zin. Het spel ging dan over op tikken en bleef

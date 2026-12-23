@@ -35,8 +35,10 @@ func tik(naam: String, moet := true) -> bool:
 	var p := r.get_center()
 	if blad() == "" and naam.contains(":"):
 		p = Vector2.INF
+		var woorden: Array = st()["woorden"].values()
 		for q: Vector2 in [Vector2(.5, .5), Vector2(.5, .7), Vector2(.5, .3), Vector2(.3, .5), Vector2(.7, .5), Vector2(.25, .25), Vector2(.75, .25), Vector2(.25, .75), Vector2(.75, .75), Vector2(.5, .1), Vector2(.5, .9), Vector2(.1, .5), Vector2(.9, .5)]:
-			if wereld().call("_wat", r.position + r.size * q) == naam:
+			var op_woord: bool = woorden.any(func(w: Array) -> bool: return Rect2(w[0], w[1], w[2], w[3]).grow(4.0).has_point(r.position + r.size * q))      # een tik daarop spelt het woord
+			if not op_woord and wereld().call("_wat", r.position + r.size * q) == naam:
 				p = r.position + r.size * q
 				break
 		if p == Vector2.INF:
@@ -266,6 +268,7 @@ func test_elke_dader() -> void:
 	print("      voorgelezen: %d" % gelezen)
 
 func test_alles_met_tikken() -> void:
+	tikken_mag = true
 	await speel_pad(7, "geen")
 
 ## Tien keer valt de pagina weg, midden in een zet: tijdens een ballon, op een leesblad, onderweg. Daarna gaat het kind gewoon verder.
@@ -426,17 +429,19 @@ func test_eerst_vraagt_komma_of_hij_mag_luisteren() -> void:
 	await beelden(2)
 	await tik("luister")
 	Brug.ontvang('{"soort":"mic","stand":"nee","waarom":"geweigerd"}')
-	await beelden(2)
-	await tik("verder")
+	await beelden(3)
+	gelijk([blad(), st()["knoppen"].keys()], ["luister", ["luister", "weg"]], "het mag niet: het verhaal wacht")
+	Brug.ontvang('{"soort":"mic","stand":"mag"}')
+	Brug.ontvang('{"soort":"geladen","draden":4}')
+	await beelden(3)
 	await tik("dier_poes")
 	for i in GEDULD:
 		if blad() == "lezen" or st()["scherm"] == "wereld": break
 		await beelden()
 	if Hoofd.bestaat("intro"):
-		gelijk([st()["fase"], st()["kop"]], ["tikken", "Lees de naam en tik erop."], "het mag niet: het verhaal gaat toch door")
-		tikken = true
+		gelijk([st()["fase"], st()["kop"]], ["luistert", "Lees de naam van het verhaal."], "en nu het mag leest het kind")
 		await lees(0)
-		gelijk(Staat.boek["dagen"][Time.get_date_string_from_system()]["getikt"], 1, "die zin telt al mee")
+		gelijk(Staat.boek["dagen"][Time.get_date_string_from_system()]["gelezen"], 1, "die zin telt al mee")
 	Staat.stel_in("mic_gevraagd", true)
 	_met_pagina(false)
 	sluit()
@@ -456,10 +461,13 @@ func test_herladen_in_het_begin() -> void:
 	for i in GEDULD:
 		if blad() == "lezen": break
 		await beelden()
-	h.terug()                                                   # wie de naam niet leest gaat gewoon door
+	h.terug()                                                   # wie de naam niet leest loopt weg: terug naar de titel, en de volgende keer weer de film
 	for i in GEDULD:
-		if st()["scherm"] == "wereld" and not st()["wisselt"]: break
+		if st()["scherm"] == "titel" and not st()["wisselt"]: break
 		await beelden()
+	gelijk([st()["scherm"], Staat.verhaal.get("intro", false)], ["titel", false], "het verhaal begon nog niet")
+	h.begin_verhaal()
+	await naam_lezen()
 	gelijk([Staat.plek, Staat.verhaal.get("intro")], ["markt", true], "naar de markt")
 	await verder()
 	await herstart()
@@ -483,7 +491,7 @@ func test_het_lampje() -> void:
 	Oor.geef_op()
 	Verhaal.nu.paneel.oor.emit()
 	await beelden(2)
-	gelijk([blad(), st()["verhaal"]["bezig"], Verhaal.nu.paneel._lampje.wat()], ["luister", true, "hand"], "nog eens proberen")
+	gelijk([blad(), st()["verhaal"]["bezig"], Verhaal.nu.paneel._lampje.wat()], ["luister", true, "doof"], "nog eens proberen")
 	await tik("luister")
 	Brug.ontvang('{"soort":"mic","stand":"mag"}')
 	Brug.ontvang('{"soort":"geladen","draden":4}')

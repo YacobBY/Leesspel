@@ -2,7 +2,7 @@
 class_name SpelStrook
 extends Control
 ## Het vel onder een speelvorm: hier praten de dieren en leest het kind. Elke vorm krijgt hem van Speelvorm (`strook`). Het is het gewone gesprek
-## (schermen/gesprek) in het klein, dus luisteren, vergeven, hulp bij een woord en tikken gaan precies zo.
+## (schermen/gesprek) in het klein, dus luisteren, vergeven en een woord spellen gaan precies zo.
 ##   await strook.zeg([["a2_lijn_b1", "tjilp", "blij", "Ik doe wat ik hoor."]])                       ballonnen; een tik is verder (knop `verder`)
 ##   var u := await strook.vraag([["a2_lijn_bal", "Gooi de bal naar beneden."]], {"per_woord": true})     {"keuze": 0, "hoe": "gelezen", "hard": 0.7}
 ##      o: "samen": een tekst van een paar regels · "per_woord": een tik per woord · "ids": zin-ids bij losse teksten · "gehad": [bool] · "zeg": Z[] erboven
@@ -250,6 +250,9 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 		super()
 		_vel.custom_minimum_size.y = size.y - strook.top()
 		_kies_pixel()
+
+	## Vanaf het wachtblad: uit het hele spelletje, net als met het kruisje.
+	func _loop_weg() -> void: strook.weg.emit()
 
 	func _kies_pixel() -> void:
 		if strook.groot:

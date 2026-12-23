@@ -87,7 +87,7 @@ func _zet_komma(waar: Control, links: float, voet: float) -> void:
 	var d := _los(Dier.maak({"oorsprong": [0, 0]}, "komma", "muis@komma", Vector2.ZERO, 0))
 	toneel.add_child(d)
 	d.wacht_op_je = true                         # wuift af en toe
-	var b := Ballon.maak(KOMMA, 0.0, false)
+	var b := Ballon.maak(KOMMA, 0.0, false, true)
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.links = true
 	b.punt = 0.55

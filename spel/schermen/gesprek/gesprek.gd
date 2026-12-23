@@ -19,10 +19,10 @@ extends Scherm
 ## `wie` is een figuur uit PratendPortret.figuren (door het verhaal gezet) of een naam uit portretten.json. Staan er twee in het gesprek,
 ## dan staat het maatje links en de ander rechts; wie praat staat vooraan.
 ## De dieren praten dierentaal: wat ze zeggen staat meteen helemaal in de ballon, en het kind leest het zelf. Niets gaat vanzelf verder.
-## Een tik waar dan ook maakt het geluid af, en dan verder; is het kind aan de beurt, dan zegt een tik op het dier de zin nog eens. Een woord in de
-## ballon vasthouden geeft hulp bij dat woord. Leest het kind de ballon hardop, dan kleurt hij mee (LeesRonde.zet_mee).
-## Doet de microfoon niet mee, dan zegt het maatje dat een keer, en staat er een knop om het nog eens te proberen (blad `luister`). Het blad "lezen" is
-## hierop gebouwd.
+## Een tik waar dan ook maakt het geluid af, en dan verder; is het kind aan de beurt, dan zegt een tik op het dier de zin nog eens. Een tik OP
+## een woord in de ballon spelt dat woord (Voorzeg); vasthouden ook. Leest het kind de ballon hardop, dan kleurt hij mee (LeesRonde.zet_mee).
+## Doet het oor of de microfoon niet mee, dan ligt het wachtblad erover (blad `luister`) tot het weer gaat; daar weglopen is weglopen uit het gesprek. Het blad
+## "lezen" is hierop gebouwd.
 
 const MARGE := 12.0
 const BOVEN_VEL := 25.0            ## ruimte boven de ballon in het vel: daar komt het naamkaartje
@@ -91,6 +91,7 @@ var _bord: Control                 ## alleen bij "lezen": waar het van voorgelez
 var _zacht_tot := 0
 var _tussendoor := false           ## de ballon vraagt nu iets over de microfoon
 var _terug_s := 0.0                ## s tot er na een zin tussendoor weer staat wat het dier vroeg
+var _wacht := false                ## het wachtblad ligt erover
 var _houdt := -1                   ## het woord in de ballon onder de vinger, of -1
 var _hou_s := 0.0
 
@@ -435,9 +436,10 @@ func _process(delta: float) -> void:
 	if _houdt >= 0:
 		_hou_s += delta
 		if _hou_s >= LeesRonde.HOUD_S:
-			_help(_houdt)
+			var w := _houdt
 			_houdt = -1
-	if _terug_s > 0.0 and not (fase == "luistert" and ronde.begon()):          # niet terwijl het kind leest
+			_help(w)
+	if _terug_s > 0.0 and Voorzeg.nu == null and not (fase == "luistert" and ronde.begon()):          # niet terwijl het kind leest
 		_terug_s -= delta
 		if _terug_s <= 0.0: _vraag_terug()
 	var luistert := fase == "luistert" and Oor.nu == "luistert"
@@ -449,6 +451,7 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ verloop
 
 func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: Callable, met_geluid := true) -> void:
+	Voorzeg.stop_nu()
 	_na_spreken = daarna
 	_terug_s = 0.0
 	if _in_ronde: _portret(wie, gevoel)
@@ -503,6 +506,21 @@ func _na_regels() -> void:
 	ronde.zet_mee(_meelezer())
 	ronde.begin()
 
+## Het oor of de microfoon doet het niet: het verhaal wacht. Het blad gaat pas weg als het weer gaat, en dan begint de beurt opnieuw; of het kind loopt weg.
+func _wachtblad() -> void:
+	if _wacht or not is_inside_tree() or is_queued_for_deletion() or not _in_ronde or fase == "af": return
+	_wacht = true
+	var u: Dictionary = await Hoofd.nu.vraag("luister", {"nee": true})
+	_wacht = false
+	if not is_inside_tree() or is_queued_for_deletion(): return
+	if not u.get("hoort", false):
+		_loop_weg()
+		return
+	_vraag_terug()
+	ronde.opnieuw()
+
+func _loop_weg() -> void: _stop()
+
 ## Nog eens proberen of het oor het doet, en dan begint de beurt weer.
 func _probeer_oor() -> void:
 	if not _in_ronde or fase == "af": return
@@ -538,7 +556,8 @@ func _stop() -> void:
 	Oor.stop()
 	_sluit({"weg": true, "keuze": -1} if ronde != null else {"weg": true})
 
-## Een tik telt bij het neerzetten van de vinger; op een woord in de ballon pas bij het loslaten, want vasthouden is om hulp vragen.
+## Een tik telt bij het neerzetten van de vinger. Op een woord in de ballon pas bij het loslaten, en dan spelt hij dat woord: verder gaat het met een tik ernaast,
+## of op Verder.
 func _op_tik(e: InputEvent) -> void:
 	if not (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT): return
 	var punt: Vector2 = e.global_position - global_position
@@ -547,11 +566,13 @@ func _op_tik(e: InputEvent) -> void:
 		_hou_s = 0.0
 		if _houdt < 0: _getikt(punt)
 	elif _houdt >= 0:
+		var w := _houdt
 		_houdt = -1
-		_getikt(punt)
+		_help(w)
 
 ## Hulp bij een woord uit de ballon. Is het kind aan de beurt, dan regelt de ronde het: het oor moet dan even dicht.
 func _help(woord: int) -> void:
+	if _ballon.bezig(): _ballon.maak_af()                # misschien begint nu ook de beurt van het kind; die wacht tot het woord uit is
 	if _in_ronde and ronde.fase != "af": ronde.help(_ballon.zin(), woord)
 	else: LeesRonde.zeg_woord(_alles, _ballon.zin(), woord)
 
@@ -570,9 +591,13 @@ func _op_gebeurt(wat: String) -> void:
 	match wat:
 		"nog_eens": _vaste("rest" if ronde.samen and ronde.begonnen() else "nogeens", ronde.luister)
 		"tik_maar": _vaste("tikmaar")
+		"klonkniet":                     # Klaar, en er was niets te horen
+			_vaste("leesmaar")
+			_terug_s = 2.0 + _ballon.tekst().split(" ").size()
 		"vraagt":
 			_vaste("toestaan")
 			_tussendoor = true
+		"hoorniet" when not Oor.tikken_mag: _wachtblad.call_deferred()
 		"hoorniet", "leesmaar":          # een keer per verhaal; daarna staat er weer wat het dier vroeg
 			if LeesRonde.gezegd.has(wat): return
 			LeesRonde.gezegd[wat] = true
@@ -614,6 +639,7 @@ func _op_af(keuze: int, hoe: String) -> void:
 	_sluit(uit)
 
 func _sluit(uitkomst: Dictionary) -> void:
+	Voorzeg.stop_nu()
 	Geluid.zwijg()
 	_vorig_eind = Time.get_ticks_msec()
 	klaar.emit(uitkomst)
@@ -634,7 +660,7 @@ func stand() -> Dictionary:
 	uit["fase"] = fase
 	return uit
 
-## woord0_<nr>: de woorden van de ballon; vasthouden geeft hulp.
+## woord0_<nr>: de woorden van de ballon; een tik spelt het woord.
 func vlakken() -> Dictionary:
 	var uit := ronde.vlakken(self) if _in_ronde else {}
 	if _ballonrand.is_visible_in_tree() and _ballon.tekst() != "":

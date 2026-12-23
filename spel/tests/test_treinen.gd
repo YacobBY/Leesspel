@@ -16,7 +16,7 @@ static func los() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as
 
 func open(in_: Dictionary, meer := {}, maat := Vector2i(360, 640)) -> Node:
 	h = await hoofd(maat)
-	Oor.nu = "geen"
+	Oor.nu = "klaar"
 	PratendPortret.figuren = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/aflevering2/aflevering.json"))["figuren"]
 	uit = []
 	bewaard = []
@@ -52,7 +52,7 @@ func tik(naam: String) -> void:
 func stap(b: Node, z: Dictionary) -> void:
 	if z.has("tik"): await tik(z["tik"])
 	elif z.has("lees"):
-		b.get("strook").ronde.tik_zin(int(z["lees"]) - 1)
+		lees_zin(b.get("strook").ronde, int(z["lees"]) - 1)
 		await beelden(2)
 
 ## Speelt met zet() tot het uit is, of tot `tot`. De eerste `om` keer met omweg().

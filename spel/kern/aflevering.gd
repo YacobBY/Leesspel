@@ -218,7 +218,7 @@ func _gevonden() -> Array:
 func waarde(naam: String) -> String:
 	if naam == "speler": return str(Staat.verhaal.get("speler", ""))
 	if naam.begins_with("dal."): return Dal.waarde(naam.trim_prefix("dal."))
-	if naam == "hoe": return "tik" if Oor.liever_tikken() or Oor.nu == "geen" else "lees"
+	if naam == "hoe": return "tik" if Oor.tikken_mag and (Oor.liever_tikken() or Oor.nu == "geen") else "lees"
 	for r: Array in gegevens.get("afgeleid", {}).get(naam, []):
 		if klopt(r[1]): return r[0]
 	return _tekst("lot:" + naam)

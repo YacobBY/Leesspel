@@ -6,7 +6,7 @@
 //   de browser kan geen 16 kHz geven      we nemen zijn eigen tempo en rekenen zelf om (omreken.js)
 //   de AudioContext is opgeschort         open() en wek() zetten hem weer aan
 //   de microfoon valt weg (telefoontje, oordopjes uit)   `weg` wordt waar; open() haalt een nieuwe
-import { Omreken } from './omreken.js';
+const { Omreken } = await import(`./omreken.js${new URL(import.meta.url).search}`);      // zie oor.js
 
 const HZ = 16000;
 const WENS = { audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: true } };

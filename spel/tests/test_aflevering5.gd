@@ -6,7 +6,6 @@ var h: Hoofd
 
 func start(plek: String, vlaggen: Array, tas: Array = []) -> Verhaal:
 	h = await hoofd()
-	Oor.nu = "geen"
 	Staat.boek = {"speler": "hond", "klaar": {}, "dal": {}}
 	Staat.verhaal = {"aflevering": "aflevering5"}
 	Aflevering.dwing = {"water": "haven", "water_hik": "strand", "muts": "kriebel", "brieven": "knol", "gast": "bol"}

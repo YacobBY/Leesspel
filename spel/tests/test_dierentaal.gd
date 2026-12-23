@@ -80,6 +80,7 @@ func test_het_kind_klinkt_als_zijn_dier() -> void:
 
 ## Tikt het kind een zin aan, dan zegt zijn eigen dier hem: een vraag klinkt als een vraag. Ook bij een bord, en bij een zin die niet in het verhaal staat.
 func test_een_getikte_zin() -> void:
+	tikken_mag = true
 	var h := await hoofd(Vector2i(360, 780), "geen")
 	Oor.reden = "microfoon"
 	_afl("hond")

@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Het oor van het leesspel: het kind leest een van de zinnen op het scherm voor, en hier komt binnen welke woorden gehoord zijn.
 // Alles gebeurt op het toestel; het geluid gaat nergens heen. Hoe je het gebruikt staat in LEESMIJ.md.
-import { Beurt } from './beurt.js';
-import { Microfoon } from './microfoon.js';
-import { BESTANDEN } from './bestanden.js';
+// Komt een van deze bestanden niet binnen, dan onthoudt de browser dat en vraagt hij het nooit meer op. Een nieuwe poging haalt oor.js daarom met iets achter
+// zijn adres (oor.js?keer=2, zie spel/web/brug.js), en wat hij zelf nodig heeft krijgt dat ook.
+const keer = new URL(import.meta.url).search;
+const [{ Beurt }, { Microfoon }, { BESTANDEN }] = await Promise.all(['beurt', 'microfoon', 'bestanden'].map((n) => import(`./${n}.js${keer}`)));
 
 const hier = (naam) => new URL(naam, import.meta.url).href;
 /** Zo lang wachten we op het slot van de herkenner; daarna telt wat er al gekleurd is. */
@@ -11,7 +12,16 @@ const SLOT_MS = 4000;
 
 let werker = null, laden = null, meten = null;
 let beurt = null, teller = 0;                    // beurt = { b: Beurt, opTussen, opKlaar, ... }
-const mic = new Microfoon((pcm) => stukje(pcm));
+const mic = new Microfoon((pcm) => { proef?.(pcm); stukje(pcm); });
+let proef = null;                                // hoort(): kijkt of er iets uit de microfoon komt
+
+/** Komt er geluid uit de open microfoon? Een echte is nooit helemaal stil; een die op stil staat geeft precies niets. */
+function hoort(ms = 900) {
+  return new Promise((ok) => {
+    const klaar = (ja) => { clearTimeout(t); proef = null; ok(ja); }, t = setTimeout(() => klaar(false), ms);
+    proef = (pcm) => { if (!mic.gedempt && pcm.some((x) => Math.abs(x) > 1e-4)) klaar(true); };
+  });
+}
 
 /** Een fout in het spel mag het oor niet stilzetten. */
 function bel(fn, wat) { try { fn?.(wat); } catch (e) { console.error(e); } }
@@ -99,7 +109,7 @@ function rond(reden) {
   const n = beurt;
   if (!n) return;
   stop();
-  bel(n.opKlaar, { ...n.b.uitslag(reden), meting: n.meting });
+  bel(n.opKlaar, { ...n.b.uitslag(reden), meting: n.meting, ...(reden === 'fout' && mic.gedempt && { gedempt: true }) });      // gedempt: het toestel gaf de microfoon weg (een telefoontje); het oor zelf is heel
 }
 
 function stop() {
@@ -135,6 +145,7 @@ document.addEventListener('visibilitychange', () => {
 export const Oor = {
   laad,
   open: () => mic.open(),
+  hoort,
   luister,
   klaar() { einde('knop'); },
   stop,

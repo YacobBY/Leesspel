@@ -83,6 +83,7 @@ func test_een_hint_tijdens_het_lezen() -> void:
 	ruim_op()
 
 func test_per_woord_tikken() -> void:
+	tikken_mag = true
 	h = await hoofd()
 	Oor.nu = "geen"
 	var b := leg("proefspel", {"id": "p", "in": {"zin": ZIN}})
@@ -183,4 +184,26 @@ func test_vondsten_en_wat_iemand_ophoudt() -> void:
 	b.af("goed", {}, b.draagt)
 	await beelden(3)
 	waar(Verhaal.nu.afl.dracht("post").get("flap", "").contains("kleed") or Staat.heeft("houdt:flap"), "Flap houdt zijn kleed om, waar hij ook heen gaat")
+	ruim_op()
+
+## Wat er los op het toneel gezegd wordt (een hint) leest het kind ook: een tik op een woord spelt het, en de zin blijft zolang staan.
+func test_een_woord_van_een_losse_zin_spellen() -> void:
+	h = await hoofd()
+	var b := leg("proefspel", {"id": "p", "in": {"zin": ZIN}, "stand": {"gelezen": true, "ligt": 0}})
+	await beelden(2)
+	b.zeg_los({"id": "", "wie": "komma", "gevoel": "blij", "tekst": "Kijk eens goed."})
+	await beelden(2)
+	var r: Rect2 = b._losse.zin().woord_vlak(1)
+	vinger(r.get_center(), true)
+	vinger(r.get_center(), false)
+	gelijk([Voorzeg.nu.woord if Voorzeg.nu != null else "", b._losse.visible], ["eens", true], "gespeld")
+	b._losse_s = 0.01
+	Hoofd.rust = false
+	b._process(1.0)
+	waar(b._losse.visible, "de zin wacht tot het woord uit is")
+	Voorzeg.stop_nu()
+	await beelden(2)
+	b._process(1.0)
+	waar(not b._losse.visible, "en gaat dan weg")
+	Hoofd.rust = true
 	ruim_op()

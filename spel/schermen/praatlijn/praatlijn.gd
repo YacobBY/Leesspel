@@ -265,7 +265,7 @@ func _klaar(uitkomst: String) -> void:
 
 # ------------------------------------------------------------------ de ballon van een dier
 
-## Hangt een ballon boven een punt op het toneel en wacht op `verder`.
+## Hangt een ballon boven een punt op het toneel en wacht op `verder`: de knop, of een tik naast de woorden. Een tik op een woord, ook van de zin onderin, spelt het.
 func _wolk_op(tekst: String, anders: Array, weg: String, waar: Callable, wie: String, gevoel: String) -> void:
 	_fase("wolk")
 	_wolk = Zegwolk.maak_wolk(tekst, Array(anders, TYPE_BOOL, "", null), weg, size.x - 20.0)
@@ -281,6 +281,7 @@ func _wolk_op(tekst: String, anders: Array, weg: String, waar: Callable, wie: St
 	await _verder
 	Geluid.zwijg()
 	bank.toon_verder(false)
+	Voorzeg.stop_nu()
 	_fase("reis")
 	var w := _wolk
 	_wolk = null
@@ -520,6 +521,7 @@ func _process(delta: float) -> void:
 	var naar := _til()
 	toneel.op = naar if Hoofd.rust or absf(naar - toneel.op) < 0.4 else lerpf(toneel.op, naar, 1.0 - exp(-10.0 * delta))
 	if _wolk != null: _hang_wolk()
+	bank.zet_tikbaar(not strook.bezig())
 	toneel.maatje.houding = "praat" if strook.praat() and _is_maatje(strook.wie()) else "rust"
 	var l := toneel.luisteraar()
 	if strook.praat() and strook.wie() == invoer["luistert"] and l.houding == "rust": l.even("praat", 0.3)

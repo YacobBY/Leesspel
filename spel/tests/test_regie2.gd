@@ -37,11 +37,13 @@ func praat_uit() -> Array:
 	return uit
 
 func kies(nr: int) -> void:
-	await tik("zin%d" % nr)
+	var b := h.blad()
+	var r: LeesRonde = (b as Speelvorm).strook.ronde if b is Speelvorm else b.get("ronde")
+	if r != null: lees_zin(r, nr - 1)
+	await beelden(3)
 
 func start(vlaggen := {}, plek := "", erbij := {}) -> void:
 	h = await hoofd()
-	Oor.nu = "geen"
 	Staat.boek = {"speler": "hond", "klaar": {"aflevering1": {"keer": 1, "dader": "knol", "laatste": {"dader": "knol"}}}, "dal": {"dader": "knol"}}
 	Staat.verhaal = {"aflevering": "proef2"}
 	if plek != "":

@@ -16,8 +16,9 @@ extends Node
 ##   opent     luister() is gevraagd, de microfoon gaat open
 ##   vraagt    de browser vraagt nu of het spel de microfoon mag gebruiken
 ##   luistert  het oor hoort mee
-##   geen      er is geen oor (`reden`: "microfoon" (hij mag niet, of doet niets), "pagina", "gestopt" of de foutmelding). Het verhaal gaat
-##             dan met tikken door; laad() of probeer() probeert het opnieuw, en dat is snel als het model al op het toestel staat
+##   geen      er is geen oor (`reden`: "microfoon" (hij mag niet, of doet niets), "pagina", "gestopt" of de foutmelding). Het verhaal wacht
+##             dan (blad `luister`), of gaat met tikken door als dat mag (`tikken_mag`); laad() of probeer() probeert het opnieuw, en dat is snel
+##             als het model al op het toestel staat
 ## Van opent/vraagt/luistert terug naar klaar ZONDER uitslag: afgebroken (app weg). Dat telt niet als een poging. Ging de microfoon niet open (bezet, of de
 ## browser wil eerst een tik), dan komt daarvoor `mic_mis`; het model staat er nog, dus een volgende beurt probeert het gewoon weer.
 
@@ -29,6 +30,12 @@ signal microfoon(stand: String)
 ## De microfoon ging in een beurt niet open. `geweigerd`: de browser wil het niet zonder tik; anders is hij bezet, of is er geen.
 signal mic_mis(geweigerd: bool)
 
+## MAG HET KIND EEN ZIN AANTIKKEN IN PLAATS VAN LEZEN? Nee (eigenaar, 23 december 2026): "Ook wil ik de optie om te spelen door te klikken voor nu in alle
+## versies volledig uitzetten. Misschien wil ik het later ooit terugbrengen, dus verwijder het niet volledig uit de code." Dit is de enige schakelaar. Staat
+## hij uit, dan wacht het verhaal tot het oor het doet, en telt een oude instelling "liever_tikken" niet. Staat hij aan, dan werkt alles weer zoals in uitgave 13.
+## Een proef mag hem omzetten; in een debug-export kan het in het adres: ?tikken=1.
+var tikken_mag := false
+
 ## Tekenen en luisteren delen de processor: met minder beelden per seconde houdt het oor het bij.
 const LUISTER_FPS := 30
 ## Zo lang na de laatste beurt blijft de microfoon nog open.
@@ -38,7 +45,8 @@ var nu := "uit"
 var voortgang := 0.0
 var draden := 0
 var reden := ""
-## Waarom de microfoon de laatste keer niet mocht ("geweigerd", "geen microfoon", "bezet", "kan niet"); "" = hij mag, of er is niets gevraagd.
+## Waarom de microfoon de laatste keer niet mocht ("geweigerd", "geen microfoon", "bezet", "kan niet", "stil" = hij is open en er komt niets uit); "" = hij mag,
+## of er is niets gevraagd.
 var mic_nee := ""
 ## Mocht de microfoon al, sinds de pagina openging? Dan hoeft niemand het te vragen, ook niet in een ander spel op dit toestel.
 var mag := false
@@ -52,6 +60,7 @@ var _los_over := 0.0
 
 func _ready() -> void:
 	Brug.bericht.connect(_op_bericht)
+	tikken_mag = OS.is_debug_build() and Brug.uit_adres("tikken") == "1"
 
 ## Begin met laden; mag vaker, doet het werk een keer.
 func laad() -> void:
@@ -64,24 +73,27 @@ func laad() -> void:
 	_zet("laadt")
 	Brug.stuur("laad")
 
-## Is er een oor om naar te vragen? Anders: laten tikken.
+## Is er een oor om naar te vragen?
 func kan() -> bool:
 	return nu == "klaar" or bezig()
+
+## Het nummer van de laatste beurt.
+func beurt_nr() -> int: return _nr
 
 func bezig() -> bool:
 	return nu in ["opent", "vraagt", "luistert"]
 
 ## Zette een groot mens "Liever tikken dan voorlezen" aan (schermen/ouder)? Verder is het spel altijd voorlezen.
 func liever_tikken() -> bool:
-	return bool(Staat.instelling("liever_tikken", false))
+	return tikken_mag and bool(Staat.instelling("liever_tikken", false))
 
-## Kan het hier in principe? Zonder pagina, of met ?oor=geen, niet: dan is tikken gewoon hoe het gaat, en zegt niemand er iets van.
+## Kan het hier in principe? Zonder pagina, of met ?oor=geen, niet. Mag er getikt worden, dan is dat daar gewoon hoe het gaat, en zegt niemand er iets van.
 func te_kiezen() -> bool:
 	return met_pagina.call() and Brug.uit_adres("oor") != "geen"
 
 ## Het kind zou voorlezen, maar er is geen oor: het maatje zegt dat, en er staat een knop om het nog eens te proberen.
 func hoort_niet() -> bool:
-	return nu == "geen" and te_kiezen() and not liever_tikken()
+	return nu == "geen" and (te_kiezen() or not tikken_mag) and not liever_tikken()
 
 ## Moet het spel eerst om de microfoon vragen? Niet als hij hier al eens mocht, en niet bij het nep-oor (behalve met ?mic=).
 func moet_vragen() -> bool:
@@ -90,14 +102,22 @@ func moet_vragen() -> bool:
 
 ## Lukte het luisteren niet, dan nog een keer van voren af aan. `tik` = vanuit een tik: dan vraagt de browser ook opnieuw om de microfoon.
 func probeer(tik := false) -> void:
+	var stil := mic_nee == "stil"
 	if nu == "geen" and te_kiezen():
 		reden = ""
 		mic_nee = ""
 		nu = "uit"
 		laad()
-	if tik: vraag_microfoon()
+	if tik: vraag_microfoon({"stil": stil})
 
-## De microfoon doet het niet: verder met tikken, tot probeer() of tot hij alsnog mag.
+## Doet het oor of de microfoon het intussen wel? Zonder tik, en zonder dat de browser er een vraag over laat zien. Lukt het, dan komt `microfoon("mag")`, of
+## wordt het oor "klaar"; anders gebeurt er niets.
+func probeer_zacht() -> void:
+	if not te_kiezen(): return
+	if nu == "geen" and reden != "microfoon": probeer()
+	if mic_nee != "": Brug.stuur("mic", {"zacht": true, "stil": mic_nee == "stil"})
+
+## De microfoon doet het niet, tot probeer() of tot hij alsnog mag.
 func geef_op(waarom := "kan niet") -> void:
 	if bezig():
 		Brug.stuur("stop")
@@ -107,8 +127,8 @@ func geef_op(waarom := "kan niet") -> void:
 	_zet("geen")
 
 ## Vraag de browser alleen om toestemming, vanuit een tik; de microfoon gaat daarna meteen weer dicht. Het antwoord komt in `microfoon`.
-func vraag_microfoon() -> void:
-	if met_pagina.call(): Brug.stuur("mic")
+func vraag_microfoon(opties := {}) -> void:
+	if met_pagina.call(): Brug.stuur("mic", opties)
 	else: microfoon.emit("nee")
 
 ## Luister naar een van 1 tot 3 zinnen. opties: stilteS, maxS, vanaf (per zin: zoveel woorden zijn al gelezen). Geeft het nummer van de beurt, 0 als er geen oor is.
@@ -154,7 +174,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			reden = str(b.get("fout", "?"))
 			print("[proef] oor doet niet mee: ", reden)
 			_rustig()
-			if reden != "microfoon" or _mag_niet(str(b.get("waarom", ""))): _zet("geen")
+			if reden != "microfoon" or _mag_niet(str(b.get("waarom", "")), bool(b.get("vast", false))): _zet("geen")
 		"mic": _antwoord(str(b.get("stand", "nee")), str(b.get("waarom", "kan niet")))
 		"microfoon":
 			if not bezig() or int(b.get("nr", -1)) != _nr: return
@@ -189,13 +209,15 @@ func _mag() -> void:
 	mic_nee = ""
 	if not bool(Staat.instelling("mic_gevraagd", false)): Staat.stel_in("mic_gevraagd", true)
 
-## Zei iemand "nee" toen het spel het voor het eerst vroeg, dan gaat het verder met tikken, tot het volgende verhaal. Mocht het al eens, dan wil de
+## Zei iemand "nee" toen het spel het voor het eerst vroeg, dan is er geen oor tot het wel mag. Mocht het al eens, dan wil de
 ## browser misschien alleen eerst een tik; pas als hij ook na een tik nee zegt is het voor nu voorbij. Een microfoon die bezet is zegt niets over de
-## volgende zin. true = er is nu geen oor.
-func _mag_niet(waarom: String) -> bool:
-	mic_nee = "geweigerd" if waarom.begins_with("NotAllowed") or waarom.begins_with("Security") else "kan niet"
+## volgende zin. true = er is nu geen oor. `vast`: de browser zegt dat hij geweigerd is, dus een tik helpt niet. Is hij "stil" (het toestel dempt hem, bij
+## voorbeeld tijdens een telefoongesprek), dan wacht het verhaal tot er weer geluid uit komt.
+func _mag_niet(waarom: String, vast := false) -> bool:
+	mic_nee = "stil" if waarom == "stil" else "geweigerd" if waarom.begins_with("NotAllowed") or waarom.begins_with("Security") else "kan niet"
+	if mic_nee == "stil": return true
 	var ooit := _ooit()
-	if mic_nee == "geweigerd" and (met_tik or not ooit): return true
+	if mic_nee == "geweigerd" and (met_tik or vast or not ooit): return true
 	reden = ""
 	nu = "klaar"
 	mic_mis.emit(mic_nee == "geweigerd")

@@ -13,8 +13,7 @@ var bewaard: Array = []
 func st() -> Dictionary: return h.stand()
 
 func open(in_: Dictionary, meer := {}, maat := Vector2i(360, 640)) -> Speelvorm:
-	h = await hoofd(maat, "geen")
-	Staat.stel_in("liever_tikken", true)
+	h = await hoofd(maat)
 	PratendPortret.figuren = {"komma": {"naam": "Komma"}, "knol": {"naam": "Knol"}}
 	uit = []
 	bewaard = []
@@ -36,7 +35,7 @@ func speel(b: Speelvorm, kies := Callable(), tot := Callable()) -> void:
 		if tot.is_valid() and tot.call(): return
 		var z: Dictionary = st()["spel"]["zet"]
 		if z.has("lees") and kies.is_valid(): z = await kies.call(b, z)
-		if z.has("lees"): b.strook.ronde.tik_zin(int(z["lees"]) - 1)
+		if z.has("lees"): lees_zin(b.strook.ronde, int(z["lees"]) - 1)
 		elif z.has("tik"): b.strook.tik()
 		await beelden(2)
 	fout("de race komt niet uit: %s" % [st().get("spel")])

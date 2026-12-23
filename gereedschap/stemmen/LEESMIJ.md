@@ -1,7 +1,7 @@
 # De stemmen en de losse woorden
 
 Uit zichzelf praten de dieren dierentaal (`gereedschap/geluid/taal.py`) en leest het kind zelf wat ze zeggen. Wie in "Voor grote mensen" een gewone stem kiest, hoort elke figuur zijn
-zinnen zeggen. En houdt het kind een woord vast, dan zegt het spel dat woord voor; dat is leeshulp en staat los van die keuze. Alles is vooraf ingesproken door een spraakmodel dat hier op
+zinnen zeggen. Los van die keuze is er leeshulp: het spel spelt een woord voor, letter voor letter (haa, ee, tee), en zegt dan het woord. Alles is vooraf ingesproken door een spraakmodel dat hier op
 de computer draait (VoxCPM2 van OpenBMB, code en gewichten Apache-2.0). Er is geen mens opgenomen en geen bestaande stem nagedaan: elke stem is ontworpen uit een omschrijving. Er gaat geen
 tekst en geen geluid naar buiten.
 
@@ -25,9 +25,10 @@ de opnames landen altijd hier: `STEMMEN_VERHAAL=<werkmap>/spel/verhaal gereedsch
 ## Wat er gebeurt
 
 1. `regels.py` zoekt op wat er een opname nodig heeft: wat de figuren zeggen (`dier`, elk met zijn eigen stem), de kaartjes (`kind`, door Komma; ze klinken alleen als het kind tikt in plaats
-   van leest), de klikgrapjes (`grap`, door Komma), en elk woord uit de zinnen die het kind leest los (`woord/<woord>`). Welke dat laatste zijn staat in `schermen.py`: kaartjes, leesdingen, de titel, het plakboek, en wat de
-   speelvormen zelf maken; namen die het kind kiest worden met elke waarde uit `dal.json` ingevuld. Komt er een speelvorm bij die zinnen maakt, zet hem dan daar bij. `BALLON = 1`: ook alle woorden uit de
-   ballonnen van de dieren, want die kan het kind ook vasthouden. Wat een speelvorm of het plakboek zelf maakt, en een bord met meer regels, krijgt wel zijn losse woorden maar geen hele zin.
+   van leest), de klikgrapjes (`grap`, door Komma), en elk woord uit de zinnen die het kind leest los (`woord/<woord>`). Bij aflevering 1 horen ook de 27 letternamen (`letter/<letter>`). Welke woorden dat laatste zijn staat in `schermen.py`: kaartjes, leesdingen, de titel, het plakboek, en wat de
+   speelvormen zelf maken (`spelzinnen()` leest de zinnen van een los te spelen spelletje uit zijn eigen bestanden); namen die het kind kiest worden met elke waarde uit `dal.json` ingevuld. Komt er een speelvorm bij die zinnen maakt, zet hem dan daar bij. `BALLON = 1`: ook alle woorden uit de
+   ballonnen van de dieren, want die kan het kind ook aantikken. `GRAP = 1`: ook de woorden uit de klikgrapjes, want een ballonnetje in de wereld is net zo goed aan te tikken.
+   `LOS = 1`: ook die alleen in de losse spelletjes staan, buiten een verhaal. Dat laatste staat nu uit; zonder opname zegt de Nederlandse stem van het toestel zo'n woord. Wat een speelvorm of het plakboek zelf maakt, en een bord met meer regels, krijgt wel zijn losse woorden maar geen hele zin.
    Een zin met een gekozen naam (`{wagon} vertrekt nooit.`) krijgt een opname per waarde: `<zin-id>.<waarde>.ogg`, de waarde zoals het dal hem bewaart (`.trage_slak`, `.goud`). Meer dan negen, dan
    blijft die zin dierentaal. Dat blijven ook: wie geen anker heeft, gesnurk ("Zzz"), en een grapje dat onder een voorwaarde iets anders zegt (het spel kent alleen het id).
 2. `maak.py` spreekt elke zin een paar keer in. Elke poging wordt eerst afgewerkt (geen aanloop, een te lange pauze korter, volume op
@@ -41,10 +42,16 @@ de opnames landen altijd hier: `STEMMEN_VERHAAL=<werkmap>/spel/verhaal gereedsch
    minder vast, en dan weet ook de luisteraar de taal niet (hij hoort "bay" voor bij). Vanaf het zevende rijtje staat een woord dat niet lukt alleen
    tussen duidelijke buren ("Huis. Te. Kaas."). Lukt een woord in veertien rijtjes niet, dan komt er
    geen bestand: liever geen stem dan een verkeerd woord.
-5. `pak.py` maakt er Ogg Vorbis van (24 kHz, mono). Een zin die ook na twaalf pogingen niet elk woord goed heeft, afgekapt is of buiten het ritme loopt krijgt geen bestand (`geen` in `gemaakt/`): daar
+5. De letternamen staan in `tekst.py`: aa bee see dee ee ef gee haa ie jee kaa el em en oo pee kuu er es tee uu vee wee iks ij zet. De losse y heet "Griekse ij", want "ij" is al de naam van de ij in "wijn"; in de
+   afleveringen komt hij nu niet voor. Losse letters leest het model graag op zijn Engels ("Dee" wordt die, "Kuu" wordt koe, "Gee" wordt sjee). Daarom komt er een Nederlands woord met die klank voor: "Deur. Dee. Soep. See.",
+   ook rijtjes van vier dus. Elke naam komt 24 keer langs, een zwakke 48 keer. `letters.py` keurt ze: Whisper hoort eerst een gewone zin van dezelfde stem en kiest dan uit de 27 namen en zestien lastige woorden (zee, die, koe),
+   en de klinker wordt gemeten naast die van rijmwoorden uit het spel (zee, bij, wie). Zeggen die twee iets anders dan de bedoeling, dan valt de poging af. Uit de rest wint wat zeker verstaan is, natuurlijk klinkt, en even
+   lang en even hoog is als de andere letters, want ze klinken achter elkaar. Alle pogingen blijven liggen in `WERK/uit/letter/keus/`: wie er een beter vindt zet die als `WERK/uit/letter/<letter>.flac` neer en draait
+   `pak.py`. tinyasr schrijft bij een goede bee, dee of jee vaak "B", "Day" of "Yay": dat zegt niets. Een woord van een letter ("Het is een k.") krijgt dezelfde opname.
+6. `pak.py` maakt er Ogg Vorbis van (24 kHz, mono). Een zin die ook na twaalf pogingen niet elk woord goed heeft, afgekapt is of buiten het ritme loopt krijgt geen bestand (`geen` in `gemaakt/`): daar
    praat de figuur dierentaal. Alles wordt eerst klaargezet en dan in een keer verwisseld: wie het spel intussen bouwt treft nooit een half
    brok. In `gemaakt/<aflevering>.json` staat per regel het kenmerk en alles wat er gemeten is.
-6. `keur.py` controleert de bestanden zelf nog eens, los van stap 2: ontbrekend, vorm, volume, lange stilte, afgekapt, ritme, en elke naam apart.
+7. `keur.py` controleert de bestanden zelf nog eens, los van stap 2: ontbrekend, vorm, volume, lange stilte, afgekapt, ritme, en elke naam apart. Per letter zegt hij welke van de 27 namen er te horen is.
 
 ## Het ritme (van hele zinnen)
 
@@ -89,8 +96,9 @@ schrijfwijzen hetzelfde klinken. De tekst in beeld verandert daar niet door.
 
 - `Geluid.stem("<zin-id>")` speelt met de gewone stem aan `spel/verhaal/<aflevering>/stemmen/<zin-id>.ogg`, en anders dierentaal. Een zin zoekt het alleen in de map van de aflevering zelf: dezelfde
   grapjes zeggen elke keer iets anders. Zo'n map is dus compleet; wat al in een andere aflevering zit wordt daar niet opnieuw voor ingesproken maar overgenomen.
-- `Voorzeg.klink("vlieger")` speelt `Geluid.stem("woord/vlieger")`: `spel/verhaal/<aflevering>/stemmen/woord/vlieger.ogg`. Is dat er niet, dan zegt een Nederlandse stem van het toestel het;
-  is die er ook niet, dan staat het woord alleen in stukjes boven de zin.
+- `Voorzeg.klink("woord/vlieger", "vlieger")` speelt `Geluid.stem("woord/vlieger")`: `spel/verhaal/<aflevering>/stemmen/woord/vlieger.ogg`. Is dat er niet, dan zegt een Nederlandse stem van het toestel het;
+  is die er ook niet, dan lichten alleen de letters op.
+- `Geluid.stem("letter/h")` speelt de naam van een letter: altijd uit de map van aflevering 1, `letter/a` tot en met `letter/z` en `letter/ij`. Er zit geen stilte voor, dus het oplichten loopt gelijk.
 - Het klinkt ook als de dierengeluiden uit staan, maar niet als al het geluid uit staat.
 - Aftiteling: "De gewone stem en de losse woorden: VoxCPM2 (OpenBMB, Apache-2.0), door een computer." De makers vragen om dat laatste erbij te zeggen.
 
@@ -99,10 +107,10 @@ schrijfwijzen hetzelfde klinken. De tekst in beeld verandert daar niet door.
 De zinnen zitten per plek in `stem-<aflevering>-<plek>.pck.gz`; `spel/kern/stemmen.gd` haalt ze alleen op als de gewone stem aan staat, en uitzetten ruimt ze op. Een opname waarvan de tekst in
 `gemaakt/` niet die van het verhaal is gaat niet mee (`gereedschap/spel/toets_pakketten.mjs` zegt welke).
 
-De woorden zitten niet in de `.pck`. `export.sh` maakt er een pakket van (`woorden-aflevering1.pck.gz`; `spel/pakketten.json` zegt wat waarin zit), en `spel/kern/verhaal.gd` haalt dat op als het verhaal begint (`Pakket.zorg`).
+De woorden en de letternamen zitten niet in de `.pck`. `export.sh` maakt er een pakket van (`woorden-aflevering1.pck.gz`; `spel/pakketten.json` zegt wat waarin zit), en `spel/kern/verhaal.gd` haalt dat op als het verhaal begint (`Pakket.zorg`).
 De nieuwe woorden van een latere aflevering zitten in haar eigen pakket (`p-afl2`); wat al bij aflevering 1 hoort hoeft er daar niet nog eens in, want `Geluid` zoekt ook daar.
 Het zoekt niet in andere afleveringen: een woord dat in 2 en in 4 nieuw is ligt dus bij allebei (het wordt een keer ingesproken).
-Daarna staat het in de opslag van de browser, dus het werkt ook zonder internet. Aflevering 1: 380 woorden, 2,1 MB los, 0,9 MB als pakket.
+Daarna staat het in de opslag van de browser, dus het werkt ook zonder internet. Aflevering 1: 1089 woorden en 27 letternamen, 6,2 MB los, 2,7 MB als pakket.
 
 ## Valkuilen
 

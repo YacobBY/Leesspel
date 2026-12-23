@@ -177,6 +177,7 @@ func test_ouder_noemt_wie_de_dieren_opnam() -> void:
 	ruim_op()
 
 func test_ouder_instellingen_en_wissen() -> void:
+	tikken_mag = true                    # dan is de schakelaar daarvoor er ook
 	var h := await hoofd()
 	var voor: Dictionary = Staat.instellingen.duplicate()
 	h.leg_op("ouder", {})

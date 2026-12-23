@@ -196,6 +196,22 @@ func test_plekje_duurt_lang() -> void:
 	for i in 590: p._process(0.05)
 	waar(not h.stand()["knoppen"].has("begin"), "na 29 s nog niet")
 	for i in 40: p._process(0.05)
+	gelijk(s.stand()["tekst"], Plekje.ZIN["nog"], "na 30 s")
+	waar(not h.stand()["knoppen"].has("begin"), "vast beginnen heeft geen zin: zonder oor kan het kind de naam niet lezen")
+	past(h, "plekje duurt lang")
+	Oor.nu = "klaar"
+	Oor.toestand.emit("klaar")
+	for i in 160: p._process(0.05)
+	gelijk(_uit, [{"hoe": "overgeslagen", "geduld": true}], "is het er, dan gaat het door")
+	ruim_op()
+
+func test_plekje_duurt_lang_en_tikken_mag() -> void:
+	tikken_mag = true
+	var h := await hoofd(Vector2i(360, 640), "laadt")
+	var s := await _intro(h, {"wacht_op_oor": true})
+	await _sla_over(s)
+	var p: Plekje = s.get("_plekje")
+	for i in 630: p._process(0.05)
 	gelijk(s.stand()["tekst"], Plekje.ZIN["lang"], "na 30 s")
 	await beelden(3)
 	waar(h.stand()["knoppen"].has("begin"), "Begin maar")
@@ -217,10 +233,11 @@ func test_het_oor_lukt_niet() -> void:
 	Oor.nu = "geen"
 	Oor.toestand.emit("geen")
 	await beelden(2)
-	gelijk(s.stand()["tekst"], Plekje.ZIN["geen"], "vriendelijk")
+	gelijk(s.stand()["tekst"], Plekje.ZIN["doof"], "vriendelijk")
+	past(h, "plekje zonder oor")
 	waar(h.stand()["knoppen"].has("begin"), "meteen een knop")
 	_tik(s, "begin")
-	gelijk(_uit, [{"hoe": "overgeslagen", "geduld": false}], "met tikken")
+	gelijk(_uit, [{"hoe": "overgeslagen", "geduld": false}], "naar de naam, en daar wacht het verhaal")
 	ruim_op()
 	# lukte het al tijdens de film niet, dan is er geen plekje
 	h = await hoofd(Vector2i(360, 780), "geen")

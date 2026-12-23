@@ -43,6 +43,7 @@ var dal: Node2D
 var tijd := 0.0
 var beeld := 0
 var af := false                        ## de film is uit; het slotbeeld blijft staan
+var wacht := false                     ## het kind laat een woord spellen: het verhaal staat even stil, de wind en de wolken niet
 var speler := "hond@speler"
 var vliegers: Array[Node2D] = []
 var tas: Node2D
@@ -183,6 +184,10 @@ func _naar(nr: int) -> void:
 	_rij.clear()
 	call("_beeld%d" % nr)
 	wissel.emit(nr)
+
+## Minstens nog zo lang in dit beeld (s): na het spellen wil het kind de zin nog eens lezen.
+func blijf(s: float) -> void:
+	if beeld > 0: _in_beeld = minf(_in_beeld, maxf(0.0, DUUR[beeld - 1] - s))
 
 func _straks(tel: float, doe: Callable) -> void:
 	_rij.append([tel, doe])
@@ -378,7 +383,7 @@ func _process(delta: float) -> void:
 	delta = minf(delta, 0.1)                                # was de app even weg, dan gaan we gewoon verder waar we waren
 	_kleur()
 	if beeld == 0: return
-	if not af: _stap(delta)
+	if not af and not wacht: _stap(delta)
 	_camera(delta)
 	if _draagt: tas.volg(held)
 	_slinger.wind = dal.wind

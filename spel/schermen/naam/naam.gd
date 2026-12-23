@@ -35,6 +35,7 @@ func begin(g: Dictionary) -> void:
 	_ballon.links = true
 	_ballon.punt = 0.5
 	_ballon.zeg(str(g.get("vraag", VRAAG)))
+	_ballon.zin().tikbaar = true
 	add_child(_ballon)
 	_strook.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_strook)

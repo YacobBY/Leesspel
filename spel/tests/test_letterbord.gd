@@ -8,7 +8,6 @@ func los() -> Dictionary: return JSON.parse_string(FileAccess.get_file_as_string
 
 func leg(in_: Dictionary, stand := {}, maat := KLEIN) -> Speelvorm:
 	h = await hoofd(maat)
-	Oor.nu = "geen"
 	uit = []
 	bewaard = []
 	PratendPortret.figuren = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/aflevering1/aflevering.json"))["figuren"]

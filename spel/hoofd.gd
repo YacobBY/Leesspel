@@ -355,19 +355,22 @@ func _process(delta: float) -> void:
 	_beelden.append(delta * 1000.0)
 	if _beelden.size() > 240: _beelden.pop_front()
 
-## Wat er nu in beeld is. `knoppen`: naam -> [x, y, b, h] in pixels van het canvas, alleen wat NU te tikken is.
+## Wat er nu in beeld is. `knoppen`: naam -> [x, y, b, h] in pixels van het canvas, alleen wat NU te tikken is. `woorden`: hetzelfde voor de woorden van een losse zin
+## (een ballonnetje in de wereld, de film): woord0_1 is het eerste. Een tik daarop spelt het woord, ook als er een knop of een ding achter ligt.
 func stand() -> Dictionary:
 	var top: Scherm = blad() if blad() != null else scherm
 	var ms := _beelden.duplicate()
 	ms.sort()
 	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt,
-		"oor": {"nu": Oor.nu, "draden": Oor.draden, "voortgang": Oor.voortgang, "reden": Oor.reden}, "knoppen": {},
+		"oor": {"nu": Oor.nu, "draden": Oor.draden, "voortgang": Oor.voortgang, "reden": Oor.reden, "nr": Oor.beurt_nr()}, "knoppen": {}, "woorden": {},
 		"beeld_ms": {"midden": ms[ms.size() / 2], "p95": ms[int(ms.size() * 0.95)]} if not ms.is_empty() else {}}
 	if proef and verhaal != null and verhaal.has_method("stand"): uit["verhaal"] = verhaal.call("stand")
 	if scherm != null: uit.merge(scherm.stand())
 	if top != null and top != scherm: uit.merge(top.stand(), true)
 	if top != null and not _wisselt:
 		_zoek_knoppen(top, uit["knoppen"])
+		_zoek_woorden(top, uit["woorden"])
+		if Voorzeg.nu != null: uit["voorzeg"] = Voorzeg.nu.stand()
 		var v := top.vlakken()
 		for id: String in v: _vlak(uit["knoppen"], id, top, v[id])
 	return uit
@@ -377,6 +380,13 @@ func _zoek_knoppen(n: Node, uit: Dictionary) -> void:
 		if k is CanvasItem and not (k as CanvasItem).visible: continue
 		if (k is BaseButton and not k.disabled or k.is_in_group("tikbaar")) and not k.name.begins_with("@"): _vlak(uit, k.name, k, Rect2(Vector2.ZERO, k.size))
 		_zoek_knoppen(k, uit)
+
+func _zoek_woorden(top: Node, uit: Dictionary) -> void:
+	var n := 0
+	for z in get_tree().get_nodes_in_group("woorden"):
+		if not top.is_ancestor_of(z) or not (z as LeesZin).is_visible_in_tree(): continue
+		for i in z.get_child_count(): _vlak(uit, "woord%s_%d" % [n if n == 0 else "0%d" % n, i + 1], z, Rect2(z.get_child(i).position, z.get_child(i).size))
+		n += 1
 
 func _vlak(uit: Dictionary, id: String, van: CanvasItem, r: Rect2) -> void:
 	var v := get_viewport().get_screen_transform() * van.get_global_transform_with_canvas() * r

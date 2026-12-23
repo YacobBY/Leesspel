@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Alle controles voor een uitgave, naast elkaar, met een regel per controle; binnen tien minuten klaar.
 #   gereedschap/spel/export.sh tmp/x/web && gereedschap/spel/uitgave.sh tmp/x/web [controle ...]        laatste regel: UITGAVE GOED of UITGAVE FOUT
-# Controles (zonder namen: allemaal): proeven, speler (elk verhaal dat af is: een run met voorlezen en een met tikken), overstap (van wat nu online staat naar deze), bewaren, geluid,
+# Controles (zonder namen: allemaal): proeven, speler (elk verhaal dat af is: een run met voorlezen, en een waarin de microfoon eerst niet mag: dan wacht het), overstap (van wat nu online staat naar deze), bewaren, geluid,
 # versie, bezoek. Het echte werk doen de scripts zelf; hun uitvoer staat in tmp/spel/uitgave/<controle>.log. Wat niet lukt wordt aan het eind een keer alleen overgedaan: op een
 # drukke machine is een proef op tijd soms te laat. Dat staat er dan bij. Daarna: zet-online.sh.
 set -uo pipefail
@@ -13,7 +13,7 @@ trap 'kill $(cat "$WERK"/*.pid 2>/dev/null) 2>/dev/null; rm -rf "$WERK/gh"' EXIT
 declare -A DOE
 for v in $(node -p "JSON.parse(require('./gereedschap/spel/besturing.js').uitPakket('$MAP').get('verhaal/index.json')()).afleveringen.filter((a) => a.af).map((a) => a.id).join(' ')"); do
   DOE[speler-$v]="node $HIER/speler.js --map $MAP --verhaal $v --runs loting2 --weinig --stil --uit $WERK/speler-$v"
-  DOE[speler-$v-tikken]="node $HIER/speler.js --map $MAP --verhaal $v --runs tikken --weinig --stil --uit $WERK/speler-$v-tikken"
+  DOE[speler-$v-geenmic]="node $HIER/speler.js --map $MAP --verhaal $v --runs geenmic --weinig --stil --uit $WERK/speler-$v-geenmic"
 done
 DOE[proeven]="env VER_TIJD=$GRENS LEES_TEST_TIJD=$GRENS $HIER/test.sh"
 DOE[overstap]="node $HIER/overstap.js --oud $WERK/gh/spel --map $MAP"

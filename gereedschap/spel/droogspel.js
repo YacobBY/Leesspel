@@ -10,7 +10,7 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
   const doet = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
   let st = { v: new Set(), t: new Set(), lot, zag: new Set(), was: new Set(), pak: new Set() };
   let scherm = 'titel', blad = null, plek = '', gesprek = '', kaartjes = [], hand = '', bezig = 0, beurt = 0;
-  let tikt = oor === 'geen' || tikken || geenmic, mic = geenmic ? 'nee' : 'ja';      // zo gaat het nu; en mag de microfoon?
+  const tikt = oor === 'geen' || tikken; let mic = geenmic ? 'nee' : 'ja';      // zo gaat het nu; en mag de microfoon?
   const wie = (z) => z[1], klopt = (v) => waarIn(P, v, { ...st, plek, was: st.was, dal: hetDal(), weet: weet() });
   const nieuw = afl.formaat > 1, koos = {}, heeft = new Set(), kwam = new Set();
   const weet = () => ({ klaar, gekozen: Object.keys(koos), heeft: [...heeft], speler: [], komma: [], grapjes: [], lintjes: [...st.pak].filter((x) => x.startsWith('lint_')).length, kwam: [...kwam] });
@@ -102,11 +102,11 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       if (blad.spel) return ['goed', 'weg'];
       if (blad.naam === 'rust') return ['verder_lezen', 'stoppen'];
       if (blad.naam === 'kies') return ['afl_' + afl.id];
-      if (blad.naam === 'luister') return blad.nee ? ['luister', 'verder'] : ['luister'];
+      if (blad.naam === 'luister') return blad.nee ? ['luister', 'weg'] : ['luister'];
       if (blad.naam === 'kiesdier') return afl.spelers.map((s) => 'dier_' + s.id);
       if (blad.naam === 'kaart') return ['dicht', ...[...st.was].map((p) => 'plek_' + p)];
       if (blad.naam === 'boekje') return ['dicht', 'tab_lied', 'tab_sporen', 'tab_watnu', 'tab_lintjes'];
-      return [tikt || blad.pogingen >= 2 ? (blad.bord ? 'zin' + (blad.regel + 1) : null) : blad.luistert ? 'klaar' : 'lees', 'weg', geenmic && tikt ? 'hoorniet' : null, ...(!blad.bord && (tikt || blad.pogingen >= 2) ? blad.zinnen.map((_, i) => 'zin' + (i + 1)) : [])].filter(Boolean);
+      return [tikt ? (blad.bord ? 'zin' + (blad.regel + 1) : null) : blad.luistert ? 'klaar' : 'lees', 'weg', ...(!blad.bord && tikt ? blad.zinnen.map((_, i) => 'zin' + (i + 1)) : [])].filter(Boolean);
     }
     if (scherm === 'titel' && nieuw) return st.was.size ? ['verder', 'kies'] : ['kies', 'speel'];
     if (scherm === 'vorige') return ['verder', 'overslaan'];
@@ -117,14 +117,14 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
     return ['kaart', 'boekje', 'maatje', 'menu', ...(oor === 'geen' ? [] : ['lampje']), ...[...st.t].map((v) => 'tas_' + v), ...(hand ? ['kijk'] : []), ...(plekken[plek]?.uitgangen || []).filter((u) => doet.has(u.naar)).map((u) => 'uitgang:' + u.id),
       ...Object.keys(afl.dingen).filter((d) => d.startsWith(plek + '/')).map((d) => 'ding:' + d.split('/')[1]), ...daar().map((w) => 'dier:' + w.figuur), ...ligt().map((v) => 'voorwerp:' + v)];
   }
-  const fase = () => (!blad ? undefined : blad.zinnen ? (tikt || blad.pogingen >= 2 ? 'tikken' : blad.luistert ? 'luistert' : 'klaar') : 'spreekt');
+  const fase = () => (!blad ? undefined : blad.zinnen ? (tikt ? 'tikken' : blad.luistert ? 'luistert' : 'klaar') : 'spreekt');
 
   const spel = {
     droog: true, fouten: mis, stap: 0, regels: [],
     async stand() {
       await new Promise((ok) => setImmediate(ok));
       return { scherm, blad: blad?.naam || '', wisselt: false, plek, loopt: false, ligt: ligt(), tekst: blad?.tekst, wie: blad?.wie, fase: scherm === 'intro' && !blad ? 'film' : fase(), zinnen: blad?.zinnen, pogingen: blad?.pogingen, regel: blad?.regel, hand,
-        oor: { nu: oor === 'geen' ? 'geen' : blad?.luistert ? 'luistert' : 'klaar' }, knoppen: Object.fromEntries(knoppen().map((k, i) => [k, [i * 50, 0, 48, 48]])), stap: spel.stap,
+        mic: blad?.nee ? 'nee' : undefined, oor: { nu: oor === 'geen' ? 'geen' : blad?.luistert ? 'luistert' : 'klaar' }, knoppen: Object.fromEntries(knoppen().map((k, i) => [k, [i * 50, 0, 48, 48]])), stap: spel.stap,
         ...(blad?.spel && { spel: blad.spel }), verhaal: { dal: hetDal(), weet: weet(), aflevering: afl.id, lot, vlaggen: [...st.v], tas: [...st.t], gesprek, kaartjes, bezig: bezig > 0 } };
     },
     async tik(id) {
@@ -139,11 +139,13 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       if (scherm === 'vorige' && !blad) { leg({ naam: 'lezen', zinnen: [afl.titel + '!'], pogingen: 0 }).then(() => { scherm = 'wereld'; plek = afl.wereld.start.plek; werk(async () => { await doe(afl.wereld.start.dan); await aan(); }); }); return; }
       if (id === 'weg') return blad.klaar({ weg: true });
       if (id === 'dicht') return blad.klaar({});
-      if (id === 'lees') { blad.luistert = true; return; }
+      if (id === 'lees') {
+        if (mic === 'nee') { const onder = blad; leg({ naam: 'luister', nee: true, tekst: 'Ik hoor jou niet.' }).then((u) => { blad = onder; if (u.weg) onder.klaar(u); }); } else blad.luistert = true;
+        return;
+      }
       if (id === 'klaar') return spel.stil();
       if (/^zin\d$/.test(id)) { if (blad.bord && ++blad.regel < blad.zinnen.length) return; return blad.klaar({ keuze: +id.slice(3) - 1 }); }
-      if (id === 'hoorniet') { const onder = blad; leg({ naam: 'luister', nee: true, tekst: 'Ik hoor jou niet.' }).then(() => { blad = onder; }); return; }
-      if (id === 'luister') { if (mic === 'nee') { blad.nee = true; return; } tikt = false; return blad.klaar({}); }
+      if (id === 'luister') { if (mic === 'nee') { blad.nee = true; return; } return blad.klaar({}); }
       if (id === 'lampje') return;
       if (id.startsWith('dier_')) return blad.klaar({});
       if (id.startsWith('tab_')) return;
@@ -158,7 +160,7 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       }
       if (id === 'verder') { scherm = 'wereld'; return; }
       if (id === 'kaart' || id === 'boekje') { leg({ naam: id }); return; }
-      if (id.startsWith('tas_') && afl.voorwerpen[id.slice(4)].doe?.[0]?.[0] === 'lees' && afl.leesdingen[afl.voorwerpen[id.slice(4)].doe[0][1]].dan.some((g) => g[0] === 'zet' && !st.v.has(g[1]))) { const v = afl.voorwerpen[id.slice(4)]; hand = ''; werk(() => doe(v.doe)); return; }
+      if (id.startsWith('tas_') && afl.voorwerpen[id.slice(4)].doe?.[0]?.[0] === 'lees' && (afl.leesdingen[afl.voorwerpen[id.slice(4)].doe[0][1]].dan || []).some((g) => g[0] === 'zet' && !st.v.has(g[1]))) { const v = afl.voorwerpen[id.slice(4)]; hand = ''; werk(() => doe(v.doe)); return; }
       if (id.startsWith('tas_')) { hand = hand === id.slice(4) ? '' : id.slice(4); return; }
       if (id === 'kijk') { const v = afl.voorwerpen[hand]; hand = ''; werk(() => (v.doe ? doe(v.doe) : zeg(v.kijk))); return; }
       const met = hand; hand = '';
@@ -169,11 +171,11 @@ exports.maak = function maak({ afl, P, lot, plekken, oor, tikken = false, geenmi
       else if (soort === 'ding') { const D = afl.dingen[`${plek}/${naam}`], r = (D.doe || []).find((x) => (x.met || '') === met && klopt(x.als)); werk(() => (r ? doe(r.dan) : zeg(met ? [afl.vast.weiger[0]] : D.kijk || []))); }
       else if (soort === 'dier') { const w = daar().find((x) => x.figuur === naam); if (w.gesprek) werk(() => (met && !afl.gesprekken[w.gesprek].geef?.some((r) => r.met === met && klopt(r.als)) ? zeg([afl.vast.weiger[0]]) : praat(w.gesprek, '', met))); }
     },
-    async mic(w) { mic = w; },
+    async mic(w) { mic = w; if (w === 'ja' && blad?.nee) { spel.stap++; blad.klaar({}); } },      // het spel probeert het zelf
     async lees(n, deel = 1) {
       if (!blad?.luistert) throw new Error('het oor luistert niet');
       spel.stap++; blad.luistert = false;
-      if (deel >= 0.5) blad.klaar({ keuze: n - 1 }); else if (++blad.pogingen >= 2 && blad.zinnen.length === 1) blad.klaar({ keuze: 0 }); else if (blad.bord && blad.pogingen >= 2) blad.klaar({});
+      if (deel >= 0.5) blad.klaar({ keuze: n - 1 }); else if (++blad.pogingen >= 2) blad.klaar(blad.bord ? {} : { keuze: n - 1 });
     },
     async stil() { return spel.lees(1, 0); },
     async tot(test, ms, wat) { for (let i = 0; i < 200; i++) { const s = await spel.stand(); if (test(s)) return s; } throw new Error('nog niet: ' + wat); },

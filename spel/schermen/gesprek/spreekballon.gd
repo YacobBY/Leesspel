@@ -12,7 +12,7 @@ const KORTST := 0.4                        ## s: ook zonder geluid is een dier e
 
 var _zin := LeesZin.new()
 var _tijd := 0.0
-var _klinkt := false
+var _klinkt := ""                          ## wat er van dit dier klinkt (Geluid.stem_id); een woord dat intussen gespeld wordt is niet van hem
 
 static func nieuw() -> SpreekBallon:
 	var b := SpreekBallon.new()
@@ -37,7 +37,8 @@ func zeg(tekst_: String) -> void:
 ## `stem` = het id van de zin; zonder id, of als hij in geen verhaal staat (een los spelletje), klinkt het geluid van `wie`.
 func spreek(tekst_: String, stem := "", wie := "", gevoel := "neutraal") -> void:
 	zeg(tekst_)
-	_klinkt = stem != "" and Geluid.stem(stem) or wie != "" and Geluid.dier(wie, gevoel, tekst_.split(" ").size())
+	var is_er: bool = stem != "" and Geluid.stem(stem) or wie != "" and Geluid.dier(wie, gevoel, tekst_.split(" ").size())
+	_klinkt = Geluid.stem_id() if is_er else ""
 	_tijd = 0.0
 	if Hoofd.rust: maak_af()
 	else: set_process(true)
@@ -49,13 +50,13 @@ func bezig() -> bool:
 ## Het geluid houdt op.
 func maak_af() -> void:
 	set_process(false)
-	if _klinkt: Geluid.zwijg()
-	_klinkt = false
+	if _klinkt != "" and Geluid.stem_id() == _klinkt: Geluid.zwijg()
+	_klinkt = ""
 	uitgesproken.emit()
 
 ## Beweegt de mond nu?
 func praat() -> bool:
-	return bezig() and Geluid.praat()
+	return bezig() and _klinkt != "" and Geluid.stem_id() == _klinkt
 
 ## Het woord onder dit punt op het scherm, of -1.
 func woord_op(punt_: Vector2) -> int:
@@ -63,4 +64,4 @@ func woord_op(punt_: Vector2) -> int:
 
 func _process(delta: float) -> void:
 	_tijd += delta
-	if _tijd >= KORTST and not (_klinkt and Geluid.praat()): maak_af()
+	if _tijd >= KORTST and not praat(): maak_af()

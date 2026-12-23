@@ -22,11 +22,19 @@ var slaapt := false:
 		slaapt = w
 		queue_redraw()
 var _tekst: Label
+var woorden: LeesZin                ## in plaats van _tekst: een ballon waarvan elk woord aan te tikken is
 
-static func maak(tekst: String, punt_ := 0.2, boven_ := true) -> Ballon:
+## `los`: elk woord is een eigen label, en een tik erop spelt het. De ballon is dan zo breed als `custom_minimum_size.x`.
+static func maak(tekst: String, punt_ := 0.2, boven_ := true, los := false) -> Ballon:
 	var b := Ballon.new()
 	b.punt = punt_
 	b.boven = boven_
+	if los:
+		b.woorden = LeesZin.new()
+		b.woorden.tikbaar = true
+		b.add_child(b.woorden)
+		b.zeg(tekst)
+		return b
 	b._tekst = Label.new()
 	b._tekst.theme_type_variation = "Dier"
 	b._tekst.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -36,10 +44,11 @@ static func maak(tekst: String, punt_ := 0.2, boven_ := true) -> Ballon:
 	return b
 
 func zeg(tekst: String) -> void:
-	_tekst.text = tekst
+	if woorden != null: woorden.zet(tekst, Stijl.MAAT_DIER)
+	else: _tekst.text = tekst
 
 func tekst() -> String:
-	return _tekst.text
+	return woorden.zin if woorden != null else _tekst.text
 
 ## Belletjes op de rand, groot en klein door elkaar; niet waar de punt zit.
 func _teken_belletjes(p: float) -> void:

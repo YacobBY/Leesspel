@@ -3,8 +3,9 @@
 """Wat leest het kind in een aflevering hardop? Per scherm dat er kan zijn: de zinnen die er samen staan, en wat er in de ballon staat.
   schermen.py aflevering2      toont ze.      from schermen import schermen, kindzinnen
 Een scherm: {"waar", "soort": titel | kies | samen | een, "zinnen": [[id, tekst], ...], "ballon"}. Bij `samen` leest het kind alles achter elkaar.
-De speelvormen (praatlijn, slee, slapers, koor, stenen) maken hun zinnen zelf; hier staat hetzelfde als in schermen/<vorm>/regels.gd, teksten()."""
-import sys, os, re, json, itertools
+De speelvormen (praatlijn, slee, slapers, koor, stenen) maken hun zinnen zelf; hier staat hetzelfde als in schermen/<vorm>/regels.gd, teksten().
+Van de spelletjes die ook los te spelen zijn (er is een los.json) tellen alleen de woorden mee: spelzinnen()."""
+import sys, os, re, glob, json, itertools
 from tekst import WORTEL
 VERHAAL = os.environ.get("STEMMEN_VERHAAL", WORTEL + "/spel/verhaal")            # hier staan de afleveringen; dal.json mag ergens anders staan zolang de motor nog niet is samengevoegd
 DAL = os.environ.get("STEMMEN_DAL", VERHAAL + "/dal.json")
@@ -48,6 +49,26 @@ def _kies(waar, kaarten, ballon):
         rij = [d for d in past if not d.get("sluit")][:3 - len(dicht)] + dicht; gehad |= {d["zin"][1] for d in rij}
         uit.append(dict(waar=waar, soort="kies", zinnen=[d["zin"] for d in rij], ballon=ballon))
     return uit
+BEGIN = ("intro/intro", "intro/plekje", "kiesdier/kiesdier", "luister/luister", "naam/naam")
+def beginzinnen():
+    """Wat het kind voor en na de film leest, van geen enkele aflevering: ook daar spelt een tik op een woord. Niet wat er voor grote mensen staat."""
+    return [z for b in BEGIN for z in re.findall(r'"([A-Z][^"\n]*[.!?])"', open(f"{VERHAAL}/../schermen/{b}.gd").read()) if "grote mensen" not in z]
+def _los(vorm): return f"{VERHAAL}/../schermen/{vorm}/los.json"
+def is_los(vorm): return os.path.exists(_los(vorm))
+def _teksten(x): return [x] if isinstance(x, str) else [t for y in (x.values() if isinstance(x, dict) else x if isinstance(x, list) else []) for t in _teksten(y)]
+def spelzinnen(vorm, i, bij=()):
+    """Elke zin die een los spelletje in de strook kan zetten, van de dieren en van het kind: wat er in regels.gd en zinnen.json tussen aanhalingstekens staat, de hints, en wat het verhaal meegeeft."""
+    zin = lambda l: [t for t in l if re.match(r"[A-ZÀ-Ý].*[.!?]$", t)]; m = os.path.dirname(_los(vorm)); bron = open(m + "/regels.gd").read(); uit = _teksten(i) + _teksten(list(bij))
+    if vorm == "letterbord":                                                         # alleen de borden die hier hangen
+        borden = re.findall(r'^\t"(\w+)": (\{.*?\}),$', bron, re.M | re.S); vast = {b if isinstance(b, str) else b["id"] for b in i.get("borden", i.get("opgaven", []))}
+        for n, blok in borden: bron = bron.replace(blok, "" if (n not in vast if vast else '"verhaal"' in blok) else blok)
+    uit += re.findall(r'"((?:[^"\\]|\\.)*)"', re.sub(r"(?m)^\s*#.*$", "", bron))
+    if os.path.exists(m + "/zinnen.json"): uit += _teksten(json.load(open(m + "/zinnen.json"))[i.get("loop", "slak")])
+    for l in json.load(open(_los(vorm))):
+        if l["in"].get("loop") == i.get("loop"): uit += _teksten(l["hints"])
+    if vorm == "treinen": uit += ["Half kwart over voor uur komma één twee drie vier vijf zes zeven acht negen tien elf twaalf."]      # die plakt hij zelf aan elkaar
+    return list(dict.fromkeys(zin(uit)))
+def losse_spelletjes(): return [(l["vorm"], l["in"]) for f in sorted(glob.glob(_los("*"))) for l in json.load(open(f))]
 def _spel(waar, vorm, i, leesdingen):
     S = lambda soort, z, ballon="", bij="": dict(waar=waar + bij, soort=soort, zinnen=z, ballon=ballon)
     if vorm == "praatlijn":
@@ -74,6 +95,7 @@ def _spel(waar, vorm, i, leesdingen):
         alles = ["put", "kaas", "danst", "groeit", "zingt", "kar", "vliegt", "gat", "loopt_weg", "muis", "slaapt", "soep", "hoed"]; la = i.get("la", []); la = alles if isinstance(la, str) else [q if isinstance(q, str) else q["id"] for q in la]
         z = i["legt"]["kring"] if "legt" in i else [[w, d] for w in la if w in WIE for d in la if d in DOET]
         return [S("een", [[f"a6_steen_{w}_{d}", f"{WIE[w][0].upper()}{WIE[w][1:]} {DOET[d]}."]], "", f".{w}+{d}") for w, d in z] + ([S("een", [i["letters"]["zin"]], "", ".letters")] if "letters" in i else [])
+    if is_los(vorm): return []                                                       # spelzinnen()
     print(f"schermen.py: speelvorm {vorm} ken ik niet ({waar}); zijn zinnen tellen niet mee", file=sys.stderr); return []
 def schermen(afl):
     a = json.load(open(f"{VERHAAL}/{afl}/aflevering.json")); uit = [dict(waar="titel", soort="titel", zinnen=[[f"a{a['nummer']}_titel", a["titel"]]], ballon="")]

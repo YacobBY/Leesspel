@@ -6,7 +6,7 @@
 //   node gereedschap/spel/online.js [adres] --verhaal aflevering2                   een later verhaal, kort: staan zijn pakketten er, is het te kiezen, komt het binnen, en staat de eerste zin er?
 // De weg: Speel, "Ja, dat mag!" (als de browser de microfoon nog niet gaf), een dier, de film overslaan, en dan leest een opname (proefzin.flac, een computerstem) de naam van het verhaal
 // voor. Het oor moet dat horen zonder dat er iemand op "Lees voor" tikt. In WebKit en Firefox kan Playwright geen geluid in de microfoon stoppen, of
-// rekent het oor te traag: daar mag de microfoon niet, en moet het verhaal toch beginnen. Een adres op deze pc mag ook (serveer.js).
+// rekent het oor te traag: daar mag de microfoon niet, en moet het verhaal wachten; daarna gaat de proef met het nep-oor verder. Een adres op deze pc mag ook (serveer.js).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { start, wacht, naarVerhaal } = require('./besturing.js');
@@ -17,9 +17,9 @@ const soort = argv.includes('--webkit') ? 'webkit' : argv.includes('--firefox') 
 
 let fout = 0;
 const proef = (naam, goed, bij = '') => { console.log((goed ? 'goed  ' : 'FOUT  ') + naam + (bij !== '' ? '  ' + bij : '')); if (!goed) fout++; };
-/** Een later verhaal, zoals een kind het voor het eerst kiest, met tikken. */
+/** Een later verhaal, zoals een kind het voor het eerst kiest; de naam leest het nep-oor. */
 async function later() {
-  const spel = await start({ url: adres, browser: soort, oor: 'geen' }), t = () => 'na ' + ((Date.now() - spel.t0) / 1000).toFixed(1) + ' s';
+  const spel = await start({ url: adres, browser: soort, oor: 'nep' }), t = () => 'na ' + ((Date.now() - spel.t0) / 1000).toFixed(1) + ' s';
   if (foto) fs.mkdirSync(foto, { recursive: true });
   await spel.open(); await spel.begonnen(240000); proef('het spel staat er', true, t());
   const nodig = JSON.parse(fs.readFileSync(path.join(__dirname, '../../spel/pakketten.json'))).afleveringen[verhaal] || [];
@@ -63,8 +63,12 @@ async function later() {
   await kies('speel');
   if ((await spel.tot((q) => ['luister', 'kiesdier'].includes(q.blad), 60000, 'luister of kiesdier')).blad === 'luister') {
     await kies('luister');
-    const q = await spel.tot((x) => x.blad === 'kiesdier' || x.knoppen?.verder, 60000, 'het antwoord op de vraag om de microfoon');
-    if (q.blad === 'luister') { proef('zonder microfoon zegt Komma dat hij het kind niet hoort', !stem, q.tekst); await kies('verder'); }
+    const q = await spel.tot((x) => x.blad === 'kiesdier' || x.mic === 'nee', 60000, 'het antwoord op de vraag om de microfoon');
+    if (q.blad === 'luister') {
+      proef('zonder microfoon zegt Komma dat hij het kind niet hoort', !stem, q.tekst);
+      await wacht(9000); const w = await spel.stand(); proef('en het verhaal wacht', w.blad === 'luister' && !w.knoppen.verder, `${w.blad} ${Object.keys(w.knoppen)}`); await kiek('wachtblad');
+      const u = new URL(spel.adres); u.searchParams.set('oor', 'nep'); await page.goto(u.href, { waitUntil: 'commit' }); await spel.begonnen(240000); await kies('speel');
+    }
   }
   await kies('dier_hond'); await kies('overslaan');
   const naam = await spel.tot((q) => q.blad === 'lezen' && ['luistert', 'klaar', 'tikken'].includes(q.fase) && (q.fase !== 'luistert' || q.oor.nu === 'luistert'), 240000, 'de naam van het verhaal');
@@ -75,7 +79,7 @@ async function later() {
     await spel.tot((q) => q.fase === 'af' || q.blad !== 'lezen', 30000, 'er gebeurt iets met de zin').catch(() => {});
     const u = spel.regels.map((r) => r.r).filter((r) => /uitslag keuze/.test(r)).pop() || 'geen uitslag';
     proef(`"${naam.zinnen[0]}" is voorgelezen en verstaan`, /keuze=0/.test(u), u.replace('[proef] ', ''));
-  } else { proef('zonder microfoon is de zin te tikken', naam.fase === 'tikken', naam.fase); await spel.tik('zin1'); }
+  } else { proef('bij de naam van het verhaal luistert het nep-oor', naam.fase === 'luistert', naam.fase); await spel.lees(1); }
   const m = await spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 30000, 'het verhaal begint');
   proef('en het verhaal begint', m.plek === 'markt', `${m.plek}, na ${t()}`);
   // Een pakket van een later verhaal: komt het heel binnen, met de goede inhoud, en blijft het op het toestel?

@@ -92,6 +92,7 @@ func test_de_keus_voor_grote_mensen() -> void:
 
 ## Een getikt kaartje klinkt helemaal voor het verdergaat.
 func test_een_getikt_kaartje() -> void:
+	tikken_mag = true
 	var h := await hoofd(Vector2i(360, 780), "geen")
 	Oor.reden = "microfoon"
 	Hoofd.rust = false

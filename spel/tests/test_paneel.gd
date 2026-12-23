@@ -260,3 +260,24 @@ func test_een_plaatje_bij_de_hint() -> void:
 	p.zet_tekst("Een zin.", "komma", "tas/bestaat_niet")
 	gelijk(p._zeg.plaatje, "", "een plaat die er niet is geeft niets")
 	ruim_op()
+
+## Ook wat het maatje buiten een gesprek zegt leest het kind zelf: een tik op een woord spelt het, en loopt niet naar wat erachter ligt.
+func test_een_woord_van_het_maatje_spellen() -> void:
+	await _paneel()
+	Hoofd.rust = false
+	p.zet_tekst("Hier woont een mol.", "komma")
+	await beelden(3)
+	var punt: Vector2 = p._zeg.zin.woord_vlak(3).get_center()
+	waar(p._zeg.get_global_rect().encloses(p._zeg.zin.woord_vlak(3)), "de zin staat in de ballon")
+	for neer: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = neer
+		e.position = punt
+		e.global_position = punt
+		_vp.push_input(e, true)
+	gelijk(Voorzeg.nu.woord if Voorzeg.nu != null else "", "mol", "gespeld")
+	p._process(60.0)
+	gelijk(p.stand()["paneel"], "Hier woont een mol.", "de ballon blijft zolang staan")
+	Voorzeg.stop_nu()
+	ruim_op()

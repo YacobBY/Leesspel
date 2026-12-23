@@ -126,6 +126,7 @@ func test_losse_woorden_verderop_zijn_geen_gelezen_regel() -> void:
 	ruim_op()
 
 func test_tikken_regel_voor_regel() -> void:
+	tikken_mag = true
 	var h := await hoofd(Vector2i(360, 780), "geen")
 	Oor.reden = "microfoon"
 	var b := _open(h, {"na": [["n", "muis", "blij", "Ik wil ook een vlieger!"]]})

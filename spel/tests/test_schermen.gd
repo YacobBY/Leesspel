@@ -57,6 +57,7 @@ func test_elk_blad_past() -> void:
 		var h := await hoofd(maat)
 		Staat.plek = "markt"
 		for q: Array in [["luister", {}], ["luister", {"nee": true}], ["spelletjes", {}], ["cadeau", {"kleed": "vergiet", "zeg": ["x", "knol", "blij", "Je zit vol spetters! Dat komt van het rennen. Mooi!"]}], ["kiesdier", {"spelers": spelers}], ["kies", {}], ["naam", {}], ["spellen", {}], ["kleerkast", {"speler": "vos"}], ["rust", {}], ["boekje", {}], ["ophalen", {"vol": true}]]:
+			Oor.nu = "geen" if q[1].has("nee") else "klaar"          # doet het oor het, dan gaat het wachtblad meteen weg
 			var b := h.leg_op(q[0], q[1])
 			await beelden(4)
 			past(h, "%s %s" % [q[0], maat])

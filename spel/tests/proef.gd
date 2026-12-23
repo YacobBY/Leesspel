@@ -28,6 +28,9 @@ func boom() -> SceneTree:
 func beelden(n := 1) -> void:
 	for i in n: await boom().process_frame
 
+## Oor.tikken_mag in deze proef. Het spel is voorlezen; een proef over tikken zet dit aan, voor hoofd().
+var tikken_mag := false
+
 ## Wat er in een proef af is: met een verhaal is de titel anders dan met meer, en welke er af zijn verandert steeds.
 var af := ["aflevering1"]
 
@@ -44,6 +47,7 @@ func hoofd(maat := Vector2i(360, 780), oor := "klaar") -> Hoofd:
 	_vp.add_child(h)
 	await beelden(2)
 	Oor.reden = ""
+	Oor.tikken_mag = tikken_mag
 	Oor.mag = false
 	LeesRonde.gezegd = {}
 	LeesRonde._wachtte = false
@@ -53,6 +57,7 @@ func hoofd(maat := Vector2i(360, 780), oor := "klaar") -> Hoofd:
 func ruim_op() -> void:
 	_vp.free()
 	Oor.nu = "uit"
+	Oor.tikken_mag = false
 	Hoofd.rust = false
 
 ## Wat het oor zou sturen bij de laatste beurt.
@@ -62,6 +67,22 @@ func oor_zegt(soort: String, raak: Array, keuze := -1, reden := "stilte", erbij 
 	for b in Brug.verstuurd: if b["soort"] == "luister": nr = b["nr"]
 	Brug.ontvang(JSON.stringify({"soort": soort, "nr": nr, "stand": "open", "keuze": keuze, "reden": reden, "sterkte": 0.4,
 		"zinnen": range(raak.size()).map(func(i: int) -> Dictionary: return {"raak": raak[i]}.merged(erbij[i] if i < erbij.size() else {}))}))
+
+## Het kind leest zin n (vanaf 0) helemaal voor; een tekst van een paar regels in een keer. Mag er getikt worden, dan is het een tik.
+func lees_zin(r: LeesRonde, n: int) -> void:
+	if r.fase == "tikken":
+		r.tik_zin(n)
+		return
+	if r.fase == "klaar": r.luister()
+	if Oor.nu == "opent": oor_zegt("microfoon", [])
+	var rijen := []
+	for i in r.teksten().size():
+		var a := []
+		a.resize(str(r.teksten()[i]).split(" ").size())
+		a.fill(r.samen or i == n)
+		if r.samen and i > 0: rijen[0].append_array(a)
+		else: rijen.append(a)
+	oor_zegt("uitslag", rijen, 0 if r.samen else n, "alles")
 
 ## Alles wat zichtbaar is en tekst of een knop heeft, moet binnen het scherm liggen, en in onze eigen letters staan (onder een Node2D erft iets het thema niet).
 func past(h: Hoofd, wat: String) -> void:

@@ -4,6 +4,9 @@ import os, re, json, difflib, hashlib
 HIER = os.path.dirname(os.path.abspath(__file__)); WORTEL = os.path.abspath(HIER + "/../..")
 WERK = os.path.abspath(os.environ.get("STEMMEN_WERK", WORTEL + "/tmp/stemmen/werk"))
 FIGUREN = json.load(open(HIER + "/figuren.json")); UITSPRAAK = json.load(open(HIER + "/uitspraak.json"))
+# De naam van elke letter, zoals een juf hem zegt; de ij is in het spel ook een letter. De losse y heet "Griekse ij": zou hij ook "ij" heten, dan klonk hij net als de ij van wijn.
+LETTERS = dict(a="aa", b="bee", c="see", d="dee", e="ee", f="ef", g="gee", h="haa", i="ie", j="jee", k="kaa", l="el", m="em", n="en", o="oo", p="pee", q="kuu", r="er", s="es", t="tee", u="uu", v="vee", w="wee", x="iks",
+    y="Griekse ij", z="zet", ij="ij")
 
 _GETAL = "nul een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig".split()
 def norm(t):

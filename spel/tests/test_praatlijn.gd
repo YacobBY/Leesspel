@@ -125,7 +125,6 @@ var _standen: Array = []
 
 func _open(id: String, maat := Vector2i(360, 640), stand := {}) -> Scherm:
 	var h := await hoofd(maat)
-	Staat.stel_in("liever_tikken", true)
 	_uit = {}
 	_standen = []
 	var sp: Dictionary = spelen()[id]
@@ -134,10 +133,6 @@ func _open(id: String, maat := Vector2i(360, 640), stand := {}) -> Scherm:
 	b.connect("bewaar", func(s: Dictionary) -> void: _standen.append(s))
 	await beelden(3)
 	return b
-
-func ruim_op() -> void:
-	Staat.stel_in("liever_tikken", false)          # de proeven hierna lezen weer voor
-	super()
 
 ## Een echte vinger op een vlak met deze naam.
 func _tik(naam: String) -> bool:
@@ -161,9 +156,9 @@ func _tik(naam: String) -> bool:
 func _doe(stap: Dictionary) -> bool:
 	if stap.has("tik"): return await _tik(stap["tik"])
 	if stap.has("lees"):
-		for i in 14:
-			if not Hoofd.nu.stand()["knoppen"].has("zin%d" % stap["lees"]): return true
-			if not await _tik("zin%d" % stap["lees"]): return false
+		var s: SpelStrook = Hoofd.nu.blad().get("strook")
+		if s.leest(): lees_zin(s.ronde, int(stap["lees"]) - 1)
+		await beelden(3)
 	return true
 
 func test_oplossing_op_het_scherm() -> void:

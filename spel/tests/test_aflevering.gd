@@ -617,8 +617,12 @@ func test_een_zin_die_past_bij_hoe_het_kind_speelt() -> void:
 	Staat.stel_in("liever_tikken", false)
 	waar(laatste.call().contains("hardop"), "voorlezen: %s" % laatste.call())
 	Staat.stel_in("liever_tikken", true)
+	waar(laatste.call().contains("hardop"), "tikken staat uit: %s" % laatste.call())
+	Oor.tikken_mag = true
 	waar(laatste.call().contains("tik erop"), "tikken: %s" % laatste.call())
 	Staat.stel_in("liever_tikken", false)
 	Oor.nu = "geen"
 	waar(laatste.call().contains("tik erop"), "zonder oor: %s" % laatste.call())
+	Oor.tikken_mag = false
+	waar(laatste.call().contains("hardop"), "zonder oor wacht het verhaal: %s" % laatste.call())
 	Oor.nu = was

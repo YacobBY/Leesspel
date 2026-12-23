@@ -49,6 +49,7 @@ func _klaar() -> int:
 	return Brug.verstuurd.filter(func(m: Dictionary) -> bool: return m["soort"] == "klaar").size()
 
 func test_een_keer_niet_verstaan_en_het_dier_vraagt_het() -> void:
+	tikken_mag = true
 	for los: Array in [[], [3]]:             # niets, of een los woordje dat toevallig ook in de ballon staat
 		var h := await hoofd()
 		var b := _open(h)
@@ -152,6 +153,7 @@ func _fout(waarom: String) -> void:
 	Brug.ontvang(JSON.stringify({"soort": "oorfout", "nr": nr, "fout": "microfoon", "waarom": waarom}))
 
 func test_een_keer_bezet_en_de_volgende_zin_weer_voorlezen() -> void:
+	tikken_mag = true
 	var h := await hoofd()
 	var b := _open(h)
 	_fout("NotReadableError: Could not start audio source")
@@ -165,6 +167,7 @@ func test_een_keer_bezet_en_de_volgende_zin_weer_voorlezen() -> void:
 
 ## Sommige browsers openen de microfoon niet zonder tik. Dan komt de knop, en die vraagt het opnieuw.
 func test_de_browser_wil_een_tik() -> void:
+	tikken_mag = true
 	var h := await hoofd()
 	var b := _open(h)
 	_fout("NotAllowedError: needs a user gesture")

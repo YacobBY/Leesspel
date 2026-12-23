@@ -37,7 +37,7 @@ pas('sw.js', oud, nieuw); pas('sw.js', oudPak, nieuwPak);
 let mis = 0, laatste = () => '';
 const zeg = (goed, wat) => { console.log(`${goed ? 'goed ' : 'FOUT '} ${wat}`); if (!goed) mis++; };
 (async () => {
-  const spel = await start({ map: EEN, oor: 'geen', vraag: { proef: 1, verhaal: LATER } }), { page, server } = spel; laatste = () => spel.regels.slice(-8).map((r) => r.r).join('\n');
+  const spel = await start({ map: EEN, oor: 'nep', vraag: { proef: 1, verhaal: LATER } }), { page, server } = spel; laatste = () => spel.regels.slice(-8).map((r) => r.r).join('\n');
   const kas = () => page.evaluate(async () => (await (await caches.open('leesspel-bestanden')).keys()).map((k) => k.url.split('/').pop())).then((l) => l.filter((u) => u.startsWith('index.pck')).map((u) => u.split('h=')[1]));
   const welke = () => page.evaluate(() => /versie 2/.test(document.documentElement.outerHTML) ? 2 : 1);
   const open = async (ms = 30000) => { await page.goto(spel.adres, { waitUntil: 'commit' }).catch(() => {}); return spel.begonnen(ms).then(() => true, () => false); };

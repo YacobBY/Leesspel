@@ -53,6 +53,7 @@ var donker := false                   ## het toneel eindigde in het donker: het 
 
 var _stil := 0.0
 var _toont := false
+var _losse_woord := -1                 ## de vinger ligt op dit woord van _losse
 var _losse := SpreekBallon.nieuw()
 var _losse_wie := ""
 var _losse_s := 0.0                     ## zo lang staat hij er nog
@@ -279,13 +280,24 @@ func stand() -> Dictionary:
 	return uit.merged(strook.stand()).merged({"los": _losse.tekst() if _losse.visible else ""})
 
 func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch and _losse.is_visible_in_tree() and not strook.bezig() and _losse.woord_op(e.position) >= 0: get_viewport().set_input_as_handled()      # een Button erachter luistert ook naar de aanraking zelf
 	if not e is InputEventMouseButton: return
 	_stil = 0.0
 	strook.wip(false)
+	if e.button_index != MOUSE_BUTTON_LEFT: return
+	var n := _losse.woord_op(e.position) if _losse.is_visible_in_tree() and not strook.bezig() else -1
+	if e.pressed: _losse_woord = n
+	if _losse_woord < 0: return
+	get_viewport().set_input_as_handled()                    # een tik op een woord van een los gezegde zin spelt het
+	if e.pressed: return
+	if n == _losse_woord:
+		if _losse.bezig(): _losse.maak_af()
+		LeesRonde.zeg_woord(self, _losse.zin(), n)
+	_losse_woord = -1
 
 func _process(delta: float) -> void:
 	if wereld != null and not dekt: _laat_praten()
-	if not Hoofd.rust: _losse_s -= delta
+	if not Hoofd.rust and Voorzeg.nu == null: _losse_s -= delta
 	if _losse.visible and (_losse_s <= 0.0 or strook.bezig()): zwijg_los()
 	if strook.zegt() or bezig: return
 	_stil += delta

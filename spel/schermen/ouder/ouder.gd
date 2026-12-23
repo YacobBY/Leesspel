@@ -4,7 +4,7 @@ extends Scherm
 ## niet hoorde. Alleen woorden die het kind ZELF liet voorzeggen staan er, als leuk om samen te lezen.
 ##   begin({})   klaar({})
 ## Knoppen: dicht, praat_dier, praat_stem, geluid, dierengeluiden, achtergrond, muziek, grote_letters, microfoon_opnieuw, wis (twee keer tikken; de tweede keer heet hij wis_ja),
-## liever_tikken (helemaal onderaan: het spel is voorlezen) en die van het vak Spellen (schermen/spellen/voor_ouder.gd). klaar({"speel": true}): daar is een ander spel gekozen, en dat gaat nu verder.
+## liever_tikken (helemaal onderaan, en alleen als Oor.tikken_mag aan staat: het spel is voorlezen) en die van het vak Spellen (schermen/spellen/voor_ouder.gd). klaar({"speel": true}): daar is een ander spel gekozen, en dat gaat nu verder.
 
 const DAGNAAM := ["zo", "ma", "di", "wo", "do", "vr", "za"]
 const LANG_GENOEG := 300                ## woorden, voor het tempo iets zegt
@@ -94,7 +94,8 @@ func _vul() -> void:
 	var f := _vak("De microfoon")
 	_tekst(f, "Je kind leest hardop voor, en het spel luistert mee.")
 	_mic_tekst = _tekst(f, mic_uitleg())
-	_tekst(f, "Hoort het spel je kind niet goed? Een stille kamer helpt, en het toestel op een armlengte. Na twee keer gaat het verhaal vanzelf door. Hoort het spel helemaal niets, dan helpt de knop Klaar.")
+	_tekst(f, "Hoort het spel je kind niet goed? Een stille kamer helpt, en het toestel op een armlengte. Na twee keer gaat het verhaal vanzelf door." + (" Hoort het spel helemaal niets, dan helpt de knop Klaar." if Oor.tikken_mag else " Hoort het helemaal niets, dan wacht het verhaal tot de microfoon het weer doet."))
+	_tekst(f, "Is een woord moeilijk? Een tik op het woord en het spel spelt het, letter voor letter.")
 	_knop(f, "microfoon_opnieuw", "Vraag het opnieuw", _mic_opnieuw)
 	if not o["woorden"].is_empty():
 		var b := _vak("Leuk om samen te lezen")
@@ -110,9 +111,10 @@ func _vul() -> void:
 	var g := _vak("Opnieuw beginnen")
 	_tekst(g, "Wist in dit spel het verhaal, de lintjes en wat hierboven staat. De naam en de instellingen blijven, en andere spellen ook. Bij \"Spellen\" ligt er dan nog een kopie, tot je die ook weggooit.")
 	_wis = _knop(g, "wis", "Wis dit spel", _tik_wis)
-	var t := _vak("Als voorlezen niet kan")
-	_tekst(t, "Dit spel is gemaakt om hardop voor te lezen. Kan dat echt niet, dan leest je kind de zinnen zelf en tikt het ze aan. Dat blijft zo tot je het hier weer uitzet.")
-	_schakel(t, "liever_tikken", "Liever tikken dan voorlezen", false)
+	if Oor.tikken_mag:
+		var t := _vak("Als voorlezen niet kan")
+		_tekst(t, "Dit spel is gemaakt om hardop voor te lezen. Kan dat echt niet, dan leest je kind de zinnen zelf en tikt het ze aan. Dat blijft zo tot je het hier weer uitzet.")
+		_schakel(t, "liever_tikken", "Liever tikken dan voorlezen", false)
 	_tekst(_kolom, "%s %s. Vrije software onder de GPL, versie 3 of later. Letters: Andika en Nunito (OFL). Spraakherkenning: tinyasr (GPL). Dierengeluiden: echte dieren, opgenomen door %s (CC BY 3.0, bewerkt) en anderen (CC0 en publiek domein). De hele lijst: licenties/Dierengeluiden.txt. De gewone stem en de losse woorden: VoxCPM2 (Apache-2.0), door een computer."
 		% [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version"), OPNAMES])
 
@@ -174,6 +176,7 @@ static func mic_uitleg() -> String:
 	if Oor.liever_tikken(): return "Het spel luistert nu niet; alles gaat met tikken. Hieronder kan het weer aan."
 	if Oor.mic_nee == "geweigerd" or Oor.nu == "geen" and Oor.reden == "microfoon":
 		return "De browser geeft de microfoon niet. Tik op het slotje naast het adres, zet de microfoon aan, en tik dan hieronder."
+	if Oor.nu == "geen" and not Oor.tikken_mag: return "Luisteren lukt nu niet. Het verhaal wacht, en het spel probeert het zelf steeds opnieuw. Blijft het zo, probeer dan Chrome."
 	if Oor.nu == "geen": return "Luisteren lukt nu niet. Tot het weer gaat tikt je kind de zinnen aan; bij elk verhaal probeert het spel het opnieuw."
 	return "Het spel luistert alleen als er een zin om voor te lezen in beeld is. Een halve minuut na de laatste zin gaat de microfoon vanzelf uit."
 
@@ -279,7 +282,7 @@ func _mic_opnieuw() -> void:
 	Staat.stel_in("mic_gevraagd", false)
 	Oor.mag = false
 	Oor.probeer()
-	_toon_schakel(_kolom.find_child("liever_tikken", true, false), false)
+	if Oor.tikken_mag: _toon_schakel(_kolom.find_child("liever_tikken", true, false), false)
 	_mic_tekst.text = "Goed. Voor het verhaal weer begint vraagt Komma het nog eens."
 
 func _tik_wis() -> void:

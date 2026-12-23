@@ -227,12 +227,11 @@ func test_de_derde_hint_tijdens_het_lezen() -> void:
 		await tik("hint")
 		gelijk(st()["tekst"], spelen()[id]["hints"][2][3], id + ": de derde hint")
 		await beelden(4)
-		if id == "koor_rijm": gelijk(st()["raak"][0].count(true), 1, "Komma tikt het eerste woord aan")
-		else: gelijk(st()["gloei"][0], 0, "Komma wijst een kaartje aan")
+		gelijk(st()["gloei"][0], 0, "Komma wijst aan waar het kind kan beginnen")
 		ruim_op()
 
 func test_het_rijm_met_tikken() -> void:
-	var b := await open("koor_rijm", {"maat": KLEIN})
+	var b := await open("koor_rijm", {"maat": KLEIN, "oor": "geen"})
 	await speel_uit(b, 0, 0, func() -> bool: return b.strook.leest())
 	gelijk(st()["zinnen"], ["Regen, tik maar op het water.", "Nu een drup, de rest komt later."], "twee regels")
 	var noten := []

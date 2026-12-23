@@ -9,6 +9,7 @@ extends Node
 ##   if Geluid.stem("a1_dons_wind_1"): await Geluid.stem_klaar      # dierentaal van wie die zin zegt; een kindzin: het dier van het kind
 ##                                    # staat "gewone stem" aan (Stemmen), dan de opname van die zin, als die er is
 ##   Geluid.stem("woord/vlieger")     # de hulp bij een woord: het enige dat je verstaat; false = daar is geen opname van
+##   Geluid.stem("letter/h")          # de naam van een letter ("haa"), net zo
 ##   Geluid.dier("komma", "blij", 5)  # dierentaal bij een tekst zonder id: een figuur, "speler" of een dier ("gans")
 ##   Geluid.wijsje(6, "bos")          # het molentje: een paar zachte klokjes in de toonsoort van het gebied
 ##   Geluid.toon("tinkel", 7, -14.0)  # een geluid zeven halve tonen hoger
@@ -181,7 +182,7 @@ var aan := true:
 ## Gevraagde geluiden die niet bestaan.
 var mist: Array[String] = []
 
-## Waar de losse woorden staan (woord/<woord>.ogg); het verhaal zet hier zijn eigen map.
+## Waar de losse woorden en de letternamen staan (woord/<woord>.ogg, letter/<letter>.ogg); het verhaal zet hier zijn eigen map.
 var stemmap := "res://stemmen/"
 
 var _lijst := {}
@@ -470,7 +471,7 @@ func _ver(naam: String, lufs: float) -> void:
 # ------------------------------------------------------------------ stemmen en stilte
 
 func stem(zin_id: String) -> bool:
-	if zin_id.begins_with("woord/"): return _woord(zin_id)
+	if zin_id.begins_with("woord/") or zin_id.begins_with("letter/"): return _woord(zin_id)
 	var z := _zin(zin_id)
 	if gewone_stem() and zin_id != "":
 		var namen: String = "+".join(z[4].map(func(n: String) -> String: return Dal.waarde(n))) if not z.is_empty() else ""      # in "Dit is {wagon}." klinkt de naam die het kind koos
@@ -487,7 +488,7 @@ func dier(wie: String, gevoel := "neutraal", woorden := 6, zaad := 0) -> bool:
 	_keer += 1
 	return _dier("dier", wie, gevoel, woorden, zaad if zaad != 0 else _keer)
 
-## Hulp bij een woord. Dat is leeshulp en geen gesprek: het klinkt ook als de dierengeluiden uit staan.
+## Hulp bij een woord: het woord zelf, of de naam van een letter (letter/a .. letter/z, letter/ij). Dat is leeshulp en geen gesprek: het klinkt ook als de dierengeluiden uit staan.
 func _woord(id: String) -> bool:
 	var pad := stemmap + id + ".ogg"
 	return opname(id, pad if ResourceLoader.exists(pad) else WOORDEN + id + ".ogg")            # een latere aflevering heeft alleen haar nieuwe woorden
@@ -588,6 +589,10 @@ func _stop_stem() -> void:
 
 func praat() -> bool:
 	return _stem_id != ""
+
+## Wat er nu klinkt: een zin-id, "woord/<woord>", "letter/<letter>", "dier", of "" als er niemand praat.
+func stem_id() -> String:
+	return _stem_id
 
 ## Hoe lang de stem duurt die nu klinkt, in s; 0 als er geen klinkt.
 func stem_duur() -> float:

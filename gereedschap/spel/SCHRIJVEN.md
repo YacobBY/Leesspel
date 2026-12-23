@@ -7,7 +7,7 @@ node gereedschap/spel/schrijf.mjs --terug <aflevering.json> [uit.txt]           
 ```
 Daarna `verhaal.sh`: samenhang (`toets_inhoud.mjs`), loopt niemand vast (`toets_puzzels.js`), en wat over afleveringen heen gaat (`toets_seizoen.mjs --tabel`: waar komt elke keuze terug). Een heel klein verhaal waar alles in voorkomt: `spel/verhaal/proef2/proef2.txt`. `schrijf_proef.mjs` beproeft de taal, ook alle voorbeelden hieronder (samen een verhaaltje).
 **Vier regels.** (1) Een blok begint links met een kopregel; wat erbij hoort springt in (spaties). (2) Achter ` | ` op dezelfde regel, of ingesprongen eronder, staan de eigenschappen, met `;` ertussen. (3) `wie gevoel: zin` is een
-dierzin (geen gevoel = neutraal), `> zin` een kaartje, `- zin` een regel om te lezen. (4) ` # ` begint commentaar. De volgorde van de blokken maakt niet uit, behalve bij `woont`, `toestand`, `hint`, `start`, `tik` en `met`: de eerste die klopt telt.
+dierzin (geen gevoel = neutraal), `> zin` een kaartje, `- zin` een regel om te lezen. (4) ` # ` begint commentaar. De volgorde van de blokken maakt niet uit, behalve bij `woont`, `toestand`, `hint`, `start`, `tik` en `met`: de eerste die klopt telt. **Lezen is de enige weg verder.** Het kind kiest een kaartje door het voor te lezen, nooit door erop te tikken (eigenaar, 23 december 2026): schrijf dus "Lees dit kaartje", niet "Tik op de zin". Tikken in de wereld ("Tik op Bol") blijft gewoon. Elk woord dat het kind leest, ook in een ballon, wordt gespeld als het erop tikt: `haa ee tee - het`. Een nieuw woord hoort daarom een opname te krijgen (`gereedschap/stemmen/maak.sh`); tot dan zegt het toestel het.
 ```verhaal
 formaat: 2
 motor: 2
