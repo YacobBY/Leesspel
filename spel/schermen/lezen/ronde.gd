@@ -943,8 +943,9 @@ func _af(i: int, hoe: String) -> void:
 	if hoe == "getikt": _tikhard = not _tikhard
 	hard = (0.9 if _tikhard else 0.2) if hoe == "getikt" else clampf((log(maxf(_top, 0.001) / maxf(_ruis, 0.008)) - HARD_VAN) / HARD_STAP, 0.0, 1.0)
 	if hoe == "getikt": _roep(_kaarten.size() - 1 if samen else i)
-	if not samen: await _kaarten[i].zin.veeg()
+	if not samen: await _kaarten[i].zin.veeg(Geluid.stem_duur() / _gehoord[i].size() if hoe == "getikt" and Geluid.gewone_stem() and Geluid.praat() else 0.05)      # de woorden kleuren mee met de stem
 	else: for k in _kaarten: await k.zin.veeg(0.03)
+	while hoe == "getikt" and Geluid.gewone_stem() and Geluid.praat() and not Hoofd.rust and is_inside_tree(): await get_tree().process_frame
 	if not is_inside_tree(): return
 	gebeurt.emit("goed")
 	Geluid.speel("goed")
@@ -959,8 +960,9 @@ func _af(i: int, hoe: String) -> void:
 	af.emit(i, hoe)
 
 ## Een getikte zin: niemand leest hem voor, dat deed het kind zelf. Zijn eigen dier laat wel zijn geluid horen: een vraag klinkt als een vraag.
+## Met de gewone stem klinkt het kaartje zelf. Een bord niet: dan kwam na al die regels alleen de laatste nog eens.
 func _roep(i: int) -> void:
-	if i >= stemmen.size() or not Geluid.stem(str(stemmen[i])): Geluid.dier("speler", "blij", _gehoord[i].size())
+	if i >= stemmen.size() or samen and Geluid.gewone_stem() or not Geluid.stem(str(stemmen[i])): Geluid.dier("speler", "blij", _gehoord[i].size())
 
 ## Per regel van een tekst hoe hij gegaan is.
 func hoe_per_regel(hoe: String) -> Array:

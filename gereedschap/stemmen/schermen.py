@@ -11,16 +11,17 @@ DAL = os.environ.get("STEMMEN_DAL", VERHAAL + "/dal.json")
 WIE = dict(soep="de soep", put="de put", kaas="de kaas", kar="de kar", gat="het gat", muis="de muis", hoed="de hoed")      # stenen/regels.gd
 DOET = {k: k.replace("_", " ") for k in ("danst", "groeit", "slaapt", "zingt", "vliegt", "loopt_weg")}
 def lees_dal(): return json.load(open(DAL)) if os.path.exists(DAL) else {}
-def varianten(t, W):
-    """Een zin met een zelfgekozen naam erin ("{wagon} rijdt.") met elke waarde uit dal.json, zoals gereedschap/spel/invul.mjs."""
-    uit = [t]
-    for alles, naam, deel, hek in dict.fromkeys(re.findall(r"(\{(\w+)(?:\.(\d))?(#)?\})", t)):
+def gevuld(t, W):
+    """Een zin met een zelfgekozen naam erin ("{wagon} rijdt.") met elke waarde uit dal.json, zoals gereedschap/spel/invul.mjs: [(".trage_slak", "De Trage Slak rijdt."), ...]. Zonder naam: [("", zin)]."""
+    uit = [({}, t)]; stukken = re.findall(r"(\{(\w+)(?:\.(\d))?(#)?\})", t)
+    for alles, naam, deel, hek in dict.fromkeys(stukken):
         d = W[naam]; D = d.get("delen")
-        if D and deel: w = [k if hek else v for k, v in D[int(deel) - 1].items()]
-        elif D: w = ["_".join(p) if hek else re.sub(r"\{(\d)\}", lambda m: D[int(m[1]) - 1][p[int(m[1]) - 1]], d.get("tekst", " ".join("{%d}" % (i + 1) for i in range(len(D))))) for p in itertools.product(*D)]
-        else: w = [k if hek else d.get("tekst", {}).get(k, k) for k in d.get("uit", [])]
-        uit = [z.replace(alles, x) for z in uit for x in w]
-    return uit
+        if D and deel: w = list(D[int(deel) - 1].items())
+        elif D: w = [("_".join(p), re.sub(r"\{(\d)\}", lambda m: D[int(m[1]) - 1][p[int(m[1]) - 1]], d.get("tekst", " ".join("{%d}" % (i + 1) for i in range(len(D)))))) for p in itertools.product(*D)]
+        else: w = [(k, d.get("tekst", {}).get(k, k)) for k in d.get("uit", [])]
+        uit = [(h | {alles: k}, z.replace(alles, k if hek else x)) for h, z in uit for k, x in w]
+    return [("." + "+".join(h[s[0]] for s in stukken) if h else "", z) for h, z in uit]      # staat een naam er twee keer in, dan ook twee keer: ".lauw+lauw"
+def varianten(t, W): return [z for _, z in gevuld(t, W)]
 def _moet(v): return [] if v is None else [y for x in v[1:] for y in _moet(x)] if v[0] == "en" else [v]
 def niet_samen(v, w):
     """Kunnen twee voorwaarden nooit tegelijk kloppen? (zoals toets_inhoud.mjs)"""

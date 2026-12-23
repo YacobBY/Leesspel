@@ -82,6 +82,7 @@ func _ready() -> void:
 	Pakket.zorg(["taal"], Callable(), true)      # de dierentaal, een miljoen bytes: tot die er is klinken de dieren niet
 	Oor.laad()                   # pas nu: anders delen Godot en het model de lijn
 	Pakket.vraag_kas()
+	Stemmen.haal()
 	_alvast_open(str(Staat.verhaal.get("aflevering", "")))
 
 func _exit_tree() -> void:

@@ -68,9 +68,10 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 | `spel/schermen/luister/` | "Mag ik luisteren als jij voorleest?": een knop, want de browser geeft de microfoon alleen na een tik. `Verhaal.speel()` legt het neer zolang hij nog niet mocht (`Oor.moet_vragen()`); `mic_gevraagd` = hij mocht hier al. Ook voor "nog eens proberen" |
 | `spel/schermen/intro/` | de film van het begin (`film.gd`, 30 s, vijf beelden), het speelplekje zolang het oor laadt (`plekje.gd`), de tas met Komma (`tas.gd`) en de paardenbloemen (`bloemen.gd`). Alles hangt aan het dal van de titel (`titel/dal.gd`); `intro.gd` zet de zinnen en knoppen eromheen |
 | `spel/schermen/<naam>/` | een scherm of blad per map. Een nieuwe map is genoeg, er is geen lijst |
-| `spel/verhaal/<id>/` | een aflevering: `aflevering.json` en `stemmen/woord/`; geen code. `proef/` is een proefje van een minuut |
+| `spel/verhaal/<id>/` | een aflevering: `aflevering.json`, `stemmen/<zin-id>.ogg` (de gewone stem) en `stemmen/woord/`; geen code. `proef/` is een proefje van een minuut |
 | `spel/pakketten.json` | wat niet in het eerste pakket (`index.pck`) zit, en welke pakketten een aflevering nodig heeft. De enige lijst; zie "Pakketten" |
 | `spel/kern/pakket.gd` | haalt pakketten op en opent ze: `await Pakket.zorg(["p-dal"])`. Ook de losse woorden (als een verhaal begint), de dierentaal (`taal`, na de start) en de kleren van een dier (in een latere aflevering meteen, `Kleren.alvast`: dan krijg je je muts ook zonder internet) |
+| `spel/kern/stemmen.gd` | haalt de opnames van de gewone stem, alleen als die keuze aan staat; zie "Gewone stem" |
 | `spel/schermen/kies/`, `ophalen/` | alle verhalen op een blad (`Hoofd.nu.kies()`), en Komma die de tas inpakt zolang een verhaal binnenkomt (na 4 s met de knop `terug`). `Hoofd.start(id, "nieuw" of "verder")` haalt, zet het lopende verhaal aan de kant en begint |
 | `spel/schermen/titel/beeld`, `intro/beeld`, `einde/beeld`, en het plaatje in `spel/web/shell.html` | eigen beeld van titel, film, slotfeest en wachtvel, alles van `gereedschap/kunst/titel/bak.sh` (5 s) |
 | `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op een liggend scherm), `waker.js` en `sw.js` (koppen, offline, versie) |
@@ -148,7 +149,11 @@ machine (`ver.sh`; `SPEL_HIER=ja` zet dat uit). Ruim alleen je eigen browsers op
 - **Een nieuwe versie** haalt `sw.js` eerst helemaal binnen, ook de grote bestanden en elk pakket dat al op het toestel lag. Pas daarna gaat ze in, bij het openen; tot dan speelt het kind de oude.
 - **Geluid:** leg `spel/geluid/<naam>.ogg` of `spel/geluid/sfeer/<naam>.ogg` neer; meer hoeft niet.
 - **Dierentaal:** `Geluid.stem(zin_id)` laat horen wie die zin zegt, zonder dat er iets te verstaan is; `Geluid.dier(wie, gevoel, woorden)` doet dat bij een tekst zonder id. Hoe een
-  figuur klinkt staat in `gereedschap/geluid/taal.py`; een nieuwe zin krijgt vanzelf een geluid. Alleen `woord/<woord>` (hulp bij een woord) is verstaanbaar, en gemaakt met `gereedschap/stemmen/`.
+  figuur klinkt staat in `gereedschap/geluid/taal.py`; een nieuwe zin krijgt vanzelf een geluid. `woord/<woord>` (hulp bij een woord) is wel te verstaan, en gemaakt met `gereedschap/stemmen/`.
+- **Gewone stem:** de keuze "Hoe praten de dieren?" in "Voor grote mensen" (instelling `gewone_stem`, van het toestel). Staat hij aan, dan speelt `Geluid.stem(zin_id)` `verhaal/<id>/stemmen/<zin_id>.ogg`; een zin met een
+  zelfgekozen naam heeft een opname per waarde (`<zin_id>.<waarde>.ogg`). Is die er niet, of nog niet, dan klinkt dierentaal: een nieuwe zin werkt dus meteen. Een kaartje klinkt als het kind erop tikt, een bord niet.
+  `toets_pakketten.mjs` verdeelt de opnames over `stem-<id>-begin`, `-<plek>` en `-onderweg`, en laat weg wat een andere tekst zegt dan het verhaal. `node gereedschap/spel/stemproef.js --map <debug-export>` speelt het na:
+  niets van het net bij dierentaal, omzetten midden in een gesprek, zonder internet, en weer opruimen.
 - **Een plaatje bij een zin:** een zin in `aflevering.json` mag een vijfde veld hebben, een plaat uit `beeld/gemeen` (`"bewijs/afdruk_knol"`, `"tas/zwengel"`).
   In een gesprek staat die groot op een kaartje in plaats van het dier; in het tekstvak van het maatje staat hij klein naast de tekst.
 - **Het feest:** een gesprek met `"licht": true` legt geen schaduw over de wereld; het gevolg `["beeld", "hoeden"|"kaas"|"vlieger"]` laat zien wat het kind riep (`ui/roepbeeld.gd`).

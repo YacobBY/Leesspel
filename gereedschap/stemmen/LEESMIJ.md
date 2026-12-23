@@ -1,47 +1,52 @@
-# De losse woorden
+# De stemmen en de losse woorden
 
-Houdt het kind een woord vast, dan zegt het spel dat woord voor. Dat is leeshulp, en het enige dat je in het spel nog verstaat: de dieren praten in dierentaal
-(`gereedschap/geluid/taal.py`). De woorden zijn vooraf ingesproken door een spraakmodel dat hier op de computer draait (VoxCPM2 van OpenBMB, code en gewichten Apache-2.0), met de
-stem van Komma. Er is geen mens opgenomen en geen bestaande stem nagedaan: elke stem is ontworpen uit een omschrijving. Er gaat geen tekst en geen geluid naar buiten.
-
-Tot 22 december 2026 sprak dit gereedschap ook alle 955 zinnen van de figuren in. De eigenaar wilde dat het kind zelf leest. De opnames en hoe ze gemaakt werden staan in de
-geschiedenis van git; `ankers/`, `figuren.json`, `ritme.py` en `ankers.py` zijn gebleven, dus het kan opnieuw.
+Uit zichzelf praten de dieren dierentaal (`gereedschap/geluid/taal.py`) en leest het kind zelf wat ze zeggen. Wie in "Voor grote mensen" een gewone stem kiest, hoort elke figuur zijn
+zinnen zeggen. En houdt het kind een woord vast, dan zegt het spel dat woord voor; dat is leeshulp en staat los van die keuze. Alles is vooraf ingesproken door een spraakmodel dat hier op
+de computer draait (VoxCPM2 van OpenBMB, code en gewichten Apache-2.0). Er is geen mens opgenomen en geen bestaande stem nagedaan: elke stem is ontworpen uit een omschrijving. Er gaat geen
+tekst en geen geluid naar buiten.
 
     gereedschap/stemmen/inrichten.sh         # een keer: Python-omgeving en modellen, ongeveer 18 GB in tmp/stemmen/werk (buiten git)
     gereedschap/stemmen/maak.sh lijst        # wat ontbreekt er, of welke tekst veranderde?
     gereedschap/stemmen/maak.sh              # maak precies dat, en zet het in spel/verhaal/aflevering1/stemmen/
     gereedschap/stemmen/maak.sh aflevering4  # hetzelfde voor een andere aflevering; meer mag ook, en `alles` = elke aflevering
-    gereedschap/stemmen/maak.sh keur         # luister alles nog eens na zoals het in het spel zit
+    gereedschap/stemmen/maak.sh keur         # luister alles nog eens na zoals het in het spel zit; `--proef 60`: zestig zinnen per aflevering
     ... --ver                                # hetzelfde, maar rekenen op een andere machine (STEMMEN_MACHINE, een ssh-naam, in ~/.config/leesspel.env; zie ../instellingen.sh)
     ver.sh start <eenheid> herkans.py lijst.json   # op die machine: meer pogingen voor de paar zinnen die de keuring niet goed vindt
     gereedschap/stemmen/brok.sh              # haal op wat daar al klaar is en zet het vast in het spel, terwijl hij doorwerkt
     ver.sh start <eenheid> taaloor.py <map> <uitkomst.json>     # luistert of er in de dierentaal echt niets te verstaan is
 
-Nodig: een NVIDIA-kaart met 12 GB vrij, `uv`, `ffmpeg`, `node`. Tekst veranderd? Draai `maak.sh`: elk woord heeft een kenmerk (tekst, uitspraak,
-ankerstem), en alleen woorden met een ander kenmerk worden opnieuw gemaakt. Oude bestanden ruimt hij zelf op.
+Nodig: een NVIDIA-kaart met 12 GB vrij, `uv`, `ffmpeg`, `node`. Tekst veranderd? Draai `maak.sh`: elke regel heeft een kenmerk (tekst, uitspraak,
+ankerstem, ankertempo), en alleen regels met een ander kenmerk worden opnieuw gemaakt. Oude bestanden ruimt hij zelf op.
+
+Het gaat in stukken van `STEMMEN_STUK` regels, ongeveer tien minuten. Na elk stuk staat wat klaar is in het spel en is de kaart even vrij: wie op het slot wacht komt er dan tussen.
+`STEMMEN_TUSSEN` is een commando dat voor elk stuk draait en mag wachten. Gestopt? Hetzelfde commando gaat verder. De teksten mogen uit een andere werkmap komen,
+de opnames landen altijd hier: `STEMMEN_VERHAAL=<werkmap>/spel/verhaal gereedschap/stemmen/maak.sh --ver aflevering3`. Op een 4090 kost een zin ongeveer negen seconden (twee naast elkaar, gemiddeld vijf pogingen).
 
 ## Wat er gebeurt
 
-1. `regels.py` haalt elk woord uit de zinnen die het kind leest (`woord/<woord>`). Welke dat zijn staat in `schermen.py`: kaartjes, leesdingen, de titel, het plakboek, en wat de
-   speelvormen zelf maken; namen die het kind kiest worden met elke waarde uit `dal.json` ingevuld. Komt er een speelvorm bij die zinnen maakt, zet hem dan daar bij. Met `BALLON = 5` ook de woorden van vijf letters of meer uit de
-   ballonnen van de dieren: die kan het kind ook vasthouden, maar daar is nu geen opname van (dan helpt de stem van het toestel, of het woord in stukjes).
+1. `regels.py` zoekt op wat er een opname nodig heeft: wat de figuren zeggen (`dier`, elk met zijn eigen stem), de kaartjes (`kind`, door Komma; ze klinken alleen als het kind tikt in plaats
+   van leest), de klikgrapjes (`grap`, door Komma), en elk woord uit de zinnen die het kind leest los (`woord/<woord>`). Welke dat laatste zijn staat in `schermen.py`: kaartjes, leesdingen, de titel, het plakboek, en wat de
+   speelvormen zelf maken; namen die het kind kiest worden met elke waarde uit `dal.json` ingevuld. Komt er een speelvorm bij die zinnen maakt, zet hem dan daar bij. `BALLON = 1`: ook alle woorden uit de
+   ballonnen van de dieren, want die kan het kind ook vasthouden. Wat een speelvorm of het plakboek zelf maakt, en een bord met meer regels, krijgt wel zijn losse woorden maar geen hele zin.
+   Een zin met een gekozen naam (`{wagon} vertrekt nooit.`) krijgt een opname per waarde: `<zin-id>.<waarde>.ogg`, de waarde zoals het dal hem bewaart (`.trage_slak`, `.goud`). Meer dan negen, dan
+   blijft die zin dierentaal. Dat blijven ook: wie geen anker heeft, gesnurk ("Zzz"), en een grapje dat onder een voorwaarde iets anders zegt (het spel kent alleen het id).
 2. `maak.py` spreekt elke zin een paar keer in. Elke poging wordt eerst afgewerkt (geen aanloop, een te lange pauze korter, volume op
    -20 LUFS) en dan teruggeluisterd door Whisper large-v3. Schoon is: elk woord terug gehoord, niet afgekapt, geen los geluid ervoor of
    erna, de stem lijkt op zijn anker, en het ritme klopt (hieronder). Uit drie schone pogingen blijft de natuurlijkste (UTMOS) met het
    beste ritme; een opname die van zichzelf goed loopt gaat voor een die ingekort moest worden. Lukt het niet, dan tot twaalf pogingen, en
-   daarna de minst slechte: die staat in `gemaakt/` met `fout`, `mis` of `ritmemis`, en moet een mens beluisteren. Een opname van voor de
-   ritmeregel (zonder `ritme` in `gemaakt/`) wordt nagemeten: loopt hij goed, dan blijft hij, anders wordt de zin opnieuw ingesproken.
+   daarna de minst slechte: die staat in `gemaakt/` met `fout`, `mis` of `ritmemis`, en moet een mens beluisteren.
 3. Daarna luistert tinyasr, het oor van het spel, dat de zin niet kent. Zijn eerste oordeel (`tiny1`) telt als eerlijke tweede meting; hoort
    hij iets anders, dan mag een andere schone poging het overnemen (`tiny`).
 4. Losse woorden gaan in rijtjes van vier ("Wind. Kaas. Bij. Huis."), daarna geknipt op de stiltes. Helemaal alleen zegt het model een woord
    minder vast, en dan weet ook de luisteraar de taal niet (hij hoort "bay" voor bij). Vanaf het zevende rijtje staat een woord dat niet lukt alleen
    tussen duidelijke buren ("Huis. Te. Kaas."). Lukt een woord in veertien rijtjes niet, dan komt er
    geen bestand: liever geen stem dan een verkeerd woord.
-5. `pak.py` maakt er Ogg Vorbis van (24 kHz, mono). Alles wordt eerst klaargezet en dan in een keer verwisseld: wie het spel intussen bouwt treft nooit een half
-   brok. In `gemaakt/<aflevering>.json` staat per woord het kenmerk en alles wat er gemeten is.
+5. `pak.py` maakt er Ogg Vorbis van (24 kHz, mono). Een zin die ook na twaalf pogingen niet elk woord goed heeft, afgekapt is of buiten het ritme loopt krijgt geen bestand (`geen` in `gemaakt/`): daar
+   praat de figuur dierentaal. Alles wordt eerst klaargezet en dan in een keer verwisseld: wie het spel intussen bouwt treft nooit een half
+   brok. In `gemaakt/<aflevering>.json` staat per regel het kenmerk en alles wat er gemeten is.
 6. `keur.py` controleert de bestanden zelf nog eens, los van stap 2: ontbrekend, vorm, volume, lange stilte, afgekapt, ritme, en elke naam apart.
 
-## Het ritme (alleen voor hele zinnen, nu niet in gebruik)
+## Het ritme (van hele zinnen)
 
 `ritme.py` legt de bekende tekst op het geluid (wav2vec2, Apache-2.0) en meet per grens tussen twee woorden hoe lang het stil is, en per
 zinsdeel hoe vlot het gaat. `ritme_ijk.py` deed hetzelfde bij echte voorlezers (CML-TTS, 11 lezers, 623 fragmenten; FLEURS, 69 zinnen);
@@ -63,7 +68,7 @@ wacht de verteller iets langer (rond 0,5 s) dan voor het zinnetje ervoor (hoogst
 
 Het model doet niet alleen de stem maar ook het ritme van het ankerfragment na. In het anker van Roest zaten stiltes van 0,8 tot 1 s, en
 dus ook in al zijn zinnen. Daarom krijgt het model het anker zonder lange stiltes (`strak()`), en bij `ankertempo` in `figuren.json` iets
-vlotter of rustiger. De zinnen zelf worden nooit versneld of vertraagd. Wat niet hielp: een stijlomschrijving erbij (klinkt minder
+vlotter of rustiger. Praat een anker juist door zijn punten heen (Tuur, de molenaar), dan doen alle zinnen dat; `ankers.py rust <figuur>` zet daar stilte van de opname zelf tussen. De zinnen zelf worden nooit versneld of vertraagd. Wat niet hielp: een stijlomschrijving erbij (klinkt minder
 natuurlijk), en rekken met `rubberband` in plaats van `atempo` (natuurlijkheid van 3,6 naar 2,6).
 
 ## Een stem kiezen of veranderen
@@ -82,12 +87,17 @@ schrijfwijzen hetzelfde klinken. De tekst in beeld verandert daar niet door.
 
 ## Hoe het spel ze gebruikt
 
+- `Geluid.stem("<zin-id>")` speelt met de gewone stem aan `spel/verhaal/<aflevering>/stemmen/<zin-id>.ogg`, en anders dierentaal. Een zin zoekt het alleen in de map van de aflevering zelf: dezelfde
+  grapjes zeggen elke keer iets anders. Zo'n map is dus compleet; wat al in een andere aflevering zit wordt daar niet opnieuw voor ingesproken maar overgenomen.
 - `Voorzeg.klink("vlieger")` speelt `Geluid.stem("woord/vlieger")`: `spel/verhaal/<aflevering>/stemmen/woord/vlieger.ogg`. Is dat er niet, dan zegt een Nederlandse stem van het toestel het;
   is die er ook niet, dan staat het woord alleen in stukjes boven de zin.
 - Het klinkt ook als de dierengeluiden uit staan, maar niet als al het geluid uit staat.
-- Aftiteling: "De losse woorden: VoxCPM2 (OpenBMB, Apache-2.0), door een computer." De makers vragen om dat laatste erbij te zeggen.
+- Aftiteling: "De gewone stem en de losse woorden: VoxCPM2 (OpenBMB, Apache-2.0), door een computer." De makers vragen om dat laatste erbij te zeggen.
 
-## Een los pakket
+## Losse pakketten
+
+De zinnen zitten per plek in `stem-<aflevering>-<plek>.pck.gz`; `spel/kern/stemmen.gd` haalt ze alleen op als de gewone stem aan staat, en uitzetten ruimt ze op. Een opname waarvan de tekst in
+`gemaakt/` niet die van het verhaal is gaat niet mee (`gereedschap/spel/toets_pakketten.mjs` zegt welke).
 
 De woorden zitten niet in de `.pck`. `export.sh` maakt er een pakket van (`woorden-aflevering1.pck.gz`; `spel/pakketten.json` zegt wat waarin zit), en `spel/kern/verhaal.gd` haalt dat op als het verhaal begint (`Pakket.zorg`).
 De nieuwe woorden van een latere aflevering zitten in haar eigen pakket (`p-afl2`); wat al bij aflevering 1 hoort hoeft er daar niet nog eens in, want `Geluid` zoekt ook daar.

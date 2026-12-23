@@ -7,6 +7,7 @@ extends Node
 ##   Geluid.sfeer("water")            # wat de plek vraagt (plek.json); de plek kan in lijst.json haar eigen laag hebben. "" = stil
 ##   Geluid.muziek("feest")           # alleen voor het slotfeest; "vanzelf" = op de titel het titelwijsje, verder niets
 ##   if Geluid.stem("a1_dons_wind_1"): await Geluid.stem_klaar      # dierentaal van wie die zin zegt; een kindzin: het dier van het kind
+##                                    # staat "gewone stem" aan (Stemmen), dan de opname van die zin, als die er is
 ##   Geluid.stem("woord/vlieger")     # de hulp bij een woord: het enige dat je verstaat; false = daar is geen opname van
 ##   Geluid.dier("komma", "blij", 5)  # dierentaal bij een tekst zonder id: een figuur, "speler" of een dier ("gans")
 ##   Geluid.wijsje(6, "bos")          # het molentje: een paar zachte klokjes in de toonsoort van het gebied
@@ -16,7 +17,8 @@ extends Node
 ##   Geluid.zet_aan("achtergrond", false)      Geluid.staat_aan("muziek")      # de schakelaars: "geluid" (alles), "dierengeluiden",
 ##                                    # "achtergrond" (de laag en de losse geluidjes) en "muziek"; ze staan aan tot iemand ze uitzet
 ##
-## Geen dier zegt iets verstaanbaars: het kind leest zelf. De zinnetjes in dierentaal (gereedschap/geluid/taal.py) zitten samen in taal.bin.
+## Geen dier zegt iets verstaanbaars, tenzij een grote de gewone stem kiest: het kind leest zelf. De zinnetjes in dierentaal (gereedschap/geluid/taal.py)
+## zitten samen in taal.bin.
 ##
 ## Op een plek klinkt geen muziek: alleen een zachte laag, heel af en toe iets kleins, en op een paar plekken iets eigens.
 ##
@@ -209,7 +211,7 @@ var _rij: Array[Array] = []       ## [wanneer (ms), naam, toonhoogte, dB]: het w
 var _taal := {}                   ## taal.json: {"kop", "stem": {wie: {gevoel: {lengte: [[begin, bytes], ...]}}}, "dier": {dier: wie}}
 var _taal_van := {}               ## figuur -> "taal_afl2": in welk bestand zijn stem zit; wie er niet in staat zit in "taal"
 var _taal_kop := {}               ## "taal_afl2" -> hoe lang de Ogg-kop daarin is
-var _zinnen := {}                 ## zin-id -> [wie, gevoel, woorden, de hoeveelste van dat soort]
+var _zinnen := {}                 ## zin-id -> [wie, gevoel, woorden, de hoeveelste van dat soort, de gekozen namen erin: ["wagon"]]
 var _zinnen_van := ""             ## de aflevering waar die uit komen
 var _keer := 0
 var _vorige_us := 0
@@ -234,12 +236,20 @@ func _ready() -> void:
 func staat_aan(wat: String) -> bool:
 	return bool(Staat.instelling(wat, Staat.instelling("stemmen", true) if wat == "dierengeluiden" else true))      # zo heette het eerst
 
+## Klinken de dieren als mensen? Los van "dierengeluiden": dat is de dierentaal.
+func gewone_stem() -> bool:
+	return bool(Staat.instelling("gewone_stem", false))
+
 func zet_aan(wat: String, ja: bool) -> void:
 	Staat.stel_in(wat, ja)
 
 func _op_instelling(naam: String, w: Variant) -> void:
 	if naam == "geluid": aan = bool(w)
 	elif naam == "dierengeluiden" and not bool(w): zwijg()
+	elif naam == "gewone_stem":
+		zwijg()
+		if bool(w): Stemmen.haal()
+		else: Stemmen.ruim_op()
 
 ## De hoofdkraan. Alles loopt erdoor, dus er blijft ook geen naklank over.
 func _zet_hoofd(w: float) -> void:
@@ -457,6 +467,11 @@ func _ver(naam: String, lufs: float) -> void:
 func stem(zin_id: String) -> bool:
 	if zin_id.begins_with("woord/"): return _woord(zin_id)
 	var z := _zin(zin_id)
+	if gewone_stem() and zin_id != "":
+		var namen: String = "+".join(z[4].map(func(n: String) -> String: return Dal.waarde(n))) if not z.is_empty() else ""      # in "Dit is {wagon}." klinkt de naam die het kind koos
+		var is_er := opname(zin_id, stemmap + zin_id + ("." + namen if namen != "" else "") + ".ogg")
+		if OS.is_debug_build(): print("[proef] stem %s %s" % [zin_id, "opname" if is_er else "dierentaal"])
+		if is_er: return true
 	if z.is_empty():
 		zwijg()
 		return false
@@ -469,9 +484,12 @@ func dier(wie: String, gevoel := "neutraal", woorden := 6, zaad := 0) -> bool:
 
 ## Hulp bij een woord. Dat is leeshulp en geen gesprek: het klinkt ook als de dierengeluiden uit staan.
 func _woord(id: String) -> bool:
-	zwijg()
 	var pad := stemmap + id + ".ogg"
-	if not ResourceLoader.exists(pad): pad = WOORDEN + id + ".ogg"            # een latere aflevering heeft alleen haar nieuwe woorden
+	return opname(id, pad if ResourceLoader.exists(pad) else WOORDEN + id + ".ogg")            # een latere aflevering heeft alleen haar nieuwe woorden
+
+## Speelt een opname af als stem; false = die is er niet, of het oor luistert.
+func opname(id: String, pad: String) -> bool:
+	zwijg()
 	if _gedempt or not ResourceLoader.exists(pad): return false
 	Band.vul(_stem_vast, pad)
 	_praat(id, 1.0)
@@ -549,7 +567,7 @@ func _onthoud(id: String, wie: String, gevoel: String, tekst: String, geteld: Di
 	var woorden := tekst.split(" ", false).size()
 	var soort := [wie, gevoel, 0 if woorden <= KORT else 1 if woorden <= MIDDEL else 2]
 	geteld[soort] = int(geteld.get(soort, -1)) + 1
-	_zinnen[id] = [wie, gevoel, woorden, geteld[soort]]
+	_zinnen[id] = [wie, gevoel, woorden, geteld[soort], Array(tekst.split("{").slice(1)).map(func(n: String) -> String: return n.get_slice("}", 0))]
 
 ## De stem houdt op. Wie op stem_klaar wacht, mag door.
 func zwijg() -> void:

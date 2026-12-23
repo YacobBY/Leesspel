@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Keurt de bestanden zoals ze in het spel zitten (dus na het inpakken), los van wat maak.py ervan vond.
-  keur.py <map met stemmen> <regels.json> <uitkomst.json>
+  keur.py <map met stemmen> <regels.json> <uitkomst.json> [--proef 60]      --proef: alleen zoveel zinnen, op goed geluk gekozen
 Ontbrekend, onleesbaar, vorm, volume, lange stilte, afgekapt, ritme, woorden (Whisper en tinyasr), en apart elke naam: hoe vaak gezegd, hoe vaak zo verstaan."""
 import sys, os, json, re, subprocess, collections, queue, concurrent.futures, numpy as np
 from stem import *; from ritme import *
-NAMEN = "Komma Dons Bol Flap Roest Soes Knol Tjilp Brom Wolle Schildje Oli Pim Krul Tinus Klaverdal Vliegers slaapsteen windlied".split()
-mp, regels, uit = sys.argv[1:4]; R = json.load(open(regels)); G = {i: g for f in glob.glob(HIER + "/gemaakt/*.json") for i, g in json.load(open(f)).items()}; M = Meter(); K, mist = [], []; naam = {n: collections.Counter() for n in NAMEN}
+NAMEN = "Komma Dons Bol Flap Roest Soes Knol Tjilp Brom Wolle Schildje Ebbe Vries Krul Tinus Rem Kluit Dot Tuur Stoer Boem Hik Piep Lauw Sis Smeul Klaverdal Vliegers slaapsteen windlied".split()
+mp, regels, uit = sys.argv[1:4]; R = json.load(open(regels)); M = Meter(); K, mist = [], []; naam = {n: collections.Counter() for n in NAMEN}
 def lees(p, los):
     w = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ar", str(SR), "-ac", "1", "-"], capture_output=True, check=True).stdout, "<f4"); a = naar16(w)
     return w, np.concatenate([np.zeros(4800, np.float32), a, np.zeros(8000, np.float32)]) if los else a
+if "--proef" in sys.argv: Z = [r for r in R if r["soort"] != "woord" and not r["geen"]]; R = [Z[i] for i in np.random.default_rng().permutation(len(Z))[:int(sys.argv[sys.argv.index("--proef") + 1])]]
 OREN = queue.Queue(); N = max(1, min(10, (os.cpu_count() or 4) - 6)); [OREN.put(M.tiny if not i else TinyAsr()) for i in range(N)]      # tinyasr doet er seconden over per zin: een paar naast elkaar
 def tiny_(r):
     p = f"{mp}/{r['id']}.ogg"
@@ -21,7 +22,7 @@ pool = concurrent.futures.ThreadPoolExecutor(N); T = {r["id"]: pool.submit(tiny_
 for r in R:
     p = f"{mp}/{r['id']}.ogg"
     if not os.path.exists(p):
-        if not G.get(r["id"], {}).get("geen"): mist.append(r["id"])
+        if not r["geen"]: mist.append(r["id"])
         continue
     vorm = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,sample_rate,channels", "-of", "csv=p=0", p], capture_output=True, text=True).stdout.strip()
     los = r["soort"] == "woord"; w, a = lees(p, los)

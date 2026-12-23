@@ -12,7 +12,7 @@ const { serveer } = require('./serveer.js'), { PLAYWRIGHT } = require('../instel
 // breed, hoog, dpr. telefoon = het doel (360x780, dpr 3 zoals de S23); tabblad = dezelfde met de adresbalk van Chrome erbij; smal = het kleinste
 // waar alles op moet passen; krap = kleiner dan we beloven
 const TOESTELLEN = { telefoon: [360, 780, 3], tabblad: [360, 660, 3], smal: [360, 640, 3], midden: [390, 844, 3], iphone: [390, 844, 3], krap: [320, 640, 2], pixel7: [412, 915, 2.625], tablet: [800, 1280, 1.5], ipad: [768, 1024, 2],
-  liggend: [780, 360, 3], laptop: [1366, 768, 1] };
+  liggend: [780, 360, 3], tabletstaand: [768, 1024, 1], laptop: [1366, 768, 1] };
 /** Een toestel uit de lijst, of een maat: 768x1024 of 768x1024@2 (dpr; anders 2 voor een tablet en 3 voor een telefoon). */
 function toestelmaat(naam) {
   const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(naam);

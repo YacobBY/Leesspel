@@ -40,17 +40,14 @@ timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT 
 poort "$WERK/export.log"
 python3 "$HIER/orden.py" "$UIT/index.pck"                 # op volgorde: 0,2 MB minder door gzip
 # De pakketten naast het spel. Ze veranderen zelden: zolang de inhoud gelijk is komt een pakket uit tmp/spel/pakketten.
-KAS="$KLAD/pakketten"; mkdir -p "$KAS"
-pak() {
-  local n="$1" merk; node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --lijst "$n" > "$WERK/$n.lijst"
-  merk="$KAS/$n-$( (cat "$WERK/$n.lijst" "$HIER/pakket.gd"; cd "$PROJ"; while read -r f; do cat "$f"; [ ! -e "$f.import" ] || cat "$f.import"; done < "$WERK/$n.lijst") | sha256sum | cut -c1-16).pck.gz"
-  if [ ! -s "$merk" ]; then
-    timeout 300 "$GODOT" --headless --path "$PROJ" --script "$HIER/pakket.gd" -- "$WERK/$n.lijst" "$WERK/$n.pck.gz" > "$WERK/$n.log" 2>&1 || { cat "$WERK/$n.log"; return 1; }
-    grep PAKKET "$WERK/$n.log"; rm -f "$KAS/$n"-????????????????.pck.gz; mv "$WERK/$n.pck.gz" "$merk"
-  fi
-  cp "$merk" "$UIT/$n.pck.gz"
-}
-for n in $(node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --namen $AF); do pak "$n" || { echo "EXPORT FOUT: pakket $n"; exit 1; }; done
+KAS="$KLAD/pakketten"; mkdir -p "$KAS" "$WERK/pak"; declare -A MERK; NIEUW=()
+for n in $(node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --lijsten "$WERK/pak" $AF); do
+  L="$WERK/pak/$n.lijst"; MERK[$n]="$KAS/$n-$( (cat "$L" "$HIER/pakket.gd"; cd "$PROJ"; sed 'p;s/$/.import/' "$L" | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | sha256sum | cut -c1-16).pck.gz"
+  [ -s "${MERK[$n]}" ] || NIEUW+=("$n")
+done
+if [ ${#NIEUW[@]} -gt 0 ]; then timeout 600 "$GODOT" --headless --path "$PROJ" --script "$HIER/pakket.gd" -- "$WERK/pak" "${NIEUW[@]}" > "$WERK/pak.log" 2>&1 || { cat "$WERK/pak.log"; echo "EXPORT FOUT: een pakket"; exit 1; }; grep PAKKET "$WERK/pak.log"; fi
+for n in ${NIEUW[@]+"${NIEUW[@]}"}; do rm -f "${KAS:?}/${n:?}"-????????????????.pck.gz; mv "$WERK/pak/$n.pck.gz" "${MERK[$n]}"; done
+for n in "${!MERK[@]}"; do cp "${MERK[$n]}" "$UIT/$n.pck.gz"; done
 exec 9>&-
 grep -q 'leesspel-schil' "$UIT/index.html" || { echo "EXPORT FOUT: index.html is niet de eigen schil"; exit 1; }
 rm -f "$UIT"/index.{png,apple-touch-icon.png,icon.png}
@@ -90,6 +87,8 @@ python3 - "$DOEL" <<'PY'
 import gzip, os, re, sys                                   # wat een kind de eerste keer ophaalt voor het eerste beeld, door gzip
 m = sys.argv[1]; g = lambda n: len(gzip.compress(open(os.path.join(m, n), 'rb').read(), 6))
 eerst = {n: g(n) for n in ['index.wasm', 'index.pck']}
+stem = [os.path.getsize(os.path.join(m, n)) for n in os.listdir(m) if n.startswith('stem-')]
+if stem: print('de gewone stem: %d pakketten, samen %.1f miljoen bytes; komt alleen als iemand hem aanzet' % (len(stem), sum(stem) / 1e6))
 eerst['de rest'] = sum(g(n) for n in re.findall(r'^ "([^"]+)"', open(os.path.join(m, 'sw.js')).read().split('const GROOT')[0], re.M) if not n.startswith(('licenties/', 'icoon-')))
 print('eerste beeld: %.2f miljoen bytes door gzip (%s); de grens is 11,2' % (sum(eerst.values()) / 1e6, ', '.join('%s %.2f' % (k, v / 1e6) for k, v in eerst.items())))
 if sum(eerst.values()) > 11.2e6: print('LET OP: het eerste bezoek is te groot. Zie spel/pakketten.json: wat hoort daar nog in?')

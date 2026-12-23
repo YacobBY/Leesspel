@@ -26,7 +26,7 @@ const VERSIE := 1
 const GROOTST := 32 << 20               ## een bestand met spellen; ook met foto's erin blijft het daar ver onder
 const DAGEN := ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"]
 const MAANDEN := ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"]
-const VAN_HET_TOESTEL := ["geluid", "dierengeluiden", "stemmen", "achtergrond", "muziek", "mic_gevraagd"]      ## een nieuw spel neemt deze instellingen over
+const VAN_HET_TOESTEL := ["geluid", "dierengeluiden", "stemmen", "gewone_stem", "achtergrond", "muziek", "mic_gevraagd"]      ## een nieuw spel neemt deze instellingen over
 
 static var wortel := "user://spellen/"           ## proeven kiezen een eigen map
 static var oud := "user://spel.json"

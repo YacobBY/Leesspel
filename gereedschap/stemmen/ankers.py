@@ -6,6 +6,7 @@
   ankers.py klank [figuur ...] [--top 4]     hoe Nederlands klinkt de stem? De beste vier zeggen rijtjes losse woorden met lastige klanken (ij, ui, eu, g, sch);
                                              in een rijtje kan de luisteraar niets raden uit de zin
   ankers.py ritme [figuur ...]               hoe loopt de stem? Meet het ritme van die vijf zinnen (ritme.py); telt mee bij het kiezen
+  ankers.py rust <figuur ...>                het gekozen anker (ankers/<figuur>.flac) dat door zijn punten heen praat krijgt daar 0,38 s rust; de zinnen nemen dat over
   ankers.py kies                             kiest over alle figuren heen: goed op zichzelf en goed uit elkaar te houden (WERK/ankers/keuze.json)
 Een deel dat al gemeten is wordt overgeslagen, dus een afgebroken zoektocht gaat gewoon verder."""
 import sys, os, json, itertools, zlib, numpy as np, soundfile as sf
@@ -72,20 +73,36 @@ def ritme_(wie):
             q = [maat(L, naar16(sf.read(f"{UIT}/{f}/{n}_p{j}.wav", dtype="float32")[0]), t) for j, t in enumerate(proef[f])]; o = [oordeel(x, FIGUREN[f]["snel"]) for x in q]
             P[n]["ritme"] = round(float(np.mean([x[0] for x in o])), 2); P[n]["vlot"] = round(float(np.mean([x["vlot"] for x in q])), 2); print(f, n, "strafpunten", P[n]["ritme"], "vlot", P[n]["vlot"], "; ".join(m for x in o for m in x[1])[:200], flush=True)
         schrijf(p2, P)
+def rust_(wie, tot=.38):
+    from ritme import Lijn, meet as maat
+    L = Lijn()
+    for f in wie:
+        p = f"{HIER}/ankers/{f}.flac"; w, _ = sf.read(p, dtype="float32"); q = maat(L, naar16(w), FIGUREN[f]["anker"]); n, r = int(.005 * SR), int(.012 * SR); uit, v = [], 0
+        d = np.mean(w[:len(w) // n * n].reshape(-1, n) ** 2, 1); ruis = np.sqrt(np.median(np.sort(d)[:20])); toe = np.random.default_rng(1)
+        for soort, plek, duur in q["knipplekken"]:
+            if soort != "punt" or duur > tot - .05: continue
+            a = int(plek * SR) // n; m = (a + int(np.argmin(d[a:a + max(6, int(duur * SR) // n)]))) * n; x = w[v:m].copy(); x[-r:] *= np.linspace(1, 0, r); x[:r] *= np.linspace(0, 1, r) if v else 1
+            uit += [x, ruis * toe.normal(0, 1, int((tot - duur) * SR)).astype("f4")]; v = m
+        if not v: print(f, "heeft al rust"); continue
+        x = w[v:].copy(); x[:r] *= np.linspace(0, 1, r); sf.write(p, np.concatenate([*uit, x]), SR, subtype="PCM_16"); print(f, "rust na", len(uit) // 2, "punten")
 def kies():
     P = {f: lees(f"{UIT}/{f}/ronde2.json") for f in FIGUREN}; P = {f: p for f, p in P.items() if p}; F = list(P)
     for f in F:                                         # wie de lastige klanken niet goed zegt zakt
         for p in P[f].values(): p["punt"] = round(p["punt"] - (3 * p["klank"]["W"] + 1.5 * p["klank"]["T"]) / p["klank"]["N"] - .3 * min(3, p.get("ritme", 0)), 2) if "klank" in p else -9.0
         P[f] = dict(sorted(P[f].items(), key=lambda x: -x[1]["punt"]))
     top = {f: [n for n in P[f] if P[f][n]["punt"] > -5][:5] for f in F}; vijf = dict(top)
-    E = {(f, n): (lambda v: v / np.linalg.norm(v))(np.array(P[f][n]["afdruk"])) for f in F for n in P[f]}
     def paar(a, b): return -1.6 * max(0, float(E[a] @ E[b]) - .35) - .25 * max(0, 1 - abs(12 * np.log2(P[a[0]][a[1]]["hz"] / P[b[0]][b[1]]["hz"])) / 3)
     K = lees(UIT + "/keuze.json")
     for f in F:                                         # wie al een anker heeft in ankers/ is gekozen en ligt vast
         if f in K and os.path.exists(f"{HIER}/ankers/{f}.flac"): top[f] = [K[f]["nr"]]
-    T = {(a, b): paar(a, b) for a in E for b in E if a[0] != b[0]}; beste = (-1e9, None)
-    for c in itertools.product(*[top[f] for f in F]):
-        x = list(zip(F, c)); s = sum(P[f][n]["punt"] * (2 if f == "komma" else 1) for f, n in x) + sum(T[a, b] for a, b in itertools.combinations(x, 2))
+    E = {(f, n): (lambda v: v / np.linalg.norm(v))(np.array(P[f][n]["afdruk"])) for f in F for n in top[f]}
+    T = {(a, b): paar(a, b) for a in E for b in E if a[0] != b[0]}; beste = (-1e9, None); goed = lambda f, n: P[f][n]["punt"] * (2 if f == "komma" else 1)
+    for z in range(40):                                 # alle combinaties zijn er te veel: begin ergens, geef om de beurt elke figuur de stem die het beste bij de rest past, tot er niets meer verandert
+        c = {f: str(np.random.default_rng(z).choice(top[f])) for f in F}; v = None
+        while v != c:
+            v = dict(c)
+            for f in F: c[f] = max(top[f], key=lambda n: goed(f, n) + sum(T[(f, n), (o, c[o])] for o in F if o != f))
+        x = list(c.items()); s = sum(goed(f, n) for f, n in x) + sum(T[a, b] for a, b in itertools.combinations(x, 2))
         if s > beste[0]: beste = (s, x)
     for f, n in beste[1]:
         ander = {o: round(float(E[f, n] @ E[o, m]), 2) for o, m in beste[1] if o != f}; op = max(ander, key=ander.get)
@@ -97,4 +114,5 @@ if __name__ == "__main__":
     if a[:1] == ["zoek"]: zoek(wie, zaden)
     elif a[:1] == ["klank"]: klank_(wie, int(a[a.index("--top") + 1]) if "--top" in a else 4)
     elif a[:1] == ["ritme"]: ritme_(wie)
+    elif a[:1] == ["rust"]: rust_(wie)
     else: kies()

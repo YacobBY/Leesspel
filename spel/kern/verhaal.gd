@@ -168,6 +168,7 @@ func _zet_klaar() -> void:
 	LeesRonde.vast = afl.gegevens["vast"]
 	Geluid.stemmap = "res://verhaal/%s/stemmen/" % afl.id
 	Pakket.zorg(["woorden-aflevering1"], Callable(), true)      # de losse woorden, na de start. Een latere aflevering heeft haar nieuwe woorden in haar eigen pakket
+	Stemmen.haal()
 	Platen.leg_erbij()
 	var bij := afl.erbij()
 	for plek: String in bij: for stuk: Dictionary in bij[plek]: Platen.leg_erbij(plek, stuk)
@@ -198,6 +199,7 @@ func naar(plek: String, staplek := "", van := "") -> void:
 		return
 	Staat.plek = plek
 	Staat.zet("was:" + plek)
+	Stemmen.haal()
 	_onthoud("staplek", staplek)
 	var g := {"plek": plek, "dieren": afl.dieren(plek), "voorwerpen": afl.voorwerpen(plek), "toestanden": afl.toestanden(plek),
 		"tikbaar": afl.tikbaar(plek), "namen": afl.namen(plek), "dicht": afl.dicht(plek), "maatje": _plaat_van(_maatje),
@@ -857,7 +859,7 @@ func _zeg_los(z: Dictionary) -> void:
 	if paneel == null or not is_instance_valid(paneel): return
 	_tekst_nr += 1
 	paneel.zet_tekst(z["tekst"], z["wie"], str(z.get("plaat", "")))
-	Geluid.stem(z["id"])                                    # zonder stem is er alleen tekst
+	Geluid.stem(z["id"])                                    # zonder geluid is er alleen tekst
 	_maatje_doet(HOUDING.get(z["gevoel"], "praat"), 1100)
 
 func _maatje_doet(houding: String, ms: int) -> void:
@@ -1029,8 +1031,8 @@ func _op_gepakt(id: String) -> void:
 	if id.begins_with("lint_"):
 		Geluid.speel("lint")
 		var b := afl.beloning()
-		if b.is_empty(): _zeg_vast("lint")
-		else: await doe(b)
+		if not b.is_empty(): await doe(b)
+		elif _vrij(): _zeg_vast("lint")                    # praat er net iemand, dan niet erdoorheen: het lintje zelf zegt genoeg
 		return
 	var z: Array = afl.gegevens["voorwerpen"].get(id, {}).get("pak", [])
 	if not z.is_empty(): await zeg(z)

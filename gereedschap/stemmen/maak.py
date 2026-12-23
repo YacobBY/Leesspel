@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Spreekt de regels uit WERK/te_doen.json in: meer pogingen per regel, elke poging afgewerkt en terug verstaan, de beste blijft.
-  maak.py [--deel 0/2]      met --deel kunnen er twee naast elkaar; wat al klaar is (WERK/uit/<id>.json met hetzelfde kenmerk) wordt overgeslagen
+  maak.py [--deel 0/2] [--stuk 60]      met --deel kunnen er twee naast elkaar; --stuk: stop na zoveel regels, dan mag een ander op de kaart. Wat al klaar is (WERK/uit/<bron>.json met
+                                        hetzelfde kenmerk) wordt overgeslagen, dus hetzelfde commando gaat verder waar het was
 Een poging is schoon als Whisper large-v3 elk woord terug hoort, het geluid niet midden in een klank stopt, er geen los geluid voor of na zit,
 de stem op zijn anker lijkt en het ritme klopt (ritme.py: pauzes, vlotheid). Uit minstens drie schone pogingen wint de natuurlijkste met het beste ritme.
 Het model doet ook het ritme van het ankerfragment na; daarom krijgt het dat zonder lange stiltes, en als dat nodig is iets vlotter of rustiger (`ankertempo`). Pas daarna luistert tinyasr, het oor van het spel, dat
@@ -19,21 +20,9 @@ def poging(S, M, r, p, anker, E):
     q["mis"] = [n for n, k in (("afgekapt", kapot), ("los geluid na", wd and duur - wd[-1][2] > .75), ("los geluid voor", wd and wd[0][1] > .6), ("andere stem", duur > 1 and q["eigen"] < LIJKT)) if k]; q["ritmemis"] = z["mis"]
     q["punt"] = q["mos"] + 1.2 * q["eigen"] - 1.2 * q["ritme"] - .25 * min(3, straf); return q                 # wat van zichzelf al goed loopt gaat voor wat ingekort moest worden
 def bewaar(r, beste, **erbij):
-    uit = {k: r[k] for k in ("id", "wie", "tekst", "soort", "k")} | erbij | {k: beste.get(k) for k in ("fout", "mis", "ritmemis", "gehoord", "tiny", "tiny_gehoord", "zeker", "mos", "eigen", "tempo", "vlot", "ritme", "ingekort", "duur")} | {"poging": beste["p"] + 1}
-    pad = f"{UIT}/{r['id']}"; os.makedirs(os.path.dirname(pad), exist_ok=True); sf.write(pad + ".flac", beste["w"], SR, subtype="PCM_16")
+    uit = {k: r[k] for k in ("id", "bron", "wie", "tekst", "soort", "k")} | erbij | {k: beste.get(k) for k in ("fout", "mis", "ritmemis", "gehoord", "tiny", "tiny_gehoord", "zeker", "mos", "eigen", "tempo", "vlot", "ritme", "ingekort", "duur")} | {"poging": beste["p"] + 1}
+    pad = f"{UIT}/{r['bron']}"; os.makedirs(os.path.dirname(pad), exist_ok=True); sf.write(pad + ".flac", beste["w"], SR, subtype="PCM_16")
     json.dump(uit, open(pad + ".half", "w"), ensure_ascii=False); os.replace(pad + ".half", pad + ".json"); return uit
-def tijden(tekst, z, duur):
-    """Woordtijden uit dezelfde meting als het ritme: die kent de tekst, dus elk woord heeft een plek."""
-    W = z["woorden"]; return woordtijden(tekst, [[w, max(0, b - .04), min(e + .06, W[i + 1][1] - .04 if i + 1 < len(W) else duur)] for i, (w, b, e) in enumerate(W)], duur)
-def herstel(M, r):
-    """Een opname van voor de ritmeregel: loopt hij goed (na het strak zetten), dan blijft hij; anders None en wordt de zin opnieuw ingesproken."""
-    pad = f"{UIT}/{r['id']}"; u = json.load(open(pad + ".json"))
-    if u["fout"] or [x for x in u["mis"] if x != "tempo"]: return None
-    w, z, _ = ritme(M, sf.read(pad + ".flac", dtype="float32")[0], r["tekst"], r["wie"])
-    if z["mis"] or z["straf"] > .45: return None
-    a = naar16(w); t, _, _ = M.versta(a)
-    if fouten(r["tekst"], t): return None
-    return bewaar(r, u | dict(w=w, p=u["poging"] - 1, gehoord=t, duur=round(len(w) / SR, 2), tempo=z["tempo"], vlot=z["vlot"], ritme=z["straf"], ingekort=z["weg"], ritmemis=[], mis=[]), pogingen=u["pogingen"], eerste=u["eerste"], tiny1=u["tiny1"], tijden=tijden(r["tekst"], z, len(w) / SR))
 def maak(S, M, r, anker, E):
     P = []; goed = lambda q: not q["fout"] and not q["mis"]
     for p in range(MAX):
@@ -44,13 +33,13 @@ def maak(S, M, r, anker, E):
         q["tiny_gehoord"] = M.tiny.versta(q["a"]); q["tiny"] = fouten(r["tekst"], q["tiny_gehoord"])
         if q["tiny"] == 0: break
     beste = min(schoon, key=lambda q: (q.get("tiny", 99), -q["punt"]))
-    return bewaar(r, beste, pogingen=len(P), eerste=eerste, tiny1=schoon[0]["tiny"], tijden=tijden(r["tekst"], beste["z"], beste["duur"]))
+    return bewaar(r, beste, pogingen=len(P), eerste=eerste, tiny1=schoon[0]["tiny"])
 def maak_woorden(S, M, T, anker, E):
     """Losse woorden in rijtjes van vier ("Wind. Kaas. Bij. Huis."), daarna geknipt op de stiltes. Een woord dat helemaal alleen staat zegt het model minder vast, en
     dan weet ook de luisteraar de taal niet (hij hoort "B" of "bay" voor bij). Een woord is klaar als het twee keer goed verstaan is; de natuurlijkste blijft."""
     K = {r["id"]: [] for r in T}; op = {r["id"]: r for r in T}; af = set(); keer = {i: 0 for i in K}
     def sluit(i):
-        af.add(i); k = K[i]; b = max(k, key=lambda q: (q["tiny"] == 0, q["punt"])); u = bewaar(op[i], b, pogingen=keer[i], eerste=None, tiny1=b["tiny"], tijden=[[0, round(1000 * b["duur"])]])
+        af.add(i); k = K[i]; b = max(k, key=lambda q: (q["tiny"] == 0, q["punt"])); u = bewaar(op[i], b, pogingen=keer[i], eerste=None, tiny1=b["tiny"])
         if (len(af) - len(hulp)) % 25 == 0: print(f"  {len(af) - len(hulp)}/{len(T)} woorden", flush=True)
     hulp = {"hulp/" + w: T[0] | dict(tekst=w) for w in ("huis", "kaas", "wind", "fles")}; op |= hulp; af |= set(hulp); keer |= dict.fromkeys(hulp, 0)       # duidelijke buren voor wie lastig is
     for ronde in range(MAX_LOS):
@@ -79,7 +68,7 @@ def maak_woorden(S, M, T, anker, E):
     for i in K:
         if i not in af:
             r = op[i]; print(f"  {i} niet gelukt na {keer[i]} keer", flush=True)
-            json.dump({k: r[k] for k in ("id", "wie", "tekst", "soort", "k")} | dict(geen=True, pogingen=keer[i]), open(f"{UIT}/{i}.json", "w"), ensure_ascii=False)
+            json.dump({k: r[k] for k in ("id", "bron", "wie", "tekst", "soort", "k")} | dict(geen=True, pogingen=keer[i]), open(f"{UIT}/{r['bron']}.json", "w"), ensure_ascii=False)
 def _raak(woorden, gehoord):
     """Per woord van het rijtje het hoeveelste gehoorde woord het is, op volgorde; None = niet gehoord."""
     h = norm(gehoord).split(); uit = []; v = 0
@@ -88,24 +77,23 @@ def _raak(woorden, gehoord):
         if j is not None: v = j + 1
     return uit
 if __name__ == "__main__":
-    i, n = map(int, (sys.argv[sys.argv.index("--deel") + 1] if "--deel" in sys.argv else "0/1").split("/")); T = json.load(open(WERK + "/te_doen.json"))
-    def oud(r):
-        p = f"{UIT}/{r['id']}.json"; u = json.load(open(p)) if os.path.exists(p) else None; return u if u and u["k"] == r["k"] else None
+    optie = lambda naam, anders: sys.argv[sys.argv.index(naam) + 1] if naam in sys.argv else anders
+    i, n = map(int, optie("--deel", "0/1").split("/")); T = json.load(open(WERK + "/te_doen.json"))
     def klaar(r):
-        u = oud(r); return u and (r["soort"] == "woord" or u.get("ritme") is not None)
-    T = [r for r in T if not klaar(r)][i::n]; print(f"deel {i}/{n}: {len(T)} regels", flush=True)
+        p = f"{UIT}/{r['bron']}.json"; return os.path.exists(p) and json.load(open(p))["k"] == r["k"]
+    T = [r for r in T if int(r["k"], 16) % n == i and not klaar(r)]; print(f"deel {i}/{n}: nog {len(T)} regels", flush=True); T = T[:int(optie("--stuk", len(T)))]
     if T:
-        S, M = Spreker(), Meter(); ank = {}; her = 0; t0 = time.time(); os.makedirs(WERK + "/ankerwav", exist_ok=True)
+        S, M = Spreker(), Meter(); ank = {}; t0 = time.time(); os.makedirs(WERK + "/ankerwav", exist_ok=True)
         def anker(f):
             if f not in ank:
                 w, sr = sf.read(f"{HIER}/ankers/{f}.flac", dtype="float32"); assert sr == SR; p = f"{WERK}/ankerwav/{f}_{i}"; sf.write(p + ".wav", w, SR); E = M.afdruk(naar16(w))
                 w, weg = strak(w, SR, meet(M.lijn, naar16(w), FIGUREN[f]["anker"]), uitloop=False); x = FIGUREN[f].get("ankertempo", 1); sf.write(p + "_vol.wav", w, SR)
-                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p + "_vol.wav", "-af", f"atempo={x}", "-ar", str(SR), p + "_strak.wav"], check=True); ank[f] = (p, E); print(f"  anker {f}: {weg} s stilte eruit, tempo x{x}", flush=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", p + "_vol.wav", "-af", f"atempo={x}", "-ar", str(SR), p + "_strak.wav"], check=True); ank[f] = (p, E)
             return ank[f]
         W = [r for r in T if r["soort"] == "woord"]; T = [r for r in T if r["soort"] != "woord"]
-        for m, r in enumerate(T, 1):
-            u = oud(r) and herstel(M, r); her += bool(u); u = u or maak(S, M, r, anker(r["wie"])[0] + "_strak.wav", anker(r["wie"])[1])
+        for r in T:
+            u = maak(S, M, r, anker(r["wie"])[0] + "_strak.wav", anker(r["wie"])[1])
             if u["fout"] or u["mis"] or u["tiny"] or u["ritmemis"]: print(f"  {u['id']:30} fout {u['fout']} tiny {u['tiny']} {','.join(u['mis'] + u['ritmemis'])} | {u['tekst']} | W: {u['gehoord']} | T: {u['tiny_gehoord']}", flush=True)
-            if m % 25 == 0 or m == len(T): print(f"{m}/{len(T)} na {time.time() - t0:.0f} s, {her} oude opnames konden blijven", flush=True)
-        for f in dict.fromkeys(r["wie"] for r in W): maak_woorden(S, M, [r for r in W if r["wie"] == f], anker(f)[0] + ".wav", anker(f)[1])      # losse woorden: juist wel met stiltes
+        if T: print(f"{len(T)} zinnen in {time.time() - t0:.0f} s", flush=True)
+        if W: maak_woorden(S, M, W, anker("komma")[0] + ".wav", anker("komma")[1])      # losse woorden: juist wel met stiltes
     print("DEEL KLAAR", flush=True)

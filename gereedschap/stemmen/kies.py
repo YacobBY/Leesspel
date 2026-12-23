@@ -5,7 +5,7 @@
 import os, json, html, subprocess, glob
 from tekst import *
 A = WERK + "/ankers"; UIT = WORTEL + "/tmp/stemmen/kies"; os.makedirs(UIT, exist_ok=True); K = json.load(open(A + "/keuze.json")); e = html.escape
-AFL = json.load(open(WORTEL + "/spel/verhaal/aflevering1/aflevering.json"))["figuren"]; G = f"{HIER}/gemaakt/aflevering1.json"; G = json.load(open(G)) if os.path.exists(G) else {}
+AFL = {v["stem"].split("@")[0]: v for p in sorted(glob.glob(WORTEL + "/spel/verhaal/aflevering*/aflevering.json"), reverse=True) for v in json.load(open(p))["figuren"].values() if "{" not in v["naam"]}; G = f"{HIER}/gemaakt/aflevering1.json"; G = json.load(open(G)) if os.path.exists(G) else {}
 WIE = {"komma": "het maatje, een kleine muis: deftig, stellig, dol op kaas", "dons": "oude gans, de oma van het dal: warm en vergeetachtig", "bol": "de bakker, een kangoeroe: zucht diep, alles is eten", "flap": "hond en postbode: snel, blij, afgeleid door stokken",
  "roest": "vos en schipper: sterke verhalen", "dommel": "poes van de vuurtoren (heet nu Soes): slaperig en droog", "knol": "konijn, tuinder: zenuwachtig, telt alles", "tjilp": "klein vogeltje, baas van de bende"}
 STIL = "silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.03"      # geen aanloop: het model begint vaak met een halve seconde niets

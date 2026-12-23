@@ -90,22 +90,6 @@ def volume(w, sr=SR, doel=LUFS, piek=.80):
         if m.max() <= piek: break
         w = w * uniform_filter1d(np.minimum(1, piek / np.maximum(m, 1e-9)), int(.008 * sr))
     return np.clip(w, -.89, .89)
-def woordtijden(tekst, gehoord, duur):
-    """Per woord van tekst.split(' ') [begin_ms, eind_ms]. Een niet verstaan woord krijgt zijn deel van het gat."""
-    k = lambda x: re.sub(r"\W", "", norm(x)); w = tekst.split(" "); uit = [None] * len(w)
-    for i, j, n in difflib.SequenceMatcher(None, [k(x) for x in w], [k(x[0]) for x in gehoord], autojunk=False).get_matching_blocks():
-        for q in range(n): uit[i + q] = [1000 * gehoord[j + q][1], 1000 * gehoord[j + q][2]]
-    i = 0
-    while i < len(w):
-        if uit[i]: i += 1; continue
-        e = i
-        while e < len(w) and not uit[e]: e += 1
-        a, b = (uit[i - 1][1] if i else 0), (uit[e][0] if e < len(w) else 1000 * duur); b = max(a, b); st = (b - a) / (e - i)
-        for q in range(i, e): uit[q] = [a + st * (q - i), a + st * (q - i + 1)]
-        i = e
-    v = 0
-    for t in uit: t[0] = max(v, min(t[0], 1000 * duur)); t[1] = max(t[0], min(t[1], 1000 * duur)); v = t[0]
-    return [[round(a), round(b)] for a, b in uit]
 def ogg(w, pad, kwaliteit=0, sr=SR):
     p = subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-", "-ar", "24000", "-ac", "1", "-map_metadata", "-1", "-fflags", "+bitexact",
         "-flags:a", "+bitexact", "-c:a", "libvorbis", "-q:a", str(kwaliteit), pad], input=np.asarray(w, "<f4").tobytes(), check=True)

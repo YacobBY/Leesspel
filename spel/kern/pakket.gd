@@ -16,8 +16,9 @@ const LIJST := "res://pakketten.json"
 const WACHT := [1.0, 3.0, 6.0]
 const WACHT_STIL := [5.0, 20.0, 45.0]
 
-## naam -> true: ligt op dit toestel. `net` = de browser denkt dat er internet is. Beide van de pagina, na vraag_kas().
+## naam -> true: ligt op dit toestel. `alle` = wat er te halen is. `net` = de browser denkt dat er internet is. Alle drie van de pagina, na vraag_kas().
 static var in_kas := {}
+static var alle := []
 static var net := true
 ## Op de server staat al een nieuwere versie van het spel; na een keer herladen is die er.
 static var verouderd := false
@@ -72,6 +73,11 @@ static func vraag_kas() -> void:
 	_luister()
 	Brug.stuur("pakketten")
 
+## Haalt pakketten die zo beginnen van het toestel. Wat open is blijft bruikbaar tot de pagina dichtgaat, maar wie er weer om vraagt haalt het opnieuw.
+static func ruim_op(begin: String) -> void:
+	for lijst: Dictionary in [_open, in_kas]: for n: String in lijst.keys(): if n.begins_with(begin): lijst.erase(n)
+	Brug.stuur("pakketten_weg", {"begin": begin})
+
 static func _luister() -> void:
 	if _luistert: return
 	_luistert = true
@@ -82,6 +88,7 @@ static func _op_bericht(soort: String, b: Dictionary) -> void:
 		"pakketten":
 			in_kas = {}
 			for n in b.get("heb", []): in_kas[str(n)] = true
+			alle = b.get("alle", [])
 			net = bool(b.get("net", true))
 		"pakket": _deel[str(b.get("naam", "")).trim_suffix(".pck.gz")] = float(b.get("binnen", 0)) / maxf(1.0, float(b.get("totaal", 1)))
 		"pakket_vol":

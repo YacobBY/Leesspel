@@ -329,5 +329,255 @@
    "Calm train conductor, clear friendly tenor voice, short brisk sentences, dry humour, natural, children's audiobook, clear recording",
    "Cheerful museum guide, man in his forties, clear medium voice, exact, lively, natural conversational speech, clear recording"
   ]
+ },
+ "das": {
+  "toonhoogte": [
+   80,
+   130
+  ],
+  "tempo": [
+   2.8,
+   4.3
+  ],
+  "snel": [
+   3.9,
+   4.9
+  ],
+  "anker": "Goedemiddag. Ik heet Rem, en ik sta op de rem. Dat doe ik al drie jaar, en het gaat goed. Zeg maar wat ik doen moet. Dan doe ik dat, en verder niets.",
+  "stijlen": [
+   "A stoic old train driver, low dry male voice, flat and patient, matter-of-fact, friendly, natural, clear recording",
+   "Phlegmatic man in his fifties, low steady gravelly voice, calm, deadpan, kind, natural conversational speech, clear recording",
+   "Quiet working man, deep plain voice, even and unhurried, never surprised, dry humour, children's audiobook, clear recording",
+   "Sturdy machinist, low warm chesty voice with a slight grumble, patient, stubborn, good-natured, natural, clear recording",
+   "Reserved man in his sixties, low nasal dry voice, exact, polite, deadpan, natural speech, clear recording"
+  ]
+ },
+ "kluit": {
+  "toonhoogte": [
+   140,
+   225
+  ],
+  "tempo": [
+   3.5,
+   5.2
+  ],
+  "snel": [
+   4.6,
+   5.8
+  ],
+  "anker": "Halt! Hier graaf ik. Ik zoek de schat, en vandaag vind ik hem. Dat weet ik zeker. Wat heb ik hier? Een lepel! Dat is geen schat, maar ik schrijf hem wel op.",
+  "stijlen": [
+   "An enthusiastic young explorer, bright light male voice, brisk, confident, cheerful, natural, clear recording",
+   "Cheerful boy scout leader, young man, clear tenor voice, firm short sentences, never discouraged, smiling, natural, clear recording",
+   "Eager young treasure hunter in a children's audiobook, light energetic male voice, bold and funny, crisp articulation, clear recording",
+   "Upbeat young man, slightly nasal light voice, talks in announcements, proud, quick, natural conversational speech, clear recording",
+   "Plucky teenage boy, clear medium-high voice, bossy but friendly, excited, natural speech, clear recording",
+   "Friendly young man, light clear voice, cheerful and very sure of himself, natural conversational speech, clear recording",
+   "Young tour guide, lively light tenor voice, smiling, brisk, natural speech, clear recording",
+   "Cheerful young woman, clear bright voice, adventurous, confident, brisk, natural conversational speech, clear recording"
+  ]
+ },
+ "dot": {
+  "toonhoogte": [
+   150,
+   215
+  ],
+  "tempo": [
+   3.0,
+   4.5
+  ],
+  "snel": [
+   4.0,
+   5.0
+  ],
+  "anker": "Ga maar zitten. Hier boven is het stil, en dat vind ik fijn. Ik brei een muts voor de schoorsteen. Hij past precies. Ik heb hem twee keer gemeten.",
+  "stijlen": [
+   "A calm precise woman in her fifties, medium-low clear voice, dry, quiet, kind, unhurried, natural, clear recording",
+   "Reserved mountain woman, cool clear alto voice, few words, gentle, exact, natural, clear recording",
+   "Composed schoolteacher near retirement, even soft-spoken alto voice, dry humour, friendly, natural speech, clear recording",
+   "Quiet woman living alone in the snow, soft low clear voice, content, understated, children's audiobook, clear recording",
+   "Neat Scandinavian grandmother type, clear steady voice, sober, warm underneath, natural conversational speech, clear recording"
+  ]
+ },
+ "molenaar": {
+  "toonhoogte": [
+   115,
+   180
+  ],
+  "tempo": [
+   2.9,
+   4.4
+  ],
+  "snel": [
+   3.9,
+   4.9
+  ],
+  "anker": "Goedendag. Dit is de molen, en ik ben de molenaar. Meer hoef je niet te weten. Het meel is fijn vandaag. Kom binnen, maar veeg eerst je voeten.",
+  "stijlen": [
+   "A solemn quiet miller, soft medium male voice, sparing with words, neat, slightly formal, kind, natural, clear recording",
+   "Modest craftsman in his forties, gentle light baritone, careful and dry, unhurried, natural conversational speech, clear recording",
+   "Soft-spoken tidy man, smooth medium voice, calm, a little ceremonious, friendly, children's audiobook, clear recording",
+   "Thoughtful village man, mild husky tenor voice, slow short sentences, subtle humour, natural, clear recording",
+   "Gentle monk-like man, mellow quiet voice, precise, peaceful, warm, natural speech, clear recording"
+  ]
+ },
+ "uil": {
+  "toonhoogte": [
+   115,
+   190
+  ],
+  "tempo": [
+   2.6,
+   4.1
+  ],
+  "snel": [
+   3.3,
+   4.3
+  ],
+  "anker": "Goedenavond. Neem me niet kwalijk, ik ben een beetje moe. Ik kijk elke nacht naar de sterren, en ik tel ze ook. Gisteren kwam ik tot elf. Toen viel ik in slaap.",
+  "stijlen": [
+   "A very tired polite old gentleman, soft airy tenor voice, slow, drowsy, kind, natural, clear recording",
+   "Sleepy elderly astronomer, gentle breathy voice, courteous, dreamy, unhurried, natural, clear recording",
+   "Weary but well-mannered professor, soft medium-high male voice, yawning, mild, amused, children's audiobook, clear recording",
+   "Exhausted night watchman, soft hoarse warm voice, polite, slow, slightly slurred with sleep, natural, clear recording",
+   "Dreamy old librarian, hushed light male voice, refined, very calm, natural speech, clear recording"
+  ],
+  "ankertempo": 1.08
+ },
+ "mol": {
+  "toonhoogte": [
+   230,
+   350
+  ],
+  "tempo": [
+   3.0,
+   4.7
+  ],
+  "snel": [
+   4.0,
+   5.2
+  ],
+  "anker": "Dag. Ik ben klein, maar dat geeft niet. Ik kan alles zelf. Dit is mijn helm. Hij is blauw, met een deuk erin. Je mag hem even vasthouden, en dan geef je hem terug.",
+  "stijlen": [
+   "A small serious six-year-old boy, soft clear child voice, stubborn, polite, natural speech, clear recording",
+   "Little boy of seven, quiet determined voice, short firm sentences, sweet, natural, clear recording",
+   "A shy but stubborn small child, soft slightly husky voice, honest, gentle, natural conversational speech, clear recording",
+   "Young woman voicing a small serious boy in a children's audiobook, soft low child-like voice, earnest, natural, clear recording",
+   "Eight-year-old boy, soft medium-high voice, dignified, matter-of-fact, a little sleepy, natural, clear recording"
+  ]
+ },
+ "draak": {
+  "toonhoogte": [
+   175,
+   265
+  ],
+  "tempo": [
+   2.9,
+   4.5
+  ],
+  "snel": [
+   3.9,
+   5.0
+  ],
+  "anker": "Neem me niet kwalijk. Ik ben de draak, maar ik doe niets. Ik blaas alleen een beetje warme lucht, en soms een bloem. Als ik weg moet, dan ga ik wel. Ik sta al klaar.",
+  "stijlen": [
+   "A gentle melancholic teenage boy, soft light voice, very polite, resigned but sweet, natural, clear recording",
+   "Small shy dragon in a children's audiobook, soft youthful voice, courteous, sad in a funny way, natural, clear recording",
+   "Soft-spoken twelve-year-old boy, thoughtful, careful, a little gloomy, kind, natural speech, clear recording",
+   "Young woman voicing a timid little dragon, soft warm breathy voice, modest, polite, natural, clear recording",
+   "Quiet young man with a light tender voice, apologetic, wistful, gentle humour, natural conversational speech, clear recording"
+  ]
+ },
+ "boem": {
+  "toonhoogte": [
+   70,
+   115
+  ],
+  "tempo": [
+   2.7,
+   4.2
+  ],
+  "snel": [
+   4.1,
+   5.1
+  ],
+  "anker": "Welkom, lieve gasten. Wij zijn een koor, en wij zingen vandaag voor u. Eerst buigen wij, dan zingen wij, en daarna buigen wij nog een keer. Zo hoort dat bij een net koor.",
+  "stijlen": [
+   "A solemn choir bass, very deep resonant male voice, ceremonious, proud, warm, natural, clear recording",
+   "Dignified opera bass speaking, deep round voice, stately, friendly, slightly comic, natural, clear recording",
+   "Big pompous but kind conductor, deep booming warm voice, slow and formal, children's audiobook, clear recording",
+   "Deep-voiced church singer in his sixties, rich dark voice, solemn, good-natured, natural speech, clear recording",
+   "Large contented man, very low full voice, grand announcements, smiling, unhurried, natural, clear recording"
+  ],
+  "ankertempo": 0.94
+ },
+ "hik": {
+  "toonhoogte": [
+   165,
+   255
+  ],
+  "tempo": [
+   3.8,
+   5.6
+  ],
+  "snel": [
+   4.9,
+   6.2
+  ],
+  "anker": "Mag ik al beginnen? Ik sta hier al de hele ochtend klaar, en ik ken mijn regel uit mijn hoofd. Zeg maar wanneer het mag, dan zing ik meteen. Of begin ik gewoon vast?",
+  "stijlen": [
+   "An impatient lively young man, light quick high voice, eager, funny, restless, natural, clear recording",
+   "Hyperactive teenage boy, bright voice, short bursts, excited, friendly, natural speech, clear recording",
+   "Eager young singer who cannot wait, light tenor voice, fast, cheerful, comic, children's audiobook, clear recording",
+   "Lively young woman voicing an impatient little frog, bright quick voice, playful, crisp articulation, natural, clear recording",
+   "Thirteen-year-old boy, clear cracking voice, hurried, enthusiastic, natural conversational speech, clear recording",
+   "Lively young man, light clear voice, talks a bit fast, smiling, natural conversational speech, clear recording",
+   "Energetic teenage girl, clear medium voice, eager, funny, natural conversational speech, clear recording",
+   "Cheerful impatient young woman, light voice, quick, playful, natural conversational Dutch, clear recording"
+  ]
+ },
+ "piep": {
+  "toonhoogte": [
+   270,
+   390
+  ],
+  "tempo": [
+   3.4,
+   5.2
+  ],
+  "snel": [
+   4.4,
+   5.7
+  ],
+  "anker": "Hallo daar beneden! Ik ben Piep, en ik zing het hoogst van allemaal. Zo hoog, dat ik ervan ga zweven. Vind je dat gek? Ik vind het juist heel handig. Kijk, daar ga ik!",
+  "stijlen": [
+   "A cheerful headstrong little girl of eight, high clear singing voice, light, natural speech, clear recording",
+   "Young soprano, very light airy high voice, sunny, playful, self-assured, natural, clear recording",
+   "Young woman voicing a tiny happy frog in a children's audiobook, high sweet clear voice, cheeky, natural, clear recording",
+   "Ten-year-old girl, high soft bell-like voice, happy, a bit stubborn, natural conversational speech, clear recording",
+   "Light girlish voice, high and melodious, amused, never gives in, clear articulation, natural, clear recording"
+  ]
+ },
+ "imker": {
+  "toonhoogte": [
+   165,
+   240
+  ],
+  "tempo": [
+   2.7,
+   4.2
+  ],
+  "snel": [
+   4.0,
+   5.0
+  ],
+  "anker": "Zacht lopen, dan schrikken ze niet. De bijen slapen nog een beetje. Vandaag gaat het regenen, zeggen ze. En morgen komt de zon. Luister maar, dan hoor je ze zoemen.",
+  "stijlen": [
+   "A serene woman in her thirties, soft hushed melodious voice, slow, warm, natural, clear recording",
+   "Calm beekeeper, gentle low-pitched woman, quiet, patient, smiling, natural speech, clear recording",
+   "Soft-spoken woman, mild honeyed voice, peaceful, slightly mysterious, children's audiobook, clear recording",
+   "Tranquil yoga teacher, soft clear female voice, slow and kind, natural conversational speech, clear recording",
+   "Country woman in her forties, warm hushed voice, unhurried, tender, natural, clear recording"
+  ]
  }
 }

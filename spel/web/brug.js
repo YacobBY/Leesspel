@@ -97,7 +97,12 @@ const doe = {
   /** Welke pakketten liggen er op dit toestel, en is er internet? */
   async pakketten() {
     const { LOS } = await import('./bestanden.js'), kas = await caches.open('leesspel-bestanden').catch(() => null), lag = (await kas?.keys() ?? []).map((k) => k.url);
-    meld('pakketten', { heb: Object.keys(LOS).filter((n) => lag.some((u) => u.endsWith(`/${n}?h=${LOS[n]}`))).map((n) => n.replace('.pck.gz', '')), net: navigator.onLine });
+    const kort = (l) => l.map((n) => n.replace('.pck.gz', ''));
+    meld('pakketten', { heb: kort(Object.keys(LOS).filter((n) => lag.some((u) => u.endsWith(`/${n}?h=${LOS[n]}`)))), alle: kort(Object.keys(LOS)), net: navigator.onLine });
+  },
+  async pakketten_weg(b) {
+    const kas = await caches.open('leesspel-bestanden');
+    for (const k of await kas.keys()) if (new URL(k.url).pathname.split('/').pop().startsWith(b.begin)) await kas.delete(k);
   },
   herlaad() { location.reload(); },
 };

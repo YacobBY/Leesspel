@@ -4,7 +4,7 @@
 //   node toets_pakketten.mjs [--spel MAP]             laatste regel: PAKKETTEN GOED of PAKKETTEN FOUT. export.sh en verhaal.sh kunnen hem draaien; hij duurt een tel
 //   node toets_pakketten.mjs --schrijf                zet wat in een pakket hoort in exclude_filter van export_presets.cfg (dat doet export.sh)
 //   node toets_pakketten.mjs --lijst p-afl2           de bestanden van een pakket, een per regel (daar maakt pakket.gd het van)
-//   node toets_pakketten.mjs --namen                  de pakketten waar iets in zit
+//   node toets_pakketten.mjs --lijsten MAP            hetzelfde voor elk pakket waar iets in zit, als MAP/<pakket>.lijst; zegt hoe ze heten
 //   ... --af                                          alleen wat afleveringen met `"af": true` nodig hebben (de export voor het kind)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,13 +22,61 @@ const open = (p) => { const m = p.match(/^(.*?)\{([^}]*)\}(.*)$/); return m ? m[
 /** Een lijst van het geluid staat voor zichzelf en voor wat erin staat; is hij er nog niet, dan voor niets. */
 const uit = (p) => { if (!p.startsWith('lijst:')) return [p]; const f = p.slice(6); return is(f) ? [f, ...(lees(f).bestanden || []).map((b) => path.posix.join(path.posix.dirname(f), b))] : []; };
 const patronen = Object.fromEntries(Object.entries(L.pakketten).map(([n, l]) => [n, l.flatMap(uit).flatMap(open)]));
-const inhoud = Object.fromEntries(Object.entries(patronen).map(([n, l]) => { const v = l.map(vorm); return [n, alles.filter((f) => v.some((r) => r.test(f)))]; }));
+const STEM = /^verhaal\/([^/]+)\/stemmen\/([^/]+)\.ogg$/;
+const inhoud = Object.fromEntries(Object.entries(patronen).map(([n, l]) => { const v = l.map(vorm); return [n, alles.filter((f) => !STEM.test(f) && v.some((r) => r.test(f)))]; }));
+
+// ---- De gewone stem: verhaal/<id>/stemmen/<zin-id>[.<gekozen naam>].ogg. Een pakket per plek, en alleen kern/stemmen.gd haalt ze op, als de schakelaar aan staat:
+//   stem-<id>-begin      het begin, wie er op de eerste plek woont, de vaste zinnen        stem-<id>-<plek>   wat daar gezegd wordt
+//   stem-<id>-onderweg   wat bij geen plek hoort, of bij meer dan een                       stem-hallo         een zin om te laten horen hoe het klinkt
+// Een opname gaat alleen mee als haar tekst (gereedschap/stemmen/gemaakt/<id>.json) nog die van het verhaal is, en als die zin er maar een heeft.
+/** zin-id -> {tekst: Set, plek: Set} */
+function gezegd(afl) {
+  const uit = new Map(), start = afl.wereld.start.plek, dal = afl.formaat > 1 ? lees('verhaal/dal.json') : {};
+  const bij = (id, tekst, plek) => { if (!uit.has(id)) uit.set(id, { tekst: new Set(), plek: new Set() }); uit.get(id).tekst.add(tekst); uit.get(id).plek.add(plek === start ? 'begin' : plek); };
+  const loop = (x, plek) => {
+    if (Array.isArray(x)) {
+      if (x.length >= 4 && afl.figuren[x[1]] && typeof x[3] === 'string') bij(x[0], x[3], plek);
+      else if (x.length === 2 && x.every((q) => typeof q === 'string')) bij(x[0], x[1], plek);
+      else for (const y of x) loop(y, plek);
+    } else if (x && typeof x === 'object') for (const y of Object.values(x)) loop(y, typeof x.plek === 'string' ? x.plek : plek);
+  };
+  const waar = (g) => {                                                  // iemand met een vast adres hoort daar, ook als hij later nog ergens anders komt
+    const w = afl.wonen.filter((q) => q.gesprek === g), vast = new Set(w.filter((q) => !q.als).map((q) => q.plek)), p = vast.size ? vast : new Set(w.map((q) => q.plek));
+    return p.size === 1 ? [...p][0] : 'onderweg';
+  };
+  const eerst = new Set((afl.wereld.start.dan || []).filter((d) => d[0] === 'gesprek').map((d) => d[1]));
+  const { gesprekken, dingen, spelen = {}, vast, wereld, ...rest } = afl;
+  for (const [g, q] of Object.entries(gesprekken)) loop(q, eerst.has(g) ? 'begin' : waar(g));
+  for (const [d, q] of Object.entries(dingen)) loop(q, d.includes('/') ? d.split('/')[0] : 'onderweg');
+  for (const q of Object.values(spelen)) loop(q, [q.in?.plek, q.in?.achter].find((p) => is(`plekken/${p}/plek.json`)) || 'onderweg');
+  loop(vast, 'begin'); loop(rest, 'onderweg');
+  const nu = (x) => !(x.van > afl.nummer) && !(x.tot < afl.nummer);
+  for (const p of new Set([start, ...wereld.plekken, ...(wereld.uitstapjes || []), ...(wereld.bekend || [])])) {
+    const plek = is(`plekken/${p}/plek.json`) ? lees(`plekken/${p}/plek.json`) : {}, g = [...(plek.grapjes || []), ...[dal.erbij, wereld.erbij].flatMap((e) => (e?.[p]?.grapjes || []).filter(nu))];
+    for (const [veld, staart] of [['zin', ''], ['derde_zin', '_derde']]) for (const id of new Set(g.map((q) => q.id))) {
+      let t = new Set(); for (const q of [...g.filter((k) => k.id === id), wereld.grapjes?.[`${p}/${id}`]]) if (q?.[veld] !== undefined) t = new Set([...(q.als ? t : []), q[veld]]);
+      for (const x of t) if (x) bij(`${p}_${id}${staart}`, x, p);
+    }
+  }
+  return uit;
+}
+for (const id of new Set(alles.map((f) => f.match(STEM)?.[1]).filter(Boolean))) {
+  const zinnen = gezegd(lees(`verhaal/${id}/aflevering.json`)), kaart = fileURLToPath(new URL(`../stemmen/gemaakt/${id}.json`, import.meta.url)), gemaakt = fs.existsSync(kaart) ? JSON.parse(fs.readFileSync(kaart, 'utf8')) : {}, niet = [];
+  for (const f of alles) {
+    const m = f.match(STEM); if (m?.[1] !== id) continue;
+    const z = zinnen.get(m[2].split('.')[0]), t = z?.tekst.size === 1 ? [...z.tekst][0] : null;
+    const past = t !== null && t.includes('{') === m[2].includes('.') && new RegExp('^' + t.split(/\{[^}]*\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+') + '$').test(gemaakt[m[2]]?.tekst ?? '');
+    if (past) (inhoud[`stem-${id}-${z.plek.size === 1 ? [...z.plek][0] : z.plek.has('begin') ? 'begin' : 'onderweg'}`] ||= []).push(f); else niet.push(m[2]);
+  }
+  if (niet.length) console.error(`LET OP  ${id}: ${niet.length} opnames gaan niet mee (de zin is er niet meer, zegt iets anders, of zegt niet altijd hetzelfde): ${niet.slice(0, 8).join(' ')}${niet.length > 8 ? ' ...' : ''}`);
+}
+const HALLO = 'verhaal/aflevering1/stemmen/a1_begin_a_2.ogg'; if (is(HALLO)) inhoud['stem-hallo'] = [HALLO];
 
 if (args.includes('--lijst')) { console.log((inhoud[opt('--lijst')] || []).join('\n')); process.exit(0); }
 /** Hoort dit pakket bij een aflevering, dan alleen als die af is; `kaal` is voor een proef. */
 const af = (id) => is(`verhaal/${id}/aflevering.json`) && lees(`verhaal/${id}/aflevering.json`).af === true, ALLEEN_AF = args.includes('--af');
-const mee = (n) => { const van = Object.keys(L.afleveringen).filter((a) => L.afleveringen[a].includes(n)); return !ALLEEN_AF || (van.length ? van.some(af) : n !== 'kaal'); };
-if (args.includes('--namen')) { console.log(Object.keys(inhoud).filter((n) => inhoud[n].length && mee(n)).join('\n')); process.exit(0); }
+const mee = (n) => { const van = [...Object.keys(L.afleveringen).filter((a) => L.afleveringen[a].includes(n)), ...(n.match(/^stem-(.+)-/)?.slice(1) || [])]; return !ALLEEN_AF || (van.length ? van.some(af) : n !== 'kaal'); };
+if (args.includes('--lijsten')) { for (const [n, l] of Object.entries(inhoud)) if (l.length && mee(n)) { fs.writeFileSync(path.join(opt('--lijsten'), n + '.lijst'), l.join('\n') + '\n'); console.log(n); } process.exit(0); }
 
 const fouten = [], letOp = [], fout = (t) => fouten.push(t);
 const CFG = path.join(SPEL, 'export_presets.cfg'), cfg = fs.readFileSync(CFG, 'utf8');
@@ -38,7 +86,7 @@ else if (nieuw !== cfg) letOp.push('exclude_filter in export_presets.cfg is van 
 
 const waar = new Map();
 for (const [n, l] of Object.entries(inhoud)) for (const f of l) {
-  if (waar.has(f)) fout(`${f} zit in ${waar.get(f)} en in ${n}`); else waar.set(f, n);
+  if (n !== 'stem-hallo' && waar.has(f)) fout(`${f} zit in ${waar.get(f)} en in ${n}`); else waar.set(f, n);
   if (/\.(gd|tscn|gdshader|tres)$/.test(f)) fout(`${f}: code hoort in het eerste pakket, niet in ${n}`);
 }
 const nooit = NOOIT.map(vorm), eerste = new Set(alles.filter((f) => !waar.has(f) && !nooit.some((r) => r.test(f))));
@@ -99,5 +147,5 @@ if (over.length) letOp.push(`in het eerste pakket, maar aflevering 1 gebruikt he
 
 for (const t of letOp) console.log('LET OP  ' + t);
 for (const t of fouten.slice(0, 30)) console.log('FOUT  ' + t);
-console.log(fouten.length ? `PAKKETTEN FOUT: ${fouten.length}` : `PAKKETTEN GOED: ${Object.entries(inhoud).filter(([, l]) => l.length).map(([n, l]) => `${n} ${l.length}`).join(', ')}`);
+console.log(fouten.length ? `PAKKETTEN FOUT: ${fouten.length}` : `PAKKETTEN GOED: ${Object.entries(inhoud).filter(([n, l]) => l.length && !n.startsWith('stem-')).map(([n, l]) => `${n} ${l.length}`).join(', ')}; ${[...waar.values()].filter((n) => n.startsWith('stem-')).length} zinnen met een gewone stem`);
 process.exit(fouten.length ? 1 : 0);

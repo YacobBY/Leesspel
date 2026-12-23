@@ -3,7 +3,7 @@ extends Scherm
 ## Voor grote mensen: wat er gelezen is en de instellingen. Geen toets: geen score, geen percentage, en nooit een woord dat het oor
 ## niet hoorde. Alleen woorden die het kind ZELF liet voorzeggen staan er, als leuk om samen te lezen.
 ##   begin({})   klaar({})
-## Knoppen: dicht, geluid, dierengeluiden, achtergrond, muziek, grote_letters, microfoon_opnieuw, wis (twee keer tikken; de tweede keer heet hij wis_ja),
+## Knoppen: dicht, praat_dier, praat_stem, geluid, dierengeluiden, achtergrond, muziek, grote_letters, microfoon_opnieuw, wis (twee keer tikken; de tweede keer heet hij wis_ja),
 ## liever_tikken (helemaal onderaan: het spel is voorlezen) en die van het vak Spellen (schermen/spellen/voor_ouder.gd). klaar({"speel": true}): daar is een ander spel gekozen, en dat gaat nu verder.
 
 const DAGNAAM := ["zo", "ma", "di", "wo", "do", "vr", "za"]
@@ -18,6 +18,7 @@ const VakSpellen := preload("res://schermen/spellen/voor_ouder.gd")
 var _kolom := VBoxContainer.new()
 var _wis: Button
 var _mic_tekst: Label
+var _praat_tekst: Label
 
 func begin(_gegevens: Dictionary) -> void:
 	var fond := ColorRect.new()
@@ -82,6 +83,7 @@ func _vul() -> void:
 	_tekst(w, "Een verhaal duurt ongeveer een half uur tot een uur. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")
 	_vak("Spellen").add_child(VakSpellen.new(self))
 	var e := _vak("Instellingen")
+	_praten(e)
 	for s: Array in SCHAKELS: _schakel(e, s[0], s[1], s[2])
 	var f := _vak("De microfoon")
 	_tekst(f, "Je kind leest hardop voor, en het spel luistert mee.")
@@ -105,7 +107,7 @@ func _vul() -> void:
 	var t := _vak("Als voorlezen niet kan")
 	_tekst(t, "Dit spel is gemaakt om hardop voor te lezen. Kan dat echt niet, dan leest je kind de zinnen zelf en tikt het ze aan. Dat blijft zo tot je het hier weer uitzet.")
 	_schakel(t, "liever_tikken", "Liever tikken dan voorlezen", false)
-	_tekst(_kolom, "%s %s. Vrije software onder de GPL, versie 3 of later. Letters: Andika en Nunito (OFL). Spraakherkenning: tinyasr (GPL). Dierengeluiden: echte dieren, opgenomen door %s (CC BY 3.0, bewerkt) en anderen (CC0 en publiek domein). De hele lijst: licenties/Dierengeluiden.txt. De losse woorden: VoxCPM2 (Apache-2.0), door een computer."
+	_tekst(_kolom, "%s %s. Vrije software onder de GPL, versie 3 of later. Letters: Andika en Nunito (OFL). Spraakherkenning: tinyasr (GPL). Dierengeluiden: echte dieren, opgenomen door %s (CC BY 3.0, bewerkt) en anderen (CC0 en publiek domein). De hele lijst: licenties/Dierengeluiden.txt. De gewone stem en de losse woorden: VoxCPM2 (Apache-2.0), door een computer."
 		% [ProjectSettings.get_setting("application/config/name"), ProjectSettings.get_setting("application/config/version"), OPNAMES])
 
 # ------------------------------------------------------------------ wat er staat (los te proeven)
@@ -209,6 +211,36 @@ func _knop(waar: Control, id: String, tekst: String, doe: Callable) -> Button:
 	waar.add_child(b)
 	return b
 
+## Dierentaal of een gewone stem. Wie kiest hoort meteen hoe het klinkt.
+func _praten(waar: Control) -> void:
+	_tekst(waar, "Hoe praten de dieren?")
+	var rij := HBoxContainer.new()
+	rij.add_theme_constant_override("separation", 8)
+	rij.mouse_filter = Control.MOUSE_FILTER_PASS
+	waar.add_child(rij)
+	for k: Array in [["praat_dier", "Dierentaal", false], ["praat_stem", "Gewone stem", true]]:
+		_knop(rij, k[0], k[1], _kies_stem.bind(k[2])).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_praat_tekst = _tekst(waar, "")
+	_toon_stem()
+
+func _kies_stem(gewoon: bool) -> void:
+	if gewoon != Geluid.gewone_stem(): Staat.stel_in("gewone_stem", gewoon)
+	_toon_stem()
+	var is_er := gewoon and await Stemmen.hallo()
+	if gewoon != Geluid.gewone_stem(): return                      # intussen koos iemand de andere
+	if not is_er: Geluid.dier("komma", "blij", 8)
+	if gewoon and not is_er and is_inside_tree(): _praat_tekst.text = "De stemmen zijn er nog niet: ze komen van internet, en dat lukt nu niet. Tot dan praten de dieren in dierentaal."
+
+func _toon_stem() -> void:
+	var gewoon := Geluid.gewone_stem()
+	_toon_keus(_kolom.find_child("praat_dier", true, false), not gewoon)
+	_toon_keus(_kolom.find_child("praat_stem", true, false), gewoon)
+	_praat_tekst.text = "Je kind hoort ook wat de dieren zeggen. Dat kan nu alleen in het eerste verhaal; in de andere klinkt dierentaal. De stemmen komen van internet, zo'n 10 MB; daarna werken ze ook zonder." if gewoon \
+		else "Je hoort wie er praat en hoe hij zich voelt. Wat hij zegt leest je kind zelf."
+
+func _toon_keus(b: Button, gekozen: bool) -> void:
+	b.theme_type_variation = "" if gekozen else "Zacht"
+
 func _schakel(waar: Control, id: String, tekst: String, anders: bool) -> void:
 	var rij := HBoxContainer.new()
 	rij.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -227,7 +259,7 @@ func _schakel(waar: Control, id: String, tekst: String, anders: bool) -> void:
 
 func _toon_schakel(b: Button, aan: bool) -> void:
 	b.text = "aan" if aan else "uit"
-	b.theme_type_variation = "" if aan else "Zacht"
+	_toon_keus(b, aan)
 
 func _mic_opnieuw() -> void:
 	Staat.stel_in("liever_tikken", false)

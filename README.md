@@ -16,7 +16,10 @@ de naam van het verhaal voor, en daarmee begint het. De dieren praten in
 dierentaal, gemaakt van echte dieropnames: je hoort wie er praat en hoe hij zich
 voelt, maar wat hij zegt moet het kind zelf lezen. Alleen een los woord waar het
 kind hulp bij vraagt is te verstaan. Hoe dat zo kwam staat hieronder, bij
-"Voorlezen vanaf het begin".
+"Voorlezen vanaf het begin". Wie de dieren liever hoort praten kiest bij "Voor
+grote mensen" de gewone stem. Die opnames (door een computer, hier gemaakt) komen
+alleen dan van internet, 8 MB voor aflevering 1, en zijn weer weg als je
+terugkiest voor dierentaal.
 
 Een eerste bezoek, nagebootst op de pc: een processor die vier keer trager is,
 een lijn die alle bestanden samen delen, een kind dat de film uitkijkt en een
@@ -50,7 +53,7 @@ mee overschreven, en er gaat niets naar internet.
 | `gereedschap/godot/` | onze eigen, kleinere Godot voor de browser: bouwscript, wijziging in het geluid en de gebouwde sjablonen |
 | `gereedschap/kunst/` | dieren, voorwerpen en plekken bakken; elke plek en elk dier heeft een eigen bestand |
 | `gereedschap/geluid/` | de geluidjes, de sfeer, de muziek en de dierentaal maken; van wie de dieropnames zijn staat in `opname/HERKOMST.md` |
-| `gereedschap/stemmen/` | de losse woorden inspreken voor de hulp bij een woord |
+| `gereedschap/stemmen/` | de gewone stem van de dieren inspreken, en de losse woorden voor de hulp bij een woord |
 | `oor/` | de spraakherkenning zoals het spel haar gebruikt: microfoon, woorden volgen, kiezen, en onze wijziging op tinyasr |
 | `proef/` | de losse proefpagina voor de spraakherkenning |
 
@@ -363,7 +366,9 @@ vanaf het begin graag de voorleesfunctie erin hebben." Wat er gekozen is:
   955 ingesproken zinnen zijn uit het spel. Elk dier heeft zijn eigen geluid, blij,
   sip of vragend, van hoogstens twee tellen. Wat het zegt staat meteen helemaal in
   de ballon, en niets gaat vanzelf verder. De hulp bij een los woord blijft te
-  verstaan.
+  verstaan. Later die dag: "Ook graag een toggle tussen dieren geluiden of voice
+  acting." Dierentaal bleef hoe het spel is; de stemmen zijn een keuze bij "Voor
+  grote mensen", en wie die niet maakt haalt er niets voor op.
 - **De ballon hardop meelezen telt nooit als een poging.** Het oor krijgt de tekst
   van het dier erbij, en die woorden kleuren gewoon mee. Nagerekend op 171 paren
   zinnen van echte kinderen, de ene als ballon en de andere als kaartje tussen twee

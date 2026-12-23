@@ -14,7 +14,7 @@ def anker(f):
 def erg(q): return q["fout"] + q["tiny"] + 2 * len(q["mis"]) + len(q["ritmemis"])
 def oud(r):
     """Wat er ligt, met dezelfde maat gemeten."""
-    p = f"{UIT}/{r['id']}"
+    p = f"{UIT}/{r['bron']}"
     if not os.path.exists(p + ".json"): return None
     u = json.load(open(p + ".json"))
     if u["k"] != r["k"]: return None
@@ -27,5 +27,5 @@ for i, vormen in lijst:
         for p in range(20, 20 + N): q = poging(S, M, r, p, *anker(r["wie"])); q["tiny_gehoord"] = M.tiny.versta(q["a"]); q["tiny"] = fouten(r["tekst"], q["tiny_gehoord"]); q["vorm"] = t; P.append(q)
     mk.spreek = echt; b = min(P, key=lambda q: (erg(q), -q["punt"])); u = oud(r); beter = u is None or erg(b) < erg(u) or erg(b) == erg(u) and b["mos"] > u["mos"] + .4
     print("BETER" if beter else "blijft", i, "|", r["tekst"], "|", b["vorm"], "|", u and erg(u), "->", erg(b), b["mis"], b["ritmemis"], "mos", b["mos"], "| W:", b["gehoord"], "| T:", b["tiny_gehoord"], "|", {t: sum(q["vorm"] == t and not erg(q) for q in P) for t in vormen}, flush=True)
-    if beter: bewaar(r, b, pogingen=len(P), eerste=None, tiny1=b["tiny"], tijden=tijden(r["tekst"], b["z"], b["duur"]))
+    if beter: bewaar(r, b, pogingen=len(P), eerste=None, tiny1=b["tiny"])
 print("KLAAR", flush=True)
