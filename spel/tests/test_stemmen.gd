@@ -110,3 +110,11 @@ func test_een_getikt_kaartje() -> void:
 
 func _druk(h: Hoofd, naam: String) -> void:
 	(h.find_child(naam, true, false) as Button).pressed.emit()
+
+func test_de_uitleg_noemt_de_verhalen_met_een_stem() -> void:
+	var o: GDScript = load("res://schermen/ouder/ouder.gd")
+	var drie := ["aflevering1", "aflevering2", "aflevering3"]
+	waar("alleen in het eerste verhaal" in o.stem_uitleg(["stem-hallo", "stem-aflevering1-begin", "stem-aflevering1-haven"], drie), "alleen het eerste")
+	waar("alleen in de eerste twee verhalen" in o.stem_uitleg(["stem-aflevering1-begin", "stem-aflevering2-heg"], drie), "de eerste twee")
+	waar("in elk verhaal" in o.stem_uitleg(drie.map(func(v: String) -> String: return "stem-%s-begin" % v), drie), "allemaal")
+	waar("eerste verhaal" in o.stem_uitleg([], drie), "nog niet bekend")

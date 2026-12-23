@@ -21,6 +21,7 @@ var _ding := TextureRect.new()
 var _komma: Node2D
 var _namen: Array = []
 var _s := 0.0
+var _beelden := 0                       ## zo lang staat het toneel er al
 var _haalt_s := 0.0
 var _nr := -1
 var _bezig := false
@@ -117,6 +118,8 @@ func _toon_knoppen(nogeens: bool) -> void:
 func _process(delta: float) -> void:
 	_s += delta
 	if _s > STIL_S and not _toneel.visible: _toneel.show()
+	if _toneel.visible: _beelden += 1
+	_ballon.modulate.a = 1.0 if _beelden > 2 else 0.0                                              # het eerste beeld is hij nog zo hoog als alle woorden onder elkaar
 	_ballon.size = Vector2(minf(300.0, size.x - 40.0), 0.0)                                       # de hoogte volgt pas een beeld later uit de breedte
 	_ballon.position = Vector2(roundf((size.x - _ballon.size.x) * 0.5), size.y * 0.56 - 128.0 - _ballon.size.y).round()
 	if not _bezig: return

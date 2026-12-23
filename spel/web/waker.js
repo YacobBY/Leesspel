@@ -116,5 +116,8 @@ async function pakket(echt, naam) {
     // Past het niet in de opslag, dan werkt het nu gewoon, en moet het de volgende keer weer van het net.
     await (kas ? kas.put(url, geef()) : Promise.reject(new Error('geen opslag'))).catch(() => meld('pakket_vol', {}));
     return geef();
+  } catch (e) {                                                                      // geen internet, of het viel stil: Komma zegt het al
+    console.log(`[proef] geen lijn voor ${naam}: ${e?.message || e}`);
+    return mis(503);
   } finally { clearTimeout(klok); }
 }

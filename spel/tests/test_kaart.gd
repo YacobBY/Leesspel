@@ -92,11 +92,37 @@ func test_thuis_is_eerst_dicht() -> void:
 	k.call("_op_tik", e)
 	waar("sneeuw" in k.stand()["zegt"], "iemand zegt waarom: %s" % k.stand()["zegt"])
 	gelijk([k.stand()["pad"], uit], [0, []], "geen pad, en je gaat nergens heen")
+	gelijk(k._plaat("wagon"), "plek/wagon_vol", "vol met sneeuw")
+	ruim_op()
+	await _kaart_van("aflevering3", ["was:kas", "sneeuw_buiten"], Vector2i(390, 844), "kas")
+	k.call("_op_tik", e)
+	gelijk(k.stand()["zegt"], "Naar huis? Straks. Dot wacht op de berg.", "de sneeuw is de deur uit, maar de slee gaat voor")
+	gelijk(k._plaat("wagon"), "plek/wagon", "en hij is niet meer vol")
 	ruim_op()
 	await _kaart_van("aflevering3", ["was:kas", "sleep_klaar"], Vector2i(390, 844), "kas")
 	k.call("reis", "wagon")
 	if uit.is_empty(): await k.klaar
 	gelijk(uit, [{"plek": "wagon"}], "later wel")
+	ruim_op()
+
+## Op de berg is het altijd winter, maar de kaart laat zien hoe het in het dal is.
+func test_de_kaart_kijkt_niet_naar_waar_je_staat() -> void:
+	for stap: Array in [["winter", [], "kaart_afl3.png"], ["binnensneeuw", [], "kaart_afl3.png"], ["winter", ["sneeuw_buiten"], "kaart_afl3_winter.png"]]:
+		await _kaart_van("aflevering3", ["was:kas"] + stap[1], Vector2i(390, 844), "sneeuwtop")
+		Platen.zet_jaar(stap[0])                                 # een nieuw spel begint in de zomer
+		k._kies_beeld(Paneel.aflevering(), "")
+		gelijk(k._beeld.resource_path.get_file(), stap[2], "%s %s" % stap.slice(0, 2))
+		ruim_op()
+		Platen.zet_jaar("")
+
+func test_een_tik_ernaast_sluit_bij_het_loslaten() -> void:
+	await _kaart()
+	for neer: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = neer
+		k._sluier.gui_input.emit(e)
+		gelijk(uit, [] if neer else [{}], "neer: %s" % neer)
 	ruim_op()
 
 func test_alleen_waar_je_was_is_te_tikken() -> void:

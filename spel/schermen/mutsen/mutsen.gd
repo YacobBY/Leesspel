@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Speelvorm
-## Mutsen voor de sla: onder het doek zie je alleen de voorste rij en de zijkant. Het kind schrijft hoeveel mutsen er nodig zijn en leest een zin; dan
+## Mutsen voor de sla: onder de deken zie je alleen de voorste rij en de zijkant. Het kind schrijft hoeveel mutsen er nodig zijn en leest een zin; dan
 ## gooit Knol precies zoveel mutsen omhoog. Tekort is een kale rij, te veel gaat naar de slak, en nog meer is een sneeuwbui van mutsen.
-##   regels.gd   de bedden, wat er bij welk getal gebeurt, en alle zinnen        tuin.gd   het beeld
+##   regels.gd   de bedden, wat er bij welk getal gebeurt, en alle zinnen        tuin.gd   het beeld        tuin_kas.gd   hetzelfde, in de kas van Knol
 ## De gegevens (`in`) staan boven in regels.gd. Uitkomst: "goed". Meldt "mutsen/4x7/zelf", of "/hulp" als er een hint of een ander getal aan voorafging.
 
 const Regels := preload("res://schermen/mutsen/regels.gd")
 const Tuin := preload("res://schermen/mutsen/tuin.gd")
+const TONEEL := {"tuin": Tuin, "kas": preload("res://schermen/mutsen/tuin_kas.gd")}
 const WERK := 345.0                        ## eenheden onder het toneel: daar schrijft het kind
 
 ## Het schrijfvlak verklapt niets: elk getal wordt goud, en het feest is voor de mutsen.
@@ -19,7 +20,7 @@ var nr := 0
 var getal := -1                            ## wat er op het bordje staat
 var anders := 0                            ## zoveel keer kwam er bij dit bed iets anders uit
 var geholpen := false
-var tuin := Tuin.new()
+var tuin: Tuin                            ## `toneel` in de gegevens zegt welk
 var vlak := Lei.new()
 var _lukte: Array[String] = []
 var _gezegd := ""
@@ -42,6 +43,7 @@ func bouw() -> void:
 		if oud.get("anders") is float or oud.get("anders") is int: anders = int(oud["anders"])
 	else: oud = {}
 	geholpen = anders > 0 or hint_nr > 0
+	tuin = TONEEL.get(invoer.get("toneel", "tuin"), Tuin).new()
 	tuin.komma = maatje
 	tuin.begin(opgaven, nr)
 	tuin.bord = getal
@@ -70,7 +72,7 @@ func _leg() -> void:
 	vlak.size = Vector2(breed, 320.0)
 
 ## Het toneel ligt boven het schrijfvlak; vliegen er mutsen, dan zakt het en zie je de hele lucht.
-func _zak() -> void: tuin.position.y = roundf(size.y - Hoofd.randen[3] - WERK * (1.0 - 0.75 * smoothstep(0.0, 1.0, tuin.zak)))
+func _zak() -> void: tuin.position.y = roundf(size.y - Hoofd.randen[3] - WERK * (1.0 - tuin.zakt(size.y - Hoofd.randen[3] - WERK, WERK) * smoothstep(0.0, 1.0, tuin.zak)))
 
 func _process(delta: float) -> void:
 	super(delta)

@@ -1,18 +1,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Node2D
 ## De moestuin bij nacht, in kunstpixels: (0, 0) is links onder op het toneel, omhoog is min. De bedden liggen naast elkaar, `kijk` zegt voor welk je staat.
-##   begin([[4, 7], ..], nr)     await gooi(23): er vliegen precies 23 mutsen      await terug(): ze gaan weer in de mand, het doek erover
+##   begin([[4, 7], ..], nr)     await gooi(23): er vliegen precies 23 mutsen      await terug(): ze gaan weer in de mand, de deken erover
 ##   await feest()               lampjes aan, en slapen           await naar(1): naar het volgende bed      hulp = 2 (gloed en naden) of 3 (ook de getallen)
+## Het tweede toneel is tuin_kas.gd: hetzelfde spel op dezelfde plekken, in de kas van Knol. Wat daar anders is staat hieronder bij elkaar, onder "het toneel".
 
 const Regels := preload("res://schermen/mutsen/regels.gd")
 const Dracht := preload("res://schermen/wereld/dracht.gd")
 const TUSSEN := 300.0                     ## van bed tot bed
 const SCHUIN := 10.0 / 16.0               ## elke rij naar achteren ligt 16 hoger en 10 naar links
-const ROL := 11                           ## zo dik is het opgerolde doek
+const ROL := 11                           ## zo dik is de opgerolde deken
 const STAAT := {"stroman": 50.0, "komma": 90.0, "bord": 134.0, "mand": 180.0, "knol": 226.0}
 const DECOR := [["kas", 214.0, -112.0], ["tent", 224.0, -100.0], ["pompoen", 206.0, -94.0]]
 const LUCHT := Color("2c3568")
 const TOON := [0, 4, 7, 12, 16]
+const KLINKT := {"maan": "tinkel", "slak": "giechel", "stroman": "ratel", "knol": "plop", "komma": "giechel", "gieter": "piep"}
 
 class Bed:
 	var rijen := 0
@@ -57,8 +59,8 @@ var _hulp_t := 0.0
 var _sinds := {}                          ## wat er net aangetikt is, en wanneer
 var _geteld := {}                         ## de kroppen die het kind net aantikte
 var _tel_t := -9.0
-var _nacht: Texture2D = Platen._textuur("res://beeld/mutsen_nacht.png")
-var _grond: Texture2D = Platen._textuur("res://beeld/mutsen_grond.png")
+var _nacht: Texture2D
+var _grond: Texture2D
 
 func begin(lijst: Array, nr_: int) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -67,6 +69,7 @@ func begin(lijst: Array, nr_: int) -> void:
 	kijk = mini(nr, bedden.size() - 1)
 	staan = kijk
 	for i in mini(nr, bedden.size()): _af(bedden[i])
+	_laad()
 
 func bed() -> Bed: return bedden[mini(nr, bedden.size() - 1)]
 
@@ -146,7 +149,7 @@ func gooi(n: int, tempo := 1.0) -> void:
 	b.fase = "ligt"
 	b.t = b.eind
 
-## Knol trekt het doek recht.
+## Knol trekt de deken recht.
 func trek() -> void:
 	raak("doek")
 	Geluid.speel("zwiep", -6.0)
@@ -221,8 +224,9 @@ func tik(p: Vector2) -> void:
 		if p.distance_to(_maan()) < 26.0: wie = "maan"
 		elif p.distance_to(Vector2(b.links() - 36.0, b.onder())) < 24.0: wie = "slak"
 		else: for q: String in ["stroman", "komma", "knol"]: if absf(p.x - STAAT[q]) < 20.0 and p.y < b.achter() + 6.0 and p.y > b.achter() - 70.0: wie = q
+		if wie == "": wie = _tik_toneel(p)
 		if wie == "": return
-		Geluid.speel({"maan": "tinkel", "slak": "giechel", "stroman": "ratel", "knol": "plop", "komma": "giechel"}[wie], -6.0)
+		Geluid.speel(KLINKT[wie], -6.0)
 	else:
 		if tijd - _tel_t > 3.0: _geteld.clear()
 		_tel_t = tijd
@@ -271,20 +275,9 @@ func _dier(wie: String, x: float, y: float) -> void:
 	var q := _plaat_dier(wie)
 	draw_texture_rect_region(q.tex.atlas, Rect2(Vector2(x, y) + q.schuif, q.maat()), q.tex.region)
 
-## De bovenrand van het scherm, en de maan die daaronder hangt.
-func _top() -> float: return -position.y / scale.y
-func _maan() -> Vector2: return Vector2(146, minf(_top() + 27.0, -188.0))          # op een laag toneel hangt ze achter de rand tot de mutsen vliegen
-
 func _draw() -> void:
-	var top := _top()
-	draw_rect(Rect2(0, top, 270, -top - 330.0), LUCHT)
-	draw_texture(_nacht, Vector2(0, -336))
-	var slaapt := bed().fase != "gooi" and not _net("maan", 1.6)
-	var maan := _maan()
-	_zet("maan/" + ("slaapt" if slaapt else "kijkt"), maan)
 	var b := bed()
-	if _bezet("maan"): _zet("muts3/2", maan + Vector2(3, -9))
-	for j in 3: for i in 2: draw_texture(_grond, Vector2(i * 270.0 - roundf(fposmod(kijk * TUSSEN, 270.0)), -100.0 + j * 160.0))
+	_ver(b)
 	for i in bedden.size():
 		var x := roundf((i - kijk) * TUSSEN)
 		if absf(x) < TUSSEN: _achter(bedden[i], i, x)
@@ -296,6 +289,37 @@ func _draw() -> void:
 	if absf(over) < TUSSEN: _slak(over)
 	_lucht_mutsen(b)
 	draw_set_transform(Vector2.ZERO)
+
+# ------------------------------------------------------------------ het toneel: dit is in de kas anders
+
+func _laad() -> void:
+	_nacht = Platen._textuur("res://beeld/mutsen_nacht.png")
+	_grond = Platen._textuur("res://beeld/mutsen_grond.png")
+
+## Hoe diep het toneel zakt als er mutsen vliegen: een deel van het schrijfvlak (`werk` hoog; het toneel erboven is `hoog`).
+func zakt(_hoog: float, _werk: float) -> float: return 0.75
+
+## De bovenrand van het scherm, en de maan die daaronder hangt.
+func _top() -> float: return -position.y / scale.y
+func _maan() -> Vector2: return Vector2(146, minf(_top() + 27.0, -188.0))          # op een laag toneel hangt ze achter de rand tot de mutsen vliegen
+
+## Waar de eerste muts van een sneeuwbui blijft hangen.
+func _muts_boven() -> Vector2: return _maan() + Vector2(3, -9)
+
+## Zo hoog vliegt muts i (`lot` 0..1 van opzij) voor hij valt: uit beeld.
+func _hoogste(_i: int, lot: float) -> Vector2: return Vector2(STAAT["mand"] + (lot - 0.62) * 190.0, _top() - 24.0)
+
+func _tik_toneel(_p: Vector2) -> String: return ""
+
+## Alles wat stilstaat als je naar het volgende bed loopt, en de grond.
+func _ver(_b: Bed) -> void:
+	var top := _top()
+	draw_rect(Rect2(0, top, 270, -top - 330.0), LUCHT)
+	draw_texture(_nacht, Vector2(0, -336))
+	var slaapt := bed().fase != "gooi" and not _net("maan", 1.6)
+	_zet("maan/" + ("slaapt" if slaapt else "kijkt"), _maan())
+	if _bezet("maan"): _zet("muts3/2", _muts_boven())
+	for j in 3: for i in 2: draw_texture(_grond, Vector2(i * 270.0 - roundf(fposmod(kijk * TUSSEN, 270.0)), -100.0 + j * 160.0))
 
 ## Wat er achter een bed staat, met een slinger lampjes.
 func _achter(b: Bed, i: int, x: float) -> void:
@@ -309,16 +333,21 @@ func _achter(b: Bed, i: int, x: float) -> void:
 	draw_polyline(draad, Color("50619a"))
 	for k in range(1, 9): _zet("lamp_aan" if b.licht * 8.0 >= k else "lamp", draad[k])
 
+## De stroman, met zijn voeten achter het bed.
+func _stroman(b: Bed, y: float) -> void:
+	var loopt: bool = doet["komma"] == "loop"
+	var hup := -absf(sin(tijd * 9.0)) * 7.0 if loopt else 0.0                      # hij heeft maar een been
+	var q := _plaat("stroman/%d" % (2 if b.fase == "gooi" and _bezet("stroman") else 1 if _net("stroman", 1.2) or b.licht > 0.0 and not loopt else 0))
+	draw_texture_rect_region(q.tex.atlas, Rect2(Vector2(STAAT["stroman"], y + 24.0 + hup) + q.schuif, q.maat() - Vector2(0, 24)), Rect2(q.tex.region.position, q.maat() - Vector2(0, 24)))
+
+# ------------------------------------------------------------------ wie en wat er staat
+
 ## Wie er bij staat loopt van bed naar bed mee.
 func _figuren(x: float) -> void:
 	draw_set_transform(Vector2(x, 0))
 	var b := bed()
 	var y := lerpf(bedden[floori(staan)].achter(), bedden[mini(ceili(staan), bedden.size() - 1)].achter(), staan - floorf(staan))
-	var loopt: bool = doet["komma"] == "loop"
-	var hup := -absf(sin(tijd * 9.0)) * 7.0 if loopt else 0.0                      # de stroman heeft maar een been
-	var lacht := _net("stroman", 1.2)
-	var q := _plaat("stroman/%d" % (2 if b.fase == "gooi" and _bezet("stroman") else 1 if lacht or b.licht > 0.0 and not loopt else 0))
-	draw_texture_rect_region(q.tex.atlas, Rect2(Vector2(STAAT["stroman"], y + 24.0 + hup) + q.schuif, q.maat() - Vector2(0, 24)), Rect2(q.tex.region.position, q.maat() - Vector2(0, 24)))
+	_stroman(b, y)
 	_dier("komma", STAAT["komma"], y)
 	var veer := maxf(0.0, 1.0 - (tijd - _sinds.get("bord", -9.0)) / 0.45)
 	var voet := Vector2(STAAT["bord"], y + 4.0 + sin(veer * 9.0) * veer * 6.0)
@@ -343,7 +372,7 @@ func _slak(x: float) -> void:
 	_zet("slak/" + ("blij" if not op.is_empty() else "op" if _net("slak", 1.4) or b.fase == "gooi" else "rust"), Vector2(b.links() - 36.0, b.onder() + 14.0))
 	for i: int in op: _zet("muts%d/%d" % [i % 5, i % 3], b.plek[i])
 
-## Het bed zelf: de aarde, de kroppen van achter naar voren, en het doek voor de voorste rij langs.
+## Het bed zelf: de aarde, de kroppen van achter naar voren, en de deken voor de voorste rij langs.
 func _bed(b: Bed, x: float) -> void:
 	draw_set_transform(Vector2(x, 0))
 	var links := b.links() - 18.0
@@ -395,7 +424,7 @@ func _krop(b: Bed, r: int, c: int) -> void:
 	_zet("muts%d/%d" % [i % 5, 2 if scheef else [0, 0, 1, 0, 2, 0][i * 7 % 6]], voet + Vector2(3 if scheef else 0, -13 + (1 if g == "slaapA" else 0)))
 	if g == "slaapB" and i % 3 == 0: _zet("bel", voet + Vector2(6, -6))
 
-## Het doek, rij voor rij: eerst wat er voor omlaag hangt, dan de bovenkant schuin naar achteren.
+## De deken, rij voor rij: eerst wat er voor omlaag hangt, dan de bovenkant schuin naar achteren.
 func _doek(b: Bed) -> void:
 	var hoog := (b.rijen - 1) * 16 + 10
 	var breed := (b.lang - 2) * b.stap() + 24.0
@@ -420,11 +449,10 @@ func _wijst(b: Bed, r: int, c: int) -> float:
 func _lucht_mutsen(b: Bed) -> void:
 	if not b.fase in ["gooi", "terug"]: return
 	draw_set_transform(Vector2.ZERO)
-	var top := _top() - 24.0
 	var mand := Vector2(STAAT["mand"], b.achter() - 22.0)
 	for i in b.n:
 		var p := b.plek[i]
-		if p.x == INF: p = _maan() + Vector2(3, -9)
+		if p.x == INF: p = _muts_boven()
 		var lot := fmod(i * 0.618, 1.0)
 		var waar := Vector2.ZERO
 		if b.fase == "terug":
@@ -434,14 +462,17 @@ func _lucht_mutsen(b: Bed) -> void:
 		else:
 			var op := 0.25 + 0.55 * i / b.n
 			if b.t < op or b.t >= b.land[i]: continue
+			var boven := _hoogste(i, lot)
 			if b.t < op + 0.6:
 				var t := (b.t - op) / 0.6
-				waar = Vector2(mand.x + (lot - 0.62) * 190.0 * t, lerpf(mand.y, top, 1.0 - (1.0 - t) * (1.0 - t)))
-			elif b.t > b.land[i] - 0.5:
-				var t := (b.t - b.land[i] + 0.5) / 0.5
-				waar = Vector2(p.x + sin(t * PI + lot * 6.0) * 10.0 * (1.0 - t), lerpf(top, p.y, t * t))
+				waar = Vector2(lerpf(mand.x, boven.x, t), lerpf(mand.y, boven.y, 1.0 - (1.0 - t) * (1.0 - t)))
+			elif b.t > b.land[i] - 0.5: waar = _valt(boven, p, (b.t - b.land[i] + 0.5) / 0.5, lot)
+			elif boven.y > _top(): waar = boven
 			else: continue
 		_zet("muts%d/%d" % [i % 5, int(tijd * 9.0 + i) % 3], waar)
+
+## Een muts op weg naar beneden: buiten komt hij recht boven zijn plek de lucht uit.
+func _valt(boven: Vector2, p: Vector2, t: float, lot: float) -> Vector2: return Vector2(p.x + sin(t * PI + lot * 6.0) * 10.0 * (1.0 - t), lerpf(boven.y, p.y, t * t))
 
 ## Een klein getal, met het midden op p.
 func _cijfers(n: int, p: Vector2) -> void:

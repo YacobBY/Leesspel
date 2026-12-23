@@ -21,6 +21,7 @@ var _mic_tekst: Label
 var _praat_tekst: Label
 
 func begin(_gegevens: Dictionary) -> void:
+	if OS.has_feature("web") and Pakket.alle.is_empty(): Pakket.vraag_kas()      # welke stemmen er zijn, voor stem_uitleg()
 	var fond := ColorRect.new()
 	fond.color = Stijl.ROOM
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -240,8 +241,15 @@ func _toon_stem() -> void:
 	var gewoon := Geluid.gewone_stem()
 	_toon_keus(_kolom.find_child("praat_dier", true, false), not gewoon)
 	_toon_keus(_kolom.find_child("praat_stem", true, false), gewoon)
-	_praat_tekst.text = "Je kind hoort ook wat de dieren zeggen. Dat kan nu alleen in het eerste verhaal; in de andere klinkt dierentaal. De stemmen komen van internet, zo'n 10 MB; daarna werken ze ook zonder." if gewoon \
+	_praat_tekst.text = stem_uitleg(Pakket.alle, Hoofd.verhalen().map(func(a: Dictionary) -> String: return a["id"])) if gewoon \
 		else "Je hoort wie er praat en hoe hij zich voelt. Wat hij zegt leest je kind zelf."
+
+## In welke verhalen de gewone stem klinkt: die waar een pakket met opnames van is (`alle`: elk pakket van deze uitgave).
+static func stem_uitleg(alle: Array, verhalen: Array) -> String:
+	var n := maxi(1, verhalen.filter(func(v: String) -> bool: return alle.any(func(p: String) -> bool: return p.begins_with(Stemmen.SOORT + v + "-"))).size())
+	var waar_ := "Dat kan in elk verhaal." if n >= verhalen.size() \
+		else "Dat kan nu alleen in %s; in de andere klinkt dierentaal." % ("het eerste verhaal" if n == 1 else "de eerste %s verhalen" % ["twee", "drie", "vier", "vijf"][mini(n, 5) - 2])
+	return "Je kind hoort ook wat de dieren zeggen. %s De stemmen komen van internet, zo'n 10 MB per verhaal; daarna werken ze ook zonder." % waar_
 
 func _toon_keus(b: Button, gekozen: bool) -> void:
 	b.theme_type_variation = "" if gekozen else "Zacht"

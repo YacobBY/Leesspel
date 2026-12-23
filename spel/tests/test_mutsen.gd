@@ -5,6 +5,7 @@ extends VormProef
 
 const R := preload("res://schermen/mutsen/regels.gd")
 const T := preload("res://schermen/mutsen/tuin.gd")
+const Kas := preload("res://schermen/mutsen/tuin_kas.gd")
 const TABLET := Vector2i(540, 720)
 const BEDJE := {"opgaven": [[3, 5], [4, 7]]}
 
@@ -102,6 +103,34 @@ func test_uitspelen_op_telefoon_en_tablet() -> void:
 		gelijk(uit[0]["uit"], "goed", "goed")
 		gelijk(uit[0]["gevonden"], bedden.map(func(q: Array) -> String: return "mutsen/%s/zelf" % R.naam(q)), "drie bedden, zelf gedaan")
 		ruim_op()
+
+## Het toneel in de kas van Knol: hetzelfde spel, en geen muts vliegt door het glas. Ook na het rijm, als het buiten winter is.
+func test_in_de_kas() -> void:
+	gelijk(R.keur(BEDJE.merged({"toneel": "kas"})), [], "keur")
+	waar(not R.keur({"toneel": "maan"}).is_empty(), "een toneel dat er niet is")
+	for jaar: String in ["binnensneeuw", "winter"]: for maat: Vector2i in [KLEIN, TABLET]:
+		Platen.zet_jaar(jaar)
+		var b := await leg(BEDJE.merged({"toneel": "kas"}), {}, maat)
+		await volgende(b)
+		waar(b.tuin is Kas, "de kas")
+		past(h, "%s %s" % [jaar, maat])
+		for i in 99:
+			var p: Vector2 = b.tuin._hoogste(i, fmod(i * 0.618, 1.0))
+			waar(p.y - 17.0 > Kas.dak(p.x) and p.x > 14.0 and p.x < 256.0, "muts %d blijft onder het dak" % i)
+		waar(await speel_uit(b, 1), "speelt uit")
+		gelijk(uit[0]["gevonden"], ["mutsen/3x5/zelf", "mutsen/4x7/zelf"], "en telt net zo")
+		ruim_op()
+	Platen.zet_jaar("")
+	var los := await leg({"opgaven": [[4, 7]]})
+	waar(not los.tuin is Kas, "zonder `toneel` is het de tuin bij nacht")
+	ruim_op()
+	var verhaal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/aflevering3/aflevering.json"))
+	gelijk(verhaal["spelen"]["mutsen_bed"]["in"].get("toneel"), "kas", "in aflevering 3 ligt de sla binnen")
+
+## Wat over de sla ligt heet overal een deken: de doek is van Krul.
+func test_het_is_een_deken() -> void:
+	var hints: Array = JSON.parse_string(FileAccess.get_file_as_string("res://schermen/mutsen/los.json"))[0]["hints"]
+	for z: String in R.teksten({}).map(func(q: Array) -> String: return q[1]) + hints.map(func(q: Array) -> String: return q[3]): waar(not "doek" in z.to_lower(), z)
 
 func test_elk_ander_getal_is_een_grap() -> void:
 	var b := await leg({"opgaven": [[4, 7]]})

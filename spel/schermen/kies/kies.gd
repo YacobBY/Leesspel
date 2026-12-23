@@ -166,7 +166,7 @@ func _vraag(id: String) -> void:
 	var waas := ColorRect.new()
 	waas.color = Color(Stijl.INKT, 0.35)
 	waas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	waas.gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed: _weg_vakje())
+	waas.gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and not e.pressed: _weg_vakje())      # bij het loslaten, anders raakt de vinger ook de rij eronder
 	_vakje.add_child(waas)
 	var vak := PanelContainer.new()
 	vak.position = Vector2(roundf((size.x - 300.0) * 0.5), roundf(size.y * 0.5 - 110.0))

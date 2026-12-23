@@ -399,8 +399,14 @@ func dicht(plek: String) -> Array[String]:
 ## Jouw wagon staat als "Thuis" op de kaart (`wereld.thuis`), en is zolang dicht als de regel van `dicht` die erheen gaat het zegt. Geeft de gevolgen van die
 ## regel (iemand zegt waarom), of [] als het kind er heen kan.
 func thuis_dicht() -> Array:
-	for d: Dictionary in gegevens["wereld"].get("dicht", []): if d["naar"] == gegevens["wereld"].get("thuis", "") and not klopt(d.get("tenzij")): return plat(d["dan"])
-	return []
+	return plat(_thuis_regel().get("dan", []))
+
+## Hoort op de kaart nog het plaatje van een volle wagon? Met `"leeg": true` in de regel niet meer: hij is leeg, maar je kunt er nog niet heen.
+func thuis_vol() -> bool: return not _thuis_regel().get("leeg", true)
+
+func _thuis_regel() -> Dictionary:
+	for d: Dictionary in gegevens["wereld"].get("dicht", []): if d["naar"] == gegevens["wereld"].get("thuis", "") and not klopt(d.get("tenzij")): return {"leeg": false}.merged(d, true)
+	return {}
 
 func _open(van: String, naar: String) -> bool:
 	return _doet_mee(naar) and not gegevens["wereld"].get("dicht", []).any(func(d: Dictionary) -> bool:

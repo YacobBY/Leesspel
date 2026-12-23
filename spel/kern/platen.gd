@@ -257,15 +257,17 @@ static func _atlas(pad: String) -> Dictionary:
 	if not _atlassen.has(pad): _atlassen[pad] = _json(pad + ".json").get("platen", {})
 	return _atlassen[pad]
 
-static func _textuur(pad: String) -> Texture2D:
-	if _texturen.has(pad): return _texturen[pad]
+## `precies`: dit plaatje, ook als er een van dit jaargetijde is (de kaart kiest zelf welk jaar het buiten is).
+static func _textuur(pad: String, precies := false) -> Texture2D:
+	var sleutel := pad + "|precies" if precies else pad
+	if _texturen.has(sleutel): return _texturen[sleutel]
 	var t: Texture2D = null
-	var echt := in_jaar(pad)
+	var echt := pad if precies else in_jaar(pad)
 	if ResourceLoader.exists(echt): t = load(echt)
 	elif FileAccess.file_exists(echt):          # nog niet ingelezen door de editor (proefdraaien)
 		var img := Image.new()
 		if img.load_png_from_buffer(FileAccess.get_file_as_bytes(echt)) == OK: t = ImageTexture.create_from_image(img)
-	_texturen[pad] = t
+	_texturen[sleutel] = t
 	return t
 
 static func _json(pad: String) -> Dictionary:

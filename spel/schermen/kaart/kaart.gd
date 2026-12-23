@@ -45,6 +45,7 @@ var _blad: ShaderMaterial            ## en haar blad in de gekozen kleur
 var _los := false                    ## de kaart van dit verhaal: elk plaatje is los, op het blad zelf staat niets
 var _thuis := ""                     ## jouw wagon, als hij als "Thuis" op de kaart staat
 var _thuis_dicht: Array = []         ## wat er gebeurt bij een tik zolang je er niet heen kunt
+var _thuis_vol := false
 var _thuis_l := PanelContainer.new()
 
 var _sluier := ColorRect.new()
@@ -72,6 +73,7 @@ func begin(g: Dictionary) -> void:
 	if _los and _plekken.has(afl.gegevens["wereld"].get("thuis", "")):
 		_thuis = afl.gegevens["wereld"]["thuis"]
 		_thuis_dicht = afl.thuis_dicht()
+		_thuis_vol = afl.thuis_vol()
 	for id: String in _plekken:
 		if er_zijn.has(id) and (id == _hier or id in bekend or Staat.heeft("was:" + id) if id != _thuis else _thuis_dicht.is_empty()): _open.append(id)
 	var bij := str(Staat.verhaal.get("zaad", ""))
@@ -91,8 +93,8 @@ func begin(g: Dictionary) -> void:
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sluier.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
+	_sluier.gui_input.connect(func(e: InputEvent) -> void:            # bij het loslaten: gaat het blad al bij het neerkomen weg, dan raakt dezelfde vinger de knop die eronder ligt
+		if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
 	var t := Label.new()
 	t.text = "Waar gaan we heen?"
 	_bord.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -174,7 +176,7 @@ func _kies_beeld(afl: Aflevering, was: String) -> void:
 	var t: Dictionary = afl.tijd("") if afl != null else {}
 	var jaar := str(t.get("jaar", Platen.jaar))
 	var pad := "res://jaargetijden/%s/kaart/kaart.png" % jaar if not _los else "res://beeld/%s_%s.png" % [_vel_naam, jaar]
-	_beeld = Platen._textuur(pad if _er_is(pad) else "res://beeld/%s.png" % _vel_naam)
+	_beeld = Platen._textuur(pad if _er_is(pad) else "res://beeld/%s.png" % _vel_naam, true)      # precies dit: op de berg is het al winter, in het dal nog niet
 	var masker := "res://jaargetijden/blad%s/kaart/kaart.png" % ("_lente" if jaar == "lente" else "") if not _los else "res://beeld/%s.blad.png" % _vel_naam
 	if not jaar in ["herfst", "lente"] or str(t.get("kleur", "")) == "" or not _er_is(masker): return
 	_blad = Avondlicht.met_blad(Avondlicht.materiaal({}, false, 0.0, "dag"), Platen._textuur(masker), str(t["kleur"]), was)
@@ -334,7 +336,7 @@ func _plak(naam: String, px: Vector2, kleur := Color.WHITE) -> void:
 	if q != null: _vel.draw_texture_rect_region(_beeld, Rect2((px + q.schuif) * PX, q.maat() * PX), q.tex.region, kleur)
 
 ## Het plaatje van een plek zoals het er nu uitziet: thuis kan vol liggen met sneeuw.
-func _plaat(id: String) -> String: return "plek/" + id + ("_vol" if id == _thuis and not _thuis_dicht.is_empty() else "")
+func _plaat(id: String) -> String: return "plek/" + id + ("_vol" if id == _thuis and _thuis_vol else "")
 
 func _teken() -> void:
 	var dal := Platen.plaat(_vel_naam, "dal")

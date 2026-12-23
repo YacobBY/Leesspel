@@ -2,7 +2,8 @@
 extends RefCounted
 ## De mutsen zonder beeld: welke bedden er zijn, wat er gebeurt bij elk getal dat het kind schrijft, en alle zinnen. Een bed is [rijen, lang]: zoveel rijen
 ## naar achteren, zoveel kroppen op een rij.
-##   "in": {"kies": 3, "opgaven": [[4, 7]], "zaad": 5, "ging": ["4x7"], "keer": 0, "begin": Z[], "weer": Z[], "slot": Z[]}      alles mag weg
+##   "in": {"kies": 3, "opgaven": [[4, 7]], "zaad": 5, "ging": ["4x7"], "keer": 0, "begin": Z[], "weer": Z[], "slot": Z[], "toneel": "kas"}      alles mag weg
+## toneel: "tuin" (de moestuin bij nacht, in de sneeuw; dat is het gewone) of "kas" (overdag in de kas van Knol, aflevering 3)
 
 const BEDDEN := [[[2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 10], [4, 10], [5, 5], [5, 10]],
 	[[3, 5], [4, 5], [5, 6], [5, 7], [5, 8], [5, 9], [3, 4], [3, 6], [4, 4]],
@@ -13,17 +14,17 @@ const KOP := "Hoeveel mutsen?"
 ## Wat Komma zegt als het vlak een getal niet kan lezen: de eerste keer, en als de rij voorbeelden erbij komt. En als er een cijfer in spiegelschrift stond.
 const NOG := [["sp_mutsen_krul", "komma", "lacht", "Een mooie krul! Nu het getal nog."], ["sp_mutsen_rijtje", "komma", "blij", "Kijk, zo schrijf ik ze. Nu jij weer."]]
 const OM := ["sp_mutsen_om", "komma", "blij", "Eén keek de andere kant op. Ik draaide hem om."]
-const DOEN := [["sp_mutsen_doe1", "Knol, geef elke krop een warme muts!"], ["sp_mutsen_doe2", "Pak de mutsen maar, het doek mag eraf!"], ["sp_mutsen_doe3", "Gooi alle mutsen maar hoog in de lucht!"]]
+const DOEN := [["sp_mutsen_doe1", "Knol, geef elke krop een warme muts!"], ["sp_mutsen_doe2", "Pak de mutsen maar, de deken mag eraf!"], ["sp_mutsen_doe3", "Gooi alle mutsen maar hoog in de lucht!"]]
 const LAATST := ["sp_mutsen_slaap", "Slaap maar lekker, lieve kroppen sla!"]
 const ZINNEN := {
 	"begin": [["sp_mutsen_b1", "knol", "sip", "Het wordt koud vannacht. Mijn sla heeft niets op."], ["sp_mutsen_b2", "knol", "neutraal", "Wolle breide mutsen. Geen dier past erin. Een krop sla wel!"],
-		["sp_mutsen_b3", "knol", "neutraal", "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."]],
+		["sp_mutsen_b3", "knol", "neutraal", "Hoeveel mutsen moet ik pakken? De deken blijft nog dicht."]],
 	"weer": [["sp_mutsen_weer", "knol", "neutraal", "Weer een koude nacht. En weer kale sla."]],
 	"slot": [["sp_mutsen_slot", "komma", "blij", "Er past eindelijk iets van Wolle. Dat mag zij horen."]],
 	"bed1": [["sp_mutsen_bed2", "knol", "neutraal", "Dit bed ook nog. Hoeveel mutsen zijn het hier?"]],
 	"bed2": [["sp_mutsen_bed3", "knol", "neutraal", "En dan het laatste bed. Zij bibberen al."]],
 	"rij": [["sp_mutsen_rij", "knol", "schrik", "Eén hele rij is nog kaal. Die rij kijkt boos."]],
-	"weinig": [["sp_mutsen_weinig", "knol", "schrik", "Brr! Ik hoor blaadjes klapperen. Doek erop, gauw!"]],
+	"weinig": [["sp_mutsen_weinig", "knol", "schrik", "Brr! Ik hoor blaadjes klapperen. Deken erop, gauw!"]],
 	"over1": [["sp_mutsen_over1", "knol", "neutraal", "Er is een muts over. De slak wil hem wel!"]],
 	"over2": [["sp_mutsen_over2", "knol", "neutraal", "Er zijn mutsen over. De slak heeft er nu twee."]],
 	"over3": [["sp_mutsen_over3", "knol", "neutraal", "Er zijn mutsen over. De slak heeft er nu drie."]],
@@ -75,6 +76,7 @@ static func keur(in_: Dictionary) -> Array[String]:
 		if not in_["opgaven"] is Array or in_["opgaven"].is_empty(): uit.append("opgaven: een lijst van [rijen, lang]")
 		else: for b: Variant in in_["opgaven"]: if not is_bed(b): uit.append("opgaven: %s is geen bed dat mag" % [b])
 	if not int(in_.get("kies", 3)) in range(1, 6): uit.append("kies: 1 tot en met 5")
+	if not in_.get("toneel", "tuin") in ["tuin", "kas"]: uit.append("toneel: tuin of kas")
 	return uit
 
 static func teksten(in_: Dictionary) -> Array:

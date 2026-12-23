@@ -1,4 +1,4 @@
 [{"id": "mutsen", "vorm": "mutsen", "naam": "Mutsen voor de sla", "regel": "Geef elke krop een muts.", "kop": "konijn@knol", "in": {"kies": 3},
-  "hints": [["sp_mutsen_h1", "komma", "denkt", "Kijk eens langs de rand van het doek."], ["sp_mutsen_h2", "komma", "neutraal", "Kijk naar de voorste rij. En dan naar de zijkant."],
+  "hints": [["sp_mutsen_h1", "komma", "denkt", "Kijk eens langs de rand van de deken."], ["sp_mutsen_h2", "komma", "neutraal", "Kijk naar de voorste rij. En dan naar de zijkant."],
     ["sp_mutsen_h3", "komma", "blij", "Ik tel per rij. Tel maar mee. Jij schrijft het op."]],
   "cadeau": {"kleed": "vergiet", "zeg": ["sp_mutsen_cadeau", "knol", "neutraal", "De mutsen zijn op. Jij krijgt mijn vergiet. Ook warm."]}, "na": "", "pakketten": []}]

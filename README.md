@@ -22,8 +22,8 @@ voelt, maar wat hij zegt moet het kind zelf lezen. Alleen een los woord waar het
 kind hulp bij vraagt is te verstaan. Hoe dat zo kwam staat hieronder, bij
 "Voorlezen vanaf het begin". Wie de dieren liever hoort praten kiest bij "Voor
 grote mensen" de gewone stem. Die opnames (door een computer, hier gemaakt) komen
-alleen dan van internet, 8 MB voor aflevering 1, en zijn weer weg als je
-terugkiest voor dierentaal.
+alleen dan van internet, zo'n 10 MB per verhaal, en zijn weer weg als je terugkiest
+voor dierentaal.
 
 Een eerste bezoek, nagebootst op de pc: een processor die vier keer trager is,
 een lijn die alle bestanden samen delen, een kind dat de film uitkijkt en een

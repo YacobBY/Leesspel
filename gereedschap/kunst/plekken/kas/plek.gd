@@ -22,7 +22,7 @@ func gegevens() -> Dictionary:
 	return {
 		"naam": "De kas", "gebied": "heuvels", "binnen": true, "geluid": "binnen", "avond": true, "eigen_zit": ["bed"],
 		"vloer": vloer,
-		"staan": {"speler": _vx(108, 298) + [0], "maatje": _vx(158, 312) + [3], "gast": _vx(153, 263) + [3], "gast2": _vx(64, 236) + [0], "bed": _vx(BED[0], BED[1]) + [0, 9]},
+		"staan": {"speler": _vx(108, 298) + [0], "maatje": _vx(158, 312) + [3], "gast": _vx(153, 263) + [3], "gast2": _vx(64, 236) + [0], "bed": _vx(BED[0], BED[1]) + [0, 7]},
 		"uitgangen": [
 			{"id": "markt", "naar": "markt_kamer", "vlak": [4, 130, 50, 92], "loop": _vx(38, 222), "richting": "links"}],
 		"grapjes": [

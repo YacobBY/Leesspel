@@ -9,6 +9,7 @@ const Art := preload("res://kern/art.gd")
 const Jaar := preload("res://kern/jaargetijde.gd")
 const Penseel := preload("res://tas/penseel.gd")
 const Glas := preload("res://plekken/kas/glas.gd")
+const Wagon := preload("res://plekken/wagon/modellen.gd")
 
 const OOG := Color("#4A3F47")
 const S: Array = Palet.SNEEUW
@@ -46,41 +47,21 @@ static func _besneeuw(v: Array, dik := 1, kans := 1.0, zaad := 3, vanaf := 0) ->
 
 # ------------------------------------------------------------------ het bed
 
-## Ons bed, hoofd naar links achter. In B staan er alleen nog vier afdrukken van de poten.
+## Ons bed, hoofd naar links achter: hetzelfde bed als in de wagon en in de heg, met de trui als deken, en sneeuw erop. In B staan er alleen nog vier
+## afdrukken van de poten.
 static func bed(_p := {}):
 	if not a():
 		var img := Image.create_empty(84, 46, false, Image.FORMAT_RGBA8)
-		for q in [[-13, -6], [12, -6], [-13, 6], [12, 6]]:
+		for q in [[-9, -3], [9, -3], [-9, 4], [9, 4]]:
 			var m := Vector2i(42 + (q[0] - q[1]) * 2 - 2, 22 + q[0] + q[1])
 			for d in [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [1, 1, 0], [2, 1, 0], [1, -1, 0], [2, -1, 0], [-1, 0, 1], [4, 0, 1], [0, 1, 1], [3, 1, 1], [1, 2, 1], [2, 2, 1], [-1, 1, 1], [4, 1, 1], [0, -1, 1], [3, -1, 1]]:
 				if Rect2i(0, 0, 84, 46).has_point(m + Vector2i(d[0], d[1])): img.set_pixel(m.x + d[0], m.y + d[1], Color("#8A7468") if d[2] == 0 else Color("#C9B5A2"))
 		return Art.Plaat.new(img, -42, -22)
-	var v: Array = []
-	var h: Array = Palet.HOUT
-	for x in [-14, 13]:                                              # hoofdeind en voeteind, met een ronde bovenkant
-		var top := 16 if x < 0 else 11
-		for z in range(-7, 8):
-			var y := top - int(pow(absf(z) / 7.0, 3.0) * 4.0)
-			Vorm.bx(v, x, 2 if absi(z) < 6 else 0, z, 2, y - (2 if absi(z) < 6 else 0), 1, h[2] if y > 3 else h[3])
-			Vorm.bx(v, x, y, z, 2, 1, 1, h[0])
-		for z in [-4, 0, 4]: Vorm.verf(v, x, x + 1, 6, top - 3, z, z, h[3])
-	Vorm.bx(v, -12, 2, -6, 25, 3, 13, h[4])
-	Vorm.verf(v, -12, 13, 4, 4, 6, 6, h[1])
-	Vorm.bx(v, -12, 5, -6, 25, 3, 13, Palet.WITHOUT[0])
-	for x in range(-4, 13):                                           # de lappendeken
-		for z in range(-7, 8):
-			var kant := absi(z) == 7
-			var c: Color = [Palet.BLAUW[2], Palet.BLAUW[1], Palet.MINT[2], Palet.GEEL[1], Palet.ROZE[2], WIT, Palet.ROOD[1]][Ruis.heel(floori((x + 4) / 3.0), floori((z + 7) / 3.0), 23) % 7]
-			var bult := 1 if absi(z) < 5 and x < 11 else 0
-			Vorm.bx(v, x, 3 if kant else 7, z, 1, 5 if kant else 2 + bult, 1, c)
-	Vorm.bx(v, -6, 8, -6, 3, 2, 13, WIT)                               # het omgeslagen laken
-	Vorm.ell(v, -9.5, 9.5, 0, 2.8, 2.2, 5.2, Palet.ROZE[0], {"e": 2.6})
-	for q in v: if q["x"] in [13, 14] and q["y"] == 10 and q["z"] in [-3, -2, 2, 3]: q["k"] = S[0]
-	for z in range(-6, 7):                                             # een randje sneeuw op het hoofd- en voeteind en een hoopje op de deken
-		if Ruis.punt(z, 3, 8) < 0.75: Vorm.bx(v, 13, 12 - int(pow(absf(z) / 7.0, 3.0) * 4.0), z, 2, 1, 1, S[0])
-		if Ruis.punt(z, 4, 8) < 0.75: Vorm.bx(v, -14, 17 - int(pow(absf(z) / 7.0, 3.0) * 4.0), z, 2, 1, 1, S[0])
-	Vorm.ell(v, 9.5, 9.5, -3.5, 3.2, 1.5, 2.8, S[0], {"ymin": 9})
-	Vorm.ell(v, 7.0, 9.5, 4.0, 2.2, 1.2, 2.2, S[0], {"ymin": 9})
+	var v: Array = Wagon.bed({})
+	Vorm.ell(v, 8.0, 7.5, -1.5, 2.8, 1.5, 2.6, S[0], {"ymin": 7})      # twee hoopjes op de trui, een randje op het voeteind en wat op het plakboek
+	Vorm.ell(v, 3.5, 7.5, 5.5, 2.4, 1.3, 2.4, S[0], {"ymin": 7})
+	for z in range(-4, 6): if Ruis.punt(z, 3, 8) < 0.7: Vorm.bx(v, 10, 7 + int(Ruis.punt(10 >> 2, z >> 2, 5) > 0.55), z, 1, 1, 1, S[0])
+	for q in [[-8, 2], [-7, 2], [-7, 3], [-6, 3]]: Vorm.bx(v, q[0], 10, q[1], 1, 1, 1, S[0])
 	return v
 
 # ------------------------------------------------------------------ de sla

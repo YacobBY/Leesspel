@@ -57,6 +57,7 @@ func test_pijlen_alleen_naar_plekken_van_dit_verhaal() -> void:
 		waar(not naar.is_empty(), "%s: je kunt er weer weg" % plek)
 		for n: String in naar: waar(n in w["plekken"] or w["dicht"].any(func(d: Dictionary) -> bool: return d["van"] == plek and d["naar"] == n), "%s wijst naar %s" % [plek, n])
 	gelijk(Platen.plek("ruine")["uitgangen"].size(), 4, "het kasteel: markt, toren, berg, en de weg naar de kijker met een bord ervoor")
+	gelijk(Platen.plek("markt_kamer")["uitgangen"].filter(func(u: Dictionary) -> bool: return u["naar"] == "wagon").map(func(u: Dictionary) -> Variant: return u.get("als")), ["sleep_klaar"], "van de markt loop je naar huis zodra het kan")
 	Platen.leg_erbij()
 	waar(Platen.plek("ruine")["uitgangen"].any(func(u: Dictionary) -> bool: return u["naar"] == "molen"), "in een ander verhaal is alles weer gewoon")
 	ruim_op()

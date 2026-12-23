@@ -334,12 +334,29 @@
     "tenzij": "pakjes_klaar",
     "dan": [
      [
-      "zeg",
+      "als",
+      "pakje_1",
       [
-       "a3_wereld_dicht_dan_3",
-       "komma",
-       "neutraal",
-       "Er staan pakjes voor de deur. Die moeten eerst weg."
+       [
+        "zeg",
+        [
+         "a3_wereld_dicht_dan_4",
+         "komma",
+         "neutraal",
+         "Er staat een pakje voor de deur. Dat moet eerst weg."
+        ]
+       ]
+      ],
+      [
+       [
+        "zeg",
+        [
+         "a3_wereld_dicht_dan_3",
+         "komma",
+         "neutraal",
+         "Er staan pakjes voor de deur. Die moeten eerst weg."
+        ]
+       ]
       ]
      ]
     ]
@@ -357,7 +374,11 @@
    {
     "van": "markt_kamer",
     "naar": "wagon",
-    "tenzij": "sleep_klaar",
+    "tenzij": [
+     "of",
+     "sneeuw_buiten",
+     "sleep_klaar"
+    ],
     "dan": [
      [
       "zeg",
@@ -366,6 +387,23 @@
        "komma",
        "neutraal",
        "Ons huis is vol met sneeuw. Tot het dak."
+      ]
+     ]
+    ]
+   },
+   {
+    "van": "markt_kamer",
+    "naar": "wagon",
+    "tenzij": "sleep_klaar",
+    "leeg": true,
+    "dan": [
+     [
+      "zeg",
+      [
+       "a3_wereld_dicht_dan_5",
+       "komma",
+       "neutraal",
+       "Naar huis? Straks. Dot wacht op de berg."
       ]
      ]
     ]
@@ -532,6 +570,24 @@
       "beeld": [
        "vlok_gewoon"
       ]
+     }
+    ],
+    "uitgangen": [
+     {
+      "id": "wagon",
+      "als": "sleep_klaar",
+      "naar": "wagon",
+      "vlak": [
+       128,
+       324,
+       70,
+       36
+      ],
+      "loop": [
+       124,
+       109
+      ],
+      "richting": "voor"
      }
     ],
     "grapjes": [
@@ -2234,7 +2290,7 @@
      "a3_ding_borden_1",
      "komma",
      "neutraal",
-     "Niet rennen. Zij rinkelen al als ik adem."
+     "Niet rennen. Ze rinkelen al als ik adem."
     ]
    ]
   },
@@ -2655,7 +2711,7 @@
        "a3_begin_wakker_4",
        "wasbeer",
        "neutraal",
-       "Dot las het sneeuwrijm, boven op de berg."
+       "Dot woont boven op de berg. Zij las het sneeuwrijm."
       ]
      ],
      "dan": [
@@ -3513,7 +3569,7 @@
        "id": "borden",
        "zin": [
         "a3_leeuw_hub_k_borden",
-        "Waarom was je die borden niet af?"
+        "Waarom zijn die borden nog vuil?"
        ],
        "als": [
         "niet",
@@ -3598,7 +3654,7 @@
        "id": "brul",
        "zin": [
         "a3_leeuw_hub_k_brul",
-        "Kun jij het ijs van het bord brullen?"
+        "Brul jij het ijs van het bord van Dot?"
        ],
        "als": [
         "en",
@@ -3640,7 +3696,7 @@
           "a3_leeuw_hub_brul_3",
           "komma",
           "neutraal",
-          "Zij moeten zacht staan. Hier is alles van steen."
+          "Ze moeten zacht staan. Hier is alles van steen."
          ],
          [
           "a3_leeuw_hub_brul_4",
@@ -4438,7 +4494,7 @@
          "a3_dot_twee",
          "dot",
          "neutraal",
-         "Hier liggen nog twee pakjes. Zij moeten naar beneden."
+         "Hier liggen nog twee pakjes. Ze moeten naar beneden."
         ]
        ],
        "anders": []
@@ -4463,7 +4519,7 @@
          "a3_dot_twee",
          "dot",
          "neutraal",
-         "Hier liggen nog twee pakjes. Zij moeten naar beneden."
+         "Hier liggen nog twee pakjes. Ze moeten naar beneden."
         ]
        ],
        "pak": [
@@ -4745,6 +4801,32 @@
          "hoed_gekregen"
         ]
        ],
+       "zeg": [
+        [
+         "a3_dot_hub_mus_1",
+         "dot",
+         "neutraal",
+         "Mus? Ik schreef muts. Ik schrijf alles maar één keer."
+        ],
+        [
+         "a3_dot_hub_mus_6",
+         "komma",
+         "neutraal",
+         "Iemand nam de t. Hij liet een hoge hoed achter."
+        ],
+        [
+         "a3_dot_hub_mus_2",
+         "dot",
+         "neutraal",
+         "Een hoge hoed? Die past mijn schoorsteen niet."
+        ],
+        [
+         "a3_dot_hub_mus_3",
+         "dot",
+         "neutraal",
+         "Neem jij hem maar. Hij ligt daar toch."
+        ]
+       ],
        "dan": [
         [
          "kleed",
@@ -4753,27 +4835,6 @@
         [
          "zet",
          "hoed_gekregen"
-        ],
-        [
-         "zeg",
-         [
-          "a3_dot_hub_mus_1",
-          "dot",
-          "neutraal",
-          "Mus? Ik schreef muts. Ik schrijf alles maar één keer."
-         ],
-         [
-          "a3_dot_hub_mus_2",
-          "dot",
-          "neutraal",
-          "Een hoge hoed? Die past mijn schoorsteen niet."
-         ],
-         [
-          "a3_dot_hub_mus_3",
-          "dot",
-          "neutraal",
-          "Neem jij hem maar. Hij ligt daar toch."
-         ]
         ],
         [
          "als",
@@ -4885,7 +4946,7 @@
          "a3_dot_pak_een_1",
          "dot",
          "neutraal",
-         "Graag. Zij zijn voor wie het koud heeft."
+         "Graag. Ze zijn voor wie het koud heeft."
         ],
         [
          "a3_dot_pak_een_2",
@@ -8404,7 +8465,7 @@
        "a3_knol_hallo_2",
        "knol",
        "neutraal",
-       "De sla ligt onder een deken. Ik slaap ernaast, in de tent."
+       "Straks krijgt de sla een deken. Ik slaap ernaast, in de tent."
       ]
      ],
      "naar": "hub"
@@ -8429,8 +8490,15 @@
         "Heeft jouw sla het niet koud, Knol?"
        ],
        "als": [
-        "niet",
-        "mutsen_uit"
+        "en",
+        [
+         "niet",
+         "mutsen_uit"
+        ],
+        [
+         "hier",
+         "kas"
+        ]
        ],
        "zeg": [
         [
@@ -9166,6 +9234,20 @@
   "zolder_helling/rode_draad": {
    "naam": "de rode draad",
    "doe": [
+    {
+     "als": "zussen_gezien",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_zolder_helling_rode_draad_doe1_3",
+        "komma",
+        "neutraal",
+        "De draad van twee zussen. Hij begint boven, bij Dot."
+       ]
+      ]
+     ]
+    },
     {
      "als": [
       "niet",
@@ -10079,6 +10161,23 @@
     },
     {
      "als": [
+      "niet",
+      "slee_geleerd"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_sneeuwtop_pakjes_doe2_1",
+        "komma",
+        "neutraal",
+        "Eerst leren glijden. Vraag het Dot maar."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
       "of",
       [
        "en",
@@ -10703,6 +10802,33 @@
     }
    ]
   },
+  "bakkerij_winter/toonbank": {
+   "naam": "de toonbank",
+   "doe": [
+    {
+     "met": "borden",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_bakkerij_winter_toonbank_doe1_1",
+        "komma",
+        "neutraal",
+        "Hier is het hard. Ze moeten zacht staan."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
   "bakkerij_winter/sneeuwhoop": {
    "naam": "de hoop sneeuw",
    "doe": [
@@ -10923,7 +11049,7 @@
      "a3_lees_tentbord_na_1",
      "komma",
      "neutraal",
-     "Zij telt ook in haar slaap. Ik hoorde: zeven."
+     "Zij telt ook in haar slaap. Vannacht hoorde ik: zeven."
     ]
    ]
   },
@@ -11750,6 +11876,7 @@
   "mutsen_bed": {
    "vorm": "mutsen",
    "in": {
+    "toneel": "kas",
     "opgaven": [
      [
       3,
@@ -11771,7 +11898,7 @@
       "sp_mutsen_b3",
       "knol",
       "neutraal",
-      "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."
+      "Hoeveel mutsen moet ik pakken? De deken blijft nog dicht."
      ]
     ],
     "weer": [
@@ -11779,7 +11906,7 @@
       "sp_mutsen_b3",
       "knol",
       "neutraal",
-      "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."
+      "Hoeveel mutsen moet ik pakken? De deken blijft nog dicht."
      ]
     ]
    },

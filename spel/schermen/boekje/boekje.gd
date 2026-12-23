@@ -42,8 +42,8 @@ func begin(g: Dictionary) -> void:
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sluier.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
+	_sluier.gui_input.connect(func(e: InputEvent) -> void:            # bij het loslaten: gaat het blad al bij het neerkomen weg, dan raakt dezelfde vinger de knop die eronder ligt
+		if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
 	add_child(_boek)
 	_boek.size = MAAT * PX
 	_boek.mouse_filter = Control.MOUSE_FILTER_IGNORE
