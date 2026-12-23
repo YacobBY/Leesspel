@@ -34,10 +34,10 @@ func tekst() -> String:
 func zeg(tekst_: String) -> void:
 	if tekst_ != _zin.zin: _zin.zet(tekst_, Stijl.MAAT_DIER)
 
-## `stem` = het id van de zin; zonder id klinkt het geluid van `wie`.
+## `stem` = het id van de zin; zonder id, of als hij in geen verhaal staat (een los spelletje), klinkt het geluid van `wie`.
 func spreek(tekst_: String, stem := "", wie := "", gevoel := "neutraal") -> void:
 	zeg(tekst_)
-	_klinkt = Geluid.stem(stem) if stem != "" else wie != "" and Geluid.dier(wie, gevoel, tekst_.split(" ").size())
+	_klinkt = stem != "" and Geluid.stem(stem) or wie != "" and Geluid.dier(wie, gevoel, tekst_.split(" ").size())
 	_tijd = 0.0
 	if Hoofd.rust: maak_af()
 	else: set_process(true)

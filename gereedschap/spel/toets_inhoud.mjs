@@ -32,6 +32,8 @@ const GEVOLGEN2 = ['kleed', 'staart', 'als', 'speel', 'blad', 'toon', 'doe', 'lo
 const NAMEN2 = ['dal', 'klaar', 'draagt', 'kleed', 'grapjes', 'grapje', 'lintjes', 'hier'];
 const SLEUTELS2 = ['motor', 'aankomst', 'na_lezen', 'dracht', 'spelen', 'gesprekjes', 'kleedpraat', 'beloning', 'begin', 'proef'], WERELD2 = ['bekend', 'tijd', 'erbij', 'vol', 'grapjes'];
 const JSON_ = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), KLEREN = JSON_(`${SPEL}beeld/kleren.json`) || {};
+/** De losse spelletjes: een map met een los.json (kern/oefening.gd). Alleen die mogen ook in formaat 1; de rest van `spelen` is van formaat 2. Ook `wereld.erbij` mag: de slakken die erbij horen. */
+const los_ = (v) => fs.existsSync(`${SPEL}schermen/${v}/los.json`) || ['letterbord', 'wolken', 'mutsen', 'stokken', 'treinen', 'race'].includes(v);
 const fouten = [], letOp = [], dier = [], kind = [], kijk = [], hint = [], ids = new Map();
 const fout = (t) => fouten.push(t);
 const alle = new Set(afl.wereld.wegen.flat()), mee = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
@@ -115,7 +117,7 @@ const gevolgen = (l, waar, mag = null) => {
     if (g[0] === 'weer' && !WEER.includes(g[1])) fout(`${waar}: weer ${g[1]}`);
     if (g[0] === 'licht' && !LICHT.includes(g[1])) fout(`${waar}: licht ${g[1]}`);
     if (g[0] === 'doek' && !['wit', 'nacht', 'open'].includes(g[1])) fout(`${waar}: doek ${g[1]}; wel: wit, nacht, open`);
-    if (g[0] === 'blad' && !['kleerkast', 'plakboek'].includes(g[1])) fout(`${waar}: blad ${g[1]}`);
+    if (g[0] === 'blad' && !['kleerkast', 'plakboek', 'spelletjes'].includes(g[1])) fout(`${waar}: blad ${g[1]}`);
     if (g[0] === 'foto' && g[2] && g[2] !== 'lucht') { if (String(g[2]).includes('/')) { const [plek, dingen] = String(g[2]).split('/'); for (const d of dingen.split('+')) getoond.push([`${plek}/${d}`, waar, []]); } else fout(`${waar}: ["foto", nr, "lucht"], of plek/ding in plaats van lucht`); }
     if (g[0] === 'wijsje' && !['put', 'trein', 'kikker', 'blad'].includes(g[1])) fout(`${waar}: wijsje ${g[1]}`);
     if (g[0] === 'toon') { if (!Array.isArray(g[2]) || g[2].some((x) => !Object.keys(x).some((k) => STAPPEN.includes(k)))) fout(`${waar}: toon ${g[1]}: stappen zijn ${STAPPEN.join(', ')}`); for (const x of Array.isArray(g[2]) ? g[2] : []) if (Math.abs(x.schud || 0) > 8 || Math.abs(x.hop || 0) > 40) fout(`${waar}: toon ${g[1]}: schud en hop zijn in kunstpixels (schud 2, hop 4), geen tijd`); getoond.push([g[1], waar, Array.isArray(g[2]) ? g[2] : []]); }
@@ -123,7 +125,7 @@ const gevolgen = (l, waar, mag = null) => {
     if (g[0] === 'lees' && !afl.leesdingen[g[1]]) fout(`${waar}: leesding ${g[1]} bestaat niet`);
     if (g[0] === 'gesprek' && !afl.gesprekken[g[1]]) fout(`${waar}: gesprek ${g[1]} bestaat niet`);
     if (['geef', 'neem'].includes(g[0]) && !afl.voorwerpen[g[1]]) fout(`${waar}: voorwerp ${g[1]} bestaat niet`);
-    if (GEVOLGEN2.includes(g[0]) ? !twee : !GEVOLGEN.includes(g[0])) fout(`${waar}: onbekend gevolg ${g[0]}`);
+    if (GEVOLGEN2.includes(g[0]) ? !twee && g[0] !== 'speel' : !GEVOLGEN.includes(g[0])) fout(`${waar}: onbekend gevolg ${g[0]}`);
     if (g[0] === 'ga' && !mee.has(g[1])) fout(`${waar}: ga naar ${g[1]}, die plek doet niet mee`);
   }
 };
@@ -214,7 +216,18 @@ const OP_NAAM = ['knopen', 'gesprekken', 'leesdingen', 'voorwerpen', 'figuren', 
 })({ ...afl, gesprekken: afl.gesprekken, later: null }, afl.id);
 function mitsIn(x, waar) { if (x && typeof x === 'object') for (const [k, y] of Object.entries(x)) if (k === 'mits') vw(y, waar); else mitsIn(y, waar); }
 for (const [n, l] of Object.entries(afl.afgeleid || {})) for (const r of l) vw(r[1], `afgeleid ${n}`);
-if (!twee) { for (const k of SLEUTELS2) if (afl[k] !== undefined) fout(`sleutel ${k} is van formaat 2`); for (const k of WERELD2) if (afl.wereld[k] !== undefined) fout(`wereld.${k} is van formaat 2`); }
+if (!twee) { for (const k of SLEUTELS2) if (k !== 'spelen' && afl[k] !== undefined) fout(`sleutel ${k} is van formaat 2`); for (const k of WERELD2) if (k !== 'erbij' && afl.wereld[k] !== undefined) fout(`wereld.${k} is van formaat 2`); }
+for (const [n, s] of Object.entries(afl.spelen || {})) {
+  if (!twee && !los_(s.vorm)) fout(`spel ${n}: een speelvorm die ${s.vorm} heet is van formaat 2`);
+  if (!fs.existsSync(`${SPEL}schermen/${s.vorm}/${s.vorm}.gd`)) letOp.push(`spel ${n}: de vorm ${s.vorm} is er nog niet`);
+  if (!s.vrij && !Object.keys(s.uit || {}).length) fout(`spel ${n}: geen uitkomsten`);
+  if (s.vrij && Object.values(s.uit || {}).some((l) => l.length)) fout(`spel ${n}: een vrij spel heeft geen gevolgen`);
+  for (const [u, l] of Object.entries(s.uit || {})) gevolgen(l, `spel ${n} ${u}`);
+  for (const d of s.geeft || []) dalnaam(d, `spel ${n}`);
+  dz(s.hints, hint, `spel ${n}`); if (s.hints && s.hints.length < 2) fout(`spel ${n}: twee of drie hints`);
+  // wat er in `in` gezegd en gelezen wordt keurt de vorm zelf (teksten()); hier alleen of er geen onbekende naam in staat
+  JSON.stringify(s.in || {}, (k, v) => { if (typeof v === 'string' && v.includes('{')) vormen(`spel ${n}`, v); return v; });
+}
 if (twee) {
   const W = afl.wereld, KEUS = { jaar: ['zomer', 'herfst', 'winter', 'lente', 'binnensneeuw'], weer: WEER, licht: LICHT, wind: ['ja', 'nee'] };
   if (!(afl.motor <= 2)) fout(`motor: 2 hoort hier, geen ${afl.motor}`);
@@ -233,16 +246,6 @@ if (twee) {
     if (/\["draagt","(?!speler"|komma")/.test(JSON.stringify(r.als ?? ''))) fout(`dracht ${r.figuur}: kijkt naar wat een bewoner draagt`);
     plekOk(r.plek, 'dracht'); if (r.figuur !== '*' && !afl.figuren[r.figuur]) fout(`dracht: figuur ${r.figuur}`);
     draagbaar(r.stuk, `dracht ${r.figuur}`);
-  }
-  for (const [n, s] of Object.entries(afl.spelen || {})) {
-    if (!fs.existsSync(`${SPEL}schermen/${s.vorm}/${s.vorm}.gd`)) letOp.push(`spel ${n}: de vorm ${s.vorm} is er nog niet`);
-    if (!s.vrij && !Object.keys(s.uit || {}).length) fout(`spel ${n}: geen uitkomsten`);
-    if (s.vrij && Object.values(s.uit || {}).some((l) => l.length)) fout(`spel ${n}: een vrij spel heeft geen gevolgen`);
-    for (const [u, l] of Object.entries(s.uit || {})) gevolgen(l, `spel ${n} ${u}`);
-    for (const d of s.geeft || []) dalnaam(d, `spel ${n}`);
-    dz(s.hints, hint, `spel ${n}`); if (s.hints && s.hints.length < 2) fout(`spel ${n}: twee of drie hints`);
-    // wat er in `in` gezegd en gelezen wordt keurt de vorm zelf (teksten()); hier alleen of er geen onbekende naam in staat
-    JSON.stringify(s.in || {}, (k, v) => { if (typeof v === 'string' && v.includes('{')) vormen(`spel ${n}`, v); return v; });
   }
   const praatjes = new Set();
   for (const g of afl.gesprekjes || []) {

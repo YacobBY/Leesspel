@@ -31,6 +31,7 @@ exec 8>"$GOED/slot"; flock 8                               # met zijn zevenen te
 mis=0
 node "$HIER/toets_e4.mjs" --test | tail -1 || mis=1
 seizoen="$(node "$HIER/toets_seizoen.mjs" "$SPEL/verhaal")" || { echo "$seizoen" | grep FOUT | head -30; [ "${1:-}" = --af ] || mis=1; }      # dal.json, en wat er over afleveringen heen moet kloppen
+losse="$(node "$HIER/toets_spelletjes.mjs")" || { echo "$losse" | grep FOUT | head -30; mis=1; }      # schermen/<vorm>/los.json, en hoeveel spelletjes er in een verhaal zitten
 for A in "$SPEL"/verhaal/*/aflevering.json; do
   [ "${1:-}" != --af ] || grep -q '^ "af": true' "$A" || continue
   naam="$(basename "$(dirname "$A")")"; T="$(dirname "$A")/$naam.txt"

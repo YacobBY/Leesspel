@@ -4,7 +4,7 @@ extends Scherm
 ## Loopt er een verhaal, dan staat jouw eigen dier op de heuvel, en waait het pas weer als de wind terug is.
 ## Is het verhaal uit, dan is een nieuw verhaal de grote knop, en mag je nog rondlopen in het dal.
 ## Zijn er meer verhalen, dan is er ook `kies` (het blad met alle verhalen). Is er een uit, dan is dat de grote knop.
-## Knoppen: verder, speel (nieuw verhaal), kies, spellen (als er meer dan een spel is), ouder, feest (als het slot al eens gehaald is); in het vraagje: ja
+## Knoppen: verder, speel (nieuw verhaal), kies, spellen (als er meer dan een spel is), spelletjes (zodra er een verhaal begonnen is), ouder, feest (als het slot al eens gehaald is); in het vraagje: ja
 ## (bewaar dit spel, er komt een nieuw naast), nee (de tweede keer heet hij nee_ja: opnieuw beginnen in dit spel), toch.
 
 const DalBeeld := preload("res://schermen/titel/dal.gd")
@@ -76,15 +76,30 @@ func begin(_gegevens: Dictionary) -> void:
 	rij.add_theme_constant_override("separation", 12)
 	rij.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_onder.add_child(rij)
-	var o := _knop(rij, "ouder", "Voor grote mensen", "Zacht", 48.0, func() -> void: _open("ouder"))
-	o.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	o.add_theme_font_size_override("font_size", 16)
-	if not Staat.klaar_met(FEEST).is_empty():
-		var f := _knop(rij, "feest", "Het eerste feest", "Zacht", 48.0, _naar_feest)
-		f.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		f.add_theme_font_size_override("font_size", 16)
+	var feest := not Staat.klaar_met(FEEST).is_empty()
+	var spelen: bool = not Oefening.te_spelen().is_empty() and (bool(Staat.verhaal.get("intro", false)) or not Staat.boek.get("klaar", {}).is_empty())      # eerst het avontuur
 	var los := _onder.get_node_or_null("kies") as Button
-	if ruim() and size.y < 800.0 and los != null and los.theme_type_variation == "Zacht" and _onder.get_child_count() > 2:      # een tablet is laag en breed: een rij minder, dan is er meer dal te zien
+	var samen := spelen and los != null and los.theme_type_variation == "Zacht"      # verhalen en spelletjes naast elkaar: een rij minder, dan is er meer dal te zien
+	var klein := [[rij, "ouder", "Voor grote mensen", func() -> void: _open("ouder")]]
+	if feest: klein.append([rij, "feest", "Het eerste feest", _naar_feest])
+	if spelen:
+		klein.push_front([rij, "spelletjes", "Spelletjes", func() -> void: _open("spelletjes")])
+		if samen:
+			var boven := HBoxContainer.new()
+			boven.add_theme_constant_override("separation", 12)
+			boven.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_onder.add_child(boven)
+			_onder.move_child(boven, los.get_index())
+			los.reparent(boven, false)
+			los.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			klein[0][0] = boven
+		elif feest: klein[1][0] = _onder                    # drie naast elkaar past niet: de grote mensen eronder
+	for q: Array in klein:
+		var k := _knop(q[0], q[1], q[2], "Zacht", 48.0, q[3])
+		k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		k.add_theme_font_size_override("font_size", 16)
+	if samen: los.add_theme_font_size_override("font_size", 16)
+	if not samen and ruim() and size.y < 800.0 and los != null and los.theme_type_variation == "Zacht" and _onder.get_child_count() > 2:      # een tablet is laag en breed: een rij minder, dan is er meer dal te zien
 		_onder.remove_child(los)
 		rij.add_child(los)
 		rij.move_child(los, 0)

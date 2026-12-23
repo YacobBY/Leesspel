@@ -1,0 +1,89 @@
+{"slak": {
+	"wie": "haast",
+	"ander": "vlug",
+	"begin": [
+		["knol", "schrik", "Zij kruipen samen naar mijn sla! De hele dag al!"],
+		["knol", "neutraal", "Eén blad mogen ze hebben. Daar, bij de vlag."],
+		["komma", "neutraal", "Dit is Haast. Op haar huis zit ik. Dat is Vlug."],
+		["komma", "blij", "Lees jij? Dat is juichen. Slakken zijn daar dol op."]],
+	"weer": [
+		["knol", "neutraal", "Daar zijn ze weer! Eén blad, daar bij de vlag."]],
+	"juich": [
+		"Kom op, Haast, kruip zo hard als je kan!",
+		"Goed zo, lieve slak, je gaat zo snel!",
+		"Niet kijken, Haast, gewoon maar doorkruipen!",
+		"Hup Haast, ik ruik de sla al!",
+		"Wat ga jij hard, pas op je huis!",
+		"Kijk Haast, je haalt zelfs een steen in!",
+		"Nog een klein stukje, dan ben je er!",
+		"Hou vol, Haast, de vlag wuift naar jou!"],
+	"na": [
+		["komma", "blij", "Hou je vast! Wij halen een mier in!"],
+		["haast", "blij", "Ik ging echt! Zag je dat? Daar was ik, en nu hier!"],
+		["komma", "neutraal", "Ik zag daarnet iets bewegen. Dat waren wij."],
+		["vlug", "neutraal", "Wacht op mij! Ik moet nog even gapen."]],
+	"hindernissen": {
+		"plas": ["Kruip maar netjes om de plas heen.", "Kijk eens naar die mooie vlinder!", ["haast", "blij", "Mooi! O. Ik vaar. Dit gaat ook goed."]],
+		"blad": ["Laat dat blad liggen, kruip lekker door!", "Neem maar even een hapje van dat blad.", ["haast", "neutraal", "Eén hapje. Nu zit er een gat in, zo groot als ik."]],
+		"tak": ["Klim maar rustig over die tak heen.", "Buk maar, dan pas je onder de tak!", ["haast", "neutraal", "Mijn huis past niet. Dan neem ik de tak wel mee."]],
+		"drup": ["Kruip snel in je huis, het druppelt!", "Steek je kop maar ver omhoog.", ["haast", "neutraal", "Eén druppel per oog. Eerlijk is eerlijk."]],
+		"hek": ["Maak je plat en kruip onder het hek.", "Klop eerst maar drie keer aan het hek.", ["mier", "neutraal", "Een slak? Kom over een uur terug. O, je bent er nog."]],
+		"beest": ["Stil, ga er heel zacht langs.", "Roep maar heel hard hallo!", ["beestje", "blij", "Hè fijn, een bus. Ik stap in."]],
+		"pompoen": ["Ga maar rustig om de pompoen heen.", "Duw die pompoen maar aan de kant.", ["haast", "neutraal", "Ik duw. Hij duwt terug. Hij wint."]],
+		"pijl": ["Volg de pijl met de vlag erop.", "Neem de weg naar de rode tomaat.", ["haast", "blij", "Kijk, ik heb een hoed. Hij is rood en nat."]]},
+	"lol": [
+		["Zwaai maar eens naar Knol!", "haast", "neutraal", "Dag Knol! Ik heb geen hand. Ik zwaai met een oog."],
+		["Zing maar een liedje onder het kruipen.", "haast", "neutraal", "La, la, la. Zo. Dat was een lang lied."],
+		["Vertel Vlug maar eens een mop!", "vlug", "lacht", "Ha! Die ken ik. Over die slak op die weg."]],
+	"vlag": {
+		"jij": ["knol", "blij", "Haast is er! Zij wint! En zij slaapt al."],
+		"samen": ["knol", "blij", "Samen! Oog aan oog! Ik telde het na."],
+		"ander": ["vlug", "blij", "Ik was er eerst. Het blad is groot. Eet mee!"]},
+	"slot": [
+		["knol", "blij", "En de rest van mijn sla is nog heel!"]],
+	"lees": "Eet maar lekker, jullie waren zo snel!",
+	"na_lees": []},
+"paard": {
+	"wie": "draf",
+	"ander": "flap",
+	"begin": [
+		["draf", "blij", "Ik heet Draf. Maar ik ren veel liever."],
+		["flap", "blij", "Ik ren mee! Wie is er het eerst bij de vlag?"],
+		["komma", "neutraal", "Ik zit achterop. Lees jij? Dan gaat hij vanzelf harder."]],
+	"weer": [
+		["draf", "blij", "Daar ben je! Mijn voeten waren al begonnen."]],
+	"juich": [
+		"Ren maar, Draf, ren zo hard als de wind!",
+		"Ren maar naar de zee, ik hoor hem al!",
+		"Laat je manen maar wapperen, mooi paard!",
+		"Vlieg maar over het zand, lieve Draf!",
+		"Sneller, Draf, daar komt Flap al aan!",
+		"Wat ga jij hard, de golven zijn trager!",
+		"Nog een klein stukje, ik zie de vlag!",
+		"Kom op, Draf, jouw voeten hebben vleugels!"],
+	"na": [
+		["draf", "blij", "Hoor je mijn voeten? Zij doen ook een race."],
+		["komma", "schrik", "Mijn hoed! O nee. Ik had geen hoed."],
+		["flap", "schrik", "Wacht! Een stok! Ik moet heel even stoppen!"],
+		["draf", "blij", "Dus zo voelt de wind. Van voren!"]],
+	"hindernissen": {
+		"plas": ["Spring maar over de grote plas heen!", "Kijk, daar vliegt een mooie vlinder!", ["draf", "neutraal", "Waar? O. Nu heb ik vier natte sokken."]],
+		"touw": ["Til je voeten op voor het touw!", "Kruip maar onder dat touw door!", ["draf", "neutraal", "Op mijn buik. Een paard is best lang."]],
+		"kasteel": ["Loop er netjes om, het is van zand.", "Klop maar aan bij het kasteel.", ["draf", "neutraal", "Er is niemand thuis. En nu ook geen deur."]],
+		"parasol": ["Buk maar, daar staat een parasol!", "Neem die parasol maar lekker mee!", ["draf", "blij", "Nu heb ik overal schaduw. Handig!"]],
+		"krab": ["Wacht even, de krab steekt over.", "Geef die krab maar een poot.", ["draf", "neutraal", "Dag! Hij laat niet los. Wat een vriend."]],
+		"duin": ["Ga rustig omhoog, het zand is zacht.", "Rol maar lekker in het zand!", ["draf", "blij", "Ah! Nu ben ik een paard van zand."]],
+		"meeuwen": ["Loop zacht, dan blijven ze zitten.", "Roep maar heel hard hallo!", ["draf", "neutraal", "Zij rijden mee. Zes stuks. Zonder kaartje."]],
+		"hek": ["Neem een lange aanloop en spring!", "Zoek eerst maar eens naar de deur.", ["draf", "neutraal", "Er is een deur! Die doe ik netjes achter mij dicht."]]},
+	"lol": [
+		["Zwaai maar eens naar de boten!", "draf", "neutraal", "Dag boten! Nu loop ik even op drie voeten."],
+		["Zing maar een lied voor de zee.", "draf", "neutraal", "Ik zing. De zee zingt vals mee."],
+		["Knipoog maar eens heel dik naar Flap!", "flap", "blij", "Een knipoog! Voor mij! Is het een stok?"]],
+	"vlag": {
+		"jij": ["flap", "blij", "Jij wint! Ik had ook vier stokken bij me. Dat telt zwaar."],
+		"samen": ["draf", "blij", "Samen! Dan is de prijs dubbel zo leuk."],
+		"ander": ["flap", "blij", "Ik was er eerst! Hier, de halve stok is voor jou."]},
+	"slot": [],
+	"lees": "Dat was de mooiste race van het hele strand!",
+	"na_lees": [
+		["draf", "neutraal", "Nog een keer? Mijn voeten zijn al weg."]]}}

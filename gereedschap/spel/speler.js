@@ -12,7 +12,7 @@
 //   --lot dader:knol,meel:ruil   een loting (wat je weglaat kiest hij zelf). Zonder --lot en --runs: de eerste
 //   --runs zes | alles | a,b     zes = lotingen die samen elke dader en elke variant raken; alles = die zes en de bijzondere runs hieronder;
 //                                of namen: loting1..6, tikken (een groot mens zette het aan in "Voor grote mensen"), geenmic (de microfoon mag niet; na 4 zinnen wel), doof (het oor verstaat eerst 30 %), storen (herladen, app weg,
-//                                terugknop), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze
+//                                terugknop), spelletjes (speelt onderweg elk los spelletje dat er in dit verhaal ligt; de andere runs lopen eraan voorbij, behalve --grondig), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze
 //   --grondig                    ook alle andere kaartjes, borden, grapjes, plekken, lintjes, de hints en het boekje
 //   --storen "herlaad@lezen:3,weg@lezen:5,terug@lezen=bol.koek,stop@verder=roest.hub"   wat@wanneer: wat = herlaad, weg (de app), terug, stop (de knop
 //                                weg); wanneer = lezen, verder of wereld, de zoveelste keer, of als deze knoop of tekst er staat
@@ -45,6 +45,7 @@ const WORTEL = path.join(__dirname, '../..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv[i + 1]; }, vlag = (n) => argv.includes('--' + n);
 
 class Vast extends Error {}
+const LOS = ['letterbord', 'wolken', 'mutsen', 'stokken', 'treinen', 'race'];      // de losse spelletjes
 const min = (a, b) => (a < b ? a : b);
 const kort = (t, n = 70) => (String(t).length > n ? String(t).slice(0, n - 1) + '…' : String(t));
 
@@ -101,11 +102,12 @@ class Speler {
       const z = s.spel.zet || {};
       return z.lees ? (leest() ? 'speel' : null) : z.tik ? (heeft(z.tik) ? 'speel' : null) : z.sleep ? (z.sleep.every(heeft) ? 'speel' : null) : null;
     }
-    if (['kies', 'blijft', 'rust'].includes(s.blad)) return s.blad;
+    if (s.blad === 'cadeau' && s.aan) return null;                      // aangetrokken: nog even kijken
+    if (['kies', 'blijft', 'rust', 'cadeau'].includes(s.blad)) return s.blad;
     if (s.blad === 'kiesdier') return 'dier';
     if (s.blad === 'hoe') return heeft('hoe_lees') && /\?$/.test(s.tekst) ? 'hoe' : null;       // alleen nog in een oude uitgave (overstap.js)
     if (s.blad === 'luister') return !s.mic || heeft('verder') ? 'luister' : null;
-    if (['boekje', 'kaart', 'ouder', 'kleerkast', 'spellen', 'naam', 'bestand'].includes(s.blad)) return 'blad';
+    if (['boekje', 'kaart', 'ouder', 'kleerkast', 'spellen', 'naam', 'bestand', 'spelletjes'].includes(s.blad)) return 'blad';
     if (s.blad) {
       if (leest()) return 'lezen';
       return heeft('verder') ? 'verder' : null;
@@ -157,7 +159,7 @@ class Speler {
     const gat = [s.tekst, s.kop, s.titel, s.naam, ...(s.zinnen || []), ...(s.bladzij?.zinnen || [])].join(' ');
     if (gat.includes('{')) await this.meld('fout', `er staat een { in beeld: ${kort(gat)}`, s);
     if (this.spel.droog) return;
-    const [b, h] = this.maat, k = Object.entries(s.knoppen).filter(([n]) => !/^(woord|schuif)/.test(n));
+    const [b, h] = this.maat, k = Object.entries(s.knoppen).filter(([n]) => !/^(woord|schuif|pen_|kras_)/.test(n));
     // de randen van het toneel (op een tablet smaller dan het scherm): wat daar half achter steekt is niet te klein, daar schuif je naartoe
     const w = k.filter(([n]) => n.includes(':')).map(([, r]) => r), links = Math.max(0, Math.min(...w.map((r) => r[0]))), rechts = Math.min(b, Math.max(...w.map((r) => r[0] + r[2])));
     const waar = s.blad || (s.scherm === 'wereld' ? s.plek : s.scherm), sier = !s.blad && s.scherm !== 'wereld';       // op de titel, in de film en in het slotbeeld is van alles aan te tikken voor de lol
@@ -475,6 +477,11 @@ class Speler {
     const pad = this.weg(s); await this.nagaan(s, pad);
     const doel = pad[0]?.match(/^kies (\w+)\.(\w+)\.(\w+)$/)?.[3];
     if (this.run.grondig) { const i = keuzes.findIndex((c) => c && !al(c) && !c.sluit && c.id !== doel && c.naar !== 'einde'); if (i >= 0) return kiesNr(i); }
+    if (this.run.spelletjes && knoop.kies.some((c) => this.isSpel(c) && !al(c))) {
+      let i = keuzes.findIndex((c) => this.isSpel(c) && !al(c)); if (i < 0) i = keuzes.findIndex((c) => c && !al(c) && !c.sluit && c.id !== doel && !c.naar);      // eerst wat ervoor ligt
+      if (i >= 0) return kiesNr(i);
+      if (s.knoppen.meer) return 'meer';
+    }
     if (doel) {
       let i = ids.indexOf(doel);
       if (i >= 0 && this.nieuw) {                                      // een keuze voor het dal: welke maakt voor het verhaal niet uit
@@ -497,8 +504,23 @@ class Speler {
     return s.knoppen.weg ? 0 : 1;
   }
 
+  /** Is dit een kaartje voor een los spelletje (kern/oefening.gd)? */
+  isSpel(c) { return !!c?.dan?.some((g) => g[0] === 'speel' && LOS.includes(this.afl.spelen[g[1]].vorm)); }
+  /** Naar wie nog een spelletje heeft dat nu mag, of het ding waar zo een gesprek mee begint (een bord), en daar op tikken. */
+  naarSpel(s) {
+    const borden = Object.entries(this.afl.dingen).flatMap(([d, x]) => (x.doe || []).flatMap((r) => (r.dan || []).filter((g) => g[0] === 'gesprek').map((g) => ({ gesprek: g[1], als: r.als, plek: d.split('/')[0], knop: 'ding:' + d.split('/')[1] }))));
+    for (const w of [...this.afl.wonen.map((w) => ({ ...w, knop: 'dier:' + [w.figuur].flat()[0] })), ...borden]) {
+      const g = this.afl.gesprekken[w.gesprek], open = Object.entries(g?.knopen || {}).some(([k, x]) => (x.kies || []).some((c) => this.isSpel(c) && !this.gedaan.has(`${w.gesprek}.${k}.${c.id}`)));
+      if (!open || !this.klopt(w.als, s) || (this.keer['spel ' + w.gesprek] || 0) > 8) continue;
+      if (s.plek === w.plek && s.knoppen[w.knop]) { this.keer['spel ' + w.gesprek] = (this.keer['spel ' + w.gesprek] || 0) + 1; return ['praat', () => this.probeer(w.knop)]; }
+      if (s.plek !== w.plek && this.route(s.plek, w.plek, s) && !this.dicht(s.plek, w.plek, s)) return ['uitstapje', () => this.loopNaar(w.plek)];
+    }
+    return null;
+  }
+
   /** Wat een nieuwsgierig kind op deze plek nog doet. null = niets meer. */
   extra(s, pad) {
+    const spel = this.run.spelletjes && this.naarSpel(s); if (spel) return spel;
     if (!this.run.grondig) return null;
     const p = s.plek, eens = (sl) => { if (this.gedaan.has(sl)) return false; this.gedaan.add(sl); return true; };
     const k = Object.keys(s.knoppen);
@@ -631,6 +653,10 @@ class Speler {
       case 'vorige': await this.noteer('vorige', s.tekst, s, `vorige-${s.tekst}`); await wacht(this.spel.droog || !vlag('echt') ? 0 : 300); await this.tik('verder'); return this.totAnders(voor, 8000, 'de vorige bladzij');
       case 'blijft': { const id = 'blijft_' + (this.run.blijft || 'nieuw'); await this.noteer('blijft', id, s, 'blijft'); await this.tik(id); return this.totAnders(voor, 8000, id); }
       case 'rust': await this.noteer('rust', 'nog even door', s, 'rust'); await this.tik('verder_lezen'); return this.totAnders(voor, 8000, 'verder lezen');
+      case 'cadeau': {                                                // na een los spelletje, een keer
+        const id = this.dobbel() < 0.5 ? 'trek_aan' : 'straks';
+        await this.noteer('cadeau', `${s.kleed}: ${s.tekst} -> ${id}`, s, 'cadeau-' + s.kleed); await this.tik(id); return this.totAnders(voor, 8000, 'het cadeau');
+      }
       case 'dier': {
         const alle = Object.keys(s.knoppen).filter((n) => n.startsWith('dier_')), id = alle[(this.run.nr || 0) % (alle.length || 1)] || 'dicht';
         await this.noteer('dier', id, s, 'kiesdier'); await wacht(this.spel.droog ? 0 : 500);      // de eerste halve seconde telt een tik niet (dubbel tikken)
@@ -845,6 +871,7 @@ function maakRuns(lotingen, afl = {}) {
     : 'terug@lezen=bol.koek,stop@verder=roest.hub,herlaad@verder=Echt meel,stop@lezen=wekken.a,herlaad@verder=wekken.b,stop@verder=Daar is de wind weer,herlaad@einde';
   const alleen2 = afl.formaat > 1 ? [{ naam: 'omweg', lot: zes[0], omweg: 2, keus: '2' }, { naam: 'speelweg', lot: zes[1 % zes.length], storen: 'stop@speel:2,terug@speel:4,herlaad@speel:6' + (JSON.stringify(afl).includes('["rust"]') ? ',stop@rust:1' : '') },
     { naam: 'leeg', lot: zes[2 % zes.length], leeg: true }, { naam: 'vol', lot: zes[3 % zes.length], vol: true, keus: '3' }, { naam: 'opnieuw', lot: zes[0], opnieuw: true, keus: '2' }] : [];
+  if (Object.values(afl.spelen || {}).some((s) => LOS.includes(s.vorm))) alleen2.push({ naam: 'spelletjes', lot: zes[3 % zes.length], spelletjes: true });
   while (zes.length < 6) zes.push(zes[zes.length % r.length]);
   return [...r, ...alleen2, { naam: 'tikken', lot: zes[1], tikken: true }, { naam: 'geenmic', lot: zes[4], geenmic: true }, { naam: 'doof', lot: zes[2], doof: true },
     { naam: 'storen', lot: zes[3], storen: 'herlaad@wereld:4,weg@lezen:3,terug@lezen:5,herlaad@lezen:8,weg@wereld:9,terug@verder:20' },

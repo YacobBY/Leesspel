@@ -78,6 +78,11 @@ func _vul() -> void:
 			lijn.punten = o["tempo"]
 			_tekst(a, "Woorden per minuut, per week. Alleen om je kind met zichzelf te vergelijken:")
 			a.add_child(lijn)
+	var geoefend := Oefening.regels()
+	if not geoefend.is_empty():
+		var q := _vak("Wat er geoefend is")
+		for r: String in geoefend: _tekst(q, r)
+		_tekst(q, "Dit is geen toets. Het spel kiest hiermee wat er de volgende keer komt.")
 	var w := _vak("Wat is dit voor spel?")
 	_tekst(w, "Een verhaal om hardop voor te lezen, voor kinderen van eind groep 4 (AVI E4) en iedereen die dat ongeveer leest.")
 	_tekst(w, "Een verhaal duurt ongeveer een half uur tot een uur. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")

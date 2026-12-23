@@ -38,12 +38,21 @@ static func platen() -> Dictionary:
 		m.kleur = b.get_slice("@", 1) if "@" in b else ""
 		for h: String in Leven.SOORTEN[b]:
 			for r in [0, 3]: uit["%s/%s/%d" % [b, h, r]] = m.plaat(h, r)
+	for h: String in ["rust", "kruipA", "kruipB"]: for r in [0, 3]: uit["slak@blauw/%s/%d" % [h, r]] = _blauw(uit["slak/%s/%d" % [h, r]])      # die met het roze huis is Haast, dit is Vlug
 	uit.merge(Plat.alle())
 	var leeg: Art.Plaat = uit["hoed#4"]
 	for k in 2: uit["hoed#%d" % (4 + k)] = _nest(leeg, uit["mus/%s/3" % ["rust", "kijk"][k]])
 	for s: String in SPOREN:
 		for r in 4: uit["spoor/%s/%d" % [s, r]] = Sporen.maak(s, r, Color.WHITE)
 	return uit
+
+## Wat roze is wordt blauw.
+static func _blauw(p: Art.Plaat) -> Art.Plaat:
+	var img: Image = p.img.duplicate()
+	for y in img.get_height(): for x in img.get_width():
+		var k := img.get_pixel(x, y)
+		if k.a > 0.0 and k.h > 0.88 and k.s > 0.16: img.set_pixel(x, y, Color.from_hsv(0.61, k.s, k.v, k.a))
+	return Art.Plaat.new(img, p.dx, p.dy)
 
 ## Een mus die in de omgekeerde hoed woont: alleen haar kop en rug komen boven de rand uit.
 static func _nest(hoed: Art.Plaat, mus: Art.Plaat) -> Art.Plaat:

@@ -221,6 +221,7 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "wagon_rolt", "atlas": "afl2", "x": 61, "z": 58, "d": 20, "beeld": ["leeg"]},
         {"id": "steen", "x": 34, "z": 60, "y": 27, "d": 3, "beeld": ["steen_buiten"]},
         {"id": "blikje_plank", "x": 34, "z": 55, "y": 27, "d": 3, "beeld": ["blikje_plank"]},
+        {"id": "speelkist", "atlas": "spelletjes", "x": 67, "z": 118, "beeld": ["speelkist#0", "speelkist#1", "speelkist#2", "speelkist#3"], "ms": 340, "lus": true, "vlak": [10, 242, 46, 53], "blok": [61, 115, 74, 123], "als": "slot_klaar"},
         {"id": "klusser", "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
         {"id": "snor", "x": 119, "z": 77, "beeld": ["snor"]},
         {"id": "uithang", "atlas": "dal", "x": 101, "z": 60, "y": 27, "d": 40, "beeld": ["uithang_slak#0"], "ms": 520, "vlak": [209, 203, 17, 15]},
@@ -382,16 +383,22 @@ gesprek bril | dier dons                                      # na het bord bij 
     dons: Oortjes? Die passen mij niet. Hier, kuiken.
     -> letter
   knoop letter
-    komma: Er is nog plek voor een letter. Zal ik?
-    > [r] Schrijf er maar een r bij, Komma.
+    komma: Er is nog plek voor een letter. Schrijf jij hem?
+    > [r] Geef mij het potlood maar, Komma.
+      speel letter_r
       dal bril bril; zet letter_klaar; zet r_erbij
-      komma: Een kleine r. Van potlood. Hij staat.
+      komma: Een r van potlood. Hij staat. Oma heeft haar bril weer.
       -> einde
     > [laat] Laat maar staan, het is leuk zo.
       dal bril bil; zet letter_klaar
       komma: Goed. Het blijft bil. Ik kijk wel de andere kant op.
       komma: En die bril? Die zit op haar kop.
       -> einde
+
+spel letter_r letterbord                                       # het bord is net gelezen en besproken: alleen schrijven
+  json in
+    {"borden": [{"id": "bril", "gelezen": true}], "begin": [], "weer": [], "slot": []}
+  uit goed
 
 ding markt/brilbord: het bord
   tik als r_erbij
@@ -1767,6 +1774,10 @@ ding wagon/blikje_plank: het blikje
 ding wagon/spiegel: de spiegel
   tik
     blad kleerkast
+
+ding wagon/speelkist: de speelkist
+  tik
+    blad spelletjes
 
 ding wagon/bed: het bed
   tik

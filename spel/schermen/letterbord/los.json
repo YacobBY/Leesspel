@@ -1,0 +1,7 @@
+[{"id": "letterbord", "vorm": "letterbord", "naam": "De letter is weg", "regel": "Schrijf hem terug op het bord.", "kop": "muis@komma",
+  "in": {"kies": 3,
+    "begin": [["sp_letterbord_begin1", "komma", "neutraal", "Oude borden. Er valt wel eens een letter af, als een tand."], ["sp_letterbord_begin2", "komma", "blij", "Lees jij? Ik hou mijn potlood klaar."]],
+    "weer": [["sp_letterbord_weer", "komma", "neutraal", "Nog meer oude borden. Mijn potlood heeft er zin in."]],
+    "slot": [["sp_letterbord_slot", "komma", "blij", "Alle borden zijn weer heel. Mijn potlood is nu korter dan ik."]]},
+  "hints": [["sp_letterbord_h1", "komma", "denkt", "Kijk eens naar het gat in het bord."], ["sp_letterbord_h2", "komma", "neutraal", "Kijk waar het lichtje vliegt. Volg het met je vinger."], ["sp_letterbord_h3", "komma", "blij", "Kijk, mijn potlood doet het voor. Nu jij."]],
+  "cadeau": {"kleed": "stervlek", "zeg": ["sp_letterbord_cadeau", "komma", "blij", "Er zit een ster op je wang. Die laten we zitten."]}, "na": "", "pakketten": []}]

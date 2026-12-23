@@ -64,6 +64,7 @@ static func laad(id_: String) -> Aflevering:
 	var a := Aflevering.new()
 	a.id = id_
 	a.gegevens = d
+	if a.formaat() > 1: for ding: String in Dal.lijst().get("dingen", {}): if a._in_deze(Dal.lijst()["dingen"][ding]): d["dingen"].get_or_add(ding, Dal.lijst()["dingen"][ding])      # wat blijft doet het in elke aflevering
 	if str(Staat.verhaal.get("aflevering", "")) == id_ and str(Staat.verhaal.get("speler", "")) != "": a.herstel()
 	return a
 
@@ -460,6 +461,11 @@ func kaartjes(gesprek: String, knoop_: String) -> Array[Dictionary]:
 	for keer: int in keren: uit.append_array(rijen[keer])
 	uit.resize(mini(uit.size(), KAARTJES - mini(1, sluit.size())))
 	return uit + sluit.slice(0, 1)
+
+## Dit kaartje telt niet als gekozen.
+func toch_niet(gesprek: String, knoop_: String, keuze: String) -> void:
+	var vlag := "vroeg:%s.%s.%s" % [gesprek, knoop_, keuze]
+	_zet(vlag, maxi(0, _aantal(vlag) - 1))
 
 ## Wat er na het voorlezen van een kaartje gebeurt: {zeg, dan, naar}; naar "" = dezelfde kaartjes liggen er weer.
 func kies(gesprek: String, knoop_: String, keuze: String) -> Dictionary:

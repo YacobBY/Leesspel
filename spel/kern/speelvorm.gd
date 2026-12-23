@@ -16,6 +16,11 @@ extends Scherm
 ## Beweeg met `await wacht(ms)`: in een proef (Hoofd.rust) is dat een beeld
 ## Het kruisje, de terugknop, de hints, bewaren en stand() doet deze basis.
 ##
+## Een los spelletje (er is een los.json, zie kern/oefening.gd) heeft een paar opgaven achter elkaar: roep bij elke nieuwe `nieuwe_opgave()`. Leest het kind daar een
+## zin waar niets te kiezen valt, dan is er ook niets te raden: het maatje zegt dan alleen dat het mag. Beweegt er iets, dan wacht de hint.
+## Een los woord van het maatje (`zeg_los`) staat in een ballon op het toneel zelf: het vel blijft weg en het kind mag gewoon doorgaan. Met `hint_los` komen de hints ook
+## zo, want een hint mag niet bedekken wat hij aanwijst. leg_los() zegt waar; vanzelf is dat naast de knop met het maatje.
+##
 ## Een vorm die IN de wereld speelt zet in _init() `dekt = false`. Dan is `wereld` er (wereld.gd, het blok "voor een speelvorm die hier speelt"), gaat er
 ## niemand weg of uit zichzelf lopen, beweegt wie iets zegt daar zijn mond, en wijst zijn ballon naar hem. De vorm zegt met laagst() tot hoe laag de plek te
 ## zien moet blijven; de wereld schuift omhoog tot dat boven bovenkant() staat. Voorbeelden: slapers, koor, stenen.
@@ -25,6 +30,7 @@ signal bewaar(stand: Dictionary)
 
 const HINT_NA := 3                    ## zoveel pogingen die niets oplosten
 const WIP_NA := 100.0                 ## s zonder iets: het maatje wipt
+const LEES_MAAR := {"id": "", "wie": "komma", "gevoel": "blij", "tekst": "Lees maar hardop. Ik luister naar jou."}
 
 ## true: het scherm eronder is weg en staat stil. false: de vorm speelt IN de wereld en krijgt die mee.
 var dekt := true
@@ -35,16 +41,21 @@ var speler := ""                      ## platen, zoals bij wereld.begin
 var maatje := ""
 var wereld: Scherm                    ## alleen als `dekt` niet waar is; weg = null
 var vrij := false                     ## nog eens voor de lol: geen gevolgen
+var los := false                      ## een los spelletje
 var strook := SpelStrook.new()
 var deel := ""                        ## waar de vorm is ("lezen", "kiezen"): komt in stand()
 var bezig := false                    ## er beweegt iets: zet() telt even niet
 var hints: Array = []
 var hint_nr := 0                      ## zoveel hints gaf het maatje al
+var hint_los := false                 ## de hints komen op het toneel, niet op het vel
 var pogingen := 0
 var donker := false                   ## het toneel eindigde in het donker: het verhaal houdt dat vast tot `ga .. nacht` ergens anders licht maakt
 
 var _stil := 0.0
 var _toont := false
+var _losse := SpreekBallon.nieuw()
+var _losse_wie := ""
+var _losse_s := 0.0                     ## zo lang staat hij er nog
 var _praat: Node2D                    ## wie er in de wereld nu iets zegt
 
 ## g: {"id", "in", "stand", "speler", "maatje", "vrij", "wereld", "hint": 0..3, "hints": zinnen}
@@ -55,6 +66,7 @@ func begin(g: Dictionary) -> void:
 	speler = str(g.get("speler", "hond@speler"))
 	maatje = str(g.get("maatje", "muis@komma"))
 	vrij = bool(g.get("vrij", false))
+	los = Oefening.is_spelletje(str(get_meta("naam", "")))
 	wereld = g.get("wereld")
 	hint_nr = int(g.get("hint", 0))
 	hints = g.get("hints", [])
@@ -69,6 +81,11 @@ func begin(g: Dictionary) -> void:
 		strook.wijs = wijs
 	bouw()
 	add_child(strook)
+	_losse.mouse_filter = MOUSE_FILTER_IGNORE
+	_losse.z_index = 11
+	_losse.hide()
+	add_child(_losse)
+	resized.connect(func() -> void: if _losse.visible: leg_los(_losse))
 	strook.zet_hint(not hints.is_empty())
 	strook.weg.connect(terug)
 	strook.hint.connect(geef_hint)
@@ -120,16 +137,59 @@ func poging(hielp: bool) -> void:
 	pogingen += 1
 	if pogingen == HINT_NA and hint_nr == 0: await geef_hint()
 
+## De hulp begint weer vooraan.
+func nieuwe_opgave() -> void:
+	hint_nr = 0
+	pogingen = 0
+
+## Hint `nr` komt er nu aan: laat op het toneel zien waar hij over gaat, en onthoud dat er hulp was.
+func bij_hint(_nr: int) -> void: pass
+
 ## De volgende hint. Bij de derde doet het maatje de volgende stap voor (doe_voor).
 func geef_hint() -> void:
 	_stil = 0.0
-	if hints.is_empty() or _toont or strook.zegt(): return
+	if hints.is_empty() or _toont or strook.zegt() or los and bezig: return
 	_toont = true
+	if los and strook.leest() and strook.ronde.kaart(1) == null:
+		await strook.tussendoor(LEES_MAAR)
+		_toont = false
+		return
 	hint_nr = mini(hint_nr + 1, 3)
+	bij_hint(hint_nr)
 	bewaar.emit(toestand())
-	await strook.tussendoor(hints[mini(hint_nr, hints.size()) - 1])
+	var zin: Dictionary = hints[mini(hint_nr, hints.size()) - 1]
+	if hint_los and not strook.leest():
+		zeg_los(zin, 2.0)
+		await wacht(1200)
+	else: await strook.tussendoor(zin)
 	if hint_nr == 3 and not strook.bezig(): await doe_voor()
 	_toont = false
+
+## Een zin van het maatje op het toneel, `rek` keer zo lang als lezen duurt: een woord per tel.
+func zeg_los(z: Dictionary, rek := 1.0) -> void:
+	_losse_wie = str(z["wie"])
+	_losse.zeg(str(z["tekst"]))
+	leg_los(_losse)
+	_losse.show()
+	_losse_s = (1.5 + str(z["tekst"]).split(" ").size()) * rek
+	_losse.spreek(str(z["tekst"]), str(z["id"]), _losse_wie, str(z["gevoel"]))
+
+func zwijg_los() -> void:
+	if not _losse.visible: return
+	if _losse.bezig(): _losse.maak_af()
+	_losse.hide()
+
+## Zet de ballon van een los woord neer, met zijn hoogte.
+func leg_los(b: SpreekBallon) -> void:
+	var r := Hoofd.randen
+	var breed := size.x - r[0] - r[2] - 158.0 if not ruim() else 300.0
+	b.position = Vector2(r[0] + 92.0, r[1] + 8.0)
+	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
+	b.links = true
+	b.punt = 28.0 / b.size.y
+
+## Wie er nu praat, op het vel of los; "" = niemand.
+func wie_praat() -> String: return strook.wie() if strook.praat() else _losse_wie if _losse.visible and _losse.praat() else ""
 
 ## Wat het maatje bij de derde hint voordoet: een stap. Een vorm mag hier meer van maken.
 func doe_voor() -> void:
@@ -216,7 +276,7 @@ func stand() -> Dictionary:
 	var rust_ := bezig or _toont and not praat
 	var uit := {"spel": {"id": id, "vorm": str(get_meta("naam", "")), "deel": deel, "bezig": rust_, "hint": hint_nr, "vrij": vrij,
 		"zet": ({"tik": "verder"} if strook.mag_verder() else {}) if praat else {} if rust_ else zet(), "omweg": {} if praat or rust_ else omweg()}}
-	return uit.merged(strook.stand())
+	return uit.merged(strook.stand()).merged({"los": _losse.tekst() if _losse.visible else ""})
 
 func _input(e: InputEvent) -> void:
 	if not e is InputEventMouseButton: return
@@ -225,6 +285,8 @@ func _input(e: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if wereld != null and not dekt: _laat_praten()
+	if not Hoofd.rust: _losse_s -= delta
+	if _losse.visible and (_losse_s <= 0.0 or strook.bezig()): zwijg_los()
 	if strook.zegt() or bezig: return
 	_stil += delta
 	if _stil >= WIP_NA:

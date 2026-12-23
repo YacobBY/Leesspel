@@ -2208,6 +2208,33 @@
       ]
      },
      {
+      "id": "speelkist",
+      "atlas": "spelletjes",
+      "x": 67,
+      "z": 118,
+      "beeld": [
+       "speelkist#0",
+       "speelkist#1",
+       "speelkist#2",
+       "speelkist#3"
+      ],
+      "ms": 340,
+      "lus": true,
+      "vlak": [
+       10,
+       242,
+       46,
+       53
+      ],
+      "blok": [
+       61,
+       115,
+       74,
+       123
+      ],
+      "als": "slot_klaar"
+     },
+     {
       "id": "klusser",
       "x": 120,
       "z": 60,
@@ -3304,7 +3331,7 @@
        "a2_bril_letter_1",
        "komma",
        "neutraal",
-       "Er is nog plek voor een letter. Zal ik?"
+       "Er is nog plek voor een letter. Schrijf jij hem?"
       ]
      ],
      "kies": [
@@ -3312,9 +3339,13 @@
        "id": "r",
        "zin": [
         "a2_bril_letter_k_r",
-        "Schrijf er maar een r bij, Komma."
+        "Geef mij het potlood maar, Komma."
        ],
        "dan": [
+        [
+         "speel",
+         "letter_r"
+        ],
         [
          "dal",
          "bril",
@@ -3334,7 +3365,7 @@
           "a2_bril_letter_r_1",
           "komma",
           "neutraal",
-          "Een kleine r. Van potlood. Hij staat."
+          "Een r van potlood. Hij staat. Oma heeft haar bril weer."
          ]
         ]
        ],
@@ -9053,6 +9084,876 @@
    }
   }
  },
+ "spelen": {
+  "letter_r": {
+   "vorm": "letterbord",
+   "in": {
+    "borden": [
+     {
+      "id": "bril",
+      "gelezen": true
+     }
+    ],
+    "begin": [],
+    "weer": [],
+    "slot": []
+   },
+   "uit": {
+    "goed": []
+   }
+  },
+  "lijn_boomhut": {
+   "vorm": "praatlijn",
+   "vrij": false,
+   "hints": [
+    [
+     "a2_lijn_bal_h1",
+     "komma",
+     "denkt",
+     "Tik een kop aan. Dan klimt dat dier op de paal."
+    ],
+    [
+     "a2_lijn_bal_h2",
+     "komma",
+     "neutraal",
+     "Tik dan op het blikje. De zin gaat op reis."
+    ],
+    [
+     "a2_lijn_bal_h3",
+     "komma",
+     "blij",
+     "Kijk, ik zet Flap op de paal."
+    ]
+   ],
+   "in": {
+    "achter": "boomhut",
+    "luistert": "tjilp",
+    "palen": 1,
+    "dieren": [
+     "flap",
+     "olifant",
+     "dommel",
+     "roest"
+    ],
+    "na": 2,
+    "zinnen": [
+     {
+      "id": "a2_lijn_bal",
+      "rij": [
+       "kop",
+       "ding",
+       "staart"
+      ],
+      "kop": "Gooi",
+      "ding": "de bal",
+      "staart": [
+       "naar beneden"
+      ]
+     }
+    ],
+    "begin": [
+     [
+      "a2_lijn_bal_b1",
+      "tjilp",
+      "blij",
+      "Ik zit boven met de bal. Jij praat in het blikje."
+     ],
+     [
+      "a2_lijn_bal_b2",
+      "tjilp",
+      "neutraal",
+      "Zeg wat ik doen moet. Ik doe wat ik hoor. Ja ja."
+     ]
+    ],
+    "leeg": {
+     "valt": "beneden",
+     "hoort": "Gooi de bal naar…",
+     "toon": "wacht",
+     "zeg": [
+      [
+       "a2_lijn_bal_leeg",
+       "tjilp",
+       "denkt",
+       "Naar wie? Naar wat? Er viel een woord af."
+      ],
+      [
+       "a2_lijn_bal_l2",
+       "komma",
+       "neutraal",
+       "De paal is leeg. Daar viel het woord."
+      ],
+      [
+       "a2_lijn_bal_l3",
+       "komma",
+       "blij",
+       "Zet er een dier op. Dan valt er niets."
+      ]
+     ]
+    },
+    "doet": [
+     {
+      "als": [
+       "stok"
+      ],
+      "toon": "stok",
+      "zeg": [
+       [
+        "a2_lijn_bal_stok",
+        "tjilp",
+        "blij",
+        "Een stok? Ja ja. Daar gaat hij!"
+       ]
+      ]
+     },
+     {
+      "als": [
+       "liever"
+      ],
+      "toon": "houdt",
+      "zeg": [
+       [
+        "a2_lijn_bal_niet",
+        "tjilp",
+        "neutraal",
+        "Ja ja. Liever niet, dus."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "maan"
+      ],
+      "toon": "maan",
+      "onthoud": "maan",
+      "zeg": [
+       [
+        "a2_lijn_bal_maan",
+        "tjilp",
+        "schrik",
+        "Naar beneden en naar de maan? Eerst de maan dan."
+       ],
+       [
+        "a2_lijn_bal_m2",
+        "komma",
+        "sip",
+        "De bal is bij de maan. Mijn kaas nog niet."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "kort"
+      ],
+      "toon": "omhoog",
+      "zeg": [
+       [
+        "a2_lijn_bal_op",
+        "tjilp",
+        "lacht",
+        "Gooi de bal. Waarheen? Dan maar omhoog. Au."
+       ]
+      ]
+     }
+    ],
+    "slot": [
+     [
+      "a2_lijn_bal_s1",
+      "tjilp",
+      "blij",
+      "Jij kan het! Elk dier maakt er iets van."
+     ]
+    ]
+   },
+   "uit": {
+    "goed": [
+     [
+      "zet",
+      "lijn_geleerd"
+     ],
+     [
+      "geef",
+      "blikje"
+     ]
+    ],
+    "maan": [
+     [
+      "zet",
+      "lijn_geleerd"
+     ],
+     [
+      "geef",
+      "blikje"
+     ],
+     [
+      "zet",
+      "bal_maan"
+     ]
+    ]
+   }
+  },
+  "lijn_terug": {
+   "vorm": "praatlijn",
+   "vrij": false,
+   "hints": [
+    [
+     "a2_lijn_hint_1",
+     "komma",
+     "denkt",
+     "Soes dut in bij het eind. Kunnen wij daar iets mee?"
+    ],
+    [
+     "a2_lijn_hint_2",
+     "komma",
+     "neutraal",
+     "Ebbe plakt er iets achter. Soes laat het eind vallen."
+    ],
+    [
+     "a2_lijn_hint_3",
+     "komma",
+     "blij",
+     "Eerst Ebbe, dan Soes. Kijk, ik zet ze neer."
+    ]
+   ],
+   "in": {
+    "achter": "perron",
+    "luistert": "das",
+    "palen": 2,
+    "dieren": [
+     "flap",
+     "knol",
+     "olifant",
+     "dons",
+     "dommel"
+    ],
+    "zinnen": [
+     {
+      "id": "a2_lijn_terug",
+      "rij": [
+       "kop",
+       "ding",
+       "tal",
+       "staart"
+      ],
+      "kop": "Rijd",
+      "ding": "de trein",
+      "tal": "een stukje",
+      "meer": "twee stukjes",
+      "staart": [
+       "terug"
+      ]
+     }
+    ],
+    "begin": [
+     [
+      "a2_lijn_p_b1",
+      "komma",
+      "neutraal",
+      "Rem hoort alleen de lijn. Er staan twee palen."
+     ],
+     [
+      "a2_lijn_p_b2",
+      "komma",
+      "neutraal",
+      "Een lege paal laat een woord vallen. Zet ze allebei vol."
+     ]
+    ],
+    "leeg": {
+     "zeg": [
+      [
+       "a2_lijn_p_leeg",
+       "komma",
+       "neutraal",
+       "Er is nog een paal leeg. Daar valt een woord."
+      ]
+     ]
+    },
+    "vooraf": [
+     {
+      "als": [
+       "kuiken"
+      ],
+      "toon": "kuiken",
+      "roep": [
+       "a2_lijn_kuiken",
+       "Kuiken? Bedoel je mij?"
+      ]
+     }
+    ],
+    "doet": [
+     {
+      "als": [
+       "echt"
+      ],
+      "uit": "goed",
+      "toon": "terug_1",
+      "zeg": [
+       [
+        "a2_lijn_terug_goed",
+        "das",
+        "blij",
+        "Een stukje terug. Dat hoorde ik goed."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "liever"
+      ],
+      "toon": "niets",
+      "zeg": [
+       [
+        "a2_lijn_niets",
+        "das",
+        "neutraal",
+        "Liever niet? Dan blijf ik staan. Heel netjes."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "stok",
+       "!kort"
+      ],
+      "toon": "stok_terug",
+      "zeg": [
+       [
+        "a2_lijn_terug_stok",
+        "das",
+        "neutraal",
+        "Een stok rijdt zwaar. Maar ik rijd hem. Achteruit."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "stok"
+      ],
+      "toon": "stok_vooruit",
+      "zeg": [
+       [
+        "a2_lijn_terug_stok2",
+        "das",
+        "neutraal",
+        "Een stok, een stukje. Vooruit dan maar. Hop."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "kort"
+      ],
+      "toon": "bots",
+      "zeg": [
+       [
+        "a2_lijn_terug_bots",
+        "das",
+        "schrik",
+        "Welke kant op? Vooruit dan. Bonk. O."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "meer"
+      ],
+      "toon": "tunnel",
+      "zeg": [
+       [
+        "a2_lijn_terug_tunnel",
+        "das",
+        "neutraal",
+        "Twee stukjes terug. Hier is het donker. Hallo?"
+       ]
+      ]
+     },
+     {
+      "toon": "niets",
+      "zeg": [
+       [
+        "a2_lijn_rest",
+        "das",
+        "denkt",
+        "Dat was geen hele zin. Ik blijf staan."
+       ]
+      ]
+     }
+    ],
+    "wissel": [
+     [
+      "a2_lijn_p_w1",
+      "komma",
+      "denkt",
+      "Elk dier zegt het op zijn manier. Wissel eens."
+     ]
+    ]
+   },
+   "uit": {
+    "goed": [
+     [
+      "zet",
+      "trein_goed"
+     ],
+     [
+      "ga",
+      "station",
+      "speler"
+     ],
+     [
+      "gesprek",
+      "boom"
+     ]
+    ]
+   }
+  },
+  "lijn_lamp": {
+   "vorm": "praatlijn",
+   "vrij": false,
+   "hints": [
+    [
+     "a2_lijn_hint_1",
+     "komma",
+     "denkt",
+     "Soes dut in bij het eind. Kunnen wij daar iets mee?"
+    ],
+    [
+     "a2_lijn_hint_2",
+     "komma",
+     "neutraal",
+     "Ebbe plakt er iets achter. Soes laat het eind vallen."
+    ],
+    [
+     "a2_lijn_hint_3",
+     "komma",
+     "blij",
+     "Eerst Ebbe, dan Soes. Kijk, ik zet ze neer."
+    ]
+   ],
+   "in": {
+    "achter": "perron",
+    "luistert": "das",
+    "palen": 2,
+    "dieren": [
+     "flap",
+     "knol",
+     "olifant",
+     "dons",
+     "dommel"
+    ],
+    "zinnen": [
+     {
+      "id": "a2_lijn_lamp",
+      "rij": [
+       "kop",
+       "tal",
+       "ding",
+       "staart"
+      ],
+      "kop": "Doe",
+      "tal": "één lamp",
+      "meer": "twee lampen",
+      "ding": "van de trein",
+      "stok": "van een stok",
+      "staart": [
+       "aan"
+      ]
+     }
+    ],
+    "begin": [
+     [
+      "a2_lijn_p_b1",
+      "komma",
+      "neutraal",
+      "Rem hoort alleen de lijn. Er staan twee palen."
+     ],
+     [
+      "a2_lijn_p_b2",
+      "komma",
+      "neutraal",
+      "Een lege paal laat een woord vallen. Zet ze allebei vol."
+     ]
+    ],
+    "leeg": {
+     "zeg": [
+      [
+       "a2_lijn_p_leeg",
+       "komma",
+       "neutraal",
+       "Er is nog een paal leeg. Daar valt een woord."
+      ]
+     ]
+    },
+    "vooraf": [
+     {
+      "als": [
+       "kuiken"
+      ],
+      "toon": "kuiken",
+      "roep": [
+       "a2_lijn_kuiken",
+       "Kuiken? Bedoel je mij?"
+      ]
+     }
+    ],
+    "doet": [
+     {
+      "als": [
+       "echt"
+      ],
+      "uit": "goed",
+      "toon": "lamp_1",
+      "zeg": [
+       [
+        "a2_lijn_lamp_goed",
+        "das",
+        "blij",
+        "Eén lamp aan. Zo. Nu zie je de boom."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "liever"
+      ],
+      "toon": "niets",
+      "zeg": [
+       [
+        "a2_lijn_niets",
+        "das",
+        "neutraal",
+        "Liever niet? Dan blijf ik staan. Heel netjes."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "stok",
+       "!kort"
+      ],
+      "toon": "stoklamp",
+      "zeg": [
+       [
+        "a2_lijn_lamp_stok",
+        "das",
+        "neutraal",
+        "Een stok heeft geen lamp. Dat los ik op met touw."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "stok"
+      ],
+      "toon": "stok_kaal",
+      "zeg": [
+       [
+        "a2_lijn_lamp_stok2",
+        "das",
+        "denkt",
+        "Een lamp van een stok? Die zit er niet aan. Klaar."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "kort"
+      ],
+      "toon": "eraf",
+      "zeg": [
+       [
+        "a2_lijn_lamp_eraf",
+        "das",
+        "neutraal",
+        "Van de trein af? Goed. Ik schroef wel even."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "meer"
+      ],
+      "toon": "fel",
+      "zeg": [
+       [
+        "a2_lijn_lamp_fel",
+        "das",
+        "schrik",
+        "Twee lampen aan. Dat is wel veel licht."
+       ]
+      ]
+     },
+     {
+      "toon": "niets",
+      "zeg": [
+       [
+        "a2_lijn_rest",
+        "das",
+        "denkt",
+        "Dat was geen hele zin. Ik blijf staan."
+       ]
+      ]
+     }
+    ],
+    "wissel": [
+     [
+      "a2_lijn_p_w1",
+      "komma",
+      "denkt",
+      "Elk dier zegt het op zijn manier. Wissel eens."
+     ]
+    ]
+   },
+   "uit": {
+    "goed": [
+     [
+      "zet",
+      "trein_goed"
+     ],
+     [
+      "ga",
+      "station",
+      "speler"
+     ],
+     [
+      "gesprek",
+      "boom"
+     ]
+    ]
+   }
+  },
+  "lijn_vrij": {
+   "vorm": "praatlijn",
+   "vrij": true,
+   "uit": {},
+   "in": {
+    "achter": "boomhut",
+    "luistert": "tjilp",
+    "palen": 1,
+    "dieren": [
+     "flap",
+     "bol",
+     "knol",
+     "roest",
+     "olifant",
+     "dons",
+     "dommel"
+    ],
+    "kies": 3,
+    "zinnen": [
+     {
+      "id": "a2_lijn_bal",
+      "kop": "Gooi",
+      "ding": "de bal",
+      "staart": [
+       "naar beneden"
+      ]
+     },
+     {
+      "id": "a2_lijn_vlag",
+      "kop": "Hang",
+      "ding": "de vlag",
+      "staart": [
+       "aan de tak"
+      ]
+     },
+     {
+      "id": "a2_lijn_hoed",
+      "kop": "Zet",
+      "ding": "je hoed",
+      "staart": [
+       "even af"
+      ]
+     },
+     {
+      "id": "a2_lijn_veren",
+      "kop": "Tel",
+      "ding": "de veren",
+      "tal": "één keer",
+      "meer": "twee keer",
+      "staart": []
+     },
+     {
+      "id": "a2_lijn_lied",
+      "kop": "Fluit",
+      "ding": "een lied",
+      "staart": [
+       "voor de uil"
+      ]
+     },
+     {
+      "id": "a2_lijn_mand",
+      "kop": "Trek",
+      "ding": "de mand",
+      "tal": "twee keer",
+      "meer": "drie keer",
+      "staart": [
+       "omhoog"
+      ]
+     },
+     {
+      "id": "a2_lijn_molen",
+      "kop": "Draai",
+      "ding": "het molentje",
+      "staart": [
+       "heel hard rond"
+      ]
+     },
+     {
+      "id": "a2_lijn_touw",
+      "kop": "Geef",
+      "ding": "het touw",
+      "staart": [
+       "aan je buur"
+      ]
+     },
+     {
+      "id": "a2_lijn_wuif",
+      "kop": "Wuif met",
+      "ding": "je vleugel",
+      "staart": [
+       "naar het dal"
+      ]
+     },
+     {
+      "id": "a2_lijn_naam",
+      "kop": "Roep",
+      "ding": "je naam",
+      "staart": [
+       "over het bos"
+      ]
+     },
+     {
+      "id": "a2_lijn_stamp",
+      "kop": "Stamp met",
+      "ding": "je poot",
+      "staart": [
+       "op de plank"
+      ]
+     },
+     {
+      "id": "a2_lijn_zee",
+      "kop": "Kijk door",
+      "ding": "de kijker",
+      "staart": [
+       "naar de zee"
+      ]
+     }
+    ],
+    "leeg": {
+     "zeg": [
+      [
+       "a2_lijn_bal_l3",
+       "komma",
+       "blij",
+       "Zet er een dier op. Dan valt er niets."
+      ]
+     ]
+    },
+    "doet": [
+     {
+      "als": [
+       "stok"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_stok",
+        "tjilp",
+        "denkt",
+        "Een stok? Wij hebben hier alleen takken."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "lekker"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_lekker",
+        "tjilp",
+        "blij",
+        "Met een koek? Ja ja. Die eet ik daarna op."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "meer"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_meer",
+        "tjilp",
+        "neutraal",
+        "Vaker? Ja ja. Ik tel wel mee. Bijna."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "maan"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_maan",
+        "tjilp",
+        "schrik",
+        "Tot aan de maan? Dat is ver. Ik begin alvast."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "liever"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_liever",
+        "tjilp",
+        "neutraal",
+        "Liever niet? Dan doe ik niets. Heel knap."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "kuiken"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_kuiken",
+        "tjilp",
+        "schrik",
+        "Kuiken? Ik ben de baas! Maar goed, ik doe het."
+       ]
+      ]
+     },
+     {
+      "als": [
+       "kort"
+      ],
+      "toon": "doet",
+      "zeg": [
+       [
+        "a2_lijn_vrij_kort",
+        "tjilp",
+        "lacht",
+        "En toen? De zin is op. Dan gok ik maar."
+       ]
+      ]
+     },
+     {
+      "toon": "doet"
+     }
+    ]
+   }
+  }
+ },
  "dingen": {
   "markt/brilbord": {
    "naam": "het bord",
@@ -10180,6 +11081,19 @@
     }
    ]
   },
+  "wagon/speelkist": {
+   "naam": "de speelkist",
+   "doe": [
+    {
+     "dan": [
+      [
+       "blad",
+       "spelletjes"
+      ]
+     ]
+    }
+   ]
+  },
   "wagon/bed": {
    "naam": "het bed",
    "doe": [
@@ -11275,859 +12189,6 @@
    ]
   }
  ],
- "spelen": {
-  "lijn_boomhut": {
-   "vorm": "praatlijn",
-   "vrij": false,
-   "hints": [
-    [
-     "a2_lijn_bal_h1",
-     "komma",
-     "denkt",
-     "Tik een kop aan. Dan klimt dat dier op de paal."
-    ],
-    [
-     "a2_lijn_bal_h2",
-     "komma",
-     "neutraal",
-     "Tik dan op het blikje. De zin gaat op reis."
-    ],
-    [
-     "a2_lijn_bal_h3",
-     "komma",
-     "blij",
-     "Kijk, ik zet Flap op de paal."
-    ]
-   ],
-   "in": {
-    "achter": "boomhut",
-    "luistert": "tjilp",
-    "palen": 1,
-    "dieren": [
-     "flap",
-     "olifant",
-     "dommel",
-     "roest"
-    ],
-    "na": 2,
-    "zinnen": [
-     {
-      "id": "a2_lijn_bal",
-      "rij": [
-       "kop",
-       "ding",
-       "staart"
-      ],
-      "kop": "Gooi",
-      "ding": "de bal",
-      "staart": [
-       "naar beneden"
-      ]
-     }
-    ],
-    "begin": [
-     [
-      "a2_lijn_bal_b1",
-      "tjilp",
-      "blij",
-      "Ik zit boven met de bal. Jij praat in het blikje."
-     ],
-     [
-      "a2_lijn_bal_b2",
-      "tjilp",
-      "neutraal",
-      "Zeg wat ik doen moet. Ik doe wat ik hoor. Ja ja."
-     ]
-    ],
-    "leeg": {
-     "valt": "beneden",
-     "hoort": "Gooi de bal naar…",
-     "toon": "wacht",
-     "zeg": [
-      [
-       "a2_lijn_bal_leeg",
-       "tjilp",
-       "denkt",
-       "Naar wie? Naar wat? Er viel een woord af."
-      ],
-      [
-       "a2_lijn_bal_l2",
-       "komma",
-       "neutraal",
-       "De paal is leeg. Daar viel het woord."
-      ],
-      [
-       "a2_lijn_bal_l3",
-       "komma",
-       "blij",
-       "Zet er een dier op. Dan valt er niets."
-      ]
-     ]
-    },
-    "doet": [
-     {
-      "als": [
-       "stok"
-      ],
-      "toon": "stok",
-      "zeg": [
-       [
-        "a2_lijn_bal_stok",
-        "tjilp",
-        "blij",
-        "Een stok? Ja ja. Daar gaat hij!"
-       ]
-      ]
-     },
-     {
-      "als": [
-       "liever"
-      ],
-      "toon": "houdt",
-      "zeg": [
-       [
-        "a2_lijn_bal_niet",
-        "tjilp",
-        "neutraal",
-        "Ja ja. Liever niet, dus."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "maan"
-      ],
-      "toon": "maan",
-      "onthoud": "maan",
-      "zeg": [
-       [
-        "a2_lijn_bal_maan",
-        "tjilp",
-        "schrik",
-        "Naar beneden en naar de maan? Eerst de maan dan."
-       ],
-       [
-        "a2_lijn_bal_m2",
-        "komma",
-        "sip",
-        "De bal is bij de maan. Mijn kaas nog niet."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "kort"
-      ],
-      "toon": "omhoog",
-      "zeg": [
-       [
-        "a2_lijn_bal_op",
-        "tjilp",
-        "lacht",
-        "Gooi de bal. Waarheen? Dan maar omhoog. Au."
-       ]
-      ]
-     }
-    ],
-    "slot": [
-     [
-      "a2_lijn_bal_s1",
-      "tjilp",
-      "blij",
-      "Jij kan het! Elk dier maakt er iets van."
-     ]
-    ]
-   },
-   "uit": {
-    "goed": [
-     [
-      "zet",
-      "lijn_geleerd"
-     ],
-     [
-      "geef",
-      "blikje"
-     ]
-    ],
-    "maan": [
-     [
-      "zet",
-      "lijn_geleerd"
-     ],
-     [
-      "geef",
-      "blikje"
-     ],
-     [
-      "zet",
-      "bal_maan"
-     ]
-    ]
-   }
-  },
-  "lijn_terug": {
-   "vorm": "praatlijn",
-   "vrij": false,
-   "hints": [
-    [
-     "a2_lijn_hint_1",
-     "komma",
-     "denkt",
-     "Soes dut in bij het eind. Kunnen wij daar iets mee?"
-    ],
-    [
-     "a2_lijn_hint_2",
-     "komma",
-     "neutraal",
-     "Ebbe plakt er iets achter. Soes laat het eind vallen."
-    ],
-    [
-     "a2_lijn_hint_3",
-     "komma",
-     "blij",
-     "Eerst Ebbe, dan Soes. Kijk, ik zet ze neer."
-    ]
-   ],
-   "in": {
-    "achter": "perron",
-    "luistert": "das",
-    "palen": 2,
-    "dieren": [
-     "flap",
-     "knol",
-     "olifant",
-     "dons",
-     "dommel"
-    ],
-    "zinnen": [
-     {
-      "id": "a2_lijn_terug",
-      "rij": [
-       "kop",
-       "ding",
-       "tal",
-       "staart"
-      ],
-      "kop": "Rijd",
-      "ding": "de trein",
-      "tal": "een stukje",
-      "meer": "twee stukjes",
-      "staart": [
-       "terug"
-      ]
-     }
-    ],
-    "begin": [
-     [
-      "a2_lijn_p_b1",
-      "komma",
-      "neutraal",
-      "Rem hoort alleen de lijn. Er staan twee palen."
-     ],
-     [
-      "a2_lijn_p_b2",
-      "komma",
-      "neutraal",
-      "Een lege paal laat een woord vallen. Zet ze allebei vol."
-     ]
-    ],
-    "leeg": {
-     "zeg": [
-      [
-       "a2_lijn_p_leeg",
-       "komma",
-       "neutraal",
-       "Er is nog een paal leeg. Daar valt een woord."
-      ]
-     ]
-    },
-    "vooraf": [
-     {
-      "als": [
-       "kuiken"
-      ],
-      "toon": "kuiken",
-      "roep": [
-       "a2_lijn_kuiken",
-       "Kuiken? Bedoel je mij?"
-      ]
-     }
-    ],
-    "doet": [
-     {
-      "als": [
-       "echt"
-      ],
-      "uit": "goed",
-      "toon": "terug_1",
-      "zeg": [
-       [
-        "a2_lijn_terug_goed",
-        "das",
-        "blij",
-        "Een stukje terug. Dat hoorde ik goed."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "liever"
-      ],
-      "toon": "niets",
-      "zeg": [
-       [
-        "a2_lijn_niets",
-        "das",
-        "neutraal",
-        "Liever niet? Dan blijf ik staan. Heel netjes."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "stok",
-       "!kort"
-      ],
-      "toon": "stok_terug",
-      "zeg": [
-       [
-        "a2_lijn_terug_stok",
-        "das",
-        "neutraal",
-        "Een stok rijdt zwaar. Maar ik rijd hem. Achteruit."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "stok"
-      ],
-      "toon": "stok_vooruit",
-      "zeg": [
-       [
-        "a2_lijn_terug_stok2",
-        "das",
-        "neutraal",
-        "Een stok, een stukje. Vooruit dan maar. Hop."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "kort"
-      ],
-      "toon": "bots",
-      "zeg": [
-       [
-        "a2_lijn_terug_bots",
-        "das",
-        "schrik",
-        "Welke kant op? Vooruit dan. Bonk. O."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "meer"
-      ],
-      "toon": "tunnel",
-      "zeg": [
-       [
-        "a2_lijn_terug_tunnel",
-        "das",
-        "neutraal",
-        "Twee stukjes terug. Hier is het donker. Hallo?"
-       ]
-      ]
-     },
-     {
-      "toon": "niets",
-      "zeg": [
-       [
-        "a2_lijn_rest",
-        "das",
-        "denkt",
-        "Dat was geen hele zin. Ik blijf staan."
-       ]
-      ]
-     }
-    ],
-    "wissel": [
-     [
-      "a2_lijn_p_w1",
-      "komma",
-      "denkt",
-      "Elk dier zegt het op zijn manier. Wissel eens."
-     ]
-    ]
-   },
-   "uit": {
-    "goed": [
-     [
-      "zet",
-      "trein_goed"
-     ],
-     [
-      "ga",
-      "station",
-      "speler"
-     ],
-     [
-      "gesprek",
-      "boom"
-     ]
-    ]
-   }
-  },
-  "lijn_lamp": {
-   "vorm": "praatlijn",
-   "vrij": false,
-   "hints": [
-    [
-     "a2_lijn_hint_1",
-     "komma",
-     "denkt",
-     "Soes dut in bij het eind. Kunnen wij daar iets mee?"
-    ],
-    [
-     "a2_lijn_hint_2",
-     "komma",
-     "neutraal",
-     "Ebbe plakt er iets achter. Soes laat het eind vallen."
-    ],
-    [
-     "a2_lijn_hint_3",
-     "komma",
-     "blij",
-     "Eerst Ebbe, dan Soes. Kijk, ik zet ze neer."
-    ]
-   ],
-   "in": {
-    "achter": "perron",
-    "luistert": "das",
-    "palen": 2,
-    "dieren": [
-     "flap",
-     "knol",
-     "olifant",
-     "dons",
-     "dommel"
-    ],
-    "zinnen": [
-     {
-      "id": "a2_lijn_lamp",
-      "rij": [
-       "kop",
-       "tal",
-       "ding",
-       "staart"
-      ],
-      "kop": "Doe",
-      "tal": "één lamp",
-      "meer": "twee lampen",
-      "ding": "van de trein",
-      "stok": "van een stok",
-      "staart": [
-       "aan"
-      ]
-     }
-    ],
-    "begin": [
-     [
-      "a2_lijn_p_b1",
-      "komma",
-      "neutraal",
-      "Rem hoort alleen de lijn. Er staan twee palen."
-     ],
-     [
-      "a2_lijn_p_b2",
-      "komma",
-      "neutraal",
-      "Een lege paal laat een woord vallen. Zet ze allebei vol."
-     ]
-    ],
-    "leeg": {
-     "zeg": [
-      [
-       "a2_lijn_p_leeg",
-       "komma",
-       "neutraal",
-       "Er is nog een paal leeg. Daar valt een woord."
-      ]
-     ]
-    },
-    "vooraf": [
-     {
-      "als": [
-       "kuiken"
-      ],
-      "toon": "kuiken",
-      "roep": [
-       "a2_lijn_kuiken",
-       "Kuiken? Bedoel je mij?"
-      ]
-     }
-    ],
-    "doet": [
-     {
-      "als": [
-       "echt"
-      ],
-      "uit": "goed",
-      "toon": "lamp_1",
-      "zeg": [
-       [
-        "a2_lijn_lamp_goed",
-        "das",
-        "blij",
-        "Eén lamp aan. Zo. Nu zie je de boom."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "liever"
-      ],
-      "toon": "niets",
-      "zeg": [
-       [
-        "a2_lijn_niets",
-        "das",
-        "neutraal",
-        "Liever niet? Dan blijf ik staan. Heel netjes."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "stok",
-       "!kort"
-      ],
-      "toon": "stoklamp",
-      "zeg": [
-       [
-        "a2_lijn_lamp_stok",
-        "das",
-        "neutraal",
-        "Een stok heeft geen lamp. Dat los ik op met touw."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "stok"
-      ],
-      "toon": "stok_kaal",
-      "zeg": [
-       [
-        "a2_lijn_lamp_stok2",
-        "das",
-        "denkt",
-        "Een lamp van een stok? Die zit er niet aan. Klaar."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "kort"
-      ],
-      "toon": "eraf",
-      "zeg": [
-       [
-        "a2_lijn_lamp_eraf",
-        "das",
-        "neutraal",
-        "Van de trein af? Goed. Ik schroef wel even."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "meer"
-      ],
-      "toon": "fel",
-      "zeg": [
-       [
-        "a2_lijn_lamp_fel",
-        "das",
-        "schrik",
-        "Twee lampen aan. Dat is wel veel licht."
-       ]
-      ]
-     },
-     {
-      "toon": "niets",
-      "zeg": [
-       [
-        "a2_lijn_rest",
-        "das",
-        "denkt",
-        "Dat was geen hele zin. Ik blijf staan."
-       ]
-      ]
-     }
-    ],
-    "wissel": [
-     [
-      "a2_lijn_p_w1",
-      "komma",
-      "denkt",
-      "Elk dier zegt het op zijn manier. Wissel eens."
-     ]
-    ]
-   },
-   "uit": {
-    "goed": [
-     [
-      "zet",
-      "trein_goed"
-     ],
-     [
-      "ga",
-      "station",
-      "speler"
-     ],
-     [
-      "gesprek",
-      "boom"
-     ]
-    ]
-   }
-  },
-  "lijn_vrij": {
-   "vorm": "praatlijn",
-   "vrij": true,
-   "uit": {},
-   "in": {
-    "achter": "boomhut",
-    "luistert": "tjilp",
-    "palen": 1,
-    "dieren": [
-     "flap",
-     "bol",
-     "knol",
-     "roest",
-     "olifant",
-     "dons",
-     "dommel"
-    ],
-    "kies": 3,
-    "zinnen": [
-     {
-      "id": "a2_lijn_bal",
-      "kop": "Gooi",
-      "ding": "de bal",
-      "staart": [
-       "naar beneden"
-      ]
-     },
-     {
-      "id": "a2_lijn_vlag",
-      "kop": "Hang",
-      "ding": "de vlag",
-      "staart": [
-       "aan de tak"
-      ]
-     },
-     {
-      "id": "a2_lijn_hoed",
-      "kop": "Zet",
-      "ding": "je hoed",
-      "staart": [
-       "even af"
-      ]
-     },
-     {
-      "id": "a2_lijn_veren",
-      "kop": "Tel",
-      "ding": "de veren",
-      "tal": "één keer",
-      "meer": "twee keer",
-      "staart": []
-     },
-     {
-      "id": "a2_lijn_lied",
-      "kop": "Fluit",
-      "ding": "een lied",
-      "staart": [
-       "voor de uil"
-      ]
-     },
-     {
-      "id": "a2_lijn_mand",
-      "kop": "Trek",
-      "ding": "de mand",
-      "tal": "twee keer",
-      "meer": "drie keer",
-      "staart": [
-       "omhoog"
-      ]
-     },
-     {
-      "id": "a2_lijn_molen",
-      "kop": "Draai",
-      "ding": "het molentje",
-      "staart": [
-       "heel hard rond"
-      ]
-     },
-     {
-      "id": "a2_lijn_touw",
-      "kop": "Geef",
-      "ding": "het touw",
-      "staart": [
-       "aan je buur"
-      ]
-     },
-     {
-      "id": "a2_lijn_wuif",
-      "kop": "Wuif met",
-      "ding": "je vleugel",
-      "staart": [
-       "naar het dal"
-      ]
-     },
-     {
-      "id": "a2_lijn_naam",
-      "kop": "Roep",
-      "ding": "je naam",
-      "staart": [
-       "over het bos"
-      ]
-     },
-     {
-      "id": "a2_lijn_stamp",
-      "kop": "Stamp met",
-      "ding": "je poot",
-      "staart": [
-       "op de plank"
-      ]
-     },
-     {
-      "id": "a2_lijn_zee",
-      "kop": "Kijk door",
-      "ding": "de kijker",
-      "staart": [
-       "naar de zee"
-      ]
-     }
-    ],
-    "leeg": {
-     "zeg": [
-      [
-       "a2_lijn_bal_l3",
-       "komma",
-       "blij",
-       "Zet er een dier op. Dan valt er niets."
-      ]
-     ]
-    },
-    "doet": [
-     {
-      "als": [
-       "stok"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_stok",
-        "tjilp",
-        "denkt",
-        "Een stok? Wij hebben hier alleen takken."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "lekker"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_lekker",
-        "tjilp",
-        "blij",
-        "Met een koek? Ja ja. Die eet ik daarna op."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "meer"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_meer",
-        "tjilp",
-        "neutraal",
-        "Vaker? Ja ja. Ik tel wel mee. Bijna."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "maan"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_maan",
-        "tjilp",
-        "schrik",
-        "Tot aan de maan? Dat is ver. Ik begin alvast."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "liever"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_liever",
-        "tjilp",
-        "neutraal",
-        "Liever niet? Dan doe ik niets. Heel knap."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "kuiken"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_kuiken",
-        "tjilp",
-        "schrik",
-        "Kuiken? Ik ben de baas! Maar goed, ik doe het."
-       ]
-      ]
-     },
-     {
-      "als": [
-       "kort"
-      ],
-      "toon": "doet",
-      "zeg": [
-       [
-        "a2_lijn_vrij_kort",
-        "tjilp",
-        "lacht",
-        "En toen? De zin is op. Dan gok ik maar."
-       ]
-      ]
-     },
-     {
-      "toon": "doet"
-     }
-    ]
-   }
-  }
- },
  "gesprekjes": [
   {
    "id": "hoedstoel",

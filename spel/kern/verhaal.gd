@@ -59,6 +59,7 @@ var _kleed := ""                   ## net gekregen kleding: het plaatje komt bij
 var _golft := false                ## er loopt net een nieuwe kleur over het toneel
 var _kaart_was := ""                ## de kleur van voor die golf: de kaart laat hem de eerste keer ook nog over het dal lopen
 var _speelt := false               ## er loopt een speelvorm
+var _terug := false                ## net weggegaan uit een spelletje: het gesprek gaat verder met dezelfde kaartjes
 
 func _enter_tree() -> void:
 	nu = self
@@ -395,7 +396,7 @@ func _voer(gevolgen: Array) -> bool:
 			"wacht":
 				if not await _spreek(): return false
 				await _wacht(float(g[1]))
-			"speel": if not await _speel(str(g[1])): return false
+			"speel": if not await _spreek(true) or not await _speel(str(g[1])): return false
 			"rust": if not await _rustpunt(gevolgen.slice(i + 1)): return false
 			"foto": await _foto(int(g[1]), str(g[2]) if g.size() > 2 else "")
 			"blad": await _open(str(g[1]), g[2] if g.size() > 2 else {})
@@ -463,10 +464,18 @@ func _na_lezen() -> void:
 ## Een speelvorm (kern/speelvorm.gd). Pas als hij uit is telt zijn uitkomst; wat het kind al deed wordt bewaard. false = weggegaan.
 func _speel(id: String) -> bool:
 	var d := afl.spel(id)
+	var los := Oefening.is_spelletje(d.get("vorm", ""))     # ook los te spelen: dan zegt los.json wat het verhaal niet zegt
+	if los:
+		_terug = true
+		if not await Oefening.haal(d["vorm"], d["in"]): return false
 	if d.is_empty() or not Hoofd.bestaat(d["vorm"]):
 		push_error("Verhaal: speelvorm %s is er niet" % id)
 		return false
 	var was: Dictionary = Staat.verhaal["spel"] if Staat.verhaal.get("spel") is Dictionary and Staat.verhaal["spel"].get("id") == id else {}
+	if los:
+		d["hints"] = d["hints"] if not d["hints"].is_empty() else Oefening.hints(d["vorm"], d["in"])
+		d["in"] = Oefening.invoer(d["vorm"], d["in"] if d["vrij"] else d["in"].merged({"zaad": Staat.verhaal.get("zaad", 0)}))
+		PratendPortret.figuren = PratendPortret.figuren.merged(Oefening.GASTEN)
 	var w := _wereld()
 	var g := {"id": id, "in": d["in"], "stand": was.get("stand", {}), "hint": int(was.get("hint", 0)), "hints": d["hints"], "vrij": d["vrij"], "wereld": w,
 		"speler": Staat.verhaal.get("speler", "hond") + "@speler", "maatje": _plaat_van(_maatje)}
@@ -488,9 +497,13 @@ func _speel(id: String) -> bool:
 		w.show()
 		w.process_mode = Node.PROCESS_MODE_INHERIT
 	if paneel != null and is_instance_valid(paneel): paneel.show()
-	for v: String in u.get("gevonden", []): Staat.vondst(v)
+	Oefening.tel(u.get("gevonden", []))
 	for f: String in u.get("draagt", {}): afl.houdt(f, u["draagt"][f], d["draagt"])
 	if u.get("weg", false): return bool(d["vrij"])
+	_terug = false
+	if los:
+		var stuk := await Oefening.uit(d["vorm"], d["in"])
+		if stuk != "": _kleed = stuk                         # daarna staat de knop van de kast er even
 	if d["vrij"]: return true
 	var over := Staat.verhaal.duplicate()
 	over.erase("spel")
@@ -569,11 +582,12 @@ func _teken_nacht(doek: ColorRect) -> void:
 		doek.draw_rect(Rect2((m + v) * p, Vector2(p, p)), Color(Color("ffeeb0") if v.length() < 11.2 else Color("e9c98a"), a))
 	for w: Array in [[-10.0, 11.0, 17.0, 2.0], [-6.0, 9.0, 11.0, 2.0], [-14.0, 13.0, 26.0, 2.0]]: doek.draw_rect(Rect2((m + Vector2(w[0], w[1])) * p, Vector2(w[2], w[3]) * p), Color(Color("7a6ea6"), a * 0.9))
 
-## Een blad van de dingen in de wagon: de spiegel (kleerkast) en het plakboek.
+## Een blad van de dingen in de wagon: de spiegel (kleerkast), het plakboek en de speelkist.
 func _open(naam: String, g: Dictionary) -> void:
 	if naam == "kleerkast": await _open_kast(g)
 	elif naam == "plakboek" and g.get("waai", false): await Voorbij.fotos()
 	elif naam == "plakboek": await _blad("boekje", g.merged({"blad": "jaar"}))
+	elif naam == "spelletjes": await _blad("spelletjes", {})
 	else: push_error("Verhaal: het blad %s ken ik niet" % naam)
 
 func _open_kast(g: Dictionary) -> void:
@@ -777,7 +791,12 @@ func _knoop(gesprek: String, knoop: String) -> String:
 		_nieuws("kaartje", "%s.%s.%s" % [gesprek, knoop, kaarten[i]["id"]])
 		var c := afl.kies(gesprek, knoop, kaarten[i]["id"])
 		_rij.append_array(_zinnen(c["zeg"]))
-		if not await _voer(c["dan"]): return ""
+		_terug = false
+		if not await _voer(c["dan"]):
+			if _terug and _wereld() != null:                    # het kruisje van een spelletje: alsof dit kaartje niet gekozen is
+				afl.toch_niet(gesprek, knoop, kaarten[i]["id"])
+				continue
+			return ""
 		if str(c.get("naar", "")) != "": return str(c["naar"])
 	return ""
 

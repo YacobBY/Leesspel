@@ -79,11 +79,16 @@ func _ready() -> void:
 	print("[proef] spel staat versie=%s ms=%d" % [ProjectSettings.get_setting("application/config/version"), Time.get_ticks_msec()])
 	_alvast = load("res://schermen/wereld/wereld.tscn")
 	Brug.stuur("staat")          # de pagina haalt haar wachtvel weg
-	Pakket.zorg(["taal"], Callable(), true)      # de dierentaal, een miljoen bytes: tot die er is klinken de dieren niet
+	_haal_rustig()
 	Oor.laad()                   # pas nu: anders delen Godot en het model de lijn
 	Pakket.vraag_kas()
 	Stemmen.haal()
 	_alvast_open(str(Staat.verhaal.get("aflevering", "")))
+
+## Op de achtergrond: eerst de dierentaal, een miljoen bytes (tot die er is klinken de dieren niet), en dan de losse spelletjes, zodat ze er ook zonder internet zijn.
+func _haal_rustig() -> void:
+	await Pakket.zorg(["taal"], Callable(), true)
+	Pakket.zorg([Oefening.PAKKET], Callable(), true)
 
 func _exit_tree() -> void:
 	if nu == self:
@@ -308,7 +313,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			randen_veranderd.emit()
 		"ga", "open":
 			if not OS.is_debug_build(): return
-			await Pakket.zorg(["kaal"])                     # de dieren zonder pak zitten niet in het spel; een proef vraagt er wel om
+			await Pakket.zorg(["kaal", Oefening.PAKKET])    # de dieren zonder pak zitten niet in het spel; een proef vraagt er wel om
 			if soort == "ga": ga(str(b.get("naam")), b.get("gegevens", {}))
 			else: leg_op(str(b.get("naam")), b.get("gegevens", {}))
 		"doe": if OS.is_debug_build() and verhaal != null: verhaal.call("doe", b.get("gevolgen", []))      # alsof het verhaal dit laat gebeuren

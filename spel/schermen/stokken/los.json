@@ -1,0 +1,16 @@
+[
+	{"id": "stokken", "vorm": "stokken", "naam": "De stokken van Flap", "regel": "Breng de post naar het goede hol.", "kop": "hond@postbode",
+		"in": {"kies": 3,
+			"begin": [
+				["sp_stokken_begin", "flap", "blij", "Post, post! En stokken! Wat een dag!"],
+				["sp_stokken_brief", "flap", "", "Deze brief moet naar een hol. Het getal staat erop."],
+				["sp_stokken_uitleg", "flap", "", "Een grote stok is tien deuren ver. Een kleine is één deur."]],
+			"weer": [["sp_stokken_weer", "flap", "blij", "Post, post! En ik heb mijn stokken nog!"]],
+			"slot": [["sp_stokken_slot", "flap", "blij", "Alle post is weg! En ik heb nog zes stokken!"]]},
+		"hints": [
+			["sp_stokken_h1", "komma", "denkt", "Kijk eens naar het getal op de brief."],
+			["sp_stokken_h2", "komma", "", "Kijk nu eens naar de streep onder de deuren."],
+			["sp_stokken_h3", "komma", "blij", "Ik leg de grote stokken klaar. Jij de rest."]],
+		"cadeau": {"kleed": "sproeten", "zeg": ["sp_stokken_cadeau", "flap", "lacht", "Je zit vol spetters! Dat komt van het rennen. Mooi!"]},
+		"na": "", "pakketten": []}
+]

@@ -852,6 +852,14 @@ window.LIJST = {
   "wind_ligt": [
    "natuur",
    1
+  ],
+  "hinnik": [
+   "dier",
+   1
+  ],
+  "juich": [
+   "grap",
+   1
   ]
  },
  "luidheid": {
@@ -2727,6 +2735,20 @@ window.LIJST = {
    "de wind gaat liggen: een lange vlaag die uitademt, de wieken kraken en staan stil, en ver weg zakt een vlieger in het koren",
    [
     "wind_ligt"
+   ]
+  ],
+  "hinnik": [
+   "dier",
+   "het paard hinnikt van plezier: hoog, trillend, en dan omlaag",
+   [
+    "hinnik"
+   ]
+  ],
+  "juich": [
+   "grap",
+   "een klein publiek van vogels en kikkers juicht",
+   [
+    "juich"
    ]
   ],
   "sfeer/bos": [

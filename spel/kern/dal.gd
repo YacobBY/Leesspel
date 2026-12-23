@@ -17,7 +17,7 @@ const NOTEN_LANG := 5
 static var dwing := {}                                   ## ?dal=kleur:roze,wagon:stille_sok (alleen in een proef)
 static var _lijst := {}
 
-## Alles uit dal.json: "waarden", "erbij", "bladen", "regels", "stenen", "letters", "laatste", "kleedpraat".
+## Alles uit dal.json: "waarden", "erbij", "bladen", "regels", "stenen", "letters", "laatste", "kleedpraat", "dingen" (wat een tik op iets dat blijft doet: van aflevering `van` af, behalve waar een aflevering het zelf zegt).
 static func lijst() -> Dictionary:
 	if _lijst.is_empty():
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PAD)) if FileAccess.file_exists(PAD) else null

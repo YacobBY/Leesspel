@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## Het verhaal komt van internet: Komma pakt intussen de tas in, en de blokjes lopen vol. Duurt het lang, dan komt `terug` erbij; lukt het niet, dan staan er twee knoppen.
-##   begin({"pakketten": ["p-dal", ...]})   klaar({"goed": bool})        met "vol": true alleen de zin dat het toestel vol is
+##   begin({"pakketten": ["p-dal", ...]})   klaar({"goed": bool})        "mis": wat Komma zegt als het niet lukt; met "vol": true alleen de zin dat het toestel vol is
 ## Ligt alles al op het toestel, dan is het klaar voor er iets te zien is. Knoppen: nogeens, terug.
 
 const Dier := preload("res://schermen/wereld/dier.gd")
@@ -24,9 +24,11 @@ var _s := 0.0
 var _haalt_s := 0.0
 var _nr := -1
 var _bezig := false
+var _mis_zin := MIS
 
 func begin(g: Dictionary) -> void:
 	_namen = g.get("pakketten", [])
+	_mis_zin = str(g.get("mis", MIS))
 	_toneel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_toneel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toneel.hide()
@@ -98,7 +100,7 @@ func _haal() -> void:
 	if not is_inside_tree() or not _bezig: return
 	_bezig = false
 	if goed: klaar.emit({"goed": true})
-	else: _mis(MIS)
+	else: _mis(_mis_zin)
 
 func _mis(zin: String) -> void:
 	_toneel.show()

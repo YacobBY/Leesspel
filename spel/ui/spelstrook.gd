@@ -171,15 +171,26 @@ func _open(g: Dictionary) -> Dictionary:
 	for k: Control in [_hintvak, _weg, _hint]: move_child(k, -1)
 	var b := _blad
 	b.begin(g)
+	var eerste := [0]                                       # toen het eerste woord klonk: nadenken telt niet mee als lezen
 	if b.ronde != null:
-		b.ronde.woord.connect(func(z: int, n: int, ja: bool) -> void: woord.emit(z, n, ja))
+		b.ronde.woord.connect(func(z: int, n: int, ja: bool) -> void:
+			if eerste[0] == 0: eerste[0] = Time.get_ticks_msec()
+			woord.emit(z, n, ja))
 		b.ronde.regel.connect(func(n: int) -> void: regel.emit(n))
 	var u: Dictionary = await b.klaar
 	_blad = null
 	b.hide()
 	b.queue_free()
-	if b.ronde != null: u["hard"] = b.ronde.hard
+	if b.ronde != null:
+		u["hard"] = b.ronde.hard
+		if str(u.get("hoe", "")) != "": _tel(u, g, (Time.get_ticks_msec() - eerste[0]) / 1000.0 + 0.5 if eerste[0] > 0 else 0.0)
 	return u
+
+## Wat het kind hier las hoort bij "Wat er gelezen is" (Voor grote mensen), net als in een gesprek.
+static func _tel(u: Dictionary, g: Dictionary, s: float) -> void:
+	var teksten: Array = g["kies"].map(func(k: Dictionary) -> String: return k["zin"][1])
+	if not g["samen"]: teksten = [teksten[u["keuze"]]]
+	for t: String in teksten: Staat.tel_zin(str(u["hoe"]), t.split(" ").size(), clampf(s / teksten.size(), 0.0, 60.0))
 
 func _process(delta: float) -> void:
 	_tijd += delta

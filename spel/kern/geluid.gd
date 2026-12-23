@@ -11,6 +11,7 @@ extends Node
 ##   Geluid.stem("woord/vlieger")     # de hulp bij een woord: het enige dat je verstaat; false = daar is geen opname van
 ##   Geluid.dier("komma", "blij", 5)  # dierentaal bij een tekst zonder id: een figuur, "speler" of een dier ("gans")
 ##   Geluid.wijsje(6, "bos")          # het molentje: een paar zachte klokjes in de toonsoort van het gebied
+##   Geluid.toon("tinkel", 7, -14.0)  # een geluid zeven halve tonen hoger
 ##   Geluid.eigen("lhmhl", "put")     # het wijsje van het kind (aflevering 5)
 ##   Geluid.erbij("p-afl2")           # een pakket is open: zijn geluid doet mee
 ##   Geluid.zwijg()                   # de stem houdt op
@@ -298,6 +299,10 @@ func wijsje(noten: int, gebied := "") -> void:
 	var t := Time.get_ticks_msec()
 	var n := clampi(noten, 1, LOOPJE.size())
 	for i in n: _rij.append([t + 210 * i, "tinkel", pow(2.0, trap[LOOPJE[LOOPJE.size() - n + i]] / 12.0), WIJSJE_DB])
+
+## Een geluid op een eigen hoogte, in halve tonen: het tekenvlak klimt zo met de vinger mee.
+func toon(naam: String, halve: int, db := WIJSJE_DB) -> void:
+	if not _gedempt and staat_aan("muziek"): _klink(_geluid(naam), db, pow(2.0, halve / 12.0))
 
 func _speel_rij(ms: int) -> void:
 	if _gedempt: return                      # wie net na het luisteren iets vroeg hoort het zo; wat te oud is valt weg

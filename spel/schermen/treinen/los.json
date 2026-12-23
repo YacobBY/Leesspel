@@ -1,0 +1,4 @@
+[{"id": "treinen", "vorm": "treinen", "naam": "De treinen van Rem", "regel": "Roep elke trein op tijd.", "kop": "das", "in": {"kies": 3},
+  "hints": [["sp_treinen_h1", "komma", "denkt", "Kijk eens naar de kleine wijzer."], ["sp_treinen_h2", "komma", "neutraal", "Kijk nu eens waar de grote wijzer staat."],
+    ["sp_treinen_h3", "komma", "blij", "Ik hang het eerste stuk op. Jij het tweede."]],
+  "cadeau": {"kleed": "slaapmuts", "zeg": ["sp_treinen_cadeau", "das", "blij", "Die lag nog in de trein. Er zit een droom in."]}, "na": "aflevering2", "pakketten": []}]

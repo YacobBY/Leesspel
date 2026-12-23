@@ -1,0 +1,10 @@
+[{"id": "slakken", "vorm": "race", "naam": "De race van de slakken", "regel": "Juich voor de traagste race.", "kop": "race:haast/kruip0", "in": {"loop": "slak"},
+  "hints": [["sp_race_h1", "komma", "denkt", "Kijk eens goed wat er op de weg ligt."],
+    ["sp_race_h2", "komma", "neutraal", "Lees elk kaartje nog eens. Kijk dan weer naar de weg."],
+    ["sp_race_h3", "komma", "blij", "Ik zou dit kaartje nemen. Kijk, het gloeit."]],
+  "cadeau": {"kleed": "opwinder", "zeg": ["sp_race_slak_cadeau", "komma", "neutraal", "Een sleutel voor op je rug. Zo ga jij ook harder."]}, "na": "", "pakketten": []},
+{"id": "draf", "vorm": "race", "naam": "Rennen met Draf", "regel": "Juich voor het snelste paard.", "kop": "race:draf/kop", "in": {"loop": "paard"},
+  "hints": [["sp_race_h1", "komma", "denkt", "Kijk eens goed wat er op de weg ligt."],
+    ["sp_race_h2", "komma", "neutraal", "Lees elk kaartje nog eens. Kijk dan weer naar de weg."],
+    ["sp_race_h3", "komma", "blij", "Ik zou dit kaartje nemen. Kijk, het gloeit."]],
+  "cadeau": {"kleed": "slinger", "zeg": ["sp_race_paard_cadeau", "draf", "blij", "Voor jou. Wie juicht, wint ook."]}, "na": "aflevering1", "pakketten": []}]

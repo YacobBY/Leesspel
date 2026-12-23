@@ -58,6 +58,10 @@ FIGUUR = {
     # aflevering 6: Stoer wakker, dezelfde stem als het slapende kleintje maar vlot en stellig; en Stoer onder de lampenkap: gedempt en lager
     'mol@wakker': dict(groep='mol', hz=585, k=0.09, l=0.33, tempo=1.1, wijd=1.25, onder=280, dof=4200, eigen=10, slot='helm', ruim=1.2, pak='afl6'),
     'mol@lamp':  dict(groep='mol', hz=465, k=0.08, l=0.33, tempo=0.95, wijd=0.8, onder=260, dof=1300, eigen=5, slot='helm', ruim=1.2, pak='afl6'),
+    # de losse spelletjes: Haast, een hoog zuigend piepje dat eindeloos duurt; Vlug, lager en nog trager; Draf, een vos die trilt als een hinnik, en na elke zin blaast hij door zijn neus
+    'haast':     dict(groep='muis', hz=1010, k=0.20, l=0.42, tempo=0.62, wijd=1.35, onder=380, dof=3200, ruim=1.3, pak='spelletjes'),
+    'vlug':      dict(groep='kitten', hz=430, k=0.22, l=0.52, tempo=0.72, wijd=0.7, onder=150, dof=1900, weinig=True, eigen=9, ruim=1.4, pak='spelletjes'),
+    'draf':      dict(groep='vos', hz=610, k=0.16, l=0.62, tempo=1.05, wijd=1.5, onder=200, dof=3400, brom=0.5, slot='puf', ruim=1.1, pak='spelletjes'),
     'speler_hond':   dict(groep='puppy', hz=900, k=0.15, l=0.40, tempo=1.1, wijd=1.1, onder=300, dof=5000),
     'speler_poes':   dict(groep='kitten', hz=740, k=0.22, l=0.60, tempo=1.0, wijd=1.0, onder=300, dof=3000, weinig=True, eigen=7),
     'speler_konijn': dict(groep='konijn', hz=1000, k=0.14, l=0.25, tempo=1.05, wijd=1.2, onder=350),
@@ -82,8 +86,12 @@ AANTAL['piep'] = {'neutraal': (1, 2, 2), 'blij': (1, 2, 1), 'vraag': (0, 1, 0), 
 AANTAL['poes@imker'] = {'neutraal': (1, 2, 2), 'blij': (0, 1, 1), 'sip': (0, 1, 0)}
 AANTAL['mol@wakker'] = {'neutraal': (3, 4, 4), 'blij': (2, 2, 2), 'vraag': (0, 1, 1), 'sip': (1, 2, 1), 'schrik': (1, 1, 0), 'denkt': (0, 1, 1), 'lacht': (0, 1, 0)}
 AANTAL['mol@lamp'] = {'neutraal': (4, 1, 2), 'schrik': (1, 1, 0)}          # hij zegt bijna altijd een woord
+AANTAL['haast'] = {'neutraal': (1, 2, 3), 'blij': (1, 1, 3)}
+AANTAL['vlug'] = {'neutraal': (1, 1, 2), 'blij': (0, 1, 2)}
+AANTAL['draf'] = {'neutraal': (1, 2, 3), 'blij': (1, 2, 3)}
 # andere namen voor dezelfde figuur, in `dier` van het pakket
-OOK = {'dal': {'kluit': 'konijn@schatzoeker', 'schaap@dot': 'dot', 'molenaar': 'poes@molenaar', 'uil': 'uil@sterrenkijker', 'tuur': 'uil@sterrenkijker', 'kleintje': 'mol', 'kikker': 'boem'}, 'afl2': {'rem': 'das'}, 'afl5': {'imker': 'poes@imker'}}
+OOK = {'dal': {'kluit': 'konijn@schatzoeker', 'schaap@dot': 'dot', 'molenaar': 'poes@molenaar', 'uil': 'uil@sterrenkijker', 'tuur': 'uil@sterrenkijker', 'kleintje': 'mol', 'kikker': 'boem'}, 'afl2': {'rem': 'das'}, 'afl5': {'imker': 'poes@imker'},
+       'spelletjes': {'das': 'beer', 'buur': 'knol', 'mier': 'schildpad', 'beestje': 'speler_poes', 'slaper': 'dommel', 'strandgast': 'roest'}}      # Rem heeft zijn eigen stem zodra aflevering 2 open is
 HEET = {'mol@wakker': 'mol'}          # onder die naam zoekt het spel hem in zijn pakket; dat gaat voor op de slapende mol van `dal`
 for f in FIGUUR:
     if f.startswith('speler_'): AANTAL[f] = {'neutraal': (1, 2, 2), 'blij': (1, 2, 2), 'vraag': (0, 1, 1), 'schrik': (1, 0, 0)}

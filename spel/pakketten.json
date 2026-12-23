@@ -3,6 +3,7 @@
  "pakketten": {
   "taal": ["geluid/taal.bin"],
   "woorden-aflevering1": ["verhaal/aflevering1/stemmen/*"],
+  "p-spelletjes": ["schermen/{letterbord,wolken,mutsen,stokken,treinen,race}/*.{gd,tscn}", "schermen/race/zinnen.json", "beeld/{letterbord,wolken,mutsen,stokken,treinen,race,spelletjes}*", "lijst:geluid/geluid_spelletjes.json", "geluid/taal_spelletjes.*"],
   "kleren-hond": ["beeld/kleren/*/hond.*"],
   "kleren-poes": ["beeld/kleren/*/poes.*"],
   "kleren-konijn": ["beeld/kleren/*/konijn.*"],
@@ -23,11 +24,11 @@
   "kaal": ["beeld/{dieren,portretten}/{hond,poes,konijn,vos,gans,kangoeroe,muis}.png"]
  },
  "afleveringen": {
-  "aflevering2": ["p-dal", "p-herfst", "p-afl2"],
-  "aflevering3": ["p-dal", "p-herfst", "p-winter", "p-afl3"],
-  "aflevering4": ["p-dal", "p-winter", "p-afl4"],
-  "aflevering5": ["p-dal", "p-lente", "p-afl5"],
-  "aflevering6": ["p-dal", "p-afl6"],
-  "proef2": ["p-dal", "p-herfst", "p-proef2"]
+  "aflevering2": ["p-dal", "p-spelletjes", "p-herfst", "p-afl2"],
+  "aflevering3": ["p-dal", "p-spelletjes", "p-herfst", "p-winter", "p-afl3"],
+  "aflevering4": ["p-dal", "p-spelletjes", "p-winter", "p-afl4"],
+  "aflevering5": ["p-dal", "p-spelletjes", "p-lente", "p-afl5"],
+  "aflevering6": ["p-dal", "p-spelletjes", "p-afl6"],
+  "proef2": ["p-dal", "p-spelletjes", "p-herfst", "p-proef2"]
  }
 }

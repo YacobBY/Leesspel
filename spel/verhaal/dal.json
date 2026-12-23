@@ -239,6 +239,7 @@
     {"ding": "wagon/deur", "beeld": "deur_{kleur#}", "van": 3}, {"ding": "wagon/klompje", "beeld": "boekbed", "als": ["dal", "bord4", "boek"], "van": 5},
     {"ding": "moeras/koord", "beeld": "koordbord", "van": 6}, {"ding": "wagon/plank", "beeld": "plank_kras", "van": 5}
   ],
+  "dingen": {"wagon/speelkist": {"van": 3, "naam": "de speelkist", "doe": [{"dan": [["blad", "spelletjes"]]}]}},
   "erbij": {
     "markt": {
       "weg": [{"id": "feestbord", "van": 2}, {"id": "ballonnen", "van": 2}],
@@ -292,6 +293,7 @@
     "wagon": {
       "dingen": [
         {"id": "blikje_plank", "van": 3, "x": 34, "z": 55, "y": 27, "d": 3, "beeld": ["blikje_plank"]},
+        {"id": "speelkist", "van": 3, "atlas": "spelletjes", "x": 67, "z": 118, "beeld": ["speelkist#0", "speelkist#1", "speelkist#2", "speelkist#3"], "ms": 340, "lus": true, "vlak": [10, 242, 46, 53], "blok": [61, 115, 74, 123]},
         {"id": "klusser", "van": 3, "tot": 5, "als": ["niet", ["grapje", "wagon/klusser"]], "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
         {"id": "uithang", "van": 3, "atlas": "dal", "x": 101, "z": 60, "y": 27, "d": 40, "beeld": ["uithang_slak#0"], "ms": 520, "vlak": [209, 203, 17, 15]},
         {"id": "bladkring", "van": 3, "als": ["dal", "bord2", "blad"], "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true},

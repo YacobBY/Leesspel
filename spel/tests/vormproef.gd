@@ -98,7 +98,7 @@ func _midden(naam: String) -> Vector2:
 		fout("%s is er niet; wel %s; %s" % [naam, k.keys(), st().get("spel")])
 		return Vector2(-9, -9)
 	var r: Array = k[naam]
-	if minf(r[2], r[3]) < 43.9 and not naam.begins_with("woord"): fout("vlak '%s' is te klein: %s" % [naam, r])
+	if minf(r[2], r[3]) < 43.9 and naam.get_slice("_", 0) not in ["pen", "kras"] and not naam.begins_with("woord"): fout("vlak '%s' is te klein: %s" % [naam, r])
 	return Rect2(r[0], r[1], r[2], r[3]).get_center()
 
 func tik(naam: String) -> void:

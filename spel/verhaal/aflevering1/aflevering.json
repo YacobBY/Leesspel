@@ -333,7 +333,41 @@
      ]
     ]
    }
-  ]
+  ],
+  "erbij": {
+   "moestuin": {
+    "dingen": [
+     {
+      "id": "slak_haast",
+      "atlas": "leven",
+      "x": 114,
+      "z": 88,
+      "beeld": [
+       "slak/kruipA/0",
+       "slak/kruipB/0",
+       "slak/kruipA/0",
+       "slak/rust/0"
+      ],
+      "ms": 620,
+      "lus": true
+     },
+     {
+      "id": "slak_vlug",
+      "atlas": "leven",
+      "x": 99,
+      "z": 84,
+      "beeld": [
+       "slak@blauw/kruipA/0",
+       "slak@blauw/kruipB/0",
+       "slak@blauw/kruipA/0",
+       "slak@blauw/rust/0"
+      ],
+      "ms": 620,
+      "lus": true
+     }
+    ]
+   }
+  }
  },
  "lotingen": [
   {
@@ -4435,6 +4469,41 @@
        ]
       },
       {
+       "id": "slak",
+       "zin": [
+        "a1_knol_hub_k_slak",
+        "Kijk, er kruipen twee slakken!"
+       ],
+       "als": [
+        "niet",
+        "race_uit"
+       ],
+       "dan": [
+        [
+         "speel",
+         "race_tuin"
+        ],
+        [
+         "zet",
+         "race_uit"
+        ]
+       ]
+      },
+      {
+       "id": "slak2",
+       "zin": [
+        "a1_knol_hub_k_slak2",
+        "Zullen we nog een race doen?"
+       ],
+       "als": "race_uit",
+       "dan": [
+        [
+         "speel",
+         "race_vrij"
+        ]
+       ]
+      },
+      {
        "id": "tel",
        "zin": [
         "a1_knol_hub_k_tel",
@@ -6100,6 +6169,59 @@
          "flap",
          "neutraal",
          "Wacht. Ik heb post. Straks! Niet vergeten!"
+        ]
+       ],
+       "dan": [
+        [
+         "zet",
+         "stok_straks"
+        ]
+       ]
+      },
+      {
+       "id": "nu",
+       "zin": [
+        "a1_flap_hub_k_nu",
+        "Ik sta klaar, nu gooi ik echt!"
+       ],
+       "als": [
+        "en",
+        "stok_straks",
+        [
+         "niet",
+         "stokken_uit"
+        ]
+       ],
+       "zeg": [
+        [
+         "a1_flap_hub_nu_1",
+         "flap",
+         "blij",
+         "Ja! Nu! En de post gaat mee, naar de holen!"
+        ]
+       ],
+       "dan": [
+        [
+         "speel",
+         "stokken_post"
+        ],
+        [
+         "zet",
+         "stokken_uit"
+        ]
+       ]
+      },
+      {
+       "id": "nu2",
+       "zin": [
+        "a1_flap_hub_k_nu2",
+        "Zullen we nog meer post brengen?"
+       ],
+       "als": "stokken_uit",
+       "dan": [
+        [
+         "speel",
+         "stokken_vrij"
         ]
        ]
       },
@@ -11843,6 +11965,67 @@
     "Speel nog eens, dan was het iemand anders!"
    ]
   ]
+ },
+ "spelen": {
+  "race_tuin": {
+   "vorm": "race",
+   "in": {
+    "loop": "slak",
+    "hindernissen": [
+     "plas",
+     "blad",
+     "beest"
+    ]
+   },
+   "uit": {
+    "goed": []
+   }
+  },
+  "race_vrij": {
+   "vorm": "race",
+   "in": {
+    "loop": "slak"
+   },
+   "vrij": true
+  },
+  "stokken_post": {
+   "vorm": "stokken",
+   "in": {
+    "kies": 2,
+    "begin": [
+     [
+      "a1_flap_stokken_begin_2",
+      "flap",
+      "neutraal",
+      "Deze brief moet naar een hol. Het getal staat erop."
+     ],
+     [
+      "a1_flap_stokken_begin_3",
+      "flap",
+      "neutraal",
+      "Een grote stok is tien deuren ver. Een kleine is één deur."
+     ]
+    ],
+    "slot": [
+     [
+      "a1_flap_stokken_slot",
+      "flap",
+      "blij",
+      "Voel je dat? Mijn oren wapperen! Zonder wind!"
+     ]
+    ]
+   },
+   "uit": {
+    "goed": []
+   }
+  },
+  "stokken_vrij": {
+   "vorm": "stokken",
+   "in": {
+    "kies": 1
+   },
+   "vrij": true
+  }
  },
  "later": {
   "uitleg": "Voor als ruine en station open zijn; het spel kijkt hier niet naar.",

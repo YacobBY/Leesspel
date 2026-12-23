@@ -1,0 +1,213 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+extends Scherm
+## Het blad "Spelletjes": alle losse spelletjes, zo vaak je wilt. Vanaf de titel, en met de speelkist bij je wagon.
+##   begin({})   klaar({})
+## Elk spel met een schermen/<vorm>/los.json staat hier vanzelf tussen (Oefening.lijst); wat nog niet mag of er nog niet is staat er niet. In de lucht drijven de
+## laatste drie wolken die dit kind schreef, en bij wat het nog niet uitspeelde ligt een pakje. Een half spel blijft liggen in Staat.boek["spelletje"] = {"id", "in", "stand", "hint"} en gaat de volgende keer verder.
+## Knoppen: spel_<id>, dicht.
+
+const DalBeeld := preload("res://schermen/titel/dal.gd")
+const Regels := preload("res://schermen/spelletjes/regels.gd")
+const TUSSEN := 6.0
+const KOP := 62.0                      ## zo breed is het vakje met de kop
+
+var _breed := SMAL
+var _kaarten := {}                     ## id -> Button
+var _hoog := Control.new()
+var _titel := Label.new()
+var _papier := Panel.new()             ## onder de titel: anders loopt er een molenwiek doorheen
+var _lucht := Control.new()
+var _bezig := false
+var _onder := {}                       ## scherm -> process_mode, zolang een spel het bedekt
+
+func begin(_g: Dictionary) -> void:
+	var dal: Node2D = DalBeeld.new()
+	add_child(dal)
+	dal.begin(true)
+	dal.leg(size.x, size.y, size.y * 0.55)
+	var waas := ColorRect.new()
+	waas.color = Color(Stijl.ROOM, 0.42)
+	_hoog.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 20             # de dieren in het dal hebben zelf een hoge z_index
+	for c: Control in [waas, _lucht, _hoog]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(c)
+	_breed = vel()
+	var v := veilig()
+	var links := roundf((size.x - _breed) * 0.5)
+	var top := v.position.y + 6.0
+	var weg := _knop(_hoog, "dicht", "Rond", Vector2(48.0, 48.0), terug)
+	weg.position = Vector2(links, top)
+	PixelIcoon.op(weg, "weg")
+	_titel.text = "Spelletjes"
+	_titel.theme_type_variation = "Kop"
+	_titel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_titel.position = Vector2(links + 60.0, top)
+	_titel.size = Vector2(_breed - 120.0, 48.0)
+	_papier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_papier.add_theme_stylebox_override("panel", PixelVak.maak(Color(Stijl.PAPIER, 0.88), Color(Stijl.PAPIER, 0.0), Vector2.ZERO, 0))
+	_hoog.add_child(_papier)
+	_hoog.add_child(_titel)
+	var spellen := Oefening.te_spelen()
+	var rol := ScrollContainer.new()                        # zeven spellen passen op 640 hoog; op iets lagers schuift het
+	rol.position = Vector2(links, top + 54.0)
+	rol.size = Vector2(_breed, v.end.y - rol.position.y)
+	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_hoog.add_child(rol)
+	var kolom := VBoxContainer.new()
+	kolom.add_theme_constant_override("separation", int(TUSSEN))
+	kolom.mouse_filter = Control.MOUSE_FILTER_PASS
+	rol.add_child(kolom)
+	var hoog := clampf(floorf(rol.size.y / maxi(7, spellen.size()) - TUSSEN), 74.0, 92.0)
+	for s: Dictionary in spellen: _kaart(kolom, s, hoog)
+	_toon()
+	Pakket.zorg(["woorden-aflevering1"], Callable(), true)      # de hulp bij een woord
+	if not Pakket.open(Oefening.PAKKET) and await Pakket.zorg([Oefening.PAKKET], Callable(), true) and is_inside_tree(): _toon()
+
+func _knop(waar: Control, id: String, soort: String, maat: Vector2, doe: Callable) -> Button:
+	var k := Button.new()
+	k.name = id
+	k.theme_type_variation = soort
+	k.custom_minimum_size = maat
+	k.size = maat
+	k.pressed.connect(func() -> void:
+		Geluid.speel("tik")
+		doe.call())
+	waar.add_child(k)
+	return k
+
+func _kaart(waar: Control, s: Dictionary, hoog: float) -> void:
+	var k := _knop(waar, "spel_" + str(s["id"]), "Zacht", Vector2(_breed, hoog), _start.bind(s))
+	k.mouse_filter = Control.MOUSE_FILTER_PASS                 # anders kun je niet schuiven als je vinger op een kaart begint
+	_kaarten[s["id"]] = k
+	var kop := _Kop.new()
+	kop.name = "kop"
+	kop.position = Vector2(6.0, 3.0)
+	kop.size = Vector2(KOP, hoog - 12.0)
+	k.add_child(kop)
+	var pak := _Kop.new()
+	pak.name = "pakje"
+	pak.size = Vector2(30.0, 30.0)
+	pak.position = Vector2(_breed - 38.0, 5.0)
+	k.add_child(pak)
+	var t := VBoxContainer.new()
+	t.alignment = BoxContainer.ALIGNMENT_CENTER
+	t.add_theme_constant_override("separation", -2)
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.position = Vector2(KOP + 14.0, 2.0)
+	t.size = Vector2(_breed - KOP - 22.0, hoog - 10.0)
+	k.add_child(t)
+	for q: Array in [[s["naam"], Stijl.KNOP, 20 if not ruim() else 22], [s["regel"], Stijl.LEES, 16 if not ruim() else 18]]:
+		var l := Label.new()
+		l.text = str(q[0])
+		l.add_theme_font_override("font", q[1])
+		l.add_theme_font_size_override("font_size", q[2])
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		t.add_child(l)
+
+## De koppen, en de wolken aan de lucht. Is het pakket net binnen, dan komt er nog wat bij.
+func _toon() -> void:
+	for s: Dictionary in Oefening.te_spelen():
+		if not _kaarten.has(s["id"]): continue
+		var k: _Kop = _kaarten[s["id"]].get_node("kop")
+		k.plaat = Regels.kop(str(s.get("kop", "")))
+		k.queue_redraw()
+		var pak: _Kop = _kaarten[s["id"]].get_node("pakje")
+		pak.plaat = Regels.pakje(s)
+		pak.queue_redraw()
+	for c in _lucht.get_children(): c.queue_free()
+	var wolken := Oefening.lucht().map(Regels.wolk).filter(func(q: Platen.Plaat) -> bool: return q != null)
+	_titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if wolken.is_empty() else HORIZONTAL_ALIGNMENT_LEFT      # dan is er rechts lucht voor de wolken
+	var breed := _titel.get_theme_font("font").get_string_size(_titel.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _titel.get_theme_font_size("font_size")).x + 28.0
+	_papier.size = Vector2(breed, 42.0)
+	_papier.position = Vector2(_titel.position.x - 14.0 if not wolken.is_empty() else _titel.position.x + (_titel.size.x - breed) * 0.5, _titel.position.y + 3.0)
+	var p := heel(PixelVak.PX, 1.0) if ruim() else 1.0
+	var stap := 40.0 if not ruim() else 80.0
+	for i in wolken.size():
+		var q: Platen.Plaat = wolken[i]
+		var r := TextureRect.new()
+		r.texture = q.tex
+		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.size = q.maat() * p
+		r.position = Vector2(_titel.get_global_rect().end.x + 34.0 - stap * (wolken.size() - 1 - i) - r.size.x * 0.5, _titel.position.y + 24.0 - r.size.y * 0.5 + 5.0 * (i % 2)).round()
+		_lucht.add_child(r)
+		if Hoofd.rust: continue
+		var t := r.create_tween().set_loops()
+		for dx: float in [6.0, -6.0]: t.tween_property(r, "position:x", r.position.x + dx, 7.0 + i).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+# ------------------------------------------------------------------ een spel
+
+func _start(s: Dictionary) -> void:
+	if _bezig: return
+	_bezig = true
+	LeesRonde.gezegd = {}
+	Oor.probeer()                                           # deed het oor of de microfoon het eerst niet: nu misschien wel
+	if Oor.moet_vragen() and not (await Hoofd.nu.vraag("luister")).has("hoort"):
+		_bezig = false
+		return
+	if await Oefening.haal(s["vorm"], s["in"]):
+		var was := _kleed_aan()
+		await _speel(s)
+		_kleed_uit(was)
+	_bezig = false
+	_toon()
+
+func _speel(s: Dictionary) -> void:
+	var half: Dictionary = Regels.half(str(s["id"]))
+	while true:
+		var in_: Dictionary = half["in"] if not half.is_empty() else Oefening.invoer(s["vorm"], s["in"])
+		var b := Hoofd.nu.leg_op(s["vorm"], {"id": s["id"], "in": in_, "stand": half.get("stand", {}), "hint": half.get("hint", 0), "speler": Regels.dier() + "@speler",
+			"maatje": "muis@komma", "hints": Oefening.hints(s["vorm"], s["in"])}) as Speelvorm
+		b.bewaar.connect(func(st: Dictionary) -> void: Regels.leg_weg({"id": s["id"], "in": in_, "stand": st, "hint": b.hint_nr}))
+		_stil(true)
+		var u: Dictionary = await b.klaar
+		_stil(false)
+		Oefening.tel(u.get("gevonden", []))
+		if u.get("weg", false): return
+		half = {}
+		Regels.leg_weg({})
+		await Oefening.uit(s["vorm"], s["in"])
+		if int((await Hoofd.nu.vraag("gesprek", {"zeg": Regels.UIT, "kies": Regels.NOG_EENS, "licht": true})).get("keuze", -1)) != 0: return
+
+## Wat onder het spel ligt hoeft niet mee te draaien.
+func _stil(ja: bool) -> void:
+	var onder := Hoofd.nu.scherm
+	for c: Control in [onder, self]:
+		if ja:
+			_onder[c] = c.process_mode
+			c.process_mode = Node.PROCESS_MODE_DISABLED
+		else: c.process_mode = _onder[c]
+	onder.visible = not ja
+
+## Wie er praat, en de vaste zinnen: die van aflevering 1. Loopt er een verhaal (de wagon), dan komt het zijne daarna weer terug.
+func _kleed_aan() -> Array:
+	var was := [PratendPortret.figuren, LeesRonde.vast]
+	var een := Aflevering.laad("aflevering1")
+	PratendPortret.figuren = een.gegevens["figuren"].merged(Oefening.GASTEN, true)
+	LeesRonde.vast = een.gegevens["vast"]
+	return was
+
+func _kleed_uit(was: Array) -> void:
+	PratendPortret.figuren = was[0]
+	LeesRonde.vast = was[1]
+
+func terug() -> bool:
+	klaar.emit({})
+	return true
+
+func stand() -> Dictionary:
+	return {"spelletjes": _kaarten.keys(), "bezig": _bezig, "wolken": Oefening.lucht()}
+
+## De kop links op een kaart: een plaatje op zijn voeten.
+class _Kop extends Control:
+	var plaat: Platen.Plaat
+	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		if plaat == null: return
+		var p := PixelVak.PX
+		var m := plaat.maat() * p
+		if m.x > size.x + 8.0 or m.y > size.y + 4.0: m *= minf((size.x + 8.0) / m.x, (size.y + 4.0) / m.y)
+		draw_texture_rect(plaat.tex, Rect2((((size - m) * 0.5) / p).round() * p, m), false)

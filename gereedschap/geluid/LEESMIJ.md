@@ -27,6 +27,7 @@ met libvorbis.
 | `afl4.py` | aflevering 4: de slapers, de kijker, de zon en het `slaaplied` |
 | `afl5.py` | aflevering 5: de drie noten van het kikkerkoor, de muziek `koor`, en de geluidjes van post en regen |
 | `afl6.py` | aflevering 6: de woordstenen, de tunnel, het hol, de zwerm en de wind |
+| `spelletjes.py` | de losse spelletjes: `hinnik` en `juich` van de race |
 | `knip.py` | haalt dieropnames op, knipt er roepjes uit en schrijft op van wie ze zijn: `opname/`, met `opname/HERKOMST.md` |
 | `taal.py` | maakt van de roepjes zinnetjes. **Hoe een figuur praat staat hier**: `FIGUUR` |
 
@@ -99,6 +100,7 @@ aflevering kan niet bij wat in het pakket van een andere zit. `keur.py` let daar
 | Hik, Piep | `afl5` | een boomkikker een octaaf lager (`octaaf`) met een eind dat omhoog schiet (`schiet`); een fluitkikkertje |
 | de imker | `afl5` | dezelfde poes als Soes, lager, boven een spinnende kat, met een vliegende bij na elke zin (`zoem`) |
 | Stoer | `afl6` | het kleintje, maar wakker: vlotter. `mol@lamp` is hem nog eens, gedempt en lager |
+| Haast, Vlug, Draf | `spelletjes` | Haast is een muis die er heel lang over doet, Vlug een loom poesje, een stuk lager, Draf een vos die trilt als een hinnik, met het pufje van Rem als snuif. Een vrije opname van een paard is niet gezocht |
 
 Stoer heet in `taal.py` `mol@wakker`, want `mol` is het slapende kleintje; `HEET` geeft hem in `taal_afl6.json` de naam `mol`, en dat gaat voor zodra dat pakket open is.
 

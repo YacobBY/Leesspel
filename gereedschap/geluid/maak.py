@@ -7,12 +7,12 @@ Daarna: keur.py (meet de gemaakte bestanden na) en luister.html (een mens luiste
 """
 import json, os, sys
 from multiprocessing import Pool
-import effecten, muziek, plekken, sfeer, dal, afl2, afl3, afl4, afl5, afl6
+import effecten, muziek, plekken, sfeer, dal, afl2, afl3, afl4, afl5, afl6, spelletjes
 from klank import *
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 UIT = os.path.join(HIER, '../../spel/geluid')
-PAKKETTEN = {m.PAK_: m for m in (dal, afl2, afl3, afl4, afl5, afl6)}           # wat pas met een latere aflevering meekomt: geluid_<pakket>.json naast lijst.json
+PAKKETTEN = {m.PAK_: m for m in (dal, afl2, afl3, afl4, afl5, afl6, spelletjes)}           # wat pas met een latere aflevering meekomt: geluid_<pakket>.json naast lijst.json
 # Wel een recept, niet in het spel: op de plekken klinkt geen muziek (de eigenaar).
 THUIS = {'muziek/' + n for n in muziek.STUKKEN if n not in ('titel', 'feest') and 'muziek/' + n not in PAK}
 

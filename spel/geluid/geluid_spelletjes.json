@@ -1,0 +1,21 @@
+{
+ "geluiden": {
+  "hinnik": [
+   "dier",
+   1
+  ],
+  "juich": [
+   "grap",
+   1
+  ]
+ },
+ "sfeer": {},
+ "muziek": {},
+ "plekken": {},
+ "weer": {},
+ "zonder_trein": {},
+ "bestanden": [
+  "hinnik.ogg",
+  "juich.ogg"
+ ]
+}

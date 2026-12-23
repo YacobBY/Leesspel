@@ -63,11 +63,12 @@ func oor_zegt(soort: String, raak: Array, keuze := -1, reden := "stilte", erbij 
 	Brug.ontvang(JSON.stringify({"soort": soort, "nr": nr, "stand": "open", "keuze": keuze, "reden": reden, "sterkte": 0.4,
 		"zinnen": range(raak.size()).map(func(i: int) -> Dictionary: return {"raak": raak[i]}.merged(erbij[i] if i < erbij.size() else {}))}))
 
-## Alles wat zichtbaar is en tekst of een knop heeft, moet binnen het scherm liggen.
+## Alles wat zichtbaar is en tekst of een knop heeft, moet binnen het scherm liggen, en in onze eigen letters staan (onder een Node2D erft iets het thema niet).
 func past(h: Hoofd, wat: String) -> void:
 	var alles := Rect2(Vector2.ZERO, h.size).grow(0.5)
 	for c: Control in h.find_children("*", "Control", true, false):
 		if c.is_visible_in_tree() and (c is Label or c is BaseButton) and not alles.encloses(c.get_global_rect()):
 			fout("%s: '%s' valt buiten beeld: %s" % [wat, c.get("text"), c.get_global_rect()])
+		if c.is_visible_in_tree() and c is Label and not c.get_theme_font("font") in [Stijl.LEES, Stijl.LEES_VET, Stijl.KNOP]: fout("%s: '%s' staat niet in onze letter" % [wat, c.text])
 
 var _vp: SubViewport

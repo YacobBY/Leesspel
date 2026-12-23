@@ -36,6 +36,7 @@ if [ -s "$SJABLONEN/$ZIP" ] && [ "$(cat "$SJABLONEN/versie.txt" 2>/dev/null)" = 
   if grep -rnwFf "$WORTEL/gereedschap/godot/weg.txt" "$PROJ" --include=*.gd --include=*.tscn --include=*.tres --exclude-dir=tests --exclude-dir=.godot | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | sed 's/#.*//' | grep -wFf "$WORTEL/gereedschap/godot/weg.txt"; then
     echo "EXPORT FOUT: deze klassen zitten niet in onze eigen Godot; zie gereedschap/godot/LEESMIJ.md"; exit 1; fi
 else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
+rm -rf "$PROJ/.godot/exported"                            # een scherm waarvan het script een vorige keer niet compileerde blijft daar zonder script liggen, ook als het nu goed is
 timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
 poort "$WERK/export.log"
 python3 "$HIER/orden.py" "$UIT/index.pck"                 # op volgorde: 0,2 MB minder door gzip

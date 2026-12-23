@@ -1,0 +1,4 @@
+[{"id": "wolken", "vorm": "wolken", "naam": "De wolken van Soes", "regel": "Schrijf iets moois in de lucht.", "kop": "poes@dommel", "in": {"stof": "wolk", "kies": 3},
+  "hints": [["sp_wolken_h1", "komma", "denkt", "Kijk eens goed naar de letters op de wolk."], ["sp_wolken_h2", "komma", "neutraal", "Kijk waar het lichtje vliegt. Volg het met je vinger."],
+    ["sp_wolken_h3", "komma", "blij", "Kijk, mijn potlood doet het voor. Nu jij."]],
+  "cadeau": {"kleed": "zonnebril", "zeg": ["sp_wolken_cadeau", "dommel", "neutraal", "Hier, een donkere bril. Dan ziet niemand dat je slaapt."]}, "na": "", "pakketten": []}]
