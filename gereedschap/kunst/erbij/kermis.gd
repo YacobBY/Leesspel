@@ -14,8 +14,6 @@ static func tabel() -> Dictionary: return M.tabel().merged({"hek_om": hek_om, "f
 static func bouw(e) -> void:
 	var p := {"links": [-24, -12], "rechts": [66, -14]}
 	M.zet_paal(e, "paal_kermis", p, 8, 68)
-	e.ding("hek", [["hek", "hek_om", {}]], 31, 83, {"d": -14})
-	e.ding("feestlampjes", [["feestlampjes#0", "feestlampjes", {"beeld": 0}], ["feestlampjes#1", "feestlampjes", {"beeld": 1}]], 21, 63, {"lus": 2, "ms": 520, "d": 60, "als": "kermis_licht", "schaduw": false, "gloed": true})
 
 static func gegevens() -> Dictionary: return {"blok_ook": [], "niet_samen": ["feestlampjes"]}
 

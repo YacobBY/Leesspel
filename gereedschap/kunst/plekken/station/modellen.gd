@@ -160,14 +160,14 @@ static func _toren(v: Array, nacht: bool) -> void:
 ## 3, 4 de wijzer zakt terug, 5, 6 de muis bungelt eraan, 7 hij is eraf en de wijzer schiet omhoog.
 static func klokplaat(p := {}) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
-	var groot: float = [-52, -52, -56, -96, -140, -192, -170, -30][k]      # graden van de grote wijzer, 0 = boven
-	var klein: float = 58.0 if k < 4 else 48.0
+	var groot: float = [0, 0, -5, -56, -110, -192, -170, 18][k]            # graden van de grote wijzer, 0 = boven, rechtsom; stil is het vier uur
+	var klein: float = 120.0 if k < 4 else 112.0
 	var tik := func(g: float, l: float) -> Vector2: return Vector2(-sin(deg_to_rad(g)), cos(deg_to_rad(g))) * l   # -z is rechts
 	var plaat := _plat(9.5, func(z: float, y: float):
 		var d := Vector2(z, y).length()
 		if d > 8.6: return null
 		if d > 7.6: return Palet.GEEL[4] if d > 8.1 else Palet.GEEL[2]
-		if _lijn(z, y, Vector2.ZERO, tik.call(groot, 6.0)) < 0.42 or _lijn(z, y, Vector2.ZERO, tik.call(klein, 3.8)) < 0.6: return DONKER
+		if _lijn(z, y, Vector2.ZERO, tik.call(groot, 6.0)) < 0.42 or _lijn(z, y, Vector2.ZERO, tik.call(klein, 4.4)) < 0.6: return DONKER
 		if d < 1.0: return Palet.ROOD[2]
 		var hoek := fposmod(rad_to_deg(atan2(-z, y)), 30.0)
 		if d > 5.9 and d < 7.0 and minf(hoek, 30.0 - hoek) < 4.4: return LEI[3]

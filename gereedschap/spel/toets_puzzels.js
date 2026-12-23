@@ -128,7 +128,7 @@ function maakSpel(afl, lot) {
 
   function bereikbaar(s) {
     const uit = new Set([afl.wereld.start.plek]), rij = [afl.wereld.start.plek];
-    const dicht = (a, b) => (afl.wereld.dicht || []).some((d) => ((d.van === a && d.naar === b) || (d.van === b && d.naar === a)) && !waar(d.tenzij, s));
+    const dicht = (a, b) => (afl.wereld.dicht || []).some((d) => ((d.van === a && d.naar === b) || (!d.weg && d.van === b && d.naar === a)) && !waar(d.tenzij, s));      // `weg`: de plek zelf verdwijnt; wie er begon komt er nog wel uit
     while (rij.length) {
       const p = rij.pop();
       for (const [a, b] of afl.wereld.wegen) for (const [x, y] of [[a, b], [b, a]]) {
@@ -374,7 +374,7 @@ export function vormfouten(afl, dal = leesDal()) {
 // Plekken waar je altijd kunt komen, wat er ook gebeurd is: bereikbaar zonder een enkele uitgang die dicht kan zijn.
 function altijdOpen(afl) {
   const open = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]), uit = new Set([afl.wereld.start.plek]), rij = [afl.wereld.start.plek];
-  const kanDicht = (a, b) => (afl.wereld.dicht || []).some((d) => (d.van === a && d.naar === b) || (d.van === b && d.naar === a));
+  const kanDicht = (a, b) => (afl.wereld.dicht || []).some((d) => (d.van === a && d.naar === b) || (!d.weg && d.van === b && d.naar === a));
   while (rij.length) {
     const p = rij.pop();
     for (const [a, b] of afl.wereld.wegen) for (const [x, y] of [[a, b], [b, a]]) if (x === p && open.has(y) && !uit.has(y) && !kanDicht(x, y)) { uit.add(y); rij.push(y); }
@@ -410,7 +410,8 @@ export function toets(afl, { stil = false, alles = false, deel = null } = {}) {
   const dood = [], o = ontleed(afl);
   for (const [sl, d] of Object.entries(afl.dingen)) (d.doe || []).forEach((r) => {
     const n = r.met ? `gebruik ${r.met} op ${sl}` : `tik ${sl}`;
-    const praatje = (r.dan || []).every((g) => g[0] === 'gesprek' && !o.gesprekDoet(afl.gesprekken[g[1]]));      // na het slot: een tik op de stoel is een tik op wie erop zit
+    const praat = (g) => { const k = g[2] && afl.gesprekken[g[1]].knopen[g[2]]; return k ? !o.doet(k.dan) && !(k.kies || []).some(o.keuzeDoet) : !o.gesprekDoet(afl.gesprekken[g[1]]); };
+    const praatje = (r.dan || []).every((g) => g[0] === 'ga' || g[0] === 'gesprek' && praat(g));      // na het slot: een tik op de stoel is een tik op wie erop zit; en `ga` alleen brengt je er: het raam van de trein
     if (!gebruikt.has(n) && o.doet(r.dan) && !praatje) dood.push(n);
   });
   for (const [id, g] of Object.entries(afl.gesprekken)) for (const [kn, k] of Object.entries(g.knopen)) for (const c of k.kies || []) {

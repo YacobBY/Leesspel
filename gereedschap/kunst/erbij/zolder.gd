@@ -1,21 +1,19 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De zolder in aflevering 2: jouw logeerbed (de deken is de trui met zes mouwen), en een berg das als Wolle niet kan ophouden.
+## De zolder doet niet meer mee in aflevering 2 (Wolle breit nu in de grote tent). Hier staan nog de modellen die een ander gebruikt: het logeerbed (aflevering 3) en de berg das (plekken/tent).
 const M := preload("res://erbij/_modellen.gd")
-const Vorm := preload("res://kern/vorm.gd")
+const Das := preload("res://erbij/_das.gd")
+const Art := preload("res://kern/art.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
-static func tabel() -> Dictionary: return M.tabel().merged({"logeerbed": logeerbed, "dasberg": dasberg})
-static func bouw(e) -> void:
-	e.ding("logeerbed", [["logeerbed", "logeerbed", {"draai": 1}]], 109, 41, {"d": -6})
-	e.ding("dasberg", [["dasberg", "dasberg", {}]], 66, 40, {"als": ["en", ["lot", "door", "schaap"], ["niet", "steen_los"]]})
-static func gegevens() -> Dictionary: return {"blok_ook": ["logeerbed", "dasberg"]}
-const STANDEN := [
-	{"naam": "jij logeert hier", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schaap", "gast"]]},
-	{"naam": "Wolle breit maar door", "met": ["dasberg"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["schaap", "gast"]]},
-	{"naam": "avond", "avond": true, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["schaap", "gast"]]}]
+const Vorm := preload("res://kern/vorm.gd")
 
-## Een matras op de vloer, met een kussen, een briefje en de trui met zes mouwen als deken. Langs z, het hoofd achteraan (met draai 1 langs x).
+static func tabel() -> Dictionary: return M.tabel()
+static func bouw(_e) -> void: pass
+static func gegevens() -> Dictionary: return {}
+const STANDEN := [{"naam": "zoals altijd", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schaap", "gast"]]}]
+
+## Jouw logeerbed (nu alleen nog voor aflevering 3). Een matras op de vloer, met een kussen, een briefje en de trui met zes mouwen als deken. Langs z, het hoofd achteraan (met draai 1 langs x).
 static func logeerbed(_p := {}) -> Array:
 	var v: Array = []
 	for x in range(-7, 8):

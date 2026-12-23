@@ -1111,6 +1111,53 @@ window.LIJST = {
     "blaadjes"
    ]
   },
+  "heg": {
+   "grond": "gras",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "vogel",
+    "bladvlaag",
+    "vleugels"
+   ]
+  },
+  "loc": {
+   "grond": "hout",
+   "sfeer": "trein",
+   "los": [
+    "stoom",
+    "krak"
+   ],
+   "luw": true
+  },
+  "markt_tafel": {
+   "grond": "steen",
+   "sfeer": "markt",
+   "los": [
+    "vogel",
+    "bladvlaag",
+    "vleugels"
+   ]
+  },
+  "haven_kade": {
+   "grond": "hout",
+   "sfeer": "zee",
+   "los": [
+    "meeuw",
+    "touw",
+    "krak"
+   ]
+  },
+  "boomhut_lijn": {
+   "grond": "hout",
+   "sfeer": "bos",
+   "los": [
+    "vogel",
+    "tjilp",
+    "krak",
+    "blaadjes"
+   ]
+  },
   "hol": {
    "grond": "zand",
    "sfeer": "hol",

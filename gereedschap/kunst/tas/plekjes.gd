@@ -428,3 +428,97 @@ static func sterrenwacht(t: Penseel) -> void:
 	_deur(t, 13, 41, 7, 10, Palet.BLAUW)
 	_raam(t, 27, 31, 5, 5, true)
 	for q in [[5, 8], [13, 3], [43, 17]]: t.zet(q[0] - 1, q[1] - 1, [".l.", "lyl", ".l."])
+
+# ------------------------------------------------------------------ aflevering 2: de plekken na de storm (alleen op kaart_afl2)
+
+## Een groen blok, met jouw bed erin en de roze hoed erop.
+static func heg(t: Penseel) -> void:
+	t.vh([[4, 17], [25, 11], [42, 18], [42, 36], [22, 43], [4, 34]], Palet.NAALD, {"toon": 2})
+	t.vh([[4, 17], [25, 11], [42, 18], [22, 25]], Palet.NAALD, {"toon": 1, "lijn": false, "op": true})
+	t.vh([[22, 25], [42, 18], [42, 36], [22, 43]], Palet.NAALD, {"toon": 3, "lijn": false, "op": true})
+	for q in [[9, 19], [15, 17], [21, 15], [16, 21], [30, 20], [7, 32], [17, 38], [27, 30], [32, 36], [37, 27], [25, 37]]: t.ov(q[0], q[1], 1.7, 1.2, Palet.LOOF, {"toon": 1, "lijn": false, "op": true})
+	t.vh([[6, 22], [20, 27], [20, 36.4], [6, 31]], [HOUT[5]], {})
+	t.vh([[7, 27], [19.6, 31.6], [19.6, 35.4], [7, 30.4]], WIT, {"toon": 0})
+	t.vh([[11, 28.4], [19.6, 31.6], [19.6, 35], [11, 32]], Palet.ROOD, {"toon": 1, "lijn": false})
+	t.st([[14, 29.6], [14, 33]], 1.4, [Palet.GEEL[1]], {"lijn": false})
+	t.st([[17.4, 30.8], [17.4, 34.2]], 1.4, [Palet.BLAUW[1]], {"lijn": false})
+	t.ov(8.8, 27.4, 2.2, 1.5, WIT, {"toon": 0})
+	t.ov(31, 15.6, 9.6, 4.2, Palet.ROZE, {"toon": 2})
+	t.ov(31, 14.6, 7.4, 2.8, [Palet.ROZE[4]], {"lijn": false})
+	t.bk(14.4, 5, 18.6, 14.6, Palet.STEEN, {"toon": 4})
+	t.bk(13.2, 4, 19.8, 6.8, Palet.STEEN, {"toon": 3, "rond": 1})
+
+## Waar een heg stond: een kale plek met blad (die ligt vast op het blad van de kaart, onder het plaatje van de heg).
+static func heg_kaal(t: Penseel) -> void:
+	t.vh([[5, 34], [25, 27], [42, 34], [22, 43]], Palet.AARDE, {"toon": 1})
+	t.vh([[10, 34], [25, 29.4], [37, 34], [22, 40.4]], [Palet.AARDE[0]], {"lijn": false})
+	for q in [[9, 33, 1], [15, 30, 2], [33, 31, 1], [38, 35, 3], [29, 39, 2], [18, 40, 1], [24, 34, 2], [30, 35, 1], [13, 37, 3]]: t.ov(q[0], q[1], 1.8, 1.2, Palet.HERFST, {"toon": q[2], "lijn": false})
+
+## De grote tent: rood met wit, een vlaggetje, en een donkere opening.
+static func tent(t: Penseel) -> void:
+	t.bk(6, 24, 40, 39, WIT, {"toon": 0})
+	for x in [6, 17.4, 28.8]: t.bk(x, 24, x + 5.7, 39, [Palet.ROOD[2]], {"op": true, "lijn": false})
+	t.ov(23, 39, 17, 3.6, WIT, {"toon": 1, "op": true})
+	t.vh([[16, 41.6], [23, 24], [30, 41.6]], [Palet.GROT[4]], {})
+	t.vh([[23, 6], [43.6, 23], [40, 27], [6, 27], [2.4, 23]], WIT, {"toon": 0})
+	for q in [[2.4, 9.6], [17.4, 28.6], [36.4, 43.6]]: t.vh([[23, 6], [q[1], 27], [q[0], 27]], [Palet.ROOD[2]], {"op": true})
+	for i in 6: t.ov(6.4 + i * 6.7, 26.6, 3.0, 2.2, [Palet.MINT, Palet.LILA][i % 2], {"toon": 2, "lijn": false})
+	t.st([[23, 7], [23, 1.4]], 1.2, [HOUT[4]])
+	t.vh([[23.4, 1.2], [31, 3.2], [23.4, 5.2]], Palet.GEEL, {"toon": 2})
+
+## Een rond lijstje: de blauwe pet van Rem achter zijn hendel, en het vuurdeurtje.
+static func loc(t: Penseel) -> void:
+	_lijst(t, HOUT[2], HOUT[4])
+	t.ov(23, 20, 9.4, 9.4, Palet.GEEL, {"toon": 4})
+	t.ov(23, 20.6, 5.4, 5.4, [Palet.LICHT_D])
+	t.ov(23, 21.6, 3.2, 3.2, [Palet.LICHT], {"lijn": false})
+	t.ov(15.4, 31.6, 6.0, 5.2, WIT, {"toon": 0})
+	for x in [12.6, 18.2]: t.bk(x - 1, 28.4, x + 1, 35, [Palet.STEEN[5]], {"lijn": false})
+	t.bk(9.6, 23, 21.2, 28, Palet.BLAUW, {"toon": 3, "rond": 2})
+	t.vh([[8, 27.4], [16, 27.4], [15, 29.6], [7, 29.4]], Palet.BLAUW, {"toon": 4})
+	t.st([[29, 37], [34, 20]], 2.4, HOUT, {"toon": 1})
+	t.ov(34.4, 18.8, 2.6, 2.6, Palet.ROOD, {"toon": 2})
+
+## De put met het rode dak, en dwars erdoorheen de lange gedekte tafel.
+static func markt_tafel(t: Penseel) -> void:
+	for x in [6.0, 40.0]: t.st([[x, 33], [x, 42]], 2.2, HOUT, {"toon": 3})
+	for x in [15.4, 30.6]: t.st([[x, 28], [x, 15]], 2.2, HOUT, {"toon": 3})
+	t.vh([[23, 2], [37, 17], [9, 17]], Palet.DAKPAN, {"toon": 2})
+	t.stip([[18, 13], [23, 9], [28, 13], [20, 7], [25, 15], [14, 15], [32, 15]], Palet.DAKPAN[3])
+	for q in [[21, 24], [25.4, 21.4]]: t.ov(q[0], q[1], 2.6, 2.0, WIT, {"toon": 0, "lijn": false})
+	t.vh([[4, 27], [42, 27], [45, 33.6], [1, 33.6]], WIT, {"toon": 0})
+	t.vh([[1, 33.6], [45, 33.6], [44, 38], [2, 38]], WIT, {"toon": 1})
+	for i in 3: t.vh([[3.4 + i * 7.0, 27], [6.6 + i * 7.0, 27], [5.6 + i * 7.2, 38], [2.2 + i * 7.2, 38]], [Palet.GEEL[2]], {"op": true, "lijn": false})
+	for i in 3: t.vh([[25.4 + i * 6.4, 27], [28.6 + i * 6.2, 27], [30.4 + i * 6.2, 38], [27.0 + i * 6.4, 38]], [Palet.MINT[2]], {"op": true, "lijn": false})
+	t.ov(23, 29.6, 7.6, 2.6, Palet.STEEN, {"toon": 2})
+	t.ov(23, 29.4, 5.4, 1.5, [Palet.GEEL[3]], {"lijn": false})
+	for x in [7.0, 13.0, 33.0, 39.0]: t.ov(x, 30.2, 2.2, 1.2, WIT, {"toon": 0})
+
+## De boom, met een paraplu waar het dak was en draden naar alle kanten.
+static func boomhut_lijn(t: Penseel) -> void:
+	t.vh([[19, 42.6], [21, 26], [28, 26], [30, 42.6]], HOUT, {"toon": 4})
+	for q in [[9, 20, 8.4, 7.6], [38, 19, 7.6, 7.6]]: t.ov(q[0], q[1], q[2], q[3], Palet.LOOF, {"toon": 3, "bol": true})
+	t.bk(9, 28, 38, 31, HOUT, {"toon": 3})
+	t.bk(16, 18, 31, 28.4, HOUT, {"toon": 4})
+	for y in [20.6, 24.2]: for x in [18.6, 22.0, 25.4]: t.stip([[int(x), int(y)], [int(x) + 1, int(y)]], Palet.GEEL[1])
+	t.st([[23.4, 20], [23.4, 3]], 1.4, HOUT, {"toon": 2})
+	t.vh([[23.4, 3], [36, 9], [41, 16.6], [6, 16.6], [11, 9]], WIT, {"toon": 0})
+	for q in [[6, 13], [20, 27], [34, 41]]: t.vh([[23.4, 3], [q[1], 16.6], [q[0], 16.6]], [Palet.ROOD[2]], {"op": true})
+	for q in [[[31, 22], [38, 27], [45, 24]], [[16, 22], [8, 28], [1, 25]], [[31, 26], [38, 35], [44, 37]]]: t.slinger(q, 1.0, [HOUT[5]], {"lijn": false})
+	for q in [[43, 22], [2, 23.4], [42, 36]]: t.bk(q[0] - 1.8, q[1], q[0] + 1.8, q[1] + 4, Palet.STEEN, {"toon": 1})
+	for x in [11.0, 16.0]: t.st([[x, 30], [x, 42]], 1.2, [HOUT[2]])
+	for y in [33, 36.4, 39.8]: t.st([[11, y], [16, y]], 1.2, [HOUT[2]], {"lijn": false})
+
+## De boot van Roest, scheef op de planken.
+static func haven_kade(t: Penseel) -> void:
+	for i in 4: t.vh([[1, 33 + i * 2.8], [45, 33 + i * 2.8], [45, 35.8 + i * 2.8], [1, 35.8 + i * 2.8]], HOUT, {"toon": 2 + i % 2})
+	t.st([[21, 32], [25, 4]], 2.2, HOUT, {"toon": 3})
+	t.vh([[27, 5], [39.6, 28.6], [24, 26]], Palet.DAKPAN, {"toon": 2})
+	t.vh([[22.4, 9], [19.4, 26], [8.6, 24]], WIT, {"toon": 0})
+	t.vh([[25, 2], [32.6, 5], [24.4, 6.6]], Palet.GEEL, {"toon": 2})
+	t.vh([[3, 24], [43, 31], [36, 40.4], [9, 35.6]], Palet.BLAUW, {"toon": 3})
+	t.vh([[3, 24], [43, 31], [41.6, 33.8], [4.6, 27.2]], [WIT[0]], {"lijn": false})
+	for q in [[13.0, 31.4], [20.0, 32.8], [27.0, 34.2]]: t.ov(q[0], q[1], 1.5, 1.5, [Palet.GEEL[1]], {"lijn": false})
+	for x in [12.0, 32.0]:
+		t.ov(x, 41, 4.4, 3.4, HOUT, {"toon": 1})
+		t.ov(x, 41, 2.0, 1.6, [HOUT[4]], {"lijn": false})

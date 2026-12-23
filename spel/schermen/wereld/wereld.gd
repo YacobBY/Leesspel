@@ -241,6 +241,7 @@ func _wat_er_is(p: Dictionary) -> Dictionary:
 
 func _er_nu(q: Dictionary) -> bool:
 	if q.has("van") and int(q["van"]) > Dal.nummer(): return false
+	if q.has("naar") and Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.verdwenen(str(q["naar"])): return false      # de heg is weggereden: dan ook geen pijl erheen
 	return not q.has("als") or Verhaal.nu == null or Verhaal.nu.afl == null or Verhaal.nu.afl.klopt(q["als"])
 
 func _maak_ding(d: Dictionary) -> void:
@@ -753,8 +754,9 @@ func _process(delta: float) -> void:
 	for id: String in _pijlen:
 		var p: Sprite2D = _pijlen[id]
 		p.position = p.get_meta("px") + p.get_meta("wijst") * hup
-		if _vrij_tot < INF:                                 # de tas ligt over de onderrand: de pijl naar voren blijft erboven, en links ook boven het maatje
-			p.position.y = minf(p.position.y, (_zak + _vrij_tot - (76.0 if (p.position.x - _cam) * _f < 100.0 else 0.0)) / _f - 14.0 + hup)
+		var onder := minf(_vrij_tot, _ballon_tot)
+		if onder < INF:                                     # de tas of een ballon ligt over de onderrand: de pijl naar voren blijft erboven, en links ook boven het maatje
+			p.position.y = minf(p.position.y, (_zak + onder - (76.0 if _vrij_tot < INF and (p.position.x - _cam) * _f < 100.0 else 0.0)) / _f - 14.0 + hup)
 	if not _druk.is_empty() and _druk["wat"] == "":
 		_druk["t"] += delta
 		if _druk["t"] > LANG and _druk["doel"] == "":
@@ -1062,6 +1064,13 @@ func _tik_ding(id: String) -> void:
 	if g.is_empty(): _deel.strooi("ster", r.get_center(), 5, r.size.x * 0.3)
 	else: _grapje(g)
 
+## Waar je staat als je met een dier praat: ernaast. Staat het achter een tafel of een toonbank, dan zegt de plek zelf waar (`bij` in plek.json: {staplek: [x, z]}), aan jouw kant.
+func _plek_bij(n: Node2D, l: Node2D) -> Vector2:
+	for s: String in plek.get("bij", {}):
+		var waar := _staplek(s)
+		if not waar.is_empty() and Vector2(waar[0], waar[1]).distance_to(n.voxel) < 3.0: return Vector2(plek["bij"][s][0], plek["bij"][s][1])
+	return _plek_naast(n.voet(), 64.0, [l, _volger()], l.voet())
+
 func _tik_dier(id: String) -> void:
 	var n: Node2D = _dieren[id]
 	var l := _leider()
@@ -1075,7 +1084,7 @@ func _tik_dier(id: String) -> void:
 	var o := _nieuw("dier:" + id)
 	if not n.slaapt(): n.doe("kwispel", 600)
 	if l != null:
-		var er: bool = await l.ga(_route(l, _plek_naast(n.voet(), 64.0, [l, _volger()], l.voet())))
+		var er: bool = await l.ga(_route(l, _plek_bij(n, l)))
 		if o != _opdracht or not is_instance_valid(n): return
 		if er:
 			l.kijk_naar(n.voet())
@@ -1412,6 +1421,11 @@ func _kom_binnen(van: String, staplek: String) -> void:
 	if begin.size() > 3:
 		_til_op(l, begin)
 		_word_wakker(l)
+		var kussen := _staplek("kussen")                     # is er een kussen, dan zit het maatje naast je in bed
+		if _volger() != null and kussen.size() > 3:
+			_volger().voxel = Vector2(kussen[0], kussen[1])
+			_til_op(_volger(), kussen)
+			_volger().houding = "zit"
 	elif _volger() != null and (staplek != "speler" or naast.is_empty()):
 		_volger().zet_neer(_plek_naast(l.voet(), 42.0, [l, _volger()], l.voet(), NAAST))
 	_kijk_camera(l.voet().x)

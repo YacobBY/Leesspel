@@ -15,7 +15,7 @@
   "p-herfst": ["jaargetijden/herfst/*", "jaargetijden/blad/*"],
   "p-winter": ["jaargetijden/winter/*", "jaargetijden/binnensneeuw/*"],
   "p-lente": ["jaargetijden/lente/*", "jaargetijden/blad_lente/*"],
-  "p-afl2": ["verhaal/aflevering2/*", "beeld/afl2.*", "beeld/lijn*", "lijst:geluid/geluid_afl2.json", "geluid/taal_afl2.*"],
+  "p-afl2": ["verhaal/aflevering2/*", "beeld/afl2.*", "beeld/kaart_afl2.*", "beeld/lijn*", "plekken/{heg,loc,markt_tafel,boomhut_lijn,haven_kade,tent}/*", "lijst:geluid/geluid_afl2.json", "geluid/taal_afl2.*"],
   "p-afl3": ["verhaal/aflevering3/*", "beeld/afl3*", "beeld/slee*", "lijst:geluid/geluid_afl3.json", "geluid/taal_afl3.*"],
   "p-afl4": ["verhaal/aflevering4/*", "beeld/{afl4,kijkrond}.*", "beeld/{dieren,portretten}/{beer@wiel,mol@slaap}.*", "lijst:geluid/geluid_afl4.json", "geluid/taal_afl4.*"],
   "p-afl5": ["verhaal/aflevering5/*", "beeld/{afl5,koor,kikkers}.*", "beeld/portretten/{hik,piep}.*", "lijst:geluid/geluid_afl5.json", "geluid/taal_afl5.*"],

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De markt in aflevering 2: Dons dekt een tafel om de put. Overdag een tafel zonder gasten, een grote hoed met Soes erin, een stoeltje zonder letter en een
-## bord over een bril; 's avonds lampjes en vier rare stoelen.
+## Wat er na aflevering 2 op de markt blijft: de tafel om de put, het stoeltje zonder letter, het bord over de bril en een paal van de praatlijn. In aflevering 2 zelf is de
+## markt een eigen plek (plekken/markt_tafel); de hoed (`hoedrand`) hangt daar en in de heg.
 const M := preload("res://erbij/_modellen.gd")
 const Markt := preload("res://plekken/markt/modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
@@ -11,52 +11,23 @@ const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const WIT: Array = Palet.WITHOUT
 
-const WEG := ["feestbord", "ballonnen"]
-const LEVEND := ["snoertje", "dekglans"]
+const LEVEND := ["dekglans"]
 const REGELS := {"alle": {"bomen": M.BOMEN}, "winter": {"dun": {"tafel": 0.35, "brilbord": 0.5}}}
 
 static func tabel() -> Dictionary:
-	return M.tabel().merged({"stoeltje": stoeltje, "brilbord": brilbord, "hoedrand": hoedrand, "broden": broden, "tafel": tafel, "boot_stoel": boot_stoel,
-		"stok_stoel": stok_stoel, "krukje_rem": krukje, "snoertje": snoertje})
+	return M.tabel().merged({"stoeltje": stoeltje, "brilbord": brilbord, "hoedrand": hoedrand, "tafel": tafel})
 
 static func bouw(e) -> void:
 	e.ding("tafel", [["tafel_dag", "tafel", {}], ["tafel_avond", "tafel", {"avond": true}]], 54, 60, {"atlas": "dal", "d": 2, "gloed": true})
 	e.ding("stoeltje", [["stoeltje", "stoeltje", {}], ["stoeltje_hoed", "stoeltje", {"hoed": true}]], 77, 62, {"atlas": "dal"})
 	e.ding("brilbord", [["brilbord", "brilbord", {}], ["brilbord_r", "brilbord", {"r": true}], ["brilbord_oren", "brilbord", {"oren": true}], ["brilbord#1", "brilbord", {"glans": 1}], ["brilbord#2", "brilbord", {"glans": 2}]], 88, 140, {"atlas": "dal", "gloed": true, "blok": [86, 130, 93, 151]})
-	e.ding("grote_hoed", [["hoed_achter", "hoedrand", {"kant": 0}]], 99, 66, {"d": -8, "wanneer": ["niet", "slot_klaar"]})
-	e.ding("grote_hoed_voor", [["hoed_voor", "hoedrand", {"kant": 1}]], 99, 66, {"d": 6, "schaduw": false, "wanneer": ["niet", "slot_klaar"]})
-	e.ding("brood_deur", [["brood_deur", "broden", {}]], 14, 30, {"als": ["en", ["lot", "door", "bol"], ["niet", "steen_los"]]})
-	M.zet_paal(e, "paal_markt", {"links": [-60, -30], "rechts": [24, -14]}, 23, 7)
-	# 's avonds aan tafel
-	e.ding("boot_stoel", [["boot_stoel", "boot_stoel", {"kant": 0}]], 41, 85, {"d": -6, "als": "aan_tafel"})
-	e.ding("boot_stoel_voor", [["boot_stoel_voor", "boot_stoel", {"kant": 1}]], 41, 85, {"d": 6, "als": "aan_tafel", "schaduw": false})
-	e.ding("stok_stoel", [["stok_stoel", "stok_stoel", {}]], 77, 83, {"d": 1, "als": "aan_tafel"})
-	e.ding("krukje", [["krukje_rem", "krukje_rem", {}], ["stoel_kaal", "krukje_rem", {"stoel": true}]], 87, 54, {"d": 1, "als": "aan_tafel"})
-	e.ding("tafel_snoer_a", [["tafel_snoer_a#0", "snoertje", {"dx": -92, "dy": 16}]], 54, 60, {"y": 32, "d": 30, "als": "aan_tafel", "gloed": true})
-	e.ding("tafel_snoer_b", [["tafel_snoer_b#0", "snoertje", {"dx": 88, "dy": 14}]], 54, 60, {"y": 32, "d": 30, "als": "aan_tafel", "gloed": true})
+	M.zet_paal(e, "paal_markt", {"links": [-60, -30], "rechts": [24, -14]}, 23, 7, false)
 
-static func gegevens() -> Dictionary:
-	return {
-		"staan": {"hoed": [99, 66, 3], "tafel_1": [41, 85, 0], "tafel_2": [77, 83, 1], "tafel_3": [87, 54, 3]},
-		"eigen_zit": ["hoed", "tafel_1", "tafel_2", "tafel_3"],
-		"niet_samen": ["boot_stoel", "boot_stoel_voor", "stok_stoel", "krukje", "tafel_snoer_a", "tafel_snoer_b"],
-		"blok_ook": ["stoeltje", "brilbord", "grote_hoed"],
-		"grapjes": [
-			{"id": "haan", "ding": "haan", "geluid": "zwiep", "zin": "Ik wijs waar de wind was.",
-				"doet": [{"beeld": "haan#3", "ms": 120}, {"beeld": "haan#0", "ms": 160}, {"beeld": "haan#1", "ms": 160}, {"beeld": "haan#2", "ms": 300}, {"schud": 2}],
-				"derde_zin": "Draai mij niet om!",
-				"derde": [{"beeld": "haan#3", "ms": 90}, {"beeld": "haan#0", "ms": 700}, {"geluid": "toeter"}, {"beeld": "haan#1", "ms": 90}, {"beeld": "haan#2", "ms": 90}, {"beeld": "haan#3", "ms": 90}, {"beeld": "haan#0", "ms": 90}, {"beeld": "haan#1", "ms": 90}, {"beeld": "haan#2", "ms": 100}, {"deeltjes": "ster"}]}],
-	}
+static func gegevens() -> Dictionary: return {"blok_ook": ["stoeltje", "brilbord"]}
 
 const STANDEN := [
-	{"naam": "dag, het begin", "kleur": "dof", "beeld": {"haan": "haan#2", "vlag": "vlag_wappert", "stoeltje": "stoeltje_hoed", "brilbord": "brilbord_oren", "paal": "paal_markt_blad"},
-		"dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"], ["poes@dommel", "hoed", "lig"]]},
-	{"naam": "avond, aan tafel", "kleur": "goud", "avond": true, "beeld": {"haan": "haan#2", "vlag": "vlag_wappert", "tafel": "tafel_avond"},
-		"met": ["boot_stoel", "boot_stoel_voor", "stok_stoel", "krukje", "tafel_snoer_a", "tafel_snoer_b"],
-		"dieren": [["hond@speler", [98, 104, 2]], ["muis@komma", "maatje"], ["gans@dons", "gast"], ["poes@dommel", "hoed", "lig"], ["vos@schipper", "tafel_1", "zit"], ["hond@postbode", "tafel_2", "zit"], ["olifant", "tafel_3", "zit"]]},
-	{"naam": "na het slot, met broden", "kleur": "roze", "beeld": {"haan": "haan#2", "vlag": "vlag_wappert", "brilbord": "brilbord_r"}, "met": ["brood_deur"], "weg": ["grote_hoed", "grote_hoed_voor"],
-		"dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]},
-	{"naam": "winter", "jaar": "winter", "weg": ["grote_hoed", "grote_hoed_voor", "paal"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]}]
+	{"naam": "wat er blijft", "kleur": "goud", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]},
+	{"naam": "winter", "jaar": "winter", "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]}]
 
 # ------------------------------------------------------------------ modellen
 
@@ -148,22 +119,6 @@ static func hoedrand(p := {}) -> Array:
 		for q in [[4, 2, 9], [8, 2, 7], [6, 0, 9], [6, 4, 8]]: Vorm.ell(v, q[0], q[1], q[2], 1.2, 1.2, 1.0, WIT[0])
 	return v
 
-## Drie broden die de stoep op rollen, met een kruimelspoor.
-static func broden(_p := {}) -> Array:
-	var v: Array = []
-	for q in [[-6, -7, 0], [4, -1, 1], [-3, 7, 0]]:
-		var om: bool = q[2] == 1
-		var n := v.size()
-		Vorm.ell(v, q[0], 3.0, q[1], 6.0 if om else 3.6, 3.4, 3.6 if om else 6.0, Palet.HERFST[2], {"e": 2.3, "ymin": 0})
-		for i in range(n, v.size()):
-			var w: Dictionary = v[i]
-			var langs: int = (w["x"] - q[0]) if om else (w["z"] - q[1])
-			if w["y"] < 2: w["k"] = Palet.HERFST[3]
-			elif posmod(langs + 1, 4) == 0 and w["y"] > 3: w["k"] = Palet.PLEISTER[0]
-			elif w["y"] >= 5: w["k"] = Palet.HERFST[1]
-	for q in [[9, 3], [2, 9], [10, -5], [-9, 3], [7, 8]]: Vorm.bx(v, q[0], 0, q[1], 1, 1, 1, Palet.HERFST[1])
-	return v
-
 ## De tafel: een halve ring planken op de rand van de put, aan onze kant, met een geruit kleed en borden. avond: ook kaarsjes, een taart en een schaal.
 static func tafel(p := {}) -> Array:
 	var v: Array = []
@@ -197,54 +152,3 @@ static func _ruit(x: int, z: int) -> Color:
 	var b := posmod(z, 4) < 2
 	return Palet.ROOD[2] if a and b else (Palet.ROZE[1] if a or b else WIT[0])
 
-## De boot van Roest, klein, als stoel: de mast is eruit. kant 0 = achterkant en binnenkant, 1 = de voorste boeg.
-static func boot_stoel(p := {}) -> Array:
-	var v: Array = []
-	var voor: bool = p.get("kant", 0) == 1
-	for x in range(-13, 14):
-		var half := 7.0 * sqrt(maxf(0.0, 1.0 - pow(absf(x) / 13.6, 2.6)))
-		for z in range(-8, 9):
-			if absf(z) > half: continue
-			var rand := absf(z) > half - 1.4 or absi(x) >= 12
-			if (rand and z > 0) != voor: continue
-			if not rand:
-				Vorm.bx(v, x, 1, z, 1, 1, 1, Palet.HOUT[3] if posmod(z, 3) else Palet.HOUT[4])
-				continue
-			var top := 6 + int(absi(x) > 9)
-			for y in range(0, top): Vorm.bx(v, x, y, z, 1, 1, 1, Palet.HOUT[1] if y == top - 1 else (WIT[0] if y == top - 2 else Palet.BLAUW[3]))
-	if not voor:
-		Vorm.bx(v, -8, 5, -6, 3, 1, 12, Palet.HOUT[2])
-		Vorm.cil(v, 6, 2, -2, 1.2, 2, Palet.HOUT[4])                       # het gat van de mast, met een stompje
-	return v
-
-## De stok van Flap: rechtop tussen de keien geplant. Hij zit er bovenop, dus de stok begint bij zijn staplek en staat een stukje lager op de grond.
-static func stok_stoel(_p := {}) -> Array:
-	var v: Array = []
-	Vorm.tak(v, Vector3(5, 0, 5), Vector3(4, 9, 4), 1.0, Palet.HOUT[4])
-	Vorm.spikkel(v, 0, [Palet.HOUT[5], Palet.HOUT[3]], 0.4, 3)
-	Vorm.tak(v, Vector3(5, 5, 4), Vector3(9, 9, 2), 0.0, Palet.HOUT[4])
-	for q in [[9, 9, 2], [10, 9, 1], [9, 10, 1]]: Vorm.bx(v, q[0], q[1], q[2], 1, 1, 1, Palet.HERFST[2])
-	for q in [[3, 7], [7, 3], [7, 6]]: Vorm.ell(v, q[0], 0.6, q[1], 1.6, 1.2, 1.6, Palet.STEEN[2])
-	return v
-
-## Een heel klein krukje voor een heel grote gast; hij zit erop, dus het begint bij zijn staplek. stoel: een stoel zonder rug (Ebbe leunde).
-static func krukje(p := {}) -> Array:
-	var v: Array = []
-	var k: Array = Palet.MINT if not p.get("stoel", false) else Palet.LILA
-	Vorm.cil(v, 5, 6, 5, 4.2, 2, k[2])
-	Vorm.verf(v, -9, 19, 7, 7, -9, 19, k[1])
-	for q in [[10, 5], [5, 10], [8, 8]]: Vorm.tak(v, Vector3(q[0], 0, q[1]), Vector3(5 + (q[0] - 5) * 0.4, 5, 5 + (q[1] - 5) * 0.4), 0.3, Palet.HOUT[4])
-	if p.get("stoel", false):
-		for q in [[9, 1], [1, 9]]: Vorm.bx(v, q[0], 8, q[1], 1, 2, 1, Palet.HOUT[4])
-	return v
-
-## Een snoer lampjes van het putdak naar een kraam.
-static func snoertje(p := {}) -> Art.Plaat:
-	var d := M.draad(0, 0, p.dx, p.dy, 12.0, Palet.HOUT[4])
-	var lijst: Array = [[d, 0, 0]]
-	var n: int = absi(int(p.dx)) / 13
-	for i in range(1, n):
-		var t := float(i) / n
-		var kl: Array = [Palet.LICHT, Palet.LICHT_D]
-		lijst.append([Teken.vel([".hh.", "aaab", "aabb", ".bb."], {"h": Palet.HOUT[4], "a": kl[0], "b": kl[1]}, -2, 0), roundi(p.dx * t), roundi(p.dy * t + sin(PI * t) * 12.0)])
-	return M.samen(lijst)

@@ -14,22 +14,33 @@ func _kaart(maat := Vector2i(360, 780), was := ["markt", "bakkerij", "vijver", "
 	await beelden(2)
 	return h
 
+## Per kaart: de gewone, en die van een verhaal met eigen plekken. Alleen wat samen op een kaart staat mag niet over elkaar liggen.
 func test_alle_plekken_passen_en_liggen_los_van_elkaar() -> void:
-	var alles: Array = Platen.plekken().keys()
-	for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 640), Vector2i(412, 915)]:
-		var h := await _kaart(maat, alles)
-		_past_blad(k, h, "kaart %s" % maat)
-		var v: Dictionary = h.stand()["knoppen"]
-		for id: String in alles:
-			waar(v.has("plek_" + id), "%s staat op de kaart" % id)
-			if not v.has("plek_" + id): continue
-			var r: Array = v["plek_" + id]
-			waar(r[2] >= 44.0 and r[3] >= 44.0, "%s is groot genoeg: %s" % [id, r])
-			for ander: String in alles:
-				if ander > id and v.has("plek_" + ander):
-					var q: Array = v["plek_" + ander]
-					waar(not Rect2(r[0], r[1], r[2], r[3]).grow(-0.6).intersects(Rect2(q[0], q[1], q[2], q[3])), "%s ligt niet over %s" % [id, ander])
-		ruim_op()
+	var kaarten := {"kaart": ""}
+	for a in Aflevering.lijst(): kaarten[Aflevering.laad(a["id"]).gegevens["wereld"].get("kaart", "kaart")] = a["id"]
+	kaarten["kaart"] = ""
+	waar(kaarten.has("kaart_afl2"), "aflevering 2 heeft een eigen kaart")
+	for naam: String in kaarten:
+		var alles: Array = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/%s.json" % naam))["plekken"].keys()
+		for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 640), Vector2i(412, 915)]:
+			var h := await hoofd(maat)
+			if kaarten[naam] != "": Aflevering.laad(kaarten[naam]).begin("hond", 5)
+			for p: String in alles: Staat.zet("was:" + p)
+			k = h.leg_op("kaart", {"hier": alles[0]})
+			await beelden(2)
+			_past_blad(k, h, "%s %s" % [naam, maat])
+			var v: Dictionary = h.stand()["knoppen"]
+			for id: String in alles:
+				waar(v.has("plek_" + id), "%s staat op de kaart" % id)
+				if not v.has("plek_" + id): continue
+				var r: Array = v["plek_" + id]
+				waar(r[2] >= 44.0 and r[3] >= 44.0, "%s is groot genoeg: %s" % [id, r])
+				for ander: String in alles:
+					if ander > id and v.has("plek_" + ander):
+						var q: Array = v["plek_" + ander]
+						waar(not Rect2(r[0], r[1], r[2], r[3]).grow(-0.6).intersects(Rect2(q[0], q[1], q[2], q[3])), "%s ligt niet over %s" % [id, ander])
+			ruim_op()
+	Paneel._los = null                                          # de andere proeven gaan weer over de gewone kaart
 
 func test_alleen_waar_je_was_is_te_tikken() -> void:
 	var h := await _kaart()
@@ -80,9 +91,9 @@ func test_wat_erbij_kwam_waait_open() -> void:
 	ruim_op()
 
 func test_elke_plek_van_het_verhaal_staat_op_de_kaart() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/kaart.json"))
 	for a in Aflevering.lijst():
 		var w: Dictionary = Aflevering.laad(a["id"]).gegevens["wereld"]
+		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/%s.json" % w.get("kaart", "kaart")))
 		for id: String in w["plekken"] + w["uitstapjes"]: waar(d["plekken"].has(id), "%s: %s" % [a["id"], id])
 
 ## Als past(), maar alleen voor dit blad: wat eronder ligt is van een ander.

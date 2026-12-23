@@ -1,0 +1,54 @@
+{
+ "id":"tent",
+ "naam":"In de grote tent",
+ "gebied":"feest",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"kermis",
+ "vloer":[[35,95],[36,84],[52,90],[61,86],[67,67],[86,58],[85,41],[91,35],[108,58],[122,82],[134,114],[114,134],[89,127],[63,109]],
+ "staan":{"speler":[114,102,0],"maatje":[102,118,0],"gast":[72,84,0],"gast2":[97,73,3]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt_tafel","vlak":[220,150,44,62],"loop":[91,39],"richting":"rechts"},
+  {"id":"station","naar":"station","vlak":[2,158,42,58],"loop":[38,92],"richting":"links"},
+  {"id":"heg","naar":"heg","vlak":[98,326,74,34],"loop":[121,121],"richting":"voor"}
+ ],
+ "blok":[[57,47,74,64],[73,107,87,114],[59,86,66,100],[59,73,66,87],[63,63,75,75],[73,59,87,66],[86,59,100,66],[107,73,114,87],[33,50,58,87]],
+ "dingen":[
+  {"id":"lampjes","plaat":"lampjes#0","x":-45.0,"z":-45.0,"y":0,"d":2,"ver":true,"beeld":["lampjes#0"],"ms":120,"lus":false},
+  {"id":"dasberg","plaat":"dasberg#0","x":65.0,"z":55.0,"y":0,"d":0,"ver":false,"beeld":["dasberg#0"],"ms":120,"lus":false},
+  {"id":"dasslinger","plaat":"dasslinger#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["dasslinger#0"],"ms":120,"lus":false},
+  {"id":"ballonnen","plaat":"ballonnen#0","x":6.0,"z":-30.0,"y":0,"d":0,"ver":true,"beeld":["ballonnen#0","ballonnen#1","ballonnen#2","ballonnen#3"],"ms":460,"lus":true},
+  {"id":"blaadje","plaat":"blaadje#0","x":-42.0,"z":-8.0,"y":0,"d":400,"ver":false,"beeld":["blaadje#0","blaadje#1","blaadje#2","blaadje#3","blaadje#4","blaadje#5","blaadje#6","blaadje#7","blaadje#8","blaadje#9","blaadje#10","blaadje#11","blaadje#12","blaadje#13"],"ms":260,"lus":true},
+  {"id":"lap","plaat":"lap#0","x":-42.0,"z":-8.0,"y":0,"d":3,"ver":true,"beeld":["lap#0"],"ms":120,"lus":false},
+  {"id":"beesten","plaat":"beesten#0","x":44.0,"z":68.0,"y":0,"d":0,"ver":false,"beeld":["beesten#0"],"ms":120,"lus":false},
+  {"id":"kermisbord","plaat":"kermisbord#0","x":71.0,"z":47.0,"y":0,"d":0,"ver":false,"beeld":["kermisbord#0"],"ms":120,"lus":false},
+  {"id":"paal","plaat":"paal_blad#0","x":77.0,"z":37.0,"y":0,"d":0,"ver":false,"beeld":["paal_blad#0"],"ms":120,"lus":false},
+  {"id":"spiegel","plaat":"spiegel#0","x":122.0,"z":66.0,"y":0,"d":0,"ver":false,"beeld":["spiegel#0"],"ms":120,"lus":false},
+  {"id":"kanon","plaat":"kanon#0","x":77.0,"z":127.0,"y":0,"d":0,"ver":false,"beeld":["kanon#0"],"ms":120,"lus":false},
+  {"id":"kist","plaat":"kist#0","x":137.0,"z":91.0,"y":0,"d":0,"ver":false,"beeld":["kist#0"],"ms":120,"lus":false},
+  {"id":"vast_1","plaat":"rand~1","x":79.529523872437,"z":110.148145657227,"y":0,"d":0,"ver":false,"beeld":["rand~1"],"ms":0,"lus":false,"avond":"rand~1@avond_1"},
+  {"id":"vast_2","plaat":"rand~2","x":61.8518543427733,"z":92.470476127563,"y":0,"d":0,"ver":false,"beeld":["rand~2"],"ms":0,"lus":false,"avond":"rand~2@avond_2"},
+  {"id":"vast_3","plaat":"rand~3","x":61.8518543427733,"z":79.529523872437,"y":0,"d":0,"ver":false,"beeld":["rand~3"],"ms":0,"lus":false,"avond":"rand~3@avond_3"},
+  {"id":"vast_4","plaat":"rand~4","x":68.3223304703363,"z":68.3223304703363,"y":0,"d":0,"ver":false,"beeld":["rand~4"],"ms":0,"lus":false,"avond":"rand~4@avond_4"},
+  {"id":"vast_5","plaat":"rand~5","x":79.529523872437,"z":61.8518543427733,"y":0,"d":0,"ver":false,"beeld":["rand~5"],"ms":0,"lus":false,"avond":"rand~5@avond_5"},
+  {"id":"vast_6","plaat":"rand~6","x":92.470476127563,"z":61.8518543427733,"y":0,"d":0,"ver":false,"beeld":["rand~6"],"ms":0,"lus":false,"avond":"rand~6@avond_6"},
+  {"id":"vast_7","plaat":"rand~7","x":110.148145657227,"z":79.529523872437,"y":0,"d":0,"ver":false,"beeld":["rand~7"],"ms":0,"lus":false,"avond":"rand~7@avond_7"}
+ ],
+ "grapjes":[
+  {"id":"beesten","ding":"beesten","geluid":"snurk","zin":"Sst! Wij slapen tot de lente.","doet":[{"beeld":"beesten#1","ms":500},{"beeld":"beesten#0","ms":400},{"beeld":"beesten#2","ms":900},{"beeld":"beesten#3","ms":700},{"beeld":"beesten#2","ms":400},{"beeld":"beesten#0","ms":100}],"derde_zin":"Nog een rondje dan. In mijn droom.","derde":[{"beeld":"beesten#3","ms":300},{"geluid":"draaiorgel"},{"beeld":"beesten#4","ms":170},{"beeld":"beesten#5","ms":170},{"beeld":"beesten#4","ms":170},{"beeld":"beesten#5","ms":170},{"beeld":"beesten#4","ms":170},{"beeld":"beesten#5","ms":170},{"beeld":"beesten#4","ms":170},{"beeld":"beesten#5","ms":170},{"beeld":"beesten#1","ms":700},{"geluid":"gaap"},{"beeld":"beesten#0","ms":100}]},
+  {"id":"ballonnen","ding":"ballonnen","geluid":"piep","zin":"Wij willen omhoog. De tent zit in de weg.","doet":[{"beeld":"ballonnen#4","ms":900},{"hop":3},{"geluid":"bonk"},{"beeld":"ballonnen#1","ms":200},{"beeld":"ballonnen#0","ms":100}],"derde_zin":"Plop! Nu zijn wij met vier.","derde":[{"beeld":"ballonnen#4","ms":700},{"geluid":"plop"},{"beeld":"ballonnen#5","ms":220},{"beeld":"ballonnen#6","ms":1500},{"geluid":"schuiffluit_op"},{"beeld":"ballonnen#0","ms":100}]},
+  {"id":"spiegel","ding":"spiegel","geluid":"tinkel","zin":"Kijk! Zo lang ben jij echt.","doet":[{"beeld":"spiegel#1","ms":700},{"beeld":"spiegel#2","ms":220},{"beeld":"spiegel#1","ms":220},{"beeld":"spiegel#2","ms":220},{"beeld":"spiegel#1","ms":700},{"geluid":"boing"},{"beeld":"spiegel#3","ms":900},{"beeld":"spiegel#4","ms":180},{"beeld":"spiegel#3","ms":700},{"beeld":"spiegel#0","ms":100}],"derde_zin":"Nu kijk ik naar jou. Bl!","derde":[{"beeld":"spiegel#0","ms":300},{"geluid":"plop"},{"beeld":"spiegel#5","ms":1700},{"schud":1},{"geluid":"giechel"},{"beeld":"spiegel#5","ms":500},{"beeld":"spiegel#0","ms":100}]},
+  {"id":"kanon","ding":"kanon","geluid":"schuif","zin":"Boem! Pardon. Dat was maar blad.","doet":[{"beeld":"kanon#1","ms":500},{"geluid":"plof"},{"beeld":"kanon#2","ms":140},{"deeltjes":"blad"},{"beeld":"kanon#3","ms":420},{"beeld":"kanon#4","ms":900},{"beeld":"kanon#0","ms":100}],"derde_zin":"Niet doen! Ik slaap in de loop.","derde":[{"beeld":"kanon#1","ms":400},{"geluid":"piep"},{"beeld":"kanon#5","ms":1500},{"geluid":"gaap"},{"beeld":"kanon#6","ms":1100},{"beeld":"kanon#0","ms":100}]},
+  {"id":"kist","ding":"kist","geluid":"klop","zin":"Hier zit de hele kermis in. Heel klein.","doet":[{"schud":1},{"beeld":"kist#1","ms":260},{"beeld":"kist#2","ms":900},{"beeld":"kist#1","ms":160},{"beeld":"kist#2","ms":500},{"geluid":"bonk"},{"beeld":"kist#0","ms":100}],"derde_zin":"Vol! Ik pas er zelf net bij.","derde":[{"beeld":"kist#1","ms":200},{"geluid":"piep"},{"beeld":"kist#3","ms":900},{"beeld":"kist#4","ms":300},{"beeld":"kist#3","ms":300},{"beeld":"kist#4","ms":700},{"geluid":"bonk"},{"beeld":"kist#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_de_mast","x":71,"z":59,"y":0,"achter":""},
+  {"id":"bij_het_bed","x":56,"z":94,"y":0,"achter":"beesten"},
+  {"id":"bij_de_spiegel","x":117,"z":75,"y":0,"achter":"spiegel"},
+  {"id":"onder_het_kanon","x":88,"z":122,"y":0,"achter":"kanon"},
+  {"id":"in_de_ring","x":93,"z":73,"y":0,"achter":""},
+  {"id":"bij_de_kist","x":130,"z":100,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[135,268,110],[135,200,230]]}
+}

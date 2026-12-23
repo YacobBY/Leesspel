@@ -296,7 +296,7 @@ if (plekmap) {
     for (const s of ['speler', 'maatje']) if (!(j.staan || {})[s]) fout(`plek ${p}: staplek ${s} ontbreekt`);
     if ((j.verstop || []).length < 4) fout(`plek ${p}: minder dan vier verstopplekken`);
     const over = (j.verstop || []).map((v) => v.id), kwijt = (afl.wereld.erbij?.[p]?.weg || []);
-    for (const x of kwijt) if (!dingIds.has(x) && !over.includes(x) && !(j.weg || []).includes(x)) fout(`plek ${p}: weg ${x}: dat is er niet`);
+    for (const x of kwijt) if (!dingIds.has(x) && !over.includes(x) && !(j.weg || []).includes(x) && !(j.uitgangen || []).some((u) => u.id === x)) fout(`plek ${p}: weg ${x}: dat is er niet`);
     if (over.filter((x) => !kwijt.includes(x)).length < 2) fout(`plek ${p}: met wat er weg is blijven er minder dan twee verstopplekken over`);
     for (const l of afl.liggen) if (l.bij?.[p] && (!over.includes(l.bij[p]) || kwijt.includes(l.bij[p]))) fout(`lig ${l.voorwerp}: verstopplek ${p}/${l.bij[p]} is er niet`);
   }
@@ -314,8 +314,9 @@ if (plekmap && beeldmap) {
   }
 }
 if (beeldmap) {
-  const kaart = `${beeldmap}/kaart.json`;
-  if (fs.existsSync(kaart)) { const k = JSON.parse(fs.readFileSync(kaart, 'utf8')).plekken; for (const p of alle) if (!k[p]) fout(`kaart.json: ${p} heeft geen plaats`); }
+  const eigenKaart = afl.wereld.kaart || 'kaart', kaart = `${beeldmap}/${eigenKaart}.json`;
+  if (afl.wereld.kaart && !fs.existsSync(kaart)) fout(`wereld.kaart: ${eigenKaart}.json is er niet`);
+  if (fs.existsSync(kaart)) { const k = JSON.parse(fs.readFileSync(kaart, 'utf8')).plekken; for (const p of afl.wereld.kaart ? mee : alle) if (!k[p]) fout(`${eigenKaart}.json: ${p} heeft geen plaats`); if (afl.wereld.kaart) for (const p of Object.keys(k)) if (!mee.has(p)) fout(`${eigenKaart}.json: ${p} doet niet mee in dit verhaal`); }
   const atlas = (n) => (fs.existsSync(`${beeldmap}/${n}.json`) ? JSON.parse(fs.readFileSync(`${beeldmap}/${n}.json`, 'utf8')).platen || {} : null);
   const eigen = (map, naam) => [naam.split('/')[0], naam.split(/[@/]/)[0]].some((wie) => (atlas(`${map}/${wie}`) || {})[naam]);      // elk dier in een pak heeft een eigen vel
   const dieren = atlas('dieren'), portretten = {}, gemeen = atlas('gemeen');

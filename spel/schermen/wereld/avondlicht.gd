@@ -17,7 +17,7 @@ const BIJ := Vector3(10.0, 8.0, 24.0) / 255.0
 const NACHT := Vector3(0.50, 0.56, 0.74)
 ## De kleuren van blad en bloesem, van licht naar donker. Dezelfde rijen als in gereedschap/kunst/erbij/kleur.gd.
 const RIJ := {
-	"dof": ["f0d898", "dfbc78", "c99f60", "b08453", "936b4b", "765347", "5d4443"],
+	"dof": ["f4ebb8", "e3d88f", "c9c172", "a9a65e", "878950", "6a6c48", "50513f"],
 	"goud": ["fff3b8", "ffe28a", "f9cb62", "ebb04c", "cb8e47", "a47148", "805a46"],
 	"rood": ["ffd2b0", "f9a98a", "eb8069", "d65f57", "b44a50", "8e3f4d", "6f3849"],
 	"roze": ["ffe9ec", "fccfdb", "f4afc6", "e48fb0", "c6739c", "a05f8a", "7d5177"],

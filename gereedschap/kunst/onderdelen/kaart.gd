@@ -44,10 +44,20 @@ const WEGEN := [
 const SPOOR := [[51, 434], [84, 440], [116, 436], [143, 432], [178, 438], [226, 424]]
 const ZEE := [[290, 262], [236, 268], [204, 282], [192, 300], [198, 322], [194, 350], [200, 376], [214, 388], [250, 392], [290, 386]]
 
+## Welke kaart er nu getekend wordt. Een verhaal met eigen plekken heeft een eigen kaart (kaart_afl2.gd): alleen haar plekken en haar wegen. Daar staat niets op het blad zelf:
+## elk plaatje is `later`, dus het spel zet het neer (en laat het weg als de plek er niet meer is).
+static var plekken: Dictionary = PLEKKEN
+static var wegen: Array = WEGEN
+static var los := false
+static var onder := {}             ## {plek: plaatje uit tas/plekjes.gd}: wat er op het blad te zien is als die plek er niet meer staat
+
 static func midden(id: String) -> Vector2:
-	return Vector2(roundf(PLEKKEN[id][0] * B / 100.0), roundf(PLEKKEN[id][1] * H / 100.0))
+	return Vector2(roundf(plekken[id][0] * B / 100.0), roundf(plekken[id][1] * H / 100.0))
 
 static func bak(uit: String) -> void:
+	bak_als(uit, "kaart", LATER)
+
+static func bak_als(uit: String, naam: String, later: Dictionary) -> void:
 	var platen := {"dal": Art.Plaat.new(dal(), 0, 0)}
 	for i in 3: platen["wolk/%d" % i] = Art.Plaat.new(wolk(i), -31, -28)
 	for i in 3: platen["wolk/weg#%d" % i] = Art.Plaat.new(wolk_weg(i), -28, -26)
@@ -56,20 +66,30 @@ static func bak(uit: String) -> void:
 	var plek := {}
 	var i := 0
 	var vlakken := tikvlakken()
-	for id: String in PLEKKEN:
-		platen["plek/" + id] = Art.Plaat.new(Plekjes.teken(id), -23, -23)
+	for id: String in plekken:
+		platen["plek/" + id] = Art.Plaat.new(_met_schaduw(Plekjes.teken(id)) if los else Plekjes.teken(id), -23, -23)
 		var m := midden(id)
 		var v: Rect2i = vlakken[id]
 		plek[id] = {"x": int(m.x), "y": int(m.y), "wolk": "wolk/%d" % (i % 3), "vlak": [v.position.x, v.position.y, v.size.x, v.size.y],
-			"top": [int(m.x), int(m.y) - 16], "procent": PLEKKEN[id]}
+			"top": [int(m.x), int(m.y) - 16], "procent": plekken[id]}
+		if los: plek[id]["los"] = true
 		i += 1
-	for id: String in LATER:
+	for id: String in later:
 		platen["plek/" + id] = _later(id)
-		var m := Vector2(roundf(LATER[id][0] * B / 100.0), roundf(LATER[id][1] * H / 100.0))
-		plek[id] = {"x": int(m.x), "y": int(m.y), "wolk": "wolk/0", "vlak": [int(m.x) - 17, int(m.y) - 17, 34, 34], "top": [int(m.x), int(m.y) - 16], "procent": LATER[id], "later": true}
+		var m := Vector2(roundf(later[id][0] * B / 100.0), roundf(later[id][1] * H / 100.0))
+		plek[id] = {"x": int(m.x), "y": int(m.y), "wolk": "wolk/0", "vlak": [int(m.x) - 17, int(m.y) - 17, 34, 34], "top": [int(m.x), int(m.y) - 16], "procent": later[id], "later": true}
 	var at := Teken.atlas(platen, 512)
-	Teken.bewaar(at[0], uit + "/kaart.png")
-	load("res://kern/bak.gd")._schrijf(uit + "/kaart.json", {"platen": at[1], "maat": [B, H], "plekken": plek})
+	Teken.bewaar(at[0], uit + "/%s.png" % naam)
+	load("res://kern/bak.gd")._schrijf(uit + "/%s.json" % naam, {"platen": at[1], "maat": [B, H], "plekken": plek})
+
+## Het plaatje met de zachte schaduw die een plek anders op het blad zelf krijgt.
+static func _met_schaduw(kern: Image) -> Image:
+	var img := Image.create_empty(46, 48, false, Image.FORMAT_RGBA8)
+	for y in range(-5, 5):
+		for x in range(-23, 21):
+			if Vector2((x + 1) / 22.0, y / 4.6).length() <= 1.0 and 42 + y < 48: img.set_pixel(23 + x, 42 + y, Color(0, 0, 0, 0.13))
+	img.blend_rect(kern, Rect2i(Vector2i.ZERO, kern.get_size()), Vector2i.ZERO)
+	return img
 
 static func _later(id: String) -> Art.Plaat:
 	var kern := Plekjes.teken(id)
@@ -84,11 +104,11 @@ static func _later(id: String) -> Art.Plaat:
 ## Vlakken van 33 tot 46 breed en hoog die elkaar niet raken. Past het niet, dan is dat een fout: schuif de plekken uit elkaar.
 static func tikvlakken() -> Dictionary:
 	var uit := {}
-	for id: String in PLEKKEN:
+	for id: String in plekken:
 		var m := midden(id)
 		var bb := 46.0
 		var hh := 46.0
-		for a: String in PLEKKEN:
+		for a: String in plekken:
 			if a == id: continue
 			var d := (midden(a) - m).abs()
 			if d.x >= 46.0 or d.y >= 46.0: continue
@@ -195,7 +215,7 @@ static func _streep(img: Image, lijn: PackedVector2Array, dik: float, k: Color, 
 
 static func paden() -> Array:
 	var uit := []
-	for w in WEGEN:
+	for w in wegen:
 		var l := PackedVector2Array([midden(w[0]) + Vector2(0, 14)])
 		for q in w[2]: l.append(Vector2(q[0], q[1]))
 		l.append(midden(w[1]) + Vector2(0, 14))
@@ -246,10 +266,11 @@ static func _bruggen(img: Image) -> void:
 static func _stempels(img: Image, land: Image) -> void:
 	var lijst: Array = []            # [rij van de voet, plaatje, x, y]
 	var bezet: Array = []
-	for id: String in PLEKKEN:
+	for id: String in plekken:
 		var m := midden(id)
 		bezet.append(Rect2(m - Vector2(25, 23), Vector2(50, 45)))
-		lijst.append([m.y + 19, Plekjes.teken(id), m.x - 23, m.y - 23, true])
+		if not los: lijst.append([m.y + 19, Plekjes.teken(id), m.x - 23, m.y - 23, true])
+		elif onder.has(id): lijst.append([m.y + 19, Plekjes.teken(onder[id]), m.x - 23, m.y - 23, false])
 	for q in [[14, 304, 42, 42], [89, 330, 36, 24], [116, 370, 36, 24], [104, 142, 40, 24]]: bezet.append(Rect2(q[0], q[1], q[2], q[3]))
 	var weg := paden()
 	weg.append(_lijn(_vec(SPOOR)))

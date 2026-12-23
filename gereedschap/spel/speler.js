@@ -274,6 +274,7 @@ class Speler {
     let er = false;                                                 // we waren er, daar gebeurde meteen iets, en het verhaal bracht ons verder: ook goed
     for (let i = 0, n = 0; i < 12 && n < 150; n++) {
       const s = await this.wachtBeurt();
+      if (this.beurt(s) === 'einde') return false;                    // wat daar gebeurde bracht ons tot het slot
       if (this.beurt(s) !== 'wereld') { er = er || n > 0 && s.plek === plek; await this.doeBeurt(s); continue; }
       if (s.plek === plek || er) return true;
       i++;
@@ -335,8 +336,13 @@ class Speler {
     } else throw new Vast(`de zet "${z}" past hier niet`);
     return true;
   }
-  /** Naar de plek van een zet; false als we er nog niet (rustig) staan: dan eerst opnieuw kijken. */
-  async ga(plek, s) { if (s.plek === plek) return true; await this.loopNaar(plek); const t = await this.spel.stand(); return t.plek === plek && this.beurt(t) === 'wereld'; }
+  /** Naar de plek van een zet; false als we er nog niet (rustig) staan, of als er bij de aankomst iets gebeurde (Dons begint zelf): dan eerst opnieuw kijken. */
+  async ga(plek, s) {
+    if (s.plek === plek) return true;
+    await this.loopNaar(plek);
+    const t = await this.spel.stand(), wat = (x) => String([...x.verhaal.tas, ...x.verhaal.vlaggen.filter((v) => this.belang?.has(v))].sort());
+    return t.plek === plek && this.beurt(t) === 'wereld' && wat(t) === wat(s);
+  }
 
   /** Lees een zin voor, zo vaak als nodig. */
   async leesVoor(n, s) {

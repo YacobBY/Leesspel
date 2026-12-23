@@ -47,6 +47,8 @@ var _gelezen := 0
 var _tikte := false                ## er is getikt omdat het oor nog sliep
 var _stil_s := 0.0
 var _voor_s := 0.0                 ## zo lang speelt de regie al iets voor zonder dat er een blad open ligt
+var _pijlen_weg := false            ## de pijlen zijn weg zolang het verhaal iets voorspeelt, ook als er dan iemand praat
+var _pijl_wereld: Node
 var _lied := false                 ## het windlied: de wereld waait mee met hoe hard het kind leest
 var _begon_ms := 0                 ## toen het oor het eerste woord van deze zin hoorde; nadenken telt niet mee als lezen
 var _boekblad := "watnu"           ## waar het boekje opengaat: bij wat er het laatst bij kwam
@@ -930,7 +932,15 @@ func _op_oor(naam: String) -> void:
 func _process(delta: float) -> void:
 	if paneel != null and is_instance_valid(paneel) and not _oud():
 		_voor_s = _voor_s + delta if _diep > 0 and not _speelt and Hoofd.nu.blad() == null else 0.0
-		if paneel.wijk(_voor_s > 0.9) and _wereld() != null and not Hoofd.rust: _wereld().call("wijk", _voor_s > 0.9)
+		paneel.wijk(_voor_s > 0.9)
+		var w := _wereld()
+		if w != _pijl_wereld:
+			_pijl_wereld = w
+			_pijlen_weg = false
+		var weg := _voor_s > 0.9 or _pijlen_weg and _diep > 0          # praat er iemand tussendoor, dan blijven de pijlen weg: er rijdt net een trein vandaan
+		if weg != _pijlen_weg and w != null and not Hoofd.rust:
+			_pijlen_weg = weg
+			w.call("wijk", weg)
 	if not _vrij(): return
 	_stil_s += delta
 	if _stil_s >= WIP_NA:

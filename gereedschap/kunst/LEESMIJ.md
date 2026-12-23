@@ -154,6 +154,12 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 - **Kaart:** teken `dal`, dan per plek waar het kind nog niet was `wolk` op (x, y), dan de speld `hier#0` op `top`. Tikken gaat op `vlak`:
   die overlappen nergens. Zet je een plek te dicht op een ander, dan geeft `bak.sh kaart` een fout.
 - **Een nieuwe plek op de kaart:** een functie in `tas/plekjes.gd`, een regel in `PLEKKEN` en in `WEGEN`, en `procent` naar de JSON van de aflevering.
+- **Een aflevering met eigen plekken** heeft een eigen kaart met alleen die plekken en haar eigen wegen: `onderdelen/kaart_afl2.gd` (`bak.sh kaart_afl2 && gereedschap/spel/kaartblad.py kaart_afl2`), en in haar
+  `wereld` staat `"kaart": "kaart_afl2"`. Elk plaatje is daar los (`los`), zodat een plek ook van de kaart kan verdwijnen. Zet `beeld/kaart_afl2.*` in het pakket van die aflevering.
+- **Een plek die maar in een jaargetijde bestaat** (`plekken/heg`, `loc`, `tent`, `markt_tafel`, `boomhut_lijn`, `haven_kade`): `plek.gd` zet dat jaargetijde zelf aan (`if Jaar.nu == "": Jaar.zet(...)`) en `jaargetijden.gd` zegt
+  overal `gelijk`. Dan is de plaat zelf al herfst en komt er niets in `jaargetijden/herfst/`. Wel een bladmasker: `erbij.sh masker <plek>`; daarna `bak.sh dek` en `bak.sh leven_grond`.
+- **Staat iemand achter een tafel**, zet dan `"bij": {"gast": [x, z]}` in `gegevens()`: daar gaat het kind staan als het met hem praat (`markt_tafel`). Een ding met draden of takken krijgt met `dingen[-1]["vlak"]`
+  een eigen tikvlak, anders vangt het tikken op wat ernaast ligt.
 - **Leesding kiezen:** neem van een soort de kleinste `#n` waarvan het `vlak` hoog genoeg is voor je tekst (n is alleen een maat: 70, 138 of 206 hoog).
 - **Een nieuw leesding:** een functie in `onderdelen/leesding.gd` die `[penseel, tekstvlak]` geeft, en de naam in `SOORTEN` (en in `SOORTEN` van `spel/schermen/leesding/leesbord.gd`). Het komt in `dal_leesding` (pakket `p-dal`); alleen wat in `EERST` staat zit in `leesding`, dat elk kind bij het eerste bezoek ophaalt. Hou het tekstvlak
   licht en stil: `INKT` en `GELEZEN` moeten er 4,5 : 1 op halen.

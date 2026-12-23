@@ -1,0 +1,50 @@
+{
+ "id":"loc",
+ "naam":"In de trein",
+ "gebied":"dorp",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[141,165],
+ "geluid":"trein",
+ "vloer":[[17,54],[19,40],[41,18],[56,19],[80,19],[94,33],[98,67],[93,79],[74,98],[29,94],[16,81]],
+ "staan":{"speler":[83,74,0],"maatje":[68,87,0],"gast":[36,45,0],"gast2":[66,39,3]},
+ "uitgangen":[
+  {"id":"perron","naar":"station","vlak":[108,324,68,36],"loop":[83,84],"richting":"voor"}
+ ],
+ "blok":[[44,36,51,43],[9,46,18,55]],
+ "dingen":[
+  {"id":"ruit","plaat":"ruit_boom","x":-67.0,"z":-48.0,"y":0,"d":0,"ver":true,"beeld":["ruit_boom"],"ms":150,"lus":false},
+  {"id":"blaadje_ruit","plaat":"blaadje_ruit#0","x":-67.0,"z":-48.0,"y":0,"d":0,"ver":true,"beeld":["blaadje_ruit#0","blaadje_ruit#1","blaadje_ruit#2","blaadje_ruit#3","blaadje_ruit#4","blaadje_ruit#5","blaadje_ruit#6","blaadje_ruit#7","blaadje_ruit#8","blaadje_ruit#9"],"ms":260,"lus":true},
+  {"id":"blaadje_raam","plaat":"blaadje_raam#0","x":-62.75,"z":-2.25,"y":0,"d":0,"ver":true,"beeld":["blaadje_raam#0","blaadje_raam#1","blaadje_raam#2","blaadje_raam#3","blaadje_raam#4","blaadje_raam#5","blaadje_raam#6","blaadje_raam#7","blaadje_raam#8","blaadje_raam#9"],"ms":300,"lus":true},
+  {"id":"blaadje_lucht","plaat":"blaadje_lucht#0","x":-117.75,"z":-47.25,"y":0,"d":0,"ver":true,"beeld":["blaadje_lucht#0","blaadje_lucht#1","blaadje_lucht#2","blaadje_lucht#3","blaadje_lucht#4","blaadje_lucht#5","blaadje_lucht#6","blaadje_lucht#7","blaadje_lucht#8","blaadje_lucht#9","blaadje_lucht#10","blaadje_lucht#11"],"ms":280,"lus":true},
+  {"id":"fluit","plaat":"fluit#0","x":-65.25,"z":-39.75,"y":0,"d":0,"ver":true,"beeld":["fluit#0"],"ms":150,"lus":false},
+  {"id":"ketel","plaat":"ketel#0","x":-3.5,"z":-3.5,"y":0,"d":0,"ver":true,"beeld":["ketel#0","ketel#1"],"ms":420,"lus":true},
+  {"id":"meter","plaat":"meter#0","x":-23.0,"z":-23.0,"y":0,"d":0,"ver":true,"beeld":["meter#0"],"ms":150,"lus":false},
+  {"id":"theepot","plaat":"theepot#0","x":-18.75,"z":-43.25,"y":0,"d":0,"ver":true,"beeld":["theepot#0","theepot#1","theepot#2","theepot#3","theepot#4"],"ms":320,"lus":true},
+  {"id":"streepjes","plaat":"streepjes#0","x":-19.75,"z":30.75,"y":0,"d":0,"ver":true,"beeld":["streepjes#0"],"ms":150,"lus":false},
+  {"id":"watten","plaat":"watten#0","x":-13.0,"z":-52.0,"y":0,"d":0,"ver":true,"beeld":["watten#0"],"ms":150,"lus":false},
+  {"id":"hoorntje","plaat":"hoorntje","x":24.75,"z":-27.75,"y":0,"d":0,"ver":true,"beeld":["hoorntje"],"ms":150,"lus":false},
+  {"id":"hendel","plaat":"hendel#0","x":57.0,"z":14.0,"y":0,"d":0,"ver":false,"beeld":["hendel#0"],"ms":120,"lus":false},
+  {"id":"stoeltje","plaat":"stoeltje#0","x":33.0,"z":82.0,"y":0,"d":0,"ver":false,"beeld":["stoeltje#0"],"ms":120,"lus":false},
+  {"id":"vast_2","plaat":"rem","x":47.0,"z":39.0,"y":0,"d":0,"ver":false,"beeld":["rem"],"ms":0,"lus":false,"avond":"rem@avond_2"},
+  {"id":"vast_3","plaat":"deurtje","x":100.0,"z":72.0,"y":0,"d":0,"ver":false,"beeld":["deurtje"],"ms":0,"lus":false,"avond":"deurtje@avond_3"},
+  {"id":"vast_4","plaat":"kolenkit","x":13.0,"z":50.0,"y":0,"d":0,"ver":false,"beeld":["kolenkit"],"ms":0,"lus":false,"avond":"kolenkit@avond_4"}
+ ],
+ "grapjes":[
+  {"id":"fluit","ding":"fluit","geluid":"touw","zin":"Tuut! Pardon. Ik fluit al drie jaar zacht.","doet":[{"beeld":"fluit#1","ms":260},{"geluid":"treinfluit"},{"beeld":"fluit#2","ms":260},{"beeld":"fluit#3","ms":420},{"beeld":"fluit#1","ms":160},{"beeld":"fluit#0","ms":100}],"derde_zin":"Ik hoor niets. Heerlijk hier.","derde":[{"beeld":"fluit#1","ms":200},{"geluid":"plop"},{"beeld":"fluit#4","ms":260},{"beeld":"fluit#5","ms":900},{"beeld":"fluit#6","ms":260},{"beeld":"fluit#5","ms":500},{"beeld":"fluit#6","ms":260},{"beeld":"fluit#5","ms":700},{"geluid":"giechel"},{"beeld":"fluit#4","ms":200},{"beeld":"fluit#0","ms":100}]},
+  {"id":"ketel","ding":"ketel","geluid":"stoom","zin":"Pff. Ik kook al drie jaar. Voor de thee.","doet":[{"beeld":"ketel#2","ms":220},{"schud":1},{"beeld":"ketel#3","ms":260},{"beeld":"ketel#4","ms":420},{"beeld":"ketel#3","ms":200},{"beeld":"ketel#2","ms":240},{"beeld":"ketel#0","ms":100}],"derde_zin":"Deur dicht! Het tocht.","derde":[{"geluid":"piep"},{"beeld":"ketel#5","ms":260},{"beeld":"ketel#6","ms":700},{"geluid":"hee"},{"beeld":"ketel#7","ms":340},{"beeld":"ketel#6","ms":240},{"beeld":"ketel#7","ms":700},{"beeld":"ketel#5","ms":160},{"geluid":"deur_dicht"},{"beeld":"ketel#2","ms":160},{"schud":1},{"beeld":"ketel#0","ms":100}]},
+  {"id":"streepjes","ding":"streepjes","geluid":"tik","zin":"Elke dag één streep. De wand is bijna vol.","doet":[{"beeld":"streepjes#1","ms":320},{"beeld":"streepjes#2","ms":180},{"geluid":"tik"},{"beeld":"streepjes#1","ms":180},{"beeld":"streepjes#2","ms":180},{"geluid":"tik"},{"beeld":"streepjes#1","ms":700},{"beeld":"streepjes#0","ms":100}],"derde_zin":"Ik help mee. Dit is die van vandaag.","derde":[{"geluid":"touw"},{"beeld":"streepjes#3","ms":260},{"beeld":"streepjes#4","ms":400},{"geluid":"schuif"},{"beeld":"streepjes#5","ms":260},{"beeld":"streepjes#6","ms":900},{"deeltjes":"ster"},{"beeld":"streepjes#4","ms":260},{"beeld":"streepjes#3","ms":220},{"beeld":"streepjes#0","ms":100}]},
+  {"id":"hendel","ding":"hendel","geluid":"krak","zin":"Niet trekken! Ik slaap al drie jaar.","doet":[{"beeld":"hendel#1","ms":130},{"beeld":"hendel#2","ms":130},{"beeld":"hendel#1","ms":130},{"beeld":"hendel#3","ms":1000},{"beeld":"hendel#2","ms":130},{"geluid":"gaap"},{"beeld":"hendel#0","ms":100}],"derde_zin":"Goed, één pufje dan. Pf!","derde":[{"beeld":"hendel#3","ms":500},{"geluid":"zucht"},{"beeld":"hendel#4","ms":260},{"geluid":"poef"},{"beeld":"hendel#5","ms":360},{"beeld":"hendel#6","ms":520},{"beeld":"hendel#3","ms":500},{"beeld":"hendel#0","ms":100}]},
+  {"id":"meter","ding":"meter","geluid":"tik","zin":"Mijn wijzer staat op vier. Net als de klok.","doet":[{"beeld":"meter#1","ms":150},{"beeld":"meter#2","ms":150},{"beeld":"meter#1","ms":150},{"beeld":"meter#2","ms":150},{"beeld":"meter#3","ms":900},{"beeld":"meter#0","ms":100}],"derde_zin":"Tik niet zo. Daar word ik heet van.","derde":[{"geluid":"tiktak"},{"beeld":"meter#3","ms":260},{"beeld":"meter#4","ms":400},{"schud":1},{"beeld":"meter#5","ms":500},{"geluid":"stoom"},{"beeld":"meter#6","ms":600},{"beeld":"meter#5","ms":400},{"beeld":"meter#4","ms":400},{"beeld":"meter#0","ms":100}]},
+  {"id":"watten","ding":"watten","geluid":"zoef","zin":"Wij zijn watten. Wij houden van stil.","doet":[{"beeld":"watten#1","ms":170},{"beeld":"watten#2","ms":170},{"beeld":"watten#1","ms":170},{"beeld":"watten#3","ms":1200},{"beeld":"watten#2","ms":150},{"beeld":"watten#0","ms":100}],"derde_zin":"Twee zijn er weg. Die zitten in Rem.","derde":[{"beeld":"watten#1","ms":170},{"beeld":"watten#2","ms":170},{"geluid":"plop"},{"beeld":"watten#4","ms":700},{"beeld":"watten#5","ms":500},{"beeld":"watten#4","ms":900},{"beeld":"watten#0","ms":100}]},
+  {"id":"stoeltje","ding":"stoeltje","geluid":"klop","zin":"Ga zitten! O nee. Jij staat ook liever?","doet":[{"beeld":"stoeltje#1","ms":110},{"geluid":"bonk"},{"beeld":"stoeltje#2","ms":900},{"hop":3},{"beeld":"stoeltje#3","ms":700},{"beeld":"stoeltje#2","ms":500},{"beeld":"stoeltje#1","ms":160},{"beeld":"stoeltje#0","ms":100}],"derde_zin":"Rem zat nog nooit. Ik ben als nieuw.","derde":[{"beeld":"stoeltje#2","ms":500},{"beeld":"stoeltje#1","ms":70},{"geluid":"klop"},{"beeld":"stoeltje#4","ms":900},{"hop":4},{"deeltjes":"ster"},{"beeld":"stoeltje#5","ms":700},{"beeld":"stoeltje#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"onder_het_stoeltje","x":40,"z":85,"y":0,"achter":"stoeltje"},
+  {"id":"bij_de_watten","x":41,"z":8,"y":0,"achter":""},
+  {"id":"op_de_plank","x":30,"z":2,"y":46.5,"achter":""},
+  {"id":"achter_de_hendel","x":60,"z":7,"y":0,"achter":"hendel"},
+  {"id":"bij_de_deur","x":86,"z":59,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.6,0.51,0.62],"lichtjes":[[141,200,180,"#ffae54"],[200,80,72]]}
+}

@@ -400,6 +400,10 @@ func _open(van: String, naar: String) -> bool:
 	return _doet_mee(naar) and not gegevens["wereld"].get("dicht", []).any(func(d: Dictionary) -> bool:
 		return d["van"] == van and d["naar"] == naar and not klopt(d.get("tenzij")))
 
+## Is die plek er op dit moment helemaal niet meer (een regel in `dicht` met `"weg": true`)? Dan staat er geen pijl en ligt hij niet op de kaart: de heg reed weg.
+func verdwenen(plek: String) -> bool:
+	return gegevens["wereld"].get("dicht", []).any(func(d: Dictionary) -> bool: return d["naar"] == plek and d.get("weg", false) and not klopt(d.get("tenzij")))
+
 func _doet_mee(plek: String) -> bool:
 	var w: Dictionary = gegevens["wereld"]
 	return (w["plekken"].has(plek) or w["uitstapjes"].has(plek)) and not Platen.plek(plek).is_empty()
@@ -732,6 +736,7 @@ func hint(plek: String) -> Dictionary:
 	var trede := mini(3, _aantal("hint:" + h["id"]) + 1)
 	_zet("hint:" + h["id"], trede)
 	var z := zinnen([h["zeg"][trede - 1]])
+	if trede == 2 and h.has("hier") and klopt(h["hier"]) and gegevens["vast"].has("hier"): z = zinnen([gegevens["vast"]["hier"][0]])      # je staat er al: dan niet "ga erheen"
 	return {"id": h["id"], "trede": trede, "zin": z[0] if not z.is_empty() else {}}
 
 func _welke_hint(plek: String) -> Dictionary:
@@ -768,6 +773,7 @@ func herstel() -> void:
 	var spelers: Array = gegevens["spelers"].map(func(s: Dictionary) -> String: return s["id"])
 	if not Staat.verhaal.get("speler") in spelers: Staat.verhaal["speler"] = spelers[0]
 	Staat.verhaal["zaad"] = _zaad()
+	_verhuis()
 	for vlag in Staat.vlaggen.keys():
 		if not (Staat.vlaggen[vlag] is bool or Staat.vlaggen[vlag] is String or Staat.vlaggen[vlag] is int or Staat.vlaggen[vlag] is float): Staat.vlaggen.erase(vlag)
 	var vers := loot(_zaad())
@@ -783,9 +789,10 @@ func herstel() -> void:
 		if Staat.tas.has(l["voorwerp"]): _zet("ligt:" + l["voorwerp"], "")
 	_leg_neer(false)
 	if Staat.verhaal.get("spel") is Dictionary and not gegevens.get("spelen", {}).has(Staat.verhaal["spel"].get("id")): Staat.verhaal.erase("spel")
-	if Staat.plek != "" and not _doet_mee(Staat.plek):
-		Staat.plek = w["start"]["plek"]
-		Staat.verhaal["staplek"] = w["start"]["staplek"]
+	if Staat.plek != "" and (not _doet_mee(Staat.plek) or verdwenen(Staat.plek)):
+		var terug := str(w.get("verhuisd", {}).get("plek", {}).get("*", w["start"]["plek"]))
+		Staat.plek = terug if _doet_mee(terug) else str(w["start"]["plek"])
+		Staat.verhaal["staplek"] = "speler" if Staat.plek == terug and Staat.plek != w["start"]["plek"] else str(w["start"]["staplek"])
 	if uitspeelbaar(): return
 	var schoon := {}
 	for vlag: String in Staat.vlaggen:
@@ -799,6 +806,34 @@ func herstel() -> void:
 	for v: String in Staat.tas.duplicate(): Staat.leg_weg(v)
 	Staat.verhaal.erase("begonnen")
 	Staat.plek = ""
+
+## Een aflevering die al online stond kreeg andere plekken (`wereld.verhuisd`): wie halverwege was gaat daar verder met alles wat hij had. `plek`: {oud: nieuw, "*": waar je anders
+## begint}, `lot`: {loting: {oude waarde: nieuwe}}. Wat er in de vlaggen aan een plek hangt gaat mee; lintjes van plekken die er niet meer zijn komen op een plek die er nog een kan
+## krijgen, zodat het er evenveel blijven. Wie het verhaal al uit had, of nieuw begint, merkt er niets van.
+func _verhuis() -> void:
+	var v: Dictionary = gegevens["wereld"].get("verhuisd", {})
+	var om: Dictionary = v.get("plek", {})
+	for naam: String in v.get("lot", {}):
+		var oud := _tekst("lot:" + naam)
+		if v["lot"][naam].has(oud): _zet("lot:" + naam, v["lot"][naam][oud])
+	if om.is_empty(): return
+	if om.has(Staat.plek):
+		Staat.plek = om[Staat.plek] if Staat.verhaal.get("begonnen", false) else ""      # nog in het allereerste gesprek: dan begint het op de nieuwe beginplek
+		if not Platen.plek(Staat.plek).get("staan", {}).has(str(Staat.verhaal.get("staplek", ""))): Staat.verhaal["staplek"] = "speler"
+	var lintjes := 0
+	for vlag: String in Staat.vlaggen.keys():
+		var soort := vlag.get_slice(":", 0)
+		var plek := vlag.get_slice(":", 1)
+		if not soort in ["was", "lint", "keer"] or not om.has(plek): continue
+		if soort == "lint" and _aan(vlag): lintjes += 1
+		elif soort == "was" and _aan(vlag): _zet("was:" + om[plek])
+		Staat.vlaggen.erase(vlag)
+	for l: Dictionary in gegevens["verzamel"]:
+		if lintjes > 0 and not _aan("lint:" + l["plek"]):
+			_zet("lint:" + l["plek"])
+			lintjes -= 1
+	for vlag: String in Staat.vlaggen.keys():                       # wat ergens lag, legt _leg_neer straks op zijn nieuwe plek
+		if vlag.begins_with("ligt:") and om.has(_tekst(vlag).get_slice("/", 0)): Staat.vlaggen.erase(vlag)
 
 ## Is het einde te halen vanaf hier (of vanaf deze vlaggen en tas)? Speelt het verhaal in gedachten uit, met de functies hierboven, door
 ## alles te doen wat kan tot er niets meer verandert. Dat is genoeg omdat niets in een verhaal een weg afsluit (toets_puzzels.js).

@@ -1,0 +1,60 @@
+{
+ "id":"boomhut_lijn",
+ "naam":"De boomhut",
+ "gebied":"bos",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,170],
+ "geluid":"bos",
+ "vloer":[[19,32],[19,2],[28,2],[34,8],[52,8],[64,14],[67,24],[72,44],[72,72],[56,80],[34,80],[22,72],[17,60],[15,40]],
+ "staan":{"speler":[47,52,0],"maatje":[60,32,3],"gast":[-20,-18,3],"gast2":[33,-15,3]},
+ "uitgangen":[
+  {"id":"ladder","naar":"markt_tafel","vlak":[146,282,52,76],"loop":[67,62],"richting":"voor"}
+ ],
+ "blok":[[71,52,76,70],[21,75,27,81],[15,48,24,57]],
+ "dingen":[
+  {"id":"uil","plaat":"uil#0","x":1.0,"z":54.0,"y":57,"d":20,"ver":false,"beeld":["uil#0","uil#1"],"ms":1300,"lus":true},
+  {"id":"vlag","plaat":"vlag#0","x":1.0,"z":54.0,"y":39,"d":20,"ver":false,"beeld":["vlag#0","vlag#1","vlag#2","vlag#3"],"ms":260,"lus":true},
+  {"id":"draden","plaat":"draden#0","x":0.0,"z":0.0,"y":0,"d":20,"ver":false,"beeld":["draden#0"],"ms":120,"lus":false},
+  {"id":"paraplu","plaat":"paraplu#0","x":6.0,"z":6.0,"y":66,"d":-40,"ver":false,"beeld":["paraplu#0","paraplu#0~1_0","paraplu#0~1_1","paraplu#0~0_1","paraplu#0","paraplu#0~-1_0"],"ms":420,"lus":true},
+  {"id":"lijn_klok","plaat":"lijn_klok#0","x":-66.25,"z":-29.75,"y":0,"d":60,"ver":false,"beeld":["lijn_klok#0","lijn_klok#0~1_0","lijn_klok#0","lijn_klok#0~-1_0"],"ms":380,"lus":true},
+  {"id":"lijn_tent","plaat":"lijn_tent#0","x":-49.75,"z":-24.25,"y":0,"d":60,"ver":false,"beeld":["lijn_tent#0","lijn_tent#0~-1_0","lijn_tent#0~-1_0","lijn_tent#0","lijn_tent#0~1_0"],"ms":440,"lus":true},
+  {"id":"lijn_anker","plaat":"lijn_anker#0","x":-29.75,"z":-54.25,"y":0,"d":60,"ver":false,"beeld":["lijn_anker#0","lijn_anker#0~-1_0","lijn_anker#0","lijn_anker#0~1_0"],"ms":410,"lus":true},
+  {"id":"lijn_hoed","plaat":"lijn_hoed#0","x":-34.0,"z":-68.0,"y":0,"d":60,"ver":false,"beeld":["lijn_hoed#0","lijn_hoed#0~1_0","lijn_hoed#0~1_0","lijn_hoed#0","lijn_hoed#0~-1_0"],"ms":360,"lus":true},
+  {"id":"paraschaduw","plaat":"schaduwvlek#0","x":26.0,"z":40.0,"y":0,"d":0,"ver":true,"beeld":["schaduwvlek#0","schaduwvlek#0~1_0","schaduwvlek#0~2_1","schaduwvlek#0~1_1","schaduwvlek#0","schaduwvlek#0~-1_0"],"ms":420,"lus":true},
+  {"id":"deur","plaat":"deur#0","x":2.0,"z":31.0,"y":0,"d":0,"ver":false,"beeld":["deur#0"],"ms":120,"lus":false},
+  {"id":"blik","plaat":"blik#0","x":14.0,"z":-11.0,"y":13,"d":0,"ver":false,"beeld":["blik#0"],"ms":120,"lus":false},
+  {"id":"stokken","plaat":"stokken#0","x":49.0,"z":-19.0,"y":0,"d":-90,"ver":false,"beeld":["stokken#0"],"ms":120,"lus":false},
+  {"id":"stokbrief","plaat":"stokbrief#0","x":49.0,"z":-19.0,"y":0,"d":-80,"ver":false,"beeld":["stokbrief#0"],"ms":120,"lus":false},
+  {"id":"klimop","plaat":"klimop#0","x":75.0,"z":27.0,"y":0,"d":0,"ver":false,"beeld":["klimop#0"],"ms":120,"lus":false},
+  {"id":"mand","plaat":"mand#0","x":38.0,"z":86.0,"y":36,"d":30,"ver":false,"beeld":["mand#0","mand#1","mand#2","mand#3"],"ms":420,"lus":true},
+  {"id":"bal","plaat":"bal#0","x":19.0,"z":52.0,"y":0,"d":0,"ver":false,"beeld":["bal#0"],"ms":120,"lus":false},
+  {"id":"maanbal","plaat":"maanbal#0","x":-47.75,"z":-32.25,"y":0,"d":-300,"ver":false,"beeld":["maanbal#0"],"ms":120,"lus":false},
+  {"id":"zwerm","plaat":"zwerm#0","x":-57.25,"z":-28.75,"y":0,"d":0,"ver":true,"beeld":["zwerm#0","zwerm#1"],"ms":380,"lus":true},
+  {"id":"dwarrel","plaat":"dwarrel#0","x":60.0,"z":10.0,"y":6,"d":200,"ver":false,"beeld":["dwarrel#0","dwarrel#1","dwarrel#2","dwarrel#3","dwarrel#4","dwarrel#5","dwarrel#6","dwarrel#7","dwarrel#8","dwarrel#9","dwarrel#10","dwarrel#11","dwarrel#12","dwarrel#13","dwarrel#14","dwarrel#15"],"ms":300,"lus":true},
+  {"id":"lantaarn","plaat":"lantaarn#0","x":-38.5,"z":-52.5,"y":0,"d":110,"ver":false,"beeld":["lantaarn#0","lantaarn#0","lantaarn#0~1_0","lantaarn#0~1_0"],"ms":420,"lus":true},
+  {"id":"vast_5","plaat":"touwladder~5","x":74.0,"z":62.0,"y":0,"d":0,"ver":false,"beeld":["touwladder~5"],"ms":0,"lus":false},
+  {"id":"vast_6","plaat":"hijspaal","x":24.0,"z":78.0,"y":0,"d":0,"ver":false,"beeld":["hijspaal"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"blik","ding":"blik","geluid":"tring","zin":"Hallo? Hier de lijn. Wie daar?","doet":[{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#0","ms":120},{"deeltjes":"noot"},{"wacht":200},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#0","ms":120}],"derde_zin":"Dit blikje is bezet. Ik woon erin.","derde":[{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#1","ms":70},{"beeld":"blik#2","ms":70},{"beeld":"blik#0","ms":120},{"beeld":"blik#3","ms":500},{"geluid":"plop"},{"beeld":"blik#4","ms":900},{"beeld":"blik#5","ms":300},{"beeld":"blik#4","ms":700},{"beeld":"blik#3","ms":500},{"beeld":"blik#0","ms":100}]},
+  {"id":"paraplu","ding":"paraplu","geluid":"druppel","zin":"Ik ben het dak nu. Ik lek een beetje.","doet":[{"beeld":"paraplu#1","ms":300},{"deeltjes":"druppel"},{"schud":1},{"beeld":"paraplu#0","ms":400},{"beeld":"paraplu#1","ms":300},{"deeltjes":"druppel"},{"beeld":"paraplu#0","ms":100}],"derde_zin":"Hatsjoe! Pardon. Ik klapte dicht.","derde":[{"schud":2},{"geluid":"zoef"},{"beeld":"paraplu#2","ms":120},{"beeld":"paraplu#3","ms":900},{"geluid":"zoef"},{"beeld":"paraplu#2","ms":120},{"beeld":"paraplu#0","ms":100},{"deeltjes":"druppel"},{"schud":1}]},
+  {"id":"stokken","ding":"stokken","geluid":"ritsel","zin":"Ik ben een tak. Geen stok. Zeg dat tegen Flap.","doet":[{"beeld":"stokken~1","ms":130},{"beeld":"stokken~2","ms":130},{"beeld":"stokken~1","ms":130},{"beeld":"stokken~2","ms":130},{"beeld":"stokken~1","ms":130},{"beeld":"stokken~2","ms":130},{"beeld":"stokken#0","ms":120}],"derde_zin":"Te laat. Er zit al een zegel op.","derde":[{"beeld":"stokken~1","ms":130},{"beeld":"stokken~2","ms":130},{"beeld":"stokken#0","ms":120},{"geluid":"plop"},{"beeld":"stokken#1","ms":900},{"beeld":"stokken#1~1","ms":130},{"beeld":"stokken#1","ms":900},{"beeld":"stokken#0","ms":100}]},
+  {"id":"draden","ding":"draden","geluid":"tik","zin":"Klik! Nu praat de markt met de maan.","doet":[{"beeld":"draden#1","ms":350},{"geluid":"tik"},{"beeld":"draden#2","ms":350},{"geluid":"tik"},{"beeld":"draden#3","ms":1400},{"beeld":"draden#2","ms":300},{"beeld":"draden#1","ms":250},{"beeld":"draden#0","ms":100}],"derde_zin":"Oeps. Verkeerde draad. Dag maan!","derde":[{"beeld":"draden#1","ms":250},{"beeld":"draden#2","ms":250},{"beeld":"draden#3","ms":300},{"beeld":"draden#4","ms":140},{"deeltjes":"ster"},{"beeld":"draden#5","ms":160},{"beeld":"draden#4","ms":140},{"geluid":"plop"},{"beeld":"draden#2","ms":600},{"beeld":"draden#1","ms":250},{"beeld":"draden#0","ms":100}]},
+  {"id":"klimop","ding":"klimop","geluid":"ritsel","zin":"Wij zaten erop. Al jaren. Niemand keek.","doet":[{"beeld":"klimop~1","ms":110},{"beeld":"klimop~2","ms":110},{"beeld":"klimop~1","ms":110},{"beeld":"klimop~2","ms":110},{"beeld":"klimop~1","ms":110},{"beeld":"klimop~2","ms":110},{"beeld":"klimop#0","ms":120},{"deeltjes":"blad"}],"derde_zin":"Ik hoorde alles. Ik zeg niets.","derde":[{"beeld":"klimop~1","ms":110},{"beeld":"klimop~2","ms":110},{"beeld":"klimop#0","ms":120},{"geluid":"plop"},{"beeld":"klimop#1","ms":700},{"beeld":"klimop#2","ms":180},{"beeld":"klimop#1","ms":300},{"beeld":"klimop#2","ms":180},{"beeld":"klimop#1","ms":800},{"beeld":"klimop#0","ms":100}]},
+  {"id":"maanbal","ding":"maanbal","vlak":[87,73,34,34],"geluid":"schuiffluit_op","zin":"Daar gaat hij. Dag bal!","doet":[{"beeld":"maanbal#1","ms":260},{"beeld":"maanbal#2","ms":260},{"beeld":"maanbal#1","ms":260},{"beeld":"maanbal#2","ms":500},{"deeltjes":"ster"},{"beeld":"maanbal","ms":100}]},
+  {"id":"uil","ding":"uil","geluid":"uil","zin":"Sst! De zon schijnt nog.","doet":[{"beeld":"uil#2","ms":600},{"beeld":"uil#3","ms":700},{"beeld":"uil#4","ms":300},{"beeld":"uil#5","ms":700},{"beeld":"uil#4","ms":200},{"beeld":"uil#3","ms":600},{"beeld":"uil#2","ms":400},{"beeld":"uil#0","ms":100}]},
+  {"id":"mand","ding":"mand","vlak":[24,236,46,56],"geluid":"zwengel","doet":[{"beeld":"mand_leeg#1","ms":130},{"beeld":"mand_leeg#2","ms":130},{"beeld":"mand_leeg#3","ms":130},{"beeld":"mand_leeg#4","ms":130},{"wacht":500},{"geluid":"ketting"},{"beeld":"mand_laars#4","ms":150},{"beeld":"mand_laars#3","ms":150},{"beeld":"mand_laars#2","ms":150},{"beeld":"mand_laars#1","ms":150},{"geluid":"boing"},{"beeld":"mand_laars#0","ms":900},{"geluid":"zwengel"},{"beeld":"mand_laars#1","ms":110},{"beeld":"mand_laars#2","ms":110},{"beeld":"mand_laars#3","ms":110},{"beeld":"mand_laars#4","ms":110},{"beeld":"mand_leeg#4","ms":110},{"beeld":"mand_leeg#3","ms":110},{"beeld":"mand_leeg#2","ms":110},{"beeld":"mand_leeg#1","ms":110},{"beeld":"mand#0","ms":100}],"derde_zin":"Is dit de lift naar boven?","derde":[{"beeld":"mand_leeg#1","ms":130},{"beeld":"mand_leeg#2","ms":130},{"beeld":"mand_leeg#3","ms":130},{"beeld":"mand_leeg#4","ms":130},{"wacht":500},{"geluid":"ketting"},{"beeld":"mand_staart#4","ms":150},{"beeld":"mand_staart#3","ms":150},{"beeld":"mand_staart#2","ms":150},{"beeld":"mand_staart#1","ms":150},{"geluid":"boing"},{"beeld":"mand_staart#0","ms":340},{"beeld":"mand_eekhoorn#0","ms":340},{"beeld":"mand_zwaai#0","ms":340},{"beeld":"mand_eekhoorn#0","ms":340},{"beeld":"mand_zwaai#0","ms":340},{"beeld":"mand_eekhoorn#0","ms":340},{"geluid":"zwengel"},{"beeld":"mand_staart#1","ms":110},{"beeld":"mand_staart#2","ms":110},{"beeld":"mand_staart#3","ms":110},{"beeld":"mand_staart#4","ms":110},{"beeld":"mand_leeg#4","ms":110},{"beeld":"mand_leeg#3","ms":110},{"beeld":"mand_leeg#2","ms":110},{"beeld":"mand_leeg#1","ms":110},{"beeld":"mand#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"bij_de_klimop","x":69,"z":40,"y":0,"achter":""},
+  {"id":"bij_de_mand","x":38,"z":75,"y":0,"achter":""},
+  {"id":"achter_de_kast","x":24,"z":0,"y":0,"achter":""},
+  {"id":"onder_de_paraplu","x":24,"z":22,"y":0,"achter":""},
+  {"id":"op_de_rand","x":54,"z":77,"y":0,"achter":""},
+  {"id":"bij_de_deur","x":14,"z":40,"y":0,"achter":""}
+ ],
+ "bij":{"gast":[40,56]},
+ "eigen_zit":["gast","gast2"],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[162,88,66],[165,209,74],[62,88,17],[84,110,17],[184,100,17],[203,82,17],[185,168,22]]}
+}

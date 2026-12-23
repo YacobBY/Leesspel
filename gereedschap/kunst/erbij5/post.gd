@@ -2,7 +2,7 @@
 extends RefCounted
 ## De post in aflevering 5: alles wat Flap ooit postte komt terug. Een berg brieven tot boven het loket, met Flap er middenin; na de regen hangt alles te drogen aan de das van Wolle.
 const M := preload("res://erbij5/_modellen.gd")
-const TweePost := preload("res://erbij/post.gd")
+const TweePost := preload("res://erbij/_das.gd")
 const Post := preload("res://plekken/post/modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")

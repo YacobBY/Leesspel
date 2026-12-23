@@ -10,6 +10,7 @@ const LOS := ["raam", "gordijn", "plank", "hoorntje", "bed", "spiegel", "klompje
 const LAPJES := [["spoor_kaal", ["model/wagonhuis", "model/wagondak", "model/haken"] + LOS, "afl2", "wagon_komt"]]
 
 const Teken := preload("res://kern/teken.gd")
+const Ruis := preload("res://kern/ruis.gd")
 const Palet := preload("res://kern/palet.gd")
 
 static func tabel() -> Dictionary: return {"uithang": uithang}
@@ -53,12 +54,28 @@ static func _heel(e, deur: String) -> Art.Plaat:
 	var r := img.get_used_rect()
 	return Art.Plaat.new(img.get_region(r), r.position.x, r.position.y)
 
+## De heg met steeds minder blad: plukjes van een paar pixels zijn weg, van rechts naar links (daar komt de wind vandaan).
+static func _kaler(heg: Art.Plaat, k: int) -> Art.Plaat:
+	if k == 0: return heg
+	var img: Image = heg.img.duplicate()
+	img.convert(Image.FORMAT_RGBA8)
+	for y in img.get_height():
+		for x in img.get_width():
+			if img.get_pixel(x, y).a == 0.0: continue
+			var weg := [0.0, 0.42, 0.80][k] as float + (float(x) / img.get_width() - 0.5) * 0.5
+			if Ruis.punt((x + (y >> 2) % 3) / 4, y / 3, 71) < weg: img.set_pixel(x, y, Color(0, 0, 0, 0))
+	return Art.Plaat.new(img, heg.dx, heg.dy)
+
 static func bouw(e) -> void:
 	if e.jaar == "herfst" or e.jaar == "":
 		var hoek: Vector2i = e.p.pixel(W[0], W[1], 0)
 		for k in ["goud", "rood", "roze"]:
 			var pl := _heel(e, "deur_" + k)
 			e._leg("afl2", "wagon_rolt_" + k, Art.Plaat.new(pl.img, pl.dx - hoek.x, pl.dy - hoek.y), hoek, {})
+		# De heg waar je in wakker werd was al die tijd deze wagon: hij rolt eroverheen het zijspoor op, en dan waait het blad eraf (heg_rolt#1, #2 zijn steeds kaler).
+		var heg: Art.Plaat = load("res://plekken/heg/modellen.gd").heg_rolt()
+		for k in 3: e._leg("afl2", "heg_rolt#%d" % k, _kaler(heg, k), hoek, {})
+		e.dingen.append({"id": "heg_over", "atlas": "afl2", "plaat": "leeg", "x": W[0], "z": W[1], "y": 0, "d": 24, "ver": false, "beeld": ["leeg"], "ms": 200, "lus": false, "als": "wagon_komt"})
 		e._leg("afl2", "leeg", Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0), hoek, {})
 		e.dingen.append({"id": "wagon_rolt", "atlas": "afl2", "plaat": "leeg", "x": W[0], "z": W[1], "y": 0, "d": 20, "ver": false, "beeld": ["leeg"], "ms": 200, "lus": false, "als": "wagon_komt"})
 	for w: String in ["slak", "sok", "laars"]:                       # welk van de drie er hangt zegt `{wagon.2#}`
@@ -71,6 +88,6 @@ static func bouw(e) -> void:
 	e.eigen("bladkring", ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], 92, 96, {"d": 24, "ms": 230, "als": ["dal", "bord2", "blad"]})
 
 static func gegevens() -> Dictionary:
-	return {"niet_samen": ["snor", "bladkring", "wagon_rolt", "spoor_kaal"], "grapjes": [
+	return {"niet_samen": ["snor", "bladkring", "wagon_rolt", "heg_over", "spoor_kaal"], "grapjes": [
 		{"id": "klusser", "ding": "klusser", "geluid": "klop", "zin": "Ik ben de klusser. Ik klus. Niet storen.",
 			"doet": [{"schud": 1}, {"beeld": "klusser#0", "ms": 1200}, {"geluid": "oei"}, {"beeld": "klusser#1", "ms": 700}, {"schuif": [-12, 84], "ms": 300}, {"geluid": "plof"}, {"beeld": "klusser#2", "ms": 600}, {"geluid": "schuiffluit_neer"}, {"schuif": [0, 6], "ms": 260}, {"deeltjes": "stof"}, {"weg": true}]}]}

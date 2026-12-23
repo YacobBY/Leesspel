@@ -155,29 +155,40 @@ static func naambord(p := {}) -> Array:
 
 # ------------------------------------------------------------------ binnen (het voetpunt staat op de vloer van de wagon)
 
-## Bed, hoofd naar links. Op het kussen ligt het plakboek. 0 stil, 1 ingeveerd, 2 omhoog, 3 er springt een veer uit met een sok erop.
+## De trui met zes mouwen die als deken op je bed ligt: dezelfde strepen als in plekken/heg (het is hetzelfde bed).
+const TRUI := [Palet.ROOD[2], Palet.WITHOUT[0], Palet.MINT[2], Palet.MINT[2], Palet.GEEL[2], Palet.BLAUW[2]]
+
+static func _mouw(v: Array, x: float, y: float, z: float, lang: float) -> void:
+	for i in 11:
+		var t := i / 10.0
+		Vorm.ell(v, x, y - lang * t * t, z + 2.0 * sin(t * PI * 0.5), 1.6, 1.5, 1.5, TRUI[(i / 2) % 6] if i < 9 else Palet.ROOD[2], {"e": 2.4})
+
+## Je bed, hoofd naar links: een creme matras en de trui als deken, precies zoals het in de heg stond. Op het kussen ligt het plakboek.
+## 0 stil, 1 ingeveerd, 2 omhoog, 3 er springt een veer uit met een sok erop.
 static func bed(p := {}) -> Array:
 	var v: Array = []
 	var k: int = p.get("beeld", 0)
 	var z0 := -4
-	for x in [-10, 9]:
-		Vorm.bx(v, x, 0, z0, 1, 9 if x < 0 else 7, 9, H[3])
-		Vorm.bx(v, x, 9 if x < 0 else 7, z0 + 1, 1, 1, 7, H[2])
-	Vorm.bx(v, -9, 2, z0, 18, 2, 9, H[4])
 	var op: int = [0, -1, 2, 0][k]
-	Vorm.bx(v, -9, 4 + maxi(0, op), z0, 18, 2 + mini(0, op), 9, WIT[0])
-	var y := 6 + op
-	for x in range(-3, 9):
+	for x in [-10, 8]: for z in [z0, z0 + 7]: Vorm.bx(v, x, 0, z, 2, 2, 2, H[4])
+	Vorm.bx(v, -10, 1, z0, 20, 1, 9, H[4])
+	for x in range(-11, 11):
 		for z in range(z0 - 1, z0 + 10):
-			var kant := z == z0 + 9
-			var c: Color = [Palet.BLAUW[2], Palet.BLAUW[1], Palet.MINT[2], Palet.GEEL[1], Palet.ROZE[1], WIT[0]][Ruis.heel(floori((x + 3) / 3.0), floori((z + 6) / 3.0), 11) % 6]       # een lappendeken
-			Vorm.bx(v, x, y - (4 if kant else 0), z, 1, 5 if kant else 1, 1, c)
-	Vorm.bx(v, -3, y + 1, z0, 2, 1, 9, WIT[0])
-	Vorm.ell(v, -6.5, y + 1, 0.5, 2.6, 1.6, 3.6, Palet.ROZE[0], {"e": 2.6})
-	Vorm.bx(v, -8, y + 2, 0, 4, 1, 4, Palet.ROOD[3])                     # het plakboek
-	Vorm.bx(v, -7, y + 2, 1, 2, 1, 2, Palet.GEEL[1])
-	Vorm.bx(v, -8, y + 1, 4, 4, 1, 1, WIT[0])
-	if k in [1, 2]: for q in [[-8, 7], [8, 7]]: Vorm.bx(v, q[0], 4, 5, 1, 1, 1, Palet.STEEN[2])
+			if x in [-11, 10] and z in [z0 - 1, z0 + 9]: continue
+			Vorm.bx(v, x, 2 + maxi(0, op), z, 1, 4 + mini(0, op), 1, WIT[0] if posmod(x, 6) else Palet.BLAUW[1])
+	var y := 6 + op
+	Vorm.verf(v, -11, 10, y - 3, y - 3, z0 + 9, z0 + 9, WIT[2])
+	for x in range(-3, 11): for z in range(z0 - 1, z0 + 11):             # de trui
+		var hoog := y + int(Ruis.punt(x >> 2, z >> 2, 5) > 0.55)
+		var kl: Color = TRUI[posmod(x + 3, 6)]
+		if z < z0 + 10: Vorm.bx(v, x, hoog, z, 1, 1, 1, kl)
+		else: Vorm.bx(v, x, hoog - 3, z, 1, 3, 1, kl)
+	Vorm.bx(v, -4, y + 1, z0 + 1, 2, 2, 7, Palet.ROOD[2])                # de col, omgeslagen
+	for x in [0, 6]: _mouw(v, x, y, z0 + 9.5, 6.0 + mini(op, 0))
+	Vorm.ell(v, -7.5, y + 1.2, 0.5, 3.2, 2.0, 4.6, WIT[0], {"e": 2.7})
+	Vorm.bx(v, -9, y + 3, 0, 4, 1, 4, Palet.ROOD[3])                     # het plakboek
+	Vorm.bx(v, -8, y + 3, 1, 2, 1, 2, Palet.GEEL[1])
+	Vorm.bx(v, -9, y + 2, 4, 4, 1, 1, WIT[0])
 	if k == 3:
 		for i in 14: Vorm.bx(v, 3 + roundi(cos(i * 1.4) * 1.4), y + 1 + i, roundi(sin(i * 1.4) * 1.4) + 1, 1, 1, 1, Palet.STEEN[2 if i % 2 else 4])
 		for q in [[3, 15, 1, 2, 5, 2], [4, 15, 1, 4, 2, 2]]: Vorm.bx(v, q[0], y + q[1], q[2], q[3], q[4], q[5], Palet.ROOD[2])

@@ -8,7 +8,7 @@ const Bouw := preload("res://kern/plekbouw.gd")
 const LICHT := 0.90
 const DONKER := 0.36
 const RIJ := {
-	"dof": [Color("#F0D898"), Color("#DFBC78"), Color("#C99F60"), Color("#B08453"), Color("#936B4B"), Color("#765347"), Color("#5D4443")],
+	"dof": [Color("#F4EBB8"), Color("#E3D88F"), Color("#C9C172"), Color("#A9A65E"), Color("#878950"), Color("#6A6C48"), Color("#50513F")],
 	"goud": [Color("#FFF3B8"), Color("#FFE28A"), Color("#F9CB62"), Color("#EBB04C"), Color("#CB8E47"), Color("#A47148"), Color("#805A46")],
 	"rood": [Color("#FFD2B0"), Color("#F9A98A"), Color("#EB8069"), Color("#D65F57"), Color("#B44A50"), Color("#8E3F4D"), Color("#6F3849")],
 	"roze": [Color("#FFE9EC"), Color("#FCCFDB"), Color("#F4AFC6"), Color("#E48FB0"), Color("#C6739C"), Color("#A05F8A"), Color("#7D5177")],

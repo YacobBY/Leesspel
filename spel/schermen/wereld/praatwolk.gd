@@ -52,6 +52,8 @@ func _wissel() -> void:
 	var m := _s.texture.get_size()
 	var bij: float = (l.vlak().get_center().x + r.vlak().get_center().x) * 0.5
 	position = Vector2(bij - m.x * 0.5, minf(l.vlak().position.y, r.vlak().position.y) - m.y + 2.0).round()
+	if r.vlak().position.x - l.vlak().end.x > 24.0:        # ver uit elkaar: dan hangt er iets anders onder. Boven de eerste van de twee is het duidelijk van hem
+		position = Vector2(_a.vlak().get_center().x - m.x * 0.5, _a.vlak().position.y - m.y + 2.0).round()
 	for v in mijd: if minf(v.size.x, v.size.y) > 14.0 and v.grow(-6.0).intersects(Rect2(position, m)): position.y = v.position.y - m.y - 1.0      # erboven
 	position.y = maxf(position.y, 4.0)
 	l.kijk_naar(r.voet())

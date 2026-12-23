@@ -26,7 +26,7 @@ const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--
       await spel.veeg([b / 2, h * 0.7], [b / 2, h * (y ? 0.58 : 0.5)], 30); await wacht(900);
     }
     await foto('voor-' + knop); await spel.tik(knop); await wacht(1500); await foto('na-' + knop);
-    await spel.tik('dicht'); await spel.tot((s) => s.blad === 'gesprek', 5000, 'terug in het gesprek');
+    await spel.tik('dicht'); await spel.tot((s) => ['gesprek', 'leesding'].includes(s.blad), 5000, 'terug in het gesprek');      // of bij het feestbord, dat Dons laat lezen
   };
   const naarDons = async () => {
     await spel.tik('verder'); await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt && !s.blad && !s.verhaal.bezig, 30000, 'de markt');

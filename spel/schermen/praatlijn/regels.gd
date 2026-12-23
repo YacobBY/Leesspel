@@ -15,7 +15,7 @@ const KWAAL := {"flap": "stok", "bol": "lekker", "knol": "meer", "roest": "maan"
 const LUISTERT := {"boomhut": ["wacht", "stok", "houdt", "maan", "omhoog", "beneden", "doet"],
 	"perron": ["terug_1", "lamp_1", "niets", "stok_terug", "stok_vooruit", "bots", "tunnel", "stoklamp", "stok_kaal", "eraf", "fel", "kuiken"]}
 ## `in.leeg` = sturen terwijl er een paal leeg is. Met `valt` gebeurt dat een keer echt: het woord valt en de luisteraar krijgt `hoort` (vorm 1). Zonder `valt`
-## zegt het maatje een keer `leeg.zeg`; staat dat er niet, dan dit.
+## zegt het maatje een keer `leeg.zeg`; staat dat er niet, dan dit. `in.vol.zeg`: tikt het kind op een kop terwijl elke paal vol is, dan zegt het maatje hoe je wisselt.
 const VOL := ["", "komma", "neutraal", "Er is nog een paal leeg. Daar valt een woord."]
 
 # ------------------------------------------------------------------ de zin
@@ -221,7 +221,7 @@ static func teksten(in_: Dictionary) -> Array:
 	for z: Dictionary in in_.get("zinnen", []):
 		bij.call("kind", zin(z))
 		for r: Array in rijtjes(in_): for tussen: Dictionary in stuur(in_, z, r)["zinnen"].slice(1): bij.call("dier", tekst(tussen))
-	var los: Array = [in_.get("begin", []), in_.get("slot", []), in_.get("wissel", []), vol(in_)]
+	var los: Array = [in_.get("begin", []), in_.get("slot", []), in_.get("wissel", []), vol(in_), in_.get("vol", {}).get("zeg", [])]
 	for r: Dictionary in in_.get("doet", []): los.append(r.get("zeg", []))
 	for l: Array in los: for q: Array in l: bij.call("dier", str(q[3]))
 	bij.call("dier", str(in_.get("leeg", {}).get("hoort", "")))

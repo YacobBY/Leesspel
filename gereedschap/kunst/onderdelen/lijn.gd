@@ -11,7 +11,7 @@ const Teken := preload("res://kern/teken.gd")
 
 static func achter(naam: String, plek: String) -> Image:
 	Jaar.zet("herfst", "res://plekken/" + plek)
-	var p = load("res://lijn/%s.gd" % naam).new()
+	var p = load("res://plekken/boomhut_lijn/praatlijn.gd" if naam == "boomhut" else "res://lijn/%s.gd" % naam).new()
 	p.id = plek
 	p.map = "res://plekken/" + plek
 	p.bouw()

@@ -10,15 +10,17 @@ const Palet := preload("res://kern/palet.gd")
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
+const Jaar := preload("res://kern/jaargetijde.gd")
 const WIT: Array = Palet.WITHOUT
 const K: Array = M.KOPER
 
 const LAPJES := [["spoor_leeg", ["loco", "wagon", "rook"], "afl2", ["en", "trein_weg", ["niet", "slot_klaar"]]]]
-const LEVEND := ["kuiken", "rem", "sleep", "hoorn", "lichtbundel"]
+const WEG := ["tunnel"]                       ## de pijl naar de tunnel: die plek is er in dit verhaal niet; er staat een bordje
+const LEVEND := ["kuiken", "rem", "sleep", "hoorn", "lichtbundel", "heg_klein"]
 const REGELS := {"alle": {"bomen": M.BOMEN + ["omboom", "omtak"]}}
 
 static func tabel() -> Dictionary:
-	return M.tabel().merged(Fig.tabel()).merged({"hoorn": hoorn, "omboom": omboom, "omtak": omtak, "tafeltje": tafeltje, "dop": dop, "sleep": sleep, "lichtbundel": lichtbundel, "tinus_stoel": tinus_stoel, "losse_ballon": losse_ballon, "in_slurf": in_slurf})
+	return M.tabel().merged(Fig.tabel()).merged({"hoorn": hoorn, "omboom": omboom, "omtak": omtak, "tafeltje": tafeltje, "dop": dop, "sleep": sleep, "lichtbundel": lichtbundel, "tinus_stoel": tinus_stoel, "losse_ballon": losse_ballon, "in_slurf": in_slurf, "tunnelbord": tunnelbord, "heg_klein": heg_klein})
 
 static func bouw(e) -> void:
 	# de hoorn staat op de dakrand, links van de klok; hij blijft
@@ -40,11 +42,15 @@ static func bouw(e) -> void:
 	for k in 17: s.append(["sleep#%d" % k, "sleep", {"tot": -2 + k * 6}])
 	for k in 2: s.append(["sleep_wuift#%d" % k, "sleep", {"tot": 94, "wuif": k + 1}])
 	e.ding("sleep", s, 40, 0, {"y": -2, "d": 46, "ms": 110, "schaduw": false})
+	var g: Array = [["leeg", "niets", {}]]                            # en helemaal achteraan, nog uit de tunnel: jouw heg
+	for k in 8: g.append(["heg_sleep#%d" % k, "heg_klein", {"tot": 4 + k * 6}])
+	e.ding("heg_sleep", g, 40, 0, {"y": -2, "d": 40, "ms": 110, "schaduw": false})
+	e.ding("tunnelbord", [["tunnelbord", "tunnelbord", {}]], 58, 1, {"y": 13, "schaduw": false, "blok": false})
 
 static func gegevens() -> Dictionary:
 	return {
-		"uitgangen": [{"id": "wagon", "naar": "wagon", "vlak": [0, 236, 40, 52], "loop": [90, 113], "richting": "links"}],
-		"niet_samen": ["dop", "sleep", "spoor_leeg", "losse_ballon"], "blok_ook": ["tafeltje"],
+		"uitgangen": [{"id": "wagon", "naar": "wagon", "vlak": [0, 236, 40, 52], "loop": [90, 113], "richting": "links"}, {"id": "loc", "naar": "loc", "vlak": [118, 140, 42, 52], "loop": [72, 80], "richting": "deur"}],
+		"niet_samen": ["dop", "sleep", "heg_sleep", "spoor_leeg", "losse_ballon"], "blok_ook": ["tafeltje"],
 		"grapjes": [
 			{"id": "kuiken", "ding": "kuiken", "geluid": "piep", "zin": "Ik ga mee. Waarheen? Dat zie ik onderweg.",
 				"doet": [{"beeld": "kuiken#1", "ms": 500}, {"hop": 4}, {"beeld": "kuiken#1", "ms": 1300}, {"beeld": "kuiken", "ms": 100}],
@@ -55,11 +61,11 @@ static func gegevens() -> Dictionary:
 	}
 
 const STANDEN := [
-	{"naam": "begin", "kleur": "dof", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["wasbeer", "gast"]], "weg": ["sleep", "spoor_leeg"]},
-	{"naam": "de lamp aan, Ebbe komt", "kleur": "dof", "beeld": {"boom_voor": "boom_licht", "tafeltje": "la_open"}, "met": ["dop"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["olifant", "gast2"], ["wasbeer", "gast"]], "weg": ["sleep", "spoor_leeg"]},
+	{"naam": "begin", "kleur": "dof", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["wasbeer", "gast"]], "weg": ["sleep", "heg_sleep", "spoor_leeg"]},
+	{"naam": "de lamp aan, Ebbe komt", "kleur": "dof", "beeld": {"boom_voor": "boom_licht", "tafeltje": "la_open"}, "met": ["dop"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["olifant", "gast2"], ["wasbeer", "gast"]], "weg": ["sleep", "heg_sleep", "spoor_leeg"]},
 	{"naam": "hoorn recht, de sleep komt", "kleur": "goud", "beeld": {"boom": "boom_staat", "hoorn": "hoorn_gloeit#1", "sleep": "sleep_wuift#0", "ballonnen": "ballonnen_twee"}, "weg": ["loco", "wagon", "rook", "rem", "kuiken", "boom_voor"],
 		"dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["olifant", "gast2"], ["wasbeer", "gast"]]},
-	{"met": ["spoor_leeg"], "naam": "avond, het spoor is leeg", "kleur": "roze", "avond": true, "beeld": {"boom": "boom_staat", "hoorn": "hoorn_gloeit#2"}, "weg": ["loco", "wagon", "rook", "rem", "kuiken", "boom_voor", "sleep"],
+	{"met": ["spoor_leeg"], "naam": "avond, het spoor is leeg", "kleur": "roze", "avond": true, "beeld": {"boom": "boom_staat", "hoorn": "hoorn_gloeit#2"}, "weg": ["loco", "wagon", "rook", "rem", "kuiken", "boom_voor", "sleep", "heg_sleep"],
 		"dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"]]}]
 
 # ------------------------------------------------------------------ de hoorn
@@ -310,5 +316,45 @@ static func sleep(p := {}) -> Array:
 			var i := Palet.MINT.find(k)
 			if i >= 0: k = rij[i]
 			v.append({"x": q["x"], "y": q["y"], "z": z, "k": k})
+	if v.is_empty(): v.append({"x": 0, "y": 0, "z": -2, "k": Palet.GROT[5]})
+	return v
+
+## Een houten bordje aan de muur naast de donkere tunnel, met twee regels erop.
+static func tunnelbord(_p := {}) -> Array:
+	var v: Array = []
+	Vorm.bx(v, -7, 0, 0, 15, 11, 1, Palet.HOUT[2])
+	Vorm.bx(v, -7, 10, 0, 15, 1, 2, Palet.HOUT[1])
+	Vorm.bx(v, -6, 1, 1, 13, 9, 1, Palet.WITHOUT[1])
+	for q in [[7, -4, 9], [4, -4, 6]]: Vorm.bx(v, q[1], q[0], 1, q[2], 1, 1, Palet.LILA[4])
+	return v
+
+## De heg, klein: hij hangt achter de allerlaatste wagon en komt met zijn voorkant tot `tot` uit de tunnel (z); wat er nog in zit zie je niet. Zelfde kleuren als plekken/heg.
+static func heg_klein(p := {}) -> Array:
+	const GROEN := [Color("#689662"), Color("#527F5B"), Color("#426A55"), Color("#36574D")]
+	var tot: int = p.get("tot", 40)
+	var v: Array = []
+	var bx := func(x: int, y: int, z: int, b: int, h: int, d: int, k: Color) -> void: Vorm.bx(v, x, y, z + tot - 19, b, h, d, k)
+	for z in range(-18, 19):
+		for x in range(-8, 9):
+			for y in range(1, 24):
+				var q := Vector3(maxf(0, absf(z) - 15.0), maxf(0, y - 20.0), maxf(0, absf(x) - 5.4)).length()
+				if q > 3.0: continue
+				var hol := Vector2((z - 7.0) / 7.0, (y - 5) / 13.0).length() < 1.0 and y > 4
+				if x > 1 and hol: continue
+				var rand := q > 1.9 or x == 8 or z == 18 or y == 23 or hol
+				if not rand: continue
+				var n := Ruis.punt((z + x) >> 1, y >> 1, 9)
+				var blad := Ruis.vlek(z + x, y + x, 5.0, 12) > 0.55 and n > 0.35
+				bx.call(x, y, z, 1, 1, 1, Jaar.GOUD[2 + int(n * 3.0)] if blad else GROEN[mini(3, int(n * 4.0))])
+	bx.call(2, 5, 1, 6, 3, 13, WIT[0])                                     # jouw bed, met de bonte trui
+	for z in range(1, 9): bx.call(2, 7, z, 7, 1, 1, [Palet.ROOD[2], WIT[0], Palet.MINT[2], Palet.MINT[2], Palet.GEEL[2], Palet.BLAUW[2]][z % 6])
+	bx.call(3, 8, 10, 4, 2, 3, WIT[1])
+	bx.call(-2, 23, 3, 3, 6, 3, Color("#6B6480"))                          # het pijpje
+	bx.call(-3, 28, 2, 5, 1, 5, Palet.HOUT[4])
+	for a in range(-5, 6): for b in range(-5, 6):                          # de grote roze hoed
+		if a * a + b * b < 28: bx.call(a, 24, b - 9, 1, 1, 1, Palet.ROZE[1])
+		if a * a + b * b < 14: bx.call(a, 25, b - 9, 1, 2, 1, Palet.ROZE[2])
+	bx.call(8, 6, -12, 1, 9, 6, Palet.ROZE[2])                             # en het gordijn
+	v = v.filter(func(q: Dictionary) -> bool: return q["z"] >= -2)
 	if v.is_empty(): v.append({"x": 0, "y": 0, "z": -2, "k": Palet.GROT[5]})
 	return v

@@ -104,7 +104,11 @@ stuk('stoomwals', 'aan tafel en in de ochtend: een rustige wals op een puffend t
     dubbel=(M.klokspel, 12, 0.13), slag=((0, 'f', .8), (2, 'f', .38), (4, 'f', .38)), deken_=0.06, rond=58)
 
 # ================================================================== wat je waar hoort (naast plekken.py)
-PLEKKEN = {'wagon': p("gras", "weide", ["vogel", "vogel", "bladvlaag", "vleugels"])}
+PLEKKEN = {'wagon': p("gras", "weide", ["vogel", "vogel", "bladvlaag", "vleugels"]),
+           # de plekken na de storm: er is alleen hier een heg, een loc, een tent, en deze markt, haven en boomhut
+           'heg': p("gras", "wind", ["vogel", "vogel", "bladvlaag", "vleugels"]), 'loc': p("hout", "trein", ["stoom", "krak"], luw=True), 'tent': p("gras", "kermis", ["vogel", "giechel", "bladvlaag"], luw=True),
+           'markt_tafel': p("steen", "markt", ["vogel", "bladvlaag", "vleugels"]), 'haven_kade': p("hout", "zee", ["meeuw", "touw", "krak"]),
+           'boomhut_lijn': p("hout", "bos", ["vogel", "tjilp", "krak", "blaadjes"])}
 # De regen, en `station` zonder trein, staan in dal.py.
 WEER = {'blad': {'sfeer': 'herfst', 'los': ['bladvlaag', 'vogel', 'blaadjes', 'windvlaag']}}
 ZONDER_TREIN = {}

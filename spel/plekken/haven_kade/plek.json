@@ -1,0 +1,57 @@
+{
+ "id":"haven_kade",
+ "naam":"De haven",
+ "gebied":"water",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"zee",
+ "vloer":[[46,116],[30,98],[24,78],[24,20],[36,17],[70,17],[88,34],[112,58],[126,74],[128,108],[112,132],[84,134],[62,128]],
+ "staan":{"speler":[86,109,0],"maatje":[114,105,3],"gast":[84,42,3],"gast2":[104,86,3]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt_tafel","vlak":[0,222,36,54],"loop":[54,114],"richting":"links"}
+ ],
+ "blok":[[47,27,64,40],[49,61,62,74],[20,19,27,26],[50,68,60,80],[45,38,70,68],[47,19,66,38],[25,84,29,88],[105,52,118,60]],
+ "dingen":[
+  {"id":"boot","plaat":"boot","x":55.0,"z":50.0,"y":0,"d":0,"ver":false,"beeld":["boot"],"ms":120,"lus":false},
+  {"id":"bootgezicht","plaat":"bootgezicht#0","x":55.0,"z":50.0,"y":0,"d":1,"ver":false,"beeld":["bootgezicht#0"],"ms":120,"lus":false},
+  {"id":"wimpel","plaat":"wimpel#0","x":55.0,"z":50.0,"y":0,"d":2,"ver":false,"beeld":["wimpel#0","wimpel#1","wimpel#2","wimpel#3"],"ms":200,"lus":true},
+  {"id":"boei","plaat":"dakboei#0","x":55.0,"z":50.0,"y":0,"d":2,"ver":false,"beeld":["dakboei#0"],"ms":120,"lus":false},
+  {"id":"was","plaat":"was#0","x":55.0,"z":50.0,"y":0,"d":3,"ver":false,"beeld":["was#0","was#1","was#2","was#3"],"ms":240,"lus":true},
+  {"id":"meeuw","plaat":"netmeeuw#0","x":55.0,"z":50.0,"y":0,"d":4,"ver":false,"beeld":["netmeeuw#0","netmeeuw#1","netmeeuw#0","netmeeuw#2"],"ms":700,"lus":true},
+  {"id":"anker","plaat":"anker#0","x":18.0,"z":51.0,"y":38,"d":6,"ver":false,"beeld":["anker#0","anker#1","anker#0","anker#2"],"ms":900,"lus":true},
+  {"id":"paal","plaat":"paal_blad","x":27.0,"z":86.0,"y":0,"d":0,"ver":false,"beeld":["paal_blad"],"ms":120,"lus":false,"vlak":[6,139,22,72]},
+  {"id":"havenbord","plaat":"havenbord#0","x":97.0,"z":145.0,"y":0,"d":0,"ver":false,"beeld":["havenbord#0"],"ms":120,"lus":false},
+  {"id":"vis","plaat":"plasvis#0","x":109.0,"z":122.0,"y":-1,"d":0,"ver":false,"beeld":["plasvis#0","plasvis#1","plasvis#0","plasvis#2"],"ms":420,"lus":true},
+  {"id":"eend","plaat":"eend#0","x":130.0,"z":85.0,"y":-1,"d":0,"ver":false,"beeld":["eend#0"],"ms":120,"lus":false},
+  {"id":"laars","plaat":"laars#0","x":109.0,"z":56.0,"y":0,"d":0,"ver":false,"beeld":["laars#0"],"ms":120,"lus":false},
+  {"id":"ton","plaat":"tonkrab#0","x":139.0,"z":107.0,"y":0,"d":0,"ver":false,"beeld":["tonkrab#0"],"ms":120,"lus":false},
+  {"id":"vogel","plaat":"vogel#0","x":-35.25,"z":-2.75,"y":0,"d":0,"ver":true,"beeld":["vogel#0","vogel#1","vogel#2","vogel#3","vogel#4","vogel#5","vogel#6","vogel#7","vogel#8","vogel#9","vogel#10","vogel#11"],"ms":260,"lus":true},
+  {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":420,"lus":true},
+  {"id":"vast_1","plaat":"kraan","x":8.0,"z":61.0,"y":0,"d":0,"ver":false,"beeld":["kraan"],"ms":0,"lus":false,"avond":"kraan@avond_1"},
+  {"id":"vast_2","plaat":"ligton","x":55.0,"z":33.0,"y":0,"d":-30,"ver":false,"beeld":["ligton"],"ms":0,"lus":false},
+  {"id":"vast_3","plaat":"staton","x":55.0,"z":67.0,"y":0,"d":-30,"ver":false,"beeld":["staton"],"ms":0,"lus":false},
+  {"id":"vast_4","plaat":"nethoop","x":92.0,"z":23.0,"y":0,"d":0,"ver":false,"beeld":["nethoop"],"ms":0,"lus":false},
+  {"id":"vast_5","plaat":"meerpaal~5","x":23.0,"z":22.0,"y":0,"d":0,"ver":false,"beeld":["meerpaal~5"],"ms":0,"lus":false},
+  {"id":"vast_6","plaat":"touwrol","x":100.0,"z":30.0,"y":0,"d":0,"ver":false,"beeld":["touwrol"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"boot","ding":"bootgezicht","vlak":[96,108,124,100],"geluid":"kraak","zin":"Krak! Ik lig droog. Mijn buik kriebelt.","doet":[{"beeld":"bootgezicht#1","ms":260},{"beeld":"bootgezicht#3","ms":700},{"beeld":"bootgezicht#1","ms":130},{"beeld":"bootgezicht#2","ms":900},{"geluid":"kraak"},{"beeld":"bootgezicht#1","ms":130},{"beeld":"bootgezicht#4","ms":700},{"beeld":"bootgezicht#1","ms":200},{"beeld":"bootgezicht#0","ms":60}],"derde_zin":"Wij willen water! Of anders thee.","derde":[{"beeld":"bootgezicht#1","ms":260},{"beeld":"bootgezicht#2","ms":500},{"geluid":"plop"},{"beeld":"bootgezicht#5","ms":300},{"beeld":"bootgezicht#6","ms":260},{"beeld":"bootgezicht#5","ms":260},{"beeld":"bootgezicht#6","ms":260},{"beeld":"bootgezicht#5","ms":900},{"deeltjes":"druppel"},{"beeld":"bootgezicht#6","ms":300},{"beeld":"bootgezicht#5","ms":500},{"geluid":"plop"},{"beeld":"bootgezicht#1","ms":200},{"beeld":"bootgezicht#0","ms":60}]},
+  {"id":"meeuw","ding":"meeuw","geluid":"krijs","zin":"Hé, dit is mijn net! Ik ving mezelf.","doet":[{"beeld":"netmeeuw#3","ms":700},{"schud":2},{"beeld":"netmeeuw#0","ms":300},{"beeld":"netmeeuw#1","ms":500},{"beeld":"netmeeuw#0","ms":100}],"derde_zin":"Laat maar hangen. Het schommelt fijn.","derde":[{"beeld":"netmeeuw#1","ms":160},{"beeld":"netmeeuw#4","ms":420},{"beeld":"netmeeuw#0","ms":160},{"beeld":"netmeeuw#5","ms":420},{"beeld":"netmeeuw#0","ms":160},{"beeld":"netmeeuw#4","ms":420},{"deeltjes":"noot"},{"beeld":"netmeeuw#0","ms":160},{"beeld":"netmeeuw#5","ms":420},{"beeld":"netmeeuw#2","ms":200},{"beeld":"netmeeuw#0","ms":100}]},
+  {"id":"boei","ding":"boei","geluid":"klop","zin":"Ik hoor in het water. Niet op een dak!","doet":[{"beeld":"dakboei#1","ms":400},{"beeld":"dakboei#2","ms":300},{"beeld":"dakboei#1","ms":200},{"beeld":"dakboei#2","ms":300},{"hop":3},{"beeld":"dakboei#1","ms":700},{"beeld":"dakboei#0","ms":60}],"derde_zin":"Nou ja. Het uitzicht is mooi.","derde":[{"beeld":"dakboei#1","ms":350},{"beeld":"dakboei#3","ms":220},{"beeld":"dakboei#4","ms":220},{"beeld":"dakboei#5","ms":220},{"beeld":"dakboei#1","ms":220},{"beeld":"dakboei#3","ms":220},{"beeld":"dakboei#4","ms":220},{"beeld":"dakboei#5","ms":220},{"beeld":"dakboei#6","ms":1000},{"beeld":"dakboei#0","ms":60}]},
+  {"id":"vis","ding":"vis","geluid":"plop","zin":"Ik wacht hier op de zee. Die komt zo.","doet":[{"beeld":"plasvis#3","ms":700},{"beeld":"plasvis#1","ms":200},{"beeld":"plasvis#3","ms":500},{"geluid":"plop"},{"beeld":"plasvis#4","ms":600},{"beeld":"plasvis#0","ms":100}],"derde_zin":"Deze plas is van mij. Niet in stappen!","derde":[{"beeld":"plasvis#4","ms":300},{"geluid":"plons"},{"beeld":"plasvis#5","ms":420},{"beeld":"plasvis#6","ms":350},{"deeltjes":"druppel"},{"beeld":"plasvis#3","ms":700},{"beeld":"plasvis#6","ms":300},{"beeld":"plasvis#3","ms":500},{"beeld":"plasvis#0","ms":100}]},
+  {"id":"anker","ding":"anker","geluid":"tring","zin":"Ik hing nog nooit zo hoog. Kijk mij!","doet":[{"beeld":"anker#3","ms":500},{"schuif":[-2,0],"ms":160},{"schuif":[4,0],"ms":200},{"schuif":[-2,0],"ms":160},{"beeld":"anker#4","ms":900},{"beeld":"anker#3","ms":200},{"terug":true},{"beeld":"anker#0","ms":60}],"derde_zin":"Ho! Niet laten zakken. Hier is het mooi.","derde":[{"beeld":"anker#3","ms":400},{"geluid":"kraak"},{"beeld":"anker#5","ms":500},{"geluid":"kraak"},{"beeld":"anker#6","ms":900},{"schud":1},{"geluid":"kraak"},{"beeld":"anker#5","ms":250},{"beeld":"anker#4","ms":900},{"beeld":"anker#0","ms":60}]},
+  {"id":"eend","ding":"eend","geluid":"kwak","zin":"Kwak! De wind blies mij bijna om.","doet":[{"beeld":"eend#1","ms":400},{"beeld":"eend#3","ms":200},{"schud":2},{"beeld":"eend#0","ms":200},{"beeld":"eend#1","ms":400},{"beeld":"eend#0","ms":100}],"derde_zin":"Kwak! Dit is geen vijver. Dit is een plas.","derde":[{"geluid":"plons"},{"beeld":"eend#2","ms":900},{"deeltjes":"druppel"},{"beeld":"eend#3","ms":220},{"geluid":"kwak"},{"beeld":"eend#1","ms":700},{"beeld":"eend#0","ms":100}]},
+  {"id":"laars","ding":"laars","geluid":"plop","zin":"Bezet! Ik woon hier. Ook als het stormt.","doet":[{"schud":1},{"beeld":"laars#1","ms":550},{"geluid":"plop"},{"beeld":"laars#2","ms":1100},{"beeld":"laars#1","ms":250},{"beeld":"laars#0","ms":100}],"derde_zin":"Hier is de huur, schipper!","derde":[{"beeld":"laars#1","ms":250},{"beeld":"laars#2","ms":350},{"geluid":"plop"},{"beeld":"laars#3","ms":500},{"deeltjes":"ster"},{"hop":5},{"hop":3},{"wacht":900},{"beeld":"laars#2","ms":250},{"beeld":"laars#1","ms":200},{"beeld":"laars#0","ms":100}]},
+  {"id":"ton","ding":"ton","geluid":"klop","zin":"Ik ben maar een ton, hoor! Een natte ton.","doet":[{"schud":1},{"beeld":"tonkrab#1","ms":700},{"beeld":"tonkrab#0","ms":200},{"beeld":"tonkrab#1","ms":400},{"geluid":"plop"},{"beeld":"tonkrab#2","ms":400},{"beeld":"tonkrab#3","ms":300},{"beeld":"tonkrab#2","ms":300},{"beeld":"tonkrab#3","ms":400},{"beeld":"tonkrab#1","ms":250},{"beeld":"tonkrab#0","ms":60}],"derde":[{"beeld":"tonkrab#1","ms":400},{"beeld":"tonkrab#2","ms":400},{"geluid":"trippel"},{"beeld":"tonkrab#4","schuif":[-6,-3],"ms":140},{"beeld":"tonkrab#5","schuif":[-6,-3],"ms":140},{"beeld":"tonkrab#4","schuif":[-6,-3],"ms":140},{"beeld":"tonkrab#5","schuif":[-6,-3],"ms":140},{"wacht":400},{"geluid":"trippel"},{"beeld":"tonkrab#4","schuif":[6,3],"ms":140},{"beeld":"tonkrab#5","schuif":[6,3],"ms":140},{"beeld":"tonkrab#4","schuif":[6,3],"ms":140},{"beeld":"tonkrab#5","schuif":[6,3],"ms":140},{"geluid":"klop"},{"beeld":"tonkrab#1","ms":300},{"beeld":"tonkrab#0","ms":60},{"deeltjes":"stof"}]}
+ ],
+ "verstop":[
+  {"id":"onder_de_boot","x":71,"z":56,"y":0,"achter":""},
+  {"id":"bij_het_anker","x":26,"z":50,"y":0,"achter":""},
+  {"id":"in_het_net","x":103,"z":60,"y":0,"achter":""},
+  {"id":"bij_de_ton","x":122,"z":95,"y":0,"achter":""},
+  {"id":"bij_de_plas","x":121,"z":90,"y":0,"achter":""},
+  {"id":"achter_het_bord","x":70,"z":122,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[41,123,62],[19,292,40],[248,79,30]]}
+}

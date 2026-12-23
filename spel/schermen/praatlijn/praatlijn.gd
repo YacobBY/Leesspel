@@ -323,6 +323,7 @@ func _tik_kop(dier: String) -> void:
 		for d: Toneel.Pop in toneel.bezet:
 			d.even("wuif", 0.9)
 			d.hup(3.0)
+		strook.zeg(invoer.get("vol", {}).get("zeg", []))      # en het maatje zegt hoe je wisselt
 		return
 	_zet_op(i, dier, _op_toneel(bank.midden(dier)))
 
@@ -364,7 +365,9 @@ func _tik_blik() -> void:
 		if not _gezegd.has("leeg"):
 			_gezegd["leeg"] = true
 			strook.zeg(Regels.vol(invoer))
-		else: for d: String in invoer["dieren"]: if _paal_van(d) < 0: bank.wip(d, 8.0)
+		else:
+			strook.zeg([Regels.vol(invoer)[-1]])
+			for d: String in invoer["dieren"]: if _paal_van(d) < 0: bank.wip(d, 8.0)
 		return
 	_kies("stuur")
 

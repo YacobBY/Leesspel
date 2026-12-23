@@ -1,0 +1,55 @@
+{
+ "id":"heg",
+ "naam":"De reuzenheg",
+ "gebied":"dorp",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"wind",
+ "vloer":[[27,91],[38,80],[55,81],[87,79],[109,79],[111,65],[118,54],[154,90],[144,112],[109,147],[90,154]],
+ "staan":{"speler":[92,96,0],"maatje":[112,92,3],"gast":[65,107,0],"bed":[45,65,0,15,24],"kussen":[32,64,0,17,22],"hoed":[86,57,3,53]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt_tafel","vlak":[224,256,46,62],"loop":[127,69],"richting":"rechts"},
+  {"id":"tent","naar":"tent","vlak":[0,206,46,54],"loop":[42,98],"richting":"links"}
+ ],
+ "blok":[[52,77,66,82],[78,121,96,144]],
+ "dingen":[
+  {"id":"rad","plaat":"rad#0","x":-31.25,"z":27.25,"y":0,"d":0,"ver":true,"beeld":["rad#0","rad#1","rad#2","rad#3","rad#4","rad#5","rad#6","rad#7","rad#8","rad#9","rad#10","rad#11","rad#12","rad#13","rad#14","rad#15"],"ms":460,"lus":true},
+  {"id":"pijpje","plaat":"pijpje#0","x":45.0,"z":51.0,"y":52,"d":0,"ver":false,"beeld":["pijpje#0"],"ms":120,"lus":false},
+  {"id":"grote_hoed","plaat":"hoed_achter#0","x":86.0,"z":57.0,"y":52,"d":-8,"ver":false,"beeld":["hoed_achter#0"],"ms":120,"lus":false},
+  {"id":"grote_hoed_voor","plaat":"hoed_voor#0","x":86.0,"z":57.0,"y":52,"d":6,"ver":false,"beeld":["hoed_voor#0"],"ms":120,"lus":false},
+  {"id":"hoeden","plaat":"hoeden#0","x":64.0,"z":62.0,"y":52,"d":0,"ver":false,"beeld":["hoeden#0"],"ms":120,"lus":false},
+  {"id":"bed","plaat":"bed#0","x":42.0,"z":64.0,"y":8,"d":6,"ver":false,"beeld":["bed#0"],"ms":120,"lus":false},
+  {"id":"mouw","plaat":"mouw#0","x":42.0,"z":64.0,"y":8,"d":24,"ver":false,"beeld":["mouw#0","mouw#1","mouw#2","mouw#3"],"ms":210,"lus":true},
+  {"id":"briefje","plaat":"briefje#0","x":30.0,"z":63.0,"y":17,"d":24,"ver":false,"beeld":["briefje#0"],"ms":120,"lus":false},
+  {"id":"was","plaat":"was#0","x":59.0,"z":73.0,"y":43,"d":1,"ver":false,"beeld":["was#0","was#1","was#2","was#3"],"ms":260,"lus":true},
+  {"id":"gordijn","plaat":"gordijn#0","x":87.0,"z":72.0,"y":14,"d":1,"ver":false,"beeld":["gordijn#0","gordijn#1"],"ms":700,"lus":true},
+  {"id":"bord_kasteel","plaat":"bord_kasteel#0","x":66.0,"z":73.0,"y":17,"d":2,"ver":false,"beeld":["bord_kasteel#0"],"ms":120,"lus":false},
+  {"id":"bord_moeras","plaat":"bord_moeras#0","x":99.0,"z":60.0,"y":16,"d":2,"ver":false,"beeld":["bord_moeras#0"],"ms":120,"lus":false},
+  {"id":"vlaggetjes","plaat":"vlaggen#0","x":27.0,"z":70.0,"y":51,"d":20,"ver":false,"beeld":["vlaggen#0","vlaggen#1","vlaggen#2","vlaggen#3"],"ms":240,"lus":true,"avond":"vlaggen@avond"},
+  {"id":"wiel","plaat":"wiel#0","x":75.0,"z":72.0,"y":0,"d":2,"ver":false,"beeld":["wiel#0"],"ms":120,"lus":false},
+  {"id":"kuil","plaat":"kuil#0","x":85.0,"z":133.0,"y":0,"d":-7,"ver":false,"beeld":["kuil#0"],"ms":120,"lus":false},
+  {"id":"hoopje","plaat":"hoopje#0","x":110.0,"z":128.0,"y":0,"d":0,"ver":false,"beeld":["hoopje#0"],"ms":120,"lus":false},
+  {"id":"egel","plaat":"egel#0","x":140.0,"z":100.0,"y":0,"d":0,"ver":false,"beeld":["egel#0"],"ms":120,"lus":false},
+  {"id":"paal","plaat":"paal_blad#0","x":100.0,"z":42.0,"y":0,"d":0,"ver":false,"beeld":["paal_blad#0"],"ms":120,"lus":false},
+  {"id":"waai","plaat":"waai#0","x":-56.75,"z":0.75,"y":0,"d":400,"ver":false,"beeld":["waai#0","waai#1","waai#2","waai#3","waai#4","waai#5","waai#6","waai#7"],"ms":170,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"bed","ding":"bed","geluid":"boing","zin":"Boing! Ik vloog. Uit het ronde raam!","doet":[{"beeld":"bed#1","ms":120},{"beeld":"bed#2","ms":180},{"beeld":"bed#1","ms":140},{"geluid":"boing"},{"beeld":"bed#2","ms":180},{"beeld":"bed#1","ms":120},{"beeld":"bed#0","ms":100}],"derde_zin":"Dag! Ik ben mouw zes. Ik vloog mee.","derde":[{"beeld":"bed#1","ms":160},{"geluid":"zwiep"},{"beeld":"bed#3","ms":340},{"beeld":"bed#4","ms":260},{"beeld":"bed#3","ms":260},{"beeld":"bed#4","ms":260},{"beeld":"bed#3","ms":900},{"beeld":"bed#0","ms":100}]},
+  {"id":"pijpje","ding":"pijpje","geluid":"tjilp","zin":"Dit pijpje rookt nooit. Daarom wonen wij hier.","doet":[{"beeld":"pijpje#1","ms":500},{"beeld":"pijpje#2","ms":220},{"beeld":"pijpje#1","ms":200},{"beeld":"pijpje#2","ms":240},{"beeld":"pijpje#1","ms":1200},{"beeld":"pijpje#0","ms":100}],"derde_zin":"Piep! Wie tikt daar op ons dak?","derde":[{"beeld":"pijpje#3","ms":500},{"geluid":"piep"},{"beeld":"pijpje#4","ms":260},{"beeld":"pijpje#3","ms":180},{"beeld":"pijpje#4","ms":260},{"beeld":"pijpje#3","ms":1200},{"beeld":"pijpje#0","ms":100}]},
+  {"id":"gordijn","ding":"gordijn","geluid":"zwiep","zin":"Sst! Ik ben geen blad. Ik ben een gordijn.","doet":[{"beeld":"gordijn#2","ms":600},{"geluid":"vleugels"},{"beeld":"gordijn#3","ms":300},{"beeld":"gordijn#4","ms":200},{"beeld":"gordijn#3","ms":1300},{"beeld":"gordijn#2","ms":200},{"beeld":"gordijn#0","ms":100}],"derde_zin":"Een heg met een gordijn. Deftig, hè?","derde":[{"beeld":"gordijn#2","ms":200},{"beeld":"gordijn#3","ms":400},{"beeld":"gordijn#5","ms":260},{"beeld":"gordijn#6","ms":900},{"beeld":"gordijn#5","ms":200},{"beeld":"gordijn#3","ms":900},{"beeld":"gordijn#0","ms":100}]},
+  {"id":"hoeden","ding":"hoeden","geluid":"vleugels","zin":"Staat deze heg mij goed?","doet":[{"beeld":"hoeden#1","ms":700},{"beeld":"hoeden#2","ms":700},{"beeld":"hoeden#1","ms":900},{"geluid":"plop"},{"beeld":"hoeden#0","ms":100}],"derde_zin":"Zes hoeden, één kop. Ik ruil elk uur.","derde":[{"beeld":"hoeden#1","ms":300},{"geluid":"plop"},{"beeld":"hoeden#3","ms":300},{"geluid":"plop"},{"beeld":"hoeden#4","ms":700},{"schud":1},{"beeld":"hoeden#4","ms":1200},{"beeld":"hoeden#0","ms":100}]},
+  {"id":"was","ding":"was","geluid":"zwiep","zin":"Ik hing bij Roest. Nu hang ik hier.","doet":[{"beeld":"was#4","ms":500},{"beeld":"was#5","ms":200},{"beeld":"was#4","ms":200},{"beeld":"was#5","ms":220},{"beeld":"was#4","ms":1000},{"beeld":"was#0","ms":100}],"derde_zin":"Mijn linker sok hangt nog bij Roest.","derde":[{"beeld":"was#4","ms":400},{"geluid":"zwiep"},{"beeld":"was#6","ms":1700},{"beeld":"was#4","ms":500},{"beeld":"was#0","ms":100}]},
+  {"id":"egel","ding":"egel","geluid":"blad","zin":"Ik ben ook een heg.","doet":[{"schud":1},{"beeld":"egel#1","ms":900},{"beeld":"egel#2","ms":300},{"beeld":"egel#1","ms":900},{"deeltjes":"blad"},{"beeld":"egel#0","ms":100}],"derde_zin":"Goed. Ik ben een egel. Niet verder zeggen.","derde":[{"beeld":"egel#1","ms":400},{"geluid":"plop"},{"beeld":"egel#3","ms":500},{"beeld":"egel#4","ms":200},{"beeld":"egel#3","ms":200},{"beeld":"egel#4","ms":200},{"beeld":"egel#3","ms":1200},{"deeltjes":"blad"},{"beeld":"egel#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"in_het_gras","x":107,"z":73,"y":0,"achter":""},
+  {"id":"bij_de_kuil","x":80,"z":118,"y":0,"achter":""},
+  {"id":"onder_de_was","x":82,"z":80,"y":0,"achter":""},
+  {"id":"achter_de_paal","x":110,"z":52,"y":0,"achter":"paal"},
+  {"id":"bij_het_wiel","x":92,"z":79,"y":0,"achter":""},
+  {"id":"onder_het_trapje","x":58,"z":84,"y":0,"achter":""}
+ ],
+ "eigen_zit":["bed","kussen","hoed"],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[91,166,52],[71,134,34],[143,170,34]]}
+}

@@ -53,7 +53,7 @@ static func in_jaar(pad: String) -> String:
 
 static var _erbij := {}          ## plek -> [stuk]
 
-## Zet er op een plek iets bij (dal.json en `wereld.erbij`): dezelfde velden als plek.json, met "weg" = dingen en verstopplekken van de plek die er dan niet zijn, en bij
+## Zet er op een plek iets bij (dal.json en `wereld.erbij`): dezelfde velden als plek.json, met "weg" = dingen, verstopplekken en uitgangen van de plek die er dan niet zijn, en bij
 ## een ding of grapje "atlas" = het vel in beeld/ waar zijn platen in staan. Zelfde id en geen `als`: het nieuwe komt ervoor in de plaats. Bij elke aflevering
 ## een keer, voor er iets in beeld komt; zonder plek is alles weer weg. Of iets met een `als` er NU is zegt de wereld.
 static func leg_erbij(id := "", stuk := {}) -> void:
@@ -68,7 +68,7 @@ static func _met_erbij(id: String, p: Dictionary) -> Dictionary:
 		var weg: Array = s.get("weg", [])
 		p["dingen"] = p.get("dingen", []).filter(func(d: Dictionary) -> bool: return not d["id"] in weg)
 		p["grapjes"] = p.get("grapjes", []).filter(func(g: Dictionary) -> bool: return not g.get("ding", "") in weg)
-		p["verstop"] = p.get("verstop", []).filter(func(v: Dictionary) -> bool: return not v["id"] in weg)
+		for soort: String in ["verstop", "uitgangen"]: p[soort] = p.get(soort, []).filter(func(v: Dictionary) -> bool: return not v["id"] in weg)
 		for soort: String in ["dingen", "grapjes", "uitgangen", "verstop"]:
 			var nieuw: Array = s.get(soort, [])
 			var plaats := nieuw.filter(func(d: Dictionary) -> bool: return not d.has("als")).map(func(d: Dictionary) -> String: return d["id"])

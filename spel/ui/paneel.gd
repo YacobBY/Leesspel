@@ -503,6 +503,11 @@ func verberg(ids: Array) -> void:
 ## Wat er nu rammelt (Aflevering.rammelt).
 func rammel(ids: Array) -> void:
 	_rammelt = ids
+	if ids.is_empty() or not _druk.is_empty() or _max_schuif() <= 0.0: return
+	var i := _namen.find(ids[0])
+	if i < 0: return
+	var x := i * _stap() - _schuif                       # wat je nu nodig hebt mag niet buiten beeld liggen
+	if x < 0.0 or x > _strook.size.x - VAK: _schuif_op(x - (_strook.size.x - VAK) * 0.5)
 
 func toon_kast(id := "") -> void:
 	if id != "": _kast_van = ["speler" if Kleren.past("speler", id) else "komma", str(Kleren.stuk(id).get("soort", "hoofd"))]

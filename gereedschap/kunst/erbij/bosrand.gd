@@ -1,27 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De bosrand in aflevering 2: Kluit graaft vierkante kuilen met een vlaggetje; het ronde hoopje ernaast is van iemand anders. Vlaggetjes van het feest in de reuzenboom.
+## Wat er na aflevering 2 aan de bosrand blijft: een paal van de praatlijn. De vierkante kuil van Kluit staat hier ook als model: in aflevering 2 graaft hij bij de heg.
 const M := preload("res://erbij/_modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
-const LEVEND := ["vlagsnoer"]
 const REGELS := {"alle": {"bomen": M.BOMEN}}
-static func tabel() -> Dictionary: return M.tabel().merged({"kuil": kuil})
-
-static func bouw(e) -> void:
-	M.zet_paal(e, "paal_bosrand", {"links": [-24, -10], "rechts": [70, -30], "zak": 9.0}, 50, 106, false)
-	e.ding("kuil", [["kuil", "kuil", {"lepel": true}]], 121, 98, {"d": -7})
-	e.ding("kuil_b", [["kuil_b", "kuil", {"vlag": 1}]], 70, 52, {"d": -7})
-	e.ding("hoopje", [["hoopje", "hoopje", {}], ["hoopje_puf#0", "hoopje", {"beeld": 1}], ["hoopje_puf#1", "hoopje", {"beeld": 2}], ["hoopje_puf#2", "hoopje", {"beeld": 3}], ["hoopje_oog", "hoopje", {"beeld": 4}]], 110, 125, {"atlas": "dal", "ms": 140, "blok": [105, 120, 115, 130]})
-	e.ding("vlaggetjes", [["vlaggetjes_boom", "vlagsnoer", {"punten": [[-96, -10], [-70, -34], [-36, -22], [-6, -40]], "zak": 9.0}]], 40, 14, {"y": 34, "d": 60, "schaduw": false})
-
-static func gegevens() -> Dictionary: return {"blok_ook": ["kuil", "kuil_b", "hoopje"]}
-
-const STANDEN := [
-	{"naam": "Kluit graaft", "kleur": "dof", "beeld": {"ladder": "ladder_neer"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast"]]},
-	{"naam": "rood", "kleur": "rood", "beeld": {"ladder": "ladder_neer"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast"]]},
-	{"naam": "avond", "kleur": "goud", "avond": true, "beeld": {"ladder": "ladder_neer"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast"]]}]
+static func tabel() -> Dictionary: return M.tabel()
+static func bouw(e) -> void: M.zet_paal(e, "paal_bosrand", {"links": [-24, -10], "rechts": [70, -30], "zak": 9.0}, 50, 106, false)
+static func gegevens() -> Dictionary: return {}
+const STANDEN := [{"naam": "wat er blijft", "kleur": "goud", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]}]
 
 ## Een vierkante kuil met rechte randen en een vlaggetje op een stokje. lepel: er ligt een lepel naast.
 static func kuil(p := {}) -> Array:

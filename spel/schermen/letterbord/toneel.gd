@@ -8,7 +8,7 @@ signal waait(kracht: float)            ## het bord zwaait mee
 
 const Pop := preload("res://schermen/letterbord/pop.gd")
 ## Tot welke rij van de plek je kijkt (of van dit bord: een boot hoort in het water).
-const ONDER := {"post": 344, "kermis": 336, "zolder": 344, "haven": 258, "vuurtoren": 306, "moestuin": 344, "holleboom": 336, "bakkerij": 344, "markt": 344, "molen": 344, "boot": 352}
+const ONDER := {"post": 344, "kermis": 336, "zolder": 344, "haven": 258, "vuurtoren": 306, "moestuin": 344, "holleboom": 336, "bakkerij": 344, "markt": 344, "markt_tafel": 344, "molen": 344, "boot": 352}
 const PLAAT := {"flap": "hond@postbode", "olifant": "olifant", "schaap": "schaap", "roest": "vos@schipper", "dommel": "poes@dommel", "knol": "konijn@knol", "beer": "beer", "bol": "kangoeroe@bakker", "komma": "muis@komma",
 	"leeuw": "leeuw", "dons": "gans@dons"}
 ## Hoeveel beeldjes een ding heeft, en hoe snel ze gaan (0 = het eerste blijft staan).

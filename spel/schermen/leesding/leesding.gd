@@ -91,7 +91,10 @@ func _lees_in(g: Dictionary) -> void:
 	if _bord != null:
 		for r in _regels: _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(r["tekst"], _kolombreed()))
 		_pas_bord()
-	elif _soort in ["zak", "hoorn"]: _blad = LeesBord.maak(_soort, "", _blad, _teksten)
+	elif _soort in ["zak", "hoorn"]:
+		_blad = LeesBord.maak(_soort, "", _blad, _teksten)
+		_blad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER      # op een tablet is het vel breder dan de plaat
+		(_blad as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, veilig().size.y * 0.5)
 	elif _snoer != null:                 # laag en donker: een donker vlak in het vel
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", PixelVak.maak(Color("4a4468"), Stijl.RAND, Vector2(8, 4), 0))

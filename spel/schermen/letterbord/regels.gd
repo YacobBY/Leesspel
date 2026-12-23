@@ -27,7 +27,7 @@ const BORDEN := {
 		"zeg_voor": [["komma", "schrik", "Een mus? Ik piep niet. Ik spreek. Ik mis een i!"]], "zeg_na": [["komma", "neutraal", "Zo. Eén letter, en ik ben weer helemaal ik."]]},
 	"zeep": {"letter": "p", "plek": "molen", "wie": "leeuw", "voor": "Ik was elk bord met zee.", "na": "Ik was elk bord met zeep.",
 		"zeg_voor": [["leeuw", "schrik", "Zee? Er vaart een boot door mijn teil!"]], "zeg_na": [["leeuw", "blij", "Bellen! Kijk, in die ene zit een vis. Dat is pas deftig."]]},
-	"bril": {"verhaal": true, "letter": "r", "plek": "markt", "wie": "dons", "voor": "Wie heeft mijn bil gezien?", "na": "Wie heeft mijn bril gezien?", "zeg_voor": [], "zeg_na": []},
+	"bril": {"verhaal": true, "letter": "r", "plek": "markt_tafel", "wie": "dons", "voor": "Wie heeft mijn bil gezien?", "na": "Wie heeft mijn bril gezien?", "zeg_voor": [], "zeg_na": []},
 	"boot": {"verhaal": true, "letter": "o", "plek": "haven", "wie": "", "voor": "Dit is mijn bot.", "na": "Dit is mijn boot.", "zeg_voor": [], "zeg_na": []},
 }
 const STUK := [ZEG + "stuk", "komma", "neutraal", "Kijk, daar gloeit nog een stukje."]

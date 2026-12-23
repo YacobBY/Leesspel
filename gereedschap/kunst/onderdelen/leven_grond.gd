@@ -10,6 +10,7 @@ extends RefCounted
 ##   "sneeuw": rijen als bij grond, "s" waar op de winterplaat (spel/jaargetijden/winter/<plek>/achter.png) echt sneeuw ligt: alleen daar komt een afdruk.
 ## Draai `bak.sh leven_grond` als een plek veranderd is (anderhalve minuut); het leest dezelfde plek.gd als het beeld. Eerst `bak.sh jaar <plek>`, en met KUNST_HIER=ja: de
 ## winterplaten staan niet op de andere machine.
+const Jaar := preload("res://kern/jaargetijde.gd")
 const VAK := 9
 const STAP := 2
 const PLAT := 1                    ## zoveel pixels hoog telt nog als vlak
@@ -23,12 +24,14 @@ const SOORT := {
 ## de eigen texturen van een plek, op naam of <plek>/<naam>; wat hier niet staat wordt "e", en bak.sh meldt het
 const EIGEN := {"weide": "g", "plaggen": "g", "lavendel": "b", "bloemzee": "b", "klaproos": "b", "meer": "w", "thee": "w", "zand": "z", "sneeuw": "s", "sneeuwtop/pad": "s", "pad": "p",
 	"ijs": "i", "dek": "h", "kade": "h", "ringen": "h", "loper": "k", "plein": "t", "kermis/plein": "p", "stoep": "t", "zaal": "t", "perron": "t", "terras": "t", "spoor": "r",
+	"hutvloer": "h", "haven_kade/nat": "h", "plas": "w", "keien": "t", "markt_tafel/nat": "t", "blad": "g", "buiten": "t",
 	"vloer": "h", "bakkerij/vloer": "t", "post/vloer": "t", "grot/vloer": "t", "tunnel/vloer": "m", "leem": "m", "kleed": "k"}
 
 static func bak(uit: String) -> void:
 	var alles := {}
 	for id in DirAccess.get_directories_at("res://plekken"):
 		if not FileAccess.file_exists("res://plekken/%s/plek.gd" % id): continue
+		Jaar.zet("", "")                                         # een plek die alleen in de herfst bestaat zet die zelf aan; de volgende begint weer gewoon
 		var p = load("res://plekken/%s/plek.gd" % id).new()
 		p.id = id
 		p.map = "res://plekken/" + id

@@ -35,7 +35,7 @@ const KOP = {
   toestand: { bak: 'toestanden', pos: ['ding@ding', 'beeld'], v: { lus: 'b', als: 'V' } },
   gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b', helder: 'l', opzij: 'b' } },
   leesding: { bak: 'leesdingen', map: 1, pos: ['soort@soort'], tekst: 'titel', g: 'dan', v: { voor: 'Z', na: 'Z', steen: 'w', ijs: 'w', laag: 'b', leeg: 'w', nadert: 'w@figuur', blijft: 'n' } },
-  hint: { bak: 'hints', pos: ['id'], z: 'zeg', v: { als: 'V', gebied: 'w', dringend: 'b' } },
+  hint: { bak: 'hints', pos: ['id'], z: 'zeg', v: { als: 'V', gebied: 'w', dringend: 'b', hier: 'V' } },
   doel: { bak: 'doelen', pos: ['id'], tekst: 'tekst', v: { als: 'V', klaar: 'V' } },
   spoor: { bak: 'sporen', pos: ['id'], v: { als: 'V', per: 'w' } },
   einde: { bak: 'einde', een: 1, v: { als: 'V', vorm: 'w' } },

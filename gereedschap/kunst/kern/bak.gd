@@ -54,6 +54,7 @@ static func plek(id: String, uit: String) -> void:
 		"maat": [p.b, p.h], "oorsprong": [p.o.x, p.o.y], "geluid": geg.get("geluid", ""), "vloer": geg.get("vloer", []),
 		"staan": geg.get("staan", {}), "uitgangen": geg.get("uitgangen", []), "blok": _blokken(p.blok, geg.get("vloer", [])),
 		"dingen": p.dingen, "grapjes": geg.get("grapjes", []), "verstop": geg.get("verstop", [])}
+	if geg.has("bij"): j["bij"] = geg.bij                               # {staplek: [x, z]}: waar het kind staat als het praat met wie daar staat (achter een tafel)
 	if geg.has("eigen_zit"): j["eigen_zit"] = geg.eigen_zit             # staplekken die dicht bij een andere mogen liggen (kern/keur.mjs)
 	if av != null:
 		var li := []
