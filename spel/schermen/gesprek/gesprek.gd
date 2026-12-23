@@ -96,6 +96,7 @@ var _hou_s := 0.0
 
 var _alles := Control.new()
 var _sluier := ColorRect.new()
+var zien: Array[String] = []       ## `zien`: dingen op de plek waar het nu om gaat; de wereld schuift zo dat ze boven het vel te zien zijn, en de pijlen zijn weg
 var _helder: Helder                ## null = er is niets dat licht moet blijven
 var _portretten := {}              ## wie -> PratendPortret
 var _kolom := VBoxContainer.new()
@@ -120,6 +121,7 @@ func begin(g: Dictionary) -> void:
 	_slaapt = bool(g.get("slaapt", false))
 	if not g.get("helder", []).is_empty(): _helder = Helder.new(g["helder"])
 	_opzij = bool(g.get("opzij", false))
+	zien.assign(g.get("zien", []))
 	_lees_in(g)
 	_bouw()
 	_volgende(0)
@@ -330,6 +332,8 @@ func bovenkant() -> float:
 	if _plaat != "" or _helder != null and _helder.vlak().has_area(): return size.y
 	for wie: String in _portretten: if _portretten[wie].visible: return size.y
 	return _anker().global_position.y - global_position.y
+
+func vel_boven() -> float: return _anker().global_position.y - global_position.y
 
 func _op_maat() -> void:
 	for kant: int in [SIDE_LEFT, SIDE_RIGHT]:

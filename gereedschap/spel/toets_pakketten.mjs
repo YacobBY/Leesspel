@@ -127,7 +127,7 @@ function nodig(afl, geluid) {
   }
   for (const w of afl.wonen) if (w.slaapt) bij('beeld/slaap.png', `${w.figuur} slaapt`);
   for (const [s, q] of Object.entries(afl.spelen || {})) for (const v of VORM[q.vorm] || []) bij(`beeld/${v}.png`, `spel ${s}`);
-  for (const t of afl.wereld.tijd || []) if (t.jaar && t.jaar !== 'zomer') bij(`jaargetijden/${t.jaar}/`, `jaargetijde ${t.jaar}`);
+  for (const t of afl.wereld.tijd || []) if (t.jaar && !['zomer', 'binnensneeuw'].includes(t.jaar)) bij(`jaargetijden/${t.jaar}/`, `jaargetijde ${t.jaar}`);      // binnensneeuw heeft geen eigen platen: dat is de gewone plaat van een plek waar het binnen sneeuwt
   for (const [p, q] of [...Object.entries(afl.wereld.erbij || {}), ...(afl.formaat > 1 ? Object.entries(lees('verhaal/dal.json').erbij || {}) : [])]) for (const d of q.dingen || []) if (d.atlas) for (const e of ['.json', '.png']) bij(`beeld/${d.atlas}${e}`, `${d.id} op ${p}`);
   (function loop(x) {
     if (Array.isArray(x)) {

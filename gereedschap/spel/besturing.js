@@ -199,7 +199,8 @@ function nepMond() {
 
 /** Waar tik je om `id` te raken? In de wereld liggen knoppen (zonder dubbele punt in de naam) over de dingen heen. */
 function raakpunt(knoppen, id) {
-  const [x, y, b, h] = knoppen[id], punten = [];
+  let [x, y, b, h] = knoppen[id]; const punten = [];
+  if (id.startsWith('uitgang:') && knoppen.molentje) { const g = knoppen.molentje[1] - 0.55 * knoppen.molentje[2]; if (y + h > g) h = Math.max(6, g - y); }                       // een uitgang naar voren loopt half onder de tas door: niet daar tikken
   if (/^zin\d$/.test(id)) return [x + b / 2, y + h - Math.min(6, h / 4)];          // op de rand: midden op een zin ligt een woord, en dat kan hulp geven
   const erover = id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : [];
   for (const dy of [0, -0.25, 0.25, -0.4, 0.4]) for (const dx of [0, -0.25, 0.25, -0.4, 0.4]) punten.push([x + b * (0.5 + dx), y + h * (0.5 + dy)]);

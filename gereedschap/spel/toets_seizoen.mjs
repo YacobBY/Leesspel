@@ -18,7 +18,7 @@ const afl = fs.readdirSync(MAP).map((m) => path.join(MAP, m, 'aflevering.json'))
 const nummerVan = (id) => afl.find((a) => a.id === id)?.nummer ?? (+/\d+$/.exec(id)?.[0] || 99);
 
 // ---- dal.json zelf
-if (Object.keys(dal.waarden).length !== 25) fout(`dal.json: ${Object.keys(dal.waarden).length} waarden, SEIZOEN telt er 25`);
+if (Object.keys(dal.waarden).length !== 26) fout(`dal.json: ${Object.keys(dal.waarden).length} waarden, SEIZOEN telt er 26`);
 for (const [n, d] of Object.entries(dal.waarden)) {
   if (!/^[a-z0-9]+$/.test(n)) fout(`dal ${n}: een naam is a-z en 0-9`);
   if (!(d.van >= 1 && d.van <= 6)) fout(`dal ${n}: van ${d.van}`);

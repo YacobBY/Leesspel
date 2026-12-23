@@ -175,6 +175,7 @@ func _zet_klaar() -> void:
 	Platen.leg_erbij()
 	var bij := afl.erbij()
 	for plek: String in bij: for stuk: Dictionary in bij[plek]: Platen.leg_erbij(plek, stuk)
+	Platen.zet_mee(afl.pijlen())
 	for f: String in afl.gegevens["figuren"]: if afl.gegevens["figuren"][f].get("volgt", false): _maatje = f
 	if _gestart: return
 	_gestart = true
@@ -196,6 +197,7 @@ func _naar_titel() -> void:
 
 # ------------------------------------------------------------------ een plek
 
+var _straks := false                                        ## `ga markt speler straks`: jullie komen er zo pas aan, op de slee (stap `zit`)
 func naar(plek: String, staplek := "", van := "") -> void:
 	if not Platen.plekken().has(plek):
 		_zeg_vast("dicht")
@@ -214,6 +216,8 @@ func naar(plek: String, staplek := "", van := "") -> void:
 	if not _oud(): g.merge({"tijd": _tijd, "dracht": _dracht, "gesprekje": afl.gesprekje(plek), "zinnen": afl.grapjes(plek)})
 	if staplek != "": g["staplek"] = staplek
 	if van != "": g["van"] = van
+	if _straks: g["straks"] = true
+	_straks = false
 	_beelden = g["toestanden"].duplicate(true)
 	_hier = g["dieren"]
 	_nieuws("plek", plek)
@@ -383,6 +387,7 @@ func _voer(gevolgen: Array) -> bool:
 			"ga":
 				if not await _spreek(): return false
 				var nacht: bool = g.size() > 3 and g[3] == "nacht"
+				_straks = g.size() > 3 and g[3] == "straks"
 				if nacht: await _donker(1.0)
 				await naar(str(g[1]), str(g[2]) if g.size() > 2 else "")
 				if nacht: await _donker(0.0)
@@ -739,6 +744,7 @@ func _blad(naam: String, g: Dictionary) -> Dictionary:
 	_begon_ms = 0
 	var hier: Dictionary = afl.gegevens["gesprekken"].get(_gesprek.get_slice(".", 0), {})
 	for k: String in ["licht", "opzij"]: if bool(hier.get(k, false)): g[k] = true
+	if hier.has("zien"): g["zien"] = hier["zien"]
 	if naam == "gesprek":
 		if _gesprek != "" and afl.gegevens["gesprekken"].get(_gesprek.get_slice(".", 0), {}).has("helder"): g["helder"] = afl.gegevens["gesprekken"][_gesprek.get_slice(".", 0)]["helder"]
 		g["slaapt"] = _slaapt(str(g.get("met", "")))
@@ -1008,6 +1014,8 @@ func _op_dier(id: String) -> void:
 			await praat(gesprek)
 		else: _juich(id)
 		return
+	if afl.gegevens["gesprekken"].has("gast_" + id): await praat("gast_" + id)      # hij woont hier niet, maar liep met het verhaal mee (Krul in de toren van de draak)
+	else: _juich(id)
 
 ## Het wolkje tussen twee bewoners. Het kind luistert mee, en het maatje schrijft het op. Loopt het kind weg, dan hangt het er de volgende keer weer.
 func _op_gesprekje(id: String) -> void:

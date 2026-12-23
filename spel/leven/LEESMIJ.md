@@ -74,7 +74,7 @@ Een beest uit de klikgrapjes is hier vaak te groot: `MAAT` in `onderdelen/leven.
 
 ## Punten
 
-`punten` geeft per plek vaste plaatsen, in kunstpixels. Leg `raam`, `paal` en `draad` nergens op een uitgang of op iets van het verhaal; `test.sh leven` kijkt dat na.
+`punten` geeft per plek vaste plaatsen, in kunstpixels. Leg `raam`, `paal` en `draad` nergens op een uitgang of op iets van het verhaal; `test.sh leven` kijkt dat na. `bol` = een glazen huis waar het alleen onder het glas sneeuwt: midden x en y, half zo breed, tot boven, tot onder (de kas).
 
 | punt | wat |
 |---|---|

@@ -1,8 +1,10 @@
 {
  "bakkerij": "67210e3e6495",
+ "bakkerij_winter": "420e08f0bfb9",
  "bijenwei": "04ff7b006d4e",
  "boomhut": "496431f1f8fe",
  "bosrand": "5842d5224aef",
+ "drakentoren": "506b8cf92032",
  "grot": "d3958f811263",
  "haven": "0d6c91c539fd",
  "haven_kade": "ce08bc48c0e3",
@@ -10,8 +12,10 @@
  "hol": "933d42a09dfc",
  "holleboom": "68f75196bf2d",
  "kaart": "0dbdd3d91ec6",
+ "kas": "930e760cda18",
  "kermis": "94f317ced5fa",
  "markt": "1484ced43f05",
+ "markt_kamer": "ee32a462813d",
  "moeras": "f94c1937637b",
  "moestuin": "fd35e0bd6add",
  "molen": "3d5f3321a182",
@@ -28,5 +32,6 @@
  "vijver": "9082d6675f48",
  "vuurtoren": "7822205684ae",
  "wagon": "f2e12834de39",
- "zolder": "148727dd04f6"
+ "zolder": "148727dd04f6",
+ "zolder_helling": "4e47e94c4996"
 }

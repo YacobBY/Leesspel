@@ -60,13 +60,18 @@
    "grap",
    1
   ],
+  "haakt": [
+   "ding",
+   1
+  ],
   "poollicht": [
    "ver",
    1
   ]
  },
  "sfeer": {
-  "binnensneeuw": 8.0
+  "binnensneeuw": 8.0,
+  "haaktik": 12.48
  },
  "muziek": {
   "sleebellen": {
@@ -88,6 +93,65 @@
     "blaadjes",
     "vleugels"
    ]
+  },
+  "kas": {
+   "grond": "steen",
+   "sfeer": "binnen",
+   "los": [
+    "druppel",
+    "krak",
+    "ritsel"
+   ],
+   "luw": true
+  },
+  "markt_kamer": {
+   "grond": "steen",
+   "sfeer": "vuur",
+   "los": [
+    "vogel",
+    "knisper",
+    "vleugels"
+   ]
+  },
+  "drakentoren": {
+   "grond": "steen",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "steen",
+    "vleugels"
+   ],
+   "windstil": "weide"
+  },
+  "bakkerij_winter": {
+   "grond": "steen",
+   "sfeer": "vuur",
+   "los": [
+    "druppel",
+    "knisper",
+    "druppel"
+   ],
+   "luw": true
+  },
+  "zolder_helling": {
+   "grond": "hout",
+   "sfeer": "binnen",
+   "los": [
+    "druppel",
+    "krak",
+    "vogel"
+   ],
+   "luw": true
+  },
+  "vlokken": {
+   "grond": "hout",
+   "sfeer": "haaktik",
+   "los": [
+    "knisper",
+    "krak",
+    "ritsel"
+   ],
+   "luw": true
   }
  },
  "weer": {
@@ -126,8 +190,10 @@
   "ovenzucht.ogg",
   "mus_land.ogg",
   "draak_lacht.ogg",
+  "haakt.ogg",
   "poollicht.ogg",
   "sfeer/binnensneeuw.ogg",
+  "sfeer/haaktik.ogg",
   "muziek/sleebellen_a.ogg",
   "muziek/sleebellen_b.ogg",
   "muziek/sleebellen_c.ogg"

@@ -10,13 +10,14 @@ const Palet := preload("res://kern/palet.gd")
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
+const Vlok := preload("res://plekken/vlokken/vlok.gd")
 const S: Array = Palet.SNEEUW
 const WIT: Array = Palet.WITHOUT
 const HOUT: Array = Palet.HOUT
 const JAAR := ""
 
 static func tabel() -> Dictionary:
-	return {"rijmbord": rijmbord, "ijswegs": ijswegs, "hoop": hoop, "schors": schors, "bewijs": bewijs, "pop2": pop2, "pakhoop": pakhoop, "kaal": kaal, "muts_vliegt": muts_vliegt, "pop": pop, "stoet": stoet,
+	return {"rijmbord": rijmbord, "ijswegs": ijswegs, "hoop": hoop, "schors": schors, "bewijs": bewijs, "pop2": pop2, "pakhoop": pakhoop, "kaal": kaal, "muts_vliegt": muts_vliegt, "pop": pop, "stoet": stoet, "kier": kier,
 		"niets": N.M.niets}.merged(Fig3.tabel())
 
 static func bouw(e) -> void:
@@ -38,7 +39,15 @@ static func bouw(e) -> void:
 	l = []
 	for i in 4: l.append(["pop2#%d" % i, "pop2", {"beeld": i}])
 	l.append(["pop2_weg", "pop2", {"beeld": 4}])
-	e.ding("pop2", l, 52, 83, {})
+	e.ding("pop2", l, 49, 87, {})                       # links voor de deur: die moet open kunnen
+	e.ding("deur_kier", [["deur_kier", "kier", {}]], 40, 60, {"ver": true, "gloed": true, "schaduw": false, "als": "pakjes_klaar"})
+	_blijft_licht(e, "deur_kier")
+	# de vlokken die het kind in de hut maakt, met een rood steekje: een grote die voor je neer dwarrelt, en een kleintje voor in het weer (weer.gd)
+	for h: String in Vlok.HARTEN:
+		for r: String in Vlok.RANDEN:
+			e.platen["dal3"]["jouwvlok_%s_%s" % [h, r]] = Art.Plaat.new(Vlok.op_elkaar(Vlok.groot(h), Vlok.groot(r)), -12, -12)
+			e.platen["dal3"]["jouwvlokje_%s_%s" % [h, r]] = Art.Plaat.new(Vlok.met_rand(Vlok.op_elkaar(Vlok.klein(h), Vlok.klein(r)), true), -4, -4)
+	e.platen["dal3"]["vlok_gewoon"] = Art.Plaat.new(Vlok.op_elkaar(Vlok.groot("ster", false), Vlok.groot("punt", false)), -12, -12)
 	e.ding("pakjes", [["pakjes_2", "pakhoop", {"n": 2}], ["pakjes_1", "pakhoop", {"n": 1}]], 55, 65, {"wanneer": ["niet", "pakjes_klaar"]})
 	e.ding("bakblik", [["bakblik#0", "bakblik", {"beeld": 0}], ["bakblik#1", "bakblik", {"beeld": 1}], ["bakblik#2", "bakblik", {"beeld": 2}]], 142, 92, {"als": "slee_geleerd", "d": 1})
 	e.ding("stoet", [["stoet#0", "stoet", {"beeld": 0}], ["stoet#1", "stoet", {"beeld": 1}], ["stoet#2", "stoet", {"beeld": 2}]], 15, -7, {"ver": true, "lus": 3, "ms": 380, "als": ["en", "sneeuw_buiten", ["niet", "slot_klaar"]], "nacht": true, "schaduw": false})
@@ -58,10 +67,10 @@ static func gegevens() -> Dictionary:
 
 const STANDEN := [
 	{"naam": "Dot, het woord onder het ijs", "jaar": "", "beeld": {"topbord": "topbord_ijs"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"]]},
-	{"naam": "de zussen, de muts is weg", "jaar": "", "beeld": {"topbord": "topbord_druipt#0", "muts": "muts_kaal#1", "pakjes": "pakjes_1"}, "met": ["bakblik"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"], ["schaap", "gast2"]]},
+	{"naam": "de zussen, de muts is weg", "jaar": "", "weg": ["deur_kier"], "beeld": {"topbord": "topbord_druipt#0", "muts": "muts_kaal#1", "pakjes": "pakjes_1"}, "met": ["bakblik"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"], ["schaap", "gast2"]]},
 	{"naam": "een brul van beneden", "jaar": "", "weg": ["pakjes"], "beeld": {"topbord": "topbord_springt#1", "muts": "muts_vliegt#1", "sneeuwpop": "sneeuwpop_neus", "pop2": "pop2#1"}, "met": ["bakblik"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"]]},
-	{"naam": "het rijm is goed, Vries is boven", "jaar": "", "weg": ["pakjes"], "beeld": {"topbord": "topbord_goed", "sneeuwpop": "sneeuwpop_mus#0"}, "met": ["bakblik"], "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"], ["pinguin", "gast2"]]},
-	{"naam": "avond, het dal komt boven", "jaar": "", "avond": true, "weg": ["pakjes"], "beeld": {"topbord": "topbord_goed", "pop2": "pop2_weg", "hoopje": "sneeuwhoopje_puf#1"}, "met": ["bakblik", "stoet"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"]]}]
+	{"naam": "het rijm is goed, Vries is boven", "jaar": "", "weg": ["pakjes"], "beeld": {"topbord": "topbord_goed", "sneeuwpop": "sneeuwpop_mus#0"}, "met": ["bakblik", "deur_kier"], "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"], ["pinguin", "gast2"]]},
+	{"naam": "avond, het dal komt boven", "jaar": "", "avond": true, "weg": ["pakjes"], "beeld": {"topbord": "topbord_goed", "pop2": "pop2_weg", "hoopje": "sneeuwhoopje_puf#1"}, "met": ["bakblik", "stoet", "deur_kier"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schaap@dot", "gast"]]}]
 
 # ------------------------------------------------------------------ het bord
 
@@ -234,6 +243,48 @@ static func pop2(p := {}) -> Art.Plaat:
 	return Top.zacht(v)
 
 # ------------------------------------------------------------------ de rest
+
+const WARM := [Palet.LICHT, Palet.LICHT_D, Color("#FFF6D6"), Color("#E9B06A")]
+
+## De rode deur van de hut op een kier: hij draait naar binnen, en er valt een streep warm licht over de stoep en de sneeuw. Zelfde voetpunt als de hut.
+static func kier(_p := {}) -> Art.Plaat:
+	var v: Array = []
+	for y in 20:
+		for z in range(-5, 6):
+			if Vector2(z, maxf(0.0, y - 15.0)).length() >= 5.2: continue
+			var c: Color
+			if z >= 1:                                       # de kamer: een lichte wand, en onderaan de vloer
+				c = WARM[2] if z > 1 and z < 5 and y > 4 else WARM[0]
+				if y < 4: c = WARM[3] if posmod(z + y, 3) == 0 else WARM[1]
+			else:
+				c = Palet.ROOD[1] if z == 0 else Palet.ROOD[2 if posmod(z, 2) else 3]      # de rand van de deur vangt licht; de planken staan schuin
+				if [[13, -2], [14, -3], [14, -1], [14, -2], [15, -3], [15, -1], [15, -2], [16, -3], [16, -1]].has([y, z]): c = WARM[0]
+				if y in [9, 10] and z == -1: c = Palet.GEEL[2]
+			v.append({"x": 1, "y": y, "z": z, "k": c})
+	var deur := Art.bak(v)
+	var img := Image.create_empty(120, 110, false, Image.FORMAT_RGBA8)
+	var o := Vector2i(60, 60)
+	for yy in img.get_height():
+		for xx in img.get_width():
+			for laag in [[1.0, 2.0, 6.0], [0.0, 6.0, 27.0]]:                             # de stoep ligt een voxel hoger dan de sneeuw
+				var q := Vector2(yy - o.y + laag[0] * 2.0 + (xx - o.x) / 2.0, yy - o.y + laag[0] * 2.0 - (xx - o.x) / 2.0) / 2.0
+				if q.x < laag[1] or q.x >= laag[2]: continue
+				var ver := (q.x - 2.0) / 25.0
+				if q.y < 0.6 - ver * 1.5 or q.y > 5.4 + ver * 6.5: continue
+				if ver > 0.55 and (xx + yy) % 2: continue                               # het rafelt uit
+				img.set_pixel(xx, yy, Color(WARM[1], 0.62 - 0.30 * ver))
+	img.blend_rect(deur.img, Rect2i(Vector2i.ZERO, deur.img.get_size()), o + Vector2i(deur.dx, deur.dy))
+	return Art.Plaat.new(img, -o.x, -o.y)
+
+## Wat hier licht geeft houdt 's avonds de kleur van overdag.
+static func _blijft_licht(e, naam: String) -> void:
+	var dag: Art.Plaat = e.platen["afl3"][naam]
+	if not e.platen["afl3"].has(naam + "@avond"): return
+	var av: Art.Plaat = e.platen["afl3"][naam + "@avond"]
+	for y in dag.img.get_height():
+		for x in dag.img.get_width():
+			var k := dag.img.get_pixel(x, y)
+			if k.a < 0.9 or WARM.any(func(w: Color) -> bool: return w.is_equal_approx(k)): av.img.set_pixel(x + dag.dx - av.dx, y + dag.dy - av.dy, k)
 
 ## Een hoopje pakjes in bruin papier naast de mand. n: 2 of 1.
 static func pakhoop(p := {}) -> Array:

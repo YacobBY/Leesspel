@@ -3,8 +3,8 @@ extends "res://erbij/_bouw.gd"
 ## Wat er in aflevering 3 bij de plekken komt. Werkt als erbij/_bouw.gd (daar staat de uitleg), met twee eigen vellen in spel/beeld:
 ##   afl3   alleen nu; afl3_winter.png is hetzelfde vel in de winter (na `sneeuw_buiten`), met dezelfde rechthoeken
 ##   dal3   blijft in latere afleveringen; ook in herfst, winter en lente
-## Extra in erbij3/<plek>.gd:  const JAAR := "herfst" (gewoon), "binnensneeuw" of "" = zo ziet de plek eruit als dit er staat; de modellen krijgen de
-## sneeuw van de winter vanzelf bij "binnensneeuw" en bij const MODELJAAR := "winter".
+## Extra in erbij3/<plek>.gd:  const JAAR := "herfst" (gewoon) of "" = zo ziet de plek eruit als dit er staat; de modellen krijgen de
+## sneeuw van de winter vanzelf bij const MODELJAAR := "winter".
 
 func _init() -> void: platen = {"dal3": {}, "afl3": {}}
 

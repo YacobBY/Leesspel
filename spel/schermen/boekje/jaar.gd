@@ -219,7 +219,9 @@ func _slee() -> void:
 func _beestjes() -> void:
 	var y := _label("Wie zag ik al?", 0.0, 26, "Kop", true) + 10.0
 	var gevonden := {}
-	for g: String in Staat.boek.get("grapjes", []): gevonden[g.get_slice("/", 0)] = true
+	for g: String in Staat.boek.get("grapjes", []):
+		gevonden[g.get_slice("/", 0)] = true
+		gevonden[g.get_slice("/", 0).get_slice("_", 0)] = true      # een oude plek met een ander thema (markt_kamer) is nog steeds de markt
 	var plekken := Platen.namen("plakboek_beestjes").filter(func(n: String) -> bool: return n.ends_with("#0")).map(func(n: String) -> String: return n.trim_suffix("#0"))
 	y = _label("%d van de %d" % [plekken.filter(func(p: String) -> bool: return gevonden.has(p)).size(), plekken.size()], y, 20, "Dier", true) + 10.0
 	var rij := 5

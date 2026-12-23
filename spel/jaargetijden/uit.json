@@ -8,10 +8,12 @@
   "wagon":["vlinder"]
  },
  "winter":{
+  "bakkerij_winter":["ovenbed","wolk"],
   "bijenwei":["bijen","bij1","bij2","vlinder"],
   "boomhut":["vlinder","dwarrel"],
   "bosrand":["bij"],
   "markt":["vlinder"],
+  "markt_kamer":["kampvuur","leunstoel","leunstoel_voor"],
   "moeras":["koor"],
   "moestuin":["koolwit","bij","druppel"],
   "molen":["vlinder","vlinder_blauw"],

@@ -2,7 +2,7 @@
  "aflevering": "aflevering3",
  "lot": {
   "ijs": "brood",
-  "doek": "haven",
+  "doek": "markt_kamer",
   "pakjes": "knol",
   "roepers": "kluit"
  },
@@ -19,7 +19,7 @@
    "gesprek": ""
   },
   {
-   "zet": "pak doek@haven",
+   "zet": "pak doek@markt_kamer",
    "vlaggen": [
     "begin_klaar"
    ],
@@ -117,7 +117,7 @@
    "gesprek": ""
   },
   {
-   "zet": "praat bol@markt",
+   "zet": "praat bol@markt_kamer",
    "vlaggen": [
     "begin_klaar",
     "dot_gezien",
@@ -167,11 +167,30 @@
    "gesprek": ""
   },
   {
+   "zet": "tik sneeuwtop/muts",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "muts_gezien",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": ""
+  },
+  {
    "zet": "praat dot@sneeuwtop",
    "vlaggen": [
     "begin_klaar",
     "dot_gezien",
     "ijs_gezien",
+    "muts_gezien",
     "slee_geleerd",
     "weet_ijs",
     "weet_muts",
@@ -189,6 +208,7 @@
     "begin_klaar",
     "dot_gezien",
     "ijs_gezien",
+    "muts_gezien",
     "pakje_1",
     "slee_geleerd",
     "weet_ijs",
@@ -207,6 +227,7 @@
     "begin_klaar",
     "dot_gezien",
     "ijs_gezien",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "slee_geleerd",
@@ -227,6 +248,7 @@
     "begin_klaar",
     "dot_gezien",
     "ijs_gezien",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "pakje_2",
@@ -245,11 +267,12 @@
    "gesprek": ""
   },
   {
-   "zet": "geef schoormuts aan bol@markt",
+   "zet": "geef schoormuts aan bol@markt_kamer",
    "vlaggen": [
     "begin_klaar",
     "dot_gezien",
     "ijs_gezien",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "pakje_2",
@@ -274,6 +297,7 @@
     "dot_gezien",
     "ijs_gezien",
     "ijs_weg",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "pakje_2",
@@ -291,12 +315,37 @@
    "gesprek": ""
   },
   {
-   "zet": "geef slee aan schaap@zolder",
+   "zet": "geef slee aan schaap@zolder_helling",
    "vlaggen": [
     "begin_klaar",
     "dot_gezien",
     "ijs_gezien",
     "ijs_weg",
+    "muts_gezien",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "schaap.slee"
+  },
+  {
+   "zet": "kies schaap.slee.mee",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "pakje_2",
@@ -308,7 +357,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -321,6 +369,7 @@
     "dot_gezien",
     "ijs_gezien",
     "ijs_weg",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "pakje_2",
@@ -333,7 +382,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -347,6 +395,7 @@
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "muts_gezien",
     "muts_mee",
     "pakje_1",
     "pakje_2",
@@ -359,7 +408,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -373,6 +421,37 @@
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "muts_gezien",
+    "muts_mee",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "weet_ijs",
+    "weet_muts",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_binnen"
+   ],
+   "gesprek": "slot.licht"
+  },
+  {
+   "zet": "kies slot.licht.mee",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -392,7 +471,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "ochtend.regel"
@@ -405,6 +483,7 @@
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -424,7 +503,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "ochtend.zo"
@@ -438,6 +516,7 @@
     "ijs_gezien",
     "ijs_weg",
     "kies_tent",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -457,7 +536,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.kop"
@@ -472,6 +550,7 @@
     "ijs_weg",
     "kies_tent",
     "kop_gekozen",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -491,7 +570,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.lijf"
@@ -507,6 +585,7 @@
     "kies_tent",
     "kop_gekozen",
     "lijf_gekozen",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -526,7 +605,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.hoed"
@@ -543,6 +621,7 @@
     "kies_tent",
     "kop_gekozen",
     "lijf_gekozen",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -562,7 +641,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.buik"
@@ -580,6 +658,7 @@
     "kies_tent",
     "kop_gekozen",
     "lijf_gekozen",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -599,7 +678,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.zeker"
@@ -617,6 +695,7 @@
     "kies_tent",
     "kop_gekozen",
     "lijf_gekozen",
+    "muts_gezien",
     "muts_mee",
     "pak_gelezen",
     "pakje_1",
@@ -637,7 +716,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": ""

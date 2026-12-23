@@ -183,15 +183,20 @@ func _draw() -> void:
 	if steen >= 0 and steen < get_child_count():
 		var s: Woord = get_child(steen)
 		var k := _breedte(s.size.x)
-		_leg("woordsteen#%d" % k, s.position + Vector2((22.0 + 8.0 * k) * PixelVak.PX - 5.0, s.size.y * 0.5))
+		_leg("woordsteen#%d" % k, s.position + Vector2((22.0 + 8.0 * k) * PixelVak.PX - 2.0, s.size.y * 0.5))
 	if ijs and get_child_count() > 0:
 		var s: Woord = get_child(-1)
-		var k := _breedte(minf(size.x - s.position.x - s.size.x - 6.0, 90.0) - 14.0)
+		var naast := size.x - s.position.x - s.size.x - 6.0
+		var onder := naast < 44.0 * PixelVak.PX                 # past het er niet meer naast, dan begint het woord op een nieuwe regel, zoals elk woord
+		var k := _breedte(minf(naast, 90.0) - 14.0) if not onder else 0
 		var m := s.position + Vector2(s.size.x + 6.0 + (22.0 + 8.0 * k) * PixelVak.PX, s.size.y * 0.5)
+		if onder: m = Vector2(2.0 + 22.0 * PixelVak.PX, s.position.y + s.size.y * 1.5 + 4.0)
+		var hoog := s.position.y + s.size.y * 2.0 + 6.0 if onder else 0.0
+		if absf(custom_minimum_size.y - hoog) > 0.5: set_deferred("custom_minimum_size", Vector2(custom_minimum_size.x, hoog))
 		var maat := s.get_theme_font_size("font_size")
 		_leg("woordijs#%d" % k, m)
 		var af := (s.size.y - Stijl.LEES_VET.get_height(maat)) * 0.5 + Stijl.LEES_VET.get_ascent(maat)      # de eerste letter schemert erdoor: daar heeft het maatje het over
-		draw_string(Stijl.LEES_VET, Vector2(m.x - (22.0 + 8.0 * k) * PixelVak.PX + 12.0, s.position.y + af), "b", HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("3f6f9f", 0.78))
+		draw_string(Stijl.LEES_VET, Vector2(m.x - (22.0 + 8.0 * k) * PixelVak.PX + 12.0, m.y - s.size.y * 0.5 + af), "b", HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("3f6f9f", 0.78))
 	if gloei < 0 or gloei >= get_child_count(): return
 	var w: Woord = get_child(gloei)
 	var sterk := roundf((0.5 - 0.5 * cos(_tijd * TAU / 1.6)) * 3.0) / 3.0

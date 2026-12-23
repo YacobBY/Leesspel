@@ -1,0 +1,54 @@
+{
+ "id":"kas",
+ "naam":"De kas",
+ "gebied":"heuvels",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,160],
+ "geluid":"binnen",
+ "vloer":[[1,51],[7,49],[21,45],[46,20],[50,6],[53,1],[62,4],[80,22],[99,53],[100,74],[90,90],[76,98],[53,99],[22,80],[7,65]],
+ "staan":{"speler":[62,76,0],"maatje":[82,70,3],"gast":[56,47,3],"gast2":[20,56,0],"bed":[38,38,0,9]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt_kamer","vlak":[4,130,50,92],"loop":[7,55],"richting":"links"}
+ ],
+ "blok":[[24,31,53,46],[30,82,43,95],[64,27,91,51],[57,90,76,103]],
+ "dingen":[
+  {"id":"sneeuw_buiten","plaat":"sneeuw_buiten#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["sneeuw_buiten#0","sneeuw_buiten#1","sneeuw_buiten#2","sneeuw_buiten#3","sneeuw_buiten#4","sneeuw_buiten#5"],"ms":170,"lus":true},
+  {"id":"stroman","plaat":"stroman#0","x":-11.25,"z":-0.75,"y":0,"d":0,"ver":true,"beeld":["stroman#0","stroman#1"],"ms":1900,"lus":true},
+  {"id":"ijsbloem","plaat":"ijsbloem#0","x":-1.5,"z":-32.5,"y":0,"d":0,"ver":true,"beeld":["ijsbloem#0","ijsbloem#1"],"ms":1300,"lus":true},
+  {"id":"flapruit","plaat":"flapruit#0","x":15.5,"z":-15.5,"y":0,"d":0,"ver":true,"beeld":["flapruit#0","flapruit#1"],"ms":1500,"lus":true},
+  {"id":"lampjes","plaat":"lampjes#0","x":-45.0,"z":-45.0,"y":0,"d":0,"ver":true,"beeld":["lampjes#0"],"ms":120,"lus":false,"avond":"lampjes_aan"},
+  {"id":"gieter","plaat":"gieter#0","x":-38.0,"z":-8.0,"y":0,"d":0,"ver":true,"beeld":["gieter#0"],"ms":120,"lus":false},
+  {"id":"rode_draad","plaat":"rode_draad#0","x":22.0,"z":22.0,"y":0,"d":12,"ver":false,"beeld":["rode_draad#0"],"ms":120,"lus":false},
+  {"id":"sla","plaat":"sla#0","x":19.0,"z":19.0,"y":0,"d":0,"ver":false,"beeld":["sla#0"],"ms":120,"lus":false},
+  {"id":"bed","plaat":"bed#0","x":38.0,"z":38.0,"y":0,"d":0,"ver":false,"beeld":["bed#0"],"ms":120,"lus":false},
+  {"id":"ton","plaat":"ton#0","x":36.0,"z":88.0,"y":0,"d":0,"ver":false,"beeld":["ton#0"],"ms":120,"lus":false},
+  {"id":"tent","plaat":"tent#0","x":77.0,"z":38.0,"y":0,"d":0,"ver":false,"beeld":["tent#0"],"ms":120,"lus":false},
+  {"id":"tent_snurkt","plaat":"tent_snurkt#0","x":77.0,"z":38.0,"y":0,"d":1,"ver":false,"beeld":["tent_snurkt#0","tent_snurkt#1"],"ms":1100,"lus":true},
+  {"id":"tentbord","plaat":"tentbord#0","x":64.0,"z":37.0,"y":0,"d":40,"ver":false,"beeld":["tentbord#0"],"ms":120,"lus":false},
+  {"id":"tafel","plaat":"tafel#0","x":66.0,"z":96.0,"y":0,"d":0,"ver":false,"beeld":["tafel#0"],"ms":120,"lus":false},
+  {"id":"potten","plaat":"potten#0","x":62.0,"z":96.0,"y":11,"d":26,"ver":false,"beeld":["potten#0"],"ms":120,"lus":false},
+  {"id":"tuinbord","plaat":"tuinbord#0","x":101.0,"z":69.0,"y":0,"d":0,"ver":false,"beeld":["tuinbord#0"],"ms":120,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"ijsbloem","ding":"ijsbloem","geluid":"glinster","zin":"Ik ben een bloem van ijs. Niet plukken!","doet":[{"beeld":"ijsbloem#1","ms":300},{"beeld":"ijsbloem#0","ms":300},{"beeld":"ijsbloem#1","ms":300},{"deeltjes":"ster"},{"beeld":"ijsbloem#0","ms":700}],"derde_zin":"Adem eens op mij. Kijk, een hart!","derde":[{"beeld":"ijsbloem#0","ms":700},{"geluid":"wind"},{"beeld":"ijsbloem#2","ms":800},{"beeld":"ijsbloem#3","ms":2000},{"deeltjes":"hart"},{"beeld":"ijsbloem#2","ms":400}]},
+  {"id":"tent","ding":"tent","geluid":"ritsel","zin":"Rits! Er is niemand thuis. Of toch?","doet":[{"beeld":"tent#1","ms":160},{"beeld":"tent#0","ms":160},{"beeld":"tent#1","ms":160},{"beeld":"tent#0","ms":600},{"schud":1}],"derde_zin":"Sst! Ik pas op de tent.","derde":[{"schud":1},{"geluid":"plop"},{"beeld":"tent#2","ms":900},{"beeld":"tent#3","ms":1500},{"beeld":"tent#2","ms":600}]},
+  {"id":"sla","ding":"sla","geluid":"ritsel","zin":"Brr! Ik ben sla. Geen ijs.","doet":[{"beeld":"sla#1","ms":300},{"schud":1},{"beeld":"sla#1","ms":300},{"schud":1},{"beeld":"sla#1","ms":900}],"derde_zin":"Hatsjoe! Nu ben ik weer groen.","derde":[{"beeld":"sla#1","ms":300},{"geluid":"schuiffluit_op"},{"beeld":"sla#2","ms":800},{"geluid":"nies"},{"beeld":"sla#3","ms":360},{"deeltjes":"sneeuw","aantal":12},{"beeld":"sla#4","ms":1900}]},
+  {"id":"gieter","ding":"gieter","geluid":"piep","zin":"Ik giet niet meer. Ik hang.","doet":[{"beeld":"gieter#1","ms":220},{"beeld":"gieter#2","ms":260},{"beeld":"gieter#1","ms":260},{"beeld":"gieter#2","ms":260},{"beeld":"gieter#0","ms":500}],"derde_zin":"Tik! Daar ging mijn neus.","derde":[{"beeld":"gieter#1","ms":260},{"beeld":"gieter#2","ms":260},{"beeld":"gieter#3","ms":160},{"geluid":"rinkel"},{"beeld":"gieter#4","ms":2200}]},
+  {"id":"ton","ding":"ton","geluid":"klop","zin":"Klop, klop! Mijn water is op slot.","doet":[{"beeld":"ton#1","ms":160},{"beeld":"ton#0","ms":160},{"beeld":"ton#1","ms":160},{"beeld":"ton#0","ms":900}],"derde_zin":"Zacht kloppen! Hier slaapt een vis.","derde":[{"beeld":"ton#1","ms":160},{"geluid":"bubbel"},{"beeld":"ton#2","ms":1000},{"beeld":"ton#3","ms":2000}]},
+  {"id":"stroman","ding":"stroman","geluid":"ritsel","zin":"Ik sta altijd buiten. Nu staat iedereen bij mij.","doet":[{"beeld":"stroman#2","ms":300},{"beeld":"stroman#0","ms":300},{"beeld":"stroman#2","ms":300},{"beeld":"stroman#1","ms":900}],"derde_zin":"Mag ik erin? Buiten is het zo droog.","derde":[{"beeld":"stroman#3","ms":200},{"geluid":"klop"},{"beeld":"stroman#4","ms":200},{"beeld":"stroman#3","ms":200},{"geluid":"klop"},{"beeld":"stroman#4","ms":200},{"beeld":"stroman#2","ms":900},{"beeld":"stroman#1","ms":700}]},
+  {"id":"potten","ding":"potten","geluid":"rinkel","zin":"Wij dragen een muts van sneeuw. Net echt.","doet":[{"beeld":"potten#1","ms":220},{"beeld":"potten#0","ms":160},{"beeld":"potten#2","ms":220},{"beeld":"potten#0","ms":160},{"beeld":"potten#1","ms":220},{"beeld":"potten#0","ms":700}],"derde_zin":"Boe! Ik ben maar een slak.","derde":[{"beeld":"potten#2","ms":200},{"beeld":"potten#1","ms":200},{"geluid":"plop"},{"beeld":"potten#3","ms":2000},{"beeld":"potten#2","ms":160}]},
+  {"id":"achterdeur","vlak":[218,130,46,88],"geluid":"klop","zin":"Ik klem. Er ligt te veel blad voor mij.","doet":[{"wacht":260},{"geluid":"krak"},{"deeltjes":"stof"},{"wacht":700}]},
+  {"id":"rode_draad","ding":"rode_draad","vlak":[96,150,84,33],"geluid":"tik","zin":"Kriebel! Er trekt iemand aan mij.","doet":[{"beeld":"rode_draad#1","ms":160},{"beeld":"rode_draad#2","ms":160},{"beeld":"rode_draad#1","ms":160},{"beeld":"rode_draad#2","ms":160},{"beeld":"rode_draad#0","ms":500}],"derde_zin":"Mee! Mee!","derde":[{"beeld":"rode_draad#1","ms":200},{"beeld":"rode_draad#2","ms":200},{"beeld":"rode_draad#1","ms":200},{"beeld":"rode_draad#0","ms":700}]}
+ ],
+ "verstop":[
+  {"id":"achter_tent","x":64,"z":14,"y":0,"achter":"tent"},
+  {"id":"onder_tafel","x":78,"z":96,"y":0,"achter":"tafel"},
+  {"id":"bij_ton","x":46,"z":86,"y":0,"achter":""},
+  {"id":"tussen_sla","x":20,"z":20,"y":0,"achter":""},
+  {"id":"bij_achterdeur","x":50,"z":4,"y":0,"achter":""},
+  {"id":"bij_gieter","x":3,"z":43,"y":0,"achter":""}
+ ],
+ "eigen_zit":["bed"],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[135,212,92],[74,214,62],[196,214,62],[112,292,66],[170,292,60],[135,150,50]]}
+}

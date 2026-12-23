@@ -23,12 +23,14 @@ var _zien := float(FOTO.x)                ## zoveel van de breedte van de foto i
 var _toon := -1
 var _hoogte := 0.0                        ## > 0: schermbreed, en zoveel kunstpixels hoog (van boven gaat er iets af)
 var _kop := 0.0
+var _vlok := ""                           ## de vlok die het kind in de hut van Dot maakte (dal.vlok): hij zit als zegel op de foto van aflevering 3
 
 ## `groot`: de foto een slag groter, en links en rechts gaat er een randje af (vorige keer in Klaverdal).
 static func maak(afl_: String, breed: float, klad := false, groot := false) -> Bladzij:
 	var b := Bladzij.new()
 	b.afl = afl_
 	b.zinnen = Dal.bladzij(afl_)
+	if afl_ == "aflevering3" and Dal.gekozen("vlok"): b._vlok = "jouwvlok_" + Dal.waarde("vlok")
 	b._foto = foto(afl_, 1, klad)
 	b.echt = b._foto != null
 	if not b.echt: b._foto = vaste_plaat(afl_)
@@ -117,6 +119,13 @@ func _teken_foto(f: Rect2) -> void:
 			var p: Platen.Plaat = Kleren.plaat(d[0], d[1], "rust", 0)
 			if p == null: p = Platen.dier(d[1], "rust", 0, d[0])          # zijn andere kleren zijn er nog niet
 			draw_texture_rect(p.tex, Rect2(f.position + (Vector2(d[2], 138.0) - weg + p.schuif) * _pixel, p.maat() * _pixel), false)
+	if _vlok != "" and Platen.heeft("dal3", _vlok):
+		var q := Platen.plaat("dal3", _vlok)
+		var z := Rect2(f.position + Vector2(f.size.x - 33.0 * _pixel, 3.0 * _pixel), Vector2(30, 30) * _pixel)      # rechtsboven: links onderin staan Komma en jij, rechts onderin het dier van sneeuw
+		draw_rect(z.grow_individual(0, -_pixel * 2.0, 0, -_pixel * 2.0), Color.WHITE)
+		draw_rect(z.grow_individual(-_pixel * 2.0, 0, -_pixel * 2.0, 0), Color.WHITE)
+		draw_rect(z.grow(-_pixel * 2.0), Color("6f93c9"))
+		draw_texture_rect(q.tex, Rect2(z.position + Vector2(3, 3) * _pixel, q.maat() * _pixel), false)
 
 func _teken_zinnen(y: float) -> void:
 	var l := _letter(size.x)
@@ -141,7 +150,7 @@ func stand() -> Dictionary:
 
 static func vaste_plaat(afl_: String) -> Texture2D:
 	if Platen.heeft("plakboek_platen", afl_): return Platen.plaat("plakboek_platen", afl_).tex
-	var v: Array = VAST.get(afl_, ["markt", "achter", 35, 150])
+	var v: Array = VAST.get(afl_, ["markt", "achter", 35, 52])          # de gevels en de vlaggetjes, zonder de schaduw van de put die er niet op staat
 	var t := Platen.beeld(v[0], v[1])
 	if t == null: return null
 	var a := AtlasTexture.new()
@@ -192,6 +201,7 @@ static func neem(wereld: Scherm, wat := "") -> Image:
 		if n == null: continue
 		terug[n] = [n.position, n.z_index, n.process_mode, n.get("kijkt")]
 		if wie.size() > 2: n.call("draai", wie[2])
+		elif int(n.get("kijkt")) in [1, 2]: n.call("draai", 0)       # niemand staat met zijn rug op de foto
 		n.process_mode = Node.PROCESS_MODE_DISABLED
 		n.position = wie[1]
 		n.z_index = 4000
@@ -226,7 +236,9 @@ static func neem_van(wereld: Scherm, toneel: Node2D, midden: Vector2, maat_: Arr
 	niet = niet.filter(func(n: Variant) -> bool: return n != null and is_instance_valid(n))
 	for n: CanvasItem in niet: n.visibility_layer = MASKER
 	wereld.add_child(v)
-	v.canvas_transform = (toneel.get_global_transform() * Transform2D(0.0, hoek)).affine_inverse()      # pas als hij in de boom hangt
+	var richt := func() -> void: if is_instance_valid(v) and is_instance_valid(toneel): v.canvas_transform = (toneel.get_global_transform() * Transform2D(0.0, hoek)).affine_inverse()
+	richt.call()                                         # pas als hij in de boom hangt
+	RenderingServer.frame_pre_draw.connect(richt, CONNECT_ONE_SHOT)      # en vlak voor het tekenen nog eens: op een lage tablet zakt de wereld net terug als het gesprek dichtgaat
 	v.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	var img := v.get_texture().get_image() if is_instance_valid(v) else null

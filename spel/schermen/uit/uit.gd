@@ -150,15 +150,19 @@ class _Val extends Control:
 	var _wat := ""
 	var _kleur: Array[Color] = []
 	var _t := 0.0
+	var _vlok: Platen.Plaat           ## een deel van de sneeuw is de vlok die het kind zelf maakte (aflevering 3)
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		clip_contents = true
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	func zet(maat: Vector2, pixel: float) -> void:
 		size = maat
 		_pixel = pixel
 		_wat = {"herfst": "blad", "winter": "sneeuw", "lente": "bloesem"}.get(Platen.jaar, "")
 		var rij: Array = Avondlicht.RIJ.get(Dal.waarde("kleur"), Avondlicht.RIJ["goud"]) if _wat == "blad" else ["ffffff", "e4ecfa", "d3def2"] if _wat == "sneeuw" else Avondlicht.RIJ["roze"]
 		for i in 3: _kleur.append(Color(str(rij[i + (1 if _wat == "blad" else 0)])))
+		var mijn := "jouwvlokje_" + Dal.waarde("vlok")
+		if _wat == "sneeuw" and Dal.gekozen("vlok") and Platen.heeft("dal3", mijn): _vlok = Platen.plaat("dal3", mijn)
 	func _process(delta: float) -> void:
 		if _wat == "" or Hoofd.rust: return
 		_t += delta
@@ -172,4 +176,7 @@ class _Val extends Control:
 			var x := fposmod(i * 0.73, 1.0) * size.x + sin(_t * 1.1 + i * 2.0) * 16.0
 			var vorm: Array = VORM[_wat][(i + int(_t * 1.6 + h * 3.0)) % 3]
 			var hier := (Vector2(x, y) / _pixel).round()
+			if _vlok != null and i % 4 == 0:
+				draw_texture_rect(_vlok.tex, Rect2(hier * _pixel, _vlok.maat() * _pixel), false)
+				continue
 			for r in vorm.size(): for k in vorm[r].length(): if vorm[r][k] != ".": draw_rect(Rect2((hier + Vector2(k, r)) * _pixel, Vector2(_pixel, _pixel)), _kleur[{"a": 0, "b": 1, "c": 2}[vorm[r][k]]])

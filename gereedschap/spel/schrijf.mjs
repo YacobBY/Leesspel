@@ -33,7 +33,7 @@ const KOP = {
   woont: { bak: 'wonen', pos: ['figuur@figuur', 'plek@staplek'], v: { x: 'n', z: 'n', kijkt: 'n', gesprek: 'w@gesprek', als: 'V', slaapt: 'w', houding: 'w' } },
   ding: { bak: 'dingen', map: 1, tekst: 'naam', z: 'kijk', v: {} },
   toestand: { bak: 'toestanden', pos: ['ding@ding', 'beeld'], v: { lus: 'b', als: 'V' } },
-  gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b', helder: 'l', opzij: 'b' } },
+  gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b', helder: 'l', opzij: 'b', zien: 'l' } },
   leesding: { bak: 'leesdingen', map: 1, pos: ['soort@soort'], tekst: 'titel', g: 'dan', v: { voor: 'Z', na: 'Z', steen: 'w', ijs: 'w', laag: 'b', leeg: 'w', nadert: 'w@figuur', blijft: 'n' } },
   hint: { bak: 'hints', pos: ['id'], z: 'zeg', v: { als: 'V', gebied: 'w', dringend: 'b', hier: 'V' } },
   doel: { bak: 'doelen', pos: ['id'], tekst: 'tekst', v: { als: 'V', klaar: 'V' } },
@@ -49,7 +49,7 @@ const KOP = {
   begin: { bak: 'begin', een: 1, z: 'zinnen', v: { scherm: 'w' } },
 };
 const KNOOP = { z: 'zeg', g: 'dan', v: { naar: 'w@knoop' } };
-const KAART = { z: 'zeg', g: 'dan', v: { als: 'V', eens: 'b', sluit: 'b', echo: 'b', naar: 'w@knoop' } };
+const KAART = { z: 'zeg', g: 'dan', v: { als: 'V', eens: 'b', voorop: 'b', sluit: 'b', echo: 'b', naar: 'w@knoop' } };
 const START = { v: { als: 'V', eens: 'b', naar: 'w@knoop' } };
 const TIK = { g: 'dan', v: { met: 'w@voorwerp', als: 'V' } };
 const LOS = { formaat: 'n', id: 't', nummer: 'n', titel: 't', ondertitel: 't', motor: 'n', af: 'j' };
@@ -63,7 +63,7 @@ const GEVOLG = {
   loop: ['wie', 'wj', 'w?'], opdracht: ['ieder', 'w'], draag: ['wie', 'dracht', 'vlag?'], weer: ['w', 'n?'], licht: ['w'], muziek: ['w'], wijsje: ['w'], foto: ['n', 'w?'], rust: [],
 };
 const BLOKKEN = ['zeg', 'kijk', 'als', 'anders'];                       // gevolgen met regels eronder
-const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], mee: ['mee'] };
+const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], zit: ['zit'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], dwarrel: ['dwarrel'], mee: ['mee'] };
 // Voorwaarden met een woord ervoor.
 const WOORD = { heeft: ['voorwerp'], lot: ['lot', 'lotwaarde'], was: ['plek'], dal: ['dal', 'waarde?'], klaar: ['w'], draagt: ['w', 'stuk'], kleed: ['stuk'], grapjes: ['n'], grapje: ['w'], lintjes: ['n'], hier: ['plek'] };
 
@@ -167,7 +167,8 @@ function namenInV(v, meld) {
 function leesStap(t) {
   if (t[0] === '{') return json(t);
   const [k, ...r] = knip(t, ' '), v = STAP[k] || mis(`stap "${k}" ken ik niet${lijkt(k, Object.keys(STAP))}; wel: ${Object.keys(STAP).join(', ')}`);
-  if (k === 'weg' || k === 'terug' || k === 'mee') return r.length ? mis(`achter "${k}" hoort niets`) : { [k]: true };
+  if (['weg', 'terug', 'mee', 'dwarrel'].includes(k)) return r.length ? mis(`achter "${k}" hoort niets`) : { [k]: true };
+  if (k === 'zit') return r.length === 1 ? { zit: woordUit(r[0]) } : r.length === 5 ? { zit: woordUit(r[0]), x: getal(r[1]), y: getal(r[2]), houding: woordUit(r[3]), kijkt: getal(r[4]) } : mis('achter "zit" hoort: speler of maatje, x, y, houding, kant (0 tot 3); of alleen de naam: hij stapt eraf');
   const uit = { [k]: k === 'schuif' ? [getal(r.shift() ?? ''), getal(r.shift() ?? '')] : ['beeld', 'geluid', 'deeltjes', 'zonder', 'met'].includes(k) ? woordUit(r.shift() ?? mis(`achter "${k}" mist een naam`)) : getal(r.shift() ?? '') };
   if (r.length && v[1]) uit[v[1]] = getal(r.shift());
   return r.length ? mis(`te veel achter stap "${k}"`) : uit;

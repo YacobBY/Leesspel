@@ -4,6 +4,7 @@
   "bijenwei":["achter","avond","dingen","voor"],
   "boomhut":["achter","avond","dingen","voor"],
   "bosrand":["achter","avond","dingen","voor"],
+  "drakentoren":["achter","avond"],
   "grot":["achter"],
   "haven":["achter","avond","dingen","voor"],
   "holleboom":["achter","avond"],
@@ -30,15 +31,19 @@
  },
  "winter":{
   "bakkerij":["achter","avond"],
+  "bakkerij_winter":["achter","avond","dingen","voor"],
   "bijenwei":["achter","avond","dingen","voor"],
   "boomhut":["achter","avond","dingen","voor"],
   "bosrand":["achter","avond","dingen","voor"],
+  "drakentoren":["achter","avond"],
   "grot":["achter","avond"],
   "haven":["achter","avond","dingen","voor"],
   "holleboom":["achter","avond"],
   "kaart":["kaart"],
+  "kas":["achter","avond","dingen","voor"],
   "kermis":["achter","avond","dingen","voor"],
   "markt":["achter","avond","dingen"],
+  "markt_kamer":["achter","avond","dingen"],
   "moeras":["achter","avond","dingen"],
   "moestuin":["achter","avond","dingen","voor"],
   "molen":["achter","avond","dingen","voor"],
@@ -54,7 +59,8 @@
   "vijver":["achter","avond","dingen","voor"],
   "vuurtoren":["achter"],
   "wagon":["achter","avond","dingen","voor"],
-  "zolder":["achter","avond"]
+  "zolder":["achter","avond"],
+  "zolder_helling":["achter","avond","dingen","voor"]
  },
  "lente":{
   "bakkerij":["achter"],

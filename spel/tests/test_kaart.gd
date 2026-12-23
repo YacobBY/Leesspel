@@ -14,33 +14,90 @@ func _kaart(maat := Vector2i(360, 780), was := ["markt", "bakkerij", "vijver", "
 	await beelden(2)
 	return h
 
-## Per kaart: de gewone, en die van een verhaal met eigen plekken. Alleen wat samen op een kaart staat mag niet over elkaar liggen.
+const MATEN: Array[Vector2i] = [Vector2i(360, 780), Vector2i(360, 640), Vector2i(412, 915), Vector2i(768, 1024)]
+
+## Alles wat op de kaart staat en open is: groot genoeg om te tikken, in beeld, en niet over een ander heen.
+func _keur(h: Hoofd, alles: Array, wat: String) -> void:
+	_past_blad(k, h, wat)
+	var v: Dictionary = h.stand()["knoppen"]
+	for id: String in alles:
+		waar(v.has("plek_" + id), "%s: %s staat op de kaart" % [wat, id])
+		if not v.has("plek_" + id): continue
+		var r: Array = v["plek_" + id]
+		waar(r[2] >= 44.0 and r[3] >= 44.0, "%s: %s is groot genoeg: %s" % [wat, id, r])
+		for ander: String in alles:
+			if ander > id and v.has("plek_" + ander):
+				var q: Array = v["plek_" + ander]
+				waar(not Rect2(r[0], r[1], r[2], r[3]).grow(-0.6).intersects(Rect2(q[0], q[1], q[2], q[3])), "%s: %s ligt niet over %s" % [wat, id, ander])
+
 func test_alle_plekken_passen_en_liggen_los_van_elkaar() -> void:
-	var kaarten := {"kaart": ""}
-	for a in Aflevering.lijst(): kaarten[Aflevering.laad(a["id"]).gegevens["wereld"].get("kaart", "kaart")] = a["id"]
-	kaarten["kaart"] = ""
-	waar(kaarten.has("kaart_afl2"), "aflevering 2 heeft een eigen kaart")
-	for naam: String in kaarten:
-		var alles: Array = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/%s.json" % naam))["plekken"].keys()
-		for maat: Vector2i in [Vector2i(360, 780), Vector2i(360, 640), Vector2i(412, 915)]:
-			var h := await hoofd(maat)
-			if kaarten[naam] != "": Aflevering.laad(kaarten[naam]).begin("hond", 5)
-			for p: String in alles: Staat.zet("was:" + p)
-			k = h.leg_op("kaart", {"hier": alles[0]})
-			await beelden(2)
-			_past_blad(k, h, "%s %s" % [naam, maat])
-			var v: Dictionary = h.stand()["knoppen"]
-			for id: String in alles:
-				waar(v.has("plek_" + id), "%s staat op de kaart" % id)
-				if not v.has("plek_" + id): continue
-				var r: Array = v["plek_" + id]
-				waar(r[2] >= 44.0 and r[3] >= 44.0, "%s is groot genoeg: %s" % [id, r])
-				for ander: String in alles:
-					if ander > id and v.has("plek_" + ander):
-						var q: Array = v["plek_" + ander]
-						waar(not Rect2(r[0], r[1], r[2], r[3]).grow(-0.6).intersects(Rect2(q[0], q[1], q[2], q[3])), "%s ligt niet over %s" % [id, ander])
-			ruim_op()
-	Paneel._los = null                                          # de andere proeven gaan weer over de gewone kaart
+	var alles: Array = Platen._json("res://beeld/kaart.json")["plekken"].keys()
+	for maat in MATEN:
+		_keur(await _kaart(maat, alles), alles, "kaart %s" % maat)
+		ruim_op()
+
+## De kaart in een verhaal dat al loopt.
+func _kaart_van(id: String, vlaggen: Array, maat: Vector2i, hier: String) -> Hoofd:
+	var h := await hoofd(maat)
+	Staat.verhaal = {"aflevering": id, "speler": "poes", "zaad": 1, "begonnen": true}
+	var v := (load("res://kern/verhaal.gd") as GDScript).new() as Node
+	v.set("afl", Aflevering.laad(id))
+	h.add_child(v)
+	for vlag: String in vlaggen: Staat.zet(vlag, true)
+	k = h.leg_op("kaart", {"hier": hier})
+	uit = []
+	k.klaar.connect(func(u: Dictionary) -> void: uit.append(u))
+	await beelden(2)
+	return h
+
+## Aflevering 2 en later hebben eigen plekken, en dus een eigen kaart: gereedschap/kunst/onderdelen/kaarten.gd. Klopt hier de lijst niet, bak die dan opnieuw.
+func test_een_verhaal_met_een_eigen_kaart() -> void:
+	var keer := 0
+	for a in Aflevering.lijst(true):
+		var bron: Dictionary = Platen._json("res://beeld/kaart_afl%d.json" % int(a["nummer"]))
+		if bron.is_empty(): continue
+		keer += 1
+		var afl := Aflevering.laad(a["id"])
+		var w: Dictionary = afl.gegevens["wereld"]
+		var alles: Array = w["plekken"] + w["uitstapjes"]
+		var geweest: Array = alles.map(func(p: String) -> String: return "was:" + p)
+		gelijk(_op_volgorde(bron["plekken"].keys()), _op_volgorde(alles), "%s: precies de plekken van dit verhaal" % a["id"])
+		var open: Array = w.get("dicht", []).map(func(d: Dictionary) -> Variant: return d.get("tenzij")).filter(func(t: Variant) -> bool: return t is String)
+		var gezien := {}
+		for vlaggen: Array in [[], open]:                       # aan het begin, en als elke weg open is
+			for maat in MATEN:
+				var h := await _kaart_van(a["id"], geweest + vlaggen, maat, str(w["start"]["plek"]) if vlaggen.is_empty() else str(alles[1]))
+				gelijk(k._vel_naam, "kaart_afl%d" % int(a["nummer"]), "%s: zijn eigen kaart" % a["id"])
+				_keur(h, k._open, "%s %s, %s" % [a["id"], "open" if not vlaggen.is_empty() else "begin", maat])
+				for p: String in alles:
+					if k._plekken.has(p): gezien[p] = true
+					else: waar(Paneel.aflevering().verdwenen(p) or bron["plekken"][p].get("later", false), "%s: %s hoort op de kaart" % [a["id"], p])
+				ruim_op()
+		gelijk(gezien.size(), alles.size(), "%s: elke plek komt er een keer op" % a["id"])
+	waar(keer >= 2, "aflevering 2 en 3 hebben een eigen kaart")
+
+func _op_volgorde(l: Array) -> Array:
+	var u := l.duplicate()
+	u.sort()
+	return u
+
+func test_thuis_is_eerst_dicht() -> void:
+	await _kaart_van("aflevering3", ["was:kas"], Vector2i(390, 844), "kas")
+	waar(k._plekken.has("wagon") and not "wagon" in k._open, "thuis staat erop, maar je kunt er nog niet heen")
+	var v: Array = k._plekken["wagon"]["vlak"]
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = Vector2(v[0] + v[2] * 0.5, v[1] + v[3] * 0.5) * k.PX
+	k.call("_op_tik", e)
+	waar("sneeuw" in k.stand()["zegt"], "iemand zegt waarom: %s" % k.stand()["zegt"])
+	gelijk([k.stand()["pad"], uit], [0, []], "geen pad, en je gaat nergens heen")
+	ruim_op()
+	await _kaart_van("aflevering3", ["was:kas", "sleep_klaar"], Vector2i(390, 844), "kas")
+	k.call("reis", "wagon")
+	if uit.is_empty(): await k.klaar
+	gelijk(uit, [{"plek": "wagon"}], "later wel")
+	ruim_op()
 
 func test_alleen_waar_je_was_is_te_tikken() -> void:
 	var h := await _kaart()
@@ -91,9 +148,10 @@ func test_wat_erbij_kwam_waait_open() -> void:
 	ruim_op()
 
 func test_elke_plek_van_het_verhaal_staat_op_de_kaart() -> void:
-	for a in Aflevering.lijst():
+	for a in Aflevering.lijst(true):
 		var w: Dictionary = Aflevering.laad(a["id"]).gegevens["wereld"]
-		var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/%s.json" % w.get("kaart", "kaart")))
+		var eigen: Dictionary = Platen._json("res://beeld/kaart_afl%d.json" % int(a["nummer"]))
+		var d: Dictionary = eigen if not eigen.is_empty() else Platen._json("res://beeld/kaart.json")
 		for id: String in w["plekken"] + w["uitstapjes"]: waar(d["plekken"].has(id), "%s: %s" % [a["id"], id])
 
 ## Als past(), maar alleen voor dit blad: wat eronder ligt is van een ander.

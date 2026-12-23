@@ -80,8 +80,16 @@ static func brood_warm(_p := {}) -> Array:
 	return v
 
 ## De kleine slee van de sneeuwtop: mintgroen hout, een rood-wit gebreid kussen, ijzers van zilver.
-static func slee_klein(_p := {}) -> Array:
+## `lang`: zoveel voxels langer, voor drie op een rij.
+static func slee_klein(p := {}) -> Array:
 	var v: Array = load("res://voorwerpen/rijden.gd").slee({"rij": Palet.MINT})
-	for x in range(-9, 6):
+	var n: int = p.get("lang", 0)
+	if n > 0:                                            # de doorsnede van het midden nog n keer, en de helften uit elkaar
+		var uit: Array = []
+		for q in v:
+			if q["x"] == 0: for i in n: uit.append({"x": i - n / 2, "y": q["y"], "z": q["z"], "k": q["k"]})
+			uit.append({"x": q["x"] - n / 2 if q["x"] < 0 else q["x"] + n - n / 2, "y": q["y"], "z": q["z"], "k": q["k"]})
+		v = uit
+	for x in range(-9 - n / 2, 6 + n - n / 2):
 		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 2, 1, BREI[1] if posmod(x, 5) < 3 else Palet.WITHOUT[0])
 	return v

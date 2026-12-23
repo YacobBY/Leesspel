@@ -1,0 +1,53 @@
+{
+ "id":"bakkerij_winter",
+ "naam":"De bakkerij",
+ "gebied":"dorp",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[150,112],
+ "geluid":"binnensneeuw",
+ "vloer":[[38,6],[54,6],[54,20],[54,42],[92,42],[104,46],[124,60],[124,84],[104,100],[84,108],[62,104],[48,96],[44,70],[46,30]],
+ "staan":{"speler":[70,76,1],"maatje":[93,85,3],"gast":[57,50,3],"gast2":[94,57,2],"bij_kast":[37,89,0]},
+ "uitgangen":[
+  {"id":"deur","naar":"markt_kamer","vlak":[220,88,46,82],"loop":[46,9],"richting":"deur"}
+ ],
+ "blok":[[1,22,44,66],[18,74,46,103],[107,64,125,82]],
+ "dingen":[
+  {"id":"raam","plaat":"raam#0","x":9.0,"z":0.0,"y":24,"d":0,"ver":true,"beeld":["raam#0"],"ms":120,"lus":false},
+  {"id":"klok","plaat":"klok#0","x":1.0,"z":14.0,"y":32,"d":0,"ver":true,"beeld":["klok#0","klok#1"],"ms":620,"lus":true},
+  {"id":"oven","plaat":"oven_pegel","x":22.0,"z":44.0,"y":0,"d":0,"ver":false,"beeld":["oven_pegel"],"ms":120,"lus":false},
+  {"id":"ovenbed","plaat":"ovenbed","x":22.0,"z":44.0,"y":0,"d":0.6,"ver":false,"beeld":["ovenbed"],"ms":120,"lus":false},
+  {"id":"rode_draad","plaat":"rode_draad#0","x":22.0,"z":44.0,"y":0,"d":0.9,"ver":false,"beeld":["rode_draad#0"],"ms":120,"lus":false},
+  {"id":"sneeuwhoop","plaat":"sneeuwhoop","x":32.0,"z":88.0,"y":0,"d":0,"ver":false,"beeld":["sneeuwhoop"],"ms":120,"lus":false},
+  {"id":"prijsbord","plaat":"prijsbord#0","x":62.0,"z":122.0,"y":0,"d":0,"ver":false,"beeld":["prijsbord#0"],"ms":120,"lus":false},
+  {"id":"stokbrood","plaat":"stokbrood#0","x":82.0,"z":118.0,"y":0,"d":0,"ver":false,"beeld":["stokbrood#0"],"ms":120,"lus":false},
+  {"id":"sneeuwveld","plaat":"veld","x":62.0,"z":92.0,"y":0,"d":0,"ver":true,"beeld":["veld"],"ms":120,"lus":false},
+  {"id":"toonbank","plaat":"toonbank#0","x":71.0,"z":29.0,"y":0,"d":0,"ver":false,"beeld":["toonbank#0"],"ms":120,"lus":false},
+  {"id":"taart","plaat":"taart#0","x":77.0,"z":29.0,"y":11,"d":9,"ver":false,"beeld":["taart#0"],"ms":120,"lus":false},
+  {"id":"kuil","plaat":"kuil#0","x":116.0,"z":73.0,"y":0,"d":0,"ver":false,"beeld":["kuil#0","kuil#1"],"ms":420,"lus":true},
+  {"id":"emmer","plaat":"emmer#0","x":109.0,"z":104.0,"y":0,"d":0,"ver":false,"beeld":["emmer#0"],"ms":120,"lus":false},
+  {"id":"druppels","plaat":"druppels#0","x":109.0,"z":104.0,"y":6,"d":1,"ver":false,"beeld":["druppels#0","druppels#1","druppels#2","druppels#3","druppels#4","druppels#5"],"ms":240,"lus":true},
+  {"id":"wolk","plaat":"wolk~#0","x":36.0,"z":76.0,"y":116,"d":60,"ver":false,"beeld":["wolk~#0","wolk~#1","wolk~#2","wolk~#3","wolk~#4","wolk~#5"],"ms":520,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"oven","ding":"oven","vlak":[58,88,100,58],"geluid":"kristal","zin":"Kijk! Een pegel aan mijn neus. Die had ik nog nooit.","doet":[{"beeld":"oven_kijkt","ms":900},{"schud":1},{"beeld":"oven_kijkt","ms":700},{"beeld":"oven_pegel","ms":100}],"derde_zin":"Koud! Dat ken ik niet. Nog een keer.","derde":[{"beeld":"oven_kijkt","ms":400},{"geluid":"slurp"},{"beeld":"oven_likt","ms":700},{"geluid":"oei"},{"schud":3},{"beeld":"oven_kijkt","ms":600},{"beeld":"oven_likt","ms":500},{"beeld":"oven_pegel","ms":100}]},
+  {"id":"klok","ding":"klok","geluid":"tiktak","zin":"Koek! Koek! Sneeuwkoek!","doet":[{"beeld":"klok#2","ms":220},{"geluid":"koekoek"},{"beeld":"klok#3","ms":160},{"beeld":"klok#4","ms":420},{"beeld":"klok#3","ms":200},{"beeld":"klok#4","ms":420},{"deeltjes":"sneeuw"},{"beeld":"klok#3","ms":160},{"beeld":"klok#2","ms":260},{"beeld":"klok#0","ms":100}],"derde":[{"beeld":"klok#2","ms":300},{"geluid":"koekoek"},{"beeld":"klok#5","ms":900},{"beeld":"klok#6","ms":900},{"beeld":"klok#5","ms":700},{"deeltjes":"sneeuw"},{"beeld":"klok#2","ms":260},{"beeld":"klok#0","ms":100}]},
+  {"id":"sneeuwveld","ding":"sneeuwveld","geluid":"knisper","zin":"Stap maar. Ik kraak zo graag.","doet":[{"deeltjes":"sneeuw"},{"hop":2},{"wacht":300}],"derde_zin":"Kijk! Een engel met jouw oren.","derde":[{"geluid":"plof"},{"deeltjes":"sneeuw"},{"beeld":"veld_engel","ms":2600}]},
+  {"id":"stokbrood","ding":"stokbrood","geluid":"hee","zin":"Wij glijden nu. Hard genoeg zijn wij.","doet":[{"beeld":"stokbrood#1","ms":220},{"beeld":"stokbrood#0","ms":160},{"beeld":"stokbrood#1","ms":220},{"beeld":"stokbrood#0","ms":100}],"derde_zin":"Joehoe! Ik ga alvast.","derde":[{"beeld":"stokbrood#1","ms":260},{"geluid":"schuiffluit_neer"},{"beeld":"stokbrood#2","ms":180},{"beeld":"stokbrood#3","ms":180},{"deeltjes":"sneeuw"},{"beeld":"stokbrood#4","ms":1300},{"beeld":"stokbrood#3","ms":240},{"beeld":"stokbrood#2","ms":240},{"beeld":"stokbrood#0","ms":100}]},
+  {"id":"toonbank","ding":"toonbank","vlak":[176,148,40,62],"geluid":"plop","zin":"Vers van vandaag. En koud van binnen.","doet":[{"beeld":"toonbank#1","ms":260},{"beeld":"toonbank#0","ms":160},{"beeld":"toonbank#1","ms":260},{"beeld":"toonbank#0","ms":100}],"derde_zin":"Eén bol is echt brood. Raad maar welke.","derde":[{"beeld":"toonbank#1","ms":300},{"beeld":"toonbank#0","ms":300},{"beeld":"toonbank#2","ms":400},{"geluid":"plop"},{"beeld":"toonbank#3","ms":500},{"beeld":"toonbank#4","ms":1100},{"beeld":"toonbank#2","ms":240},{"beeld":"toonbank#0","ms":100}]},
+  {"id":"taart","ding":"taart","geluid":"giechel","zin":"Ik ben geen taart, hoor!","doet":[{"beeld":"taart#1","ms":600},{"beeld":"taart#2","ms":180},{"beeld":"taart#1","ms":160},{"beeld":"taart#2","ms":180},{"beeld":"taart#3","ms":700},{"beeld":"taart#0","ms":100}],"derde_zin":"Ik ben een taart met een muts. Dat wel.","derde":[{"beeld":"taart#1","ms":400},{"geluid":"plop"},{"beeld":"taart#4","ms":700},{"beeld":"taart#5","ms":200},{"beeld":"taart#4","ms":200},{"beeld":"taart#5","ms":200},{"beeld":"taart#4","ms":900},{"beeld":"taart#0","ms":100}]},
+  {"id":"raam","ding":"raam","geluid":"zucht","zin":"Buiten ligt niets. Ik kijk ernaar. Saai.","doet":[{"beeld":"raam#1","ms":700},{"beeld":"raam#2","ms":700},{"beeld":"raam#3","ms":900},{"beeld":"raam#0","ms":100}],"derde_zin":"Kijk, ik teken een bloem van ijs.","derde":[{"geluid":"kristal"},{"beeld":"raam#4","ms":320},{"beeld":"raam#5","ms":320},{"beeld":"raam#6","ms":700},{"beeld":"raam#7","ms":1400},{"beeld":"raam#6","ms":300},{"beeld":"raam#5","ms":260},{"beeld":"raam#0","ms":100}]},
+  {"id":"kuil","ding":"kuil","geluid":"schep","zin":"Hier ligt vast iets. Ik weet alleen nog niet wat.","doet":[{"beeld":"kuil#2","ms":260},{"deeltjes":"sneeuw"},{"beeld":"kuil#0","ms":260},{"beeld":"kuil#2","ms":260},{"beeld":"kuil#0","ms":100}]},
+  {"id":"rode_draad","ding":"rode_draad","vlak":[158,78,34,80],"geluid":"giechel","zin":"Kriebel! Er trekt iemand aan mij.","doet":[{"beeld":"rode_draad#1","ms":160},{"beeld":"rode_draad#2","ms":160},{"beeld":"rode_draad#3","ms":160},{"beeld":"rode_draad#1","ms":160},{"beeld":"rode_draad#2","ms":160},{"beeld":"rode_draad#0","ms":100}],"derde_zin":"Mee! Mee!","derde":[{"beeld":"rode_draad#1","ms":130},{"beeld":"rode_draad#2","ms":130},{"beeld":"rode_draad#3","ms":130},{"schuif":[6,0],"ms":300},{"beeld":"rode_draad#1","ms":130},{"beeld":"rode_draad#2","ms":130},{"beeld":"rode_draad#3","ms":130},{"beeld":"rode_draad#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"rek","x":9,"z":63,"y":17,"achter":""},
+  {"id":"bij_zakken","x":76,"z":98,"y":0,"achter":""},
+  {"id":"naast_oven","x":34,"z":18,"y":0,"achter":""},
+  {"id":"bij_tafel","x":52,"z":88,"y":0,"achter":""},
+  {"id":"vensterbank","x":20,"z":3,"y":28,"achter":""},
+  {"id":"bij_toonbank","x":62,"z":44,"y":0,"achter":""}
+ ],
+ "eigen_zit":["bij_kast"],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[230,24,60],[182,188,130]]}
+}

@@ -30,7 +30,7 @@ const SOORTEN = twee ? ALLE_SOORTEN : ['bord', 'brief', 'steen', 'koek', 'vlag',
 const GEVOLGEN = ['zet', 'wis', 'geef', 'neem', 'zeg', 'kijk', 'gesprek', 'lees', 'ga', 'hint', 'geluid', 'grapje', 'wacht', 'waai', 'beeld', 'dal'];
 const GEVOLGEN2 = ['kleed', 'staart', 'als', 'speel', 'blad', 'toon', 'doe', 'loop', 'opdracht', 'draag', 'weer', 'licht', 'doek', 'muziek', 'wijsje', 'foto', 'rust'];
 const NAMEN2 = ['dal', 'klaar', 'draagt', 'kleed', 'grapjes', 'grapje', 'lintjes', 'hier'];
-const SLEUTELS2 = ['motor', 'aankomst', 'na_lezen', 'dracht', 'spelen', 'gesprekjes', 'kleedpraat', 'beloning', 'begin', 'proef'], WERELD2 = ['bekend', 'tijd', 'erbij', 'vol', 'grapjes'];
+const SLEUTELS2 = ['motor', 'aankomst', 'na_lezen', 'dracht', 'spelen', 'gesprekjes', 'kleedpraat', 'beloning', 'begin', 'proef'], WERELD2 = ['bekend', 'tijd', 'erbij', 'vol', 'grapjes', 'thuis', 'verhuisd', 'vlok'];
 const JSON_ = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null), KLEREN = JSON_(`${SPEL}beeld/kleren.json`) || {};
 /** De losse spelletjes: een map met een los.json (kern/oefening.gd). Alleen die mogen ook in formaat 1; de rest van `spelen` is van formaat 2. Ook `wereld.erbij` mag: de slakken die erbij horen. */
 const los_ = (v) => fs.existsSync(`${SPEL}schermen/${v}/los.json`) || ['letterbord', 'wolken', 'mutsen', 'stokken', 'treinen', 'race'].includes(v);
@@ -38,7 +38,7 @@ const fouten = [], letOp = [], dier = [], kind = [], kijk = [], hint = [], ids =
 const fout = (t) => fouten.push(t);
 const alle = new Set(afl.wereld.wegen.flat()), mee = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
 
-const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'mee'], getoond = [];
+const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'zit', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'dwarrel', 'mee'], getoond = [];
 
 function id(i, tekst) { if (ids.has(i) && ids.get(i) !== tekst) fout(`dubbel zin-id ${i}`); ids.set(i, tekst); if (!/^[a-z0-9_]+$/.test(i)) fout(`zin-id met vreemde tekens: ${i}`); }
 /** Elke vorm van een zin: met alle waarden van de namen erin. */
@@ -232,6 +232,10 @@ if (twee) {
   const W = afl.wereld, KEUS = { jaar: ['zomer', 'herfst', 'winter', 'lente', 'binnensneeuw'], weer: WEER, licht: LICHT, wind: ['ja', 'nee'] };
   if (!(afl.motor <= 2)) fout(`motor: 2 hoort hier, geen ${afl.motor}`);
   for (const p of W.bekend || []) if (!alle.has(p)) fout(`wereld.bekend: ${p} hangt nergens aan vast`);
+  if (W.thuis && !(mee.has(W.thuis) && (W.dicht || []).every((d) => d.naar !== W.thuis || d.tenzij && d.dan?.[0]?.[0] === 'zeg'))) fout(`wereld.thuis: ${W.thuis} moet in plekken staan, en een regel in dicht begint met een zin die zegt waarom je er nog niet heen kunt`);
+  for (const [oud, nu] of Object.entries(W.verhuisd || {})) if (mee.has(oud) || !mee.has(nu) && !afl.lotingen.some((l) => l.uit.includes(nu))) fout(`wereld.verhuisd: ${oud} naar ${nu} klopt niet`);
+  if (W.verhuisd && !W.verhuisd['*']) fout('wereld.verhuisd: zet erbij waar je anders uitkomt ("*")');
+  if (W.vlok && !(W.vlok.als && /^\w+$/.test(String(W.vlok.beeld).replace(/\{[\w.#]+\}/g, 'x')))) fout('wereld.vlok: {"als": vlag, "beeld": plaat in beeld/dal3, met {naam.1#} erin}');
   for (const t of W.tijd || []) {
     plekOk(t.plek, 'wereld.tijd');
     for (const [k, w] of Object.entries(KEUS)) if (t[k] !== undefined && !w.includes(t[k])) fout(`wereld.tijd: ${k} ${t[k]}; wel: ${w.map((x) => x || '""').join(', ')}`);
@@ -288,7 +292,7 @@ if (plekmap) {
     for (const [g, w] of Object.entries(afl.wereld.grapjes || {})) if (g.startsWith(p + '/')) { const o = (j.grapjes || []).find((x) => p + '/' + x.id === g); if (!o) fout(`wereld.grapjes: ${g} bestaat niet`); }
     for (const [d, waar] of getoond) if (d.startsWith(p + '/') && !(j.dingen || []).some((x) => `${p}/${x.id}` === d)) fout(`${waar}: toon ${d}: dat ding is er niet`);
     const dingIds = new Set((j.dingen || []).map((d) => d.id)), buren = new Set((j.uitgangen || []).map((u) => u.naar));
-    for (const [a, b] of afl.wereld.wegen) for (const [x, y] of [[a, b], [b, a]]) if (x === p && !buren.has(y)) fout(`plek ${p}: geen uitgang naar ${y}`);
+    for (const [a, b] of afl.wereld.wegen) for (const [x, y] of [[a, b], [b, a]]) if (x === p && !buren.has(y) && y !== afl.wereld.thuis) fout(`plek ${p}: geen uitgang naar ${y}`);          // thuis staat op de kaart
     for (const sl of Object.keys(afl.dingen)) if (sl.startsWith(p + '/') && !dingIds.has(sl.split('/')[1])) fout(`plek ${p}: ding ${sl.split('/')[1]} ontbreekt in plek.json`);
     for (const t of afl.toestanden) if (t.ding.startsWith(p + '/') && !dingIds.has(t.ding.split('/')[1])) fout(`plek ${p}: ding ${t.ding.split('/')[1]} (toestand) ontbreekt`);
     for (const f of Object.values(afl.figuren)) if (inDing(f)?.startsWith(p + '/') && !dingIds.has(f.portret.split('/')[1])) fout(`plek ${p}: ding ${f.portret.split('/')[1]} (portret van ${f.naam}) ontbreekt`);
@@ -314,9 +318,12 @@ if (plekmap && beeldmap) {
   }
 }
 if (beeldmap) {
-  const eigenKaart = afl.wereld.kaart || 'kaart', kaart = `${beeldmap}/${eigenKaart}.json`;
-  if (afl.wereld.kaart && !fs.existsSync(kaart)) fout(`wereld.kaart: ${eigenKaart}.json is er niet`);
-  if (fs.existsSync(kaart)) { const k = JSON.parse(fs.readFileSync(kaart, 'utf8')).plekken; for (const p of afl.wereld.kaart ? mee : alle) if (!k[p]) fout(`${eigenKaart}.json: ${p} heeft geen plaats`); if (afl.wereld.kaart) for (const p of Object.keys(k)) if (!mee.has(p)) fout(`${eigenKaart}.json: ${p} doet niet mee in dit verhaal`); }
+  const eigen_ = `kaart_afl${afl.nummer}`, heeft = fs.existsSync(`${beeldmap}/${eigen_}.json`), naam_ = heeft ? eigen_ : 'kaart', kaart = `${beeldmap}/${naam_}.json`;      // een verhaal met eigen plekken heeft een eigen kaart (gereedschap/kunst/onderdelen/kaarten.gd)
+  if (fs.existsSync(kaart)) {
+    const k = JSON.parse(fs.readFileSync(kaart, 'utf8')).plekken, bak = heeft ? '; bak hem opnieuw: gereedschap/kunst/bak.sh kaarten' : '';
+    for (const p of heeft ? mee : alle) if (!k[p]) fout(`${naam_}.json: ${p} heeft geen plaats${bak}`);
+    if (heeft) for (const p of Object.keys(k)) if (!mee.has(p)) fout(`${naam_}.json: ${p} doet niet mee in dit verhaal${bak}`);
+  }
   const atlas = (n) => (fs.existsSync(`${beeldmap}/${n}.json`) ? JSON.parse(fs.readFileSync(`${beeldmap}/${n}.json`, 'utf8')).platen || {} : null);
   const eigen = (map, naam) => [naam.split('/')[0], naam.split(/[@/]/)[0]].some((wie) => (atlas(`${map}/${wie}`) || {})[naam]);      // elk dier in een pak heeft een eigen vel
   const dieren = atlas('dieren'), portretten = {}, gemeen = atlas('gemeen');

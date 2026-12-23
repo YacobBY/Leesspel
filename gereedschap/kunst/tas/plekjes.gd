@@ -165,6 +165,75 @@ static func wagon(t: Penseel) -> void:
 		t.ov(x, 38, 4, 4, Palet.GEEL, {"toon": 3})
 		t.ov(x, 38, 1.6, 1.6, [Palet.GEEL[1]], {"lijn": false})
 
+# ------------------------------------------------------------------ aflevering 3: het sneeuwt binnen
+
+static func wagon_vol(t: Penseel) -> void:
+	# thuis, vol met sneeuw tot het dak: de open kant is wit, en er puilt wat uit
+	wagon(t)
+	t.bk(7, 19.4, 30.4, 34, Palet.SNEEUW, {"toon": 0, "lijn": false})
+	for q in [[10, 34, 5, 3.4], [18, 35.6, 7, 4], [27, 34.4, 5, 3.4], [17, 39.4, 9, 3.2]]: t.ov(q[0], q[1], q[2], q[3], Palet.SNEEUW, {"toon": 0, "bol": true, "lijn": false})
+	for q in [[11, 24], [20, 22], [25, 28], [14, 30]]: t.stip([q, [q[0] + 1, q[1]]], Palet.WATER[1])
+
+static func kas(t: Penseel) -> void:
+	# een glazen huisje met witte stipjes erin: een bol waar het in sneeuwt
+	t.ov(23, 41, 21, 3.4, Palet.GRAS, {"toon": 3})
+	t.vh([[4, 41], [4, 20], [23, 6], [42, 20], [42, 41]], Palet.MINT, {"toon": 2})
+	t.vh([[6.6, 39], [6.6, 21.4], [23, 9.4], [39.4, 21.4], [39.4, 39]], [Palet.WATER[1]], {"lijn": false})
+	t.bk(6.6, 35, 39.4, 39, Palet.SNEEUW, {"toon": 0, "lijn": false})
+	for x in [11.0, 17.0, 29.0, 35.0]: t.ov(x, 35, 2.8, 2.4, Palet.GRAS, {"toon": 1, "bol": true})
+	for x in [11.0, 17.0, 29.0, 35.0]: t.ov(x, 33.4, 1.8, 1.0, [Palet.SNEEUW[0]], {"lijn": false})
+	for x in [14.6, 31.4]: t.st([[x, 40], [x, 15.8]], 1.4, Palet.MINT, {"toon": 1, "lijn": false})
+	t.st([[5, 21], [41, 21]], 1.6, Palet.MINT, {"toon": 1, "lijn": false})
+	t.bk(19, 26, 27, 41, Palet.MINT, {"toon": 3, "rond": 1.4})
+	t.bk(20.8, 28, 25.2, 39, [Palet.WATER[0]], {"lijn": false})
+	for q in [[10, 25], [13, 30], [17, 24], [18, 17], [23, 14], [23, 21], [28, 18], [29, 25], [34, 24], [33, 30], [37, 27], [27, 23]]: t.stip([q, [q[0] + 1, q[1]], [q[0], q[1] + 1], [q[0] + 1, q[1] + 1]], Color.WHITE)
+
+static func drakentoren(t: Penseel) -> void:
+	# een halve toren met een groen staartje over de rand
+	var r: Array = Palet.STEEN
+	t.ov(23, 41, 17, 3.6, Palet.GRAS, {"toon": 3})
+	t.vh([[10, 41], [11, 14], [8, 14], [8, 6], [13, 6], [13, 9], [17, 9], [17, 6], [21, 6], [22, 12], [28, 15], [31, 13], [36, 16], [37, 21], [35, 23], [36, 41]], r, {"toon": 2})
+	t.st([[8, 15], [22, 15], [36, 22]], 1.6, [r[3]], {"op": true})
+	t.bk(18, 30, 26, 41, [Palet.GROT[4]], {"rond": 3.8})
+	_raam(t, 14, 21, 4, 5)
+	for q in [[29, 27], [13, 34], [30, 36], [22, 21]]: t.st([[q[0], q[1]], [q[0] + 3, q[1]]], 1.0, [r[3]], {"op": true})
+	t.ov(26, 12.6, 7.6, 5.0, Palet.GRAS, {"toon": 1, "bol": true})
+	t.slinger([[32, 14], [38, 14], [40, 20], [37, 27], [41, 31]], 3.4, Palet.GRAS, {"toon": 1})
+	t.vh([[39, 29], [44.6, 31.4], [39.4, 35]], Palet.GRAS, {"toon": 3})
+	for q in [[21, 9], [25, 7], [29, 8]]: t.vh([[q[0] - 1.6, q[1] + 1], [q[0], q[1] - 2.6], [q[0] + 1.6, q[1] + 1]], Palet.GEEL, {"toon": 1})
+	t.ov(9, 38, 4, 3, Palet.LOOF, {"toon": 3})
+
+static func markt_kamer(t: Penseel) -> void:
+	# de put met een staande lamp en een bank ernaast
+	t.ov(23, 41, 21, 3.4, Palet.ROOD, {"toon": 2})
+	t.bk(8, 14, 10, 32, HOUT, {"toon": 3})
+	t.bk(22, 14, 24, 32, HOUT, {"toon": 3})
+	t.vh([[3, 17], [16, 5], [29, 17]], Palet.ROOD, {"toon": 2})
+	t.bk(6, 29, 26, 40, Palet.STEEN, {"toon": 2, "rond": 2})
+	for q in [[9, 33], [16, 32], [21, 36], [12, 37]]: t.st([[q[0], q[1]], [q[0] + 3, q[1]]], 1.0, [Palet.STEEN[4]], {"op": true})
+	t.st([[39, 40], [39, 17]], 1.8, HOUT, {"toon": 4})
+	t.vh([[34, 18], [36, 9], [42, 9], [44, 18]], Palet.GEEL, {"toon": 0})
+	t.bk(24, 30, 42, 38, Palet.ROZE, {"toon": 1, "rond": 2.4})
+	t.bk(22.6, 34, 43.4, 41, Palet.ROZE, {"toon": 2, "rond": 2})
+	for q in [[28, 33], [34, 32], [38, 34]]: _bloem(t, q[0], q[1], WIT[0])
+
+static func bakkerij_winter(t: Penseel) -> void:
+	bakkerij(t)
+	# een pegel aan de luifel, en wit achter het raam en op de stoep
+	t.ov(23, 42, 21, 2.6, Palet.SNEEUW, {"toon": 0})
+	for q in [[24, 26, 5], [29, 26, 7], [34, 26, 4], [39, 26, 6]]: t.vh([[q[0] - 1.6, q[1]], [q[0] + 1.6, q[1]], [q[0], q[1] + q[2]]], [Palet.WATER[0]], {"lijn": false})
+
+static func zolder_helling(t: Penseel) -> void:
+	# het huis van de post met het ronde raam open, en een witte glijbaan eruit
+	t.ov(22, 41, 20, 3, Palet.GRAS, {"toon": 3})
+	t.bk(6, 17, 34, 41, WIT, {"toon": 0})
+	t.vh([[3, 19], [20, 3], [37, 19]], Palet.LILA, {"toon": 2})
+	t.ov(20, 18, 7.4, 7.4, Palet.GEEL, {"toon": 2})
+	t.ov(20, 18, 5.2, 5.2, [Palet.GROT[4]], {"lijn": false})
+	t.vh([[16, 20], [24, 17], [33, 25], [45, 38], [45, 42], [30, 42], [25, 31]], Palet.SNEEUW, {"toon": 0})
+	t.st([[25, 21], [33, 30], [40, 39]], 1.2, [Palet.WATER[1]], {"op": true})
+	_deur(t, 10, 41, 7, 11, Palet.BLAUW)
+
 # ------------------------------------------------------------------ water
 
 static func vijver(t: Penseel) -> void:
@@ -415,6 +484,23 @@ static func sneeuwtop(t: Penseel) -> void:
 	_deur(t, 14, 41, 4.4, 6.6, Palet.ROOD)
 	t.ov(23, 42, 20, 2.6, Palet.SNEEUW, {"toon": 1})
 	_den(t, 37, 42, 15)
+
+## De hut van Dot, van dichtbij: een punt met een dik pak sneeuw, de rode deur, een muts op de schoorsteen, en drie vlokjes die eruit komen.
+static func vlokken(t: Penseel) -> void:
+	t.ov(23, 42, 20, 2.8, Palet.SNEEUW, {"toon": 2})
+	t.bk(9, 14, 15, 28, Palet.STEEN, {"toon": 2})
+	t.ov(12, 13, 5.0, 4.4, Palet.ROOD, {"toon": 2, "bol": true})
+	t.ov(12, 8.6, 2.0, 1.8, WIT, {"toon": 0})
+	t.vh([[24, 15], [35, 41], [13, 41]], HOUT, {"toon": 2})
+	for x in [18.0, 30.0]: t.st([[x, 40], [x, 32]], 0.9, [HOUT[3]], {"op": true})
+	t.vh([[24, 9], [40, 41], [34, 42], [24, 20], [14, 42], [8, 41]], Palet.SNEEUW, {"toon": 0})
+	t.bk(19.4, 28, 28.6, 41, Palet.ROOD, {"toon": 2, "rond": 4.0})
+	t.stip([[22, 32], [25, 32], [22, 33], [23, 33], [24, 33], [25, 33], [23, 34], [24, 34]], Palet.LICHT)
+	t.stip([[27, 37]], Palet.GEEL[1])
+	for q in [[22, 5], [33, 11], [40, 3]]:
+		t.stip([[q[0], q[1] - 2], [q[0], q[1] - 1], [q[0], q[1] + 1], [q[0], q[1] + 2], [q[0] - 2, q[1]], [q[0] - 1, q[1]], [q[0] + 1, q[1]], [q[0] + 2, q[1]],
+			[q[0] - 1, q[1] - 1], [q[0] + 1, q[1] + 1], [q[0] - 1, q[1] + 1], [q[0] + 1, q[1] - 1]], Color.WHITE)
+		t.stip([[q[0], q[1]]], Palet.ROOD[2])
 
 static func sterrenwacht(t: Penseel) -> void:
 	t.ov(23, 41, 20, 4, Palet.GRAS, {"toon": 4})

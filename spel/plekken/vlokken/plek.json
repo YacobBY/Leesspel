@@ -1,0 +1,55 @@
+{
+ "id":"vlokken",
+ "naam":"De hut van Dot",
+ "gebied":"hoog",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[148,140],
+ "geluid":"binnen",
+ "vloer":[[9,57],[9,48],[10,34],[19,28],[38,29],[52,40],[69,36],[74,23],[90,33],[132,75],[81,125],[59,127],[15,83]],
+ "staan":{"speler":[61,76,0],"maatje":[85,76,3],"deur":[16,61,0],"gast":[82,112,0],"gast2":[30,35,3]},
+ "uitgangen":[
+  {"id":"deur","naar":"sneeuwtop","vlak":[24,124,46,80],"loop":[16,57],"richting":"deur"}
+ ],
+ "blok":[[39,10,65,36],[45,102,63,118],[100,57,116,73]],
+ "dingen":[
+  {"id":"raam","plaat":"raam#0","x":-53.0,"z":-3.0,"y":0,"d":0,"ver":true,"beeld":["raam#0","raam#1","raam#2","raam#3","raam#4","raam#5"],"ms":210,"lus":true},
+  {"id":"kleed","plaat":"kleed#0","x":58.0,"z":72.0,"y":0,"d":0,"ver":true,"beeld":["kleed#0"],"ms":120,"lus":false,"avond":"kleed#0@avond"},
+  {"id":"rode_draad","plaat":"rode_draad#0","x":-107.0,"z":-33.0,"y":0,"d":0,"ver":true,"beeld":["rode_draad#0"],"ms":120,"lus":false},
+  {"id":"wintermuur","plaat":"wintermuur#0","x":-107.0,"z":-33.0,"y":0,"d":0,"ver":true,"beeld":["wintermuur#0"],"ms":120,"lus":false,"avond":"wintermuur#0@avond"},
+  {"id":"muurvlok","plaat":"leeg#0","x":3.5,"z":-38.5,"y":0,"d":0,"ver":true,"beeld":["leeg#0"],"ms":120,"lus":false},
+  {"id":"muurrand","plaat":"leeg#0","x":3.5,"z":-38.5,"y":0,"d":0,"ver":true,"beeld":["leeg#0"],"ms":120,"lus":false},
+  {"id":"hangmat","plaat":"hangmat#0","x":-63.0,"z":-59.0,"y":0,"d":0,"ver":true,"beeld":["hangmat#0"],"ms":120,"lus":false},
+  {"id":"mutsen","plaat":"mutsen#0","x":-28.75,"z":-1.25,"y":0,"d":0,"ver":true,"beeld":["mutsen#0"],"ms":120,"lus":false},
+  {"id":"haker","plaat":"haker#0","x":52.0,"z":23.0,"y":0,"d":0,"ver":false,"beeld":["haker#0","haker#1","haker#2"],"ms":260,"lus":true},
+  {"id":"werkvlok","plaat":"leeg#0","x":52.0,"z":23.0,"y":5,"d":1,"ver":false,"beeld":["leeg#0"],"ms":120,"lus":false},
+  {"id":"werkrand","plaat":"leeg#0","x":52.0,"z":23.0,"y":5,"d":2,"ver":false,"beeld":["leeg#0"],"ms":120,"lus":false},
+  {"id":"trechter","plaat":"trechter#0","x":52.0,"z":23.0,"y":0,"d":3,"ver":false,"beeld":["trechter#0","trechter#1","trechter#2"],"ms":260,"lus":true},
+  {"id":"pijp","plaat":"pijp#0","x":62.0,"z":13.0,"y":0,"d":-8,"ver":false,"beeld":["pijp#0","pijp#1","pijp#2"],"ms":260,"lus":true},
+  {"id":"stoel","plaat":"stoel#0","x":54.0,"z":110.0,"y":0,"d":0,"ver":false,"beeld":["stoel#0"],"ms":120,"lus":false},
+  {"id":"kaars","plaat":"kaars#0","x":108.0,"z":65.0,"y":12,"d":3,"ver":false,"beeld":["kaars#0","kaars#1","kaars#2"],"ms":240,"lus":true,"avond":"kaars#0@avond"},
+  {"id":"vast_1","plaat":"krukje_sok","x":108.0,"z":65.0,"y":0,"d":0,"ver":false,"beeld":["krukje_sok"],"ms":0,"lus":false,"avond":"krukje_sok@avond_1"},
+  {"id":"vast_2","plaat":"theepot","x":122.0,"z":85.0,"y":0,"d":4,"ver":false,"beeld":["theepot"],"ms":0,"lus":false,"avond":"theepot@avond_2"},
+  {"id":"vast_3","plaat":"bollen","x":73.0,"z":134.0,"y":0,"d":0,"ver":false,"beeld":["bollen"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"trechter","ding":"trechter","geluid":"plop","zin":"Wij zijn wol. Straks zijn wij sneeuw.","doet":[{"beeld":"trechter#3","ms":240},{"beeld":"trechter#4","ms":240},{"beeld":"trechter#3","ms":240},{"beeld":"trechter#4","ms":240},{"beeld":"trechter#3","ms":900},{"beeld":"trechter#0","ms":100}],"derde_zin":"Ik eerst! Ik wil een ster worden.","derde":[{"beeld":"trechter#3","ms":300},{"beeld":"trechter#4","ms":200},{"geluid":"boing"},{"beeld":"trechter#5","ms":240},{"beeld":"trechter#6","ms":300},{"geluid":"plof"},{"deeltjes":"ster"},{"beeld":"trechter#7","ms":1600},{"beeld":"trechter#0","ms":100}]},
+  {"id":"pijp","ding":"pijp","geluid":"poef","zin":"Poef! Daar gaat er weer één.","doet":[{"beeld":"pijp#2","ms":260},{"beeld":"pijp#3","ms":200},{"beeld":"pijp#4","ms":200},{"beeld":"pijp#5","ms":200},{"geluid":"poef"},{"beeld":"pijp#6","ms":700},{"beeld":"pijp#0","ms":100}],"derde_zin":"Poef! Die bleef hangen. Kuch. Nu is hij weg.","derde":[{"beeld":"pijp#2","ms":260},{"beeld":"pijp#3","ms":400},{"beeld":"pijp#4","ms":900},{"beeld":"pijp#3","ms":260},{"beeld":"pijp#4","ms":500},{"beeld":"pijp#5","ms":700},{"schud":3},{"geluid":"nies"},{"deeltjes":"sneeuw"},{"beeld":"pijp#6","ms":1100},{"beeld":"pijp#0","ms":100}]},
+  {"id":"wintermuur","ding":"wintermuur","vlak":[86,24,124,82],"geluid":"kristal","zin":"Van elke winter hangt er hier één.","doet":[{"beeld":"wintermuur#1","ms":240},{"beeld":"wintermuur#2","ms":240},{"beeld":"wintermuur#1","ms":240},{"beeld":"wintermuur#2","ms":240},{"beeld":"wintermuur#0","ms":700}],"derde_zin":"Ik ben de oudste. Ik hoef nooit meer te vallen.","derde":[{"geluid":"gaap"},{"beeld":"wintermuur#3","ms":1500},{"beeld":"wintermuur#4","ms":1700},{"beeld":"wintermuur#0","ms":100}]},
+  {"id":"stoel","ding":"stoel","geluid":"knars","zin":"Ik heb een trui aan. Met vier mouwen.","doet":[{"beeld":"stoel#1","ms":300},{"beeld":"stoel#0","ms":200},{"beeld":"stoel#2","ms":300},{"beeld":"stoel#0","ms":500}],"derde_zin":"Dot zit nooit op mij. Dus wieg ik zelf.","derde":[{"beeld":"stoel#1","ms":380},{"beeld":"stoel#0","ms":180},{"beeld":"stoel#2","ms":380},{"beeld":"stoel#0","ms":180},{"beeld":"stoel#1","ms":380},{"beeld":"stoel#0","ms":180},{"beeld":"stoel#2","ms":380},{"beeld":"stoel#0","ms":180},{"beeld":"stoel#1","ms":380},{"beeld":"stoel#0","ms":180},{"beeld":"stoel#2","ms":380},{"beeld":"stoel#0","ms":400}]},
+  {"id":"kaars","ding":"kaars","geluid":"knap","zin":"Ik ben een kaars. Maar zeg maar kachel.","doet":[{"beeld":"kaars#1","ms":160},{"beeld":"kaars#2","ms":160},{"beeld":"kaars#3","ms":1300},{"beeld":"kaars#0","ms":100}],"derde_zin":"Kijk, ik stook! Het wordt hier heet.","derde":[{"beeld":"kaars#3","ms":500},{"beeld":"kaars#4","ms":300},{"beeld":"kaars#5","ms":300},{"deeltjes":"hart"},{"beeld":"kaars#4","ms":300},{"beeld":"kaars#5","ms":300},{"beeld":"kaars#4","ms":900},{"beeld":"kaars#0","ms":100}]},
+  {"id":"mutsen","ding":"mutsen","geluid":"ritsel","zin":"Zeven mutsen. Voor elke dag één. Allemaal rood.","doet":[{"beeld":"mutsen#1","ms":220},{"beeld":"mutsen#2","ms":220},{"beeld":"mutsen#1","ms":220},{"beeld":"mutsen#2","ms":220},{"beeld":"mutsen#0","ms":500}],"derde_zin":"Ik ben te klein gebreid. Ik ben voor een ei.","derde":[{"geluid":"plop"},{"beeld":"mutsen#3","ms":260},{"beeld":"mutsen#4","ms":260},{"beeld":"mutsen#3","ms":260},{"beeld":"mutsen#4","ms":1700},{"beeld":"mutsen#0","ms":100}]},
+  {"id":"hangmat","ding":"hangmat","vlak":[146,36,100,42],"geluid":"knars","zin":"Ik ben een bed. Ik ben nog niet af.","doet":[{"beeld":"hangmat#1","ms":320},{"beeld":"hangmat#2","ms":320},{"beeld":"hangmat#1","ms":320},{"beeld":"hangmat#2","ms":320},{"beeld":"hangmat#0","ms":500}],"derde_zin":"Zij breit door. Straks pas ik om de berg.","derde":[{"beeld":"hangmat#1","ms":200},{"geluid":"schuiffluit_neer"},{"beeld":"hangmat#3","ms":200},{"beeld":"hangmat#4","ms":200},{"geluid":"plof"},{"beeld":"hangmat#5","ms":1900},{"beeld":"hangmat#4","ms":200},{"beeld":"hangmat#3","ms":200},{"beeld":"hangmat#0","ms":100}]},
+  {"id":"kleed","ding":"kleed","vlak":[58,244,124,54],"geluid":"ritsel","zin":"Ik ben de grootste vlok. Ik pas niet door de pijp.","doet":[{"beeld":"kleed#1","ms":200},{"beeld":"kleed#2","ms":200},{"beeld":"kleed#1","ms":200},{"beeld":"kleed#2","ms":200},{"beeld":"kleed#0","ms":600}],"derde_zin":"Loop maar over mij. Ik smelt toch niet.","derde":[{"beeld":"kleed#1","ms":200},{"beeld":"kleed#2","ms":200},{"beeld":"kleed#3","ms":2200},{"beeld":"kleed#0","ms":100}]},
+  {"id":"rode_draad","ding":"rode_draad","vlak":[40,206,56,34],"geluid":"giechel","zin":"Kriebel! Er trekt iemand aan mij.","doet":[{"beeld":"rode_draad#1","ms":160},{"beeld":"rode_draad#2","ms":160},{"beeld":"rode_draad#1","ms":160},{"beeld":"rode_draad#2","ms":160},{"beeld":"rode_draad#0","ms":500}],"derde_zin":"Mee! Mee!","derde":[{"beeld":"rode_draad#1","ms":130},{"beeld":"rode_draad#2","ms":130},{"beeld":"rode_draad#3","ms":130},{"beeld":"rode_draad#1","ms":130},{"beeld":"rode_draad#2","ms":130},{"beeld":"rode_draad#3","ms":130},{"beeld":"rode_draad#0","ms":700}]}
+ ],
+ "verstop":[
+  {"id":"achter_stoel","x":28,"z":94,"y":0,"achter":""},
+  {"id":"onder_hangmat","x":28,"z":23,"y":0,"achter":""},
+  {"id":"bij_mutsen","x":8,"z":34,"y":0,"achter":""},
+  {"id":"bij_wolbak","x":17,"z":33,"y":0,"achter":""},
+  {"id":"onder_raam","x":11,"z":74,"y":0,"achter":""},
+  {"id":"bij_kaars","x":110,"z":84,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.62,0.55,0.76],"lichtjes":[[234,284,128],[206,204,66],[48,160,28,"#ffae54"],[120,272,96],[196,116,56]]}
+}

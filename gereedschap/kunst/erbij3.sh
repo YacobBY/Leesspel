@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Bakt wat er in aflevering 3 bij de plekken komt (erbij3/<plek>.gd) naar spel/beeld/{afl3,dal3}*.png en erbij3/erbij3.json, en de sneeuw binnen
-# (erbij3/binnensneeuw/<plek>.gd) naar spel/jaargetijden/binnensneeuw/<plek>/. Uitleg staat boven in erbij3/_bouw.gd en erbij/_bouw.gd.
+# Bakt wat er in aflevering 3 bij de plekken komt (erbij3/<plek>.gd) naar spel/beeld/{afl3,dal3}*.png en erbij3/erbij3.json. De plekken met
+# sneeuw binnen (kas, bakkerij_winter, zolder_helling) zijn eigen plekken, met alles in plekken/<id>. Uitleg staat boven in erbij3/_bouw.gd en erbij/_bouw.gd.
 #   erbij3.sh <plek ...|alles>       bakt, maakt de vellen, keurt, en maakt tmp/keur/aflevering3/<plek>.png
 #   erbij3.sh vel <plek> [stand]     alleen het kijkvel
-#   erbij3.sh sneeuw <plek ...|alles>   binnensneeuw
 #   erbij3.sh pak                    alleen de vellen en erbij3.json opnieuw
 # ERBIJ_SNEL=ja: niet elk jaargetijde (snel kijken).
 set -euo pipefail
@@ -32,9 +31,6 @@ pak() {
 case "$1" in
 	pak) pak; exit ;;
 	vel) draai vel "$2" "$KLAD/uit" "$VEL/$2${3:+-$3}.png" ${3:+"$3"}; echo "bekijk: $VEL/$2${3:+-$3}.png"; exit ;;
-	sneeuw) shift; [ "$1" != alles ] || set -- $(alle erbij3/binnensneeuw)
-		sneeuw() { local u="$KLAD/sneeuw-$1"; rm -rf "$u"; mkdir -p "$u"; draai bak sneeuw "$1" "$u" || return 1; for f in "$u"/*.png; do zet "$f" "$WORTEL/spel/jaargetijden/binnensneeuw/$1/$(basename "$f")"; done; echo "$1: $(du -ch "$u"/*.png | tail -1 | cut -f1) binnensneeuw"; }
-		export -f sneeuw; printf '%s\n' "$@" | xargs -P 3 -I{} bash -c 'sneeuw {}'; exit ;;
 esac
 [ "$1" != alles ] || set -- $(alle erbij3)
 printf '%s\n' "$@" | xargs -P 8 -I{} bash -c 'draai bak plek3 {} "$KLAD/los"'

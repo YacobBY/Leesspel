@@ -29,6 +29,7 @@ case "${1:-}" in alles|index|lijst|sjabloon|"") KUNST_HIER=ja exec "$HIER/$WAT" 
 case "${2:-}" in _*) KUNST_HIER=ja exec "$HIER/$WAT" "$@" ;; esac       # het sjabloon van een dier
 over --delete --exclude /kunst/lijst/ "$HIER" "$NAAM:$MAP/gereedschap/" \
 	&& over -u --exclude "*.import" "$WORTEL/spel/plekken" "$WORTEL/spel/beeld" "$NAAM:$MAP/spel/" \
+	&& { [ "$1" != kaarten ] || over -R "$WORTEL/./spel/verhaal/"aflevering*/aflevering.json "$NAAM:$MAP/"; } \
 	&& { [ "$1" != jaar ] || over --delete "$WORTEL/spel/jaargetijden" "$NAAM:$MAP/spel/" && over -R "$WORTEL/spel/./schermen/titel/beeld" "$WORTEL/spel/./schermen/intro/beeld" "$NAAM:$MAP/spel/"; } \
 	|| { touch "$WORTEL/tmp/ver-uit"; echo "ver.sh: $NAAM antwoordt niet, dus op deze pc" >&2; KUNST_HIER=ja exec "$HIER/$WAT" "$@"; }
 VAN=$(date +%s)

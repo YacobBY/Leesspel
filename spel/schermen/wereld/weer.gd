@@ -25,6 +25,7 @@ const LAGEN := {
 	"sneeuw": [[89, 127, 13, 3, 0.95, -4.0, 26.0], [67, 97, 15, 2, 0.85, 3.0, 18.0], [47, 71, 13, 1, 0.70, -2.0, 12.0]],
 	"sneeuw_stil": [[89, 127, 13, 3, 0.95, 0.0, 0.0], [67, 97, 15, 2, 0.85, 0.0, 0.0], [47, 71, 13, 1, 0.70, 0.0, 0.0]],
 }
+const EIGEN := [211, 263, 13, 0, 1.0, -4.0, 24.0]     ## de laag met vlokken van het kind zelf: een op de vijf van de grote (zie _eigen_vlok)
 const TINT := {"regen": Color(0.89, 0.91, 0.97), "motregen": Color(0.95, 0.96, 0.99), "sneeuw": Color(0.97, 0.98, 1.0), "mist": Color(0.95, 0.96, 0.98), "grijs": Color(0.94, 0.95, 0.98)}
 const TINT_BINNEN := Color(0.91, 0.93, 0.97)
 const DEK := {"regen": 0.80, "motregen": 0.55, "sneeuw": 0.45, "mist": 0.5, "grijs": 0.85, "sneeuw_stil": 0.62}
@@ -66,6 +67,7 @@ var _dek_van := ""
 var _dek_plaat: Texture2D          ## vasthouden zolang hij getekend staat
 var _ruit: Node2D                  ## regen achter het raam, als we binnen zijn
 var _dek := Node2D.new()           ## een grijs wolkendek voor de lucht, waar de zon nog net doorheen komt
+var _eigen := false                ## vallen er al vlokken van het kind zelf?
 var _t := 0.0
 var _spat_t := 0.0
 var _stilte := 0.0
@@ -128,16 +130,8 @@ func _wissel(doet: String, in_s: float) -> void:
 func _bouw(doet: String) -> void:
 	_ruim()
 	if _droog_hier(): return
-	for l: Array in LAGEN.get(doet, []):
-		var s := Sprite2D.new()
-		s.centered = false
-		s.texture = _tegel(l, doet.begins_with("sneeuw"))
-		s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		s.region_enabled = true
-		s.z_index = Dier.VOOR + (6 if _lagen.is_empty() else 2)
-		s.modulate.a = 0.0
-		add_child(s)
-		_lagen.append({"s": s, "m": Vector2(l[0], l[1]), "v": Vector2(l[5], l[6]), "p": Vector2(randf() * l[0], randf() * l[1]), "a": l[4]})
+	for l: Array in LAGEN.get(doet, []): _leg_laag(l, _tegel(l, doet.begins_with("sneeuw")), 6 if _lagen.is_empty() else 2)
+	if doet == "sneeuw": _val_mee()
 	match doet:
 		"mist":
 			for i in 4:
@@ -166,9 +160,50 @@ func _bouw(doet: String) -> void:
 					s.z_index = 1
 					s.visible = true
 
+func _leg_laag(l: Array, tegel: Texture2D, z: int) -> void:
+	var s := Sprite2D.new()
+	s.centered = false
+	s.texture = tegel
+	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	s.region_enabled = true
+	s.z_index = Dier.VOOR + z
+	s.modulate.a = 0.0
+	if leven._punten.has("bol"): s.material = _in_de_bol(leven._punten["bol"])
+	add_child(s)
+	_lagen.append({"s": s, "m": Vector2(l[0], l[1]), "v": Vector2(l[5], l[6]), "p": Vector2(randf() * l[0], randf() * l[1]), "a": l[4]})
+
+## De vlok die het kind zelf maakte, als het verhaal zegt dat hij meevalt: `wereld.vlok` = {"als": vlag, "beeld": "jouwvlokje_{vlok.1#}_{vlok.2#}"} (beeld/dal3).
+func _eigen_vlok() -> Platen.Plaat:
+	if Verhaal.nu == null or Verhaal.nu.afl == null: return null
+	var v: Dictionary = Verhaal.nu.afl.gegevens["wereld"].get("vlok", {})
+	return Platen.plaat("dal3", Dal.vul(v["beeld"])) if not v.is_empty() and Verhaal.nu.afl.klopt(v["als"]) else null
+
+func _val_mee() -> void:
+	var q := _eigen_vlok()
+	_eigen = q != null
+	if not _eigen: return
+	var vlok := q.tex.atlas.get_image().get_region(Rect2i(q.tex.region))
+	vlok.convert(Image.FORMAT_RGBA8)
+	var img := Image.create_empty(EIGEN[0], EIGEN[1], false, Image.FORMAT_RGBA8)
+	for i: int in EIGEN[2]: img.blit_rect(vlok, Rect2i(Vector2i.ZERO, vlok.get_size()), Vector2i(int(fposmod(i * 0.618, 1.0) * (EIGEN[0] - 9)), i * 19 + (i * 5) % 9))
+	_leg_laag(EIGEN, ImageTexture.create_from_image(img), 6)
+
 ## Binnen valt er niets, tenzij het verhaal het daar laat sneeuwen.
 func _droog_hier() -> bool:
 	return leven.binnen and Platen.jaar != "binnensneeuw"
+
+## In een glazen huis valt het alleen onder het glas: `bol` = [midden x, midden y, half zo breed, tot boven, tot onder] in pixels van de plek.
+func _in_de_bol(b: Array) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = """shader_type canvas_item;
+uniform vec2 midden; uniform vec3 maat; uniform float cam = 0.0;
+varying vec2 plek;
+void vertex() { plek = VERTEX + vec2(cam, 0.0) - midden; }
+void fragment() { if (length(plek / vec2(maat.x, plek.y < 0.0 ? maat.y : maat.z)) > 1.0) discard; }"""
+	m.set_shader_parameter("midden", Vector2(b[0], b[1]))
+	m.set_shader_parameter("maat", Vector3(b[2], b[3], b[4]))
+	return m
 
 func _los_plaat(bij: Node2D, q: Platen.Plaat) -> Sprite2D:
 	var s := Sprite2D.new()
@@ -187,6 +222,7 @@ func _ruim() -> void:
 	for n in _slierten: n.queue_free()
 	for b in _blaadjes: b["s"].queue_free()
 	_lagen.clear()
+	_eigen = false
 	_slierten.clear()
 	_blaadjes.clear()
 
@@ -247,6 +283,7 @@ func _process(delta: float) -> void:
 		var m: Vector2 = l["m"]
 		l["p"] = (l["p"] + l["v"] * delta * gang).posmodv(m)
 		var wieg := roundf(sin(_t * 0.6 + m.x) * 5.0) if _doet == "sneeuw" else roundf(sin(_t * 0.4 + m.x) * 1.4) if _doet == "sneeuw_stil" else 0.0
+		if s.material != null and s.position.x != cam: (s.material as ShaderMaterial).set_shader_parameter("cam", cam)
 		s.position.x = cam
 		s.region_rect = Rect2((Vector2(cam - wieg, 0.0) - l["p"]).posmodv(m).floor(), Vector2(leven.zicht() + 1.0, 360.0))
 		var a: float = snappedf(l["a"] * _sterk * (1.0 - 0.6 * _stilte), 0.02)
@@ -262,6 +299,7 @@ func _process(delta: float) -> void:
 	_plas_a = move_toward(_plas_a, 1.0 if regent else 0.0, delta / (10.0 if regent else DROOGT))
 	_spat_t += delta
 	if _spat_t < 1.0 / SPAT_HZ: return
+	if _doet == "sneeuw" and not _eigen and _sterk >= 1.0: _val_mee()      # zijn vlok is net gevallen: vanaf nu vallen er meer
 	_spetter(_spat_t, regent)
 	_spat_t = 0.0
 

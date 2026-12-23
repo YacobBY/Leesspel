@@ -701,6 +701,10 @@ window.LIJST = {
    "grap",
    1
   ],
+  "haakt": [
+   "ding",
+   1
+  ],
   "poollicht": [
    "ver",
    1
@@ -1158,6 +1162,65 @@ window.LIJST = {
     "blaadjes"
    ]
   },
+  "kas": {
+   "grond": "steen",
+   "sfeer": "binnen",
+   "los": [
+    "druppel",
+    "krak",
+    "ritsel"
+   ],
+   "luw": true
+  },
+  "markt_kamer": {
+   "grond": "steen",
+   "sfeer": "vuur",
+   "los": [
+    "vogel",
+    "knisper",
+    "vleugels"
+   ]
+  },
+  "drakentoren": {
+   "grond": "steen",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "steen",
+    "vleugels"
+   ],
+   "windstil": "weide"
+  },
+  "bakkerij_winter": {
+   "grond": "steen",
+   "sfeer": "vuur",
+   "los": [
+    "druppel",
+    "knisper",
+    "druppel"
+   ],
+   "luw": true
+  },
+  "zolder_helling": {
+   "grond": "hout",
+   "sfeer": "binnen",
+   "los": [
+    "druppel",
+    "krak",
+    "vogel"
+   ],
+   "luw": true
+  },
+  "vlokken": {
+   "grond": "hout",
+   "sfeer": "haaktik",
+   "los": [
+    "knisper",
+    "krak",
+    "ritsel"
+   ],
+   "luw": true
+  },
   "hol": {
    "grond": "zand",
    "sfeer": "hol",
@@ -1192,6 +1255,7 @@ window.LIJST = {
   "regen": 9.0,
   "herfst": 9.0,
   "binnensneeuw": 8.0,
+  "haaktik": 12.48,
   "hol": 17.0
  },
  "muziek": {
@@ -2498,6 +2562,13 @@ window.LIJST = {
     "draak_lacht"
    ]
   ],
+  "haakt": [
+   "ding",
+   "de machine van Dot haakt vlug een vlok: tik-tik-tik, elke steek een beetje hoger",
+   [
+    "haakt"
+   ]
+  ],
   "poollicht": [
    "ver",
    "het licht danst boven de berg: hoog en zacht gezoem",
@@ -2950,6 +3021,13 @@ window.LIJST = {
    "sneeuw in huis: alles is gedempt, en af en toe valt er een hoopje op hout",
    [
     "sfeer/binnensneeuw"
+   ]
+  ],
+  "sfeer/haaktik": [
+   "sfeer",
+   "de machine van Dot: tik, tik, tik, en dan een poefje de pijp in",
+   [
+    "sfeer/haaktik"
    ]
   ],
   "sfeer/hol": [

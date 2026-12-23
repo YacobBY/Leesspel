@@ -5,8 +5,9 @@ extends Scherm
 ## dat jullie er eerst heen moeten lopen, en licht het pad op van waar je nu bent.
 ##   begin({"hier": plek})   met "was": "dof" loopt de kleur van de herfst erover, van links naar rechts        klaar({"plek": id}) of klaar({}); {} ook na een tik op de plek waar je al bent
 ## Knoppen: plek_<id> (alleen waar je geweest bent), dicht. Een tik naast de kaart doet hem ook dicht.
-## Het beeld en de plaats van elke plek komen uit beeld/kaart.png en kaart.json (gereedschap/kunst/onderdelen/kaart.gd). Een aflevering met eigen plekken heeft een eigen
-## kaart (`"kaart": "kaart_afl2"` in haar wereld): daar staan alleen haar plekken op, elk als los plaatje, en een plek die er niet meer is (Aflevering.verdwenen) staat er niet bij.
+## Het beeld en de plaats van elke plek komen uit beeld/kaart.png en kaart.json (gereedschap/kunst/onderdelen/kaart.gd). Heeft een verhaal een eigen kaart, beeld/kaart_afl<nummer>.json
+## (gereedschap/kunst/onderdelen/kaarten.gd), dan staan er alleen zijn plekken op, elk als los plaatje. Een plek die er niet meer is (Aflevering.verdwenen) staat er niet bij, en een met
+## `later` pas als er een open weg heen is. `wereld.thuis` (jouw wagon) staat er als "Thuis" bij: zolang hij dicht is (Aflevering.thuis_dicht) zegt iemand bij een tik waarom.
 
 const Avondlicht := preload("res://schermen/wereld/avondlicht.gd")
 const PX := PixelVak.PX
@@ -41,6 +42,10 @@ var _ingedrukt := ""
 var _vel_naam := "kaart"             ## het vel in beeld/
 var _beeld: Texture2D                ## de kaart van dit jaargetijde
 var _blad: ShaderMaterial            ## en haar blad in de gekozen kleur
+var _los := false                    ## de kaart van dit verhaal: elk plaatje is los, op het blad zelf staat niets
+var _thuis := ""                     ## jouw wagon, als hij als "Thuis" op de kaart staat
+var _thuis_dicht: Array = []         ## wat er gebeurt bij een tik zolang je er niet heen kunt
+var _thuis_l := PanelContainer.new()
 
 var _sluier := ColorRect.new()
 var _vel := Control.new()
@@ -52,7 +57,8 @@ var _dicht := Button.new()
 func begin(g: Dictionary) -> void:
 	_hier = str(g.get("hier", Staat.plek))
 	var afl := Paneel.aflevering()
-	if afl != null: _vel_naam = str(afl.gegevens["wereld"].get("kaart", "kaart"))
+	if afl != null and _er_is("res://beeld/kaart_afl%d.json" % int(afl.gegevens["nummer"])): _vel_naam = "kaart_afl%d" % int(afl.gegevens["nummer"])
+	_los = _vel_naam != "kaart"
 	var d = JSON.parse_string(FileAccess.get_file_as_string("res://beeld/%s.json" % _vel_naam))
 	if not d is Dictionary:
 		push_error("kaart: beeld/%s.json ontbreekt" % _vel_naam)
@@ -63,8 +69,11 @@ func begin(g: Dictionary) -> void:
 	var er_zijn := Platen.plekken()
 	var bekend: Array = afl.gegevens["wereld"].get("bekend", []) if afl != null else []      # daar was je in een eerder verhaal al
 	_kies_beeld(afl, str(g.get("was", "")))
+	if _los and _plekken.has(afl.gegevens["wereld"].get("thuis", "")):
+		_thuis = afl.gegevens["wereld"]["thuis"]
+		_thuis_dicht = afl.thuis_dicht()
 	for id: String in _plekken:
-		if er_zijn.has(id) and (id == _hier or id in bekend or Staat.heeft("was:" + id)): _open.append(id)
+		if er_zijn.has(id) and (id == _hier or id in bekend or Staat.heeft("was:" + id) if id != _thuis else _thuis_dicht.is_empty()): _open.append(id)
 	var bij := str(Staat.verhaal.get("zaad", ""))
 	if _gezien_bij != bij: _gezien = _als_set(_open)
 	for id in _open: if not _gezien.has(id): _nieuw.append(id)
@@ -76,9 +85,8 @@ func begin(g: Dictionary) -> void:
 		for w: Array in afl.gegevens["wereld"].get("wegen", []):
 			for i in 2: if w[i] in _open and not w[1 - i] in _open and w[1 - i] in _mee and er_zijn.has(w[1 - i]): _vlakbij.append(w[1 - i])
 
-	for id: String in _plekken.keys():       # wat er in een later verhaal bij kwam (de wagon, het hol) staat er pas op als je er een stap vandaan was
-		if _plekken[id].get("later", false) and not (id in _open or id in _vlakbij): _plekken.erase(id)
-		elif _plekken[id].get("los", false) and not id in _open and not _is_er_een_weg(afl, id): _plekken.erase(id)      # op een eigen kaart: er gaat nog geen open weg heen (de wagon, tot hij er staat)
+	for id: String in _plekken.keys():       # wat er pas later bij komt (de wagon, het hol) staat er pas op als er een open weg heen is
+		if _plekken[id].get("later", false) and id != _thuis and not (id in _open or _is_er_een_weg(afl, id)): _plekken.erase(id)
 
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
@@ -114,6 +122,7 @@ func begin(g: Dictionary) -> void:
 	_dicht.pressed.connect(func() -> void: terug())
 	_vel.add_child(_dicht)
 	Paneel.pictogram(_dicht, "sluit", "x")
+	if _thuis != "": _zet_thuis()
 	_naam.theme_type_variation = "Kaart"
 	_naam.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_naam.add_child(_naam_l)
@@ -133,36 +142,48 @@ func begin(g: Dictionary) -> void:
 	else: _dicht.modulate.a = 0.0
 	_vel.queue_redraw()
 
+func _zet_thuis() -> void:
+	var l := Label.new()
+	l.text = "Thuis"
+	l.add_theme_font_size_override("font_size", 15)
+	_thuis_l.theme_type_variation = "Kaart"
+	_thuis_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_thuis_l.add_child(l)
+	_vel.add_child(_thuis_l)
+	var doos: StyleBox = _thuis_l.get_theme_stylebox("panel").duplicate()      # pas in de boom kent hij het thema
+	for kant: int in 4: doos.set_content_margin(kant, 7.0 if kant % 2 == 0 else 1.0)
+	_thuis_l.add_theme_stylebox_override("panel", doos)
+	_thuis_l.reset_size()
+	var m := _thuis_l.get_combined_minimum_size()
+	var p := _midden(_thuis) * PX
+	_thuis_l.position = Vector2(clampf(p.x - m.x * 0.5, 8.0, _vel.size.x - m.x - 8.0), p.y + 34.0).round()
+	_thuis_l.modulate.a = 1.0 if Hoofd.rust else 0.0
+
 func _is_er_een_weg(afl: Aflevering, id: String) -> bool:
-	return afl.gegevens["wereld"]["wegen"].any(func(w: Array) -> bool: return id in w and afl.uitgang(w[1] if w[0] == id else w[0], id)["open"])
+	return afl != null and afl.gegevens["wereld"]["wegen"].any(func(w: Array) -> bool: return id in w and afl.uitgang(w[1] if w[0] == id else w[0], id)["open"])
 
 func terug() -> bool:
 	if _op_weg == "": klaar.emit({})
 	return true
 
 func stand() -> Dictionary:
-	return {"hier": _hier, "open": _open, "zegt": _zegt_l.text if _zegt.visible else "", "pad": _pad.size()}
+	return {"hier": _hier, "open": _open, "plekken": _plekken.keys(), "zegt": _zegt_l.text if _zegt.visible else "", "pad": _pad.size()}
 
 ## Het jaargetijde van het dal zelf: ook wie in huis zit, ziet op de kaart hoe het buiten is.
 func _kies_beeld(afl: Aflevering, was: String) -> void:
 	var t: Dictionary = afl.tijd("") if afl != null else {}
 	var jaar := str(t.get("jaar", Platen.jaar))
-	if _vel_naam != "kaart":                      # de eigen kaart van een aflevering heeft al het goede jaargetijde
-		_beeld = Platen._textuur("res://beeld/%s.png" % _vel_naam)
-		_kies_blad("res://beeld/%s.blad.png" % _vel_naam, str(t.get("kleur", "")), was)
-		return
-	var pad := "res://jaargetijden/%s/kaart/kaart.png" % jaar
-	_beeld = Platen._textuur(pad) if ResourceLoader.exists(pad) or FileAccess.file_exists(pad) else load("res://beeld/kaart.png")
-	var masker := "res://jaargetijden/blad%s/kaart/kaart.png" % ("_lente" if jaar == "lente" else "")
-	if jaar in ["herfst", "lente"]: _kies_blad(masker, str(t.get("kleur", "")), was)
-
-func _kies_blad(masker: String, kleur: String, was: String) -> void:
-	if kleur == "" or not (ResourceLoader.exists(masker) or FileAccess.file_exists(masker)): return
-	_blad = Avondlicht.met_blad(Avondlicht.materiaal({}, false, 0.0, "dag"), Platen._textuur(masker), kleur, was)
+	var pad := "res://jaargetijden/%s/kaart/kaart.png" % jaar if not _los else "res://beeld/%s_%s.png" % [_vel_naam, jaar]
+	_beeld = Platen._textuur(pad if _er_is(pad) else "res://beeld/%s.png" % _vel_naam)
+	var masker := "res://jaargetijden/blad%s/kaart/kaart.png" % ("_lente" if jaar == "lente" else "") if not _los else "res://beeld/%s.blad.png" % _vel_naam
+	if not jaar in ["herfst", "lente"] or str(t.get("kleur", "")) == "" or not _er_is(masker): return
+	_blad = Avondlicht.met_blad(Avondlicht.materiaal({}, false, 0.0, "dag"), Platen._textuur(masker), str(t["kleur"]), was)
 	if was == "" or Hoofd.rust: return
 	var t2 := create_tween()
 	_blad.set_shader_parameter("golf", -14.0)
 	t2.tween_method(func(x: float) -> void: _blad.set_shader_parameter("golf", x), -14.0, 290.0, GOLF_S).set_delay(VOUW_S + 0.4)
+
+static func _er_is(pad: String) -> bool: return ResourceLoader.exists(pad) or FileAccess.file_exists(pad)
 
 static func _als_set(l: Array) -> Dictionary:
 	var uit := {}
@@ -239,7 +260,7 @@ func _route(id: String, overal := false) -> Array[String]:
 	return uit
 
 func _toon_naam(id: String) -> void:
-	_naam_l.text = Dal.vul(str(Platen.plekken().get(id, {}).get("naam", id)))      # jouw wagon heet zoals jij hem noemde
+	_naam_l.text = Dal.vul(str(Platen.plekken().get(id, {}).get("naam", id))) if id != _thuis else "Thuis"      # jouw wagon heet zoals jij hem noemde
 	_naam.show()
 	_naam.reset_size()
 	var m := _naam.get_combined_minimum_size()
@@ -253,8 +274,9 @@ func _op_tik(e: InputEvent) -> void:
 		var v: Array = _plekken[id]["vlak"]
 		if not id in _open and Rect2(v[0], v[1], v[2], v[3]).has_point(e.position / PX):
 			_schud[id] = 0.8
-			Geluid.speel("zucht", -6.0)
-			_wijs(id)
+			Geluid.speel("zucht" if id != _thuis else "plof", -6.0)
+			if id == _thuis: _zeg({"id": _thuis_dicht[0][1][0], "tekst": Dal.vul(str(_thuis_dicht[0][1][3]))}, _midden(id).y * PX, _midden(id).y * PX)
+			else: _wijs(id)
 			return
 
 func _wijs(id: String) -> void:
@@ -266,17 +288,22 @@ func _wijs(id: String) -> void:
 		for p in _route(id, true): _pad.append(_midden(p))
 	var afl := Paneel.aflevering()
 	var z := afl.vaste_zin("eerstlopen" if kan else "later") if afl != null else {}
+	var laagst := _midden(id).y * PX
+	var hoogst := laagst
+	for p in _pad:
+		laagst = maxf(laagst, p.y * PX)
+		hoogst = minf(hoogst, p.y * PX)
+	_zeg(z, laagst, hoogst)
+
+## Iemand zegt iets op de kaart: boven aan, of onderaan als het pad (van `hoogst` tot `laagst`) daar loopt; je moet het kunnen zien.
+func _zeg(z: Dictionary, laagst: float, hoogst: float) -> void:
 	if z.is_empty(): return
+	_pad_t = 0.0
 	Geluid.stem(z["id"])
 	_zegt_l.text = z["tekst"]
 	_zegt.show()
 	_zegt.reset_size()
 	var m := _zegt.get_combined_minimum_size()
-	var laagst := _midden(id).y * PX                    # boven aan de kaart, of onderaan als het pad daar loopt: je moet het kunnen zien
-	var hoogst := laagst
-	for p in _pad:
-		laagst = maxf(laagst, p.y * PX)
-		hoogst = minf(hoogst, p.y * PX)
 	var onder := hoogst < m.y + 40.0 and laagst < _vel.size.y - m.y - 40.0
 	_zegt.position = Vector2(12.0, _vel.size.y - m.y - 14.0 if onder else 12.0).round()
 
@@ -288,7 +315,9 @@ func _process(delta: float) -> void:
 	for id: String in _schud.keys():
 		_schud[id] -= delta
 		if _schud[id] <= 0.0: _schud.erase(id)
-	if _tijd > VOUW_S and _dicht.modulate.a < 1.0: _dicht.modulate.a = 1.0
+	if _tijd > VOUW_S and _dicht.modulate.a < 1.0:
+		_dicht.modulate.a = 1.0
+		_thuis_l.modulate.a = 1.0
 	if _zegt.visible:
 		_pad_t += delta
 		if _pad_t > maxf(PAD_S, 1.5 + _zegt_l.text.split(" ").size()):
@@ -303,6 +332,9 @@ func _process(delta: float) -> void:
 func _plak(naam: String, px: Vector2, kleur := Color.WHITE) -> void:
 	var q := Platen.plaat(_vel_naam, naam)
 	if q != null: _vel.draw_texture_rect_region(_beeld, Rect2((px + q.schuif) * PX, q.maat() * PX), q.tex.region, kleur)
+
+## Het plaatje van een plek zoals het er nu uitziet: thuis kan vol liggen met sneeuw.
+func _plaat(id: String) -> String: return "plek/" + id + ("_vol" if id == _thuis and not _thuis_dicht.is_empty() else "")
 
 func _teken() -> void:
 	var dal := Platen.plaat(_vel_naam, "dal")
@@ -320,18 +352,22 @@ func _teken() -> void:
 			_vel.draw_texture_rect_region(_beeld, Rect2(Vector2(x, 0) * PX, Vector2(b, m.y) * PX), bron, kleur)
 		for id: String in _plekken:               # wat het kind nog niet kent, blijft ook nu verstopt
 			var p := _midden(id)
-			var dicht := not id in _open or id in _nieuw
-			if not dicht and not _plekken[id].get("los", false): continue
+			var dicht: bool = (not id in _open or id in _nieuw) and id != _thuis
+			if not dicht and not _los: continue
 			if p.x < d: p.x = d - (d - p.x) * vouw
 			elif p.x > 2.0 * d: p.x = 2.0 * d + (p.x - 2.0 * d) * vouw
-			_plak(_plekken[id]["wolk"] if dicht else "plek/" + id, p.round())
+			_plak(_plekken[id]["wolk"] if dicht else _plaat(id), p.round())
 		return
 	_vel.draw_rect(Rect2(Vector2(3, 4) * PX, m * PX), Color(Stijl.INKT, 0.25))
 	_plak("dal", Vector2.ZERO)
 	var na := _tijd - VOUW_S
 	for id: String in _plekken:
 		var p := _midden(id)
-		if _plekken[id].get("los", false) or _plekken[id].get("later", false) and id in _open and not (id in _nieuw and na < 0.2): _plak("plek/" + id, p)
+		if id == _thuis:                              # vol sneeuw of niet: een wolkje hangt er nooit voor, thuis ken je al
+			_plak(_plaat(id), p + Vector2(roundf(sin(float(_schud.get(id, 0.0)) * 32.0) * 4.0), 0))
+			if id == _ingedrukt or id == _op_weg: _plak("gloed", p)
+			continue
+		if _los or _plekken[id].get("later", false) and id in _open and not (id in _nieuw and na < 0.2): _plak("plek/" + id, p)
 		if id in _nieuw and na < WAAI_S + 0.2:
 			var k := int((na - 0.2) / WAAI_S * 3.0)
 			_plak(_plekken[id]["wolk"] if na < 0.2 else "wolk/weg#%d" % clampi(k, 0, 2), p)

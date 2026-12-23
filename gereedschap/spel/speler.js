@@ -12,7 +12,7 @@
 //   --lot dader:knol,meel:ruil   een loting (wat je weglaat kiest hij zelf). Zonder --lot en --runs: de eerste
 //   --runs zes | alles | a,b     zes = lotingen die samen elke dader en elke variant raken; alles = die zes en de bijzondere runs hieronder;
 //                                of namen: loting1..6, tikken (een groot mens zette het aan in "Voor grote mensen"), geenmic (de microfoon mag niet; na 4 zinnen wel), doof (het oor verstaat eerst 30 %), storen (herladen, app weg,
-//                                terugknop), spelletjes (speelt onderweg elk los spelletje dat er in dit verhaal ligt; de andere runs lopen eraan voorbij, behalve --grondig), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze
+//                                terugknop), spelletjes (speelt onderweg elk los spelletje dat er in dit verhaal ligt; de andere runs lopen eraan voorbij, behalve --grondig), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, ipad (768 x 1024: laag en breed), zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze
 //   --grondig                    ook alle andere kaartjes, borden, grapjes, plekken, lintjes, de hints en het boekje
 //   --storen "herlaad@lezen:3,weg@lezen:5,terug@lezen=bol.koek,stop@verder=roest.hub"   wat@wanneer: wat = herlaad, weg (de app), terug, stop (de knop
 //                                weg); wanneer = lezen, verder of wereld, de zoveelste keer, of als deze knoop of tekst er staat
@@ -538,7 +538,7 @@ class Speler {
     if (k.includes('boekje') && n % 6 === 2 && eens('boekje ' + n)) return ['boekje', () => this.bladerBoekje()];
     // uitstapjes hiernaast, en voor het slot alles waar we nog niet waren
     const nogniet = [...this.afl.wereld.plekken, ...this.afl.wereld.uitstapjes].filter((q) => !this.geweest.has(q) && this.route(p, q, s));
-    const naast = nogniet.find((q) => this.route(p, q, s).length === 1 && !this.dicht(p, q, s) && this.afl.wereld.uitstapjes.includes(q)) || (pad.length <= 1 ? nogniet[0] : null);
+    const naast = nogniet.find((q) => this.route(p, q, s).length === 1 && !this.dicht(p, q, s) && (this.afl.wereld.uitstapjes.includes(q) || (this.nieuw && !JSON.stringify(pad).includes(q)))) || (pad.length <= 1 ? nogniet[0] : null);      // ook een plek die het verhaal niet nodig heeft: de hut van Dot
     if (naast) return ['uitstapje', () => this.loopNaar(naast)];
     return null;
   }
@@ -547,7 +547,7 @@ class Speler {
     const voor = this.merk(await this.spel.stand());
     await this.tik(id);
     // een grapje zonder verhaal erbij hoeft niets te veranderen
-    if (await this.totAnders(voor, id.startsWith('ding:') && !this.afl.dingen[`${(await this.spel.stand()).plek}/${id.slice(5)}`] ? 300 : 1200)) return;
+    if (await this.totAnders(voor, id.startsWith('ding:') && !this.afl.dingen[`${(await this.spel.stand()).plek}/${id.slice(5)}`] ? 300 : vlag('echt') ? 4000 : 1200)) return;      // op gewone snelheid loopt je dier er eerst heen
     if (id.startsWith('dier:') && this.afl.wonen.some((w) => [w.figuur].flat().includes(id.slice(5)) && !w.gesprek)) return;      // die is alleen blij je te zien
     if (!id.startsWith('ding:')) await this.meld('let op', `een tik op ${id} deed niets (${(await this.spel.stand()).plek})`, await this.spel.stand());
   }
@@ -882,7 +882,7 @@ function maakRuns(lotingen, afl = {}) {
   return [...r, ...alleen2, { naam: 'tikken', lot: zes[1], tikken: true }, { naam: 'geenmic', lot: zes[4], geenmic: true }, { naam: 'doof', lot: zes[2], doof: true },
     { naam: 'storen', lot: zes[3], storen: 'herlaad@wereld:4,weg@lezen:3,terug@lezen:5,herlaad@lezen:8,weg@wereld:9,terug@verder:20' },
     { naam: 'breek', lot: zes[1], storen: breek },
-    { naam: 'smal', lot: zes[4], toestel: 'smal' }, { naam: 'tablet', lot: zes[5], toestel: 'tablet' }, { naam: 'zwerf', lot: zes[2], zwerf: 60, zaad: 7 }];
+    { naam: 'smal', lot: zes[4], toestel: 'smal' }, { naam: 'tablet', lot: zes[5], toestel: 'tablet' }, { naam: 'ipad', lot: zes[2], toestel: '768x1024' }, { naam: 'zwerf', lot: zes[2], zwerf: 60, zaad: 7 }];
 }
 
 /** De aflevering en de plekken: uit de export die we spelen, of (droog, of met --aflevering) uit de werkmap. */

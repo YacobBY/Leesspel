@@ -60,7 +60,7 @@ func bouw(id_: String, tijd: Dictionary, weg: Array = []) -> void:
 		add_child(s)
 		var d := {"s": s, "lijst": lijst, "ms": maxf(30.0, g.get("ms", 200)), "g": g, "nr": -1}
 		_dingen.append(d)
-		_toon(d, 0)
+		for nr in lijst.size(): _toon(d, lijst.size() - 1 - nr)      # alle beeldjes nu ophalen: straks is het weer het jaargetijde van de berg
 	Platen.zet_jaar(was)
 	if not avond and not plek.get("binnen", false): modulate = Weer.TINT.get(str(tijd.get("weer", "")), Color.WHITE)      # een grijze dag is hier ook grijs
 
@@ -77,7 +77,7 @@ func _bij(m: ShaderMaterial) -> ShaderMaterial:
 ## Het blad in de kleur die het kind koos, op de achtergrond en op de dingen (hetzelfde als _verf() in wereld.gd). null = er zit geen blad op dit vel.
 func _blad(vel: String, gebakken := false) -> ShaderMaterial:
 	if _verf.has(vel): return _verf[vel]                 # ook na bouw(), als het jaargetijde weer dat van de berg is
-	if _kleur == "" or not Platen.jaargetijde() in ["herfst", "lente"] or gebakken: return null
+	if _kleur == "" or not Platen.jaargetijde() in ["herfst", "lente", "binnensneeuw"] or gebakken: return null
 	var masker := Platen._textuur("res://jaargetijden/blad%s/%s.png" % ["_lente" if Platen.jaargetijde() == "lente" else "", vel.trim_prefix("res://plekken/").trim_prefix("res://beeld/")])
 	_verf[vel] = _bij(Avondlicht.met_blad(Avondlicht.materiaal(plek, false, 0.0, "dag"), masker, _kleur)) if masker != null else null
 	return _verf[vel]
@@ -103,6 +103,22 @@ func _plaat(t: Texture2D, z: int) -> Sprite2D:
 	s.z_index = z
 	add_child(s)
 	return s
+
+## Een ding dat al op de plek staat, om mee te doen aan het einde (de tent van Knol zakt in). null = het is er niet.
+func ding(id_: String) -> Sprite2D:
+	for d in _dingen: if d["g"]["id"] == id_: return d["s"]
+	return null
+
+## Een ander beeldje van zo'n ding; het jaargetijde is dat van de plek.
+func beeldje(id_: String, naam: String) -> void:
+	var s := ding(id_)
+	var was := Platen.jaar
+	Platen.zet_jaar(jaar)
+	var q := Platen.ding(id, naam)
+	Platen.zet_jaar(was)
+	if s == null or q == null: return
+	s.texture = q.tex
+	s.offset = q.schuif
 
 static func laag(diepte: float) -> int: return clampi(roundi(diepte * 4.0) + 1000, 2, VOOR - 1)
 

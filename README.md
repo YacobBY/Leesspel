@@ -5,9 +5,13 @@ spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-22: aflevering 1, "De wind is weg", is af en te spelen op
-https://yacobby.github.io/Leesspel/spel/ .** 24 plekken, vijftien dieren die
-praten, drie mogelijke daders en 1152 varianten.
+**Stand 2026-12-23: aflevering 1, 2 en 3 zijn af en te spelen op
+https://yacobby.github.io/Leesspel/spel/ .** "De wind is weg" (zomer), "Wat zei je?"
+(herfst) en "Het sneeuwt binnen" (winter). Een kind doet rechtdoor 23 tot 28 minuten
+over aflevering 2 en 3, en het dubbele als het alles leest. Aflevering 4, 5 en 6 zijn
+geschreven en worden nog verbouwd. Zes kleine spelletjes (schrijven, tafels, de
+getallenlijn, klokkijken en juichen) zitten in de verhalen en achter de knop
+"Spelletjes".
 
 **Het kind leest vanaf de eerste zin zelf voor.** De eerste keer vraagt Komma na
 "Speel" of hij mag luisteren; dat is een tik. Terwijl het oor laadt kiest het kind
@@ -48,7 +52,7 @@ mee overschreven, en er gaat niets naar internet.
 
 | map | wat |
 |---|---|
-| `spel/` | het spel (Godot 4.7.2), met het verhaal in `spel/verhaal/aflevering1/` |
+| `spel/` | het spel (Godot 4.7.2), met de verhalen in `spel/verhaal/aflevering<nr>/` |
 | `gereedschap/spel/` | exporteren, proeven, automatisch uitspelen, online zetten (`zet-online.sh`) |
 | `gereedschap/godot/` | onze eigen, kleinere Godot voor de browser: bouwscript, wijziging in het geluid en de gebouwde sjablonen |
 | `gereedschap/kunst/` | dieren, voorwerpen en plekken bakken; elke plek en elk dier heeft een eigen bestand |
@@ -379,6 +383,39 @@ vanaf het begin graag de voorleesfunctie erin hebben." Wat er gekozen is:
   twee keer gaat het verhaal door. Of het kind de ballon las hoort het oor aan het
   aantal woorden: van echte kinderen herkent het zo 131 van de 138 voorgelezen
   ballonnen, en houdt het 1 van de 134 andere zinnen voor de ballon.
+
+## Een seizoen van zes verhalen (eigenaar, 22 en 23 december 2026)
+
+Zes verhalen, een jaar rond in Klaverdal, met een groot raadsel dat pas in het
+laatste verhaal oplost. Wat het kind kiest blijft in het dal staan: de kleur van de
+herfst, de naam van zijn wagon, zijn dier van sneeuw.
+
+- **Elk verhaal begint op een plek die het kind nog nooit zag.** ("Ik wil graag meer
+  nieuwe plekken en ook starten op een nieuwe plek per aflevering. Ik wil drie oude
+  plekken per aflevering met een vaste oude plek, maar altijd in ander thema dus het
+  moet er wel in elke aflevering anders uitzien en ook andere functies hebben.") Je
+  wordt nooit thuis wakker: je bed is weggewaaid (2, een reuzenheg) of weggedragen
+  (3, de kas van Knol). De vaste oude plek is de markt: een lange tafel in 2, een
+  huiskamer in de open lucht en daarna een ijsbaan in 3.
+- **Precies drie oude plekken, streng geteld.** Ook wat in aflevering 1 alleen een
+  uitstapje was is oud. Daarom kwam in 2 de grote tent in plaats van de kermis en de
+  zolder, en in 3 de hut van Dot in plaats van de holle boom. De eigen wagon is thuis
+  en telt niet mee. De kaart toont alleen de plekken van het verhaal.
+- **Een oude plek in een ander thema is een eigen plaat** met eigen dingen om aan te
+  tikken en iets wat je er nog nooit kon doen, niet dezelfde plaat met sneeuw.
+- **Wat een verhaal mist is in dat verhaal te vinden.** ("wanneer benoemd wordt in
+  verhalen dat er iets mist dan wil het kind het zoeken maar als het niet aanwezig is
+  dan is het beter om dit onderdeel gewoon te plaatsen")
+- **Een hint zegt waar, niet wat.** ("Geef een hint maar niet te specifiek bij zulke
+  zaken. Dus zeg waar gezocht kan worden maar niet naar wat.") Alleen de derde hint
+  van Komma mag meer zeggen.
+- **Kleine spelletjes met andere vakken, hoogstens twee per verhaal.** ("het avontuur
+  moet wel het hoofd thema van het spel blijven") Letters schrijven met je vinger,
+  tafels, sprongen tot 100, klokkijken, en een race die sneller gaat als je de goede
+  tip voorleest. Alles op het niveau van eind groep 4; een spelletje is nooit nodig om
+  verder te komen, en een fout antwoord is een grap.
+- **Eerst de staande telefoon en de staande tablet.** Een staande tablet wordt van
+  rand tot rand gevuld; liggend en breed komen later.
 
 ## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
 

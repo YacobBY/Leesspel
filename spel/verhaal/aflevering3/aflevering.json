@@ -4,6 +4,7 @@
  "id": "aflevering3",
  "nummer": 3,
  "titel": "Het sneeuwt binnen",
+ "af": true,
  "ondertitel": "Winter in Klaverdal",
  "figuren": {
   "komma": {
@@ -46,7 +47,7 @@
    "portret": "hond@postbode",
    "stem": "flap",
    "toon": 1.2,
-   "aard": "Postbode. Snel, vrolijk, korte uitroepen, springt van ja naar nee. Schept de post onder de sneeuw vandaan. Alles draait om zijn stok."
+   "aard": "Postbode. Snel, vrolijk, korte uitroepen, springt van ja naar nee. Staat bij het begin buiten aan de ruit van de kas: daar is het droog. Alles draait om zijn stok."
   },
   "roest": {
    "naam": "Schipper Roest",
@@ -56,7 +57,7 @@
    "portret": "vos@schipper",
    "stem": "roest",
    "toon": 0.9,
-   "aard": "Schipper. Vertelt sterke verhalen: alles was \"zo groot als de molen\". Heeft sneeuw in het ruim. \"Echt waar. Bijna.\""
+   "aard": "Schipper. Vertelt sterke verhalen: alles was \"zo groot als de molen\". In deze aflevering zwaait hij alleen, langs de lange slee. \"Echt waar. Bijna.\""
   },
   "dommel": {
    "naam": "Soes",
@@ -66,7 +67,7 @@
    "portret": "poes@dommel",
    "stem": "dommel",
    "toon": 1,
-   "aard": "Past op de vuurtoren. Slaperig, droog, kort, nooit gehaast. Ligt met haar kussen op de kade, want binnen sneeuwt het."
+   "aard": "Past op de vuurtoren. Slaperig, droog, kort, nooit gehaast. Ligt met haar kussen op de bank op de markt, want binnen sneeuwt het."
   },
   "knol": {
    "naam": "Knol",
@@ -94,7 +95,7 @@
    "portret": "beer",
    "stem": "beer",
    "toon": 0.6,
-   "aard": "Grote bruine beer met een slaapmuts. Diep, zacht en slaperig. Wil slapen waar het stil is: in de sneeuw, bij Vries."
+   "aard": "Grote bruine beer met een slaapmuts. Diep, zacht en slaperig. Slaapt in de holle boom: je ziet hem alleen in zijn bed, aan het eind van de slee."
   },
   "schaap": {
    "naam": "Wolle",
@@ -130,7 +131,7 @@
    "portret": "olifant",
    "stem": "olifant",
    "toon": 0.65,
-   "aard": "Grote olifant met een hoge hoed. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Doet zijn baan op het perron, in de kou."
+   "aard": "Grote olifant met een hoge hoed. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Droeg jouw bed door de nacht naar de kas."
   },
   "pinguin": {
    "naam": "Vries",
@@ -217,7 +218,7 @@
  },
  "wereld": {
   "start": {
-   "plek": "wagon",
+   "plek": "kas",
    "staplek": "bed",
    "dan": [
     [
@@ -255,157 +256,59 @@
    ]
   },
   "bekend": [
-   "markt",
-   "bakkerij",
-   "post",
-   "vijver",
-   "haven",
-   "strand",
-   "vuurtoren",
-   "bosrand",
-   "openplek",
-   "boomhut",
-   "molen",
-   "molenbinnen",
-   "moestuin",
-   "bijenwei",
-   "kermis",
-   "zolder",
-   "grot",
-   "holleboom",
-   "station",
-   "wagon"
+   "markt_kamer",
+   "bakkerij_winter",
+   "zolder_helling"
   ],
   "plekken": [
-   "wagon",
-   "station",
-   "markt",
-   "bakkerij",
-   "post",
-   "zolder",
-   "molen",
-   "molenbinnen",
+   "kas",
+   "markt_kamer",
+   "bakkerij_winter",
+   "zolder_helling",
    "ruine",
+   "drakentoren",
    "sneeuwtop",
-   "haven",
-   "kermis",
-   "moestuin",
-   "holleboom",
-   "openplek"
+   "vlokken",
+   "wagon"
   ],
-  "uitstapjes": [
-   "vijver",
-   "bosrand",
-   "boomhut",
-   "bijenwei",
-   "strand",
-   "vuurtoren",
-   "grot"
-  ],
+  "uitstapjes": [],
+  "thuis": "wagon",
   "wegen": [
    [
-    "markt",
-    "bakkerij"
+    "kas",
+    "markt_kamer"
    ],
    [
-    "markt",
-    "post"
+    "markt_kamer",
+    "bakkerij_winter"
    ],
    [
-    "markt",
-    "vijver"
+    "markt_kamer",
+    "zolder_helling"
    ],
    [
-    "markt",
-    "molen"
-   ],
-   [
-    "markt",
-    "kermis"
-   ],
-   [
-    "post",
-    "zolder"
-   ],
-   [
-    "vijver",
-    "bosrand"
-   ],
-   [
-    "vijver",
-    "haven"
-   ],
-   [
-    "haven",
-    "strand"
-   ],
-   [
-    "strand",
-    "vuurtoren"
-   ],
-   [
-    "strand",
-    "grot"
-   ],
-   [
-    "bosrand",
-    "openplek"
-   ],
-   [
-    "bosrand",
-    "boomhut"
-   ],
-   [
-    "bosrand",
-    "bijenwei"
-   ],
-   [
-    "openplek",
-    "holleboom"
-   ],
-   [
-    "openplek",
-    "moeras"
-   ],
-   [
-    "molen",
-    "molenbinnen"
-   ],
-   [
-    "molen",
-    "moestuin"
-   ],
-   [
-    "molen",
+    "markt_kamer",
     "ruine"
    ],
    [
-    "moestuin",
-    "bijenwei"
-   ],
-   [
-    "grot",
-    "tunnel"
-   ],
-   [
-    "tunnel",
-    "station"
-   ],
-   [
-    "station",
-    "kermis"
-   ],
-   [
-    "station",
-    "wagon"
+    "ruine",
+    "drakentoren"
    ],
    [
     "ruine",
     "sneeuwtop"
    ],
    [
+    "sneeuwtop",
+    "vlokken"
+   ],
+   [
     "ruine",
     "sterrenwacht"
+   ],
+   [
+    "markt_kamer",
+    "wagon"
    ]
   ],
   "dicht": [
@@ -426,6 +329,22 @@
     ]
    },
    {
+    "van": "sneeuwtop",
+    "naar": "vlokken",
+    "tenzij": "pakjes_klaar",
+    "dan": [
+     [
+      "zeg",
+      [
+       "a3_wereld_dicht_dan_3",
+       "komma",
+       "neutraal",
+       "Er staan pakjes voor de deur. Die moeten eerst weg."
+      ]
+     ]
+    ]
+   },
+   {
     "van": "ruine",
     "naar": "sterrenwacht",
     "dan": [
@@ -436,37 +355,47 @@
     ]
    },
    {
-    "van": "openplek",
-    "naar": "moeras",
+    "van": "markt_kamer",
+    "naar": "wagon",
+    "tenzij": "sleep_klaar",
     "dan": [
      [
-      "lees",
-      "moerasbord"
-     ]
-    ]
-   },
-   {
-    "van": "grot",
-    "naar": "tunnel",
-    "dan": [
-     [
-      "lees",
-      "tunnelbord"
-     ]
-    ]
-   },
-   {
-    "van": "station",
-    "naar": "tunnel",
-    "dan": [
-     [
-      "lees",
-      "tunnelbord"
+      "zeg",
+      [
+       "a3_wereld_dicht_dan_2",
+       "komma",
+       "neutraal",
+       "Ons huis is vol met sneeuw. Tot het dak."
+      ]
      ]
     ]
    }
   ],
+  "verhuisd": {
+   "markt": "markt_kamer",
+   "bakkerij": "bakkerij_winter",
+   "zolder": "zolder_helling",
+   "post": "zolder_helling",
+   "moestuin": "kas",
+   "molen": "ruine",
+   "molenbinnen": "drakentoren",
+   "openplek": "kas",
+   "holleboom": "kas",
+   "*": "markt_kamer"
+  },
+  "vol": "rijm_goed",
+  "vlok": {
+   "als": "vlok_gevallen",
+   "beeld": "jouwvlokje_{vlok.1#}_{vlok.2#}"
+  },
   "tijd": [
+   {
+    "plek": [
+     "vlokken"
+    ],
+    "jaar": "winter",
+    "weer": ""
+   },
    {
     "als": "sleep_klaar",
     "licht": "dag"
@@ -493,16 +422,17 @@
    },
    {
     "plek": [
-     "bakkerij",
-     "post",
-     "zolder"
+     "kas",
+     "bakkerij_winter",
+     "zolder_helling"
     ],
     "jaar": "binnensneeuw",
     "weer": "sneeuw"
    },
    {
     "plek": [
-     "ruine"
+     "ruine",
+     "drakentoren"
     ],
     "weer": "sneeuw_stil"
    },
@@ -515,47 +445,158 @@
    }
   ],
   "erbij": {
-   "bakkerij": {
+   "kas": {
+    "alleen": [
+     {
+      "id": "flapruit",
+      "als": [
+       "niet",
+       "begin_klaar"
+      ]
+     },
+     {
+      "id": "tent_snurkt",
+      "als": [
+       "niet",
+       "begin_klaar"
+      ]
+     },
+     {
+      "id": "ijsbloem",
+      "als": "begin_klaar"
+     },
+     {
+      "blok": [
+       24,
+       31,
+       53,
+       46
+      ],
+      "als": [
+       "niet",
+       "sneeuw_buiten"
+      ]
+     }
+    ]
+   },
+   "markt_kamer": {
+    "alleen": [
+     {
+      "blok": [
+       25,
+       62,
+       44,
+       81
+      ],
+      "als": [
+       "niet",
+       "sneeuw_buiten"
+      ]
+     },
+     {
+      "blok": [
+       46,
+       56,
+       63,
+       75
+      ],
+      "als": [
+       "niet",
+       "sneeuw_buiten"
+      ]
+     }
+    ],
     "dingen": [
+     {
+      "id": "sneeuwdier_vloer",
+      "als": "bord_gekozen",
+      "x": 127.5,
+      "z": 94.5,
+      "beeld": [
+       "lijf_leeg#0"
+      ],
+      "blok": [
+       118,
+       85,
+       137,
+       105
+      ]
+     },
+     {
+      "id": "jouwvlok",
+      "atlas": "dal3",
+      "x": 100,
+      "z": 100,
+      "y": 150,
+      "d": 900,
+      "beeld": [
+       "vlok_gewoon"
+      ]
+     }
+    ],
+    "grapjes": [
+     {
+      "id": "sneeuwdier",
+      "ding": "sneeuwdier_kop",
+      "geluid": "tinkel",
+      "zin": "Ik sta heel stil. Dat kan ik goed.",
+      "doet": [
+       {
+        "wacht": 500
+       },
+       {
+        "beeld": "kop_{dier.1#}_knipoog",
+        "ms": 420
+       },
+       {
+        "beeld": "kop_{dier.1#}",
+        "ms": 200
+       },
+       {
+        "deeltjes": "sneeuw"
+       }
+      ]
+     }
+    ]
+   },
+   "bakkerij_winter": {
+    "alleen": [
      {
       "id": "ovenbed",
       "als": [
        "niet",
        "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 14,
-      "z": 21,
-      "d": 0.6,
-      "beeld": [
-       "ovenbed"
-      ],
-      "vlak": [
-       103,
-       146,
-       52,
-       44
       ]
      },
      {
-      "id": "sneeuwhoop",
+      "id": "wolk",
       "als": [
        "niet",
        "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 32,
-      "z": 43,
-      "beeld": [
-       "sneeuwhoop"
-      ],
-      "vlak": [
-       52,
-       203,
-       72,
-       46
       ]
      },
+     {
+      "id": "emmer",
+      "als": "sneeuw_buiten"
+     },
+     {
+      "id": "druppels",
+      "als": "sneeuw_buiten"
+     },
+     {
+      "blok": [
+       18,
+       74,
+       46,
+       103
+      ],
+      "als": [
+       "niet",
+       "sneeuw_buiten"
+      ]
+     }
+    ],
+    "dingen": [
      {
       "id": "sneeuwplek",
       "als": [
@@ -569,7 +610,7 @@
       ],
       "atlas": "dal3",
       "x": 0,
-      "z": 48,
+      "z": 72,
       "d": 1,
       "beeld": [
        "sneeuwkast"
@@ -594,7 +635,7 @@
       ],
       "atlas": "dal3",
       "x": 6,
-      "z": 48,
+      "z": 72,
       "y": 52,
       "d": 2,
       "beeld": [
@@ -614,67 +655,40 @@
     ],
     "grapjes": [
      {
-      "id": "oven",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "ding": "oven",
-      "vlak": [
-       62,
-       100,
-       88,
-       50
-      ],
-      "geluid": "kristal",
-      "zin": "Kijk! Een pegel aan mijn neus. Die had ik nog nooit.",
+      "id": "emmer",
+      "ding": "emmer",
+      "geluid": "plop",
+      "zin": "Drup. Ik ben half vol. Drup.",
       "doet": [
-       {
-        "beeld": "oven_kijkt",
-        "ms": 900
-       },
        {
         "schud": 1
        },
        {
-        "beeld": "oven_kijkt",
-        "ms": 700
+        "geluid": "plop"
        },
        {
-        "beeld": "oven_pegel",
-        "ms": 100
+        "wacht": 300
+       },
+       {
+        "hop": 2
        }
       ],
-      "derde_zin": "Koud! Dat ken ik niet. Nog een keer.",
+      "derde_zin": "Drup. Nu ben ik vol. Wie drinkt er mee?",
       "derde": [
        {
-        "beeld": "oven_kijkt",
-        "ms": 400
+        "hop": 3
        },
        {
-        "geluid": "slurp"
+        "geluid": "plop"
        },
        {
-        "beeld": "oven_likt",
-        "ms": 700
+        "schud": 2
        },
        {
-        "geluid": "oei"
+        "wacht": 300
        },
        {
-        "schud": 3
-       },
-       {
-        "beeld": "oven_kijkt",
-        "ms": 600
-       },
-       {
-        "beeld": "oven_likt",
-        "ms": 500
-       },
-       {
-        "beeld": "oven_pegel",
-        "ms": 100
+        "hop": 2
        }
       ]
      },
@@ -730,116 +744,25 @@
      }
     ]
    },
-   "haven": {
-    "dingen": [
+   "zolder_helling": {
+    "alleen": [
      {
-      "id": "kussen",
+      "id": "kist",
       "als": [
        "niet",
-       "sleep_klaar"
-      ],
-      "atlas": "afl3",
-      "x": 95,
-      "z": 66,
-      "d": -14,
-      "beeld": [
-       "kussen"
-      ],
-      "vlak": [
-       150,
-       231,
-       84,
-       49
-      ]
-     },
-     {
-      "id": "ruimsneeuw",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 21,
-      "z": 49,
-      "y": -7,
-      "d": 0.5,
-      "beeld": [
-       "ruimsneeuw#0",
-       "ruimsneeuw#1",
-       "ruimsneeuw#2",
-       "ruimsneeuw#3"
-      ],
-      "ms": 520,
-      "lus": true,
-      "vlak": [
-       12,
-       165,
-       58,
-       34
+       [
+        "en",
+        "sneeuw_buiten",
+        [
+         "dal",
+         "sneeuw",
+         "kist"
+        ]
+       ]
       ]
      }
     ],
-    "staan": {
-     "kussen": [
-      95,
-      66,
-      3
-     ]
-    },
-    "grapjes": [
-     {
-      "id": "ruimsneeuw",
-      "ding": "ruimsneeuw",
-      "geluid": "plof",
-      "zin": "Er ligt sneeuw in mijn buik. Dat kietelt.",
-      "doet": [
-       {
-        "schud": 2
-       },
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "wacht": 300
-       },
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "schud": 1
-       }
-      ],
-      "vlak": [
-       12,
-       165,
-       58,
-       34
-      ]
-     }
-    ]
-   },
-   "kermis": {
     "dingen": [
-     {
-      "id": "feestlampjes",
-      "atlas": "afl3",
-      "x": 21,
-      "z": 63,
-      "d": 60,
-      "beeld": [
-       "feestlampjes3#0",
-       "feestlampjes3#1"
-      ],
-      "ms": 520,
-      "lus": true,
-      "avond": "feestlampjes3#0@avond",
-      "vlak": [
-       21,
-       90,
-       249,
-       144
-      ]
-     },
      {
       "id": "sneeuwplek",
       "als": [
@@ -848,21 +771,21 @@
        [
         "dal",
         "sneeuw",
-        "tent"
+        "kist"
        ]
       ],
       "atlas": "dal3",
-      "x": 22,
-      "z": -12,
-      "d": 0.5,
+      "x": 86.5,
+      "z": 21.5,
+      "d": 10,
       "beeld": [
-       "sneeuwtent"
+       "sneeuwkist"
       ],
       "vlak": [
-       136,
-       0,
-       134,
-       137
+       157,
+       185,
+       86,
+       98
       ]
      },
      {
@@ -873,105 +796,30 @@
        [
         "dal",
         "sneeuw",
-        "tent"
+        "kist"
        ]
       ],
       "atlas": "dal3",
-      "x": 14,
-      "z": -10,
-      "y": 50,
-      "d": 6,
+      "x": 87.5,
+      "z": 20.5,
+      "y": 42,
+      "d": 11,
       "beeld": [
-       "sneeuwwolk_tent#0",
-       "sneeuwwolk_tent#1",
-       "sneeuwwolk_tent#2"
+       "sneeuwwolk_kist#0",
+       "sneeuwwolk_kist#1",
+       "sneeuwwolk_kist#2"
       ],
       "ms": 420,
       "lus": true,
       "vlak": [
-       171,
-       3,
-       46,
-       74
+       187,
+       179,
+       34,
+       56
       ]
      }
     ],
-    "staan": {
-     "gast": [
-      75,
-      83,
-      3
-     ],
-     "gast2": [
-      74,
-      54,
-      3
-     ]
-    },
     "grapjes": [
-     {
-      "id": "tent",
-      "ding": "tentdeur",
-      "vlak": [
-       176,
-       58,
-       64,
-       92
-      ],
-      "geluid": "trommel",
-      "zin": "Hier komt de sterke reus! Met een sjaal om.",
-      "doet": [
-       {
-        "beeld": "tentdeur#1",
-        "ms": 700
-       },
-       {
-        "beeld": "tentdeur#2",
-        "ms": 500
-       },
-       {
-        "beeld": "tentdeur#3",
-        "ms": 800
-       },
-       {
-        "geluid": "piep"
-       },
-       {
-        "beeld": "tentdeur#4",
-        "ms": 700
-       },
-       {
-        "geluid": "toeter"
-       },
-       {
-        "beeld": "tentdeur#5",
-        "ms": 600
-       },
-       {
-        "beeld": "tentdeur#6",
-        "ms": 260
-       },
-       {
-        "beeld": "tentdeur#5",
-        "ms": 500
-       },
-       {
-        "deeltjes": "ster"
-       },
-       {
-        "beeld": "tentdeur#7",
-        "ms": 900
-       },
-       {
-        "beeld": "tentdeur#1",
-        "ms": 200
-       },
-       {
-        "beeld": "tentdeur#0",
-        "ms": 100
-       }
-      ]
-     },
      {
       "id": "sneeuwplek",
       "ding": "sneeuwplek",
@@ -1024,592 +872,24 @@
      }
     ]
    },
-   "markt": {
-    "weg": [
-     "bij_put",
-     "stoep_bakker"
-    ],
-    "dingen": [
-     {
-      "id": "lapje_markt",
-      "atlas": "dal3",
-      "x": 0,
-      "z": 0,
-      "ver": true,
-      "beeld": [
-       "lapje_markt"
-      ],
-      "avond": "lapje_markt@avond"
-     },
-     {
-      "id": "kleden",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 65,
-      "z": 91,
-      "ver": true,
-      "beeld": [
-       "kleden"
-      ],
-      "vlak": [
-       53,
-       242,
-       92,
-       49
-      ]
-     },
-     {
-      "id": "kleed_blauw",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 78,
-      "z": 62,
-      "ver": true,
-      "beeld": [
-       "kleed_blauw"
-      ],
-      "vlak": [
-       147,
-       231,
-       72,
-       39
-      ]
-     },
-     {
-      "id": "schemerlamp",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 45,
-      "z": 79,
-      "beeld": [
-       "schemerlamp"
-      ],
-      "avond": "schemerlamp@avond",
-      "vlak": [
-       65,
-       180,
-       34,
-       63
-      ]
-     },
-     {
-      "id": "leunstoel",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 64,
-      "z": 91,
-      "d": -8,
-      "beeld": [
-       "leunstoel"
-      ],
-      "vlak": [
-       61,
-       203,
-       68,
-       75
-      ]
-     },
-     {
-      "id": "leunstoel_voor",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 64,
-      "z": 91,
-      "d": 8,
-      "beeld": [
-       "leunstoel_voor"
-      ],
-      "vlak": [
-       63,
-       251,
-       78,
-       40
-      ]
-     },
-     {
-      "id": "kampvuur",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 93,
-      "z": 67,
-      "beeld": [
-       "kampvuur#0",
-       "kampvuur#1",
-       "kampvuur#2"
-      ],
-      "ms": 190,
-      "lus": true,
-      "avond": "kampvuur#0@avond",
-      "vlak": [
-       173,
-       208,
-       72,
-       79
-      ],
-      "blok": [
-       85,
-       57,
-       104,
-       76
-      ]
-     },
-     {
-      "id": "sorteerkast",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 52,
-      "z": 4,
-      "y": 1.5,
-      "beeld": [
-       "sorteerkast"
-      ],
-      "vlak": [
-       221,
-       117,
-       48,
-       67
-      ]
-     },
-     {
-      "id": "deursneeuw",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 7,
-      "z": 30,
-      "beeld": [
-       "deursneeuw#0",
-       "deursneeuw#1"
-      ],
-      "ms": 300,
-      "lus": true,
-      "vlak": [
-       74,
-       133,
-       58,
-       33
-      ]
-     },
-     {
-      "id": "sneeuwkudde",
-      "als": "rijm_goed",
-      "atlas": "afl3",
-      "x": 0,
-      "z": 0,
-      "d": 400,
-      "beeld": [
-       "leeg"
-      ],
-      "vlak": [
-       150,
-       112,
-       0,
-       0
-      ]
-     },
-     {
-      "id": "sneeuwdier",
-      "als": "bord_gekozen",
-      "atlas": "dal3",
-      "x": 93,
-      "z": 67,
-      "beeld": [
-       "lijf_{dier.2#}"
-      ],
-      "vlak": [
-       171,
-       222,
-       70,
-       70
-      ],
-      "blok": [
-       85,
-       58,
-       105,
-       77
-      ]
-     },
-     {
-      "id": "sneeuwdier_kop",
-      "als": "bord_gekozen",
-      "atlas": "dal3",
-      "x": 93,
-      "z": 67,
-      "d": 0.2,
-      "beeld": [
-       "kop_{dier.1#}"
-      ],
-      "vlak": [
-       161,
-       158,
-       66,
-       84
-      ]
-     },
-     {
-      "id": "sneeuwdier_hoed",
-      "als": "bord_gekozen",
-      "atlas": "dal3",
-      "x": 93,
-      "z": 67,
-      "d": 0.4,
-      "beeld": [
-       "hoed_{dier.3#}"
-      ],
-      "vlak": [
-       183,
-       179,
-       38,
-       40
-      ]
-     },
-     {
-      "id": "sneeuwdier_buik",
-      "als": "bord_gekozen",
-      "atlas": "dal3",
-      "x": 93,
-      "z": 67,
-      "d": 0.3,
-      "beeld": [
-       "buik_{buik#}"
-      ],
-      "vlak": [
-       207,
-       257,
-       10,
-       9
-      ]
-     }
-    ],
-    "staan": {
-     "vuur": [
-      109,
-      63,
-      3
-     ]
-    },
-    "uitgangen": [
-     {
-      "id": "vijver",
-      "naar": "vijver",
-      "vlak": [
-       234,
-       246,
-       36,
-       56
-      ],
-      "loop": [
-       104,
-       46
-      ],
-      "richting": "rechts"
-     }
-    ],
-    "grapjes": [
-     {
-      "id": "leunstoel",
-      "ding": "leunstoel",
-      "geluid": "poef",
-      "zin": "Zucht. Ik ben moe van het zitten.",
-      "doet": [
-       {
-        "schud": 1
-       },
-       {
-        "beeld": "leunstoel_puf",
-        "ms": 700
-       },
-       {
-        "deeltjes": "stof"
-       },
-       {
-        "beeld": "leunstoel",
-        "ms": 100
-       }
-      ],
-      "vlak": [
-       61,
-       203,
-       68,
-       75
-      ]
-     },
-     {
-      "id": "sorteerkast",
-      "ding": "sorteerkast",
-      "geluid": "papier",
-      "zin": "Hatsjoe! Alles door elkaar.",
-      "doet": [
-       {
-        "beeld": "sorteerkast#1",
-        "ms": 300
-       },
-       {
-        "beeld": "sorteerkast#2",
-        "ms": 300
-       },
-       {
-        "geluid": "nies"
-       },
-       {
-        "beeld": "sorteerkast#1",
-        "ms": 260
-       },
-       {
-        "beeld": "sorteerkast",
-        "ms": 100
-       }
-      ],
-      "derde": [
-       {
-        "beeld": "sorteerkast#2",
-        "ms": 500
-       },
-       {
-        "geluid": "nies"
-       },
-       {
-        "schud": 2
-       },
-       {
-        "deeltjes": "stof"
-       },
-       {
-        "beeld": "sorteerkast#1",
-        "ms": 300
-       },
-       {
-        "beeld": "sorteerkast",
-        "ms": 100
-       }
-      ],
-      "derde_zin": "Ik weet het weer: alles is voor jou!",
-      "vlak": [
-       221,
-       117,
-       48,
-       67
-      ]
-     },
-     {
-      "id": "sneeuwdier",
-      "ding": "sneeuwdier_kop",
-      "geluid": "tinkel",
-      "zin": "Ik sta heel stil. Dat kan ik goed.",
-      "doet": [
-       {
-        "wacht": 500
-       },
-       {
-        "beeld": "kop_{dier.1#}_knipoog",
-        "ms": 420
-       },
-       {
-        "beeld": "kop_{dier.1#}",
-        "ms": 200
-       },
-       {
-        "deeltjes": "sneeuw"
-       }
-      ],
-      "vlak": [
-       161,
-       158,
-       66,
-       84
-      ]
-     }
-    ]
-   },
-   "molen": {
-    "dingen": [
-     {
-      "id": "mutsbord",
-      "atlas": "dal3",
-      "x": 99,
-      "z": 57,
-      "beeld": [
-       "mutsbord_hoed"
-      ],
-      "vlak": [
-       192,
-       206,
-       56,
-       65
-      ],
-      "blok": [
-       96,
-       48,
-       104,
-       68
-      ]
-     },
-     {
-      "id": "mussen_bord",
-      "atlas": "afl3",
-      "x": 99,
-      "z": 57,
-      "d": 1,
-      "beeld": [
-       "leeg"
-      ],
-      "vlak": [
-       219,
-       266,
-       0,
-       0
-      ]
-     },
-     {
-      "id": "mussen_wiek",
-      "atlas": "afl3",
-      "x": 58.5,
-      "z": 70,
-      "d": 9,
-      "beeld": [
-       "leeg"
-      ],
-      "vlak": [
-       112,
-       239,
-       0,
-       0
-      ]
-     },
-     {
-      "id": "mussen_steen",
-      "atlas": "afl3",
-      "x": 75,
-      "z": 125.5,
-      "d": 1,
-      "beeld": [
-       "leeg"
-      ],
-      "vlak": [
-       34,
-       311,
-       0,
-       0
-      ]
-     }
-    ],
-    "staan": {
-     "gast": [
-      95,
-      82.5,
-      3
-     ]
-    }
-   },
-   "post": {
-    "weg": [
-     "vast_8"
-    ],
-    "dingen": [
-     {
-      "id": "lapje_post",
-      "atlas": "afl3",
-      "x": 0,
-      "z": 0,
-      "ver": true,
-      "beeld": [
-       "lapje_post"
-      ],
-      "avond": "lapje_post@avond"
-     },
-     {
-      "id": "helling",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 0,
-      "z": 0,
-      "d": 61,
-      "beeld": [
-       "helling"
-      ],
-      "vlak": [
-       0,
-       53,
-       149,
-       169
-      ]
-     },
-     {
-      "id": "slee_trap",
-      "atlas": "afl3",
-      "x": 0,
-      "z": 0,
-      "d": 240,
-      "beeld": [
-       "leeg"
-      ],
-      "vlak": [
-       118,
-       140,
-       0,
-       0
-      ]
-     }
-    ],
-    "grapjes": [
-     {
-      "id": "helling",
-      "ding": "helling",
-      "geluid": "zoef",
-      "zin": "Glad! Hier bleef geen trede over.",
-      "doet": [
-       {
-        "schud": 1
-       },
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "beeld": "helling_spoor",
-        "ms": 900
-       },
-       {
-        "beeld": "helling",
-        "ms": 100
-       }
-      ],
-      "vlak": [
-       0,
-       53,
-       149,
-       169
-      ]
-     }
-    ]
-   },
    "ruine": {
+    "weg": [
+     "vast_6",
+     "bij_het_bord",
+     "deur"
+    ],
     "dingen": [
+     {
+      "id": "lapje_ruine",
+      "atlas": "dal3",
+      "x": 0,
+      "z": 0,
+      "ver": true,
+      "beeld": [
+       "lapje_ruine"
+      ],
+      "avond": "lapje_ruine@avond"
+     },
      {
       "id": "stapel",
       "atlas": "afl3",
@@ -1623,6 +903,10 @@
        144,
        92,
        170
+      ],
+      "als": [
+       "niet",
+       "weg_vrij"
       ]
      },
      {
@@ -1658,29 +942,217 @@
       ]
      },
      {
-      "id": "draaknaam",
-      "als": "slot_klaar",
+      "id": "mutsbord",
+      "atlas": "dal3",
+      "x": 75,
+      "z": 115,
+      "beeld": [
+       "mutsbord_hoed"
+      ],
+      "vlak": [
+       28,
+       240,
+       56,
+       65
+      ],
+      "blok": [
+       72,
+       106,
+       80,
+       126
+      ]
+     },
+     {
+      "id": "mussen_bord",
       "atlas": "afl3",
-      "x": 71,
-      "z": 18,
-      "y": 45,
+      "x": 75,
+      "z": 115,
+      "d": 1,
+      "beeld": [
+       "leeg"
+      ],
+      "vlak": [
+       55,
+       300,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "mussen_rek",
+      "atlas": "afl3",
+      "x": 22,
+      "z": 70,
+      "y": 14,
+      "d": 40,
+      "beeld": [
+       "leeg"
+      ],
+      "vlak": [
+       39,
+       174,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "mussen_harnas",
+      "atlas": "afl3",
+      "x": 139.5,
+      "z": 89,
+      "y": 3,
+      "d": 8,
+      "beeld": [
+       "leeg"
+      ],
+      "vlak": [
+       236,
+       333,
+       0,
+       0
+      ]
+     },
+     {
+      "id": "rode_draad_grond",
+      "atlas": "afl3",
+      "x": 40,
+      "z": 40,
       "ver": true,
       "beeld": [
-       "draaknaam#0",
-       "draaknaam#1",
-       "draaknaam#2"
+       "draad_grond"
       ],
-      "ms": 420,
-      "lus": true,
       "vlak": [
-       233,
-       98,
-       17,
-       18
+       127,
+       226,
+       60,
+       134
+      ]
+     },
+     {
+      "id": "rode_draad",
+      "atlas": "afl3",
+      "x": 40,
+      "z": 40,
+      "d": 40,
+      "beeld": [
+       "draad"
+      ],
+      "vlak": [
+       0,
+       99,
+       171,
+       42
+      ]
+     },
+     {
+      "id": "deur",
+      "plaat": "deur#0",
+      "x": 67,
+      "z": 41,
+      "y": 0,
+      "beeld": [
+       "deur#0"
       ]
      }
     ],
+    "staan": {
+     "speler": [
+      84,
+      99.5,
+      0
+     ],
+     "maatje": [
+      116.75,
+      99.25,
+      3
+     ]
+    },
+    "uitgangen": [
+     {
+      "id": "markt",
+      "naar": "markt_kamer",
+      "vlak": [
+       104,
+       324,
+       70,
+       36
+      ],
+      "loop": [
+       118,
+       116.5
+      ],
+      "richting": "voor"
+     },
+     {
+      "id": "toren",
+      "naar": "drakentoren",
+      "vlak": [
+       168,
+       164,
+       40,
+       64
+      ],
+      "loop": [
+       72,
+       49
+      ],
+      "richting": "deur"
+     }
+    ],
     "grapjes": [
+     {
+      "id": "rode_draad",
+      "ding": "rode_draad",
+      "vlak": [
+       120,
+       92,
+       42,
+       36
+      ],
+      "geluid": "touw",
+      "zin": "Kriebel! Er trekt iemand aan mij.",
+      "doet": [
+       {
+        "beeld": "draad#1",
+        "ms": 160
+       },
+       {
+        "beeld": "draad#2",
+        "ms": 160
+       },
+       {
+        "beeld": "draad#1",
+        "ms": 160
+       },
+       {
+        "beeld": "draad",
+        "ms": 300
+       }
+      ],
+      "derde_zin": "Mee! Mee!",
+      "derde": [
+       {
+        "beeld": "draad#1",
+        "ms": 200
+       },
+       {
+        "beeld": "draad#2",
+        "ms": 200
+       },
+       {
+        "beeld": "draad#1",
+        "ms": 200
+       },
+       {
+        "beeld": "draad#2",
+        "ms": 200
+       },
+       {
+        "beeld": "draad",
+        "ms": 500
+       }
+      ]
+     },
      {
       "id": "stapel",
       "ding": "stapel",
@@ -1794,16 +1266,27 @@
       ]
      },
      {
+      "id": "deur_kier",
+      "atlas": "afl3",
+      "x": 40,
+      "z": 60,
+      "ver": true,
+      "beeld": [
+       "deur_kier"
+      ],
+      "avond": "deur_kier@avond"
+     },
+     {
       "id": "pop2",
       "atlas": "afl3",
-      "x": 52,
-      "z": 83,
+      "x": 49,
+      "z": 87,
       "beeld": [
        "pop2#0"
       ],
       "vlak": [
-       54,
-       186,
+       40,
+       187,
        44,
        53
       ]
@@ -1872,8 +1355,8 @@
     ],
     "staan": {
      "gast": [
-      90,
-      74,
+      88.5,
+      75.5,
       3
      ],
      "deur": [
@@ -1882,12 +1365,68 @@
       3
      ],
      "gast2": [
-      112,
-      58,
+      109,
+      61,
       3
      ]
     },
+    "uitgangen": [
+     {
+      "id": "rodedeur",
+      "naar": "vlokken",
+      "vlak": [
+       84,
+       154,
+       26,
+       50
+      ],
+      "loop": [
+       62,
+       75
+      ],
+      "richting": "deur"
+     }
+    ],
     "grapjes": [
+     {
+      "id": "raam",
+      "ding": "raam",
+      "geluid": "piep",
+      "doet": [
+       {
+        "beeld": "raam#1",
+        "ms": 500
+       },
+       {
+        "beeld": "raam#2",
+        "ms": 450
+       },
+       {
+        "beeld": "raam#3",
+        "ms": 450
+       },
+       {
+        "beeld": "raam#4",
+        "ms": 900
+       },
+       {
+        "beeld": "raam#5",
+        "ms": 300
+       },
+       {
+        "beeld": "raam#4",
+        "ms": 700
+       },
+       {
+        "beeld": "raam#1",
+        "ms": 300
+       },
+       {
+        "beeld": "raam#0",
+        "ms": 100
+       }
+      ]
+     },
      {
       "id": "pop2",
       "ding": "pop2",
@@ -1933,8 +1472,8 @@
        }
       ],
       "vlak": [
-       54,
-       186,
+       40,
+       187,
        44,
        53
       ]
@@ -2019,111 +1558,11 @@
      }
     ]
    },
-   "station": {
-    "dingen": [
-     {
-      "id": "wachtkamer",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 12,
-      "z": 40,
-      "ver": true,
-      "beeld": [
-       "wachtkamer#0",
-       "wachtkamer#1",
-       "wachtkamer#2"
-      ],
-      "ms": 360,
-      "lus": true,
-      "vlak": [
-       66,
-       106,
-       42,
-       55
-      ]
-     },
-     {
-      "id": "bank",
-      "als": [
-       "en",
-       [
-        "dal",
-        "baan",
-        "sjouwer"
-       ],
-       [
-        "niet",
-        "sneeuw_buiten"
-       ]
-      ],
-      "atlas": "afl3",
-      "x": 61,
-      "z": 42,
-      "beeld": [
-       "bank"
-      ],
-      "vlak": [
-       146,
-       156,
-       56,
-       57
-      ]
-     },
-     {
-      "id": "kaart",
-      "atlas": "afl3",
-      "x": 98,
-      "z": 47,
-      "d": 0.5,
-      "beeld": [
-       "kaart"
-      ],
-      "vlak": [
-       231,
-       201,
-       20,
-       23
-      ]
-     }
-    ],
-    "grapjes": [
-     {
-      "id": "bank",
-      "ding": "bank",
-      "geluid": "piep",
-      "zin": "Hoera, frisse lucht! Ga maar zitten.",
-      "doet": [
-       {
-        "schud": 1
-       },
-       {
-        "beeld": "bank#1",
-        "ms": 700
-       },
-       {
-        "geluid": "piep"
-       },
-       {
-        "beeld": "bank",
-        "ms": 100
-       }
-      ],
-      "vlak": [
-       146,
-       156,
-       56,
-       57
-      ]
-     }
-    ]
-   },
    "wagon": {
     "dingen": [
      {
       "id": "kuil",
+      "als": "slot_klaar",
       "atlas": "afl3",
       "x": 130,
       "z": 75,
@@ -2227,10 +1666,10 @@
        "bed_uit"
       ],
       "vlak": [
-       38,
-       144,
-       98,
-       85
+       36,
+       148,
+       104,
+       81
       ]
      },
      {
@@ -2251,6 +1690,23 @@
        58,
        58
       ]
+     }
+    ],
+    "uitgangen": [
+     {
+      "id": "markt",
+      "naar": "markt_kamer",
+      "vlak": [
+       0,
+       156,
+       46,
+       62
+      ],
+      "loop": [
+       34,
+       82
+      ],
+      "richting": "links"
      }
     ],
     "grapjes": [
@@ -2304,297 +1760,17 @@
       ]
      }
     ]
-   },
-   "zolder": {
-    "dingen": [
-     {
-      "id": "logeerbed",
-      "als": [
-       "niet",
-       "sneeuw_buiten"
-      ],
-      "atlas": "afl3",
-      "x": 109,
-      "z": 41,
-      "d": -6,
-      "beeld": [
-       "logeerbed3"
-      ],
-      "vlak": [
-       193,
-       293,
-       77,
-       58
-      ],
-      "blok": [
-       97,
-       27,
-       122,
-       56
-      ]
-     },
-     {
-      "id": "rode_draad",
-      "atlas": "afl3",
-      "x": 54,
-      "z": 0,
-      "d": 30,
-      "beeld": [
-       "rode_draad"
-      ],
-      "vlak": [
-       192,
-       184,
-       34,
-       104
-      ]
-     },
-     {
-      "id": "sneeuwplek",
-      "als": [
-       "en",
-       "sneeuw_buiten",
-       [
-        "dal",
-        "sneeuw",
-        "kist"
-       ]
-      ],
-      "atlas": "dal3",
-      "x": 55,
-      "z": 12,
-      "d": 1,
-      "beeld": [
-       "sneeuwkist"
-      ],
-      "vlak": [
-       139,
-       162,
-       86,
-       98
-      ]
-     },
-     {
-      "id": "sneeuwwolk",
-      "als": [
-       "en",
-       "sneeuw_buiten",
-       [
-        "dal",
-        "sneeuw",
-        "kist"
-       ]
-      ],
-      "atlas": "dal3",
-      "x": 56,
-      "z": 11,
-      "y": 42,
-      "d": 2,
-      "beeld": [
-       "sneeuwwolk_kist#0",
-       "sneeuwwolk_kist#1",
-       "sneeuwwolk_kist#2"
-      ],
-      "ms": 420,
-      "lus": true,
-      "vlak": [
-       169,
-       156,
-       34,
-       56
-      ]
-     }
-    ],
-    "grapjes": [
-     {
-      "id": "spin",
-      "ding": "spin",
-      "vlak": [
-       64,
-       98,
-       42,
-       42
-      ],
-      "geluid": "touw",
-      "zin": "Ik brei een want. Met acht duimen.",
-      "doet": [
-       {
-        "beeld": "spin_want#1",
-        "ms": 260
-       },
-       {
-        "beeld": "spin_want#3",
-        "ms": 260
-       },
-       {
-        "beeld": "spin_want#1",
-        "ms": 260
-       },
-       {
-        "beeld": "spin_want#3",
-        "ms": 700
-       },
-       {
-        "beeld": "spin_want#0",
-        "ms": 100
-       }
-      ],
-      "derde_zin": "Nu nog zeven wanten. Dan ben ik klaar.",
-      "derde": [
-       {
-        "beeld": "spin_want#3",
-        "ms": 400
-       },
-       {
-        "hop": 4
-       },
-       {
-        "beeld": "spin_want#1",
-        "ms": 900
-       },
-       {
-        "beeld": "spin_want#0",
-        "ms": 100
-       }
-      ]
-     },
-     {
-      "id": "rode_draad",
-      "ding": "rode_draad",
-      "vlak": [
-       198,
-       184,
-       22,
-       76
-      ],
-      "geluid": "touw",
-      "zin": "Kriebel! Er trekt iemand aan mij.",
-      "doet": [
-       {
-        "schud": 2
-       },
-       {
-        "wacht": 400
-       },
-       {
-        "schud": 1
-       }
-      ]
-     },
-     {
-      "id": "sneeuwplek",
-      "ding": "sneeuwplek",
-      "geluid": "tinkel",
-      "zin": "Wees gegroet, vlok. En jij. En jij.",
-      "doet": [
-       {
-        "hop": 2
-       },
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "wacht": 300
-       },
-       {
-        "hop": 2
-       }
-      ],
-      "derde_zin": "Wees gegroet. Jou zag ik net ook al.",
-      "derde": [
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "hop": 2
-       },
-       {
-        "wacht": 260
-       },
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "hop": 3
-       },
-       {
-        "wacht": 260
-       },
-       {
-        "deeltjes": "sneeuw"
-       },
-       {
-        "geluid": "kristal"
-       },
-       {
-        "hop": 4
-       }
-      ]
-     }
-    ]
    }
   },
   "grapjes": {
-   "markt/kaas": {
-    "zin": "Sst! Wij zijn de gaten. Buiten is het frisser."
+   "bakkerij_winter/oven": {
+    "zin": "Warm! Zo hoort een oven te zijn.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Mijn pegel is weg. Hij smaakte naar niets."
    },
-   "markt/brievenbus": {
-    "zin": "Mmm! Een vlok. Koud, en geen brief."
-   },
-   "markt/luik": {
-    "zin": "Het is dag. Dus ik slaap! Ook met sneeuw op mijn deken."
-   },
-   "bakkerij/klok": {
-    "zin": "Koek! Koek! Sneeuwkoek!"
-   },
-   "bakkerij/oven": {
-    "zin": "Kijk! Een pegel aan mijn neus. Die had ik nog nooit.",
-    "als": [
-     "niet",
-     "sneeuw_buiten"
-    ],
-    "derde_zin": "Koud! Dat ken ik niet. Nog een keer."
-   },
-   "post/stempel": {
-    "zin": "Ik stempel een vlok. Mis. Nog een vlok. Mis.",
-    "als": [
-     "niet",
-     "sneeuw_buiten"
-    ]
-   },
-   "zolder/paard": {
-    "zin": "Hop! Vandaag ben ik een slee."
-   },
-   "zolder/spin": {
+   "zolder_helling/spin": {
     "zin": "Ik brei een want. Met acht duimen.",
     "derde_zin": "Nu nog zeven wanten. Dan ben ik klaar."
-   },
-   "molenbinnen/uil": {
-    "zin": "Dit is geen sneeuw. Dit is meel. Ik lijk maar wit."
-   },
-   "moestuin/stroman": {
-    "zin": "Ik sta altijd buiten. Nu staat iedereen bij mij.",
-    "als": [
-     "niet",
-     "sneeuw_buiten"
-    ]
-   },
-   "station/klok": {
-    "zin": "Zo! Nu is het weer vier uur. En koud."
-   },
-   "station/schaap": {
-    "zin": "Kijk, ik ben een wolk! Een wolk vol sneeuw."
-   },
-   "station/koffers": {
-    "zin": "Sst! Er is niemand thuis.",
-    "derde_zin": "Het sneeuwt in ons. Niet verder zeggen."
-   },
-   "holleboom/mat": {
-    "zin": "Voeten vegen! Er zit sneeuw aan. Van binnen.",
-    "als": [
-     "niet",
-     "sneeuw_buiten"
-    ]
    },
    "sneeuwtop/wak": {
     "zin": "Hé! Ik lig in mijn sok! Hij is nog warm."
@@ -2621,17 +1797,17 @@
     "zin": "Vandaag glijden wij. Ja ja!",
     "derde_zin": "Vandaag vallen wij ook. Maar zacht."
    },
-   "kermis/sneeuwplek": {
+   "bakkerij_winter/sneeuwplek": {
     "zin": "Wees gegroet, vlok. En jij. En jij.",
     "derde_zin": "Wees gegroet. Jou zag ik net ook al."
    },
-   "bakkerij/sneeuwplek": {
+   "zolder_helling/sneeuwplek": {
     "zin": "Wees gegroet, vlok. En jij. En jij.",
     "derde_zin": "Wees gegroet. Jou zag ik net ook al."
    },
-   "zolder/sneeuwplek": {
-    "zin": "Wees gegroet, vlok. En jij. En jij.",
-    "derde_zin": "Wees gegroet. Jou zag ik net ook al."
+   "ruine/draak": {
+    "zin": "Snurk. Nog vijf nachtjes. Snurk.",
+    "uit": null
    },
    "ruine/stapel": {
     "zin": "Niet ademen, graag. Wij staan net."
@@ -2639,26 +1815,121 @@
    "ruine/doeklijn": {
     "zin": "Klop maar. Ik ben nu een deur."
    },
-   "post/helling": {
-    "zin": "Glad! Hier bleef geen trede over."
-   },
-   "zolder/rode_draad": {
-    "zin": "Kriebel! Er trekt iemand aan mij."
-   },
-   "markt/leunstoel": {
-    "zin": "Zucht. Ik ben moe van het zitten."
-   },
-   "markt/sorteerkast": {
-    "zin": "Hatsjoe! Alles door elkaar."
-   },
-   "markt/sneeuwdier": {
+   "markt_kamer/sneeuwdier": {
     "zin": "Ik sta heel stil. Dat kan ik goed."
    },
-   "haven/ruimsneeuw": {
-    "zin": "Er ligt sneeuw in mijn buik. Dat kietelt."
+   "kas/sla": {
+    "zin": "Mijn hoed is weg. Ik ben weer groen.",
+    "als": "sneeuw_buiten",
+    "uit": "mutsen_uit",
+    "derde_zin": "Hatsjoe! Nu ben ik wel wakker."
    },
-   "station/bank": {
-    "zin": "Hoera, frisse lucht! Ga maar zitten."
+   "kas/gieter": {
+    "zin": "Ik ben weer los. Drup, drup.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Mijn neus is weg. Hij is nu een plas."
+   },
+   "kas/ton": {
+    "zin": "Klop, klop! Ik ben weer open.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Zacht kloppen! Hier slaapt een vis."
+   },
+   "kas/achterdeur": {
+    "zin": "Ik klem. Er ligt te veel sneeuw voor mij.",
+    "als": "sneeuw_buiten"
+   },
+   "kas/stroman": {
+    "zin": "Ik sta altijd buiten. Nu heb ik een witte hoed.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Zag je mijn hoed al? Hij is van sneeuw."
+   },
+   "kas/potten": {
+    "zin": "Onze muts is een plas. Wij lekken.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Boe! Ik ben maar een slak."
+   },
+   "markt_kamer/bank": {
+    "zin": "Nu ben ik een sneeuwbank. Echt waar.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Boing! Hé, daar is die sok."
+   },
+   "markt_kamer/kleed": {
+    "zin": "Glij maar! Ik ben nu van ijs.",
+    "als": "sneeuw_buiten"
+   },
+   "markt_kamer/bakdeur": {
+    "zin": "Ik sta open. Ruik je dat? Brood!",
+    "als": "sneeuw_buiten",
+    "derde_zin": "De sneeuw is eruit. Ik heb weer trek in brood."
+   },
+   "markt_kamer/tent": {
+    "zin": "Wees gegroet, vlok. En jij. En jij.",
+    "als": [
+     "en",
+     "sneeuw_buiten",
+     [
+      "dal",
+      "sneeuw",
+      "tent"
+     ]
+    ],
+    "derde_zin": "Wees gegroet. Jou zag ik net ook al."
+   },
+   "bakkerij_winter/klok": {
+    "zin": "Koek! Koek! Druppelkoek!",
+    "als": "sneeuw_buiten"
+   },
+   "bakkerij_winter/sneeuwveld": {
+    "zin": "Spring maar. Ik spat zo graag.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Kijk! Een plas met jouw oren."
+   },
+   "bakkerij_winter/stokbrood": {
+    "zin": "Wij zijn nat. Nu glijden wij nog beter.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Joehoe! Ik ga alvast."
+   },
+   "bakkerij_winter/toonbank": {
+    "zin": "Vers van vandaag. En een beetje nat.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Alles van ijs is nu soep. Lepel erbij?"
+   },
+   "bakkerij_winter/taart": {
+    "zin": "Ik ben geen taart, hoor!",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Mijn muts is weg. Hij liep van mijn hoofd."
+   },
+   "bakkerij_winter/raam": {
+    "zin": "Nu ligt het buiten. Zo hoort het.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Kijk, ik teken een bloem van ijs."
+   },
+   "bakkerij_winter/kuil": {
+    "zin": "Geef mij de plas maar. Ik drink alles op.",
+    "als": "sneeuw_buiten"
+   },
+   "zolder_helling/paard": {
+    "zin": "Hop! Nu ben ik een boot.",
+    "als": "sneeuw_buiten"
+   },
+   "zolder_helling/kist": {
+    "zin": "Ik ben weer uit de sneeuw. Mijn sokken zijn nat.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Boe! Ik ben maar een sok."
+   },
+   "zolder_helling/spiegel": {
+    "zin": "Ik zie jou. Met een drup op je neus.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Vang! O nee. Ik ben van glas."
+   },
+   "zolder_helling/paspop": {
+    "zin": "Ik was van sneeuw. Nu ben ik nat.",
+    "als": "sneeuw_buiten",
+    "derde_zin": "Lekker koel. Ik had het zo warm."
+   },
+   "zolder_helling/helling": {
+    "zin": "Glad! Maar nu ben ik weer een vloer.",
+    "als": "sneeuw_buiten"
    },
    "wagon/theepot": {
     "zin": "Fluit! Ik ben klaar. Alweer."
@@ -2679,10 +1950,10 @@
   {
    "id": "doek",
    "uit": [
-    "haven",
-    "moestuin",
-    "bakkerij",
-    "molenbinnen"
+    "markt_kamer",
+    "kas",
+    "bakkerij_winter",
+    "zolder_helling"
    ]
   },
   {
@@ -2857,26 +2128,6 @@
     null
    ]
   ],
-  "bij_flap": [
-   [
-    "dier",
-    "slot_klaar"
-   ],
-   [
-    "post",
-    null
-   ]
-  ],
-  "bij_molenaar": [
-   [
-    "mus",
-    "mus_gelezen"
-   ],
-   [
-    "meel",
-    null
-   ]
-  ],
   "bij_wolle": [
    [
     "slee",
@@ -3043,24 +2294,8 @@
  ],
  "wonen": [
   {
-   "figuur": "flap",
-   "plek": "wagon",
-   "staplek": "gast",
-   "gesprek": "begin",
-   "als": [
-    "niet",
-    "begin_klaar"
-   ]
-  },
-  {
-   "figuur": "flap",
-   "plek": "post",
-   "staplek": "gast",
-   "gesprek": "flap"
-  },
-  {
    "figuur": "wasbeer",
-   "plek": "wagon",
+   "plek": "kas",
    "staplek": "gast2",
    "gesprek": "begin",
    "als": [
@@ -3083,43 +2318,17 @@
    ]
   },
   {
-   "figuur": "wasbeer",
-   "plek": "station",
-   "staplek": "gast",
-   "gesprek": "wasbeer"
-  },
-  {
-   "figuur": "olifant",
-   "plek": "station",
-   "staplek": "gast2",
-   "gesprek": "olifant"
-  },
-  {
-   "figuur": "kluit",
-   "plek": "wagon",
-   "staplek": "gast2",
-   "gesprek": "kluit",
-   "als": [
-    "of",
-    [
-     "en",
-     "begin_klaar",
-     [
-      "niet",
-      "sleep_klaar"
-     ]
-    ],
-    "slot_klaar"
-   ]
-  },
-  {
    "figuur": "knol",
    "plek": "wagon",
    "staplek": "gast",
    "gesprek": "knol",
    "als": [
     "en",
-    "begin_klaar",
+    "sleep_klaar",
+    [
+     "niet",
+     "slot_klaar"
+    ],
     [
      "dal",
      "bord2",
@@ -3129,9 +2338,10 @@
   },
   {
    "figuur": "knol",
-   "plek": "moestuin",
+   "plek": "kas",
    "staplek": "gast",
-   "gesprek": "knol"
+   "gesprek": "knol",
+   "als": "begin_klaar"
   },
   {
    "figuur": "tjilp",
@@ -3140,7 +2350,7 @@
    "gesprek": "tjilp",
    "als": [
     "en",
-    "begin_klaar",
+    "sleep_klaar",
     [
      "dal",
      "bord2",
@@ -3149,8 +2359,29 @@
    ]
   },
   {
+   "figuur": "kluit",
+   "plek": "wagon",
+   "staplek": "gast2",
+   "gesprek": "kluit",
+   "als": "slot_klaar"
+  },
+  {
+   "figuur": "kluit",
+   "plek": "bakkerij_winter",
+   "staplek": "gast2",
+   "gesprek": "kluit",
+   "als": [
+    "en",
+    "begin_klaar",
+    [
+     "niet",
+     "sneeuw_buiten"
+    ]
+   ]
+  },
+  {
    "figuur": "dons",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "staplek": "gast",
    "gesprek": "bouw",
    "als": [
@@ -3164,7 +2395,7 @@
   },
   {
    "figuur": "dons",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "staplek": "gast",
    "houding": "zit",
    "gesprek": "deuren",
@@ -3179,7 +2410,7 @@
   },
   {
    "figuur": "dons",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "staplek": "gast",
    "houding": "zit",
    "gesprek": "dons",
@@ -3190,13 +2421,13 @@
   },
   {
    "figuur": "dons",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "staplek": "gast",
    "gesprek": "dons"
   },
   {
    "figuur": "bol",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "staplek": "vuur",
    "gesprek": "bol",
    "als": [
@@ -3206,7 +2437,7 @@
   },
   {
    "figuur": "bol",
-   "plek": "bakkerij",
+   "plek": "bakkerij_winter",
    "staplek": "gast2",
    "gesprek": "bol",
    "als": [
@@ -3217,13 +2448,13 @@
   },
   {
    "figuur": "bol",
-   "plek": "bakkerij",
+   "plek": "bakkerij_winter",
    "staplek": "gast",
    "gesprek": "bol"
   },
   {
    "figuur": "dot",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "staplek": "vuur",
    "gesprek": "bouw",
    "als": [
@@ -3271,7 +2502,7 @@
   },
   {
    "figuur": "pinguin",
-   "plek": "bakkerij",
+   "plek": "bakkerij_winter",
    "staplek": "gast",
    "gesprek": "pinguin",
    "als": [
@@ -3281,18 +2512,18 @@
   },
   {
    "figuur": "pinguin",
-   "plek": "kermis",
+   "plek": "markt_kamer",
    "staplek": "gast2",
    "gesprek": "pinguin",
    "als": [
     "en",
-    "sleep_klaar",
+    "slot_klaar",
     "kies_tent"
    ]
   },
   {
    "figuur": "pinguin",
-   "plek": "bakkerij",
+   "plek": "bakkerij_winter",
    "staplek": "bij_kast",
    "gesprek": "pinguin",
    "als": [
@@ -3303,7 +2534,7 @@
   },
   {
    "figuur": "pinguin",
-   "plek": "zolder",
+   "plek": "zolder_helling",
    "staplek": "gast2",
    "gesprek": "pinguin",
    "als": [
@@ -3314,7 +2545,7 @@
   },
   {
    "figuur": "schaap",
-   "plek": "zolder",
+   "plek": "zolder_helling",
    "staplek": "gast",
    "gesprek": "schaap",
    "als": [
@@ -3343,45 +2574,19 @@
    "gesprek": "leeuw"
   },
   {
-   "figuur": "molenaar",
-   "plek": "molen",
-   "staplek": "gast",
-   "gesprek": "molenaar"
-  },
-  {
-   "figuur": "roest",
-   "plek": "haven",
-   "staplek": "gast",
-   "gesprek": "roest"
-  },
-  {
    "figuur": "dommel",
-   "plek": "haven",
-   "staplek": "kussen",
+   "plek": "markt_kamer",
+   "staplek": "bank",
    "houding": "lig",
    "gesprek": "dommel",
    "als": [
-    "niet",
-    "sleep_klaar"
+    "en",
+    "rijm_goed",
+    [
+     "niet",
+     "sleep_klaar"
+    ]
    ]
-  },
-  {
-   "figuur": "dommel",
-   "plek": "vuurtoren",
-   "staplek": "gast",
-   "gesprek": "dommel"
-  },
-  {
-   "figuur": "schildpad",
-   "plek": "kermis",
-   "staplek": "gast",
-   "gesprek": "schildpad"
-  },
-  {
-   "figuur": "beer",
-   "plek": "holleboom",
-   "staplek": "gast",
-   "gesprek": "beer"
   }
  ],
  "dracht": [
@@ -3396,8 +2601,8 @@
    "stuk": "pan"
   },
   {
-   "figuur": "molenaar",
-   "plek": "molen",
+   "figuur": "leeuw",
+   "plek": "ruine",
    "als": "mus_gelezen",
    "stuk": "mus"
   },
@@ -3418,7 +2623,7 @@
  ],
  "gesprekken": {
   "begin": {
-   "met": "flap",
+   "met": "wasbeer",
    "start": [
     {
      "als": [
@@ -3435,22 +2640,22 @@
     "wakker": {
      "zeg": [
       [
-       "a3_begin_wakker_1",
-       "flap",
-       "blij",
-       "Post, post, is er post voor jou? Nee, jammer! Wel sneeuw."
-      ],
-      [
-       "a3_komma_buiten_1",
+       "a3_begin_wakker_2",
        "komma",
        "neutraal",
-       "Ik wil naar buiten. Ik weet niet waarom."
+       "Wij liggen in een bol met sneeuw. Wie schudt er?"
       ],
       [
        "a3_begin_wakker_3",
        "wasbeer",
        "neutraal",
-       "Het sneeuwt binnen, buur. Dot las het sneeuwrijm, op de berg."
+       "Jouw wagon zat vol sneeuw. Tot het dak. Hier valt het zacht."
+      ],
+      [
+       "a3_begin_wakker_4",
+       "wasbeer",
+       "neutraal",
+       "Dot las het sneeuwrijm, boven op de berg."
       ]
      ],
      "dan": [
@@ -3473,30 +2678,46 @@
     "hub": {
      "kies": [
       {
-       "id": "wagon",
+       "id": "bed",
        "zin": [
-        "a3_begin_hub_k_wagon",
-        "Sneeuwt het ook in mijn wagon?"
+        "a3_begin_hub_k_bed",
+        "Wie droeg ons bed hierheen?"
        ],
        "eens": true,
        "zeg": [
         [
-         "a3_begin_hub_wagon_3",
+         "a3_begin_hub_bed_1",
          "wasbeer",
          "neutraal",
-         "Het sneeuwt in mijn wachtkamer. Buiten ligt niets."
+         "Ebbe droeg het bed. Ik droeg de lamp. Jij sliep door."
         ],
         [
-         "a3_begin_hub_wagon_2",
-         "wasbeer",
-         "neutraal",
-         "In {wagon} sneeuwt het niet. Eén kant is open."
-        ],
-        [
-         "a3_begin_hub_wagon_4",
+         "a3_begin_hub_bed_2",
          "komma",
          "neutraal",
-         "Dus is dit niet binnen. Slim van ons."
+         "Ik ook. Dat zeg ik er eerlijk bij."
+        ]
+       ]
+      },
+      {
+       "id": "flap",
+       "zin": [
+        "a3_begin_hub_k_flap",
+        "Waarom staat Flap daar buiten?"
+       ],
+       "eens": true,
+       "zeg": [
+        [
+         "a3_begin_wakker_1",
+         "flap",
+         "blij",
+         "Post, post, is er post voor jou? Nee, jammer! Wel sneeuw."
+        ],
+        [
+         "a3_begin_hub_flap_2",
+         "wasbeer",
+         "neutraal",
+         "Hij blijft buiten. Daar is het droog. Dat is nu zo."
         ]
        ]
       },
@@ -3511,13 +2732,13 @@
          "a3_begin_hub_berg_1",
          "wasbeer",
          "neutraal",
-         "Achter de molen ligt het oude kasteel. Daar begint de weg."
+         "Achter de markt ligt het oude kasteel. Daar begint de weg."
         ],
         [
          "a3_begin_hub_berg_2",
-         "flap",
-         "blij",
-         "Ik breng je! Nee. Ik moet sorteren. Op de stoep!"
+         "komma",
+         "neutraal",
+         "Zie je die rode draad? Die gaat ook die kant op."
         ]
        ]
       },
@@ -3534,6 +2755,36 @@
          "wasbeer",
          "neutraal",
          "Tot vier uur. Dat is nu. Tot zo dus."
+        ]
+       ],
+       "dan": [
+        [
+         "als",
+         [
+          "niet",
+          "steen_gezegd"
+         ],
+         [
+          [
+           "zet",
+           "steen_gezegd"
+          ],
+          [
+           "zeg",
+           [
+            "a3_begin_hub_dag_2",
+            "komma",
+            "neutraal",
+            "Het sneeuwt overal binnen. Kom, wij gaan naar de berg."
+           ],
+           [
+            "a3_komma_buiten_1",
+            "komma",
+            "neutraal",
+            "Ik wil naar buiten. Ik weet niet waarom."
+           ]
+          ]
+         ]
         ]
        ],
        "naar": "einde"
@@ -3655,13 +2906,13 @@
        "a3_kluit_halt_1",
        "kluit",
        "blij",
-       "Halt! Hier graaf ik. Naast jouw wagon ligt de schat. Vast."
+       "Halt! Hier graaf ik. Onder de sneeuw ligt de schat. Vast."
       ],
       [
        "a3_kluit_halt_2",
        "kluit",
        "neutraal",
-       "Ik lees: {wagon}. Onder die naam ligt de schat."
+       "Sneeuw graaft fijn. Kijk: mijn kuil is weer vierkant."
       ]
      ],
      "naar": "hub"
@@ -3806,13 +3057,13 @@
        "a3_ochtend_wakker_2",
        "wasbeer",
        "blij",
-       "Dag buur! Het is vier uur. Ik veegde het perron."
+       "Dag buur! Het is vier uur. Jouw wagon is weer leeg."
       ],
       [
        "a3_ochtend_wakker_3",
        "wasbeer",
-       "sip",
-       "Toen kwam de trein. Ik keek naar mijn bezem. Weg was hij."
+       "neutraal",
+       "Ebbe droeg je bed terug. Jij sliep weer door."
       ],
       {
        "per": "dal.sneeuw",
@@ -4070,13 +3321,13 @@
        "a3_ochtend_kom_1",
        "wasbeer",
        "neutraal",
-       "Op de markt bouwt het hele dal. Van sneeuw. Kom je?"
+       "Oma Dons en Dot bouwen op de markt. Met sneeuw. Kom je?"
       ]
      ],
      "dan": [
       [
        "ga",
-       "markt",
+       "markt_kamer",
        "speler"
       ],
       [
@@ -4301,23 +3552,23 @@
          ],
          {
           "per": "doek",
-          "haven": [
+          "markt_kamer": [
            [
-            "a3_leeuw_hub_borden_haven_1",
+            "a3_leeuw_hub_borden_markt_kamer_1",
             "leeuw",
             "denkt",
-            "Bij het laatste bord bleef hij liggen. Dat bord rook naar vis."
+            "Bij het laatste bord bleef hij liggen. Daar lag een zwarte korst."
            ]
           ],
-          "moestuin": [
+          "kas": [
            [
-            "a3_leeuw_hub_borden_moestuin_1",
+            "a3_leeuw_hub_borden_kas_1",
             "leeuw",
             "denkt",
-            "Bij het laatste bord bleef hij liggen. Dat bord rook naar soep."
+            "Bij het laatste bord bleef hij liggen. Dat bord rook naar sla."
            ]
           ],
-          "bakkerij": [
+          "bakkerij_winter": [
            [
             "a3_leeuw_hub_borden_bakkerij_1",
             "leeuw",
@@ -4325,12 +3576,12 @@
             "Bij het laatste bord bleef hij liggen. Dat bord rook naar koek."
            ]
           ],
-          "molenbinnen": [
+          "zolder_helling": [
            [
-            "a3_leeuw_hub_borden_molenbinnen_1",
+            "a3_leeuw_hub_borden_zolder_helling_1",
             "leeuw",
             "denkt",
-            "Bij het laatste bord bleef hij liggen. Op dat bord lag meel."
+            "Bij het laatste bord bleef hij liggen. Op dat bord lag wol."
            ]
           ]
          },
@@ -4422,6 +3673,16 @@
         ]
        ],
        "dan": [
+        [
+         "ga",
+         "drakentoren",
+         "speler"
+        ],
+        [
+         "loop",
+         "leeuw",
+         "gast"
+        ],
         [
          "gesprek",
          "draak",
@@ -4583,13 +3844,16 @@
        "Wacht! Ik houd mij vast. Aan deze vork."
       ]
      ],
-     "dan": [
-      [
-       "wacht",
-       300
-      ]
-     ],
-     "naar": "rolt"
+     "kies": [
+      {
+       "id": "hard",
+       "zin": [
+        "a3_leeuw_brul_k_hard",
+        "Brul maar heel hard, koning Krul!"
+       ],
+       "naar": "rolt"
+      }
+     ]
     },
     "rolt": {
      "dan": [
@@ -4748,12 +4012,6 @@
         "komma",
         "neutraal",
         "Het ijs is eraf. En ik heb de vork nog."
-       ],
-       [
-        "a3_ijs_weg",
-        "komma",
-        "blij",
-        "Daar staat het. Binnen. Onze steen duwt als een gek."
        ]
       ],
       [
@@ -4768,8 +4026,23 @@
        ],
        [
         [
+         "wacht",
+         900
+        ],
+        [
          "gesprek",
          "zussen"
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a3_ijs_weg",
+          "komma",
+          "blij",
+          "Daar staat het. Binnen. Onze steen duwt als een gek."
+         ]
         ]
        ]
       ]
@@ -4799,6 +4072,35 @@
        "komma",
        "neutraal",
        "Hij snurkt bloemen. Daar ben ik niet bang voor."
+      ],
+      [
+       "a3_draak_sst_3",
+       "leeuw",
+       "neutraal",
+       "Kom maar mee naar boven. Op je tenen."
+      ]
+     ],
+     "dan": [
+      [
+       "ga",
+       "drakentoren",
+       "speler"
+      ],
+      [
+       "loop",
+       "leeuw",
+       "gast"
+      ]
+     ],
+     "naar": "boven"
+    },
+    "boven": {
+     "zeg": [
+      [
+       "a3_draak_boven_1",
+       "komma",
+       "neutraal",
+       "Zo klein? Ik dacht: een draak is groot."
       ]
      ],
      "naar": "hub"
@@ -4819,6 +4121,7 @@
         "a3_draak_hub_k_dag",
         "Dag draak, slaap maar door!"
        ],
+       "als": "draak_gekozen",
        "sluit": true,
        "zeg": [
         [
@@ -4938,7 +4241,7 @@
       ],
       [
        "toon",
-       "ruine/draak",
+       "drakentoren/draak",
        [
         {
          "beeld": "draak_lacht#0",
@@ -4967,6 +4270,44 @@
         "neutraal",
         "{draak}. Met een hoofdletter. Die past bij hem."
        ]
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
+  "gast_leeuw": {
+   "met": "leeuw",
+   "start": [
+    {
+     "als": [
+      "niet",
+      "draak_gekozen"
+     ],
+     "naar": "vraag"
+    },
+    {
+     "naar": "sst"
+    }
+   ],
+   "knopen": {
+    "vraag": {
+     "dan": [
+      [
+       "gesprek",
+       "draak",
+       "hub"
+      ]
+     ],
+     "naar": "einde"
+    },
+    "sst": {
+     "zeg": [
+      [
+       "a3_gast_leeuw_sst_1",
+       "leeuw",
+       "neutraal",
+       "Sst. Zacht praten. Hij slaapt zo mooi."
       ]
      ],
      "naar": "einde"
@@ -5156,6 +4497,46 @@
     "hub": {
      "kies": [
       {
+       "id": "pakje",
+       "zin": [
+        "a3_dot_hub_k_pakje",
+        "Zal ik een pakje voor jou brengen?"
+       ],
+       "als": [
+        "en",
+        "slee_geleerd",
+        [
+         "niet",
+         "pakje_2"
+        ]
+       ],
+       "voorop": true,
+       "naar": "pak"
+      },
+      {
+       "id": "hut",
+       "zin": [
+        "a3_dot_hub_k_hut",
+        "Dot, wat maak jij in je hut?"
+       ],
+       "als": [
+        "en",
+        "pakjes_klaar",
+        [
+         "niet",
+         "hut_gezien"
+        ]
+       ],
+       "zeg": [
+        [
+         "a3_dot_hub_hut_1",
+         "dot",
+         "neutraal",
+         "Sneeuw. Ga maar kijken. Er hangt een briefje."
+        ]
+       ]
+      },
+      {
        "id": "rijm",
        "zin": [
         "a3_dot_hub_k_rijm",
@@ -5240,7 +4621,7 @@
           "a3_dot_hub_slee_3",
           "dot",
           "neutraal",
-          "Het dal werd {kleur}. Dat zag ik van boven. Hij past."
+          "Het dal werd {kleur}. Dat zag ik van boven. Jouw muts ook."
          ]
         ],
         [
@@ -5249,22 +4630,6 @@
         ]
        ],
        "naar": "einde"
-      },
-      {
-       "id": "pakje",
-       "zin": [
-        "a3_dot_hub_k_pakje",
-        "Zal ik een pakje voor jou brengen?"
-       ],
-       "als": [
-        "en",
-        "slee_geleerd",
-        [
-         "niet",
-         "pakje_2"
-        ]
-       ],
-       "naar": "pak"
       },
       {
        "id": "ijs",
@@ -5329,6 +4694,7 @@
        ],
        "als": [
         "en",
+        "muts_gezien",
         "weet_muts",
         [
          "niet",
@@ -5355,12 +4721,6 @@
           "dot",
           "neutraal",
           "Die? Ja. De schoorsteen klaagt nooit."
-         ],
-         [
-          "a3_dot_hub_muts_2",
-          "dot",
-          "neutraal",
-          "Ik brei een nieuwe. Voor het donker is hij af."
          ],
          [
           "a3_dot_hub_muts_3",
@@ -5680,10 +5040,25 @@
      "naar": "einde"
     },
     "klaar": {
+     "zeg": [
+      [
+       "a3_dot_klaar_1",
+       "dot",
+       "neutraal",
+       "Twee pakjes, twee keer goed. Zo hoort het."
+      ],
+      [
+       "a3_dot_klaar_2",
+       "dot",
+       "neutraal",
+       "Voor de muis heb ik een want. Als jas."
+      ]
+     ],
      "dan": [
       [
        "kleed",
-       "k_want"
+       "k_want",
+       "aan"
       ],
       [
        "geef",
@@ -5696,18 +5071,6 @@
       [
        "zeg",
        [
-        "a3_dot_klaar_1",
-        "dot",
-        "neutraal",
-        "Twee pakjes, twee keer goed. Zo hoort het."
-       ],
-       [
-        "a3_dot_klaar_2",
-        "dot",
-        "neutraal",
-        "Voor de muis heb ik een want. Als jas."
-       ],
-       [
         "a3_dot_klaar_3",
         "komma",
         "blij",
@@ -5717,13 +5080,13 @@
         "a3_dot_klaar_4",
         "dot",
         "sip",
-        "Nog één ding. Mijn zus zit vast op zolder, boven de post."
+        "Nog één ding. Mijn zus zit vast op haar zolder."
        ],
        [
         "a3_dot_klaar_5",
         "dot",
         "neutraal",
-        "Neem de slee maar. Zij durft de trap niet af."
+        "Neem de slee maar. Zij durft niet omlaag."
        ]
       ]
      ],
@@ -5848,6 +5211,463 @@
       ]
      ],
      "naar": "einde"
+    }
+   }
+  },
+  "vlok": {
+   "met": "komma",
+   "licht": true,
+   "opzij": true,
+   "zien": [
+    "haker",
+    "muurvlok"
+   ],
+   "start": [
+    {
+     "als": "vlok_gemaakt",
+     "naar": "weer"
+    },
+    {
+     "naar": "midden"
+    }
+   ],
+   "knopen": {
+    "midden": {
+     "zeg": [
+      [
+       "a3_vlok_midden_1",
+       "komma",
+       "neutraal",
+       "Eerst het midden. Wat komt daar?"
+      ]
+     ],
+     "kies": [
+      {
+       "id": "ster",
+       "zin": [
+        "a3_vlok_midden_k_ster",
+        "Haak een ster in het midden."
+       ],
+       "dan": [
+        [
+         "dal",
+         "vlok.1",
+         "ster"
+        ]
+       ],
+       "naar": "haak"
+      },
+      {
+       "id": "rond",
+       "zin": [
+        "a3_vlok_midden_k_rond",
+        "Ik wil een rondje, net als een ring."
+       ],
+       "dan": [
+        [
+         "dal",
+         "vlok.1",
+         "rond"
+        ]
+       ],
+       "naar": "haak"
+      },
+      {
+       "id": "hart",
+       "zin": [
+        "a3_vlok_midden_k_hart",
+        "Een hart, zoals op de deur."
+       ],
+       "dan": [
+        [
+         "dal",
+         "vlok.1",
+         "hart"
+        ]
+       ],
+       "naar": "haak"
+      }
+     ]
+    },
+    "haak": {
+     "dan": [
+      [
+       "toon",
+       "vlokken/haker",
+       [
+        {
+         "mee": true
+        },
+        {
+         "beeld": "haker_haakt#0",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#1",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#2",
+         "ms": 240
+        },
+        {
+         "beeld": "haker_haakt#0",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#1",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#2",
+         "ms": 420
+        },
+        {
+         "terug": true
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "haakt"
+      ],
+      [
+       "wacht",
+       1200
+      ],
+      [
+       "toon",
+       "vlokken/werkvlok",
+       [
+        {
+         "beeld": "leeg#0",
+         "ms": 10
+        },
+        {
+         "terug": true
+        },
+        {
+         "geluid": "plop"
+        },
+        {
+         "beeld": "hart_{vlok.1#}",
+         "ms": 160
+        },
+        {
+         "hop": 4
+        },
+        {
+         "wacht": 420
+        }
+       ]
+      ],
+      [
+       "zeg",
+       [
+        "a3_vlok_haak_1",
+        "komma",
+        "neutraal",
+        "Het midden is klaar. Nu nog de rand."
+       ]
+      ]
+     ],
+     "naar": "rand"
+    },
+    "rand": {
+     "kies": [
+      {
+       "id": "punt",
+       "zin": [
+        "a3_vlok_rand_k_punt",
+        "Geef mijn vlok maar zes punten."
+       ],
+       "dan": [
+        [
+         "dal",
+         "vlok.2",
+         "punt"
+        ]
+       ],
+       "naar": "klaar"
+      },
+      {
+       "id": "boog",
+       "zin": [
+        "a3_vlok_rand_k_boog",
+        "Ik kies een rand van zachte bogen."
+       ],
+       "dan": [
+        [
+         "dal",
+         "vlok.2",
+         "boog"
+        ]
+       ],
+       "naar": "klaar"
+      },
+      {
+       "id": "bol",
+       "zin": [
+        "a3_vlok_rand_k_bol",
+        "Aan elke draad een bolletje wol."
+       ],
+       "dan": [
+        [
+         "dal",
+         "vlok.2",
+         "bol"
+        ]
+       ],
+       "naar": "klaar"
+      }
+     ]
+    },
+    "klaar": {
+     "dan": [
+      [
+       "toon",
+       "vlokken/haker",
+       [
+        {
+         "mee": true
+        },
+        {
+         "beeld": "haker_haakt#0",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#1",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#2",
+         "ms": 240
+        },
+        {
+         "beeld": "haker_haakt#0",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#1",
+         "ms": 200
+        },
+        {
+         "beeld": "haker_haakt#2",
+         "ms": 420
+        },
+        {
+         "terug": true
+        }
+       ]
+      ],
+      [
+       "geluid",
+       "haakt"
+      ],
+      [
+       "wacht",
+       1200
+      ],
+      [
+       "toon",
+       "vlokken/werkvlok",
+       [
+        {
+         "geluid": "tinkel"
+        },
+        {
+         "beeld": "vlok_{vlok.1#}_{vlok.2#}",
+         "ms": 160
+        },
+        {
+         "hop": 6
+        },
+        {
+         "wacht": 500
+        }
+       ]
+      ],
+      [
+       "zeg",
+       [
+        "a3_vlok_klaar_1",
+        "komma",
+        "blij",
+        "Klaar! Met één rode steek. Zo ken ik hem terug."
+       ]
+      ],
+      [
+       "als",
+       "sneeuw_buiten",
+       [
+        [
+         "gesprek",
+         "vlok",
+         "poef"
+        ]
+       ],
+       [
+        [
+         "gesprek",
+         "vlok",
+         "hang"
+        ]
+       ]
+      ]
+     ],
+     "naar": "einde"
+    },
+    "hang": {
+     "dan": [
+      [
+       "toon",
+       "vlokken/werkvlok",
+       [
+        {
+         "schuif": [
+          24,
+          -102
+         ],
+         "ms": 900
+        },
+        {
+         "geluid": "kristal"
+        },
+        {
+         "weg": true
+        }
+       ]
+      ]
+     ],
+     "naar": "hangt"
+    },
+    "hangt": {
+     "dan": [
+      [
+       "zet",
+       "vlok_gemaakt"
+      ],
+      [
+       "toon",
+       "vlokken/muurvlok",
+       [
+        {
+         "geluid": "tinkel"
+        },
+        {
+         "deeltjes": "ster",
+         "aantal": 5
+        },
+        {
+         "wacht": 500
+        }
+       ]
+      ],
+      [
+       "zeg",
+       [
+        "a3_vlok_klaar_3",
+        "komma",
+        "neutraal",
+        "Hij wacht aan de muur. Tot de sneeuw naar buiten mag."
+       ]
+      ]
+     ],
+     "naar": "einde"
+    },
+    "poef": {
+     "dan": [
+      [
+       "toon",
+       "vlokken/werkvlok",
+       [
+        {
+         "schuif": [
+          34,
+          -112
+         ],
+         "ms": 700
+        },
+        {
+         "geluid": "poef"
+        },
+        {
+         "weg": true
+        }
+       ]
+      ]
+     ],
+     "naar": "geblazen"
+    },
+    "geblazen": {
+     "dan": [
+      [
+       "zet",
+       "vlok_gemaakt"
+      ],
+      [
+       "zet",
+       "vlok_gevallen"
+      ],
+      [
+       "toon",
+       "vlokken/raam",
+       [
+        {
+         "beeld": "raam_vlok_{vlok.1#}_{vlok.2#}",
+         "ms": 2200
+        },
+        {
+         "terug": true
+        }
+       ]
+      ],
+      [
+       "zeg",
+       [
+        "a3_vlok_wol",
+        "komma",
+        "neutraal",
+        "Hij smelt niet. Hij is van wol."
+       ]
+      ]
+     ],
+     "naar": "einde"
+    },
+    "weer": {
+     "zeg": [
+      [
+       "a3_vlok_weer_1",
+       "komma",
+       "neutraal",
+       "Jouw vlok hangt al. Daar, aan de muur."
+      ]
+     ],
+     "kies": [
+      {
+       "id": "anders",
+       "zin": [
+        "a3_vlok_weer_k_anders",
+        "Haak hem toch maar anders."
+       ],
+       "dan": [
+        [
+         "wis",
+         "vlok_gemaakt"
+        ]
+       ],
+       "naar": "midden"
+      },
+      {
+       "id": "mooi",
+       "zin": [
+        "a3_vlok_weer_k_mooi",
+        "Nee, zo is hij mooi."
+       ],
+       "sluit": true,
+       "naar": "einde"
+      }
+     ]
     }
    }
   },
@@ -6130,7 +5950,7 @@
      "dan": [
       [
        "ga",
-       "markt",
+       "markt_kamer",
        "speler"
       ],
       [
@@ -6142,6 +5962,14 @@
      "naar": "einde"
     },
     "markt": {
+     "zeg": [
+      [
+       "a3_slot_markt_3",
+       "dommel",
+       "neutraal",
+       "Binnen sneeuwt het. Dus lig ik buiten. Hier is het droog."
+      ]
+     ],
      "dan": [
       [
        "geluid",
@@ -6149,103 +5977,123 @@
       ],
       [
        "toon",
-       "markt/sneeuwkudde",
+       "markt_kamer/sneeuwkudde",
        [
         {
          "beeld": "sneeuwdeuren",
-         "ms": 300
+         "ms": 420
         },
         {
          "deeltjes": "sneeuw",
          "aantal": 24
         },
         {
+         "beeld": "kudde_leeg#0",
+         "ms": 40
+        },
+        {
          "stoet": "sneeuwschaap",
-         "aantal": 8,
+         "aantal": 14,
          "ms": 2900,
          "wegen": [
           [
            [
-            108,
-            142
+            88,
+            118
            ],
            [
-            86,
-            182
+            104,
+            150
            ],
            [
-            80,
-            224
+            128,
+            186
            ],
            [
-            86,
-            268
+            150,
+            214
            ],
            [
-            114,
-            298
+            176,
+            206
            ],
            [
-            156,
-            294
+            196,
+            176
            ],
            [
-            198,
-            244
+            188,
+            136
            ],
            [
-            202,
-            170
+            150,
+            104
            ],
            [
-            174,
-            92
+            104,
+            84
            ],
            [
-            146,
-            18
+            70,
+            56
+           ],
+           [
+            84,
+            24
+           ],
+           [
+            130,
+            8
            ]
           ],
           [
            [
-            196,
-            134
+            203,
+            118
            ],
            [
-            206,
-            176
+            188,
+            150
            ],
            [
-            200,
-            218
+            160,
+            186
            ],
            [
-            174,
-            264
-           ],
-           [
-            146,
-            298
+            132,
+            212
            ],
            [
             104,
-            292
+            206
            ],
            [
-            70,
-            232
+            82,
+            178
            ],
            [
-            78,
-            152
+            86,
+            140
            ],
            [
-            108,
+            122,
+            108
+           ],
+           [
+            168,
             84
            ],
            [
-            136,
-            18
+            204,
+            58
+           ],
+           [
+            190,
+            24
+           ],
+           [
+            146,
+            8
            ]
           ]
          ]
@@ -6285,11 +6133,69 @@
       ],
       [
        "wacht",
-       1400
+       900
+      ],
+      [
+       "als",
+       "vlok_gemaakt",
+       [
+        [
+         "gesprek",
+         "jouwvlok"
+        ]
+       ],
+       [
+        [
+         "toon",
+         "markt_kamer/jouwvlok",
+         [
+          {
+           "beeld": "vlok_gewoon",
+           "ms": 60
+          },
+          {
+           "dwarrel": true
+          },
+          {
+           "geluid": "nies"
+          },
+          {
+           "wacht": 700
+          },
+          {
+           "weg": true
+          }
+         ]
+        ]
+       ]
+      ]
+     ],
+     "naar": "erna"
+    },
+    "erna": {
+     "dan": [
+      [
+       "loop",
+       "bol",
+       "bakkerij"
+      ],
+      [
+       "zeg",
+       [
+        "a3_soes_koud",
+        "dommel",
+        "neutraal",
+        "Nu is het buiten koud. Ik ga naar binnen."
+       ]
+      ],
+      [
+       "loop",
+       "dommel",
+       "weg"
       ],
       [
        "ga",
-       "bakkerij",
+       "bakkerij_winter",
        "speler"
       ],
       [
@@ -6298,7 +6204,7 @@
       ],
       [
        "toon",
-       "bakkerij/oven",
+       "bakkerij_winter/oven",
        [
         {
          "beeld": "oven_zucht",
@@ -6323,16 +6229,22 @@
       ],
       [
        "ga",
-       "haven",
+       "kas",
        "speler"
       ],
       [
        "zeg",
        [
-        "a3_soes_koud",
-        "dommel",
+        "a3_slot_buiten_3",
+        "knol",
+        "blij",
+        "Nul vlokken binnen. Dat telde ik drie keer na."
+       ],
+       [
+        "a3_slot_buiten_4",
+        "komma",
         "neutraal",
-        "Nu is het buiten koud. Ik ga naar binnen."
+        "Nu sneeuwt het buiten de bol. Wie schudt er nu?"
        ]
       ],
       [
@@ -6350,6 +6262,16 @@
     },
     "licht": {
      "dan": [
+      [
+       "als",
+       "vlok_gemaakt",
+       [
+        [
+         "zet",
+         "vlok_gevallen"
+        ]
+       ]
+      ],
       [
        "geluid",
        "poollicht"
@@ -6374,7 +6296,29 @@
         "neutraal",
         "Ik heb een lange slee. Er past een dal op."
        ]
-      ],
+      ]
+     ],
+     "kies": [
+      {
+       "id": "mee",
+       "zin": [
+        "a3_slot_licht_k_mee",
+        "Kom maar, wij glijden met het hele dal!"
+       ],
+       "naar": "touw"
+      }
+     ]
+    },
+    "touw": {
+     "zeg": [
+      [
+       "a3_slot_licht_4",
+       "schaap",
+       "neutraal",
+       "En ons touw is de rode draad. Hij is lang genoeg."
+      ]
+     ],
+     "dan": [
       [
        "muziek",
        "sleebellen"
@@ -6440,6 +6384,83 @@
     }
    }
   },
+  "jouwvlok": {
+   "met": "komma",
+   "licht": true,
+   "opzij": true,
+   "zien": [
+    "jouwvlok"
+   ],
+   "start": [
+    {
+     "naar": "valt"
+    }
+   ],
+   "knopen": {
+    "valt": {
+     "dan": [
+      [
+       "toon",
+       "markt_kamer/jouwvlok",
+       [
+        {
+         "beeld": "jouwvlok_{vlok.1#}_{vlok.2#}",
+         "ms": 60
+        },
+        {
+         "dwarrel": true
+        },
+        {
+         "geluid": "tinkel"
+        },
+        {
+         "wacht": 400
+        }
+       ]
+      ],
+      [
+       "zeg",
+       [
+        "a3_slot_buiten_2",
+        "komma",
+        "blij",
+        "Kijk, een rode steek! Dat is jouw vlok."
+       ],
+       [
+        "a3_vlok_wol",
+        "komma",
+        "neutraal",
+        "Hij smelt niet. Hij is van wol."
+       ]
+      ],
+      [
+       "toon",
+       "markt_kamer/jouwvlok",
+       [
+        {
+         "weg": true
+        }
+       ]
+      ]
+     ],
+     "naar": "gevallen"
+    },
+    "gevallen": {
+     "dan": [
+      [
+       "zet",
+       "vlok_gevallen"
+      ],
+      [
+       "gesprek",
+       "slot",
+       "erna"
+      ]
+     ],
+     "naar": "einde"
+    }
+   }
+  },
   "deuren": {
    "met": "dons",
    "start": [
@@ -6464,6 +6485,11 @@
    "met": "dons",
    "licht": true,
    "opzij": true,
+   "zien": [
+    "sneeuwdier",
+    "sneeuwdier_kop",
+    "sneeuwdier_hoed"
+   ],
    "start": [
     {
      "als": [
@@ -6590,7 +6616,7 @@
       ],
       [
        "toon",
-       "markt/sneeuwdier",
+       "markt_kamer/sneeuwdier",
        [
         {
          "hop": 2
@@ -6675,7 +6701,7 @@
       ],
       [
        "toon",
-       "markt/sneeuwdier",
+       "markt_kamer/sneeuwdier",
        [
         {
          "hop": 2
@@ -6760,7 +6786,7 @@
       ],
       [
        "toon",
-       "markt/sneeuwdier",
+       "markt_kamer/sneeuwdier",
        [
         {
          "hop": 2
@@ -6932,7 +6958,7 @@
      "dan": [
       [
        "toon",
-       "markt/hoopje",
+       "markt_kamer/hoopje",
        [
         {
          "geluid": "poef"
@@ -6957,7 +6983,7 @@
       [
        "foto",
        1,
-       "markt/sneeuwdier_kop"
+       "markt_kamer/sneeuwdier_vloer+sneeuwdier_kop+sneeuwdier_hoed"
       ],
       [
        "staart",
@@ -7012,7 +7038,7 @@
          "a3_dons_kamer",
          "dons",
          "neutraal",
-         "Ik woon nu bij de put. Ik sta hier toch al."
+         "Ik woon nu bij de put. Ik zat hier toch al."
         ],
         [
          "a3_dons_hallo_kamer_2",
@@ -7050,7 +7076,7 @@
          "a3_dons_kamer",
          "dons",
          "neutraal",
-         "Ik woon nu bij de put. Ik sta hier toch al."
+         "Ik woon nu bij de put. Ik zat hier toch al."
         ]
        ],
        "wit": [
@@ -7075,6 +7101,26 @@
     },
     "hub": {
      "kies": [
+      {
+       "id": "tent",
+       "zin": [
+        "a3_dons_hub_k_tent",
+        "Van wie is die rode tent, oma?"
+       ],
+       "als": [
+        "niet",
+        "sneeuw_buiten"
+       ],
+       "eens": true,
+       "zeg": [
+        [
+         "a3_dons_hub_tent_1",
+         "dons",
+         "neutraal",
+         "Die is voor wie blijft slapen. Er slaapt nog niemand."
+        ]
+       ]
+      },
       {
        "id": "slaap",
        "zin": [
@@ -7738,106 +7784,6 @@
     }
    }
   },
-  "flap": {
-   "met": "flap",
-   "start": [
-    {
-     "als": [
-      "niet",
-      "sneeuw_buiten"
-     ],
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
-     "naar": "weer"
-    }
-   ],
-   "knopen": {
-    "hallo": {
-     "zeg": [
-      [
-       "a3_flap_hallo_1",
-       "flap",
-       "blij",
-       "Ik sorteer op de stoep. Hier schep ik de post op."
-      ],
-      [
-       "a3_flap_hallo_2",
-       "flap",
-       "neutraal",
-       "Voor Knol. Voor Bol. Voor jou! Nee. Dit is een vlok."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
-      {
-       "per": "bij_flap",
-       "post": [
-        [
-         "a1_flap_weer_1",
-         "flap",
-         "blij",
-         "Wat zei ik ook weer? O ja: stok!"
-        ]
-       ],
-       "dier": [
-        [
-         "a3_flap_weer_dier_1",
-         "flap",
-         "blij",
-         "Een dier op de markt! Is het een stok? Nee. Sneeuw!"
-        ]
-       ]
-      }
-     ],
-     "naar": "hub"
-    },
-    "hub": {
-     "kies": [
-      {
-       "id": "stok",
-       "zin": [
-        "a3_flap_hub_k_stok",
-        "Ligt jouw stok ook onder de sneeuw?"
-       ],
-       "als": [
-        "niet",
-        "sneeuw_buiten"
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_flap_hub_stok_1",
-         "flap",
-         "blij",
-         "Nee hoor! Die heb ik in mijn tas! Dit is de leuning!"
-        ]
-       ]
-      },
-      {
-       "id": "dag",
-       "zin": [
-        "a1_flap_hub_k_dag",
-        "Dag Flap, ren maar verder!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a1_flap_hub_dag_1",
-         "flap",
-         "blij",
-         "Doe ik! Dag! Post, post!"
-        ]
-       ],
-       "naar": "einde"
-      }
-     ]
-    }
-   }
-  },
   "schaap": {
    "met": "schaap",
    "start": [
@@ -7906,7 +7852,7 @@
        "a3_schaap_vast_3",
        "komma",
        "neutraal",
-       "Zij rolt tot de haven. Dat wil ik zien. Nee. Toch niet."
+       "Zij rolt tot de put. Dat wil ik zien. Nee. Toch niet."
       ],
       {
        "per": "bij_wolle",
@@ -8001,7 +7947,7 @@
        "a3_schaap_slee_1",
        "schaap",
        "blij",
-       "Een slee! Is dat mijn das, als touw? Eindelijk lang genoeg."
+       "Een slee! Ik kom. Mijn wol is toch weer op."
       ],
       [
        "a3_schaap_slee_2",
@@ -8010,13 +7956,16 @@
        "Ik stuur. Ik heb nog nooit gestuurd. Houd je vast."
       ]
      ],
-     "dan": [
-      [
-       "wacht",
-       200
-      ]
-     ],
-     "naar": "glij"
+     "kies": [
+      {
+       "id": "mee",
+       "zin": [
+        "a3_schaap_slee_k_mee",
+        "Kom maar mee naar beneden!"
+       ],
+       "naar": "glij"
+      }
+     ]
     },
     "glij": {
      "dan": [
@@ -8029,37 +7978,170 @@
        "belletje/rood"
       ],
       [
-       "ga",
-       "post",
-       "speler"
+       "neem",
+       "slee"
       ],
       [
        "toon",
-       "post/slee_trap",
+       "zolder_helling/slee_raam",
        [
         {
-         "zonder": "maatje"
+         "zonder": "schaap"
         },
         {
          "geluid": "zoef"
         },
         {
-         "beeld": "slee_trap#0",
-         "ms": 320
+         "zit": "speler",
+         "x": 97,
+         "y": 147,
+         "houding": "juich",
+         "kijkt": 0
         },
         {
-         "beeld": "slee_trap#1",
-         "ms": 320
+         "zit": "maatje",
+         "x": 119,
+         "y": 157,
+         "houding": "juich",
+         "kijkt": 0
+        },
+        {
+         "beeld": "slee_raam#0",
+         "ms": 380
+        },
+        {
+         "zit": "speler",
+         "x": 157,
+         "y": 171,
+         "houding": "schrik",
+         "kijkt": 0
+        },
+        {
+         "zit": "maatje",
+         "x": 179,
+         "y": 181,
+         "houding": "schrik",
+         "kijkt": 0
+        },
+        {
+         "beeld": "slee_raam#1",
+         "ms": 380
+        },
+        {
+         "zit": "speler",
+         "x": 213,
+         "y": 165,
+         "houding": "juich",
+         "kijkt": 0
+        },
+        {
+         "zit": "maatje",
+         "x": 235,
+         "y": 171,
+         "houding": "juich",
+         "kijkt": 0
+        },
+        {
+         "beeld": "slee_raam#2",
+         "ms": 380
+        },
+        {
+         "zonder": "speler"
+        },
+        {
+         "zonder": "maatje"
+        },
+        {
+         "weg": true
+        }
+       ]
+      ],
+      [
+       "ga",
+       "markt_kamer",
+       "speler",
+       "straks"
+      ],
+      [
+       "toon",
+       "markt_kamer/slee_dak",
+       [
+        {
+         "geluid": "zoef"
+        },
+        {
+         "zit": "speler",
+         "x": 212,
+         "y": 58,
+         "houding": "juich",
+         "kijkt": 3
+        },
+        {
+         "zit": "maatje",
+         "x": 191,
+         "y": 68,
+         "houding": "juich",
+         "kijkt": 3
+        },
+        {
+         "beeld": "slee_dak#0",
+         "ms": 360
+        },
+        {
+         "zit": "speler",
+         "x": 194,
+         "y": 142,
+         "houding": "schrik",
+         "kijkt": 3
+        },
+        {
+         "zit": "maatje",
+         "x": 173,
+         "y": 152,
+         "houding": "schrik",
+         "kijkt": 3
+        },
+        {
+         "beeld": "slee_dak#1",
+         "ms": 360
         },
         {
          "geluid": "plof"
         },
         {
-         "beeld": "slee_trap#2",
+         "zit": "speler",
+         "x": 152,
+         "y": 244,
+         "houding": "juich",
+         "kijkt": 3
+        },
+        {
+         "zit": "maatje",
+         "x": 131,
+         "y": 254,
+         "houding": "juich",
+         "kijkt": 3
+        },
+        {
+         "beeld": "slee_dak#2",
          "ms": 420
         },
         {
-         "beeld": "slee_trap#3"
+         "zit": "speler",
+         "x": 152,
+         "y": 244,
+         "houding": "rust",
+         "kijkt": 3
+        },
+        {
+         "zit": "maatje",
+         "x": 131,
+         "y": 254,
+         "houding": "blij",
+         "kijkt": 3
+        },
+        {
+         "beeld": "slee_dak#3"
         }
        ]
       ],
@@ -8067,9 +8149,9 @@
        "zeg",
        [
         "a3_schaap_glij_1",
-        "flap",
-        "blij",
-        "Post! Nee. Een schaap op een slee. Ook goed!"
+        "dons",
+        "schrik",
+        "Een schaap op mijn bank! Dag Wolle. Wil je thee?"
        ],
        [
         "a3_schaap_glij_2",
@@ -8092,10 +8174,13 @@
       ],
       [
        "toon",
-       "post/slee_trap",
+       "markt_kamer/slee_dak",
        [
         {
-         "met": "maatje"
+         "zit": "speler"
+        },
+        {
+         "zit": "maatje"
         },
         {
          "geluid": "zoef"
@@ -8178,276 +8263,28 @@
         "neutraal",
         "Eén bol, twee zussen. De berg zat ertussen."
        ]
-      ]
-     ],
-     "naar": "einde"
-    }
-   }
-  },
-  "wasbeer": {
-   "met": "wasbeer",
-   "start": [
-    {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
-     "naar": "weer"
-    }
-   ],
-   "geef": [
-    {
-     "met": "steen_buiten",
-     "naar": "steen"
-    },
-    {
-     "met": "doek",
-     "naar": "toon"
-    },
-    {
-     "met": "borden",
-     "naar": "toon"
-    },
-    {
-     "met": "schoormuts",
-     "naar": "toon"
-    },
-    {
-     "met": "brood_warm",
-     "naar": "toon"
-    },
-    {
-     "met": "slee",
-     "naar": "toon"
-    },
-    {
-     "met": "sleuteltje",
-     "naar": "toon"
-    }
-   ],
-   "knopen": {
-    "hallo": {
-     "zeg": [
-      [
-       "a3_wasbeer_hallo_1",
-       "wasbeer",
-       "sip",
-       "Het sneeuwt op mijn boterham. Nu is het wit brood."
       ],
       [
-       "a3_wasbeer_hallo_2",
-       "wasbeer",
-       "neutraal",
-       "{wagon} staat droog. Hij is heel stipt in niets doen."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
-      [
-       "a1_wasbeer_weer_1",
-       "wasbeer",
-       "neutraal",
-       "Je bent twee tellen te laat. Dat geeft niets, hoor."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "hub": {
-     "kies": [
-      {
-       "id": "wacht",
-       "zin": [
-        "a3_wasbeer_hub_k_wacht",
-        "Mag ik in jouw wachtkamer wachten?"
-       ],
-       "als": [
-        "niet",
-        "sneeuw_buiten"
-       ],
-       "eens": true,
-       "zeg": [
+       "als",
+       [
+        "en",
+        "ijs_weg",
         [
-         "a3_wasbeer_hub_wacht_1",
-         "wasbeer",
-         "neutraal",
-         "Dat mag. De sneeuw komt er heel stipt. Elke tel een vlok."
+         "niet",
+         "slot_begonnen"
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a3_ijs_weg",
+          "komma",
+          "blij",
+          "Daar staat het. Binnen. Onze steen duwt als een gek."
+         ]
         ]
        ]
-      },
-      {
-       "id": "dag",
-       "zin": [
-        "a2_wasbeer_hub_k_dag",
-        "Dag Tinus, tot vier uur!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a2_wasbeer_hub_dag_1",
-         "wasbeer",
-         "neutraal",
-         "Tot vier uur. Dat is nu. Tot zo dus."
-        ]
-       ],
-       "naar": "einde"
-      }
-     ]
-    },
-    "steen": {
-     "zeg": [
-      [
-       "a3_wasbeer_steen_1",
-       "wasbeer",
-       "neutraal",
-       "Buiten! Dat zei mijn hoorn. Neem hem maar mee. Ver weg."
-      ]
-     ],
-     "naar": "einde"
-    },
-    "toon": {
-     "zeg": [
-      [
-       "a1_wasbeer_toon_1",
-       "wasbeer",
-       "denkt",
-       "Is dat verloren? Dan schrijf ik het op. Om vier uur."
-      ]
-     ],
-     "naar": "einde"
-    }
-   }
-  },
-  "olifant": {
-   "met": "olifant",
-   "start": [
-    {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
-     "naar": "weer"
-    }
-   ],
-   "geef": [
-    {
-     "met": "doek",
-     "naar": "toon"
-    },
-    {
-     "met": "borden",
-     "naar": "toon"
-    },
-    {
-     "met": "schoormuts",
-     "naar": "toon"
-    },
-    {
-     "met": "brood_warm",
-     "naar": "toon"
-    },
-    {
-     "met": "slee",
-     "naar": "toon"
-    },
-    {
-     "met": "steen_buiten",
-     "naar": "toon"
-    },
-    {
-     "met": "sleuteltje",
-     "naar": "toon"
-    }
-   ],
-   "knopen": {
-    "hallo": {
-     "zeg": [
-      {
-       "per": "dal.baan",
-       "omroeper": [
-        [
-         "a3_olifant_hallo_omroeper_1",
-         "olifant",
-         "neutraal",
-         "Ik roep om: het sneeuwt. Heel zacht. Anders schrikt de sneeuw."
-        ]
-       ],
-       "sjouwer": [
-        [
-         "a3_olifant_hallo_sjouwer_1",
-         "olifant",
-         "neutraal",
-         "De bank staat buiten. Ik zette hem heel zacht neer."
-        ]
-       ],
-       "ballon": [
-        [
-         "a3_olifant_hallo_ballon_1",
-         "olifant",
-         "neutraal",
-         "Ik houd de ballonnen vast. Er ligt sneeuw op. Ze zakken."
-        ]
-       ]
-      }
-     ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
-      [
-       "a3_olifant_weer_1",
-       "olifant",
-       "neutraal",
-       "Ik sta er nog. Ik stond niemand in de weg. Denk ik."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "hub": {
-     "kies": [
-      {
-       "id": "vlok",
-       "zin": [
-        "a3_olifant_hub_k_vlok",
-        "Ben jij bang voor een vlok, Ebbe?"
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_olifant_hub_vlok_1",
-         "olifant",
-         "neutraal",
-         "Voor één vlok niet. Maar als ik nies, is hij stuk."
-        ]
-       ]
-      },
-      {
-       "id": "dag",
-       "zin": [
-        "a2_olifant_tent_k_dag",
-        "Dag Ebbe, tot straks!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a2_olifant_tent_dag_1",
-         "olifant",
-         "neutraal",
-         "Tot straks? O. Dan sta ik hier straks ook. Heel stil."
-        ]
-       ],
-       "naar": "einde"
-      }
-     ]
-    },
-    "toon": {
-     "zeg": [
-      [
-       "a1_olifant_toon_1",
-       "olifant",
-       "neutraal",
-       "Mooi, hoor. Hou jij het maar vast. Ik laat alles vallen."
       ]
      ],
      "naar": "einde"
@@ -8458,32 +8295,11 @@
    "met": "dommel",
    "start": [
     {
-     "als": [
-      "en",
-      "sneeuw_buiten",
-      [
-       "niet",
-       "sleep_klaar"
-      ]
-     ],
+     "als": "sneeuw_buiten",
      "naar": "koud"
     },
     {
-     "als": [
-      "niet",
-      "sneeuw_buiten"
-     ],
-     "eens": true,
      "naar": "hallo"
-    },
-    {
-     "naar": "weer"
-    }
-   ],
-   "geef": [
-    {
-     "met": "doek",
-     "naar": "doek"
     }
    ],
    "knopen": {
@@ -8493,18 +8309,7 @@
        "a3_dommel_hallo_1",
        "dommel",
        "neutraal",
-       "Binnen sneeuwt het. Dus lig ik buiten. Het is net koud."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
-      [
-       "a1_dommel_weer_1",
-       "dommel",
-       "neutraal",
-       "Hm? O, jij weer. Ik dacht net zo lekker na."
+       "Binnen sneeuwt het. Dus lig ik buiten. Hier is het droog."
       ]
      ],
      "naar": "hub"
@@ -8512,7 +8317,7 @@
     "koud": {
      "zeg": [
       [
-       "a3_soes_koud",
+       "a3_dommel_koud_1",
        "dommel",
        "neutraal",
        "Nu is het buiten koud. Ik ga naar binnen."
@@ -8522,28 +8327,6 @@
     },
     "hub": {
      "kies": [
-      {
-       "id": "bord",
-       "zin": [
-        "a3_dommel_hub_k_bord",
-        "Wie schreef dat bord op je deur?"
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_dommel_hub_bord_1",
-         "dommel",
-         "neutraal",
-         "Dat bord hing er al. Er stond: ik denk na."
-        ],
-        [
-         "a3_dommel_hub_bord_2",
-         "dommel",
-         "neutraal",
-         "Toen ben ik dat maar gaan doen."
-        ]
-       ]
-      },
       {
        "id": "dag",
        "zin": [
@@ -8562,102 +8345,6 @@
        "naar": "einde"
       }
      ]
-    },
-    "doek": {
-     "zeg": [
-      [
-       "a3_dommel_doek_1",
-       "dommel",
-       "neutraal",
-       "Een droge doek. Is die voor mij? Ik krijg graag dingen."
-      ]
-     ],
-     "naar": "einde"
-    }
-   }
-  },
-  "roest": {
-   "met": "roest",
-   "start": [
-    {
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
-     "naar": "weer"
-    }
-   ],
-   "knopen": {
-    "hallo": {
-     "zeg": [
-      [
-       "a3_roest_hallo_1",
-       "roest",
-       "blij",
-       "Ahoi! Sneeuw in het ruim. Ik vaar nu op een ijsje."
-      ],
-      [
-       "a3_roest_hallo_2",
-       "roest",
-       "neutraal",
-       "Echt waar. Bijna."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
-      [
-       "a1_roest_weer_1",
-       "roest",
-       "blij",
-       "Ahoi, daar ben je weer!"
-      ]
-     ],
-     "naar": "hub"
-    },
-    "hub": {
-     "kies": [
-      {
-       "id": "vang",
-       "zin": [
-        "a3_roest_hub_k_vang",
-        "Wat vang je in een boot vol sneeuw?"
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_roest_hub_vang_1",
-         "roest",
-         "neutraal",
-         "Een sneeuwvis. Zo groot als de molen. Hij smolt in mijn pan."
-        ],
-        [
-         "a3_roest_hub_vang_2",
-         "komma",
-         "neutraal",
-         "Dus hij ving water. In een haven. Dat is knap."
-        ]
-       ]
-      },
-      {
-       "id": "dag",
-       "zin": [
-        "a1_roest_hub_k_dag",
-        "Tot ziens, schipper!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a1_roest_hub_dag_1",
-         "roest",
-         "blij",
-         "Ahoi! En geloof niet alles wat ik zeg."
-        ]
-       ],
-       "naar": "einde"
-      }
-     ]
     }
    }
   },
@@ -8666,9 +8353,17 @@
    "start": [
     {
      "als": [
-      "dal",
-      "bord2",
-      "soep"
+      "en",
+      "sleep_klaar",
+      [
+       "niet",
+       "slot_klaar"
+      ],
+      [
+       "dal",
+       "bord2",
+       "soep"
+      ]
      ],
      "eens": true,
      "naar": "pan"
@@ -8728,6 +8423,44 @@
     "hub": {
      "kies": [
       {
+       "id": "mutsen",
+       "zin": [
+        "a3_knol_hub_k_mutsen",
+        "Heeft jouw sla het niet koud, Knol?"
+       ],
+       "als": [
+        "niet",
+        "mutsen_uit"
+       ],
+       "zeg": [
+        [
+         "a3_knol_hub_mutsen_1",
+         "knol",
+         "sip",
+         "Toch wel. Een deken is geen muts."
+        ]
+       ],
+       "dan": [
+        [
+         "speel",
+         "mutsen_bed"
+        ],
+        [
+         "zet",
+         "mutsen_uit"
+        ],
+        [
+         "zeg",
+         [
+          "a3_knol_hub_mutsen_2",
+          "knol",
+          "blij",
+          "Nu slaapt de sla warm. En ik ernaast. Ik tel mutsen."
+         ]
+        ]
+       ]
+      },
+      {
        "id": "nul",
        "zin": [
         "a3_knol_hub_k_nul",
@@ -8767,310 +8500,748 @@
      ]
     }
    }
+  }
+ },
+ "aankomst": [
+  {
+   "plek": "kas",
+   "als": [
+    "en",
+    "begin_klaar",
+    [
+     "niet",
+     "steen_gezegd"
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "steen_gezegd"
+    ],
+    [
+     "zeg",
+     [
+      "a3_aankomst_kas_1",
+      "komma",
+      "neutraal",
+      "Ik wil naar buiten. Ik weet niet waarom."
+     ]
+    ]
+   ]
   },
-  "beer": {
-   "met": "beer",
-   "start": [
+  {
+   "plek": "ruine",
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_ruine_1",
+      "komma",
+      "neutraal",
+      "De vlokken hangen stil. Binnen of buiten? Zij weten het niet."
+     ],
+     [
+      "a3_aankomst_ruine_2",
+      "komma",
+      "schrik",
+      "Daar staat een bezem! Ik zit even heel diep in de tas."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "drakentoren",
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_drakentoren_1",
+      "komma",
+      "neutraal",
+      "Sst! Onder die lapjes slaapt iets groens."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "sneeuwtop",
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_sneeuwtop_1",
+      "komma",
+      "neutraal",
+      "Hier sneeuwt het buiten. Heel gewoon. Nu lijkt dat raar."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "vlokken",
+   "eens": true,
+   "dan": [
+    [
+     "zet",
+     "hut_gezien"
+    ],
+    [
+     "als",
+     "sneeuw_buiten",
+     [
+      [
+       "zeg",
+       [
+        "a3_aankomst_vlokken_1",
+        "komma",
+        "blij",
+        "Hier is alles van wol. Zelfs de sneeuw."
+       ]
+      ]
+     ],
+     [
+      [
+       "zeg",
+       [
+        "a3_aankomst_vlokken_2",
+        "komma",
+        "blij",
+        "Hier sneeuwt het niet! Hier is alles van wol."
+       ]
+      ]
+     ]
+    ],
+    [
+     "zeg",
+     [
+      "a3_aankomst_vlokken_3",
+      "komma",
+      "neutraal",
+      "Elke vlok is een kleedje. Dat schrijf ik op."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "markt_kamer",
+   "als": [
+    "niet",
+    "sneeuw_buiten"
+   ],
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_markt_kamer_1",
+      "komma",
+      "neutraal",
+      "Een bank en een lamp. Wie woont hier?"
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "bakkerij_winter",
+   "als": [
+    "niet",
+    "sneeuw_buiten"
+   ],
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_bakkerij_winter_1",
+      "komma",
+      "neutraal",
+      "Een iglo met ogen! Dat is de oven."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "bakkerij_winter",
+   "als": "slot_klaar",
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_bakkerij_winter_2",
+      "komma",
+      "neutraal",
+      "De winter is weg. Maar alles drupt nog."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "zolder_helling",
+   "als": [
+    "niet",
+    "wolle_vrij"
+   ],
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_zolder_helling_1",
+      "komma",
+      "neutraal",
+      "Wat een glijbaan! Hij loopt zo het raam uit."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "zolder_helling",
+   "als": "slot_klaar",
+   "eens": true,
+   "dan": [
+    [
+     "zeg",
+     [
+      "a3_aankomst_zolder_helling_2",
+      "komma",
+      "neutraal",
+      "De glijbaan is weer een vloer. Een natte vloer."
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "sneeuwtop",
+   "als": [
+    "en",
+    "wolle_vrij",
+    [
+     "niet",
+     "zussen_gezien"
+    ],
+    [
+     "niet",
+     "slot_begonnen"
+    ],
+    [
+     "niet",
+     [
+      "en",
+      "borden_veilig",
+      [
+       "niet",
+       "ijs_weg"
+      ]
+     ]
+    ]
+   ],
+   "dan": [
+    [
+     "gesprek",
+     "zussen"
+    ]
+   ]
+  }
+ ],
+ "dingen": {
+  "kas/flapruit": {
+   "naam": "Flap aan de ruit",
+   "doe": [
+    {
+     "dan": [
+      [
+       "gesprek",
+       "begin"
+      ]
+     ]
+    }
+   ]
+  },
+  "kas/tent_snurkt": {
+   "naam": "de tent van Knol",
+   "kijk": [
+    [
+     "a3_ding_kas_tent_snurkt_kijk_1",
+     "komma",
+     "neutraal",
+     "Daar snurkt iemand. Met twee lange oren."
+    ]
+   ]
+  },
+  "kas/bed": {
+   "naam": "ons bed",
+   "doe": [
+    {
+     "als": "sneeuw_buiten",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_kas_bed_doe1_1",
+        "komma",
+        "neutraal",
+        "Vier gaatjes. Hier stond ons bed."
+       ]
+      ]
+     ]
+    }
+   ],
+   "kijk": [
+    [
+     "a3_ding_kas_bed_kijk_1",
+     "komma",
+     "neutraal",
+     "Ons bed. Tussen de sla. Ik sliep prima."
+    ]
+   ]
+  },
+  "kas/tuinbord": {
+   "naam": "het bordje",
+   "doe": [
+    {
+     "dan": [
+      [
+       "lees",
+       "tuinbord"
+      ]
+     ]
+    }
+   ]
+  },
+  "kas/tentbord": {
+   "naam": "het kaartje aan de tent",
+   "doe": [
+    {
+     "dan": [
+      [
+       "lees",
+       "tentbord"
+      ]
+     ]
+    }
+   ]
+  },
+  "kas/sla": {
+   "naam": "de sla",
+   "doe": [
+    {
+     "dan": [
+      [
+       "als",
+       "mutsen_uit",
+       [
+        [
+         "toon",
+         "kas/sla",
+         [
+          {
+           "beeld": "sla_mutsen#1",
+           "ms": 300
+          },
+          {
+           "beeld": "sla_mutsen#0",
+           "ms": 300
+          },
+          {
+           "beeld": "sla_mutsen#1",
+           "ms": 300
+          },
+          {
+           "geluid": "ritsel"
+          },
+          {
+           "terug": true
+          }
+         ]
+        ],
+        [
+         "zeg",
+         [
+          "a3_ding_kas_sla_doe1_1",
+          "komma",
+          "neutraal",
+          "Hoor je dat? De sla snurkt. Heel groen."
+         ]
+        ]
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  "kas/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
     {
      "als": [
       "niet",
-      "sneeuw_buiten"
+      "draad_gezien"
      ],
-     "eens": true,
-     "naar": "hallo"
-    },
-    {
-     "naar": "weer"
-    }
-   ],
-   "geef": [
-    {
-     "met": "doek",
-     "naar": "toon"
-    },
-    {
-     "met": "borden",
-     "naar": "toon"
-    },
-    {
-     "met": "schoormuts",
-     "naar": "toon"
-    },
-    {
-     "met": "brood_warm",
-     "naar": "toon"
-    },
-    {
-     "met": "slee",
-     "naar": "toon"
-    },
-    {
-     "met": "steen_buiten",
-     "naar": "toon"
-    },
-    {
-     "met": "sleuteltje",
-     "naar": "toon"
-    }
-   ],
-   "knopen": {
-    "hallo": {
-     "zeg": [
+     "dan": [
       [
-       "a3_beer_hallo_1",
-       "beer",
-       "neutraal",
-       "Ik wil slapen bij Vries. In sneeuw is alles stil."
+       "zet",
+       "draad_gezien"
       ],
       [
-       "a3_beer_hallo_2",
-       "beer",
-       "sip",
-       "Maar in zijn oven past maar één heer."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
-      [
-       "a1_beer_weer_1",
-       "beer",
-       "blij",
-       "Jij weer! Ik sliep bijna. Eén oog was al dicht."
-      ]
-     ],
-     "naar": "hub"
-    },
-    "hub": {
-     "kies": [
-      {
-       "id": "snurk",
-       "zin": [
-        "a3_beer_hub_k_snurk",
-        "Snurkt een beer ook in de sneeuw?"
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_beer_hub_snurk_1",
-         "beer",
-         "neutraal",
-         "Ik snurk niet. Dat doet mijn muts. Vraag het maar aan Vos."
-        ]
+       "zeg",
+       [
+        "a3_ding_kas_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Die loopt overal doorheen."
        ]
-      },
-      {
-       "id": "dag",
-       "zin": [
-        "a1_beer_hub_k_dag",
-        "Welterusten, lieve beer!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a1_beer_hub_dag_1",
-         "beer",
-         "lacht",
-         "Slaap lekker! O nee, dat moet ik zelf doen."
-        ]
-       ],
-       "naar": "einde"
-      }
+      ]
      ]
     },
-    "toon": {
-     "zeg": [
+    {
+     "als": [
+      "en",
       [
-       "a1_beer_toon_1",
-       "beer",
-       "schrik",
-       "Wat is dat? Nee, niet zeggen! Dan blijf ik wakker."
+       "grapje",
+       "kas/rode_draad"
+      ],
+      [
+       "niet",
+       "zussen_gezien"
       ]
      ],
-     "naar": "einde"
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_kas_rode_draad_doe2_1",
+        "komma",
+        "neutraal",
+        "De draad zegt mee. Dus gaan wij mee."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
     }
-   }
+   ]
   },
-  "molenaar": {
-   "met": "molenaar",
-   "start": [
+  "markt_kamer/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
     {
-     "eens": true,
-     "naar": "hallo"
+     "als": [
+      "niet",
+      "draad_gezien"
+     ],
+     "dan": [
+      [
+       "zet",
+       "draad_gezien"
+      ],
+      [
+       "zeg",
+       [
+        "a3_ding_markt_kamer_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Die loopt overal doorheen."
+       ]
+      ]
+     ]
     },
     {
-     "naar": "weer"
-    }
-   ],
-   "knopen": {
-    "hallo": {
-     "zeg": [
+     "als": [
+      "en",
       [
-       "a3_molenaar_hallo_1",
-       "molenaar",
-       "neutraal",
-       "De molen had nog geen molenaar. Nu wel. Hatsjoe."
+       "grapje",
+       "markt_kamer/rode_draad"
+      ],
+      [
+       "niet",
+       "zussen_gezien"
       ]
      ],
-     "naar": "hub"
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_markt_kamer_rode_draad_doe2_1",
+        "komma",
+        "neutraal",
+        "De draad zegt mee. Dus gaan wij mee."
+       ]
+      ]
+     ]
     },
-    "weer": {
-     "zeg": [
-      {
-       "per": "bij_molenaar",
-       "meel": [
-        [
-         "a3_molenaar_weer_meel_1",
-         "molenaar",
-         "neutraal",
-         "Bezoek. Alweer. Dat is goed. Hatsjoe. Dat is het meel."
-        ]
-       ],
-       "mus": [
-        [
-         "a3_molenaar_weer_mus_1",
-         "molenaar",
-         "neutraal",
-         "De mus. Hij zit er nog. Hij weegt niets. Dat scheelt."
-        ]
-       ]
-      }
-     ],
-     "naar": "hub"
-    },
-    "hub": {
-     "kies": [
-      {
-       "id": "naam",
-       "zin": [
-        "a3_molenaar_hub_k_naam",
-        "Zeg eens hoe jij heet, molenaar."
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_molenaar_hub_naam_1",
-         "molenaar",
-         "neutraal",
-         "Molenaar. Dat is genoeg."
-        ]
-       ]
-      },
-      {
-       "id": "meel",
-       "zin": [
-        "a3_molenaar_hub_k_meel",
-        "Is jouw meel ook van sneeuw?"
-       ],
-       "eens": true,
-       "zeg": [
-        [
-         "a3_molenaar_hub_meel_1",
-         "molenaar",
-         "neutraal",
-         "Nee. Sneeuw is nat meel. Daar bak je niets van."
-        ]
-       ]
-      },
-      {
-       "id": "dag",
-       "zin": [
-        "a3_molenaar_hub_k_dag",
-        "Dag molenaar, maal maar lekker!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a3_molenaar_hub_dag_1",
-         "molenaar",
-         "neutraal",
-         "Malen. Ja. Dat is het plan. Hatsjoe."
-        ]
-       ],
-       "naar": "einde"
-      }
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
      ]
     }
-   }
+   ]
   },
-  "schildpad": {
-   "met": "schildpad",
-   "start": [
+  "bakkerij_winter/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
     {
-     "eens": true,
-     "naar": "markt"
+     "als": [
+      "niet",
+      "draad_gezien"
+     ],
+     "dan": [
+      [
+       "zet",
+       "draad_gezien"
+      ],
+      [
+       "zeg",
+       [
+        "a3_ding_bakkerij_winter_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Die loopt overal doorheen."
+       ]
+      ]
+     ]
     },
     {
-     "naar": "weer"
-    }
-   ],
-   "knopen": {
-    "markt": {
-     "zeg": [
+     "als": [
+      "en",
       [
-       "a3_schildpad_markt_1",
-       "schildpad",
-       "neutraal",
-       "Ik kom eten bij Dons. Dit is toch de markt?"
+       "grapje",
+       "bakkerij_winter/rode_draad"
       ],
       [
-       "a3_schildpad_markt_2",
-       "komma",
-       "neutraal",
-       "Dit is de kermis. En het eten was in de herfst."
-      ],
-      [
-       "a3_schildpad_markt_3",
-       "schildpad",
-       "blij",
-       "Dan ben ik vroeg voor het volgende. Wat fijn."
+       "niet",
+       "zussen_gezien"
       ]
      ],
-     "naar": "hub"
-    },
-    "weer": {
-     "zeg": [
+     "dan": [
       [
-       "a1_schildpad_weer_1",
-       "schildpad",
-       "blij",
-       "Jij weer! Dat is lang geleden."
-      ],
-      [
-       "a1_schildpad_weer_2",
-       "komma",
-       "neutraal",
-       "Lang? Het was net."
+       "zeg",
+       [
+        "a3_ding_bakkerij_winter_rode_draad_doe2_1",
+        "komma",
+        "neutraal",
+        "De draad zegt mee. Dus gaan wij mee."
+       ]
       ]
-     ],
-     "naar": "hub"
+     ]
     },
-    "hub": {
-     "kies": [
-      {
-       "id": "dag",
-       "zin": [
-        "a1_schildpad_hub_k_dag",
-        "Dag Schildje, tot gisteren!"
-       ],
-       "sluit": true,
-       "zeg": [
-        [
-         "a3_schildpad_hub_dag_1",
-         "schildpad",
-         "lacht",
-         "Tot gisteren! Toen lag er nog geen sneeuw."
-        ]
-       ],
-       "naar": "einde"
-      }
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
      ]
     }
-   }
-  }
- },
- "dingen": {
+   ]
+  },
+  "ruine/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "draad_gezien"
+     ],
+     "dan": [
+      [
+       "zet",
+       "draad_gezien"
+      ],
+      [
+       "zeg",
+       [
+        "a3_ding_ruine_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Die loopt overal doorheen."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "grapje",
+       "ruine/rode_draad"
+      ],
+      [
+       "niet",
+       "zussen_gezien"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_ruine_rode_draad_doe2_1",
+        "komma",
+        "neutraal",
+        "De draad zegt mee. Dus gaan wij mee."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
+  "drakentoren/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "draad_gezien"
+     ],
+     "dan": [
+      [
+       "zet",
+       "draad_gezien"
+      ],
+      [
+       "zeg",
+       [
+        "a3_ding_drakentoren_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Die loopt overal doorheen."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "grapje",
+       "drakentoren/rode_draad"
+      ],
+      [
+       "niet",
+       "zussen_gezien"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_drakentoren_rode_draad_doe2_1",
+        "komma",
+        "neutraal",
+        "De draad zegt mee. Dus gaan wij mee."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
+  "zolder_helling/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "wolle_vrij"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_zolder_helling_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Hij komt door het raam. Waar begint hij?"
+       ],
+       [
+        "a3_ding_zolder_helling_rode_draad_doe1_2",
+        "schaap",
+        "sip",
+        "Mijn wol is steeds op. Er trekt iemand aan."
+       ]
+      ]
+     ]
+    }
+   ],
+   "kijk": [
+    [
+     "a3_ding_zolder_rode_draad_kijk_1",
+     "komma",
+     "neutraal",
+     "Een rode draad. Hij komt door het raam. Waar begint hij?"
+    ]
+   ]
+  },
+  "sneeuwtop/wolmand": {
+   "naam": "de mand met wol",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "zussen_gezien"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_sneeuwtop_wolmand_doe1_1",
+        "dot",
+        "neutraal",
+        "Mijn bol is nooit op. Al jaren niet."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
+  "bakkerij_winter/kuil": {
+   "naam": "de kuil van Kluit",
+   "doe": [
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
   "wagon/kuil": {
    "naam": "de kuil van Kluit",
    "doe": [
@@ -9365,7 +9536,7 @@
     }
    ]
   },
-  "ruine/draak": {
+  "drakentoren/draak": {
    "naam": "de draak",
    "doe": [
     {
@@ -9379,12 +9550,55 @@
      ],
      "dan": [
       [
+       "loop",
+       "leeuw",
+       "gast"
+      ],
+      [
        "gesprek",
-       "draak"
+       "draak",
+       "boven"
       ]
      ]
     }
    ],
+   "kijk": [
+    {
+     "per": "bij_draak",
+     "slaapt": [
+      [
+       "a3_ding_drakentoren_draak_kijk_slaapt_1",
+       "komma",
+       "neutraal",
+       "Een draak! Hij slaapt. Hij snurkt een bloem."
+      ]
+     ],
+     "naam": [
+      [
+       "a3_ding_drakentoren_draak_kijk_naam_1",
+       "komma",
+       "neutraal",
+       "{draak} slaapt. Hij snurkt een bloem. Die vang ik niet."
+      ]
+     ]
+    }
+   ]
+  },
+  "drakentoren/draaknaam": {
+   "naam": "het kaartje onder de tekening",
+   "doe": [
+    {
+     "dan": [
+      [
+       "lees",
+       "draaknaam"
+      ]
+     ]
+    }
+   ]
+  },
+  "ruine/draak": {
+   "naam": "de draak",
    "kijk": [
     {
      "per": "bij_draak",
@@ -9402,19 +9616,6 @@
        "komma",
        "neutraal",
        "{draak} slaapt. Hij snurkt een bloem. Die vang ik niet."
-      ]
-     ]
-    }
-   ]
-  },
-  "ruine/draaknaam": {
-   "naam": "het kaartje onder de tekening",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "draaknaam"
       ]
      ]
     }
@@ -9514,6 +9715,44 @@
     ]
    ]
   },
+  "ruine/mutsbord": {
+   "naam": "het bord van Dot",
+   "doe": [
+    {
+     "als": [
+      "en",
+      "mus_gelezen",
+      [
+       "niet",
+       "hoed_gekregen"
+      ]
+     ],
+     "dan": [
+      [
+       "lees",
+       "mutsbord"
+      ],
+      [
+       "zeg",
+       [
+        "a3_ding_molen_mutsbord_doe1_1",
+        "komma",
+        "neutraal",
+        "Een hoge hoed op een hoopje. Vraag Dot er eens naar."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "lees",
+       "mutsbord"
+      ]
+     ]
+    }
+   ]
+  },
   "sneeuwtop/slee": {
    "naam": "de slee",
    "doe": [
@@ -9557,6 +9796,10 @@
       ]
      ],
      "dan": [
+      [
+       "zet",
+       "muts_gezien"
+      ],
       [
        "zeg",
        [
@@ -9644,6 +9887,28 @@
         "dot",
         "neutraal",
         "Eerst mijn zus. Zij zit nog vast op zolder."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "steen_buiten",
+     "als": [
+      "en",
+      "ijs_weg",
+      [
+       "niet",
+       "slee_geleerd"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_sneeuwtop_topbord_doe4_2",
+        "dot",
+        "neutraal",
+        "Eerst leer ik je glijden. Dan mag jij mijn pakjes brengen."
        ]
       ]
      ]
@@ -10173,7 +10438,143 @@
     }
    ]
   },
-  "markt/kampvuur": {
+  "vlokken/haker": {
+   "naam": "de machine van Dot",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "brief_gelezen"
+     ],
+     "dan": [
+      [
+       "lees",
+       "haakbrief"
+      ],
+      [
+       "gesprek",
+       "vlok"
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "gesprek",
+       "vlok"
+      ]
+     ]
+    }
+   ]
+  },
+  "vlokken/rode_draad": {
+   "naam": "de rode draad",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "draad_gezien"
+     ],
+     "dan": [
+      [
+       "zet",
+       "draad_gezien"
+      ],
+      [
+       "zeg",
+       [
+        "a3_ding_vlokken_rode_draad_doe1_1",
+        "komma",
+        "neutraal",
+        "Een rode draad. Die loopt overal doorheen."
+       ]
+      ]
+     ]
+    },
+    {
+     "als": [
+      "en",
+      [
+       "grapje",
+       "vlokken/rode_draad"
+      ],
+      [
+       "niet",
+       "zussen_gezien"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_vlokken_rode_draad_doe2_1",
+        "komma",
+        "neutraal",
+        "De draad zegt mee. Dus gaan wij mee."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "tik"
+      ]
+     ]
+    }
+   ]
+  },
+  "markt_kamer/postdeur": {
+   "naam": "de deur van de post",
+   "doe": [
+    {
+     "als": [
+      "niet",
+      "wolle_vrij"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_post_helling_doe1_1",
+        "komma",
+        "neutraal",
+        "De trap is weg. Dit is een helling. Omhoog gaat het nog."
+       ],
+       [
+        "a3_ding_post_helling_doe1_2",
+        "schaap",
+        "sip",
+        "Hallo? Is daar iemand? Ik zit vast!"
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "geluid",
+       "stap_sneeuw"
+      ]
+     ]
+    }
+   ]
+  },
+  "markt_kamer/mat": {
+   "naam": "de mat",
+   "doe": [
+    {
+     "dan": [
+      [
+       "lees",
+       "matbord"
+      ]
+     ]
+    }
+   ]
+  },
+  "markt_kamer/kampvuur": {
    "naam": "het vuur van Bol",
    "doe": [
     {
@@ -10200,7 +10601,7 @@
     }
    ]
   },
-  "markt/stoeltje": {
+  "markt_kamer/stoeltje": {
    "naam": "het stoeltje",
    "kijk": [
     [
@@ -10211,7 +10612,7 @@
     ]
    ]
   },
-  "markt/hoopje": {
+  "markt_kamer/hoopje": {
    "naam": "het hoopje",
    "kijk": [
     [
@@ -10222,7 +10623,7 @@
     ]
    ]
   },
-  "markt/brilbord": {
+  "markt_kamer/brilbord": {
    "naam": "het bord",
    "doe": [
     {
@@ -10289,7 +10690,7 @@
     }
    ]
   },
-  "markt/kraam": {
+  "markt_kamer/kraam": {
    "naam": "de kraam",
    "doe": [
     {
@@ -10302,9 +10703,23 @@
     }
    ]
   },
-  "bakkerij/sneeuwhoop": {
+  "bakkerij_winter/sneeuwhoop": {
    "naam": "de hoop sneeuw",
    "doe": [
+    {
+     "als": "sneeuw_buiten",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ding_bakkerij_winter_sneeuwhoop_doe1_1",
+        "komma",
+        "neutraal",
+        "Een plas. Er zit een muis in. O. Dat ben ik."
+       ]
+      ]
+     ]
+    },
     {
      "met": "borden",
      "dan": [
@@ -10370,7 +10785,7 @@
     ]
    ]
   },
-  "bakkerij/ovenbed": {
+  "bakkerij_winter/ovenbed": {
    "naam": "het bed in de oven",
    "doe": [
     {
@@ -10383,7 +10798,7 @@
     }
    ]
   },
-  "bakkerij/prijsbord": {
+  "bakkerij_winter/prijsbord": {
    "naam": "het bord",
    "doe": [
     {
@@ -10396,7 +10811,7 @@
     }
    ]
   },
-  "post/helling": {
+  "zolder_helling/helling": {
    "naam": "de helling",
    "doe": [
     {
@@ -10405,10 +10820,10 @@
       [
        "zeg",
        [
-        "a3_ding_post_helling_doe1_3",
+        "a3_ding_zolder_helling_helling_doe1_1",
         "komma",
         "neutraal",
-        "Omhoog glijdt een slee niet. Eerst naar boven. Te voet."
+        "Niet alleen. Kijk eens wie daar zit te breien."
        ]
       ]
      ]
@@ -10443,33 +10858,10 @@
       [
        "zeg",
        [
-        "a3_ding_post_helling_doe3_1",
+        "a3_ding_zolder_helling_helling_doe3_1",
         "komma",
         "neutraal",
-        "Kijk eens in de tas! En dan naar boven, naar Wolle."
-       ]
-      ]
-     ]
-    },
-    {
-     "als": [
-      "niet",
-      "wolle_vrij"
-     ],
-     "dan": [
-      [
-       "zeg",
-       [
-        "a3_ding_post_helling_doe1_1",
-        "komma",
-        "neutraal",
-        "De trap is weg. Dit is een helling. Omhoog gaat het nog."
-       ],
-       [
-        "a3_ding_post_helling_doe1_2",
-        "schaap",
-        "sip",
-        "Hallo? Is daar iemand? Ik zit vast!"
+        "Kijk eens in de tas! Wolle wil mee."
        ]
       ]
      ]
@@ -10484,44 +10876,7 @@
     }
    ]
   },
-  "post/postbord": {
-   "naam": "het bord",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "postbord"
-      ]
-     ]
-    }
-   ]
-  },
-  "post/stok": {
-   "naam": "de bak",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "stokbrief"
-      ]
-     ]
-    }
-   ]
-  },
-  "zolder/rode_draad": {
-   "naam": "de rode draad",
-   "kijk": [
-    [
-     "a3_ding_zolder_rode_draad_kijk_1",
-     "komma",
-     "neutraal",
-     "Een rode draad. Hij komt door het raam. Waar begint hij?"
-    ]
-   ]
-  },
-  "zolder/zolderbrief": {
+  "zolder_helling/zolderbrief": {
    "naam": "het briefje",
    "doe": [
     {
@@ -10533,198 +10888,45 @@
      ]
     }
    ]
-  },
-  "zolder/logeerbed": {
-   "naam": "het bed",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "logeerbrief"
-      ]
-     ]
-    }
-   ]
-  },
-  "station/wachtkamer": {
-   "naam": "de wachtkamer",
-   "kijk": [
-    [
-     "a3_ding_station_wachtkamer_kijk_1",
-     "komma",
-     "neutraal",
-     "Binnen sneeuwt het. Op de bank. Op de klok. Tinus veegt."
-    ]
-   ]
-  },
-  "station/kaart": {
-   "naam": "de kaart",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "kaart_zee"
-      ]
-     ]
-    }
-   ]
-  },
-  "station/stationsbord": {
-   "naam": "het bord",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "perronbord"
-      ]
-     ]
-    }
-   ]
-  },
-  "station/koffers": {
-   "naam": "de koffers",
-   "doe": [
-    {
-     "met": "sleuteltje",
-     "dan": [
-      [
-       "toon",
-       "koffers",
-       [
-        {
-         "schud": 2
-        }
-       ]
-      ],
-      [
-       "zeg",
-       [
-        "a2_ding_station_koffers_doe1_1",
-        "komma",
-        "neutraal",
-        "Hij past niet. Sst, zeggen ze. Wij zijn niet op slot."
-       ]
-      ]
-     ]
-    }
-   ],
-   "kijk": [
-    [
-     "a2_ding_station_koffers_kijk_1",
-     "komma",
-     "neutraal",
-     "Koffers. Ze wachten al drie jaar. Net als Tinus."
-    ]
-   ]
-  },
-  "haven/havenbord": {
-   "naam": "het bord",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "havenbord"
-      ]
-     ]
-    }
-   ]
-  },
-  "moestuin/tuinbord": {
-   "naam": "het bordje",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "tuinbord"
-      ]
-     ]
-    }
-   ]
-  },
-  "holleboom/boombordje": {
-   "naam": "het bordje",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "boombordje"
-      ]
-     ]
-    }
-   ]
-  },
-  "molen/mutsbord": {
-   "naam": "het bord van Dot",
-   "doe": [
-    {
-     "als": [
-      "en",
-      "mus_gelezen",
-      [
-       "niet",
-       "hoed_gekregen"
-      ]
-     ],
-     "dan": [
-      [
-       "lees",
-       "mutsbord"
-      ],
-      [
-       "zeg",
-       [
-        "a3_ding_molen_mutsbord_doe1_1",
-        "komma",
-        "neutraal",
-        "Een hoge hoed op een hoopje. Vraag Dot er eens naar."
-       ]
-      ]
-     ]
-    },
-    {
-     "dan": [
-      [
-       "lees",
-       "mutsbord"
-      ]
-     ]
-    }
-   ]
-  },
-  "molenbinnen/radenbord": {
-   "naam": "het bordje",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "radenbord"
-      ]
-     ]
-    }
-   ]
-  },
-  "kermis/kermisbord": {
-   "naam": "het bord",
-   "doe": [
-    {
-     "dan": [
-      [
-       "lees",
-       "kermisbord_licht"
-      ]
-     ]
-    }
-   ]
   }
  },
  "leesdingen": {
+  "tuinbord": {
+   "soort": "bord",
+   "titel": "Het bordje in de tuin",
+   "regels": [
+    [
+     "a1_lees_tuinbord_3",
+     "Wie mijn sla opeet, mag zelf planten."
+    ],
+    [
+     "a1_lees_tuinbord_2",
+     "Dat geldt ook voor slakken."
+    ]
+   ]
+  },
+  "tentbord": {
+   "soort": "bord",
+   "titel": "Het kaartje aan de tent",
+   "regels": [
+    [
+     "a3_lees_tentbord_1",
+     "Ik slaap, en de sla ook."
+    ],
+    [
+     "a3_lees_tentbord_2",
+     "Tel zacht, als je telt."
+    ]
+   ],
+   "na": [
+    [
+     "a3_lees_tentbord_na_1",
+     "komma",
+     "neutraal",
+     "Zij telt ook in haar slaap. Ik hoorde: zeven."
+    ]
+   ]
+  },
   "naambord": {
    "soort": "bord",
    "titel": "Het bord op de wagon",
@@ -10881,6 +11083,138 @@
     [
      "zet",
      "pak_gelezen"
+    ]
+   ]
+  },
+  "mutsbord": {
+   "soort": "bord",
+   "titel": "Het bord bij de weg",
+   "regels": [
+    [
+     "a3_lees_mutsbord_1",
+     "Het is koud."
+    ],
+    [
+     "a3_lees_mutsbord_2",
+     "Zet een mus op."
+    ]
+   ],
+   "per_regel": [
+    [],
+    [
+     [
+      "geluid",
+      "mus_land"
+     ],
+     [
+      "toon",
+      "ruine/mussen_bord",
+      [
+       {
+        "beeld": "mussen_bord#0",
+        "ms": 180
+       },
+       {
+        "beeld": "mussen_bord#1",
+        "ms": 180
+       },
+       {
+        "beeld": "mussen_bord#2"
+       }
+      ]
+     ],
+     [
+      "toon",
+      "ruine/mussen_rek",
+      [
+       {
+        "beeld": "mussen_wiek#0",
+        "ms": 180
+       },
+       {
+        "beeld": "mussen_wiek#1",
+        "ms": 180
+       },
+       {
+        "beeld": "mussen_wiek#2"
+       }
+      ]
+     ],
+     [
+      "toon",
+      "ruine/mussen_harnas",
+      [
+       {
+        "beeld": "mussen_steen#0",
+        "ms": 180
+       },
+       {
+        "beeld": "mussen_steen#1",
+        "ms": 180
+       },
+       {
+        "beeld": "mussen_steen#2"
+       }
+      ]
+     ]
+    ]
+   ],
+   "dan": [
+    [
+     "als",
+     [
+      "niet",
+      "mus_gelezen"
+     ],
+     [
+      [
+       "zeg",
+       [
+        "a3_lees_mutsbord_dan_1",
+        "komma",
+        "neutraal",
+        "Mus. Er staat mus. En daar zijn ze al."
+       ],
+       [
+        "a3_lees_mutsbord_dan_2",
+        "leeuw",
+        "schrik",
+        "Help! Er zit iets in mijn rol. Het tjilpt."
+       ],
+       [
+        "a3_lees_mutsbord_dan_3",
+        "komma",
+        "neutraal",
+        "De t is weg. Er ligt een hoed voor in de plaats."
+       ],
+       [
+        "a3_lees_mutsbord_dan_5",
+        "komma",
+        "neutraal",
+        "En er zit een krasje in de paal."
+       ],
+       [
+        "a3_lees_mutsbord_dan_6",
+        "leeuw",
+        "neutraal",
+        "Dat bord is van Dot. Hier begint haar weg."
+       ]
+      ]
+     ]
+    ],
+    [
+     "kleed",
+     "mus",
+     "aan"
+    ],
+    [
+     "draag",
+     "leeuw",
+     "mus"
+    ],
+    [
+     "zet",
+     "mus_gelezen"
     ]
    ]
   },
@@ -11227,6 +11561,48 @@
     ]
    ]
   },
+  "haakbrief": {
+   "soort": "brief",
+   "titel": "Een briefje van Dot",
+   "regels": [
+    [
+     "a3_lees_haakbrief_1",
+     "Lees een kaartje voor."
+    ],
+    [
+     "a3_lees_haakbrief_2",
+     "Dan haakt hij jouw vlok."
+    ]
+   ],
+   "dan": [
+    [
+     "zet",
+     "brief_gelezen"
+    ]
+   ]
+  },
+  "matbord": {
+   "soort": "bord",
+   "titel": "De mat voor de bank",
+   "regels": [
+    [
+     "a3_lees_matbord_1",
+     "Welkom in de kamer."
+    ],
+    [
+     "a3_lees_matbord_2",
+     "Het dak is nog niet af."
+    ]
+   ],
+   "na": [
+    [
+     "a3_lees_matbord_na_1",
+     "dons",
+     "neutraal",
+     "Het dak komt nog, kuiken. Ik brei eraan."
+    ]
+   ]
+  },
   "vuurbord": {
    "soort": "bord",
    "titel": "Het bordje bij het vuur",
@@ -11355,42 +11731,6 @@
     ]
    ]
   },
-  "postbord": {
-   "soort": "bord",
-   "titel": "Het bord in de post",
-   "regels": [
-    [
-     "a1_lees_postbord_1",
-     "Post voor de maan gaat morgen mee."
-    ],
-    [
-     "a1_lees_postbord_2",
-     "Post voor de buren breng je zelf."
-    ]
-   ]
-  },
-  "stokbrief": {
-   "soort": "brief",
-   "titel": "In de lege bak",
-   "regels": [
-    [
-     "a2_lees_stokbrief_1",
-     "Alles is van mij."
-    ],
-    [
-     "a2_lees_stokbrief_2",
-     "Groeten van Flap."
-    ]
-   ],
-   "na": [
-    [
-     "a2_lees_stokbrief_na_1",
-     "komma",
-     "neutraal",
-     "Alles. Dat is veel stok voor één hond."
-    ]
-   ]
-  },
   "zolderbrief": {
    "soort": "brief",
    "titel": "Een oud briefje",
@@ -11404,484 +11744,49 @@
      "Kijk uit voor de spin, hij is aardig."
     ]
    ]
-  },
-  "logeerbrief": {
-   "soort": "brief",
-   "titel": "Op het kussen",
-   "regels": [
-    [
-     "a2_lees_logeerbrief_1",
-     "Dit bed is voor de gast."
-    ],
-    [
-     "a2_lees_logeerbrief_2",
-     "De trui is ook een deken."
-    ]
-   ],
-   "na": [
-    [
-     "a2_lees_logeerbrief_na_1",
-     "komma",
-     "neutraal",
-     "Een deken met zes mouwen. Ik slaap in de derde."
-    ]
-   ]
-  },
-  "kaart_zee": {
-   "soort": "brief",
-   "titel": "Een kaart van Rem",
-   "regels": [
-    [
-     "a3_lees_kaart_zee_1",
-     "Dit is de zee."
-    ],
-    [
-     "a3_lees_kaart_zee_2",
-     "De giraf kan erin staan."
-    ]
-   ],
-   "na": [
-    [
-     "a3_lees_kaart_zee_na_1",
-     "komma",
-     "neutraal",
-     "Een kaart van Rem. De giraf staat er tot zijn knie in."
-    ]
-   ]
-  },
-  "perronbord": {
-   "soort": "bord",
-   "titel": "Het bord op het perron",
-   "regels": [
-    [
-     "a2_lees_perronbord_1",
-     "Wachten mag hier de hele dag."
-    ],
-    [
-     "a2_lees_perronbord_2",
-     "Drie jaar mag ook."
-    ]
-   ],
-   "na": [
-    [
-     "a2_lees_perronbord_na_1",
-     "komma",
-     "neutraal",
-     "Die tweede regel. Die riep vast iemand erbij."
-    ]
-   ]
-  },
-  "tunnelbord": {
-   "soort": "bord",
-   "titel": "Bij de tunnel",
-   "regels": [
-    [
-     "a2_lees_tunnelbord_1",
-     "Hier is het veel te donker."
-    ],
-    [
-     "a2_lees_tunnelbord_2",
-     "Ook voor wie niet bang is."
-    ]
-   ]
-  },
-  "moerasbord": {
-   "soort": "bord",
-   "titel": "Bij het pad",
-   "regels": [
-    [
-     "a2_lees_moerasbord_1",
-     "Niet storen, de thee trekt nog."
-    ]
-   ]
-  },
-  "havenbord": {
-   "soort": "bord",
-   "titel": "Het bord in de haven",
-   "regels": [
-    [
-     "a1_lees_havenbord_1",
-     "Niet vissen als je geen vis lust."
-    ],
-    [
-     "a1_lees_havenbord_2",
-     "Wie in het water valt, wordt nat."
-    ]
-   ]
-  },
-  "tuinbord": {
-   "soort": "bord",
-   "titel": "Het bordje in de tuin",
-   "regels": [
-    [
-     "a1_lees_tuinbord_3",
-     "Wie mijn sla opeet, mag zelf planten."
-    ],
-    [
-     "a1_lees_tuinbord_2",
-     "Dat geldt ook voor slakken."
-    ]
-   ]
-  },
-  "boombordje": {
-   "soort": "bord",
-   "titel": "Het bordje in de boom",
-   "regels": [
-    [
-     "a1_lees_boombordje_1",
-     "Voeten vegen, ook als je vliegt."
-    ]
-   ]
-  },
-  "mutsbord": {
-   "soort": "bord",
-   "titel": "Het bord bij de molen",
-   "regels": [
-    [
-     "a3_lees_mutsbord_1",
-     "Het is koud."
-    ],
-    [
-     "a3_lees_mutsbord_2",
-     "Zet een mus op."
-    ]
-   ],
-   "per_regel": [
-    [],
-    [
-     [
-      "geluid",
-      "mus_land"
-     ],
-     [
-      "toon",
-      "molen/mussen_bord",
-      [
-       {
-        "beeld": "mussen_bord#0",
-        "ms": 180
-       },
-       {
-        "beeld": "mussen_bord#1",
-        "ms": 180
-       },
-       {
-        "beeld": "mussen_bord#2"
-       }
-      ]
-     ],
-     [
-      "toon",
-      "molen/mussen_wiek",
-      [
-       {
-        "beeld": "mussen_wiek#0",
-        "ms": 180
-       },
-       {
-        "beeld": "mussen_wiek#1",
-        "ms": 180
-       },
-       {
-        "beeld": "mussen_wiek#2"
-       }
-      ]
-     ],
-     [
-      "toon",
-      "molen/mussen_steen",
-      [
-       {
-        "beeld": "mussen_steen#0",
-        "ms": 180
-       },
-       {
-        "beeld": "mussen_steen#1",
-        "ms": 180
-       },
-       {
-        "beeld": "mussen_steen#2"
-       }
-      ]
-     ]
-    ]
-   ],
-   "dan": [
-    [
-     "als",
-     [
-      "niet",
-      "mus_gelezen"
-     ],
-     [
-      [
-       "zeg",
-       [
-        "a3_lees_mutsbord_dan_1",
-        "komma",
-        "neutraal",
-        "Mus. Er staat mus. En daar zijn ze al."
-       ],
-       [
-        "a3_lees_mutsbord_dan_2",
-        "molenaar",
-        "schrik",
-        "Hatsjoe! Er zit iets op mijn pet. Het tjilpt."
-       ],
-       [
-        "a3_lees_mutsbord_dan_3",
-        "komma",
-        "neutraal",
-        "De t is weg. Er ligt een hoed voor in de plaats."
-       ],
-       [
-        "a3_lees_mutsbord_dan_5",
-        "komma",
-        "neutraal",
-        "En er zit een krasje in de paal."
-       ],
-       [
-        "a3_lees_mutsbord_dan_4",
-        "molenaar",
-        "neutraal",
-        "Dat bord is van Dot. Ik kwam hier zonder muts aan."
-       ]
-      ]
-     ]
-    ],
-    [
-     "kleed",
-     "mus",
-     "aan"
-    ],
-    [
-     "draag",
-     "molenaar",
-     "mus"
-    ],
-    [
-     "zet",
-     "mus_gelezen"
-    ]
-   ]
-  },
-  "radenbord": {
-   "soort": "bord",
-   "titel": "Het bordje in de molen",
-   "regels": [
-    [
-     "a1_lees_radenbord_3",
-     "Niet aan de wielen komen."
-    ],
-    [
-     "a1_lees_radenbord_2",
-     "Ook niet een klein beetje."
-    ]
-   ]
-  },
-  "kermisbord_licht": {
-   "soort": "bord",
-   "titel": "Het bord van de kermis",
-   "regels": [
-    [
-     "a2_lees_kermisbord_licht_1",
-     "De kermis is nog licht."
-    ]
-   ],
-   "per_regel": [
-    [
-     [
-      "geluid",
-      "lampjes"
-     ]
-    ]
-   ]
   }
  },
- "aankomst": [
-  {
-   "plek": "ruine",
-   "eens": true,
-   "dan": [
-    [
-     "zeg",
+ "spelen": {
+  "mutsen_bed": {
+   "vorm": "mutsen",
+   "in": {
+    "opgaven": [
      [
-      "a3_aankomst_ruine_1",
-      "komma",
-      "neutraal",
-      "De vlokken hangen stil. Zij weten het ook niet."
+      3,
+      5
      ],
      [
-      "a3_aankomst_ruine_2",
-      "komma",
-      "schrik",
-      "Daar staat een bezem! Ik zit even heel diep in de tas."
+      4,
+      7
      ]
-    ]
-   ]
-  },
-  {
-   "plek": "sneeuwtop",
-   "eens": true,
-   "dan": [
-    [
-     "zeg",
-     [
-      "a3_aankomst_sneeuwtop_1",
-      "komma",
-      "neutraal",
-      "Hier sneeuwt het buiten. Heel gewoon. Nu lijkt dat raar."
-     ]
-    ]
-   ]
-  },
-  {
-   "plek": "bakkerij",
-   "als": [
-    "niet",
-    "sneeuw_buiten"
-   ],
-   "eens": true,
-   "dan": [
-    [
-     "zeg",
-     [
-      "a3_aankomst_bakkerij_1",
-      "komma",
-      "neutraal",
-      "Het sneeuwt hier. Onder een dak. Dat hoort toch niet?"
-     ]
-    ]
-   ]
-  },
-  {
-   "plek": "sneeuwtop",
-   "als": [
-    "en",
-    "wolle_vrij",
-    [
-     "niet",
-     "zussen_gezien"
     ],
-    [
-     "niet",
-     "slot_begonnen"
+    "begin": [
+     [
+      "a3_mutsen_bed_1",
+      "knol",
+      "neutraal",
+      "Deze mutsen zijn van Wolle. Geen dier past erin. Sla wel!"
+     ],
+     [
+      "sp_mutsen_b3",
+      "knol",
+      "neutraal",
+      "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."
+     ]
     ],
-    [
-     "niet",
+    "weer": [
      [
-      "en",
-      "borden_veilig",
-      [
-       "niet",
-       "ijs_weg"
-      ]
+      "sp_mutsen_b3",
+      "knol",
+      "neutraal",
+      "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."
      ]
     ]
-   ],
-   "dan": [
-    [
-     "gesprek",
-     "zussen"
-    ]
-   ]
-  }
- ],
- "na_lezen": [
-  {
-   "plek": "sneeuwtop",
-   "dan": [
-    [
-     "toon",
-     "hoopje",
-     [
-      {
-       "geluid": "poef"
-      },
-      {
-       "beeld": "sneeuwhoopje_puf#0",
-       "ms": 140
-      },
-      {
-       "beeld": "sneeuwhoopje_puf#1",
-       "ms": 140
-      },
-      {
-       "beeld": "sneeuwhoopje_puf#2",
-       "ms": 140
-      },
-      {
-       "terug": true
-      }
-     ]
-    ]
-   ]
+   },
+   "uit": {
+    "goed": []
+   }
   },
-  {
-   "plek": "markt",
-   "als": [
-    "niet",
-    "sneeuw_buiten"
-   ],
-   "dan": [
-    [
-     "toon",
-     "hoopje",
-     [
-      {
-       "geluid": "poef"
-      },
-      {
-       "beeld": "hoopje#1",
-       "ms": 140
-      },
-      {
-       "beeld": "hoopje#2",
-       "ms": 140
-      },
-      {
-       "beeld": "hoopje#3",
-       "ms": 140
-      },
-      {
-       "terug": true
-      }
-     ]
-    ]
-   ]
-  },
-  {
-   "plek": "markt",
-   "als": "sneeuw_buiten",
-   "dan": [
-    [
-     "toon",
-     "hoopje",
-     [
-      {
-       "geluid": "poef"
-      },
-      {
-       "beeld": "hoopje_puf_wit#0",
-       "ms": 140
-      },
-      {
-       "beeld": "hoopje_puf_wit#1",
-       "ms": 140
-      },
-      {
-       "beeld": "hoopje_puf_wit#2",
-       "ms": 140
-      },
-      {
-       "terug": true
-      }
-     ]
-    ]
-   ]
-  }
- ],
- "spelen": {
   "slee_leer": {
    "vorm": "slee",
    "vrij": false,
@@ -11916,12 +11821,12 @@
       [
        "steil",
        "a3_slee_steil",
-       "Links is de weg heel steil."
+       "Hier gaat het heel steil omlaag."
       ],
       [
        "hoop",
        "a3_slee_hoop",
-       "Rechts ligt een hoop sneeuw."
+       "Daar ligt een dikke hoop sneeuw."
       ]
      ]
     ],
@@ -12196,7 +12101,7 @@
       ]
      },
      "oven": {
-      "plek": "bakkerij",
+      "plek": "bakkerij_winter",
       "beeld": "einde_oven",
       "zeg": [
        [
@@ -12228,7 +12133,7 @@
       ]
      },
      "zolder": {
-      "plek": "zolder",
+      "plek": "zolder_helling",
       "beeld": "einde_zolder",
       "zeg": [
        [
@@ -12308,7 +12213,7 @@
       ]
      },
      "tent": {
-      "plek": "moestuin",
+      "plek": "kas",
       "beeld": "einde_tent",
       "zeg": [
        [
@@ -12683,7 +12588,7 @@
       ]
      },
      "oven": {
-      "plek": "bakkerij",
+      "plek": "bakkerij_winter",
       "beeld": "einde_oven",
       "zeg": [
        [
@@ -12715,7 +12620,7 @@
       ]
      },
      "zolder": {
-      "plek": "zolder",
+      "plek": "zolder_helling",
       "beeld": "einde_zolder",
       "zeg": [
        [
@@ -12795,7 +12700,7 @@
       ]
      },
      "tent": {
-      "plek": "moestuin",
+      "plek": "kas",
       "beeld": "einde_tent",
       "zeg": [
        [
@@ -13170,7 +13075,7 @@
       ]
      },
      "oven": {
-      "plek": "bakkerij",
+      "plek": "bakkerij_winter",
       "beeld": "einde_oven",
       "zeg": [
        [
@@ -13202,7 +13107,7 @@
       ]
      },
      "zolder": {
-      "plek": "zolder",
+      "plek": "zolder_helling",
       "beeld": "einde_zolder",
       "zeg": [
        [
@@ -13282,7 +13187,7 @@
       ]
      },
      "tent": {
-      "plek": "moestuin",
+      "plek": "kas",
       "beeld": "einde_tent",
       "zeg": [
        [
@@ -13657,7 +13562,7 @@
       ]
      },
      "oven": {
-      "plek": "bakkerij",
+      "plek": "bakkerij_winter",
       "beeld": "einde_oven",
       "zeg": [
        [
@@ -13689,7 +13594,7 @@
       ]
      },
      "zolder": {
-      "plek": "zolder",
+      "plek": "zolder_helling",
       "beeld": "einde_zolder",
       "zeg": [
        [
@@ -13769,7 +13674,7 @@
       ]
      },
      "tent": {
-      "plek": "moestuin",
+      "plek": "kas",
       "beeld": "einde_tent",
       "zeg": [
        [
@@ -14016,7 +13921,7 @@
        "a3_slee_roep_schaap",
        "schaap",
        "blij",
-       "Volg de draad! Die loopt naar mijn zolder. Daar is thee!"
+       "Volg de draad! Die is rood. Dat zie je van ver."
       ]
      ],
      "dommel": [
@@ -14073,11 +13978,11 @@
     },
     "eindes": {
      "schaap": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop"
      },
      "dommel": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop"
      }
     },
@@ -14111,9 +14016,11 @@
     ],
     "kijkers": [
      "flap",
+     "roest",
+     "schildpad",
+     "olifant",
      "bol",
-     "knol",
-     "olifant"
+     "knol"
     ],
     "nacht": true,
     "slot": [
@@ -14286,11 +14193,11 @@
     },
     "eindes": {
      "dommel": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop"
      },
      "wasbeer": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop"
      }
     },
@@ -14324,9 +14231,11 @@
     ],
     "kijkers": [
      "flap",
+     "roest",
+     "schildpad",
+     "olifant",
      "bol",
-     "knol",
-     "olifant"
+     "knol"
     ],
     "nacht": true,
     "slot": [
@@ -14499,11 +14408,11 @@
     },
     "eindes": {
      "wasbeer": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop"
      },
      "kluit": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop",
       "zeg": [
        [
@@ -14545,9 +14454,11 @@
     ],
     "kijkers": [
      "flap",
+     "roest",
+     "schildpad",
+     "olifant",
      "bol",
-     "knol",
-     "olifant"
+     "knol"
     ],
     "nacht": true,
     "slot": [
@@ -14671,7 +14582,7 @@
        "a3_slee_roep_schaap",
        "schaap",
        "blij",
-       "Volg de draad! Die loopt naar mijn zolder. Daar is thee!"
+       "Volg de draad! Die is rood. Dat zie je van ver."
       ]
      ]
     },
@@ -14720,7 +14631,7 @@
     },
     "eindes": {
      "kluit": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop",
       "zeg": [
        [
@@ -14732,7 +14643,7 @@
       ]
      },
      "schaap": {
-      "plek": "markt",
+      "plek": "markt_kamer",
       "beeld": "einde_hoop"
      }
     },
@@ -14766,9 +14677,11 @@
     ],
     "kijkers": [
      "flap",
+     "roest",
+     "schildpad",
+     "olifant",
      "bol",
-     "knol",
-     "olifant"
+     "knol"
     ],
     "nacht": true,
     "slot": [
@@ -15012,19 +14925,19 @@
       ]
      },
      "oven": {
-      "plek": "bakkerij",
+      "plek": "bakkerij_winter",
       "beeld": "einde_oven",
       "zeg": [
        [
         "a3_slee_w_oven_1",
         "komma",
         "blij",
-        "De oven is weer warm. Wij landen op het deeg. Zacht!"
+        "De oven is weer warm. Wij landen in een plas. Nat!"
        ]
       ]
      },
      "zolder": {
-      "plek": "zolder",
+      "plek": "zolder_helling",
       "beeld": "einde_zolder",
       "zeg": [
        [
@@ -15072,7 +14985,7 @@
       ]
      },
      "tent": {
-      "plek": "moestuin",
+      "plek": "kas",
       "beeld": "einde_tent",
       "zeg": [
        [
@@ -15330,19 +15243,19 @@
       ]
      },
      "oven": {
-      "plek": "bakkerij",
+      "plek": "bakkerij_winter",
       "beeld": "einde_oven",
       "zeg": [
        [
         "a3_slee_w_oven_1",
         "komma",
         "blij",
-        "De oven is weer warm. Wij landen op het deeg. Zacht!"
+        "De oven is weer warm. Wij landen in een plas. Nat!"
        ]
       ]
      },
      "zolder": {
-      "plek": "zolder",
+      "plek": "zolder_helling",
       "beeld": "einde_zolder",
       "zeg": [
        [
@@ -15390,7 +15303,7 @@
       ]
      },
      "tent": {
-      "plek": "moestuin",
+      "plek": "kas",
       "beeld": "einde_tent",
       "zeg": [
        [
@@ -15439,10 +15352,468 @@
    "uit": {}
   }
  },
+ "toestanden": [
+  {
+   "ding": "kas/sla",
+   "beeld": "sla_mutsen#0",
+   "als": "mutsen_uit"
+  },
+  {
+   "ding": "kas/lampjes",
+   "beeld": "lampjes_aan",
+   "als": "mutsen_uit"
+  },
+  {
+   "ding": "ruine/rek",
+   "beeld": "leeg",
+   "als": [
+    "niet",
+    "weg_vrij"
+   ]
+  },
+  {
+   "ding": "ruine/rek",
+   "beeld": "leeg",
+   "als": [
+    "en",
+    "borden_mee",
+    [
+     "niet",
+     "sneeuw_buiten"
+    ]
+   ]
+  },
+  {
+   "ding": "ruine/rek",
+   "beeld": "rek_vol"
+  },
+  {
+   "ding": "sneeuwtop/topbord",
+   "beeld": "topbord_goed",
+   "als": "steen_erin"
+  },
+  {
+   "ding": "sneeuwtop/topbord",
+   "beeld": "topbord_ijs",
+   "als": [
+    "niet",
+    "ijs_weg"
+   ]
+  },
+  {
+   "ding": "sneeuwtop/topbord",
+   "beeld": "topbord_steen"
+  },
+  {
+   "ding": "sneeuwtop/deur_kier",
+   "beeld": "",
+   "als": [
+    "niet",
+    "pakjes_klaar"
+   ]
+  },
+  {
+   "ding": "sneeuwtop/deur_kier",
+   "beeld": "deur_kier"
+  },
+  {
+   "ding": "vlokken/muurvlok",
+   "beeld": "muur_{vlok.1#}_{vlok.2#}",
+   "als": "vlok_gemaakt"
+  },
+  {
+   "ding": "markt_kamer/jouwvlok",
+   "beeld": ""
+  },
+  {
+   "ding": "sneeuwtop/pakjes",
+   "beeld": "",
+   "als": "pakjes_klaar"
+  },
+  {
+   "ding": "sneeuwtop/pakjes",
+   "beeld": "pakjes_1",
+   "als": "pakje_1"
+  },
+  {
+   "ding": "sneeuwtop/pakjes",
+   "beeld": "pakjes_2"
+  },
+  {
+   "ding": "sneeuwtop/muts",
+   "beeld": "muts_kaal",
+   "lus": true,
+   "als": [
+    "en",
+    "muts_mee",
+    [
+     "niet",
+     "ijs_weg"
+    ]
+   ]
+  },
+  {
+   "ding": "sneeuwtop/sneeuwpop",
+   "beeld": "sneeuwpop_mus#0",
+   "als": "oren_geruild"
+  },
+  {
+   "ding": "sneeuwtop/pop2",
+   "beeld": "pop2_weg",
+   "als": "sneeuw_buiten"
+  },
+  {
+   "ding": "bakkerij_winter/sneeuwhoop",
+   "beeld": "bordsneeuw",
+   "als": [
+    "en",
+    "borden_veilig",
+    [
+     "niet",
+     "sneeuw_buiten"
+    ]
+   ]
+  },
+  {
+   "ding": "bakkerij_winter/sneeuwhoop",
+   "beeld": "sneeuwhoop"
+  },
+  {
+   "ding": "zolder_helling/rode_draad",
+   "beeld": "rode_draad_los",
+   "als": "wolle_vrij"
+  },
+  {
+   "ding": "zolder_helling/rode_draad",
+   "beeld": "rode_draad"
+  },
+  {
+   "ding": "zolder_helling/helling",
+   "beeld": "helling_spoor",
+   "als": [
+    "en",
+    "wolle_vrij",
+    [
+     "niet",
+     "sneeuw_buiten"
+    ]
+   ]
+  },
+  {
+   "ding": "markt_kamer/kampvuur",
+   "beeld": "",
+   "als": "sneeuw_buiten"
+  },
+  {
+   "ding": "markt_kamer/leunstoel",
+   "beeld": "",
+   "als": "sneeuw_buiten"
+  },
+  {
+   "ding": "markt_kamer/leunstoel_voor",
+   "beeld": "",
+   "als": "sneeuw_buiten"
+  },
+  {
+   "ding": "markt_kamer/brilbord",
+   "beeld": "brilbord_r",
+   "als": [
+    "dal",
+    "bril",
+    "bril"
+   ]
+  },
+  {
+   "ding": "markt_kamer/tent",
+   "beeld": "sneeuwtent_muts",
+   "lus": true,
+   "als": [
+    "en",
+    "sneeuw_buiten",
+    "kies_tent",
+    [
+     "niet",
+     "slot_klaar"
+    ]
+   ]
+  },
+  {
+   "ding": "markt_kamer/tent",
+   "beeld": "sneeuwtent",
+   "lus": true,
+   "als": [
+    "en",
+    "sneeuw_buiten",
+    "kies_tent"
+   ]
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier",
+   "beeld": "",
+   "als": [
+    "niet",
+    "bord_gekozen"
+   ]
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier",
+   "beeld": "lijf_bal",
+   "als": [
+    "en",
+    [
+     "niet",
+     "lijf_gekozen"
+    ],
+    [
+     "niet",
+     "slot_klaar"
+    ]
+   ]
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier",
+   "beeld": "lijf_{dier.2#}"
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier_kop",
+   "beeld": "",
+   "als": [
+    "en",
+    [
+     "niet",
+     "kop_gekozen"
+    ],
+    [
+     "niet",
+     "slot_klaar"
+    ]
+   ]
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier_kop",
+   "beeld": "kop_{dier.1#}"
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier_hoed",
+   "beeld": "",
+   "als": [
+    "en",
+    [
+     "niet",
+     "hoed_gekozen"
+    ],
+    [
+     "niet",
+     "slot_klaar"
+    ]
+   ]
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier_hoed",
+   "beeld": "hoed_{dier.3#}"
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier_buik",
+   "beeld": "",
+   "als": [
+    "en",
+    [
+     "niet",
+     "buik_gekozen"
+    ],
+    [
+     "niet",
+     "slot_klaar"
+    ]
+   ]
+  },
+  {
+   "ding": "markt_kamer/sneeuwdier_buik",
+   "beeld": "buik_{buik#}"
+  },
+  {
+   "ding": "ruine/stapel",
+   "beeld": "",
+   "als": "weg_vrij"
+  },
+  {
+   "ding": "ruine/mutsbord",
+   "beeld": "mutsbord",
+   "lus": true,
+   "als": "hoed_gekregen"
+  },
+  {
+   "ding": "ruine/mutsbord",
+   "beeld": "mutsbord_hoed"
+  },
+  {
+   "ding": "drakentoren/draaknaam",
+   "beeld": "",
+   "als": [
+    "niet",
+    "draak_gekozen"
+   ]
+  },
+  {
+   "ding": "drakentoren/vlokken",
+   "beeld": "",
+   "als": "sneeuw_buiten"
+  },
+  {
+   "ding": "wagon/steen_b",
+   "beeld": "",
+   "als": [
+    "niet",
+    "steen_plank"
+   ]
+  },
+  {
+   "ding": "wagon/stoeppak",
+   "beeld": "",
+   "als": "pak_gelezen"
+  },
+  {
+   "ding": "wagon/bed_uit",
+   "beeld": "bed_uit",
+   "als": [
+    "en",
+    "regel_gezegd",
+    [
+     "dal",
+     "bord3",
+     "bed"
+    ]
+   ]
+  },
+  {
+   "ding": "wagon/bed_uit",
+   "beeld": ""
+  },
+  {
+   "ding": "wagon/theepot",
+   "beeld": "theepot",
+   "lus": true,
+   "als": [
+    "en",
+    "regel_gezegd",
+    [
+     "dal",
+     "bord3",
+     "thee"
+    ]
+   ]
+  },
+  {
+   "ding": "wagon/theepot",
+   "beeld": ""
+  },
+  {
+   "ding": "wagon/kuil",
+   "beeld": "kuil_sneeuw"
+  },
+  {
+   "ding": "wagon/raam",
+   "beeld": "raam_sneeuw"
+  }
+ ],
+ "na_lezen": [
+  {
+   "plek": "sneeuwtop",
+   "dan": [
+    [
+     "toon",
+     "hoopje",
+     [
+      {
+       "geluid": "poef"
+      },
+      {
+       "beeld": "sneeuwhoopje_puf#0",
+       "ms": 140
+      },
+      {
+       "beeld": "sneeuwhoopje_puf#1",
+       "ms": 140
+      },
+      {
+       "beeld": "sneeuwhoopje_puf#2",
+       "ms": 140
+      },
+      {
+       "terug": true
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "markt_kamer",
+   "als": [
+    "niet",
+    "sneeuw_buiten"
+   ],
+   "dan": [
+    [
+     "toon",
+     "hoopje",
+     [
+      {
+       "geluid": "poef"
+      },
+      {
+       "beeld": "hoopje#1",
+       "ms": 140
+      },
+      {
+       "beeld": "hoopje#2",
+       "ms": 140
+      },
+      {
+       "beeld": "hoopje#3",
+       "ms": 140
+      },
+      {
+       "terug": true
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "plek": "markt_kamer",
+   "als": "sneeuw_buiten",
+   "dan": [
+    [
+     "toon",
+     "hoopje",
+     [
+      {
+       "geluid": "poef"
+      },
+      {
+       "beeld": "hoopje_puf_wit#0",
+       "ms": 140
+      },
+      {
+       "beeld": "hoopje_puf_wit#1",
+       "ms": 140
+      },
+      {
+       "beeld": "hoopje_puf_wit#2",
+       "ms": 140
+      },
+      {
+       "terug": true
+      }
+     ]
+    ]
+   ]
+  }
+ ],
  "gesprekjes": [
   {
    "id": "huiskamer",
-   "plek": "markt",
+   "plek": "markt_kamer",
    "wie": [
     "dons",
     "bol"
@@ -15491,11 +15862,11 @@
    ]
   },
   {
-   "id": "kussen",
-   "plek": "haven",
+   "id": "tuin",
+   "plek": "bakkerij_winter",
    "wie": [
-    "roest",
-    "dommel"
+    "pinguin",
+    "kluit"
    ],
    "als": [
     "niet",
@@ -15503,40 +15874,40 @@
    ],
    "zeg": [
     [
-     "a3_praatje_kussen_1",
-     "roest",
+     "a3_praatje_tuin_1",
+     "kluit",
      "neutraal",
-     "Ahoi! Jij ligt op mijn kade."
+     "Halt! Ik graaf hier een kuil. Vierkant."
     ],
     [
-     "a3_praatje_kussen_2",
-     "dommel",
+     "a3_praatje_tuin_2",
+     "pinguin",
      "neutraal",
-     "Ik lig op mijn kussen. De kade ligt eronder."
+     "Wees gegroet. U graaft in mijn tuin."
     ],
     [
-     "a3_praatje_kussen_3",
-     "roest",
+     "a3_praatje_tuin_3",
+     "kluit",
      "neutraal",
-     "Het is hier koud. Wie heeft het nu het koudst?"
+     "Dit is een bakkerij."
     ],
     [
-     "a3_praatje_kussen_4",
-     "dommel",
+     "a3_praatje_tuin_4",
+     "pinguin",
      "neutraal",
-     "Vries."
+     "Het was een bakkerij. Nu is het mijn tuin."
     ],
     [
-     "a3_praatje_kussen_5",
-     "roest",
+     "a3_praatje_tuin_5",
+     "kluit",
      "neutraal",
-     "Die vindt het fijn. Dat telt niet."
+     "Dan ligt de schat in uw tuin. Ik schrijf: bijna."
     ],
     [
-     "a3_praatje_kussen_6",
+     "a3_praatje_tuin_6",
      "komma",
      "neutraal",
-     "Hij praat. Zij ligt. Zo gaat het al een uur."
+     "Een tuin in een bakkerij. Daar groeit vast brood."
     ]
    ]
   },
@@ -15588,23 +15959,6 @@
   }
  ],
  "kleedpraat": {
-  "flap": [
-   {
-    "als": [
-     "draagt",
-     "speler",
-     "mus"
-    ],
-    "zeg": [
-     [
-      "a3_kleed_flap_1",
-      "flap",
-      "blij",
-      "Er zit een mus op je hoofd! Is het een stok? Nee."
-     ]
-    ]
-   }
-  ],
   "pinguin": [
    {
     "soort": "hoofd",
@@ -15613,7 +15967,7 @@
       "a3_kleed_pinguin_1",
       "pinguin",
       "neutraal",
-      "Een heer met een muts. Eindelijk nog één."
+      "Nog iemand met een muts. Eindelijk."
      ]
     ]
    }
@@ -15670,284 +16024,74 @@
    }
   ]
  },
- "toestanden": [
-  {
-   "ding": "ruine/rek",
-   "beeld": "leeg",
-   "als": [
-    "niet",
-    "weg_vrij"
-   ]
-  },
-  {
-   "ding": "ruine/rek",
-   "beeld": "leeg",
-   "als": [
-    "en",
-    "borden_mee",
-    [
-     "niet",
-     "sneeuw_buiten"
-    ]
-   ]
-  },
-  {
-   "ding": "ruine/rek",
-   "beeld": "rek_vol"
-  },
-  {
-   "ding": "sneeuwtop/topbord",
-   "beeld": "topbord_goed",
-   "als": "steen_erin"
-  },
-  {
-   "ding": "sneeuwtop/topbord",
-   "beeld": "topbord_ijs",
-   "als": [
-    "niet",
-    "ijs_weg"
-   ]
-  },
-  {
-   "ding": "sneeuwtop/topbord",
-   "beeld": "topbord_steen"
-  },
-  {
-   "ding": "sneeuwtop/pakjes",
-   "beeld": "",
-   "als": "pakjes_klaar"
-  },
-  {
-   "ding": "sneeuwtop/pakjes",
-   "beeld": "pakjes_1",
-   "als": "pakje_1"
-  },
-  {
-   "ding": "sneeuwtop/pakjes",
-   "beeld": "pakjes_2"
-  },
-  {
-   "ding": "sneeuwtop/muts",
-   "beeld": "muts_kaal",
-   "lus": true,
-   "als": [
-    "en",
-    "muts_mee",
-    [
-     "niet",
-     "ijs_weg"
-    ]
-   ]
-  },
-  {
-   "ding": "sneeuwtop/sneeuwpop",
-   "beeld": "sneeuwpop_mus#0",
-   "als": "oren_geruild"
-  },
-  {
-   "ding": "sneeuwtop/pop2",
-   "beeld": "pop2_weg",
-   "als": "sneeuw_buiten"
-  },
-  {
-   "ding": "molen/mutsbord",
-   "beeld": "mutsbord",
-   "lus": true,
-   "als": "hoed_gekregen"
-  },
-  {
-   "ding": "molen/mutsbord",
-   "beeld": "mutsbord_hoed"
-  },
-  {
-   "ding": "bakkerij/sneeuwhoop",
-   "beeld": "bordsneeuw",
-   "als": "borden_veilig"
-  },
-  {
-   "ding": "bakkerij/sneeuwhoop",
-   "beeld": "sneeuwhoop"
-  },
-  {
-   "ding": "bakkerij/oven",
-   "beeld": "oven_pegel",
-   "als": [
-    "niet",
-    "sneeuw_buiten"
-   ]
-  },
-  {
-   "ding": "zolder/rode_draad",
-   "beeld": "rode_draad_los",
-   "als": "wolle_vrij"
-  },
-  {
-   "ding": "zolder/rode_draad",
-   "beeld": "rode_draad"
-  },
-  {
-   "ding": "post/helling",
-   "beeld": "helling_spoor",
-   "als": "wolle_vrij"
-  },
-  {
-   "ding": "markt/sneeuwdier",
-   "beeld": "lijf_bal",
-   "als": [
-    "en",
-    [
-     "niet",
-     "lijf_gekozen"
-    ],
-    [
-     "niet",
-     "slot_klaar"
-    ]
-   ]
-  },
-  {
-   "ding": "markt/sneeuwdier",
-   "beeld": "lijf_{dier.2#}"
-  },
-  {
-   "ding": "markt/sneeuwdier_kop",
-   "beeld": "",
-   "als": [
-    "en",
-    [
-     "niet",
-     "kop_gekozen"
-    ],
-    [
-     "niet",
-     "slot_klaar"
-    ]
-   ]
-  },
-  {
-   "ding": "markt/sneeuwdier_kop",
-   "beeld": "kop_{dier.1#}"
-  },
-  {
-   "ding": "markt/sneeuwdier_hoed",
-   "beeld": "",
-   "als": [
-    "en",
-    [
-     "niet",
-     "hoed_gekozen"
-    ],
-    [
-     "niet",
-     "slot_klaar"
-    ]
-   ]
-  },
-  {
-   "ding": "markt/sneeuwdier_hoed",
-   "beeld": "hoed_{dier.3#}"
-  },
-  {
-   "ding": "markt/sneeuwdier_buik",
-   "beeld": "",
-   "als": [
-    "en",
-    [
-     "niet",
-     "buik_gekozen"
-    ],
-    [
-     "niet",
-     "slot_klaar"
-    ]
-   ]
-  },
-  {
-   "ding": "markt/sneeuwdier_buik",
-   "beeld": "buik_{buik#}"
-  },
-  {
-   "ding": "ruine/stapel",
-   "beeld": "",
-   "als": "weg_vrij"
-  },
-  {
-   "ding": "wagon/steen_b",
-   "beeld": "",
-   "als": [
-    "niet",
-    "steen_plank"
-   ]
-  },
-  {
-   "ding": "wagon/stoeppak",
-   "beeld": "",
-   "als": "pak_gelezen"
-  },
-  {
-   "ding": "wagon/bed_uit",
-   "beeld": "bed_uit",
-   "als": [
-    "en",
-    "regel_gezegd",
-    [
-     "dal",
-     "bord3",
-     "bed"
-    ]
-   ]
-  },
-  {
-   "ding": "wagon/bed_uit",
-   "beeld": ""
-  },
-  {
-   "ding": "wagon/theepot",
-   "beeld": "theepot",
-   "lus": true,
-   "als": [
-    "en",
-    "regel_gezegd",
-    [
-     "dal",
-     "bord3",
-     "thee"
-    ]
-   ]
-  },
-  {
-   "ding": "wagon/theepot",
-   "beeld": ""
-  },
-  {
-   "ding": "wagon/brievenbus",
-   "beeld": "brievenbus_sneeuw",
-   "lus": true,
-   "als": [
-    "niet",
-    "begin_klaar"
-   ]
-  },
-  {
-   "ding": "wagon/kuil",
-   "beeld": "kuil_sneeuw",
-   "als": "sneeuw_buiten"
-  },
-  {
-   "ding": "wagon/kuil",
-   "beeld": "kuil"
-  },
-  {
-   "ding": "wagon/raam",
-   "beeld": "raam_sneeuw",
-   "als": "sneeuw_buiten"
-  },
-  {
-   "ding": "wagon/raam",
-   "beeld": "raam_dag"
-  }
- ],
  "hints": [
+  {
+   "id": "h_hut",
+   "als": [
+    "en",
+    [
+     "hier",
+     "vlokken"
+    ],
+    [
+     "niet",
+     "vlok_gemaakt"
+    ]
+   ],
+   "dringend": true,
+   "zeg": [
+    [
+     "a3_hint_h_hut_1",
+     "komma",
+     "denkt",
+     "Wat doet dat ding toch met al die wol?"
+    ],
+    [
+     "a3_hint_h_hut_2",
+     "komma",
+     "neutraal",
+     "Er hangt een briefje aan de machine."
+    ],
+    [
+     "a3_hint_h_hut_3",
+     "komma",
+     "neutraal",
+     "Tik op de machine en lees wat er staat."
+    ]
+   ]
+  },
+  {
+   "id": "h_vlok",
+   "als": [
+    "en",
+    "slot_klaar",
+    [
+     "niet",
+     "vlok_gemaakt"
+    ]
+   ],
+   "dringend": true,
+   "zeg": [
+    [
+     "a3_hint_h_vlok_1",
+     "komma",
+     "denkt",
+     "Bij Dot staat een deur op een kier."
+    ],
+    [
+     "a3_hint_hut",
+     "komma",
+     "neutraal",
+     "Dot staat bij haar hut, op de berg."
+    ],
+    [
+     "a3_hint_h_vlok_3",
+     "komma",
+     "neutraal",
+     "Ga door de rode deur naar binnen."
+    ]
+   ]
+  },
   {
    "id": "h_na",
    "als": "slot_klaar",
@@ -16013,7 +16157,7 @@
      "a3_hint_h_ochtend_2",
      "komma",
      "neutraal",
-     "Je staat er al: kijk op de stoep."
+     "Thuis staat op de kaart. Kijk op de stoep."
     ],
     [
      "a2_hint_tinus",
@@ -16180,7 +16324,7 @@
      "a3_hint_h_wolle_2",
      "komma",
      "neutraal",
-     "De zolder is boven de post, aan de markt."
+     "De zolder is aan de markt. Volg de pijl omhoog."
     ],
     [
      "a3_hint_h_wolle_3",
@@ -16211,7 +16355,7 @@
      "a3_hint_kasteel",
      "komma",
      "neutraal",
-     "Krul is in het oude kasteel, achter de molen."
+     "Krul is in het oude kasteel, achter de markt."
     ],
     [
      "a3_hint_krul",
@@ -16274,7 +16418,7 @@
      "a3_hint_kasteel",
      "komma",
      "neutraal",
-     "Krul is in het oude kasteel, achter de molen."
+     "Krul is in het oude kasteel, achter de markt."
     ],
     [
      "a3_hint_h_brul_1_3",
@@ -16365,7 +16509,7 @@
      "a3_hint_h_brood_2_3",
      "komma",
      "neutraal",
-     "Tik op Dot en vraag om de muts."
+     "Kijk eens omhoog bij de hut van Dot. Tik op het dak."
     ]
    ]
   },
@@ -16401,7 +16545,7 @@
      "a3_hint_h_brood_1_3",
      "komma",
      "neutraal",
-     "Tik op Bol en vraag om een brood."
+     "Tik op Bol. Bij hem is alles heet."
     ]
    ]
   },
@@ -16499,6 +16643,37 @@
    ]
   },
   {
+   "id": "h_rijm",
+   "als": [
+    "en",
+    "dot_gezien",
+    [
+     "niet",
+     "ijs_gezien"
+    ]
+   ],
+   "zeg": [
+    [
+     "a3_hint_h_rijm_1",
+     "komma",
+     "denkt",
+     "Dot las een rijm. Wat staat er toch op dat bord?"
+    ],
+    [
+     "a3_hint_bord",
+     "komma",
+     "neutraal",
+     "Het bord staat bij de hut van Dot."
+    ],
+    [
+     "a3_hint_h_rijm_3",
+     "komma",
+     "neutraal",
+     "Tik op het bord en lees wat er staat."
+    ]
+   ]
+  },
+  {
    "id": "h_dot",
    "als": [
     "en",
@@ -16546,7 +16721,7 @@
      "a3_hint_kasteel",
      "komma",
      "neutraal",
-     "Krul is in het oude kasteel, achter de molen."
+     "Krul is in het oude kasteel, achter de markt."
     ],
     [
      "a3_hint_h_krul_3",
@@ -16575,23 +16750,23 @@
     ],
     {
      "per": "doek",
-     "haven": [
+     "markt_kamer": [
       [
-       "a3_hint_h_doek_haven_1",
+       "a3_hint_h_doek_markt_kamer_1",
        "komma",
        "neutraal",
-       "Zoek eens in de haven."
+       "Zoek eens op de markt."
       ]
      ],
-     "moestuin": [
+     "kas": [
       [
-       "a3_hint_h_doek_moestuin_1",
+       "a3_hint_h_doek_kas_1",
        "komma",
        "neutraal",
-       "Zoek eens in de moestuin."
+       "Zoek eens in de kas."
       ]
      ],
-     "bakkerij": [
+     "bakkerij_winter": [
       [
        "a3_hint_h_doek_bakkerij_1",
        "komma",
@@ -16599,12 +16774,12 @@
        "Zoek eens in de bakkerij."
       ]
      ],
-     "molenbinnen": [
+     "zolder_helling": [
       [
-       "a3_hint_h_doek_molenbinnen_1",
+       "a3_hint_h_doek_zolder_helling_1",
        "komma",
        "neutraal",
-       "Zoek eens binnen in de molen."
+       "Zoek eens op de zolder."
       ]
      ]
     },
@@ -16612,7 +16787,7 @@
      "a3_hint_h_doek_2",
      "komma",
      "neutraal",
-     "Hij is rood met wit. Tik erop."
+     "Kijk goed. Er steekt een puntje uit."
     ]
    ]
   },
@@ -16633,13 +16808,13 @@
      "a3_hint_h_weg_2",
      "komma",
      "neutraal",
-     "De weg omhoog begint achter de molen."
+     "Volg de rode draad. Die gaat naar het kasteel."
     ],
     [
      "a3_hint_h_weg_3",
      "komma",
      "neutraal",
-     "Tik op Krul en vraag naar de borden."
+     "Krul weet de weg. Hij is in het oude kasteel."
     ]
    ]
   },
@@ -16695,6 +16870,18 @@
    "klaar": "dot_gezien"
   },
   {
+   "id": "bord",
+   "tekst": "Lees het rijm bij de hut van Dot.",
+   "als": "dot_gezien",
+   "klaar": "ijs_gezien"
+  },
+  {
+   "id": "draak",
+   "tekst": "Bedenk een naam voor de draak.",
+   "als": "slee_geleerd",
+   "klaar": "draak_gekozen"
+  },
+  {
    "id": "slee",
    "tekst": "Leer glijden op de slee.",
    "als": "dot_gezien",
@@ -16734,52 +16921,36 @@
  "sporen": [],
  "verzamel": [
   {
-   "id": "lint_station",
-   "plek": "station"
+   "id": "lint_kas",
+   "plek": "kas"
   },
   {
-   "id": "lint_markt",
-   "plek": "markt"
+   "id": "lint_markt_kamer",
+   "plek": "markt_kamer"
   },
   {
-   "id": "lint_bakkerij",
-   "plek": "bakkerij"
+   "id": "lint_bakkerij_winter",
+   "plek": "bakkerij_winter"
   },
   {
-   "id": "lint_post",
-   "plek": "post"
+   "id": "lint_zolder_helling",
+   "plek": "zolder_helling"
   },
   {
-   "id": "lint_zolder",
-   "plek": "zolder"
+   "id": "lint_ruine",
+   "plek": "ruine"
   },
   {
-   "id": "lint_molen",
-   "plek": "molen"
+   "id": "lint_drakentoren",
+   "plek": "drakentoren"
   },
   {
-   "id": "lint_molenbinnen",
-   "plek": "molenbinnen"
+   "id": "lint_sneeuwtop",
+   "plek": "sneeuwtop"
   },
   {
-   "id": "lint_moestuin",
-   "plek": "moestuin"
-  },
-  {
-   "id": "lint_haven",
-   "plek": "haven"
-  },
-  {
-   "id": "lint_kermis",
-   "plek": "kermis"
-  },
-  {
-   "id": "lint_openplek",
-   "plek": "openplek"
-  },
-  {
-   "id": "lint_holleboom",
-   "plek": "holleboom"
+   "id": "lint_vlokken",
+   "plek": "vlokken"
   }
  ],
  "beloning": {
@@ -17093,12 +17264,7 @@
   ]
  },
  "later": {
-  "uitleg": "Wat het verhaal van het beeld verwacht (H3). Plaats, beeld en voorwaarde van wat erbij komt staan in gereedschap/kunst/erbij3/erbij3.json; de namen hier zijn daaruit overgenomen.",
-  "plekken": [
-   "Vondst 1 hangt aan bakkerij/oven. Na het slot is de pegel weg: laat dat grapje dan de gewone zin van de oven houden.",
-   "Lint en doek liggen nooit op markt bij_put en stoep_bakker, en op de sneeuwtop niet op achter_bord en bij_de_slee.",
-   "Bij regel 2 van sneeuwrijm (binnen) dwarrelen er vlokjes uit het vakje van de tas (vlokje#0 tot #2 in gemeen): dat kan het script niet roepen."
-  ],
+  "uitleg": "Wat het verhaal van het beeld verwacht. De zes nieuwe plekken (kas, drakentoren, markt_kamer, bakkerij_winter, zolder_helling, vlokken) hebben alles in hun eigen plek.json; hun tweede stand (na het rijm) is het jaargetijde winter. Wat er bij het kasteel, de sneeuwtop en thuis bij komt staat in gereedschap/kunst/erbij3/erbij3.json.",
   "speelvorm": [
    "meeroep: wat er roept als dat ding op de slee springt (het kuiken met de rugzak, bij het bord kasteel).",
    "achteraan: Komma glijdt op het bakblik achter de slee aan (mee_blik) als de vlag blik_geleend staat.",
@@ -17107,8 +17273,8 @@
   ],
   "motor": [
    "Vries woont na het slot op de vlag kies_tent, kies_kast of kies_kist: die staat naast dal.sneeuw, want een puzzel mag niet naar een keuze van nu kijken.",
-   "Een figuur zonder plek zegt een ballon: Wolle roept van boven bij post/helling, en praat na de rit op de post.",
-   "Het ijs over het laatste woord van sneeuwrijm_ijs (woordijs in de atlas leesding) kan het leesding nog niet vragen."
+   "Een figuur zonder plek zegt een ballon: Wolle roept van boven bij markt_kamer/postdeur, en Flap praat door de ruit van de kas.",
+   "Het kleine spel is mutsen voor de sla, bij Knol in de kas: hoogstens twee spelletjes per verhaal, de slee en dit."
   ]
  }
 }

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## Jouw wagon in aflevering 3. Nu: de kuil van Kluit, de sneeuw in de brievenbus, het pakje op de mat. Blijft: het tweede bord, de steen "binnen" en de scherf op
+## Jouw wagon in aflevering 3. Nu: de kuil van Kluit, het pakje op de mat. Blijft: het tweede bord, de steen "binnen" en de scherf op
 ## de plank, en wat jouw regel doet: een bed dat naar buiten steekt, of een pot thee.
 const N := preload("res://erbij3/_modellen.gd")
 const W := preload("res://plekken/wagon/modellen.gd")
@@ -16,11 +16,10 @@ const HOUT: Array = Palet.HOUT
 const LEVEND := ["thee", "kuil", "steen_b", "scherf", "bed_uit", "pakje"]
 const O1 := "sleep_klaar"
 
-static func tabel() -> Dictionary: return {"kuil": kuil, "bus": bus, "steen_b": steen_b, "scherf": scherf, "bed_uit": bed_uit, "thee": thee, "hoop_oud": N.M.hoopje, "pakje": Fig3.pakje, "bord2": bord2, "bed_vol": bed_vol}
+static func tabel() -> Dictionary: return {"kuil": kuil, "steen_b": steen_b, "scherf": scherf, "bed_uit": bed_uit, "thee": thee, "hoop_oud": N.M.hoopje, "pakje": Fig3.pakje, "bord2": bord2, "bed_vol": bed_vol}
 
 static func bouw(e) -> void:
 	e.ding("kuil", [["kuil", "kuil", {}], ["kuil_sneeuw", "kuil", {"sneeuw": true}]], 130, 75, {"schaduw": false})
-	e.los("brievenbus", [["brievenbus_sneeuw#0", "bus", {"beeld": 0}], ["brievenbus_sneeuw#1", "bus", {"beeld": 1}], ["brievenbus_sneeuw#2", "bus", {"beeld": 2}]])
 	e.los("bed", [["bed_vol#0", "bed_vol", {"beeld": 0}], ["bed_vol#1", "bed_vol", {"beeld": 1}]])
 	e.eigen("hoopje", ["hoopje#0"], 118, 67, {"als": null})
 	e.dingen[-1].erase("als")
@@ -39,7 +38,6 @@ static func gegevens() -> Dictionary:
 const NA := {"bord_a": "bord_a#0", "raam": "raam_sneeuw", "kuil": "kuil_sneeuw"}
 const PLANK := ["blikje_plank", "steen_b", "scherf"]
 const STANDEN := [
-	{"naam": "het begin, sneeuw in de bus", "kleur": "goud", "met": ["blikje_plank"], "beeld": {"bord_a": "bord_a#0", "brievenbus": "brievenbus_sneeuw#1", "bed": "bed_vol#1"}, "dieren": [["muis@komma", "maatje"], ["hond@postbode", "gast"], ["wasbeer", "gast2"]]},
 	{"naam": "Kluit graaft", "kleur": "rood", "met": ["blikje_plank"], "beeld": {"bord_a": "bord_a#0", "deur": "deur_rood"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["konijn@knol", "gast"], ["konijn@schatzoeker", "gast2"]]},
 	{"naam": "de ochtend erna, thee", "jaar": "winter", "met": PLANK + ["bord_b", "theepot", "stoeppak"], "beeld": NA, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["wasbeer", "gast2"]]},
 	{"naam": "het bed steekt uit", "jaar": "winter", "met": PLANK + ["bord_b", "bed_uit"], "beeld": NA, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast2"]]},
@@ -79,16 +77,6 @@ static func kuil(p := {}) -> Array:
 		for y in [3, 4, 6, 7]: Vorm.bx(v, -6 + int(y in [4, 6]), y, 8, 1, 1, 1, g[2])
 	return v
 
-## Flap schudt je brievenbus leeg: 0 het klepje open met sneeuw erin, 1 er valt een hoopje uit, 2 het hoopje ligt eronder.
-static func bus(p := {}) -> Array:
-	var k: int = p.beeld
-	var v: Array = W.brievenbusje({"beeld": 2})
-	if k < 2: Vorm.bx(v, 5, 14, -3, 3, 3, 7, S[0])
-	if k == 1:
-		for q in [[8, 10, 0], [7, 7, -2], [9, 5, 2], [8, 12, 1]]: Vorm.ell(v, q[0], q[1], q[2], 1.7, 1.6, 1.7, S[0])
-	if k > 0: N.bult(v, 8, 0, 0, 5.0 + k, 5.0 + k, 3 + k, 4)
-	return v
-
 ## De steen met het woord "binnen", op de plank: zo groot als die van aflevering 2.
 static func steen_b(_p := {}) -> Array:
 	var v: Array = W.tabel()["steen_buiten"].call({}).duplicate(true)
@@ -113,27 +101,29 @@ static func bord2(p := {}) -> Array:
 		for x in range(q[1], q[2] + 1): Vorm.verf(v, x, x, q[0], q[0], 2, 2, Palet.GEEL[0] if posmod(x * 2 + q[0] + g * 3, 9) == 0 else HOUT[5])
 	return v
 
-## Jouw regel "Hier past het hele dal in bed": het bed is een eind naar buiten geschoven, een extra stuk eraan, met twee lange poten op de stoep en vier kussens op
-## een rij. half: halverwege. Voetpunt = dat van het bed in de wagon.
+## Jouw regel "Hier past het hele dal in bed": je bed (W.bed: de creme matras met de trui als deken) is een eind naar buiten geschoven, een extra stuk eraan, met twee lange
+## poten op de stoep en vier kussens op een rij. half: halverwege. Voetpunt = dat van het bed in de wagon.
 static func bed_uit(p := {}) -> Array:
 	var v: Array = []
 	var uit := 9 if p.get("half", false) else 19
 	const Z0 := -4
-	for x in [-10, 9]:
-		Vorm.bx(v, x, 0, Z0, 1, 9 if x < 0 else 7, 9 + uit, HOUT[3])
-		Vorm.bx(v, x, 9 if x < 0 else 7, Z0 + 1, 1, 1, 7 + uit, HOUT[2])
-	Vorm.bx(v, -9, 2, Z0, 18, 2, 9 + uit, HOUT[4])
-	Vorm.bx(v, -9, 4, Z0, 18, 2, 9 + uit, WIT[0])
-	Vorm.bx(v, -9, 2, Z0 + 8 + uit, 18, 4, 1, HOUT[2])
-	for x in [-10, 9]: Vorm.bx(v, x, -8, Z0 + 8 + uit, 1, 8, 1, HOUT[4])
-	for x in range(-3, 9):
+	for x in [-10, 8]:
+		Vorm.bx(v, x, 0, Z0, 2, 2, 2, HOUT[4])
+		Vorm.bx(v, x, -8, Z0 + 7 + uit, 2, 9, 2, HOUT[4])
+	Vorm.bx(v, -10, 1, Z0, 20, 1, 9 + uit, HOUT[4])
+	for x in range(-11, 11):
 		for z in range(Z0 - 1, Z0 + 10 + uit):
-			var kant := z == Z0 + 9 + uit
-			var c: Color = [Palet.BLAUW[2], Palet.BLAUW[1], Palet.MINT[2], Palet.GEEL[1], Palet.ROZE[1], WIT[0]][Ruis.heel(floori((x + 3) / 3.0), floori((z + 6) / 3.0), 11) % 6]
-			Vorm.bx(v, x, 6 - (4 if kant else 0), z, 1, 5 if kant else 1, 1, c)
-	Vorm.bx(v, -3, 7, Z0, 2, 1, 9 + uit, WIT[0])
+			if not (x in [-11, 10] and z in [Z0 - 1, Z0 + 9 + uit]): Vorm.bx(v, x, 2, z, 1, 4, 1, WIT[0] if posmod(x, 6) else Palet.BLAUW[1])
+	Vorm.verf(v, -11, 10, 3, 3, Z0 + 9 + uit, Z0 + 9 + uit, WIT[2])
+	for x in range(-3, 11):
+		for z in range(Z0 - 1, Z0 + 11 + uit):
+			var hoog := 6 + int(Ruis.punt(x >> 2, z >> 2, 5) > 0.55)
+			var rand := z == Z0 + 10 + uit
+			Vorm.bx(v, x, hoog - (3 if rand else 0), z, 1, 3 if rand else 1, 1, W.TRUI[posmod(x + 3, 6)])
+	Vorm.bx(v, -4, 7, Z0 + 1, 2, 2, 7 + uit, Palet.ROOD[2])
+	for x in [0, 6]: W._mouw(v, x, 6, Z0 + 9.5 + uit, 6.0)
 	var kl := [Palet.ROZE[0], Palet.MINT[1], Palet.GEEL[1], Palet.LILA[1]]
-	for i in (2 if p.get("half", false) else 4): Vorm.ell(v, -6.5, 7, 0.5 + i * 6.6, 2.6, 1.7, 2.9, kl[i], {"e": 2.6})
+	for i in (2 if p.get("half", false) else 4): Vorm.ell(v, -7.5, 7.2, 0.5 + i * 6.6, 2.8, 1.8, 3.0, kl[i], {"e": 2.6})
 	return v
 
 ## "Altijd staat hier thee gezet": een dampende pot met drie kopjes op een kistje. beeld 0 tot 2: de damp.
@@ -164,6 +154,5 @@ static func bed_vol(p := {}) -> Array:
 	for x in range(-3, 9):
 		for z in range(-4, 5):
 			var h := roundi(hoog * (1.0 - pow(absf(x - 2.0) / 7.0, 2.4)) * sqrt(maxf(0.0, 1.0 - pow(z / 5.6, 2))))
-			var c: Color = [Palet.BLAUW[2], Palet.BLAUW[1], Palet.MINT[2], Palet.GEEL[1], Palet.ROZE[1], WIT[0]][Ruis.heel(floori((x + 3) / 3.0), floori((z + 6) / 3.0), 11) % 6]
-			for y in h: Vorm.bx(v, x, 7 + y, z, 1, 1, 1, c)
+			for y in h: Vorm.bx(v, x, 7 + y, z, 1, 1, 1, W.TRUI[posmod(x + 3, 6)])
 	return v

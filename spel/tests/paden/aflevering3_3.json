@@ -2,7 +2,7 @@
  "aflevering": "aflevering3",
  "lot": {
   "ijs": "brul",
-  "doek": "bakkerij",
+  "doek": "bakkerij_winter",
   "pakjes": "knol",
   "roepers": "wasbeer"
  },
@@ -19,7 +19,7 @@
    "gesprek": ""
   },
   {
-   "zet": "pak doek@bakkerij",
+   "zet": "pak doek@bakkerij_winter",
    "vlaggen": [
     "begin_klaar"
    ],
@@ -168,7 +168,27 @@
    "gesprek": ""
   },
   {
-   "zet": "geef slee aan schaap@zolder",
+   "zet": "geef slee aan schaap@zolder_helling",
+   "vlaggen": [
+    "begin_klaar",
+    "dot_gezien",
+    "ijs_gezien",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weg_vrij"
+   ],
+   "tas": [
+    "slee",
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "schaap.slee"
+  },
+  {
+   "zet": "kies schaap.slee.mee",
    "vlaggen": [
     "begin_klaar",
     "dot_gezien",
@@ -182,7 +202,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -203,7 +222,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -226,14 +244,13 @@
    ],
    "tas": [
     "borden",
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
    "gesprek": ""
   },
   {
-   "zet": "gebruik borden op bakkerij/sneeuwhoop",
+   "zet": "gebruik borden op bakkerij_winter/sneeuwhoop",
    "vlaggen": [
     "begin_klaar",
     "borden_mee",
@@ -249,7 +266,6 @@
     "wolle_vrij"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -257,6 +273,28 @@
   },
   {
    "zet": "praat leeuw@ruine",
+   "vlaggen": [
+    "begin_klaar",
+    "borden_mee",
+    "borden_veilig",
+    "dot_gezien",
+    "ijs_gezien",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "slee_geleerd",
+    "weet_ijs",
+    "weg_vrij",
+    "wolle_vrij"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_buiten"
+   ],
+   "gesprek": "leeuw.brul"
+  },
+  {
+   "zet": "kies leeuw.brul.hard",
    "vlaggen": [
     "begin_klaar",
     "borden_mee",
@@ -274,7 +312,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -300,7 +337,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -327,7 +363,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje",
     "steen_buiten"
    ],
@@ -335,6 +370,36 @@
   },
   {
    "zet": "kies slot.zeker.ja",
+   "vlaggen": [
+    "begin_klaar",
+    "borden_mee",
+    "borden_veilig",
+    "dot_gezien",
+    "ijs_gezien",
+    "ijs_weg",
+    "kies_tent",
+    "pakje_1",
+    "pakje_2",
+    "pakjes_klaar",
+    "plek_gekozen",
+    "rijm_goed",
+    "slee_geleerd",
+    "slot_begonnen",
+    "sneeuw_buiten",
+    "steen_erin",
+    "weet_ijs",
+    "weg_vrij",
+    "wolle_vrij",
+    "zussen_gezien"
+   ],
+   "tas": [
+    "sleuteltje",
+    "steen_binnen"
+   ],
+   "gesprek": "slot.licht"
+  },
+  {
+   "zet": "kies slot.licht.mee",
    "vlaggen": [
     "begin_klaar",
     "borden_mee",
@@ -361,7 +426,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "ochtend.regel"
@@ -394,7 +458,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "ochtend.zo"
@@ -428,7 +491,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.kop"
@@ -463,7 +525,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.lijf"
@@ -499,7 +560,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.hoed"
@@ -536,7 +596,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.buik"
@@ -574,7 +633,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": "bouw.zeker"
@@ -613,7 +671,6 @@
     "zussen_gezien"
    ],
    "tas": [
-    "slee",
     "sleuteltje"
    ],
    "gesprek": ""

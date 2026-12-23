@@ -87,13 +87,14 @@ func nu() -> void:
 	p.position = Vector2(roundf((size.x - m) * 0.5), veilig().position.y + 64.0)
 	add_child(p)
 
-## De aflevering hiervoor, op nummer. "" = die is er niet.
+## De laatste aflevering hiervoor die dit kind uit heeft. "" = die is er niet.
 static func van(id: String) -> String:
 	var nr := 99
 	for a in Aflevering.lijst(true): if a["id"] == id: nr = int(a["nummer"])
 	var uit := ""
 	var best := 0
 	for a in Hoofd.verhalen():
+		if not Staat.boek.get("klaar", {}).has(a["id"]): continue        # nog niet uit: dan verklapt de bladzij het slot
 		if int(a["nummer"]) < nr and int(a["nummer"]) > best and not Dal.bladzij(a["id"]).is_empty():
 			best = int(a["nummer"])
 			uit = a["id"]

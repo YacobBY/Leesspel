@@ -48,7 +48,8 @@ func bouw(id: String, e: Dictionary, wagen_: Wagen, tijd: Dictionary) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	beeld = Plekbeeld.new()
 	add_child(beeld)
-	beeld.bouw(str(e["plek"]), tijd, {"wak": ["wak", "slee"], "hut": ["slee"], "bed": ["bed", "snurkblad"], "oven": ["broden"], "hoop": ["put", "haan", "drup", "tafel", "stoeltje", "hoopje"]}.get(_naam, []) + (["sneeuwpop"] if "mee_pop" in wagen.mee else []))
+	beeld.bouw(str(e["plek"]), tijd, {"wak": ["wak", "slee"], "hut": ["slee"], "bed": ["bed", "snurkblad"], "tent": ["tent_snurkt"],
+		"hoop": ["bank", "kleed", "mat", "lamp", "hoopje", "rode_draad", "rode_draad_grond"]}.get(_naam, []) + (["sneeuwpop"] if "mee_pop" in wagen.mee else []))
 	slee = Slee.new()
 	slee.wagen = wagen
 	slee.licht = Color(0.72, 0.74, 0.96) if beeld.avond else Color.WHITE
@@ -67,6 +68,13 @@ func mond(wie: String) -> Vector2:
 	if _bollen.has("maatje") and wie == "komma": return _bollen["maatje"]
 	var r := wagen.rijder("maatje") if wie == "komma" or bool(PratendPortret.figuren.get(wie, {}).get("volgt", false)) else wagen.rijder(wie)
 	return slee.position + (wagen._om(r.a, r.b) if r != null else Vector2.ZERO)
+
+## De laagste rij (kunstpixels) die boven het blad moet blijven.
+func laag() -> float:
+	var y := slee.position.y + 8.0 if slee.visible else 0.0
+	for d: Node2D in beeld.dieren.values(): y = maxf(y, d.position.y + 8.0)
+	for b: Vector2 in _bollen.values(): y = maxf(y, b.y + 26.0)
+	return y
 
 func kom_aan() -> void:
 	if has_method("_" + _naam): await call("_" + _naam)
@@ -172,23 +180,27 @@ func _hut() -> void:
 	wagen.maatje.doe("schrik", 1.4)
 	await wacht(0.7)
 
-## Door de schoorsteen, en met een wolk roet de oven uit.
+## Door de schoorsteen, en met een wolk roet op het bed van Vries, in de mond van de oven. Later is het bed er niet meer: dan landen ze in een plas.
 func _oven() -> void:
-	if beeld.jaar == "binnensneeuw": _bewoner("pinguin", Vector2(140, 268), 1)
-	beeld.zet("einde/ovenbed" if beeld.jaar == "binnensneeuw" else "einde/deeg", Vector2(176, 206), -14.0)      # sneeuw en al: het bed van Vries. Later is het weer deeg
+	var bed := beeld.jaar == "binnensneeuw"
+	if bed: _bewoner("pinguin", Vector2(112, 258), 1)
+	var landt := Vector2(173, 221) if bed else Vector2(136, 266)      # voor op het bed: het kussen, de mond en de ogen van de oven blijven te zien
+	wagen.mee.erase("mee_pop")                             # de pop paste niet door de schoorsteen
 	slee.visible = Hoofd.rust
 	slee.schaduw = false
+	slee.bij = 60.0
 	for i in 3:
 		Geluid.speel("bonk", -8.0 + i * 3.0)
-		_spat(Vector2(128, 166), ["roet/0"], 3 + i * 2, 40.0, -20.0, 0.7)
+		_spat(Vector2(84, 34), ["roet/0"], 3 + i * 2, 40.0, -20.0, 0.7)
 		_schud(1.0 + i)
 		await wacht(0.24)
 	wagen.zwart = 1.0
 	slee.show()
 	wagen.allen("schrik", 0.9)
-	_klap("poef", ["roet/1", "roet/0", "roet/1"], 26, 95.0, Vector2(134, 160))
-	await _ga(Vector2(134, 172), Vector2(172, 192), 0.42, 9.0, Tween.TRANS_QUAD, Tween.EASE_OUT)
-	Geluid.speel("plof")
+	_klap("poef", ["roet/1", "roet/0", "roet/1"], 26, 95.0, Vector2(134, 156))
+	await _ga(Vector2(130, 164), landt, 0.42 if bed else 0.6, 9.0 if bed else 22.0, Tween.TRANS_QUAD, Tween.EASE_OUT)
+	if bed: Geluid.speel("plof")
+	else: _klap("plons", ["druppel", "druppel", "druppel"], 30, 110.0)
 	if _dier != null: _dier.doe("schrik", 700)
 	await wacht(0.75)
 	Geluid.speel("nies")                                  # even uitschudden
@@ -198,25 +210,35 @@ func _oven() -> void:
 	else: create_tween().tween_property(wagen, "zwart", 0.12, 0.6)
 	await wacht(0.6)
 
-## Door het ronde raam, en dan nog drie keer op en neer op het logeerbed.
+## Door het ronde raam naar binnen: met een vaart de helling op tot bij Wolle, en dan weer omlaag, plof. Ligt er geen sneeuw meer, dan meteen op de vloer.
 func _zolder() -> void:
-	var bed := beeld.zet("einde/logeerbed", Vector2(140, 300), -6.0)
-	if beeld.jaar == "binnensneeuw": _bewoner("schaap", Vector2(58, 300), 0)      # later woont Wolle weer beneden, en roept de spin
-	_roep = Vector2(86, 110)
-	wagen.rot = 3
-	slee.bij = 60.0
-	slee.m = 0.0
+	var sneeuw := beeld.jaar == "binnensneeuw"
+	if sneeuw: _bewoner("schaap", Vector2(58, 142), 0)      # later woont Wolle weer beneden, en roept de spin
+	_roep = Vector2(143, 74)
+	slee.bij = 90.0
+	slee.schaduw = false
 	Geluid.speel("zoef")
-	_spat(Vector2(206, 130), ["vlok/0", "vlok/1", "stuif/0"], 20, 80.0)
-	await _ga(Vector2(226, 122), Vector2(140, 276), 0.55, 10.0, Tween.TRANS_SINE, Tween.EASE_IN)
+	_spat(Vector2(222, 150), ["vlok/0", "vlok/1", "stuif/0"], 20, 80.0)
+	var p := Vector2(236, 156)
+	if sneeuw:
+		wagen.rot = 2
+		wagen.allen("juich", 0.9)
+		await _ga(p, Vector2(122, 128), 0.62, 0.0, Tween.TRANS_QUAD, Tween.EASE_OUT)
+		if _dier != null: _dier.doe("schrik", 1200)
+		Geluid.speel("slee_rem")
+		await wacht(0.16)
+		wagen.rot = 0
+		wagen.allen("schrik", 0.9)
+		Geluid.speel("zoef")
+		await _ga(Vector2(122, 128), Vector2(170, 176), 0.42, 0.0, Tween.TRANS_QUAD, Tween.EASE_IN)
+		p = Vector2(170, 176)
+	else: wagen.rot = 3
+	await _ga(p, Vector2(134, 296), 0.5, 26.0, Tween.TRANS_SINE, Tween.EASE_IN)
 	wagen.rot = 0
-	if _dier != null: _dier.doe("schrik", 1200)
 	for i in 3:
-		_klap("boing", ["vlok/0", "stuif/0", "vlok/1"], 12 - i * 3, 70.0 - i * 15)
+		_klap("boing" if i > 0 or not sneeuw else "plof", ["vlok/0", "stuif/0", "vlok/1"] if sneeuw else ["druppel", "druppel", "vlok/0"], 20 - i * 6, 90.0 - i * 20)
 		wagen.allen("juich", 0.4)
-		if not Hoofd.rust: create_tween().tween_property(bed, "position:y", 300.0, 0.12).from(304.0)
-		await _ga(Vector2(140, 276), Vector2(140, 276), 0.42 - i * 0.09, 26.0 - i * 9.0)
-	Geluid.speel("plof")
+		await _ga(Vector2(134, 296), Vector2(134, 296), 0.36 - i * 0.08, 16.0 - i * 6.0)
 	await wacht(0.35)
 
 ## Boven op de troon. Hij vindt het niet erg.
@@ -261,27 +283,32 @@ func _meel() -> void:
 	else: create_tween().tween_property(wagen, "wit", 0.35, 0.5)
 	await wacht(0.6)
 
-## Met zijn neus in de slaaptent. Er zit al iemand in.
+## Boven op de slaaptent van Knol: hij zakt in, en eronder zit al iemand. In de kas steken eerst haar oren eruit.
 func _tent() -> void:
-	var tent := beeld.zet("einde/tent/0", Vector2(92, 262), 30.0)
+	var tent := beeld.ding("tent")
+	var landt := Vector2(204, 240)
+	if not Staat.heeft("sneeuw_buiten"): beeld.beeldje("tent", "tent_snurkt#0")
 	wagen.rot = 3
+	slee.schaduw = false
+	slee.bij = 60.0
 	Geluid.speel("zoef")
 	wagen.allen("juich", 0.7)
-	await _ga(Vector2(330, 120), Vector2(148, 226), 0.62, 14.0)
-	_klap("plof", ["blad/0", "blad/1"], 40, 110.0, Vector2(112, 236))
-	Plekbeeld.wissel(tent, "einde/tent/1")
+	await _ga(Vector2(330, 84), landt, 0.62, 14.0, Tween.TRANS_SINE, Tween.EASE_IN)
+	_klap("plof", ["vlok/0", "blad/0", "vlok/1"], 40, 110.0)
 	wagen.allen("schrik", 0.7)
-	await wacht(0.34)
-	Plekbeeld.wissel(tent, "einde/tent/2")
+	slee.schaduw = true
+	slee.m = 0.16
+	beeld.beeldje("tent", "tent_snurkt#1" if not Staat.heeft("sneeuw_buiten") else "tent#1")
+	if tent != null and not Hoofd.rust:
+		var t := create_tween()
+		for q: Vector2 in [Vector2(1.08, 0.80), Vector2(0.98, 0.95), Vector2(1.04, 0.88), Vector2(1.02, 0.9)]: t.tween_property(tent, "scale", q, 0.09)      # en hij blijft ingezakt
+		var u := create_tween()
+		for q: float in [9.0, -2.0, 3.0, 0.0]: u.tween_property(slee, "position:y", landt.y + q, 0.09)
+	await wacht(0.6)
 	Geluid.speel("ritsel")
-	await wacht(0.3)
-	for i in 2:
-		Plekbeeld.wissel(tent, "einde/tent/3")
-		await wacht(0.12)
-		Plekbeeld.wissel(tent, "einde/tent/2")
-		await wacht(0.25)
-	_bewoner("knol", Vector2(188, 286), 3)                   # daar komt ze naar buiten
-	Plekbeeld.wissel(tent, "einde/tent/0")
+	await wacht(0.4)
+	_bewoner("knol", Vector2(126, 294), 0)                   # daar komt ze naar buiten
+	beeld.beeldje("tent", "tent#1")
 	Geluid.speel("hee")
 	if not Hoofd.rust: _dier.doe("schrik", 900)
 	await wacht(0.4)
@@ -344,21 +371,21 @@ func _balsoort() -> String:
 
 ## Met zijn allen in een hoop sneeuw: tien ballen, met oren eruit. De slee komt aangestoven met iedereen erop, plof, en uit de hoop rollen de ballen het plein op.
 ## Drie rijen, zodat elke kop vrij te zien is; wie een brede kop heeft staat achteraan in een grote bal.
-const RIJEN := {"wasbeer": Vector2(97, 206), "leeuw": Vector2(138, 200), "pinguin": Vector2(179, 206),
-	"kluit": Vector2(84, 240), "schaap": Vector2(128, 238), "dot": Vector2(174, 238),
-	"dons": Vector2(80, 273), "speler": Vector2(120, 277), "maatje": Vector2(160, 277), "dommel": Vector2(200, 273)}
+const RIJEN := {"wasbeer": Vector2(92, 240), "leeuw": Vector2(142, 247), "pinguin": Vector2(193, 246),
+	"kluit": Vector2(72, 276), "schaap": Vector2(119, 282), "dot": Vector2(169, 282), "dommel": Vector2(217, 279),
+	"dons": Vector2(108, 318), "speler": Vector2(155, 320), "maatje": Vector2(202, 317)}
 func _hoop() -> void:
-	var hoop := beeld.zet("hoop/groot", Vector2(140, 262), -20.0)
-	var midden := Vector2(140, 246)
+	var hoop := beeld.zet("hoop/groot", Vector2(140, 304), -20.0)
+	var midden := Vector2(140, 288)
 	slee.schaduw = false
 	slee.bij = 40.0
 	if Hoofd.rust: slee.hide()
 	else:
-		slee.position = Vector2(-60, 118)
+		slee.position = Vector2(-60, 160)
 		wagen.allen("juich")
 		Geluid.speel("sleebel")
 		Geluid.speel("zoef")
-		await _ga(Vector2(-60, 118), Vector2(150, 223), 0.95, 0.0, Tween.TRANS_SINE, Tween.EASE_IN)
+		await _ga(Vector2(-60, 160), Vector2(150, 265), 0.95, 0.0, Tween.TRANS_SINE, Tween.EASE_IN)
 		slee.hide()
 	_klap("plof", ["stuif/2", "stuif/1", "vlok/0", "stuif/2"], 90, 170.0, midden)
 	Geluid.speel("sneeuwbal")

@@ -644,6 +644,9 @@ func _process(delta: float) -> void:
 	if berg == null: return
 	berg.tempo = 0.0 if strook.zegt() else 1.0 if ritten < 2 else 1.22          # de tweede keer ken je de berg al
 	berg.vrij_y = strook.bovenkant() / _p
+	if einde != null:                                     # een laag scherm (tablet 3:4): de plaat schuift omhoog tot wie er is boven het blad staat
+		var op := clampf(einde.laag() * _p - strook.bovenkant(), 0.0, maxf(0.0, 360.0 * _p - strook.bovenkant()))
+		einde.position.y = -op if Hoofd.rust else lerpf(einde.position.y, -op, 1.0 - exp(-7.0 * delta))
 	if _hangt:
 		_hang_t += delta * berg.tempo
 		berg.kantel = 0.16 * sin(_hang_t * 5.2) * (0.6 + 0.4 * sin(_hang_t * 1.7)) + 0.05

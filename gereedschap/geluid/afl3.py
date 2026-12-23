@@ -104,6 +104,9 @@ def _(r):
     uit = np.zeros(n_(1.7))
     for i in range(4): d = 0.17; leg(uit, stem(glij(d, 330 - 18 * i, 270 - 16 * i), [(0, (520, 1000, 2400)), (1, U_)], schor=0.12, r=r, val=-7) * bol(d, 0.2, 0.5), 0.21 * i, 0.9 - 0.13 * i)
     leg(uit, F.LIJST['snurk'][3](r)[:n_(0.6)] * bol(0.6, 0.1, 0.4), 0.85, 0.3); leg(uit, F.LIJST['plop'][3](r), 1.36, 0.8); return uit
+def naald_(r, h): return rij(0.12, (hout_(h, 0.05, r), 0, 0.7), (staven(0.09, [(h * 2.6, 1, 0.05), (h * 4.1, 0.3, 0.03)], 0.001), 0.002, 0.25), (tikje(r, 0.005, 500, 2400), 0, 0.3))
+@klank("haakt", "ding", "de machine van Dot haakt vlug een vlok: tik-tik-tik, elke steek een beetje hoger")
+def _(r): return rij(1.5, *[(naald_(r, 420 * 1.045 ** i), 0.10 * i + r.uniform(-0.008, 0.008), 0.55 + 0.03 * i) for i in range(13)], (filter_(ruis(1.3, r, 250, 1200, -4), 'low', 1100, 1) * bol(1.3, 0.4, 0.5), 0, 0.10))
 @klank("poollicht", "ver", "het licht danst boven de berg: hoog en zacht gezoem")
 def _(r):
     d = 4.2; uit = np.zeros(n_(d)); t = np.arange(n_(d)) / HZ
@@ -120,6 +123,15 @@ def _(r, D):
     zacht = ruis(D, r, 240, 1000, -4) * S.traag(r, D, 0.7, 1, 2) * 0.9; x = S.strooi(zacht, r, 9, lambda: tikje(r, 0.012, 500, 1800), 0.015, 0.06)
     return x, los * np.std(x) * 30
 
+@laag("haaktik", "de machine van Dot: tik, tik, tik, en dan een poefje de pijp in", 12.48, 5.0)
+def _(r, D):
+    los = np.zeros(n_(D))
+    for i in range(16):
+        t = 0.4 + 0.78 * i
+        if i % 4 < 3: leg(los, galm(filter_(naald_(r, (430, 460, 410)[i % 4]), 'low', 1700, 1), 0.3, 0.3, 1500), t + r.uniform(-0.012, 0.012), 0.30 * r.uniform(0.8, 1))
+        else: leg(los, filter_(F.LIJST['poef'][3](r), 'low', 1200, 1), t, 0.34)
+    return S.kamer(r, D) * 0.5, los
+
 # ================================================================== de muziek: op de lange slee, en in de ochtend
 stuk('sleebellen', 'op de lange slee en in de ochtend: een lichte draf, met belletjes en een warme bas', 8, 144, M.ocarina, 'hop', M.gitaar, {
     'a': ('G | C | G | D | G | C | C/D | G', 'b4.3 g4.1 d5.2 b4.2 | e5.3 d5.1 c5.2 e5.2 | d5.2 g5.1 d5.1 b4.2 g4.2 | a4.3 b4.1 a4.4 | g4.2 b4.2 d5.2 g5.2 | e5.3 f#5.1 g5.2 e5.2 | c5.2 e5.2 d5.2 a4.2 | g4.6 r.2'),
@@ -128,7 +140,9 @@ stuk('sleebellen', 'op de lange slee en in de ochtend: een lichte draf, met bell
     dubbel=(M.klokspel, 12, 0.2), slag=((0, 'r', .8), (2, 'r', .5), (4, 'r', .7), (6, 'r', .5), (7, 'r', .28)), deken_=0.04, rond=57, swing=0.1)
 
 # ================================================================== wat je waar hoort
-PLEKKEN = {'wagon': p("gras", "weide", ["vogel", "vogel", "blaadjes", "vleugels"])}
+PLEKKEN = {'wagon': p("gras", "weide", ["vogel", "vogel", "blaadjes", "vleugels"]),
+    'kas': p("steen", "binnen", ["druppel", "krak", "ritsel"], luw=True), 'markt_kamer': p("steen", "vuur", ["vogel", "knisper", "vleugels"]), 'drakentoren': p("steen", "wind", ["vogel", "steen", "vleugels"], windstil="weide"),
+    'bakkerij_winter': p("steen", "vuur", ["druppel", "knisper", "druppel"], luw=True), 'zolder_helling': p("hout", "binnen", ["druppel", "krak", "vogel"], luw=True), 'vlokken': p("hout", "haaktik", ["knisper", "krak", "ritsel"], luw=True)}
 # Buiten sneeuw: de laag die alles dempt. `binnensneeuw` geldt voor bakkerij, post en zolder zolang daar de sneeuwplaat hangt (die zijn luw: dat moet de motor zelf kiezen).
 WEER = {'sneeuw': {'sfeer': 'sneeuw', 'los': ['poef', 'vogel']}, 'binnensneeuw': {'sfeer': 'binnensneeuw', 'los': ['poef', 'krak', 'druppel']}}
 ZONDER_TREIN = {}

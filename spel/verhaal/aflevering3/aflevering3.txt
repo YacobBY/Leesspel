@@ -1,10 +1,11 @@
 # Aflevering 3, "Het sneeuwt binnen". De verhaaltaal staat in gereedschap/spel/SCHRIJVEN.md. Na elke verandering: node gereedschap/spel/schrijf.mjs <dit bestand>
-# Bouwtekening: tmp/plan/seizoen/aflevering3.md (H = hoofdstuk daar). Een regel met "# regie:" zegt wat er te zien moet zijn; een zin met een a1- of a2-id staat woordelijk zo in aflevering 1 of 2.
+# Bouwtekening: tmp/plan/seizoen/aflevering3.md (H = hoofdstuk daar), verbouwing3.md (V = hoofdstuk daar: de nieuwe plekken) en verbouwing3b.md (de hut van Dot). De markt, de bakkerij en de zolder zijn in deze aflevering eigen plekken: markt_kamer, bakkerij_winter en zolder_helling; wie praat zegt gewoon markt, bakkerij en zolder. Een regel met "# regie:" zegt wat er te zien moet zijn; een zin met een a1- of a2-id staat woordelijk zo in aflevering 1 of 2.
 formaat: 2
 motor: 2
 id: aflevering3
 nummer: 3
 titel: Het sneeuwt binnen
+af: ja
 ondertitel: Winter in Klaverdal
 
 figuur komma: Komma | dier muis; acc sjaaltje; plaat muis@komma; portret muis@komma; stem komma; toon 1.9; volgt; gesprek komma
@@ -17,13 +18,13 @@ figuur bol: Bakker Bol | dier kangoeroe; pak bakker; plaat kangoeroe@bakker; por
   aard: Kangoeroe en bakker. Zucht diep, vergelijkt alles met eten. Bakt nu op een vuur op de markt: alles wordt zwart of rauw. Wil zijn oven terug.
 
 figuur flap: Flap | dier hond; pak postbode; plaat hond@postbode; portret hond@postbode; stem flap; toon 1.2
-  aard: Postbode. Snel, vrolijk, korte uitroepen, springt van ja naar nee. Schept de post onder de sneeuw vandaan. Alles draait om zijn stok.
+  aard: Postbode. Snel, vrolijk, korte uitroepen, springt van ja naar nee. Staat bij het begin buiten aan de ruit van de kas: daar is het droog. Alles draait om zijn stok.
 
 figuur roest: Schipper Roest | dier vos; acc pet,streepsjaal; plaat vos@schipper; portret vos@schipper; stem roest; toon 0.9
-  aard: Schipper. Vertelt sterke verhalen: alles was "zo groot als de molen". Heeft sneeuw in het ruim. "Echt waar. Bijna."
+  aard: Schipper. Vertelt sterke verhalen: alles was "zo groot als de molen". In deze aflevering zwaait hij alleen, langs de lange slee. "Echt waar. Bijna."
 
 figuur dommel: Soes | dier poes; acc sjaaltje; plaat poes@dommel; portret poes@dommel; stem dommel; toon 1
-  aard: Past op de vuurtoren. Slaperig, droog, kort, nooit gehaast. Ligt met haar kussen op de kade, want binnen sneeuwt het.
+  aard: Past op de vuurtoren. Slaperig, droog, kort, nooit gehaast. Ligt met haar kussen op de bank op de markt, want binnen sneeuwt het.
 
 figuur knol: Knol | dier konijn; acc strohoed; plaat konijn@knol; portret konijn@knol; stem knol; toon 1.4
   aard: Tuinder. Zenuwachtig en precies. Telt alles, ook als het niet hoeft. Deze winter: vlokken, in de kas.
@@ -32,7 +33,7 @@ figuur tjilp: Tjilp | dier vogel; plaat vogel; portret vogel; stem tjilp; toon 2
   aard: Jonge vogel, baas van de bende de Vliegers. Zegt ja en nee altijd twee keer, en "wij" over de bende. Vandaag glijden zij.
 
 figuur beer: Brom | dier beer; plaat beer; portret beer; stem beer; toon 0.6
-  aard: Grote bruine beer met een slaapmuts. Diep, zacht en slaperig. Wil slapen waar het stil is: in de sneeuw, bij Vries.
+  aard: Grote bruine beer met een slaapmuts. Diep, zacht en slaperig. Slaapt in de holle boom: je ziet hem alleen in zijn bed, aan het eind van de slee.
 
 figuur schaap: Wolle | dier schaap; plaat schaap; portret schaap; stem schaap; toon 1.3
   aard: Schaap met breipennen in haar wol. Vlug, bedrijvig, een buurvrouw. Breit voor iedereen iets dat niemand past. Zit vast op zolder: haar trap is een helling.
@@ -44,7 +45,7 @@ figuur schildpad: Schildje | dier schildpad; plaat schildpad; portret schildpad;
   aard: Heel oude schildpad met een brilletje en een strik. Langzaam en tevreden. Noemt vijftig jaar terug "gisteren". Komt één feest te laat.
 
 figuur olifant: Ebbe | dier olifant; plaat olifant; portret olifant; stem olifant; toon 0.65
-  aard: Grote olifant met een hoge hoed. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Doet zijn baan op het perron, in de kou.
+  aard: Grote olifant met een hoge hoed. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Droeg jouw bed door de nacht naar de kas.
 
 figuur pinguin: Vries | dier pinguin; plaat pinguin; portret pinguin; stem pinguin; toon 1.15
   aard: Kleine deftige heer met een rode muts en een das. Plechtig, zegt "wees gegroet" en "u". Voor het eerst dolgelukkig: hij woont in de oven van Bol, in de sneeuw.
@@ -70,124 +71,89 @@ begin | scherm vorige
 
 json wereld
   {
-    "start": {"plek": "wagon", "staplek": "bed", "dan": [["geef", "steen_buiten"], ["geef", "sleuteltje"], ["als", ["niet", ["klaar", "aflevering2"]], [["kleed", "toverhoed/blauw"], ["kleed", "oren_mol"]]], ["gesprek", "begin"]]},
-    "bekend": ["markt", "bakkerij", "post", "vijver", "haven", "strand", "vuurtoren", "bosrand", "openplek", "boomhut", "molen", "molenbinnen", "moestuin", "bijenwei", "kermis", "zolder", "grot", "holleboom", "station", "wagon"],
-    "plekken": ["wagon", "station", "markt", "bakkerij", "post", "zolder", "molen", "molenbinnen", "ruine", "sneeuwtop", "haven", "kermis", "moestuin", "holleboom", "openplek"],
-    "uitstapjes": ["vijver", "bosrand", "boomhut", "bijenwei", "strand", "vuurtoren", "grot"],
-    "wegen": [
-      ["markt", "bakkerij"], ["markt", "post"], ["markt", "vijver"], ["markt", "molen"], ["markt", "kermis"], ["post", "zolder"], ["vijver", "bosrand"],
-      ["vijver", "haven"], ["haven", "strand"], ["strand", "vuurtoren"], ["strand", "grot"], ["bosrand", "openplek"], ["bosrand", "boomhut"], ["bosrand", "bijenwei"],
-      ["openplek", "holleboom"], ["openplek", "moeras"], ["molen", "molenbinnen"], ["molen", "moestuin"], ["molen", "ruine"], ["moestuin", "bijenwei"], ["grot", "tunnel"],
-      ["tunnel", "station"], ["station", "kermis"], ["station", "wagon"], ["ruine", "sneeuwtop"], ["ruine", "sterrenwacht"]
-    ],
+    "start": {"plek": "kas", "staplek": "bed", "dan": [["geef", "steen_buiten"], ["geef", "sleuteltje"], ["als", ["niet", ["klaar", "aflevering2"]], [["kleed", "toverhoed/blauw"], ["kleed", "oren_mol"]]], ["gesprek", "begin"]]},
+    "bekend": ["markt_kamer", "bakkerij_winter", "zolder_helling"],
+    "plekken": ["kas", "markt_kamer", "bakkerij_winter", "zolder_helling", "ruine", "drakentoren", "sneeuwtop", "vlokken", "wagon"],
+    "uitstapjes": [],
+    "thuis": "wagon",
+    "wegen": [["kas", "markt_kamer"], ["markt_kamer", "bakkerij_winter"], ["markt_kamer", "zolder_helling"], ["markt_kamer", "ruine"], ["ruine", "drakentoren"], ["ruine", "sneeuwtop"], ["sneeuwtop", "vlokken"], ["ruine", "sterrenwacht"], ["markt_kamer", "wagon"]],
     "dicht": [
       {"van": "ruine", "naar": "sneeuwtop", "tenzij": "weg_vrij", "dan": [["zeg", "komma: Daar past geen muis tussen. Krul moet eerst wassen."]]},
+      {"van": "sneeuwtop", "naar": "vlokken", "tenzij": "pakjes_klaar", "dan": [["zeg", "komma: Er staan pakjes voor de deur. Die moeten eerst weg."]]},
       {"van": "ruine", "naar": "sterrenwacht", "dan": "lees sterbord"},
-      {"van": "openplek", "naar": "moeras", "dan": "lees moerasbord"},
-      {"van": "grot", "naar": "tunnel", "dan": "lees tunnelbord"},
-      {"van": "station", "naar": "tunnel", "dan": "lees tunnelbord"}
+      {"van": "markt_kamer", "naar": "wagon", "tenzij": "sleep_klaar", "dan": [["zeg", "komma: Ons huis is vol met sneeuw. Tot het dak."]]}
     ],
+    "verhuisd": {"markt": "markt_kamer", "bakkerij": "bakkerij_winter", "zolder": "zolder_helling", "post": "zolder_helling", "moestuin": "kas", "molen": "ruine", "molenbinnen": "drakentoren", "openplek": "kas", "holleboom": "kas", "*": "markt_kamer"},
+    "vol": "rijm_goed",
+    "vlok": {"als": "vlok_gevallen", "beeld": "jouwvlokje_{vlok.1#}_{vlok.2#}"},
     "tijd": [
+      {"plek": ["vlokken"], "jaar": "winter", "weer": ""},
       {"als": "sleep_klaar", "licht": "dag"},
       {"plek": ["sneeuwtop"], "als": "sneeuw_buiten", "licht": "poollicht"},
       {"als": "sneeuw_buiten", "jaar": "winter", "weer": "sneeuw", "licht": "avond"},
       {"plek": ["sneeuwtop"], "jaar": "winter", "weer": "sneeuw"},
-      {"plek": ["bakkerij", "post", "zolder"], "jaar": "binnensneeuw", "weer": "sneeuw"},
-      {"plek": ["ruine"], "weer": "sneeuw_stil"},
+      {"plek": ["kas", "bakkerij_winter", "zolder_helling"], "jaar": "binnensneeuw", "weer": "sneeuw"},
+      {"plek": ["ruine", "drakentoren"], "weer": "sneeuw_stil"},
       {"jaar": "herfst", "kleur": "dal.kleur", "weer": "grijs", "licht": "dag", "wind": "ja"}
     ]
   }
 
 json wereld erbij                                             # wat er alleen nu bij staat; wat blijft staat ook in dal.json (`erbij`), met `van`
   {
-    "bakkerij": {
+    "kas": {
+      "alleen": [{"id": "flapruit", "als": "niet begin_klaar"}, {"id": "tent_snurkt", "als": "niet begin_klaar"}, {"id": "ijsbloem", "als": "begin_klaar"}, {"blok": [24, 31, 53, 46], "als": "niet sneeuw_buiten"}]
+    },
+    "markt_kamer": {
+      "alleen": [{"blok": [25, 62, 44, 81], "als": "niet sneeuw_buiten"}, {"blok": [46, 56, 63, 75], "als": "niet sneeuw_buiten"}],
+      "dingen": [{"id": "sneeuwdier_vloer", "als": "bord_gekozen", "x": 127.5, "z": 94.5, "beeld": ["lijf_leeg#0"], "blok": [118, 85, 137, 105]},
+        {"id": "jouwvlok", "atlas": "dal3", "x": 100, "z": 100, "y": 150, "d": 900, "beeld": ["vlok_gewoon"]}],
+      "grapjes": [
+        {"id": "sneeuwdier", "ding": "sneeuwdier_kop", "geluid": "tinkel", "zin": "Ik sta heel stil. Dat kan ik goed.", "doet": [{"wacht": 500}, {"beeld": "kop_{dier.1#}_knipoog", "ms": 420}, {"beeld": "kop_{dier.1#}", "ms": 200}, {"deeltjes": "sneeuw"}]}
+      ]
+    },
+    "bakkerij_winter": {
+      "alleen": [{"id": "ovenbed", "als": "niet sneeuw_buiten"}, {"id": "wolk", "als": "niet sneeuw_buiten"}, {"id": "emmer", "als": "sneeuw_buiten"}, {"id": "druppels", "als": "sneeuw_buiten"}, {"blok": [18, 74, 46, 103], "als": "niet sneeuw_buiten"}],
       "dingen": [
-        {"id": "ovenbed", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 14, "z": 21, "d": 0.6, "beeld": ["ovenbed"], "vlak": [103, 146, 52, 44]},
-        {"id": "sneeuwhoop", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 32, "z": 43, "beeld": ["sneeuwhoop"], "vlak": [52, 203, 72, 46]},
-        {"id": "sneeuwplek", "als": "sneeuw_buiten en dal sneeuw kast", "atlas": "dal3", "x": 0, "z": 48, "d": 1, "beeld": ["sneeuwkast"], "vlak": [0, 102, 77, 126]},
-        {"id": "sneeuwwolk", "als": "sneeuw_buiten en dal sneeuw kast", "atlas": "dal3", "x": 6, "z": 48, "y": 52, "d": 2, "beeld": ["sneeuwwolk_kast#0", "sneeuwwolk_kast#1", "sneeuwwolk_kast#2"], "ms": 420, "lus": true, "vlak": [8, 101, 36, 66]}
+        {"id": "sneeuwplek", "als": "sneeuw_buiten en dal sneeuw kast", "atlas": "dal3", "x": 0, "z": 72, "d": 1, "beeld": ["sneeuwkast"], "vlak": [0, 102, 77, 126]},
+        {"id": "sneeuwwolk", "als": "sneeuw_buiten en dal sneeuw kast", "atlas": "dal3", "x": 6, "z": 72, "y": 52, "d": 2, "beeld": ["sneeuwwolk_kast#0", "sneeuwwolk_kast#1", "sneeuwwolk_kast#2"], "ms": 420, "lus": true, "vlak": [8, 101, 36, 66]}
       ],
       "grapjes": [
-        {"id": "oven", "als": "niet sneeuw_buiten", "ding": "oven", "vlak": [62, 100, 88, 50], "geluid": "kristal", "zin": "Kijk! Een pegel aan mijn neus. Die had ik nog nooit.", "doet": [{"beeld": "oven_kijkt", "ms": 900}, {"schud": 1}, {"beeld": "oven_kijkt", "ms": 700}, {"beeld": "oven_pegel", "ms": 100}], "derde_zin": "Koud! Dat ken ik niet. Nog een keer.", "derde": [{"beeld": "oven_kijkt", "ms": 400}, {"geluid": "slurp"}, {"beeld": "oven_likt", "ms": 700}, {"geluid": "oei"}, {"schud": 3}, {"beeld": "oven_kijkt", "ms": 600}, {"beeld": "oven_likt", "ms": 500}, {"beeld": "oven_pegel", "ms": 100}]},
+        {"id": "emmer", "ding": "emmer", "geluid": "plop", "zin": "Drup. Ik ben half vol. Drup.", "doet": [{"schud": 1}, {"geluid": "plop"}, {"wacht": 300}, {"hop": 2}], "derde_zin": "Drup. Nu ben ik vol. Wie drinkt er mee?", "derde": [{"hop": 3}, {"geluid": "plop"}, {"schud": 2}, {"wacht": 300}, {"hop": 2}]},
         {"id": "sneeuwplek", "ding": "sneeuwplek", "geluid": "tinkel", "zin": "Wees gegroet, vlok. En jij. En jij.", "doet": [{"hop": 2}, {"deeltjes": "sneeuw"}, {"wacht": 300}, {"hop": 2}], "derde_zin": "Wees gegroet. Jou zag ik net ook al.", "derde": [{"deeltjes": "sneeuw"}, {"hop": 2}, {"wacht": 260}, {"deeltjes": "sneeuw"}, {"hop": 3}, {"wacht": 260}, {"deeltjes": "sneeuw"}, {"geluid": "kristal"}, {"hop": 4}]}
       ]
     },
-    "haven": {
+    "zolder_helling": {
+      "alleen": [{"id": "kist", "als": "niet (sneeuw_buiten en dal sneeuw kist)"}],
       "dingen": [
-        {"id": "kussen", "als": "niet sleep_klaar", "atlas": "afl3", "x": 95, "z": 66, "d": -14, "beeld": ["kussen"], "vlak": [150, 231, 84, 49]},
-        {"id": "ruimsneeuw", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 21, "z": 49, "y": -7, "d": 0.5, "beeld": ["ruimsneeuw#0", "ruimsneeuw#1", "ruimsneeuw#2", "ruimsneeuw#3"], "ms": 520, "lus": true, "vlak": [12, 165, 58, 34]}
+        {"id": "sneeuwplek", "als": "sneeuw_buiten en dal sneeuw kist", "atlas": "dal3", "x": 86.5, "z": 21.5, "d": 10, "beeld": ["sneeuwkist"], "vlak": [157, 185, 86, 98]},
+        {"id": "sneeuwwolk", "als": "sneeuw_buiten en dal sneeuw kist", "atlas": "dal3", "x": 87.5, "z": 20.5, "y": 42, "d": 11, "beeld": ["sneeuwwolk_kist#0", "sneeuwwolk_kist#1", "sneeuwwolk_kist#2"], "ms": 420, "lus": true, "vlak": [187, 179, 34, 56]}
       ],
-      "staan": {"kussen": [95, 66, 3]},
       "grapjes": [
-        {"id": "ruimsneeuw", "ding": "ruimsneeuw", "geluid": "plof", "zin": "Er ligt sneeuw in mijn buik. Dat kietelt.", "doet": [{"schud": 2}, {"deeltjes": "sneeuw"}, {"wacht": 300}, {"deeltjes": "sneeuw"}, {"schud": 1}], "vlak": [12, 165, 58, 34]}
-      ]
-    },
-    "kermis": {
-      "dingen": [
-        {"id": "feestlampjes", "atlas": "afl3", "x": 21, "z": 63, "d": 60, "beeld": ["feestlampjes3#0", "feestlampjes3#1"], "ms": 520, "lus": true, "avond": "feestlampjes3#0@avond", "vlak": [21, 90, 249, 144]},
-        {"id": "sneeuwplek", "als": "sneeuw_buiten en dal sneeuw tent", "atlas": "dal3", "x": 22, "z": -12, "d": 0.5, "beeld": ["sneeuwtent"], "vlak": [136, 0, 134, 137]},
-        {"id": "sneeuwwolk", "als": "sneeuw_buiten en dal sneeuw tent", "atlas": "dal3", "x": 14, "z": -10, "y": 50, "d": 6, "beeld": ["sneeuwwolk_tent#0", "sneeuwwolk_tent#1", "sneeuwwolk_tent#2"], "ms": 420, "lus": true, "vlak": [171, 3, 46, 74]}
-      ],
-      "staan": {"gast": [75, 83, 3], "gast2": [74, 54, 3]},
-      "grapjes": [
-        {"id": "tent", "ding": "tentdeur", "vlak": [176, 58, 64, 92], "geluid": "trommel", "zin": "Hier komt de sterke reus! Met een sjaal om.", "doet": [{"beeld": "tentdeur#1", "ms": 700}, {"beeld": "tentdeur#2", "ms": 500}, {"beeld": "tentdeur#3", "ms": 800}, {"geluid": "piep"}, {"beeld": "tentdeur#4", "ms": 700}, {"geluid": "toeter"}, {"beeld": "tentdeur#5", "ms": 600}, {"beeld": "tentdeur#6", "ms": 260}, {"beeld": "tentdeur#5", "ms": 500}, {"deeltjes": "ster"}, {"beeld": "tentdeur#7", "ms": 900}, {"beeld": "tentdeur#1", "ms": 200}, {"beeld": "tentdeur#0", "ms": 100}]},
         {"id": "sneeuwplek", "ding": "sneeuwplek", "geluid": "tinkel", "zin": "Wees gegroet, vlok. En jij. En jij.", "doet": [{"hop": 2}, {"deeltjes": "sneeuw"}, {"wacht": 300}, {"hop": 2}], "derde_zin": "Wees gegroet. Jou zag ik net ook al.", "derde": [{"deeltjes": "sneeuw"}, {"hop": 2}, {"wacht": 260}, {"deeltjes": "sneeuw"}, {"hop": 3}, {"wacht": 260}, {"deeltjes": "sneeuw"}, {"geluid": "kristal"}, {"hop": 4}]}
-      ]
-    },
-    "markt": {
-      "weg": ["bij_put", "stoep_bakker"],
-      "dingen": [
-        {"id": "lapje_markt", "atlas": "dal3", "x": 0, "z": 0, "ver": true, "beeld": ["lapje_markt"], "avond": "lapje_markt@avond"},
-        {"id": "kleden", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 65, "z": 91, "ver": true, "beeld": ["kleden"], "vlak": [53, 242, 92, 49]},
-        {"id": "kleed_blauw", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 78, "z": 62, "ver": true, "beeld": ["kleed_blauw"], "vlak": [147, 231, 72, 39]},
-        {"id": "schemerlamp", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 45, "z": 79, "beeld": ["schemerlamp"], "avond": "schemerlamp@avond", "vlak": [65, 180, 34, 63]},
-        {"id": "leunstoel", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 64, "z": 91, "d": -8, "beeld": ["leunstoel"], "vlak": [61, 203, 68, 75]},
-        {"id": "leunstoel_voor", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 64, "z": 91, "d": 8, "beeld": ["leunstoel_voor"], "vlak": [63, 251, 78, 40]},
-        {"id": "kampvuur", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 93, "z": 67, "beeld": ["kampvuur#0", "kampvuur#1", "kampvuur#2"], "ms": 190, "lus": true, "avond": "kampvuur#0@avond", "vlak": [173, 208, 72, 79], "blok": [85, 57, 104, 76]},
-        {"id": "sorteerkast", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 52, "z": 4, "y": 1.5, "beeld": ["sorteerkast"], "vlak": [221, 117, 48, 67]},
-        {"id": "deursneeuw", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 7, "z": 30, "beeld": ["deursneeuw#0", "deursneeuw#1"], "ms": 300, "lus": true, "vlak": [74, 133, 58, 33]},
-        {"id": "sneeuwkudde", "als": "rijm_goed", "atlas": "afl3", "x": 0, "z": 0, "d": 400, "beeld": ["leeg"], "vlak": [150, 112, 0, 0]},
-        {"id": "sneeuwdier", "als": "bord_gekozen", "atlas": "dal3", "x": 93, "z": 67, "beeld": ["lijf_{dier.2#}"], "vlak": [171, 222, 70, 70], "blok": [85, 58, 105, 77]},
-        {"id": "sneeuwdier_kop", "als": "bord_gekozen", "atlas": "dal3", "x": 93, "z": 67, "d": 0.2, "beeld": ["kop_{dier.1#}"], "vlak": [161, 158, 66, 84]},
-        {"id": "sneeuwdier_hoed", "als": "bord_gekozen", "atlas": "dal3", "x": 93, "z": 67, "d": 0.4, "beeld": ["hoed_{dier.3#}"], "vlak": [183, 179, 38, 40]},
-        {"id": "sneeuwdier_buik", "als": "bord_gekozen", "atlas": "dal3", "x": 93, "z": 67, "d": 0.3, "beeld": ["buik_{buik#}"], "vlak": [207, 257, 10, 9]}
-      ],
-      "staan": {"vuur": [109, 63, 3]},
-      "uitgangen": [{"id": "vijver", "naar": "vijver", "vlak": [234, 246, 36, 56], "loop": [104, 46], "richting": "rechts"}],
-      "grapjes": [
-        {"id": "leunstoel", "ding": "leunstoel", "geluid": "poef", "zin": "Zucht. Ik ben moe van het zitten.", "doet": [{"schud": 1}, {"beeld": "leunstoel_puf", "ms": 700}, {"deeltjes": "stof"}, {"beeld": "leunstoel", "ms": 100}], "vlak": [61, 203, 68, 75]},
-        {"id": "sorteerkast", "ding": "sorteerkast", "geluid": "papier", "zin": "Hatsjoe! Alles door elkaar.", "doet": [{"beeld": "sorteerkast#1", "ms": 300}, {"beeld": "sorteerkast#2", "ms": 300}, {"geluid": "nies"}, {"beeld": "sorteerkast#1", "ms": 260}, {"beeld": "sorteerkast", "ms": 100}], "derde": [{"beeld": "sorteerkast#2", "ms": 500}, {"geluid": "nies"}, {"schud": 2}, {"deeltjes": "stof"}, {"beeld": "sorteerkast#1", "ms": 300}, {"beeld": "sorteerkast", "ms": 100}], "derde_zin": "Ik weet het weer: alles is voor jou!", "vlak": [221, 117, 48, 67]},
-        {"id": "sneeuwdier", "ding": "sneeuwdier_kop", "geluid": "tinkel", "zin": "Ik sta heel stil. Dat kan ik goed.", "doet": [{"wacht": 500}, {"beeld": "kop_{dier.1#}_knipoog", "ms": 420}, {"beeld": "kop_{dier.1#}", "ms": 200}, {"deeltjes": "sneeuw"}], "vlak": [161, 158, 66, 84]}
-      ]
-    },
-    "molen": {
-      "dingen": [
-        {"id": "mutsbord", "atlas": "dal3", "x": 99, "z": 57, "beeld": ["mutsbord_hoed"], "vlak": [192, 206, 56, 65], "blok": [96, 48, 104, 68]},
-        {"id": "mussen_bord", "atlas": "afl3", "x": 99, "z": 57, "d": 1, "beeld": ["leeg"], "vlak": [219, 266, 0, 0]},
-        {"id": "mussen_wiek", "atlas": "afl3", "x": 58.5, "z": 70, "d": 9, "beeld": ["leeg"], "vlak": [112, 239, 0, 0]},
-        {"id": "mussen_steen", "atlas": "afl3", "x": 75, "z": 125.5, "d": 1, "beeld": ["leeg"], "vlak": [34, 311, 0, 0]}
-      ],
-      "staan": {"gast": [95, 82.5, 3]}
-    },
-    "post": {
-      "weg": ["vast_8"],
-      "dingen": [
-        {"id": "lapje_post", "atlas": "afl3", "x": 0, "z": 0, "ver": true, "beeld": ["lapje_post"], "avond": "lapje_post@avond"},
-        {"id": "helling", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 0, "z": 0, "d": 61, "beeld": ["helling"], "vlak": [0, 53, 149, 169]},
-        {"id": "slee_trap", "atlas": "afl3", "x": 0, "z": 0, "d": 240, "beeld": ["leeg"], "vlak": [118, 140, 0, 0]}
-      ],
-      "grapjes": [
-        {"id": "helling", "ding": "helling", "geluid": "zoef", "zin": "Glad! Hier bleef geen trede over.", "doet": [{"schud": 1}, {"deeltjes": "sneeuw"}, {"beeld": "helling_spoor", "ms": 900}, {"beeld": "helling", "ms": 100}], "vlak": [0, 53, 149, 169]}
       ]
     },
     "ruine": {
+      "weg": ["vast_6", "bij_het_bord", "deur"],
       "dingen": [
-        {"id": "stapel", "atlas": "afl3", "x": 65, "z": 111, "beeld": ["stapel"], "vlak": [0, 144, 92, 170]},
+        {"id": "lapje_ruine", "atlas": "dal3", "x": 0, "z": 0, "ver": true, "beeld": ["lapje_ruine"], "avond": "lapje_ruine@avond"},
+        {"id": "stapel", "atlas": "afl3", "x": 65, "z": 111, "beeld": ["stapel"], "vlak": [0, 144, 92, 170], "als": "niet weg_vrij"},
         {"id": "rek", "atlas": "afl3", "x": 38, "z": 48, "y": 6, "d": 6.5, "beeld": ["leeg"], "vlak": [115, 184, 0, 0]},
         {"id": "doeklijn", "atlas": "afl3", "x": 91, "z": 40, "beeld": ["doeklijn"], "vlak": [202, 184, 58, 73]},
-        {"id": "draaknaam", "als": "slot_klaar", "atlas": "afl3", "x": 71, "z": 18, "y": 45, "ver": true, "beeld": ["draaknaam#0", "draaknaam#1", "draaknaam#2"], "ms": 420, "lus": true, "vlak": [233, 98, 17, 18]}
+        {"id": "mutsbord", "atlas": "dal3", "x": 75, "z": 115, "beeld": ["mutsbord_hoed"], "vlak": [28, 240, 56, 65], "blok": [72, 106, 80, 126]},
+        {"id": "mussen_bord", "atlas": "afl3", "x": 75, "z": 115, "d": 1, "beeld": ["leeg"], "vlak": [55, 300, 0, 0]},
+        {"id": "mussen_rek", "atlas": "afl3", "x": 22, "z": 70, "y": 14, "d": 40, "beeld": ["leeg"], "vlak": [39, 174, 0, 0]},
+        {"id": "mussen_harnas", "atlas": "afl3", "x": 139.5, "z": 89, "y": 3, "d": 8, "beeld": ["leeg"], "vlak": [236, 333, 0, 0]},
+        {"id": "rode_draad_grond", "atlas": "afl3", "x": 40, "z": 40, "ver": true, "beeld": ["draad_grond"], "vlak": [127, 226, 60, 134]},
+        {"id": "rode_draad", "atlas": "afl3", "x": 40, "z": 40, "d": 40, "beeld": ["draad"], "vlak": [0, 99, 171, 42]},
+        {"id": "deur", "plaat": "deur#0", "x": 67.0, "z": 41.0, "y": 0, "beeld": ["deur#0"]}
+      ],
+      "staan": {"speler": [84, 99.5, 0], "maatje": [116.75, 99.25, 3]},
+      "uitgangen": [
+        {"id": "markt", "naar": "markt_kamer", "vlak": [104, 324, 70, 36], "loop": [118, 116.5], "richting": "voor"},
+        {"id": "toren", "naar": "drakentoren", "vlak": [168, 164, 40, 64], "loop": [72, 49], "richting": "deur"}
       ],
       "grapjes": [
+        {"id": "rode_draad", "ding": "rode_draad", "vlak": [120, 92, 42, 36], "geluid": "touw", "zin": "Kriebel! Er trekt iemand aan mij.", "doet": [{"beeld": "draad#1", "ms": 160}, {"beeld": "draad#2", "ms": 160}, {"beeld": "draad#1", "ms": 160}, {"beeld": "draad", "ms": 300}], "derde_zin": "Mee! Mee!", "derde": [{"beeld": "draad#1", "ms": 200}, {"beeld": "draad#2", "ms": 200}, {"beeld": "draad#1", "ms": 200}, {"beeld": "draad#2", "ms": 200}, {"beeld": "draad", "ms": 500}]},
         {"id": "stapel", "ding": "stapel", "geluid": "rinkel", "zin": "Niet ademen, graag. Wij staan net.", "doet": [{"schud": 1}, {"beeld": "stapel_kiept", "ms": 700}, {"geluid": "rinkel"}, {"beeld": "stapel", "ms": 260}, {"beeld": "stapel_kiept", "ms": 200}, {"beeld": "stapel", "ms": 100}], "vlak": [0, 144, 92, 170]},
         {"id": "doeklijn", "ding": "doeklijn", "geluid": "klop", "zin": "Klop maar. Ik ben nu een deur.", "doet": [{"schud": 1}, {"geluid": "klop"}, {"beeld": "doeklijn#1", "ms": 900}, {"deeltjes": "sneeuw"}, {"beeld": "doeklijn", "ms": 100}], "vlak": [202, 184, 58, 73]}
       ]
@@ -197,60 +163,41 @@ json wereld erbij                                             # wat er alleen nu
       "dingen": [
         {"id": "hoopje", "atlas": "afl3", "x": 137.5, "z": 111.5, "beeld": ["sneeuwhoopje"], "vlak": [166, 329, 44, 29], "blok": [130, 104, 144, 119]},
         {"id": "schors", "atlas": "afl3", "x": 141, "z": 107, "d": 2, "beeld": ["schors"], "vlak": [195, 322, 19, 26]},
-        {"id": "pop2", "atlas": "afl3", "x": 52, "z": 83, "beeld": ["pop2#0"], "vlak": [54, 186, 44, 53]},
+        {"id": "deur_kier", "atlas": "afl3", "x": 40, "z": 60, "ver": true, "beeld": ["deur_kier"], "avond": "deur_kier@avond"},
+        {"id": "pop2", "atlas": "afl3", "x": 49, "z": 87, "beeld": ["pop2#0"], "vlak": [40, 187, 44, 53]},
         {"id": "pakjes", "atlas": "afl3", "x": 55, "z": 65, "beeld": ["pakjes_2"], "vlak": [90, 181, 46, 47]},
         {"id": "bakblik", "als": "slee_geleerd", "atlas": "afl3", "x": 142, "z": 92, "d": 1, "beeld": ["bakblik#0"], "vlak": [194, 295, 76, 56]},
         {"id": "stoet", "als": "sneeuw_buiten en niet slot_klaar", "atlas": "afl3", "x": 15, "z": -7, "ver": true, "beeld": ["stoet#0", "stoet#1", "stoet#2"], "ms": 380, "lus": true, "avond": "stoet#0", "vlak": [141, 145, 78, 37]}
       ],
-      "staan": {"gast": [90, 74, 3], "deur": [62, 75, 3], "gast2": [112, 58, 3]},
+      "staan": {"gast": [88.5, 75.5, 3], "deur": [62, 75, 3], "gast2": [109, 61, 3]},
+      "uitgangen": [{"id": "rodedeur", "naar": "vlokken", "vlak": [84, 154, 26, 50], "loop": [62, 75], "richting": "deur"}],
       "grapjes": [
-        {"id": "pop2", "ding": "pop2", "geluid": "kristal", "zin": "Ik ben een pop van sneeuw. Die zeggen niets.", "doet": [{"beeld": "pop2#2", "ms": 700}, {"beeld": "pop2#0", "ms": 100}], "derde_zin": "Dat was geen poot. Dat was een tak. Kijk maar niet.", "derde": [{"beeld": "pop2#2", "ms": 400}, {"geluid": "schuif"}, {"beeld": "pop2#1", "ms": 900}, {"beeld": "pop2#2", "ms": 500}, {"geluid": "schuiffluit_neer"}, {"beeld": "pop2#3", "ms": 900}, {"beeld": "pop2#0", "ms": 100}], "vlak": [54, 186, 44, 53]},
+        {"id": "raam", "ding": "raam", "geluid": "piep", "doet": [{"beeld": "raam#1", "ms": 500}, {"beeld": "raam#2", "ms": 450}, {"beeld": "raam#3", "ms": 450}, {"beeld": "raam#4", "ms": 900}, {"beeld": "raam#5", "ms": 300}, {"beeld": "raam#4", "ms": 700}, {"beeld": "raam#1", "ms": 300}, {"beeld": "raam#0", "ms": 100}]},
+        {"id": "pop2", "ding": "pop2", "geluid": "kristal", "zin": "Ik ben een pop van sneeuw. Die zeggen niets.", "doet": [{"beeld": "pop2#2", "ms": 700}, {"beeld": "pop2#0", "ms": 100}], "derde_zin": "Dat was geen poot. Dat was een tak. Kijk maar niet.", "derde": [{"beeld": "pop2#2", "ms": 400}, {"geluid": "schuif"}, {"beeld": "pop2#1", "ms": 900}, {"beeld": "pop2#2", "ms": 500}, {"geluid": "schuiffluit_neer"}, {"beeld": "pop2#3", "ms": 900}, {"beeld": "pop2#0", "ms": 100}], "vlak": [40, 187, 44, 53]},
         {"id": "bakblik", "ding": "bakblik", "geluid": "tjilp", "zin": "Vandaag glijden wij. Ja ja!", "doet": [{"beeld": "bakblik#1", "ms": 260}, {"beeld": "bakblik#0", "ms": 160}, {"beeld": "bakblik#1", "ms": 260}, {"beeld": "bakblik#2", "ms": 260}, {"beeld": "bakblik#0", "ms": 100}], "derde_zin": "Vandaag vallen wij ook. Maar zacht.", "derde": [{"beeld": "bakblik#2", "ms": 200}, {"geluid": "zoef"}, {"schuif": [70, 35], "ms": 420}, {"wacht": 700}, {"geluid": "plof"}, {"deeltjes": "sneeuw"}, {"beeld": "bakblik#1", "ms": 40}, {"schuif": [-70, -35], "ms": 1300}, {"beeld": "bakblik#0", "ms": 100}, {"terug": true}], "vlak": [194, 295, 76, 56]}
-      ]
-    },
-    "station": {
-      "dingen": [
-        {"id": "wachtkamer", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 12, "z": 40, "ver": true, "beeld": ["wachtkamer#0", "wachtkamer#1", "wachtkamer#2"], "ms": 360, "lus": true, "vlak": [66, 106, 42, 55]},
-        {"id": "bank", "als": "dal baan sjouwer en niet sneeuw_buiten", "atlas": "afl3", "x": 61, "z": 42, "beeld": ["bank"], "vlak": [146, 156, 56, 57]},
-        {"id": "kaart", "atlas": "afl3", "x": 98, "z": 47, "d": 0.5, "beeld": ["kaart"], "vlak": [231, 201, 20, 23]}
-      ],
-      "grapjes": [
-        {"id": "bank", "ding": "bank", "geluid": "piep", "zin": "Hoera, frisse lucht! Ga maar zitten.", "doet": [{"schud": 1}, {"beeld": "bank#1", "ms": 700}, {"geluid": "piep"}, {"beeld": "bank", "ms": 100}], "vlak": [146, 156, 56, 57]}
       ]
     },
     "wagon": {
       "dingen": [
-        {"id": "kuil", "atlas": "afl3", "x": 130, "z": 75, "beeld": ["kuil"], "vlak": [212, 255, 58, 66]},
+        {"id": "kuil", "als": "slot_klaar", "atlas": "afl3", "x": 130, "z": 75, "beeld": ["kuil"], "vlak": [212, 255, 58, 66]},
         {"id": "hoopje", "x": 118, "z": 67, "beeld": ["hoopje#0"]},
         {"id": "bord_b", "als": "sleep_klaar", "atlas": "dal3", "x": 130, "z": 99, "beeld": ["bord_b#0", "bord_b#1", "bord_b#2"], "ms": 520, "lus": true, "vlak": [180, 287, 28, 44]},
         {"id": "steen_b", "atlas": "dal3", "x": 34, "z": 60, "y": 27, "d": 3, "beeld": ["plank_steen_binnen"], "vlak": [74, 123, 18, 18]},
         {"id": "scherf", "als": "sleep_klaar", "atlas": "dal3", "x": 35, "z": 65, "y": 27, "d": 3, "beeld": ["plank_scherf"], "vlak": [68, 130, 14, 17]},
         {"id": "stoeppak", "als": "sleep_klaar", "atlas": "afl3", "x": 93, "z": 81, "beeld": ["stoeppak"], "vlak": [142, 245, 34, 34]},
-        {"id": "bed_uit", "atlas": "dal3", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit"], "vlak": [38, 144, 98, 85]},
+        {"id": "bed_uit", "atlas": "dal3", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit"], "vlak": [36, 148, 104, 81]},
         {"id": "theepot", "atlas": "dal3", "x": 117, "z": 131, "beeld": ["theepot#0", "theepot#1", "theepot#2"], "ms": 340, "lus": true, "vlak": [78, 302, 58, 58]}
       ],
+      "uitgangen": [{"id": "markt", "naar": "markt_kamer", "vlak": [0, 156, 46, 62], "loop": [34, 82], "richting": "links"}],
       "grapjes": [
         {"id": "kuil", "ding": "kuil", "geluid": "plop", "zin": "Hier ligt vast iets. Of iemand.", "doet": [{"schud": 1}, {"deeltjes": "stof"}, {"wacht": 300}, {"deeltjes": "stof"}], "vlak": [212, 255, 58, 66]},
         {"id": "theepot", "ding": "theepot", "geluid": "stoom", "zin": "Fluit! Ik ben klaar. Alweer.", "doet": [{"hop": 3}, {"geluid": "stoom"}, {"schud": 2}], "vlak": [78, 302, 58, 58]}
-      ]
-    },
-    "zolder": {
-      "dingen": [
-        {"id": "logeerbed", "als": "niet sneeuw_buiten", "atlas": "afl3", "x": 109, "z": 41, "d": -6, "beeld": ["logeerbed3"], "vlak": [193, 293, 77, 58], "blok": [97, 27, 122, 56]},
-        {"id": "rode_draad", "atlas": "afl3", "x": 54, "z": 0, "d": 30, "beeld": ["rode_draad"], "vlak": [192, 184, 34, 104]},
-        {"id": "sneeuwplek", "als": "sneeuw_buiten en dal sneeuw kist", "atlas": "dal3", "x": 55, "z": 12, "d": 1, "beeld": ["sneeuwkist"], "vlak": [139, 162, 86, 98]},
-        {"id": "sneeuwwolk", "als": "sneeuw_buiten en dal sneeuw kist", "atlas": "dal3", "x": 56, "z": 11, "y": 42, "d": 2, "beeld": ["sneeuwwolk_kist#0", "sneeuwwolk_kist#1", "sneeuwwolk_kist#2"], "ms": 420, "lus": true, "vlak": [169, 156, 34, 56]}
-      ],
-      "grapjes": [
-        {"id": "spin", "ding": "spin", "vlak": [64, 98, 42, 42], "geluid": "touw", "zin": "Ik brei een want. Met acht duimen.", "doet": [{"beeld": "spin_want#1", "ms": 260}, {"beeld": "spin_want#3", "ms": 260}, {"beeld": "spin_want#1", "ms": 260}, {"beeld": "spin_want#3", "ms": 700}, {"beeld": "spin_want#0", "ms": 100}], "derde_zin": "Nu nog zeven wanten. Dan ben ik klaar.", "derde": [{"beeld": "spin_want#3", "ms": 400}, {"hop": 4}, {"beeld": "spin_want#1", "ms": 900}, {"beeld": "spin_want#0", "ms": 100}]},
-        {"id": "rode_draad", "ding": "rode_draad", "vlak": [198, 184, 22, 76], "geluid": "touw", "zin": "Kriebel! Er trekt iemand aan mij.", "doet": [{"schud": 2}, {"wacht": 400}, {"schud": 1}]},
-        {"id": "sneeuwplek", "ding": "sneeuwplek", "geluid": "tinkel", "zin": "Wees gegroet, vlok. En jij. En jij.", "doet": [{"hop": 2}, {"deeltjes": "sneeuw"}, {"wacht": 300}, {"hop": 2}], "derde_zin": "Wees gegroet. Jou zag ik net ook al.", "derde": [{"deeltjes": "sneeuw"}, {"hop": 2}, {"wacht": 260}, {"deeltjes": "sneeuw"}, {"hop": 3}, {"wacht": 260}, {"deeltjes": "sneeuw"}, {"geluid": "kristal"}, {"hop": 4}]}
       ]
     }
   }
 
 loting ijs: brul, brood                                       # hoe het ijs van het bord gaat: Krul brult, of een heet brood van Bol
-loting doek: haven, moestuin, bakkerij, molenbinnen           # waar de droge doek van Krul ligt
+loting doek: markt_kamer, kas, bakkerij_winter, zolder_helling           # waar de droge doek van Krul ligt
 loting pakjes: beer, pinguin, knol, schaap                    # voor wie het eerste pakje is; het tweede is voor zijn buur in de kring beer, pinguin, knol, schaap, beer
 loting roepers: schaap, dommel, wasbeer, kluit                # wie er op de lange slee roept, met zijn buur in de kring schaap, dommel, wasbeer, kluit, schaap
 
@@ -260,8 +207,6 @@ afgeleid bij_krul: na als sneeuw_buiten; stil als heeft borden; schoon als weg_v
 afgeleid bij_dot: na als slot_klaar; zus als pakjes_klaar en niet wolle_vrij; pak als pakje_1 en niet pakjes_klaar; twee als slee_geleerd en niet pakje_1; breit
 afgeleid bij_bol: kast als sneeuw_buiten en kies_kast; binnen als sneeuw_buiten; heet als heeft brood_warm; tas als heeft schoormuts; muts als weet_muts en niet ijs_weg; buiten
 afgeleid bij_dons: dier als slot_klaar; wit als sneeuw_buiten; kamer
-afgeleid bij_flap: dier als slot_klaar; post
-afgeleid bij_molenaar: mus als mus_gelezen; meel
 afgeleid bij_wolle: slee als heeft slee; vast
 afgeleid bij_draak: naam als draak_gekozen; slaapt
 kort boven_klaar: ijs_weg en wolle_vrij
@@ -307,71 +252,179 @@ lig doek lot doek
 
 # ------------------------------------------------------------------ wie waar woont (H3; de eerste regel die klopt telt)
 
-woont flap wagon/gast | gesprek begin; als niet begin_klaar
-woont flap post/gast | gesprek flap
-woont wasbeer wagon/gast2 | gesprek begin; als niet begin_klaar
+woont wasbeer kas/gast2 | gesprek begin; als niet begin_klaar
 woont wasbeer wagon/gast2 | gesprek ochtend; als sleep_klaar en niet slot_klaar
-woont wasbeer station/gast | gesprek wasbeer
-woont olifant station/gast2 | gesprek olifant
-woont kluit wagon/gast2 | gesprek kluit; als (begin_klaar en niet sleep_klaar) of slot_klaar
-woont knol wagon/gast | gesprek knol; als begin_klaar en dal bord2 soep       # jouw regel van het eerste bord: zij staat met de pan op je stoep
-woont knol moestuin/gast | gesprek knol
-woont tjilp wagon/gast | gesprek tjilp; als begin_klaar en dal bord2 langs     # "kom maar langs": in deze aflevering is dat Tjilp
-woont dons markt/gast | gesprek bouw; als bord_gekozen en niet slot_klaar
-woont dons markt/gast | houding zit; gesprek deuren; als rijm_goed en niet sneeuw_buiten
-woont dons markt/gast | houding zit; gesprek dons; als niet sneeuw_buiten      # in haar leunstoel
-woont dons markt/gast | gesprek dons
-woont bol markt/vuur | gesprek bol; als niet sneeuw_buiten
-woont bol bakkerij/gast2 | gesprek bol; als sleep_klaar en kies_kast            # bij zijn oven: dan heeft Vries de open vloer bij de kast
-woont bol bakkerij/gast | gesprek bol
-woont dot markt/vuur | gesprek bouw; als sleep_klaar en niet slot_klaar
+woont knol wagon/gast | gesprek knol; als sleep_klaar en niet slot_klaar en dal bord2 soep       # jouw regel van het eerste bord: zij staat met de pan op je stoep
+woont knol kas/gast | gesprek knol; als begin_klaar
+woont tjilp wagon/gast | gesprek tjilp; als sleep_klaar en dal bord2 langs     # "kom maar langs": in deze aflevering is dat Tjilp
+woont kluit wagon/gast2 | gesprek kluit; als slot_klaar
+woont kluit bakkerij_winter/gast2 | gesprek kluit; als begin_klaar en niet sneeuw_buiten
+woont dons markt_kamer/gast | gesprek bouw; als bord_gekozen en niet slot_klaar
+woont dons markt_kamer/gast | houding zit; gesprek deuren; als rijm_goed en niet sneeuw_buiten
+woont dons markt_kamer/gast | houding zit; gesprek dons; als niet sneeuw_buiten      # in haar leunstoel
+woont dons markt_kamer/gast | gesprek dons
+woont bol markt_kamer/vuur | gesprek bol; als niet sneeuw_buiten
+woont bol bakkerij_winter/gast2 | gesprek bol; als sleep_klaar en kies_kast            # bij zijn oven: dan heeft Vries de open vloer bij de kast
+woont bol bakkerij_winter/gast | gesprek bol
+woont dot markt_kamer/vuur | gesprek bouw; als sleep_klaar en niet slot_klaar
 woont dot sneeuwtop/gast | gesprek slot; als slot_begonnen en niet sleep_klaar
 woont dot sneeuwtop/gast | gesprek dot
 woont pinguin sneeuwtop/gast2 | gesprek slot; als slot_begonnen en niet sneeuw_buiten
-woont pinguin bakkerij/gast | gesprek pinguin; als niet slot_begonnen
-woont pinguin kermis/gast2 | gesprek pinguin; als sleep_klaar en kies_tent     # K1: hij woont waar het altijd sneeuwt (de vlag staat naast dal.sneeuw: een puzzel mag niet naar een keuze van nu kijken)
-woont pinguin bakkerij/bij_kast | gesprek pinguin; als sleep_klaar en kies_kast
-woont pinguin zolder/gast2 | gesprek pinguin; als sleep_klaar en kies_kist
-woont schaap zolder/gast | gesprek schaap; als niet wolle_vrij
+woont pinguin bakkerij_winter/gast | gesprek pinguin; als niet slot_begonnen
+woont pinguin markt_kamer/gast2 | gesprek pinguin; als slot_klaar en kies_tent     # K1: hij woont waar het altijd sneeuwt (de vlag staat naast dal.sneeuw: een puzzel mag niet naar een keuze van nu kijken). Pas na het bouwen: anders staan er drie
+woont pinguin bakkerij_winter/bij_kast | gesprek pinguin; als sleep_klaar en kies_kast
+woont pinguin zolder_helling/gast2 | gesprek pinguin; als sleep_klaar en kies_kist
+woont schaap zolder_helling/gast | gesprek schaap; als niet wolle_vrij
 woont schaap sneeuwtop/gast2 | gesprek schaap; als slot_klaar of niet slot_begonnen
 woont leeuw ruine/gast | gesprek leeuw
-woont molenaar molen/gast | gesprek molenaar
-woont roest haven/gast | gesprek roest
-woont dommel haven/kussen | houding lig; gesprek dommel; als niet sleep_klaar
-woont dommel vuurtoren/gast | gesprek dommel
-woont schildpad kermis/gast | gesprek schildpad
-woont beer holleboom/gast | gesprek beer
+woont dommel markt_kamer/bank | houding lig; gesprek dommel; als rijm_goed en niet sleep_klaar      # alleen in het slot: het hele dal is er, het is feest
 
 dracht knol | plek wagon; als dal bord2 soep; stuk pan
-dracht molenaar | plek molen; als mus_gelezen; stuk mus
+dracht leeuw | plek ruine; als mus_gelezen; stuk mus
 dracht * | plek wagon; als bord_gekozen en dal bord3 pet; stuk pet
 
-# ------------------------------------------------------------------ je wagon: het begin (H9.1)
-# regie: je wordt wakker in je wagon. Buiten ligt jouw blad onder een grijze lucht; geen vlok. Flap schudt je brievenbus leeg: er valt een hoopje sneeuw uit.
+# ------------------------------------------------------------------ de kas van Knol: het begin (V4.3)
+# regie: je wordt wakker in je bed, midden in de kas van Knol. Binnen dwarrelt het op de sla; achter het glas is het land droog en bruin.
+# Tinus staat naast je bed. Buiten drukt Flap zijn neus plat tegen een ruit. Uit het groene tentje steken twee oren. Door de kas hangt een rode draad.
 
-gesprek begin | dier flap                                     # vanzelf na de titel; Flap en Tinus staan op de stoep tot je weggaat
+gesprek begin | dier wasbeer                                  # vanzelf na de titel; Tinus en Flap blijven tot je de kas uit gaat
   start als niet begin_klaar -> wakker
   start -> hub
   knoop wakker
-    flap blij: Post, post, is er post voor jou? Nee, jammer! Wel sneeuw.
-    komma: Ik wil naar buiten. Ik weet niet waarom.               # regie: de steen met buiten duwt in zijn rug; het antwoord komt bij het rijm ("Nu weet ik waarom.")
-    wasbeer: Het sneeuwt binnen, buur. Dot las het sneeuwrijm, op de berg.
+    komma: Wij liggen in een bol met sneeuw. Wie schudt er?
+    wasbeer: Jouw wagon zat vol sneeuw. Tot het dak. Hier valt het zacht.
+    wasbeer: Dot las het sneeuwrijm, boven op de berg.
     wacht 200
     -> weet
   knoop weet
     zet begin_klaar
     -> hub
   knoop hub
-    > [wagon] Sneeuwt het ook in mijn wagon? | eens
-      wasbeer: Het sneeuwt in mijn wachtkamer. Buiten ligt niets.
-      wasbeer: In {wagon} sneeuwt het niet. Eén kant is open.
-      komma: Dus is dit niet binnen. Slim van ons.
+    > [bed] Wie droeg ons bed hierheen? | eens
+      wasbeer: Ebbe droeg het bed. Ik droeg de lamp. Jij sliep door.
+      komma: Ik ook. Dat zeg ik er eerlijk bij.
+    > [flap] Waarom staat Flap daar buiten? | eens
+      flap blij: Post, post, is er post voor jou? Nee, jammer! Wel sneeuw.
+      wasbeer: Hij blijft buiten. Daar is het droog. Dat is nu zo.
     > [berg] Hoe kom ik op die berg?
-      wasbeer: Achter de molen ligt het oude kasteel. Daar begint de weg.
-      flap blij: Ik breng je! Nee. Ik moet sorteren. Op de stoep!
+      wasbeer: Achter de markt ligt het oude kasteel. Daar begint de weg.
+      komma: Zie je die rode draad? Die gaat ook die kant op.
     > [dag] Dag buur, wij gaan kijken! | sluit
       wasbeer [a2_wasbeer_hub_dag_1]: Tot vier uur. Dat is nu. Tot zo dus.
+      als niet steen_gezegd
+        zet steen_gezegd
+        komma: Het sneeuwt overal binnen. Kom, wij gaan naar de berg.
+        komma: Ik wil naar buiten. Ik weet niet waarom.               # regie: de steen met buiten duwt in zijn rug; het antwoord komt bij het rijm ("Nu weet ik waarom.")
       -> einde
+
+aankomst kas | als begin_klaar en niet steen_gezegd           # wie herlaadde voor het kaartje dag
+  zet steen_gezegd
+  komma: Ik wil naar buiten. Ik weet niet waarom.
+
+ding kas/flapruit: Flap aan de ruit
+  tik
+    gesprek begin
+
+ding kas/tent_snurkt: de tent van Knol                        # de twee oren: staan erbij tot je de kas uit gaat
+  komma: Daar snurkt iemand. Met twee lange oren.
+
+ding kas/bed: ons bed
+  tik als sneeuw_buiten
+    komma: Vier gaatjes. Hier stond ons bed.
+  komma: Ons bed. Tussen de sla. Ik sliep prima.
+
+ding kas/tuinbord: het bordje
+  tik
+    lees tuinbord
+
+ding kas/tentbord: het kaartje aan de tent
+  tik
+    lees tentbord
+
+leesding tuinbord bord: Het bordje in de tuin
+  - [a1_lees_tuinbord_3] Wie mijn sla opeet, mag zelf planten.
+  - [a1_lees_tuinbord_2] Dat geldt ook voor slakken.
+
+leesding tentbord bord: Het kaartje aan de tent
+  - Ik slaap, en de sla ook.
+  - Tel zacht, als je telt.
+  na
+    komma: Zij telt ook in haar slaap. Ik hoorde: zeven.
+
+spel mutsen_bed mutsen                                         # over de kou is al gepraat; een bed van drie bij vijf en een van vier bij zeven
+  json in
+    {"opgaven": [[3, 5], [4, 7]], "begin": [["a3_mutsen_bed_1", "knol", "neutraal", "Deze mutsen zijn van Wolle. Geen dier past erin. Sla wel!"], ["sp_mutsen_b3", "knol", "neutraal", "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."]], "weer": [["sp_mutsen_b3", "knol", "neutraal", "Hoeveel mutsen moet ik pakken? Het doek blijft nog dicht."]]}
+  uit goed
+
+ding kas/sla: de sla
+  tik                                                        # zonder mutsen doet zij alleen haar grapje
+    als mutsen_uit
+      toon kas/sla: beeld sla_mutsen#1 300, beeld sla_mutsen#0 300, beeld sla_mutsen#1 300, geluid ritsel, terug
+      komma: Hoor je dat? De sla snurkt. Heel groen.
+
+toestand kas/sla sla_mutsen#0 | als mutsen_uit
+toestand kas/lampjes lampjes_aan | als mutsen_uit
+
+# ------------------------------------------------------------------ de rode draad: op zeven plekken, één tekst (V4.4). Hij wijst de weg, hij antwoordt, en in het slot is hij het touw.
+
+ding kas/rode_draad: de rode draad
+  tik als niet draad_gezien
+    zet draad_gezien
+    komma: Een rode draad. Die loopt overal doorheen.
+  tik als grapje kas/rode_draad en niet zussen_gezien           # na "Mee! Mee!"
+    komma: De draad zegt mee. Dus gaan wij mee.
+  tik
+    geluid tik
+
+ding markt_kamer/rode_draad: de rode draad
+  tik als niet draad_gezien
+    zet draad_gezien
+    komma: Een rode draad. Die loopt overal doorheen.
+  tik als grapje markt_kamer/rode_draad en niet zussen_gezien           # na "Mee! Mee!"
+    komma: De draad zegt mee. Dus gaan wij mee.
+  tik
+    geluid tik
+
+ding bakkerij_winter/rode_draad: de rode draad
+  tik als niet draad_gezien
+    zet draad_gezien
+    komma: Een rode draad. Die loopt overal doorheen.
+  tik als grapje bakkerij_winter/rode_draad en niet zussen_gezien           # na "Mee! Mee!"
+    komma: De draad zegt mee. Dus gaan wij mee.
+  tik
+    geluid tik
+
+ding ruine/rode_draad: de rode draad
+  tik als niet draad_gezien
+    zet draad_gezien
+    komma: Een rode draad. Die loopt overal doorheen.
+  tik als grapje ruine/rode_draad en niet zussen_gezien           # na "Mee! Mee!"
+    komma: De draad zegt mee. Dus gaan wij mee.
+  tik
+    geluid tik
+
+ding drakentoren/rode_draad: de rode draad
+  tik als niet draad_gezien
+    zet draad_gezien
+    komma: Een rode draad. Die loopt overal doorheen.
+  tik als grapje drakentoren/rode_draad en niet zussen_gezien           # na "Mee! Mee!"
+    komma: De draad zegt mee. Dus gaan wij mee.
+  tik
+    geluid tik
+
+ding zolder_helling/rode_draad: de rode draad
+  tik als niet wolle_vrij
+    komma: Een rode draad. Hij komt door het raam. Waar begint hij?
+    schaap sip: Mijn wol is steeds op. Er trekt iemand aan.
+  komma: Een rode draad. Hij komt door het raam. Waar begint hij?
+
+ding sneeuwtop/wolmand: de mand met wol
+  tik als niet zussen_gezien
+    dot: Mijn bol is nooit op. Al jaren niet.
+  tik
+    geluid tik
+
+# ------------------------------------------------------------------ Komma, Kluit en Tjilp
 
 gesprek komma
   start -> hub
@@ -388,14 +441,14 @@ gesprek komma
       komma blij [a1_komma_hub_dag_1]: Vooruit! Ik loop achter je aan.
       -> einde
 
-gesprek kluit                                                 # graaft naast je stoep; na het slot staat hij er weer, in de sneeuw
+gesprek kluit                                                 # graaft in de bakkerij, in de sneeuw van Vries; na het slot naast je wagon
   start als slot_klaar; eens -> graat
   start eens -> halt
   start -> weer
   met sleuteltje -> sleutel
   knoop halt
-    kluit blij: Halt! Hier graaf ik. Naast jouw wagon ligt de schat. Vast.
-    kluit: Ik lees: {wagon}. Onder die naam ligt de schat.
+    kluit blij: Halt! Hier graaf ik. Onder de sneeuw ligt de schat. Vast.
+    kluit: Sneeuw graaft fijn. Kijk: mijn kuil is weer vierkant.
     -> hub
   knoop weer
     kluit [a2_kluit_weer_1]: Nog geen schat. Wel een kuil. Die is goed gelukt.
@@ -419,6 +472,10 @@ gesprek tjilp                                                 # op je stoep, als
   knoop langs
     tjilp blij: Op je bord staat: kom maar langs. Dus wij komen langs.
     -> einde
+
+ding bakkerij_winter/kuil: de kuil van Kluit
+  tik
+    geluid tik
 
 ding wagon/kuil: de kuil van Kluit                           # vondst 5: na het slot een vierkant gat in de sneeuw, met een graat
   tik als sneeuw_buiten
@@ -536,8 +593,8 @@ gesprek ochtend | dier wasbeer                                # vanzelf na de la
   start -> kom
   knoop wakker
     komma: Wakker? Het sneeuwt. Buiten. Zoals het hoort.
-    wasbeer blij: Dag buur! Het is vier uur. Ik veegde het perron.
-    wasbeer sip: Toen kwam de trein. Ik keek naar mijn bezem. Weg was hij.
+    wasbeer blij: Dag buur! Het is vier uur. Jouw wagon is weer leeg.
+    wasbeer: Ebbe droeg je bed terug. Jij sliep weer door.
     ? dal.sneeuw tent
       wasbeer: In de rode tent sneeuwt het nog. Dat hoort nu zo.
     ? dal.sneeuw kast
@@ -582,8 +639,8 @@ gesprek ochtend | dier wasbeer                                # vanzelf na de la
     zet bord_gekozen
     -> kom
   knoop kom
-    wasbeer: Op de markt bouwt het hele dal. Van sneeuw. Kom je?
-    ga markt speler
+    wasbeer: Oma Dons en Dot bouwen op de markt. Met sneeuw. Kom je?
+    ga markt_kamer speler
     gesprek bouw
     -> einde
 
@@ -591,7 +648,7 @@ gesprek ochtend | dier wasbeer                                # vanzelf na de la
 # regie: een zaal zonder dak. De vlokken hangen stil in de lucht en twijfelen. Links een berg vuile borden tot boven de trap; aan een lijn drie doeken, stijf als planken.
 
 aankomst ruine | eens
-  komma: De vlokken hangen stil. Zij weten het ook niet.
+  komma: De vlokken hangen stil. Binnen of buiten? Zij weten het niet.
   komma schrik: Daar staat een bezem! Ik zit even heel diep in de tas.
 
 gesprek leeuw
@@ -637,14 +694,14 @@ gesprek leeuw
       leeuw sip: Mijn doeken zijn nat en koud. Daar wordt een bord ijs van.
       leeuw: Ik had één droge doek. Die met de rode ruit.
       leeuw: Na het eten bij oma bracht ik elk bord terug.
-      ? doek haven
-        leeuw denkt: Bij het laatste bord bleef hij liggen. Dat bord rook naar vis.
-      ? doek moestuin
-        leeuw denkt: Bij het laatste bord bleef hij liggen. Dat bord rook naar soep.
-      ? doek bakkerij
+      ? doek markt_kamer
+        leeuw denkt: Bij het laatste bord bleef hij liggen. Daar lag een zwarte korst.
+      ? doek kas
+        leeuw denkt: Bij het laatste bord bleef hij liggen. Dat bord rook naar sla.
+      ? doek bakkerij_winter
         leeuw denkt: Bij het laatste bord bleef hij liggen. Dat bord rook naar koek.
-      ? doek molenbinnen
-        leeuw denkt: Bij het laatste bord bleef hij liggen. Op dat bord lag meel.
+      ? doek zolder_helling
+        leeuw denkt: Bij het laatste bord bleef hij liggen. Op dat bord lag wol.
       komma: Een koning die borden thuisbrengt. Dat is pas een koning.
     > [brul] Kun jij het ijs van het bord brullen? | als weet_ijs en lot ijs brul en niet borden_mee
       geef borden; zet borden_mee                             # regie: het rek is leeg
@@ -655,6 +712,7 @@ gesprek leeuw
       leeuw: Draag jij ze? Heel stil. Ik durf niet te kijken.
       -> einde
     > [draak a3_draak_k_naam] Hoe heet die draak dan? | als slee_geleerd en niet draak_gekozen
+      ga drakentoren speler; loop leeuw gast
       gesprek draak naam
       -> einde
     > [troon] Heb jij hier ook een troon? | eens
@@ -681,8 +739,7 @@ gesprek leeuw
   knoop brul                                                  # alleen bij ijs = brul, zodra de borden zacht staan
     leeuw: Staan ze zacht? Alle borden? Dan durf ik.
     komma: Wacht! Ik houd mij vast. Aan deze vork.
-    wacht 300
-    -> rolt
+    > [hard] Brul maar heel hard, koning Krul! | -> rolt
   knoop rolt                                                  # regie: Krul haalt adem tot zijn rollen trillen. Dan brult hij: geen ballon, alleen beeld en geluid. De troon doet één oog open, de kauwen vliegen op, de vlokken schieten omhoog.
     geluid brul; toon ruine/troon: beef 5                     # het hele kasteel trilt
     doe leeuw juich 1200
@@ -699,20 +756,27 @@ gesprek leeuw
     toon sneeuwtop/sneeuwpop: beeld sneeuwpop_neus 1200, terug
     dot: Dat was Krul. Mijn muts zit scheef.
     komma: Het ijs is eraf. En ik heb de vork nog.
-    komma blij [a3_ijs_weg]: Daar staat het. Binnen. Onze steen duwt als een gek.
-    als wolle_vrij en niet zussen_gezien                      # wie Wolle al van zolder haalde: de zussen vinden elkaar nu, na de brul
+    als wolle_vrij en niet zussen_gezien                      # wie Wolle al van zolder haalde: de zussen vinden elkaar nu, na de brul; de steen komt daar als laatste
+      wacht 900
       gesprek zussen
+    anders
+      komma blij [a3_ijs_weg]: Daar staat het. Binnen. Onze steen duwt als een gek.
     -> einde
 
-gesprek draak | dier leeuw                                    # vanzelf na de eerste rit (H9.4); hervatten: tik op de draak, of vraag het Krul
+gesprek draak | dier leeuw                                    # vanzelf na de eerste rit (H9.4, V4.6); hervatten: tik op de draak in zijn toren, of vraag het Krul
   start -> sst
   knoop sst                                                   # regie: de slee stopt met zijn neus tegen de toren. Boven snurkt iets. Er dwarrelt een bloem omlaag.
     leeuw: Zacht remmen, graag. Boven slaapt de draak. Al sinds de herfst.
     komma: Hij snurkt bloemen. Daar ben ik niet bang voor.
+    leeuw: Kom maar mee naar boven. Op je tenen.
+    ga drakentoren speler; loop leeuw gast
+    -> boven
+  knoop boven                                                 # regie: boven in de halve toren. Het draakje slaapt onder zijn lappendeken, tussen de bloemen.
+    komma: Zo klein? Ik dacht: een draak is groot.
     -> hub
   knoop hub
     > [naam a3_draak_k_naam] Hoe heet die draak dan? | -> naam
-    > [dag] Dag draak, slaap maar door! | sluit
+    > [dag] Dag draak, slaap maar door! | als draak_gekozen; sluit
       leeuw: Hij wuift terug. Met zijn staart. In zijn slaap.
       -> einde
   knoop naam
@@ -729,22 +793,42 @@ gesprek draak | dier leeuw                                    # vanzelf na de ee
     > [nee a2_nee_naam] Nee, hij heet anders. | -> kies
   knoop lacht                                                 # regie: de draak lacht in zijn slaap en er komt een bloem uit zijn neus
     zet draak_gekozen
-    geluid draak_lacht; toon ruine/draak: beeld draak_lacht#0 600, beeld draak_lacht#1 1100, terug
+    geluid draak_lacht; toon drakentoren/draak: beeld draak_lacht#0 600, beeld draak_lacht#1 1100, terug
     leeuw blij: Hij lacht in zijn slaap. Dat deed hij nog nooit.
     komma: {draak}. Met een hoofdletter. Die past bij hem.
     -> einde
 
-ding ruine/draak: de draak
+gesprek gast_leeuw | dier leeuw                               # een tik op Krul zolang hij boven in de toren staat
+  start als niet draak_gekozen -> vraag
+  start -> sst
+  knoop vraag
+    gesprek draak hub
+    -> einde
+  knoop sst
+    leeuw: Sst. Zacht praten. Hij slaapt zo mooi.
+    -> einde
+
+aankomst drakentoren | eens
+  komma: Sst! Onder die lapjes slaapt iets groens.
+
+ding drakentoren/draak: de draak
   tik als slee_geleerd en niet draak_gekozen
-    gesprek draak
+    loop leeuw gast
+    gesprek draak boven
+  ? bij_draak slaapt
+    komma: Een draak! Hij slaapt. Hij snurkt een bloem.
+  ? bij_draak naam
+    komma: {draak} slaapt. Hij snurkt een bloem. Die vang ik niet.
+
+ding drakentoren/draaknaam: het kaartje onder de tekening
+  tik
+    lees draaknaam
+
+ding ruine/draak: de draak                                    # van beneden zie je alleen wie er boven op de toren ligt; de naam geef je boven
   ? bij_draak slaapt
     komma: Boven slaapt iets groens. Onder een deken. Het snurkt.
   ? bij_draak naam
     komma: {draak} slaapt. Hij snurkt een bloem. Die vang ik niet.
-
-ding ruine/draaknaam: het kaartje onder de tekening          # hangt er vanaf de ochtend erna
-  tik
-    lees draaknaam
 
 ding ruine/troon: het rek van Krul
   met sleuteltje
@@ -760,6 +844,25 @@ ding ruine/stapel: de berg borden
   tik als weet_doek
     komma: Krul wast nog niet. Vraag hem eens wat hij mist.
   komma: Vuile borden, tot boven de trap. Vraag Krul eens waarom.
+
+ding ruine/mutsbord: het bord van Dot                         # het grote verhaal: de t is weg, betaald met een hoge hoed (H10). Het staat waar de weg naar Dot begint
+  tik als mus_gelezen en niet hoed_gekregen
+    lees mutsbord
+    komma: Een hoge hoed op een hoopje. Vraag Dot er eens naar.
+  tik
+    lees mutsbord
+
+leesding mutsbord bord: Het bord bij de weg
+  - Het is koud.
+  - Zet een mus op.
+    geluid mus_land; toon ruine/mussen_bord: beeld mussen_bord#0 180, beeld mussen_bord#1 180, beeld mussen_bord#2; toon ruine/mussen_rek: beeld mussen_wiek#0 180, beeld mussen_wiek#1 180, beeld mussen_wiek#2; toon ruine/mussen_harnas: beeld mussen_steen#0 180, beeld mussen_steen#1 180, beeld mussen_steen#2      # regie: er landt een mus op jouw hoofd, één in de manen van Krul, en zes op het bord, het rek en het harnas
+  als niet mus_gelezen
+    komma: Mus. Er staat mus. En daar zijn ze al.
+    leeuw schrik: Help! Er zit iets in mijn rol. Het tjilpt.
+    komma: De t is weg. Er ligt een hoed voor in de plaats.
+    komma: En er zit een krasje in de paal.
+    leeuw: Dat bord is van Dot. Hier begint haar weg.
+  kleed mus aan; draag leeuw mus; zet mus_gelezen
 
 leesding draaknaam bord: Onder de tekening
   - Stil, want hier slaapt de draak {draak}.
@@ -816,6 +919,9 @@ gesprek dot
       dot: Het sneeuwt waar het hoort. Ik kijk ernaar. Meer hoeft niet.
     -> hub
   knoop hub
+    > [pakje] Zal ik een pakje voor jou brengen? | als slee_geleerd en niet pakje_2; voorop; -> pak      # altijd bovenaan, ook voor het tweede pakje: er passen er drie, en zij vraagt er zelf om
+    > [hut] Dot, wat maak jij in je hut? | als pakjes_klaar en niet hut_gezien
+      dot: Sneeuw. Ga maar kijken. Er hangt een briefje.
     > [rijm] Wat staat er op dat bord? | als niet ijs_gezien
       lees sneeuwrijm_ijs
     > [slee] Leer mij glijden op je slee! | als niet slee_geleerd
@@ -826,10 +932,9 @@ gesprek dot
       als dal kleur goud
         kleed wolmuts/geel aan
       dot: Eerst een muts. Niemand gaat zonder muts op mijn slee.
-      dot: Het dal werd {kleur}. Dat zag ik van boven. Hij past.
+      dot: Het dal werd {kleur}. Dat zag ik van boven. Jouw muts ook.
       speel slee_leer
       -> einde
-    > [pakje] Zal ik een pakje voor jou brengen? | als slee_geleerd en niet pakje_2; -> pak
     > [ijs] Hoe krijgen wij dat ijs eraf? | als ijs_gezien en niet weet_ijs
       zet weet_ijs
       ? ijs brul
@@ -838,10 +943,9 @@ gesprek dot
       ? ijs brood
         dot: Dat ijs smelt van iets heets. Mijn kachel is een kaars.
         komma: Op de markt zag ik rook. Kom, wij gaan kijken.
-    > [muts] Mag ik de muts van je schoorsteen? | als weet_muts en niet muts_mee en niet slot_klaar
+    > [muts] Mag ik de muts van je schoorsteen? | als muts_gezien en weet_muts en niet muts_mee en niet slot_klaar
       geef schoormuts; zet muts_mee                           # regie: de schoorsteen is kaal en rookt een hartje
       dot: Die? Ja. De schoorsteen klaagt nooit.
-      dot: Ik brei een nieuwe. Voor het donker is hij af.
       komma: Een muts zo groot als een brood. Dat komt goed uit.
     > [mus] Op jouw bord staat nu mus. | als mus_gelezen en niet hoed_gekregen
       kleed hogehoed/zwart; zet hoed_gekregen
@@ -879,12 +983,12 @@ gesprek dot
       speel slee_schaap
     -> einde
   knoop klaar                                                 # na het tweede pakje: de want voor Komma, en de slee voor jou
-    kleed k_want; geef slee; zet pakjes_klaar
     dot: Twee pakjes, twee keer goed. Zo hoort het.
     dot: Voor de muis heb ik een want. Als jas.
+    kleed k_want aan; geef slee; zet pakjes_klaar              # Komma trekt hem meteen aan
     komma blij: Een want! Mijn oude huis. Nu is het mijn jas.
-    dot sip: Nog één ding. Mijn zus zit vast op zolder, boven de post.
-    dot: Neem de slee maar. Zij durft de trap niet af.
+    dot sip: Nog één ding. Mijn zus zit vast op haar zolder.
+    dot: Neem de slee maar. Zij durft niet omlaag.
     -> einde
   knoop steen                                                 # de steen aan Dot zelf
     dot: Niet aan mij. Aan het bord. Ik lees alleen.
@@ -917,6 +1021,7 @@ ding sneeuwtop/slee: de slee
 
 ding sneeuwtop/muts: de muts van de schoorsteen
   tik als weet_muts en niet muts_mee
+    zet muts_gezien
     komma: Dat is een grote. Vraag Dot eens of het mag.
   tik
     geluid tik
@@ -932,6 +1037,8 @@ ding sneeuwtop/topbord: het bord bij de hut                   # de eerste regel 
     gesprek slot
   met steen_buiten; als ijs_weg en pakjes_klaar
     dot: Eerst mijn zus. Zij zit nog vast op zolder.
+  met steen_buiten; als ijs_weg en niet slee_geleerd
+    dot: Eerst leer ik je glijden. Dan mag jij mijn pakjes brengen.
   met steen_buiten; als ijs_weg
     dot: Eerst de pakjes. Straks is het buiten koud.
   met steen_buiten; als niet weet_ijs                         # waar het ijs van smelt of breekt; dezelfde zinnen na het lezen (sneeuwrijm_ijs)
@@ -1066,6 +1173,87 @@ leesding brief_schaap brief: Het briefje bij het pakje
 nalezen sneeuwtop                                             # het hoopje naast het bord puft sneeuw na elke zin die je hier leest
   toon hoopje: geluid poef, beeld sneeuwhoopje_puf#0 140, beeld sneeuwhoopje_puf#1 140, beeld sneeuwhoopje_puf#2 140, terug
 
+# ------------------------------------------------------------------ binnen in de hut van Dot (verbouwing3b.md): waar de sneeuw gemaakt wordt. Een vrije stap: het kind leest zijn eigen vlok bij elkaar
+# regie: klein als een tent, alles draagt wol. De enige plek binnen waar het niet sneeuwt. De klosjes draaien, de haak tikt, de blaasbalg blaast elke vlok de pijp in. Er is geen dier.
+# De vlok (dal.vlok, twee delen: hart en rand) hangt daarna aan de negende spijker, valt in het slot als eerste buiten, en daarna is een deel van de vlokken in het weer de zijne (wereld.vlok).
+
+aankomst vlokken | eens
+  zet hut_gezien
+  als sneeuw_buiten
+    komma blij: Hier is alles van wol. Zelfs de sneeuw.
+  anders
+    komma blij: Hier sneeuwt het niet! Hier is alles van wol.
+  komma: Elke vlok is een kleedje. Dat schrijf ik op.
+
+ding vlokken/haker: de machine van Dot                        # het briefje hangt aan de machine
+  tik als niet brief_gelezen
+    lees haakbrief; gesprek vlok
+  tik
+    gesprek vlok
+
+leesding haakbrief brief: Een briefje van Dot
+  - Lees een kaartje voor.
+  - Dan haakt hij jouw vlok.
+  zet brief_gelezen
+
+gesprek vlok | dier komma; licht; opzij; zien haker, muurvlok     # elk kaartje is een schuifje van de machine
+  start als vlok_gemaakt -> weer
+  start -> midden
+  knoop midden                                                # ronde 1: het midden van de vlok
+    komma: Eerst het midden. Wat komt daar?
+    > [ster] Haak een ster in het midden. | dal vlok.1 ster; -> haak
+    > [rond] Ik wil een rondje, net als een ring. | dal vlok.1 rond; -> haak
+    > [hart] Een hart, zoals op de deur. | dal vlok.1 hart; -> haak
+  knoop haak                                                  # regie: het kaartje schuift erin, de haak tikt, steek na steek een ring, en dan hangt het hart aan de haak
+    toon vlokken/haker: mee, beeld haker_haakt#0 200, beeld haker_haakt#1 200, beeld haker_haakt#2 240, beeld haker_haakt#0 200, beeld haker_haakt#1 200, beeld haker_haakt#2 420, terug
+    geluid haakt; wacht 1200
+    toon vlokken/werkvlok: beeld leeg#0 10, terug, geluid plop, beeld hart_{vlok.1#} 160, hop 4, wacht 420
+    komma: Het midden is klaar. Nu nog de rand.
+    -> rand
+  knoop rand                                                  # ronde 2: de rand eromheen
+    > [punt] Geef mijn vlok maar zes punten. | dal vlok.2 punt; -> klaar
+    > [boog] Ik kies een rand van zachte bogen. | dal vlok.2 boog; -> klaar
+    > [bol] Aan elke draad een bolletje wol. | dal vlok.2 bol; -> klaar
+  knoop klaar                                                 # regie: de rand groeit eromheen, met een rode steek in het midden; de vlok zweeft naar de negende spijker
+    toon vlokken/haker: mee, beeld haker_haakt#0 200, beeld haker_haakt#1 200, beeld haker_haakt#2 240, beeld haker_haakt#0 200, beeld haker_haakt#1 200, beeld haker_haakt#2 420, terug
+    geluid haakt; wacht 1200
+    toon vlokken/werkvlok: geluid tinkel, beeld vlok_{vlok.1#}_{vlok.2#} 160, hop 6, wacht 500
+    komma blij: Klaar! Met één rode steek. Zo ken ik hem terug.
+    als sneeuw_buiten
+      gesprek vlok poef
+    anders
+      gesprek vlok hang
+    -> einde
+  knoop hang                                                  # een eigen knoop: tot hier hangt er nog niets aan de spijker
+    toon vlokken/werkvlok: schuif 24 -102 900, geluid kristal, weg
+    -> hangt
+  knoop hangt
+    zet vlok_gemaakt
+    toon vlokken/muurvlok: geluid tinkel, deeltjes ster 5, wacht 500
+    komma: Hij wacht aan de muur. Tot de sneeuw naar buiten mag.
+    -> einde
+  knoop poef                                                  # wie pas na het slot komt: poef, de pijp in, en achter het raam zakt hij langs
+    toon vlokken/werkvlok: schuif 34 -112 700, geluid poef, weg
+    -> geblazen
+  knoop geblazen
+    zet vlok_gemaakt; zet vlok_gevallen
+    toon vlokken/raam: beeld raam_vlok_{vlok.1#}_{vlok.2#} 2200, terug
+    komma [a3_vlok_wol]: Hij smelt niet. Hij is van wol.
+    -> einde
+  knoop weer
+    komma: Jouw vlok hangt al. Daar, aan de muur.
+    > [anders] Haak hem toch maar anders. | wis vlok_gemaakt; -> midden
+    > [mooi] Nee, zo is hij mooi. | sluit; -> einde
+
+ding vlokken/rode_draad: de rode draad
+  tik als niet draad_gezien
+    zet draad_gezien
+    komma: Een rode draad. Die loopt overal doorheen.
+  tik als grapje vlokken/rode_draad en niet zussen_gezien           # na "Mee! Mee!"
+    komma: De draad zegt mee. Dus gaan wij mee.
+  tik
+    geluid tik
+
 # ------------------------------------------------------------------ het slot op de berg (H9.7, H9.8): Vries kiest, de steen erin, het rijm, drie korte beelden, de lange slee
 
 gesprek slot | dier dot                                       # hervatten: tik op Dot, op Vries of op het bord
@@ -1109,32 +1297,48 @@ gesprek slot | dier dot                                       # hervatten: tik o
     dot: Zo hoort het. Nu stuur ik hem goed.
     -> heen
   knoop heen
-    ga markt speler
+    ga markt_kamer speler
     gesprek slot markt
     -> einde
-  knoop markt                                                 # S3. regie: herfst, grijs, stil. Dan klappen twee deuren open en stuift de sneeuw naar buiten als een kudde schapen, de lucht in.
+  knoop markt                                                 # S3 (V4.8). regie: herfst, grijs, stil. Soes ligt met haar kussen op de bank. Dan klappen twee deuren open en stuift de sneeuw naar buiten als een kudde schapen, de lucht in.
+    dommel: Binnen sneeuwt het. Dus lig ik buiten. Hier is het droog.
     geluid sneeuwkudde
-    ["toon", "markt/sneeuwkudde", [{"beeld": "sneeuwdeuren", "ms": 300}, {"deeltjes": "sneeuw", "aantal": 24}, {"stoet": "sneeuwschaap", "aantal": 8, "ms": 2900, "wegen": [[[108, 142], [86, 182], [80, 224], [86, 268], [114, 298], [156, 294], [198, 244], [202, 170], [174, 92], [146, 18]], [[196, 134], [206, 176], [200, 218], [174, 264], [146, 298], [104, 292], [70, 232], [78, 152], [108, 84], [136, 18]]]}, {"weg": true}]]
+    ["toon", "markt_kamer/sneeuwkudde", [{"beeld": "sneeuwdeuren", "ms": 420}, {"deeltjes": "sneeuw", "aantal": 24}, {"beeld": "kudde_leeg#0", "ms": 40}, {"stoet": "sneeuwschaap", "aantal": 14, "ms": 2900, "wegen": [[[88, 118], [104, 150], [128, 186], [150, 214], [176, 206], [196, 176], [188, 136], [150, 104], [104, 84], [70, 56], [84, 24], [130, 8]], [[203, 118], [188, 150], [160, 186], [132, 212], [104, 206], [82, 178], [86, 140], [122, 108], [168, 84], [204, 58], [190, 24], [146, 8]]]}, {"weg": true}]]
     dons schrik: Daar gaat de sneeuw! Hij loopt in een rij. Net schapen.
     bol blij: Mijn bakkerij is leeg! Mijn oven! Ik kom eraan!
     wacht 300
     -> buiten
-  knoop buiten                                                # regie: het winterbeeld vloeit in, het begint zacht te sneeuwen, het wordt avond
+  knoop buiten                                                # regie: het winterbeeld vloeit in, het begint zacht te sneeuwen, het wordt avond. Op de bank ligt nu sneeuw, en op Soes ook.
     zet sneeuw_buiten
-    wacht 1400
-    ga bakkerij speler                                        # regie: de sneeuw is weg. De oven zucht een wolkje en de ijspegel valt van zijn neus.
-    geluid ovenzucht; toon bakkerij/oven: beeld oven_zucht 900, geluid glas, terug
+    wacht 900
+    als vlok_gemaakt
+      gesprek jouwvlok
+    anders                                                    # een gewone vlok, zonder rood en zonder zin
+      toon markt_kamer/jouwvlok: beeld vlok_gewoon 60, dwarrel, geluid nies, wacht 700, weg
+    -> erna
+  knoop erna
+    loop bol bakkerij                                         # nu ligt er niets meer voor zijn deur
+    dommel: Nu is het buiten koud. Ik ga naar binnen.
+    loop dommel weg
+    ga bakkerij_winter speler                                 # regie: de sneeuw is weg, alles drupt. De oven zucht een wolkje en de ijspegel valt van zijn neus.
+    geluid ovenzucht; toon bakkerij_winter/oven: beeld oven_zucht 900, geluid glas, terug
     bol blij: Hij zucht. Dat doet hij alleen als hij blij is.
-    ga haven speler                                           # regie: het sneeuwt op de kade. Soes pakt haar kussen.
-    dommel [a3_soes_koud]: Nu is het buiten koud. Ik ga naar binnen.
+    ga kas speler                                             # regie: in de kas valt geen vlok meer. Om de kas heen sneeuwt het.
+    knol blij: Nul vlokken binnen. Dat telde ik drie keer na.
+    komma: Nu sneeuwt het buiten de bol. Wie schudt er nu?
     ga sneeuwtop speler
     gesprek slot licht
     -> einde
   knoop licht                                                 # S4. regie: avond. Boven de berg danst het poollicht, groen en roze. Beneden komt een rij lichtjes de berg op.
+    als vlok_gemaakt                                          # wie midden in het slot wegliep
+      zet vlok_gevallen
     geluid poollicht
     komma: Het licht danst. Dat schrijf ik niet op. Dat kijk ik.
     dot: Het hele dal komt naar boven. Dat was er nog nooit.
     dot: Ik heb een lange slee. Er past een dal op.
+    > [mee] Kom maar, wij glijden met het hele dal! | -> touw     # het laatste woord voor de lange slee is aan het kind
+  knoop touw
+    schaap: En ons touw is de rode draad. Hij is lang genoeg.      # de twist: wat je de hele dag volgde
     muziek sleebellen
     als lot roepers schaap
       speel lang_schaap
@@ -1146,6 +1350,19 @@ gesprek slot | dier dot                                       # hervatten: tik o
       speel lang_kluit
     -> einde
 
+gesprek jouwvlok | dier komma; licht; opzij; zien jouwvlok     # regie: de eerste vlok die buiten valt is de jouwe: groot, voor in beeld, hij landt op de neus van Komma
+  start -> valt
+  knoop valt
+    toon markt_kamer/jouwvlok: beeld jouwvlok_{vlok.1#}_{vlok.2#} 60, dwarrel, geluid tinkel, wacht 400
+    komma blij: Kijk, een rode steek! Dat is jouw vlok.
+    komma [a3_vlok_wol]: Hij smelt niet. Hij is van wol.
+    toon markt_kamer/jouwvlok: weg
+    -> gevallen
+  knoop gevallen                                              # een eigen knoop: vanaf nu is een deel van de vlokken de zijne
+    zet vlok_gevallen
+    gesprek slot erna
+    -> einde
+
 gesprek deuren | dier dons                                    # wie midden in het slot wegliep: Oma Dons op de markt speelt de deuren
   start -> open
   knoop open
@@ -1155,7 +1372,7 @@ gesprek deuren | dier dons                                    # wie midden in he
 # ------------------------------------------------------------------ de ochtend erna op de markt: het dier van sneeuw (H9.9, K2)
 # regie: de markt is wit. Dons en Dot rollen een bal sneeuw. Na elke ronde groeit het dier rechts vooraan: eerst de kop op de bal, dan het lijf, de hoed, en wat er in zijn buik gaat (de vlaggen kop_gekozen tot buik_gekozen, zie de toestanden).
 
-gesprek bouw | dier dons; licht; opzij                                      # vanzelf na je tweede bord; hervatten: tik op Oma Dons of op Dot
+gesprek bouw | dier dons; licht; opzij; zien sneeuwdier, sneeuwdier_kop, sneeuwdier_hoed                                      # vanzelf na je tweede bord; hervatten: tik op Oma Dons of op Dot
   start als niet bord_gekozen -> wacht
   start als buik_gekozen -> zeker
   start als hoed_gekozen -> buik
@@ -1174,19 +1391,19 @@ gesprek bouw | dier dons; licht; opzij                                      # va
     > [slurf] Een slurf staat hem goed. | dal dier.1 slurf; zet kop_gekozen; -> lijf
     > [snavel] Geef hem maar een snavel. | dal dier.1 snavel; zet kop_gekozen; -> lijf
   knoop lijf
-    geluid sneeuwbal; toon markt/sneeuwdier: hop 2
+    geluid sneeuwbal; toon markt_kamer/sneeuwdier: hop 2
     dot: Nu zijn lijf.
     > [rond] Rond, net als een bal. | dal dier.2 rond; zet lijf_gekozen; -> hoed
     > [lang] Maak hem lang en dun. | dal dier.2 lang; zet lijf_gekozen; -> hoed
     > [vleugels] Hij krijgt vleugels van sneeuw. | dal dier.2 vleugels; zet lijf_gekozen; -> hoed
   knoop hoed
-    geluid sneeuwbal; toon markt/sneeuwdier: hop 2
+    geluid sneeuwbal; toon markt_kamer/sneeuwdier: hop 2
     dons: En wat zet hij op?
     > [muts] Zet hem een muts op. | dal dier.3 muts; zet hoed_gekozen; -> buik
     > [hoog] Een hoge hoed, heel deftig. | dal dier.3 hoog; zet hoed_gekozen; -> buik
     > [pan] De pan past er net op. | dal dier.3 pan; zet hoed_gekozen; -> buik
   knoop buik
-    geluid plof; toon markt/sneeuwdier: hop 2
+    geluid plof; toon markt_kamer/sneeuwdier: hop 2
     dons: Stop iets in zijn buik. Dan is hij niet leeg.
     > [zaadje] Stop er een zaadje in. | dal buik zaadje; zet buik_gekozen; -> zeker
     > [bel] Het belletje mag erin. | dal buik bel; zet buik_gekozen; -> zeker
@@ -1204,8 +1421,8 @@ gesprek bouw | dier dons; licht; opzij                                      # va
     dons: Dag meneer. Wat staat u stil.
     komma: Dat is ons dier, oma. Van sneeuw.
     dons: O! Ik dacht dat het Bol was. Maar hij zucht niet.
-    toon markt/hoopje: geluid poef, beeld hoopje_puf_wit#0 140, beeld hoopje_puf_wit#1 140, beeld hoopje_puf_wit#2 140, terug     # regie: het hoopje bij de put puft een wolkje sneeuw
-    foto 1 markt/sneeuwdier_kop; staart vlok
+    toon markt_kamer/hoopje: geluid poef, beeld hoopje_puf_wit#0 140, beeld hoopje_puf_wit#1 140, beeld hoopje_puf_wit#2 140, terug     # regie: het hoopje ernaast puft een wolkje sneeuw
+    foto 1 markt_kamer/sneeuwdier_vloer+sneeuwdier_kop+sneeuwdier_hoed; staart vlok
     wacht 600
     -> uit
   knoop uit
@@ -1220,7 +1437,7 @@ gesprek dons
   met brood_warm -> brood
   knoop hallo
     ? bij_dons kamer
-      dons [a3_dons_kamer]: Ik woon nu bij de put. Ik sta hier toch al.
+      dons [a3_dons_kamer]: Ik woon nu bij de put. Ik zat hier toch al.
       dons sip: Binnen sneeuwt het op mijn breiwerk. Buiten ligt niets.
     ? bij_dons wit
       dons blij [a3_dons_wit]: Het sneeuwt waar het hoort, kuiken. Op mijn hoed. Dat mag.
@@ -1229,13 +1446,15 @@ gesprek dons
     -> hub
   knoop weer
     ? bij_dons kamer
-      dons [a3_dons_kamer]: Ik woon nu bij de put. Ik sta hier toch al.
+      dons [a3_dons_kamer]: Ik woon nu bij de put. Ik zat hier toch al.
     ? bij_dons wit
       dons blij [a3_dons_wit]: Het sneeuwt waar het hoort, kuiken. Op mijn hoed. Dat mag.
     ? bij_dons dier
       dons [a3_dons_dier]: Die meneer van sneeuw zegt niets terug. Wat een nette buur.
     -> hub
   knoop hub
+    > [tent] Van wie is die rode tent, oma? | als niet sneeuw_buiten; eens
+      dons: Die is voor wie blijft slapen. Er slaapt nog niemand.
     > [slaap] Slaap jij ook hier buiten, oma? | als niet sneeuw_buiten; eens
       dons: Ja hoor. De haan op de put wekt mij. Veel te vroeg.
     > [dag a2_dons_hub_k_dag] Dag oma, wij gaan op pad! | sluit
@@ -1318,19 +1537,39 @@ gesprek bol
     bol schrik: Niet bij mijn vuur! Kijk eens binnen, in de bakkerij.
     -> einde
 
-ding markt/kampvuur: het vuur van Bol
+aankomst markt_kamer | als niet sneeuw_buiten; eens
+  komma: Een bank en een lamp. Wie woont hier?
+
+ding markt_kamer/postdeur: de deur van de post
+  tik als niet wolle_vrij
+    komma: De trap is weg. Dit is een helling. Omhoog gaat het nog.
+    schaap sip: Hallo? Is daar iemand? Ik zit vast!
+  tik
+    geluid stap_sneeuw
+
+ding markt_kamer/mat: de mat
+  tik
+    lees matbord
+
+leesding matbord bord: De mat voor de bank
+  - Welkom in de kamer.
+  - Het dak is nog niet af.
+  na
+    dons: Het dak komt nog, kuiken. Ik brei eraan.
+
+ding markt_kamer/kampvuur: het vuur van Bol
   met schoormuts
     komma: Niet in het vuur! Kijk eens wie ernaast staat.
   tik
     lees vuurbord
 
-ding markt/stoeltje: het stoeltje
+ding markt_kamer/stoeltje: het stoeltje
   komma: Het stoeltje van S staat op een kleed. Voor koude poten.
 
-ding markt/hoopje: het hoopje
+ding markt_kamer/hoopje: het hoopje
   komma [a2_ding_markt_hoopje_kijk_1]: Een hoopje. Rond. Met een gat erin.
 
-ding markt/brilbord: het bord                                 # de kleine keuze van aflevering 2 komt terug (H10)
+ding markt_kamer/brilbord: het bord                                 # de kleine keuze van aflevering 2 komt terug (H10)
   tik als dal bril bril en niet sneeuw_buiten
     lees brilbord_r_kou
   tik als dal bril bril
@@ -1341,7 +1580,7 @@ ding markt/brilbord: het bord                                 # de kleine keuze 
   tik
     lees brilbord
 
-ding markt/kraam: de kraam
+ding markt_kamer/kraam: de kraam
   tik
     lees kraambord
 
@@ -1369,15 +1608,18 @@ leesding kraambord bord: Het kaartje aan de kraam
   - [a1_lees_kraambord_1] Hoeden voor elk hoofd.
   - [a1_lees_kraambord_2] Ook voor wie er twee heeft.
 
-nalezen markt | als niet sneeuw_buiten                        # het hoopje puft na elke kindzin op de markt; in de winter een wolkje sneeuw
+nalezen markt_kamer | als niet sneeuw_buiten                        # het hoopje puft na elke kindzin op de markt; in de winter een wolkje sneeuw
   toon hoopje: geluid poef, beeld hoopje#1 140, beeld hoopje#2 140, beeld hoopje#3 140, terug
-nalezen markt | als sneeuw_buiten
+nalezen markt_kamer | als sneeuw_buiten
   toon hoopje: geluid poef, beeld hoopje_puf_wit#0 140, beeld hoopje_puf_wit#1 140, beeld hoopje_puf_wit#2 140, terug
 
 # ------------------------------------------------------------------ de bakkerij: een heer in de oven (H10, draad I bij ijs = brul)
 
-aankomst bakkerij | als niet sneeuw_buiten; eens
-  komma: Het sneeuwt hier. Onder een dak. Dat hoort toch niet?
+aankomst bakkerij_winter | als niet sneeuw_buiten; eens
+  komma: Een iglo met ogen! Dat is de oven.
+
+aankomst bakkerij_winter | als slot_klaar; eens
+  komma: De winter is weg. Maar alles drupt nog.
 
 gesprek pinguin
   start als sneeuw_buiten -> thuis
@@ -1422,7 +1664,9 @@ gesprek pinguin
     pinguin [a1_pinguin_toon_1]: Dat is een mooi ding. Maar koud is het niet.
     -> einde
 
-ding bakkerij/sneeuwhoop: de hoop sneeuw
+ding bakkerij_winter/sneeuwhoop: de hoop sneeuw
+  tik als sneeuw_buiten
+    komma: Een plas. Er zit een muis in. O. Dat ben ik.
   met borden                                                  # regie: de borden zakken tot hun rand in de sneeuw
     neem borden; zet borden_veilig
     geluid stap_sneeuw
@@ -1433,11 +1677,11 @@ ding bakkerij/sneeuwhoop: de hoop sneeuw
     komma: Zacht is het hier. Kijk eens in de tas!
   komma: Een dikke hoop sneeuw. Zacht. Ik zak erin tot mijn oren.
 
-ding bakkerij/ovenbed: het bed in de oven
+ding bakkerij_winter/ovenbed: het bed in de oven
   tik
     lees ovenbord
 
-ding bakkerij/prijsbord: het bord
+ding bakkerij_winter/prijsbord: het bord
   tik
     lees prijsbord
 
@@ -1451,59 +1695,24 @@ leesding prijsbord bord: Het bord van de bakker
   - [a1_lees_prijsbord_1] Koek van gisteren kost niets.
   - [a1_lees_prijsbord_2] Koek van morgen is er nog niet.
 
-# ------------------------------------------------------------------ de post en de zolder: Flap, en Wolle van zolder (H9.6, draad Z)
-# regie: de trap is één gladde witte helling tot aan de zolderdeur; de leuning steekt er net uit. De brievenkar ligt vol sneeuw.
+# ------------------------------------------------------------------ de zolder: Wolle durft niet omlaag (H9.6, draad Z, V4.7)
+# regie: de hele zolder is één glijbaan van sneeuw die recht op het open ronde raam afloopt. Bovenaan zit Wolle met haar breiwerk; de rode draad eindigt aan haar pennen.
 
-gesprek flap
-  start als niet sneeuw_buiten; eens -> hallo
-  start -> weer
-  knoop hallo
-    flap blij: Ik sorteer op de stoep. Hier schep ik de post op.
-    flap: Voor Knol. Voor Bol. Voor jou! Nee. Dit is een vlok.
-    -> hub
-  knoop weer
-    ? bij_flap post
-      flap blij [a1_flap_weer_1]: Wat zei ik ook weer? O ja: stok!
-    ? bij_flap dier
-      flap blij: Een dier op de markt! Is het een stok? Nee. Sneeuw!
-    -> hub
-  knoop hub
-    > [stok] Ligt jouw stok ook onder de sneeuw? | als niet sneeuw_buiten; eens
-      flap blij: Nee hoor! Die heb ik in mijn tas! Dit is de leuning!
-    > [dag a1_flap_hub_k_dag] Dag Flap, ren maar verder! | sluit
-      flap blij [a1_flap_hub_dag_1]: Doe ik! Dag! Post, post!
-      -> einde
+aankomst zolder_helling | als niet wolle_vrij; eens
+  komma: Wat een glijbaan! Hij loopt zo het raam uit.
 
-ding post/helling: de helling
+aankomst zolder_helling | als slot_klaar; eens
+  komma: De glijbaan is weer een vloer. Een natte vloer.
+
+ding zolder_helling/helling: de helling
   met slee
-    komma: Omhoog glijdt een slee niet. Eerst naar boven. Te voet.
+    komma: Niet alleen. Kijk eens wie daar zit te breien.
   met borden
     komma: Te schuin. Kijk eens in de bakkerij.
   tik als heeft slee en niet wolle_vrij
-    komma: Kijk eens in de tas! En dan naar boven, naar Wolle.
-  tik als niet wolle_vrij
-    komma: De trap is weg. Dit is een helling. Omhoog gaat het nog.
-    schaap sip: Hallo? Is daar iemand? Ik zit vast!
+    komma: Kijk eens in de tas! Wolle wil mee.
   tik
     geluid stap_sneeuw
-
-ding post/postbord: het bord
-  tik
-    lees postbord
-
-ding post/stok: de bak
-  tik
-    lees stokbrief
-
-leesding postbord bord: Het bord in de post
-  - [a1_lees_postbord_1] Post voor de maan gaat morgen mee.
-  - [a1_lees_postbord_2] Post voor de buren breng je zelf.
-
-leesding stokbrief brief: In de lege bak
-  - [a2_lees_stokbrief_1] Alles is van mij.
-  - [a2_lees_stokbrief_2] Groeten van Flap.
-  na
-    komma [a2_lees_stokbrief_na_1]: Alles. Dat is veel stok voor één hond.
 
 gesprek schaap
   start als wolle_vrij -> berg
@@ -1514,7 +1723,7 @@ gesprek schaap
   knoop vast
     schaap sip: Buur! Ik zit vast. Mijn trap is een helling.
     schaap: Omlaag durf ik niet. Ik ben wol. Ik rol.
-    komma: Zij rolt tot de haven. Dat wil ik zien. Nee. Toch niet.
+    komma: Zij rolt tot de put. Dat wil ik zien. Nee. Toch niet.
     ? bij_wolle vast
       komma [a3_wolle_slee]: Kom, wij gaan naar de berg. Dot weet vast raad.
     ? bij_wolle slee
@@ -1533,19 +1742,19 @@ gesprek schaap
       schaap: Doe dat, buur. Ik loop niet weg. Dat kan niet eens.
       -> einde
   knoop slee
-    schaap blij: Een slee! Is dat mijn das, als touw? Eindelijk lang genoeg.
+    schaap blij: Een slee! Ik kom. Mijn wol is toch weer op.
     komma: Ik stuur. Ik heb nog nooit gestuurd. Houd je vast.
-    wacht 200
-    -> glij
-  knoop glij                                                  # regie: de slee schiet de helling af, langs de vakken, en springt over het loket. Plof: in de brievenkar vol sneeuw.
-    zet wolle_vrij; kleed belletje/rood
-    ga post speler
-    toon post/slee_trap: zonder maatje, geluid zoef, beeld slee_trap#0 320, beeld slee_trap#1 320, geluid plof, beeld slee_trap#2 420, beeld slee_trap#3
-    flap blij: Post! Nee. Een schaap op een slee. Ook goed!
+    > [mee] Kom maar mee naar beneden! | -> glij
+  knoop glij                                                  # regie: de slee schiet de helling af, het ronde raam uit, over het dak van de post, en ploft op de bank. Oma Dons houdt haar kopje recht.
+    zet wolle_vrij; kleed belletje/rood; neem slee                # zij rijdt er straks mee weg
+    toon zolder_helling/slee_raam: zonder schaap, geluid zoef, zit speler 97 147 juich 0, zit maatje 119 157 juich 0, beeld slee_raam#0 380, zit speler 157 171 schrik 0, zit maatje 179 181 schrik 0, beeld slee_raam#1 380, zit speler 213 165 juich 0, zit maatje 235 171 juich 0, beeld slee_raam#2 380, zonder speler, zonder maatje, weg
+    ga markt_kamer speler straks                              # Wolle is getekend, jullie zitten er zelf op (stap `zit`: voetpunt in kunstpixels, houding, kant)
+    toon markt_kamer/slee_dak: geluid zoef, zit speler 212 58 juich 3, zit maatje 191 68 juich 3, beeld slee_dak#0 360, zit speler 194 142 schrik 3, zit maatje 173 152 schrik 3, beeld slee_dak#1 360, geluid plof, zit speler 152 244 juich 3, zit maatje 131 254 juich 3, beeld slee_dak#2 420, zit speler 152 244 rust 3, zit maatje 131 254 blij 3, beeld slee_dak#3
+    dons schrik: Een schaap op mijn bank! Dag Wolle. Wil je thee?
     schaap lacht: Beneden! En ik rolde niet één keer.
     schaap: Hier, de bel van mijn deur. Dan hoor ik je komen.
     schaap: En nu de berg op. Ik volg die rode draad.
-    toon post/slee_trap: met maatje, geluid zoef, weg          # Wolle is op weg naar haar zus; Komma staat weer naast je
+    toon markt_kamer/slee_dak: zit speler, zit maatje, geluid zoef, weg          # jullie stappen af; Wolle is op weg naar haar zus
     -> einde
   knoop berg                                                  # boven, bij haar zus
     schaap blij: Mijn zus breit strak. Ik brei los. Samen past het.
@@ -1566,172 +1775,36 @@ gesprek zussen | dier dot                                     # regie: de rode d
     schaap lacht: Daarom is mijn wol steeds op!
     dot: En daarom is de mijne nooit op. Dank je, zus.
     komma: Eén bol, twee zussen. De berg zat ertussen.
+    als ijs_weg en niet slot_begonnen
+      komma blij [a3_ijs_weg]: Daar staat het. Binnen. Onze steen duwt als een gek.
     -> einde
 
-ding zolder/rode_draad: de rode draad
-  komma: Een rode draad. Hij komt door het raam. Waar begint hij?
-
-ding zolder/zolderbrief: het briefje
+ding zolder_helling/zolderbrief: het briefje
   tik
     lees zolderbrief
-
-ding zolder/logeerbed: het bed
-  tik
-    lees logeerbrief
 
 leesding zolderbrief brief: Een oud briefje
   - [a1_lees_zolderbrief_1] Wie dit leest, staat op zolder.
   - [a1_lees_zolderbrief_2] Kijk uit voor de spin, hij is aardig.
 
-leesding logeerbrief brief: Op het kussen
-  - [a2_lees_logeerbrief_1] Dit bed is voor de gast.
-  - [a2_lees_logeerbrief_2] De trui is ook een deken.
-  na
-    komma [a2_lees_logeerbrief_na_1]: Een deken met zes mouwen. Ik slaap in de derde.
+# ------------------------------------------------------------------ Soes op de bank, Knol in de kas, Brom in de holle boom
 
-# ------------------------------------------------------------------ het perron: Tinus en Ebbe (H10)
-
-gesprek wasbeer
-  start eens -> hallo
-  start -> weer
-  met steen_buiten -> steen
-  met doek, borden, schoormuts, brood_warm, slee, sleuteltje -> toon
+gesprek dommel                                                # ligt alleen in het slot op de bank; haar twee zinnen zegt zij in gesprek slot, hier voor wie wegliep en terugkomt
+  start als sneeuw_buiten -> koud
+  start -> hallo
   knoop hallo
-    wasbeer sip: Het sneeuwt op mijn boterham. Nu is het wit brood.
-    wasbeer: {wagon} staat droog. Hij is heel stipt in niets doen.
-    -> hub
-  knoop weer
-    wasbeer [a1_wasbeer_weer_1]: Je bent twee tellen te laat. Dat geeft niets, hoor.
-    -> hub
-  knoop hub
-    > [wacht] Mag ik in jouw wachtkamer wachten? | als niet sneeuw_buiten; eens
-      wasbeer: Dat mag. De sneeuw komt er heel stipt. Elke tel een vlok.
-    > [dag a2_wasbeer_hub_k_dag] Dag Tinus, tot vier uur! | sluit
-      wasbeer [a2_wasbeer_hub_dag_1]: Tot vier uur. Dat is nu. Tot zo dus.
-      -> einde
-  knoop steen
-    wasbeer: Buiten! Dat zei mijn hoorn. Neem hem maar mee. Ver weg.
-    -> einde
-  knoop toon
-    wasbeer denkt [a1_wasbeer_toon_1]: Is dat verloren? Dan schrijf ik het op. Om vier uur.
-    -> einde
-
-gesprek olifant
-  start eens -> hallo
-  start -> weer
-  met doek, borden, schoormuts, brood_warm, slee, steen_buiten, sleuteltje -> toon
-  knoop hallo
-    ? dal.baan omroeper
-      olifant: Ik roep om: het sneeuwt. Heel zacht. Anders schrikt de sneeuw.
-    ? dal.baan sjouwer
-      olifant: De bank staat buiten. Ik zette hem heel zacht neer.
-    ? dal.baan ballon
-      olifant: Ik houd de ballonnen vast. Er ligt sneeuw op. Ze zakken.
-    -> hub
-  knoop weer
-    olifant: Ik sta er nog. Ik stond niemand in de weg. Denk ik.
-    -> hub
-  knoop hub
-    > [vlok] Ben jij bang voor een vlok, Ebbe? | eens
-      olifant: Voor één vlok niet. Maar als ik nies, is hij stuk.
-    > [dag a2_olifant_tent_k_dag] Dag Ebbe, tot straks! | sluit
-      olifant [a2_olifant_tent_dag_1]: Tot straks? O. Dan sta ik hier straks ook. Heel stil.
-      -> einde
-  knoop toon
-    olifant [a1_olifant_toon_1]: Mooi, hoor. Hou jij het maar vast. Ik laat alles vallen.
-    -> einde
-
-ding station/wachtkamer: de wachtkamer
-  komma: Binnen sneeuwt het. Op de bank. Op de klok. Tinus veegt.
-
-ding station/kaart: de kaart
-  tik
-    lees kaart_zee
-
-ding station/stationsbord: het bord
-  tik
-    lees perronbord
-
-ding station/koffers: de koffers
-  met sleuteltje
-    toon koffers: schud 2
-    komma [a2_ding_station_koffers_doe1_1]: Hij past niet. Sst, zeggen ze. Wij zijn niet op slot.
-  komma [a2_ding_station_koffers_kijk_1]: Koffers. Ze wachten al drie jaar. Net als Tinus.
-
-leesding kaart_zee brief: Een kaart van Rem
-  - Dit is de zee.
-  - De giraf kan erin staan.
-  na
-    komma: Een kaart van Rem. De giraf staat er tot zijn knie in.
-
-leesding perronbord bord: Het bord op het perron
-  - [a2_lees_perronbord_1] Wachten mag hier de hele dag.
-  - [a2_lees_perronbord_2] Drie jaar mag ook.
-  na
-    komma [a2_lees_perronbord_na_1]: Die tweede regel. Die riep vast iemand erbij.
-
-leesding tunnelbord bord: Bij de tunnel
-  - [a2_lees_tunnelbord_1] Hier is het veel te donker.
-  - [a2_lees_tunnelbord_2] Ook voor wie niet bang is.
-
-leesding moerasbord bord: Bij het pad
-  - [a2_lees_moerasbord_1] Niet storen, de thee trekt nog.
-
-# ------------------------------------------------------------------ de haven, de moestuin, de holle boom, de molen en de kermis (H10)
-
-gesprek dommel
-  start als sneeuw_buiten en niet sleep_klaar -> koud
-  start als niet sneeuw_buiten; eens -> hallo
-  start -> weer
-  met doek -> doek
-  knoop hallo
-    dommel: Binnen sneeuwt het. Dus lig ik buiten. Het is net koud.
-    -> hub
-  knoop weer
-    dommel [a1_dommel_weer_1]: Hm? O, jij weer. Ik dacht net zo lekker na.
+    dommel: Binnen sneeuwt het. Dus lig ik buiten. Hier is het droog.
     -> hub
   knoop koud
-    dommel [a3_soes_koud]: Nu is het buiten koud. Ik ga naar binnen.
+    dommel: Nu is het buiten koud. Ik ga naar binnen.
     -> einde
   knoop hub
-    > [bord] Wie schreef dat bord op je deur? | eens
-      dommel: Dat bord hing er al. Er stond: ik denk na.
-      dommel: Toen ben ik dat maar gaan doen.
     > [dag a1_dommel_hub_k_dag] Slaap lekker, Soes! | sluit
       dommel [a1_dommel_hub_dag_1]: Ik slaap niet, ik denk.
       -> einde
-  knoop doek
-    dommel: Een droge doek. Is die voor mij? Ik krijg graag dingen.
-    -> einde
-
-gesprek roest
-  start eens -> hallo
-  start -> weer
-  knoop hallo
-    roest blij: Ahoi! Sneeuw in het ruim. Ik vaar nu op een ijsje.
-    roest: Echt waar. Bijna.
-    -> hub
-  knoop weer
-    roest blij [a1_roest_weer_1]: Ahoi, daar ben je weer!
-    -> hub
-  knoop hub
-    > [vang] Wat vang je in een boot vol sneeuw? | eens
-      roest: Een sneeuwvis. Zo groot als de molen. Hij smolt in mijn pan.
-      komma: Dus hij ving water. In een haven. Dat is knap.
-    > [dag a1_roest_hub_k_dag] Tot ziens, schipper! | sluit
-      roest blij [a1_roest_hub_dag_1]: Ahoi! En geloof niet alles wat ik zeg.
-      -> einde
-
-ding haven/havenbord: het bord
-  tik
-    lees havenbord
-
-leesding havenbord bord: Het bord in de haven
-  - [a1_lees_havenbord_1] Niet vissen als je geen vis lust.
-  - [a1_lees_havenbord_2] Wie in het water valt, wordt nat.
 
 gesprek knol
-  start als dal bord2 soep; eens -> pan
+  start als sleep_klaar en niet slot_klaar en dal bord2 soep; eens -> pan
   start als niet sneeuw_buiten; eens -> hallo
   start -> weer
   knoop pan                                                   # jouw regel van het eerste bord: zij staat met de pan op je stoep
@@ -1745,120 +1818,16 @@ gesprek knol
     knol [a1_knol_weer_1]: Jij weer! Wacht, ik tel even opnieuw.
     -> hub
   knoop hub
+    > [mutsen] Heeft jouw sla het niet koud, Knol? | als niet mutsen_uit      # het kleine spel; daarna heeft elke krop een muts en branden de lampjes
+      knol sip: Toch wel. Een deken is geen muts.
+      speel mutsen_bed
+      zet mutsen_uit
+      knol blij: Nu slaapt de sla warm. En ik ernaast. Ik tel mutsen.
     > [nul] Tel jij ook de vlokken buiten? | als niet sneeuw_buiten; eens
       knol: Buiten liggen er nul. Dat telde ik drie keer na.
     > [dag a1_knol_hub_k_dag] Dag Knol, pas goed op je sla! | sluit
       knol [a1_knol_hub_dag_1]: Dat doe ik, ik tel ze elk uur.
       -> einde
-
-ding moestuin/tuinbord: het bordje
-  tik
-    lees tuinbord
-
-leesding tuinbord bord: Het bordje in de tuin
-  - [a1_lees_tuinbord_3] Wie mijn sla opeet, mag zelf planten.
-  - [a1_lees_tuinbord_2] Dat geldt ook voor slakken.
-
-gesprek beer
-  start als niet sneeuw_buiten; eens -> hallo
-  start -> weer
-  met doek, borden, schoormuts, brood_warm, slee, steen_buiten, sleuteltje -> toon
-  knoop hallo
-    beer: Ik wil slapen bij Vries. In sneeuw is alles stil.
-    beer sip: Maar in zijn oven past maar één heer.
-    -> hub
-  knoop weer
-    beer blij [a1_beer_weer_1]: Jij weer! Ik sliep bijna. Eén oog was al dicht.
-    -> hub
-  knoop hub
-    > [snurk] Snurkt een beer ook in de sneeuw? | eens
-      beer: Ik snurk niet. Dat doet mijn muts. Vraag het maar aan Vos.
-    > [dag a1_beer_hub_k_dag] Welterusten, lieve beer! | sluit
-      beer lacht [a1_beer_hub_dag_1]: Slaap lekker! O nee, dat moet ik zelf doen.
-      -> einde
-  knoop toon
-    beer schrik [a1_beer_toon_1]: Wat is dat? Nee, niet zeggen! Dan blijf ik wakker.
-    -> einde
-
-ding holleboom/boombordje: het bordje
-  tik
-    lees boombordje
-
-leesding boombordje bord: Het bordje in de boom
-  - [a1_lees_boombordje_1] Voeten vegen, ook als je vliegt.
-
-gesprek molenaar
-  start eens -> hallo
-  start -> weer
-  knoop hallo
-    molenaar: De molen had nog geen molenaar. Nu wel. Hatsjoe.
-    -> hub
-  knoop weer
-    ? bij_molenaar meel
-      molenaar: Bezoek. Alweer. Dat is goed. Hatsjoe. Dat is het meel.
-    ? bij_molenaar mus
-      molenaar: De mus. Hij zit er nog. Hij weegt niets. Dat scheelt.
-    -> hub
-  knoop hub
-    > [naam] Zeg eens hoe jij heet, molenaar. | eens
-      molenaar: Molenaar. Dat is genoeg.
-    > [meel] Is jouw meel ook van sneeuw? | eens
-      molenaar: Nee. Sneeuw is nat meel. Daar bak je niets van.
-    > [dag] Dag molenaar, maal maar lekker! | sluit
-      molenaar: Malen. Ja. Dat is het plan. Hatsjoe.
-      -> einde
-
-ding molen/mutsbord: het bord van Dot                         # het grote verhaal: de t is weg, betaald met een hoge hoed (H10)
-  tik als mus_gelezen en niet hoed_gekregen
-    lees mutsbord
-    komma: Een hoge hoed op een hoopje. Vraag Dot er eens naar.
-  tik
-    lees mutsbord
-
-leesding mutsbord bord: Het bord bij de molen
-  - Het is koud.
-  - Zet een mus op.
-    geluid mus_land; toon molen/mussen_bord: beeld mussen_bord#0 180, beeld mussen_bord#1 180, beeld mussen_bord#2; toon molen/mussen_wiek: beeld mussen_wiek#0 180, beeld mussen_wiek#1 180, beeld mussen_wiek#2; toon molen/mussen_steen: beeld mussen_steen#0 180, beeld mussen_steen#1 180, beeld mussen_steen#2      # regie: er landt een mus op jouw hoofd, één op de pet van de molenaar, en zes op het bord, de wiek en de slaapsteen
-  als niet mus_gelezen
-    komma: Mus. Er staat mus. En daar zijn ze al.
-    molenaar schrik: Hatsjoe! Er zit iets op mijn pet. Het tjilpt.
-    komma: De t is weg. Er ligt een hoed voor in de plaats.
-    komma: En er zit een krasje in de paal.
-    molenaar: Dat bord is van Dot. Ik kwam hier zonder muts aan.
-  kleed mus aan; draag molenaar mus; zet mus_gelezen
-
-ding molenbinnen/radenbord: het bordje
-  tik
-    lees radenbord
-
-leesding radenbord bord: Het bordje in de molen
-  - [a1_lees_radenbord_3] Niet aan de wielen komen.
-  - [a1_lees_radenbord_2] Ook niet een klein beetje.
-
-gesprek schildpad                                             # komt aan voor het herfstmaal van de vorige keer, en dan nog op de verkeerde plek
-  start eens -> markt
-  start -> weer
-  knoop markt
-    schildpad: Ik kom eten bij Dons. Dit is toch de markt?
-    komma: Dit is de kermis. En het eten was in de herfst.
-    schildpad blij: Dan ben ik vroeg voor het volgende. Wat fijn.
-    -> hub
-  knoop weer
-    schildpad blij [a1_schildpad_weer_1]: Jij weer! Dat is lang geleden.
-    komma [a1_schildpad_weer_2]: Lang? Het was net.
-    -> hub
-  knoop hub
-    > [dag a1_schildpad_hub_k_dag] Dag Schildje, tot gisteren! | sluit
-      schildpad lacht: Tot gisteren! Toen lag er nog geen sneeuw.
-      -> einde
-
-ding kermis/kermisbord: het bord
-  tik
-    lees kermisbord_licht
-
-leesding kermisbord_licht bord: Het bord van de kermis
-  - [a2_lees_kermisbord_licht_1] De kermis is nog licht.
-    geluid lampjes
 
 # ------------------------------------------------------------------ de speelvorm: de slee (H6). De kaart staat voluit in elk spel van vorm 2 en van "nog een keer" (zes keer dezelfde: verander ze samen).
 # In "in": een zin zonder figuur (wie = "") is een losse ballon van het beeld. "meeroep" = wat er roept als dat ding op de slee springt. "achteraan" = Komma op het bakblik, als de Vliegers het leenden.
@@ -1870,7 +1839,7 @@ spel slee_leer slee | vrij nee                                 # vorm 1, leren: 
     komma blij [a3_slee_leer_h3]: Kijk, ik wijs een bord aan. Elk bord is goed.
   json in
     {"bobbels":[2,1],"doel":"",
-     "borden":[[["steil","a3_slee_steil","Links is de weg heel steil."],["hoop","a3_slee_hoop","Rechts ligt een hoop sneeuw."]]],
+     "borden":[[["steil","a3_slee_steil","Hier gaat het heel steil omlaag."],["hoop","a3_slee_hoop","Daar ligt een dikke hoop sneeuw."]]],
      "mee":{"hoop":"bal"},
      "eindes":{"steil":{"plek":"ruine","beeld":"einde_zaal",
      "zeg":[["a3_slee_leer_e1","komma","blij","Wij staan in het kasteel! Nog een keer. Voor het onderzoek."]]},"hoop":{"plek":"ruine","beeld":"einde_zaal",
@@ -1894,17 +1863,17 @@ spel slee_beer slee | vrij nee                                 # vorm 2: het pak
      "zeg":[["a3_slee_e_wak_1","","neutraal","Ik wil naar huis. Dat is hier. Onder jou."],["a3_slee_e_wak_2","komma","sip","Nat. Het bord zei het nog."]]},
      "hut":{"plek":"sneeuwtop","beeld":"einde_hut",
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
-     "oven":{"plek":"bakkerij","beeld":"einde_oven",
+     "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
      "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
-     "zolder":{"plek":"zolder","beeld":"einde_zolder",
+     "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
      "troon":{"plek":"ruine","beeld":"einde_troon",
      "zeg":[["a3_slee_e_troon_1","","neutraal","Oef! Ga maar zitten. Ik bijt niet!"],["a3_slee_e_troon_2","leeuw","schrik","Jij zit op mijn rek! Hoog, hè? En hard."]]},
      "meel":{"plek":"molenbinnen","beeld":"einde_meel",
      "zeg":[["a3_slee_e_meel_1","komma","neutraal","Wit en zacht. Maar dit is geen sneeuw. Dit is meel."],["a3_slee_e_meel_2","molenaar","neutraal","Hatsjoe! Dat was mijn beste zak. Nu ben jij ook wit."]]},
-     "tent":{"plek":"moestuin","beeld":"einde_tent",
+     "tent":{"plek":"kas","beeld":"einde_tent",
      "zeg":[["a3_slee_e_tent_1","knol","schrik","Niet op de sla! Ook niet met een slee!"],["a3_slee_e_tent_2","komma","neutraal","Wij staan op de tent. Dat telt niet als sla."]],
      "bij":[["a3_slee_bij_tent_1","knol","schrik","Niet op de sla! O. Een pakje? Voor mij?"],["a3_slee_bij_tent_2","knol","blij","Blaadjes van wol! Voor over de sla. Ik tel ze. Twaalf."]]},
      "bed":{"plek":"holleboom","beeld":"einde_bed",
@@ -1942,17 +1911,17 @@ spel slee_pinguin slee | vrij nee                                 # vorm 2: het 
      "zeg":[["a3_slee_e_wak_1","","neutraal","Ik wil naar huis. Dat is hier. Onder jou."],["a3_slee_e_wak_2","komma","sip","Nat. Het bord zei het nog."]]},
      "hut":{"plek":"sneeuwtop","beeld":"einde_hut",
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
-     "oven":{"plek":"bakkerij","beeld":"einde_oven",
+     "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
      "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
-     "zolder":{"plek":"zolder","beeld":"einde_zolder",
+     "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
      "troon":{"plek":"ruine","beeld":"einde_troon",
      "zeg":[["a3_slee_e_troon_1","","neutraal","Oef! Ga maar zitten. Ik bijt niet!"],["a3_slee_e_troon_2","leeuw","schrik","Jij zit op mijn rek! Hoog, hè? En hard."]]},
      "meel":{"plek":"molenbinnen","beeld":"einde_meel",
      "zeg":[["a3_slee_e_meel_1","komma","neutraal","Wit en zacht. Maar dit is geen sneeuw. Dit is meel."],["a3_slee_e_meel_2","molenaar","neutraal","Hatsjoe! Dat was mijn beste zak. Nu ben jij ook wit."]]},
-     "tent":{"plek":"moestuin","beeld":"einde_tent",
+     "tent":{"plek":"kas","beeld":"einde_tent",
      "zeg":[["a3_slee_e_tent_1","knol","schrik","Niet op de sla! Ook niet met een slee!"],["a3_slee_e_tent_2","komma","neutraal","Wij staan op de tent. Dat telt niet als sla."]],
      "bij":[["a3_slee_bij_tent_1","knol","schrik","Niet op de sla! O. Een pakje? Voor mij?"],["a3_slee_bij_tent_2","knol","blij","Blaadjes van wol! Voor over de sla. Ik tel ze. Twaalf."]]},
      "bed":{"plek":"holleboom","beeld":"einde_bed",
@@ -1990,17 +1959,17 @@ spel slee_knol slee | vrij nee                                 # vorm 2: het pak
      "zeg":[["a3_slee_e_wak_1","","neutraal","Ik wil naar huis. Dat is hier. Onder jou."],["a3_slee_e_wak_2","komma","sip","Nat. Het bord zei het nog."]]},
      "hut":{"plek":"sneeuwtop","beeld":"einde_hut",
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
-     "oven":{"plek":"bakkerij","beeld":"einde_oven",
+     "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
      "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
-     "zolder":{"plek":"zolder","beeld":"einde_zolder",
+     "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
      "troon":{"plek":"ruine","beeld":"einde_troon",
      "zeg":[["a3_slee_e_troon_1","","neutraal","Oef! Ga maar zitten. Ik bijt niet!"],["a3_slee_e_troon_2","leeuw","schrik","Jij zit op mijn rek! Hoog, hè? En hard."]]},
      "meel":{"plek":"molenbinnen","beeld":"einde_meel",
      "zeg":[["a3_slee_e_meel_1","komma","neutraal","Wit en zacht. Maar dit is geen sneeuw. Dit is meel."],["a3_slee_e_meel_2","molenaar","neutraal","Hatsjoe! Dat was mijn beste zak. Nu ben jij ook wit."]]},
-     "tent":{"plek":"moestuin","beeld":"einde_tent",
+     "tent":{"plek":"kas","beeld":"einde_tent",
      "zeg":[["a3_slee_e_tent_1","knol","schrik","Niet op de sla! Ook niet met een slee!"],["a3_slee_e_tent_2","komma","neutraal","Wij staan op de tent. Dat telt niet als sla."]],
      "bij":[["a3_slee_bij_tent_1","knol","schrik","Niet op de sla! O. Een pakje? Voor mij?"],["a3_slee_bij_tent_2","knol","blij","Blaadjes van wol! Voor over de sla. Ik tel ze. Twaalf."]]},
      "bed":{"plek":"holleboom","beeld":"einde_bed",
@@ -2038,17 +2007,17 @@ spel slee_schaap slee | vrij nee                                 # vorm 2: het p
      "zeg":[["a3_slee_e_wak_1","","neutraal","Ik wil naar huis. Dat is hier. Onder jou."],["a3_slee_e_wak_2","komma","sip","Nat. Het bord zei het nog."]]},
      "hut":{"plek":"sneeuwtop","beeld":"einde_hut",
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
-     "oven":{"plek":"bakkerij","beeld":"einde_oven",
+     "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
      "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
-     "zolder":{"plek":"zolder","beeld":"einde_zolder",
+     "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
      "troon":{"plek":"ruine","beeld":"einde_troon",
      "zeg":[["a3_slee_e_troon_1","","neutraal","Oef! Ga maar zitten. Ik bijt niet!"],["a3_slee_e_troon_2","leeuw","schrik","Jij zit op mijn rek! Hoog, hè? En hard."]]},
      "meel":{"plek":"molenbinnen","beeld":"einde_meel",
      "zeg":[["a3_slee_e_meel_1","komma","neutraal","Wit en zacht. Maar dit is geen sneeuw. Dit is meel."],["a3_slee_e_meel_2","molenaar","neutraal","Hatsjoe! Dat was mijn beste zak. Nu ben jij ook wit."]]},
-     "tent":{"plek":"moestuin","beeld":"einde_tent",
+     "tent":{"plek":"kas","beeld":"einde_tent",
      "zeg":[["a3_slee_e_tent_1","knol","schrik","Niet op de sla! Ook niet met een slee!"],["a3_slee_e_tent_2","komma","neutraal","Wij staan op de tent. Dat telt niet als sla."]],
      "bij":[["a3_slee_bij_tent_1","knol","schrik","Niet op de sla! O. Een pakje? Voor mij?"],["a3_slee_bij_tent_2","knol","blij","Blaadjes van wol! Voor over de sla. Ik tel ze. Twaalf."]]},
      "bed":{"plek":"holleboom","beeld":"einde_bed",
@@ -2081,14 +2050,14 @@ spel lang_schaap slee | vrij nee                                 # vorm 3, de la
   json in
     {"lang":["dot","schaap","dons","leeuw","pinguin","dommel","wasbeer","kluit"],"bobbels":[3,1],"doel":"",
      "borden":[[["schaap","a3_slee_r_schaap","Volg de rode draad maar."],["dommel","a3_slee_r_dommel","Kies de trage, zachte bocht."]]],
-     "roept":{"schaap":[["a3_slee_roep_schaap","schaap","blij","Volg de draad! Die loopt naar mijn zolder. Daar is thee!"]],"dommel":[["a3_slee_roep_dommel","dommel","neutraal","Neem de trage bocht. Die is zacht. Dan slaap ik door."]]},
+     "roept":{"schaap":[["a3_slee_roep_schaap","schaap","blij","Volg de draad! Die is rood. Dat zie je van ver."]],"dommel":[["a3_slee_roep_dommel","dommel","neutraal","Neem de trage bocht. Die is zacht. Dan slaap ik door."]]},
      "wint":{"schaap":[["a3_slee_wint_schaap","schaap","lacht","Mijn draad! Ik wist het. Die wijst altijd de weg."]],"dommel":[["a3_slee_wint_dommel","dommel","blij","Zacht en traag. Zo hoort een slee."]]},
      "verliest":{"schaap":[["a3_slee_later","schaap","neutraal","Dan mag ik de volgende keer."]],"dommel":[["a3_slee_later","dommel","neutraal","Dan mag ik de volgende keer."]]},
      "mee":{"schaap":"mee_sjaal","dommel":"mee_kussen"},"achteraan":{"mits":"blik_geleend"},
-     "eindes":{"schaap":{"plek":"markt","beeld":"einde_hoop"},"dommel":{"plek":"markt","beeld":"einde_hoop"}},
+     "eindes":{"schaap":{"plek":"markt_kamer","beeld":"einde_hoop"},"dommel":{"plek":"markt_kamer","beeld":"einde_hoop"}},
      "begin":[["a3_slee_lang_b1","dot","blij","Iedereen zit. Tien koppen, één slee. Houd je vast."]],
      "onderweg":[["a3_slee_lang_o1","leeuw","schrik","Daar gaan mijn rollen! Nu heet ik Recht."],["a3_slee_lang_o2","dons","blij","Ik vlieg! Kijk, kuiken! Net als vroeger."],["a3_slee_lang_o3","pinguin","neutraal","Wees gegroet, den. En jij. En jij."]],
-     "kijkers":["flap","bol","knol","olifant"],"nacht":true,
+     "kijkers":["flap","roest","schildpad","olifant","bol","knol"],"nacht":true,
      "slot":[["a3_slee_lang_s1","komma","blij","Tien ballen sneeuw, met oren eruit. Wij zijn er."]]}
   uit schaap
     dal bezoek schaap; zet sleep_klaar; ga wagon bed nacht; gesprek ochtend
@@ -2107,10 +2076,10 @@ spel lang_dommel slee | vrij nee                                 # vorm 3, de la
      "wint":{"dommel":[["a3_slee_wint_dommel","dommel","blij","Zacht en traag. Zo hoort een slee."]],"wasbeer":[["a3_slee_wint_wasbeer","wasbeer","blij","Twee tellen te vroeg! Nu wacht ik op mezelf."]]},
      "verliest":{"dommel":[["a3_slee_later","dommel","neutraal","Dan mag ik de volgende keer."]],"wasbeer":[["a3_slee_later","wasbeer","neutraal","Dan mag ik de volgende keer."]]},
      "mee":{"dommel":"mee_kussen","wasbeer":"mee_klok"},"achteraan":{"mits":"blik_geleend"},
-     "eindes":{"dommel":{"plek":"markt","beeld":"einde_hoop"},"wasbeer":{"plek":"markt","beeld":"einde_hoop"}},
+     "eindes":{"dommel":{"plek":"markt_kamer","beeld":"einde_hoop"},"wasbeer":{"plek":"markt_kamer","beeld":"einde_hoop"}},
      "begin":[["a3_slee_lang_b1","dot","blij","Iedereen zit. Tien koppen, één slee. Houd je vast."]],
      "onderweg":[["a3_slee_lang_o1","leeuw","schrik","Daar gaan mijn rollen! Nu heet ik Recht."],["a3_slee_lang_o2","dons","blij","Ik vlieg! Kijk, kuiken! Net als vroeger."],["a3_slee_lang_o3","pinguin","neutraal","Wees gegroet, den. En jij. En jij."]],
-     "kijkers":["flap","bol","knol","olifant"],"nacht":true,
+     "kijkers":["flap","roest","schildpad","olifant","bol","knol"],"nacht":true,
      "slot":[["a3_slee_lang_s1","komma","blij","Tien ballen sneeuw, met oren eruit. Wij zijn er."]]}
   uit dommel
     dal bezoek dommel; zet sleep_klaar; ga wagon bed nacht; gesprek ochtend
@@ -2129,10 +2098,10 @@ spel lang_wasbeer slee | vrij nee                                 # vorm 3, de l
      "wint":{"wasbeer":[["a3_slee_wint_wasbeer","wasbeer","blij","Twee tellen te vroeg! Nu wacht ik op mezelf."]],"kluit":[["a3_slee_wint_kluit_ja","kluit","blij","Ja! Dwars erdoor! Houd je hoed vast!"]]},
      "verliest":{"wasbeer":[["a3_slee_later","wasbeer","neutraal","Dan mag ik de volgende keer."]],"kluit":[["a3_slee_later","kluit","neutraal","Dan mag ik de volgende keer."]]},
      "mee":{"wasbeer":"mee_klok","kluit":"bal"},"achteraan":{"mits":"blik_geleend"},
-     "eindes":{"wasbeer":{"plek":"markt","beeld":"einde_hoop"},"kluit":{"plek":"markt","beeld":"einde_hoop","zeg":[["a3_slee_wint_kluit","kluit","neutraal","Geen schat. Wel een hoop sneeuw. Ik schrijf: bijna."]]}},
+     "eindes":{"wasbeer":{"plek":"markt_kamer","beeld":"einde_hoop"},"kluit":{"plek":"markt_kamer","beeld":"einde_hoop","zeg":[["a3_slee_wint_kluit","kluit","neutraal","Geen schat. Wel een hoop sneeuw. Ik schrijf: bijna."]]}},
      "begin":[["a3_slee_lang_b1","dot","blij","Iedereen zit. Tien koppen, één slee. Houd je vast."]],
      "onderweg":[["a3_slee_lang_o1","leeuw","schrik","Daar gaan mijn rollen! Nu heet ik Recht."],["a3_slee_lang_o2","dons","blij","Ik vlieg! Kijk, kuiken! Net als vroeger."],["a3_slee_lang_o3","pinguin","neutraal","Wees gegroet, den. En jij. En jij."]],
-     "kijkers":["flap","bol","knol","olifant"],"nacht":true,
+     "kijkers":["flap","roest","schildpad","olifant","bol","knol"],"nacht":true,
      "slot":[["a3_slee_lang_s1","komma","blij","Tien ballen sneeuw, met oren eruit. Wij zijn er."]]}
   uit wasbeer
     dal bezoek wasbeer; zet sleep_klaar; ga wagon bed nacht; gesprek ochtend
@@ -2147,14 +2116,14 @@ spel lang_kluit slee | vrij nee                                 # vorm 3, de lan
   json in
     {"lang":["dot","schaap","dons","leeuw","pinguin","dommel","wasbeer","kluit"],"bobbels":[3,1],"doel":"",
      "borden":[[["kluit","a3_slee_r_kluit","Dwars door de hoop sneeuw!"],["schaap","a3_slee_r_schaap","Volg de rode draad maar."]]],
-     "roept":{"kluit":[["a3_slee_roep_kluit","kluit","blij","Dwars door die hoop! Daar ligt de schat. Vast!"]],"schaap":[["a3_slee_roep_schaap","schaap","blij","Volg de draad! Die loopt naar mijn zolder. Daar is thee!"]]},
+     "roept":{"kluit":[["a3_slee_roep_kluit","kluit","blij","Dwars door die hoop! Daar ligt de schat. Vast!"]],"schaap":[["a3_slee_roep_schaap","schaap","blij","Volg de draad! Die is rood. Dat zie je van ver."]]},
      "wint":{"kluit":[["a3_slee_wint_kluit_ja","kluit","blij","Ja! Dwars erdoor! Houd je hoed vast!"]],"schaap":[["a3_slee_wint_schaap","schaap","lacht","Mijn draad! Ik wist het. Die wijst altijd de weg."]]},
      "verliest":{"kluit":[["a3_slee_later","kluit","neutraal","Dan mag ik de volgende keer."]],"schaap":[["a3_slee_later","schaap","neutraal","Dan mag ik de volgende keer."]]},
      "mee":{"kluit":"bal","schaap":"mee_sjaal"},"achteraan":{"mits":"blik_geleend"},
-     "eindes":{"kluit":{"plek":"markt","beeld":"einde_hoop","zeg":[["a3_slee_wint_kluit","kluit","neutraal","Geen schat. Wel een hoop sneeuw. Ik schrijf: bijna."]]},"schaap":{"plek":"markt","beeld":"einde_hoop"}},
+     "eindes":{"kluit":{"plek":"markt_kamer","beeld":"einde_hoop","zeg":[["a3_slee_wint_kluit","kluit","neutraal","Geen schat. Wel een hoop sneeuw. Ik schrijf: bijna."]]},"schaap":{"plek":"markt_kamer","beeld":"einde_hoop"}},
      "begin":[["a3_slee_lang_b1","dot","blij","Iedereen zit. Tien koppen, één slee. Houd je vast."]],
      "onderweg":[["a3_slee_lang_o1","leeuw","schrik","Daar gaan mijn rollen! Nu heet ik Recht."],["a3_slee_lang_o2","dons","blij","Ik vlieg! Kijk, kuiken! Net als vroeger."],["a3_slee_lang_o3","pinguin","neutraal","Wees gegroet, den. En jij. En jij."]],
-     "kijkers":["flap","bol","knol","olifant"],"nacht":true,
+     "kijkers":["flap","roest","schildpad","olifant","bol","knol"],"nacht":true,
      "slot":[["a3_slee_lang_s1","komma","blij","Tien ballen sneeuw, met oren eruit. Wij zijn er."]]}
   uit kluit
     dal bezoek kluit; zet sleep_klaar; ga wagon bed nacht; gesprek ochtend
@@ -2174,15 +2143,15 @@ spel slee_los slee | vrij nee                                  # nog een keer, b
      "zeg":[["a3_slee_e_wak_1","","neutraal","Ik wil naar huis. Dat is hier. Onder jou."],["a3_slee_e_wak_2","komma","sip","Nat. Het bord zei het nog."]]},
      "hut":{"plek":"sneeuwtop","beeld":"einde_hut",
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
-     "oven":{"plek":"bakkerij","beeld":"einde_oven",
-     "zeg":[["a3_slee_w_oven_1","komma","blij","De oven is weer warm. Wij landen op het deeg. Zacht!"]]},
-     "zolder":{"plek":"zolder","beeld":"einde_zolder",
+     "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
+     "zeg":[["a3_slee_w_oven_1","komma","blij","De oven is weer warm. Wij landen in een plas. Nat!"]]},
+     "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_w_zolder_1","","neutraal","Bezoek! Door het raam! Pas op mijn acht duimen."]]},
      "troon":{"plek":"ruine","beeld":"einde_troon",
      "zeg":[["a3_slee_e_troon_1","","neutraal","Oef! Ga maar zitten. Ik bijt niet!"],["a3_slee_e_troon_2","leeuw","schrik","Jij zit op mijn rek! Hoog, hè? En hard."]]},
      "meel":{"plek":"molenbinnen","beeld":"einde_meel",
      "zeg":[["a3_slee_e_meel_1","komma","neutraal","Wit en zacht. Maar dit is geen sneeuw. Dit is meel."],["a3_slee_e_meel_2","molenaar","neutraal","Hatsjoe! Dat was mijn beste zak. Nu ben jij ook wit."]]},
-     "tent":{"plek":"moestuin","beeld":"einde_tent",
+     "tent":{"plek":"kas","beeld":"einde_tent",
      "zeg":[["a3_slee_e_tent_1","knol","schrik","Niet op de sla! Ook niet met een slee!"],["a3_slee_e_tent_2","komma","neutraal","Wij staan op de tent. Dat telt niet als sla."]]},
      "bed":{"plek":"holleboom","beeld":"einde_bed",
      "zeg":[["a3_slee_e_bed_1","beer","neutraal","Sst! Ik sliep bijna. Er past nog één teen bij."],["a3_slee_e_bed_2","komma","neutraal","En een slee. En wij. Het is een groot bed."]]}},"doel":"",
@@ -2206,15 +2175,15 @@ spel slee_vrij slee | vrij                                     # thuis, een tik 
      "zeg":[["a3_slee_e_wak_1","","neutraal","Ik wil naar huis. Dat is hier. Onder jou."],["a3_slee_e_wak_2","komma","sip","Nat. Het bord zei het nog."]]},
      "hut":{"plek":"sneeuwtop","beeld":"einde_hut",
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
-     "oven":{"plek":"bakkerij","beeld":"einde_oven",
-     "zeg":[["a3_slee_w_oven_1","komma","blij","De oven is weer warm. Wij landen op het deeg. Zacht!"]]},
-     "zolder":{"plek":"zolder","beeld":"einde_zolder",
+     "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
+     "zeg":[["a3_slee_w_oven_1","komma","blij","De oven is weer warm. Wij landen in een plas. Nat!"]]},
+     "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_w_zolder_1","","neutraal","Bezoek! Door het raam! Pas op mijn acht duimen."]]},
      "troon":{"plek":"ruine","beeld":"einde_troon",
      "zeg":[["a3_slee_e_troon_1","","neutraal","Oef! Ga maar zitten. Ik bijt niet!"],["a3_slee_e_troon_2","leeuw","schrik","Jij zit op mijn rek! Hoog, hè? En hard."]]},
      "meel":{"plek":"molenbinnen","beeld":"einde_meel",
      "zeg":[["a3_slee_e_meel_1","komma","neutraal","Wit en zacht. Maar dit is geen sneeuw. Dit is meel."],["a3_slee_e_meel_2","molenaar","neutraal","Hatsjoe! Dat was mijn beste zak. Nu ben jij ook wit."]]},
-     "tent":{"plek":"moestuin","beeld":"einde_tent",
+     "tent":{"plek":"kas","beeld":"einde_tent",
      "zeg":[["a3_slee_e_tent_1","knol","schrik","Niet op de sla! Ook niet met een slee!"],["a3_slee_e_tent_2","komma","neutraal","Wij staan op de tent. Dat telt niet als sla."]]},
      "bed":{"plek":"holleboom","beeld":"einde_bed",
      "zeg":[["a3_slee_e_bed_1","beer","neutraal","Sst! Ik sliep bijna. Er past nog één teen bij."],["a3_slee_e_bed_2","komma","neutraal","En een slee. En wij. Het is een groot bed."]]}},"doel":"",
@@ -2223,7 +2192,7 @@ spel slee_vrij slee | vrij                                     # thuis, een tik 
 
 # ------------------------------------------------------------------ gesprekjes tussen bewoners en kleedpraat (H10)
 
-praatje huiskamer | plek markt; wie dons, bol; als niet sneeuw_buiten
+praatje huiskamer | plek markt_kamer; wie dons, bol; als niet sneeuw_buiten
   dons: Bol, je vuur rookt in mijn kamer.
   bol: Dit is de markt, oma.
   dons: Er ligt een kleed. Er staat een lamp. Het is een kamer.
@@ -2231,13 +2200,13 @@ praatje huiskamer | plek markt; wie dons, bol; als niet sneeuw_buiten
   dons: Graag. Maar veeg eerst je voeten, kuiken.
   komma: Zij won weer. Nu lette ik wel op.
 
-praatje kussen | plek haven; wie roest, dommel; als niet sneeuw_buiten
-  roest: Ahoi! Jij ligt op mijn kade.
-  dommel: Ik lig op mijn kussen. De kade ligt eronder.
-  roest: Het is hier koud. Wie heeft het nu het koudst?
-  dommel: Vries.
-  roest: Die vindt het fijn. Dat telt niet.
-  komma: Hij praat. Zij ligt. Zo gaat het al een uur.
+praatje tuin | plek bakkerij_winter; wie pinguin, kluit; als niet sneeuw_buiten
+  kluit: Halt! Ik graaf hier een kuil. Vierkant.
+  pinguin: Wees gegroet. U graaft in mijn tuin.
+  kluit: Dit is een bakkerij.
+  pinguin: Het was een bakkerij. Nu is het mijn tuin.
+  kluit: Dan ligt de schat in uw tuin. Ik schrijf: bijna.
+  komma: Een tuin in een bakkerij. Daar groeit vast brood.
 
 praatje steken | plek sneeuwtop; wie dot, schaap
   dot: Twintig steken. Zo hoort het.
@@ -2247,11 +2216,8 @@ praatje steken | plek sneeuwtop; wie dot, schaap
   dot: Dan heb jij er één van mij.
   komma: Dot past, Wolle versiert. Samen komt het uit.
 
-kleedpraat flap | als draagt speler mus
-  flap blij: Er zit een mus op je hoofd! Is het een stok? Nee.
-
 kleedpraat pinguin | soort hoofd
-  pinguin: Een heer met een muts. Eindelijk nog één.
+  pinguin: Nog iemand met een muts. Eindelijk.
 
 kleedpraat dons | als draagt speler hogehoed
   dons: Dag schoorsteen. Wat loopt u hard vandaag.
@@ -2270,42 +2236,61 @@ toestand ruine/rek rek_vol
 toestand sneeuwtop/topbord topbord_goed | als steen_erin                # de steen met buiten, die zacht blauw gloeit
 toestand sneeuwtop/topbord topbord_ijs | als niet ijs_weg
 toestand sneeuwtop/topbord topbord_steen                                # het ijs is weg: je leest binnen
+toestand sneeuwtop/deur_kier "" | als niet pakjes_klaar                   # de pakjes zijn weg: de rode deur gaat op een kier, er valt licht op de sneeuw
+toestand sneeuwtop/deur_kier deur_kier
+toestand vlokken/muurvlok muur_{vlok.1#}_{vlok.2#} | als vlok_gemaakt    # aan de negende spijker
+toestand markt_kamer/jouwvlok ""                                        # valt alleen in het slot (gesprek slot, knoop buiten)
 toestand sneeuwtop/pakjes "" | als pakjes_klaar
 toestand sneeuwtop/pakjes pakjes_1 | als pakje_1
 toestand sneeuwtop/pakjes pakjes_2
 toestand sneeuwtop/muts muts_kaal | lus; als muts_mee en niet ijs_weg   # de kale schoorsteen rookt een hartje
 toestand sneeuwtop/sneeuwpop sneeuwpop_mus#0 | als oren_geruild
 toestand sneeuwtop/pop2 pop2_weg | als sneeuw_buiten                    # een rond kuiltje
-toestand molen/mutsbord mutsbord | lus; als hoed_gekregen
-toestand molen/mutsbord mutsbord_hoed
-toestand bakkerij/sneeuwhoop bordsneeuw | als borden_veilig
-toestand bakkerij/sneeuwhoop sneeuwhoop
-toestand bakkerij/oven oven_pegel | als niet sneeuw_buiten
-toestand zolder/rode_draad rode_draad_los | als wolle_vrij
-toestand zolder/rode_draad rode_draad
-toestand post/helling helling_spoor | als wolle_vrij                     # de sporen van de slee, tot in de brievenkar
-toestand markt/sneeuwdier lijf_bal | als niet lijf_gekozen en niet slot_klaar          # het dier van sneeuw groeit per ronde
-toestand markt/sneeuwdier lijf_{dier.2#}
-toestand markt/sneeuwdier_kop "" | als niet kop_gekozen en niet slot_klaar
-toestand markt/sneeuwdier_kop kop_{dier.1#}
-toestand markt/sneeuwdier_hoed "" | als niet hoed_gekozen en niet slot_klaar
-toestand markt/sneeuwdier_hoed hoed_{dier.3#}
-toestand markt/sneeuwdier_buik "" | als niet buik_gekozen en niet slot_klaar
-toestand markt/sneeuwdier_buik buik_{buik#}
+toestand bakkerij_winter/sneeuwhoop bordsneeuw | als borden_veilig en niet sneeuw_buiten
+toestand bakkerij_winter/sneeuwhoop sneeuwhoop
+toestand zolder_helling/rode_draad rode_draad_los | als wolle_vrij
+toestand zolder_helling/rode_draad rode_draad
+toestand zolder_helling/helling helling_spoor | als wolle_vrij en niet sneeuw_buiten                     # de sporen van de slee, tot het raam
+toestand markt_kamer/kampvuur "" | als sneeuw_buiten                    # het gebeurt terwijl het kind erbij staat: dan ligt er sneeuw
+toestand markt_kamer/leunstoel "" | als sneeuw_buiten
+toestand markt_kamer/leunstoel_voor "" | als sneeuw_buiten
+toestand markt_kamer/brilbord brilbord_r | als dal bril bril
+toestand markt_kamer/tent sneeuwtent_muts | lus; als sneeuw_buiten en kies_tent en niet slot_klaar      # binnen zie je zijn muts; na het bouwen staat Vries ernaast
+toestand markt_kamer/tent sneeuwtent | lus; als sneeuw_buiten en kies_tent
+toestand markt_kamer/sneeuwdier "" | als niet bord_gekozen
+toestand markt_kamer/sneeuwdier lijf_bal | als niet lijf_gekozen en niet slot_klaar          # het dier van sneeuw groeit per ronde
+toestand markt_kamer/sneeuwdier lijf_{dier.2#}
+toestand markt_kamer/sneeuwdier_kop "" | als niet kop_gekozen en niet slot_klaar
+toestand markt_kamer/sneeuwdier_kop kop_{dier.1#}
+toestand markt_kamer/sneeuwdier_hoed "" | als niet hoed_gekozen en niet slot_klaar
+toestand markt_kamer/sneeuwdier_hoed hoed_{dier.3#}
+toestand markt_kamer/sneeuwdier_buik "" | als niet buik_gekozen en niet slot_klaar
+toestand markt_kamer/sneeuwdier_buik buik_{buik#}
 toestand ruine/stapel "" | als weg_vrij
+toestand ruine/mutsbord mutsbord | lus; als hoed_gekregen
+toestand ruine/mutsbord mutsbord_hoed
+toestand drakentoren/draaknaam "" | als niet draak_gekozen
+toestand drakentoren/vlokken "" | als sneeuw_buiten
 toestand wagon/steen_b "" | als niet steen_plank
 toestand wagon/stoeppak "" | als pak_gelezen
 toestand wagon/bed_uit bed_uit | als regel_gezegd en dal bord3 bed          # jouw regel: het gebeurt meteen, nog voor het ja
 toestand wagon/bed_uit ""
 toestand wagon/theepot theepot | lus; als regel_gezegd en dal bord3 thee
 toestand wagon/theepot ""
-toestand wagon/brievenbus brievenbus_sneeuw | lus; als niet begin_klaar
-toestand wagon/kuil kuil_sneeuw | als sneeuw_buiten
-toestand wagon/kuil kuil
-toestand wagon/raam raam_sneeuw | als sneeuw_buiten
-toestand wagon/raam raam_dag
+toestand wagon/kuil kuil_sneeuw
+toestand wagon/raam raam_sneeuw
 
 # ------------------------------------------------------------------ hints: wat, waar, hoe. De eerste die klopt telt.
+
+hint h_hut | als hier vlokken en niet vlok_gemaakt; dringend            # je staat erbij, en je hebt nog geen vlok
+  komma denkt: Wat doet dat ding toch met al die wol?
+  komma: Er hangt een briefje aan de machine.
+  komma: Tik op de machine en lees wat er staat.
+
+hint h_vlok | als slot_klaar en niet vlok_gemaakt; dringend            # wie de hut oversloeg: het kan nog. Zegt waar, niet wat
+  komma denkt: Bij Dot staat een deur op een kier.
+  komma [a3_hint_hut]: Dot staat bij haar hut, op de berg.
+  komma: Ga door de rode deur naar binnen.
 
 hint h_na | als slot_klaar; dringend
   komma blij [a2_hint_h_na_1]: Alles is klaar. Loop maar lekker rond.
@@ -2319,7 +2304,7 @@ hint h_bouw | als bord_gekozen; dringend
 
 hint h_ochtend | als sleep_klaar; dringend
   komma denkt [a2_hint_h_ochtend_1]: Tinus wacht bij je wagon.
-  komma: Je staat er al: kijk op de stoep.
+  komma: Thuis staat op de kaart. Kijk op de stoep.
   komma [a2_hint_tinus]: Tik op Tinus.
 
 hint h_lang | als sneeuw_buiten; dringend
@@ -2349,12 +2334,12 @@ hint h_slot | als boven_klaar; dringend
 
 hint h_wolle | als pakjes_klaar en niet wolle_vrij
   komma denkt: Wolle zit vast op haar zolder.
-  komma: De zolder is boven de post, aan de markt.
+  komma: De zolder is aan de markt. Volg de pijl omhoog.
   komma: Tik op Wolle en neem haar mee op de slee.
 
 hint h_brul_3 | als borden_veilig en niet ijs_weg
   komma denkt: De borden staan zacht. Nu durft Krul.
-  komma [a3_hint_kasteel]: Krul is in het oude kasteel, achter de molen.
+  komma [a3_hint_kasteel]: Krul is in het oude kasteel, achter de markt.
   komma: Tik op Krul.
 
 hint h_brul_2 | als heeft borden
@@ -2364,7 +2349,7 @@ hint h_brul_2 | als heeft borden
 
 hint h_brul_1 | als weet_ijs en lot ijs brul en niet ijs_weg
   komma denkt: Dot wil een harde stem. Wie klinkt er hard?
-  komma [a3_hint_kasteel]: Krul is in het oude kasteel, achter de molen.
+  komma [a3_hint_kasteel]: Krul is in het oude kasteel, achter de markt.
   komma: Tik op Krul en vraag of hij brult.
 
 hint h_brood_4 | als heeft brood_warm
@@ -2380,12 +2365,12 @@ hint h_brood_3 | als heeft schoormuts
 hint h_brood_2 | als weet_muts en niet ijs_weg
   komma denkt: Het brood mag niet koud worden. Er moet iets om.
   komma: Kijk eens rond bij de hut van Dot.
-  komma: Tik op Dot en vraag om de muts.
+  komma: Kijk eens omhoog bij de hut van Dot. Tik op het dak.
 
 hint h_brood_1 | als weet_ijs en lot ijs brood en niet ijs_weg
   komma denkt: Dot wil iets heets. Waar is het warm?
   komma [a3_hint_bol]: Bol staat bij zijn vuur, op de markt.
-  komma: Tik op Bol en vraag om een brood.
+  komma: Tik op Bol. Bij hem is alles heet.
 
 hint h_pakje | als slee_geleerd en niet pakjes_klaar
   komma denkt: Dot heeft nog een pakje voor je.
@@ -2402,6 +2387,11 @@ hint h_slee | als dot_gezien en niet slee_geleerd
   komma [a3_hint_hut]: Dot staat bij haar hut, op de berg.
   komma: Tik op Dot en vraag of je mag glijden.
 
+hint h_rijm | als dot_gezien en niet ijs_gezien
+  komma denkt: Dot las een rijm. Wat staat er toch op dat bord?
+  komma [a3_hint_bord]: Het bord staat bij de hut van Dot.
+  komma: Tik op het bord en lees wat er staat.
+
 hint h_dot | als weg_vrij en niet dot_gezien
   komma denkt: De weg naar de berg is vrij.
   komma: Loop door het oude kasteel naar boven.
@@ -2409,25 +2399,25 @@ hint h_dot | als weg_vrij en niet dot_gezien
 
 hint h_krul | als heeft doek
   komma denkt: Kijk eens in de tas. Daar zit iets voor Krul in.
-  komma [a3_hint_kasteel]: Krul is in het oude kasteel, achter de molen.
+  komma [a3_hint_kasteel]: Krul is in het oude kasteel, achter de markt.
   komma: Geef de doek uit je tas aan Krul.
 
 hint h_doek | als weet_doek en niet weg_vrij
   komma denkt: Krul is iets kwijt. Hij weet nog half waar.
-  ? doek haven
-    komma: Zoek eens in de haven.
-  ? doek moestuin
-    komma: Zoek eens in de moestuin.
-  ? doek bakkerij
+  ? doek markt_kamer
+    komma: Zoek eens op de markt.
+  ? doek kas
+    komma: Zoek eens in de kas.
+  ? doek bakkerij_winter
     komma: Zoek eens in de bakkerij.
-  ? doek molenbinnen
-    komma: Zoek eens binnen in de molen.
-  komma: Hij is rood met wit. Tik erop.
+  ? doek zolder_helling
+    komma: Zoek eens op de zolder.
+  komma: Kijk goed. Er steekt een puntje uit.
 
 hint h_weg | als niet weg_vrij
   komma denkt: Dot las het rijm, boven op de berg.
-  komma: De weg omhoog begint achter de molen.
-  komma: Tik op Krul en vraag naar de borden.
+  komma: Volg de rode draad. Die gaat naar het kasteel.
+  komma: Krul weet de weg. Hij is in het oude kasteel.
 
 hint rest | als altijd
   komma denkt [a1_hint_rest_1]: Ik weet het ook even niet. Kijk maar rond.
@@ -2439,6 +2429,8 @@ hint rest | als altijd
 doel weg: Zoek de weg naar de berg. | als altijd; klaar weg_vrij
 doel doek: Zoek de droge doek van Krul. | als weet_doek; klaar weg_vrij of heeft doek
 doel dot: Ga naar Dot, boven op de berg. | als weg_vrij; klaar dot_gezien
+doel bord: Lees het rijm bij de hut van Dot. | als dot_gezien; klaar ijs_gezien
+doel draak: Bedenk een naam voor de draak. | als slee_geleerd; klaar draak_gekozen
 doel slee: Leer glijden op de slee. | als dot_gezien; klaar slee_geleerd
 doel pakjes: Breng twee pakjes rond. | als slee_geleerd; klaar pakjes_klaar
 doel wolle: Haal Wolle van haar zolder. | als pakjes_klaar; klaar wolle_vrij
@@ -2448,7 +2440,7 @@ doel dier: Bouw mee op de markt. | als sleep_klaar; klaar slot_klaar
 
 json sporen []
 
-lintjes station, markt, bakkerij, post, zolder, molen, molenbinnen, moestuin, haven, kermis, openplek, holleboom
+lintjes kas, markt_kamer, bakkerij_winter, zolder_helling, ruine, drakentoren, sneeuwtop, vlokken
 
 beloning | lintjes 6
   kleed duikbril/blauw
@@ -2537,27 +2529,11 @@ vast oor_hand
 
 # ------------------------------------------------------------------ klikgrapjes: dezelfde beweging, een zin van de winter (H10); en de grapjes van wat erbij komt
 
-grapje markt/kaas: Sst! Wij zijn de gaten. Buiten is het frisser.
-grapje markt/brievenbus: Mmm! Een vlok. Koud, en geen brief.
-grapje markt/luik: Het is dag. Dus ik slaap! Ook met sneeuw op mijn deken.
-grapje bakkerij/klok: Koek! Koek! Sneeuwkoek!
-grapje bakkerij/oven: Kijk! Een pegel aan mijn neus. Die had ik nog nooit.       # vondst 1; hij likt eraan. Na het slot is de pegel weg: dan het gewone grapje
-  als niet sneeuw_buiten
-  derde: Koud! Dat ken ik niet. Nog een keer.
-grapje post/stempel: Ik stempel een vlok. Mis. Nog een vlok. Mis.
-  als niet sneeuw_buiten
-grapje zolder/paard: Hop! Vandaag ben ik een slee.
-grapje zolder/spin: Ik brei een want. Met acht duimen.                            # vondst 2
+grapje bakkerij_winter/oven: Warm! Zo hoort een oven te zijn.                             # vondst 1 (hij likt aan zijn pegel) staat in plek.json; dit is na het slot
+  als sneeuw_buiten
+  derde: Mijn pegel is weg. Hij smaakte naar niets.
+grapje zolder_helling/spin: Ik brei een want. Met acht duimen.                            # vondst 2
   derde: Nu nog zeven wanten. Dan ben ik klaar.
-grapje molenbinnen/uil: Dit is geen sneeuw. Dit is meel. Ik lijk maar wit.
-grapje moestuin/stroman: Ik sta altijd buiten. Nu staat iedereen bij mij.
-  als niet sneeuw_buiten
-grapje station/klok: Zo! Nu is het weer vier uur. En koud.
-grapje station/schaap: Kijk, ik ben een wolk! Een wolk vol sneeuw.
-grapje station/koffers: Sst! Er is niemand thuis.
-  derde: Het sneeuwt in ons. Niet verder zeggen.
-grapje holleboom/mat: Voeten vegen! Er zit sneeuw aan. Van binnen.
-  als niet sneeuw_buiten
 grapje sneeuwtop/wak: Hé! Ik lig in mijn sok! Hij is nog warm.                   # de losse sok van dit jaargetijde
 grapje sneeuwtop/sneeuwpop: Die daar heeft een helm. Ik wil een mus op mijn hoofd.
   als niet sneeuw_buiten en niet oren_geruild
@@ -2565,21 +2541,76 @@ grapje sneeuwtop/pop2: Ik ben een pop van sneeuw. Die zeggen niets.             
   derde: Dat was geen poot. Dat was een tak. Kijk maar niet.
 grapje sneeuwtop/bakblik: Vandaag glijden wij. Ja ja!                             # derde tik: zoef, weg, en terug met sneeuw op hun hoeden
   derde: Vandaag vallen wij ook. Maar zacht.
-grapje kermis/sneeuwplek: Wees gegroet, vlok. En jij. En jij.                     # vondst 3: Vries groet elke vlok apart, waar het altijd sneeuwt
+grapje bakkerij_winter/sneeuwplek: Wees gegroet, vlok. En jij. En jij.
   derde: Wees gegroet. Jou zag ik net ook al.
-grapje bakkerij/sneeuwplek: Wees gegroet, vlok. En jij. En jij.
+grapje zolder_helling/sneeuwplek: Wees gegroet, vlok. En jij. En jij.
   derde: Wees gegroet. Jou zag ik net ook al.
-grapje zolder/sneeuwplek: Wees gegroet, vlok. En jij. En jij.
-  derde: Wees gegroet. Jou zag ik net ook al.
+grapje ruine/draak: Snurk. Nog vijf nachtjes. Snurk.                          # van aflevering 1: daar was hij wakker
+  uit altijd
 grapje ruine/stapel: Niet ademen, graag. Wij staan net.                           # deze tien bedacht de plekkenbouwer bij zijn beeld; nagelezen en overgenomen
 grapje ruine/doeklijn: Klop maar. Ik ben nu een deur.
-grapje post/helling: Glad! Hier bleef geen trede over.
-grapje zolder/rode_draad: Kriebel! Er trekt iemand aan mij.
-grapje markt/leunstoel: Zucht. Ik ben moe van het zitten.
-grapje markt/sorteerkast: Hatsjoe! Alles door elkaar.
-grapje markt/sneeuwdier: Ik sta heel stil. Dat kan ik goed.
-grapje haven/ruimsneeuw: Er ligt sneeuw in mijn buik. Dat kietelt.
-grapje station/bank: Hoera, frisse lucht! Ga maar zitten.
+grapje markt_kamer/sneeuwdier: Ik sta heel stil. Dat kan ik goed.
+grapje kas/sla: Mijn hoed is weg. Ik ben weer groen.                             # de eerste zinnen van de vijf nieuwe platen staan in hun plek.json; hier wat er na het rijm anders is
+  als sneeuw_buiten
+  uit mutsen_uit
+  derde: Hatsjoe! Nu ben ik wel wakker.
+grapje kas/gieter: Ik ben weer los. Drup, drup.
+  als sneeuw_buiten
+  derde: Mijn neus is weg. Hij is nu een plas.
+grapje kas/ton: Klop, klop! Ik ben weer open.
+  als sneeuw_buiten
+  derde: Zacht kloppen! Hier slaapt een vis.
+grapje kas/achterdeur: Ik klem. Er ligt te veel sneeuw voor mij.
+  als sneeuw_buiten
+grapje kas/stroman: Ik sta altijd buiten. Nu heb ik een witte hoed.
+  als sneeuw_buiten
+  derde: Zag je mijn hoed al? Hij is van sneeuw.
+grapje kas/potten: Onze muts is een plas. Wij lekken.
+  als sneeuw_buiten
+  derde: Boe! Ik ben maar een slak.
+grapje markt_kamer/bank: Nu ben ik een sneeuwbank. Echt waar.
+  als sneeuw_buiten
+  derde: Boing! Hé, daar is die sok.
+grapje markt_kamer/kleed: Glij maar! Ik ben nu van ijs.
+  als sneeuw_buiten
+grapje markt_kamer/bakdeur: Ik sta open. Ruik je dat? Brood!
+  als sneeuw_buiten
+  derde: De sneeuw is eruit. Ik heb weer trek in brood.
+grapje markt_kamer/tent: Wees gegroet, vlok. En jij. En jij.                     # vondst 3: Vries groet elke vlok apart, waar het altijd sneeuwt
+  als sneeuw_buiten en dal sneeuw tent
+  derde: Wees gegroet. Jou zag ik net ook al.
+grapje bakkerij_winter/klok: Koek! Koek! Druppelkoek!
+  als sneeuw_buiten
+grapje bakkerij_winter/sneeuwveld: Spring maar. Ik spat zo graag.
+  als sneeuw_buiten
+  derde: Kijk! Een plas met jouw oren.
+grapje bakkerij_winter/stokbrood: Wij zijn nat. Nu glijden wij nog beter.
+  als sneeuw_buiten
+  derde: Joehoe! Ik ga alvast.
+grapje bakkerij_winter/toonbank: Vers van vandaag. En een beetje nat.
+  als sneeuw_buiten
+  derde: Alles van ijs is nu soep. Lepel erbij?
+grapje bakkerij_winter/taart: Ik ben geen taart, hoor!
+  als sneeuw_buiten
+  derde: Mijn muts is weg. Hij liep van mijn hoofd.
+grapje bakkerij_winter/raam: Nu ligt het buiten. Zo hoort het.
+  als sneeuw_buiten
+  derde: Kijk, ik teken een bloem van ijs.
+grapje bakkerij_winter/kuil: Geef mij de plas maar. Ik drink alles op.
+  als sneeuw_buiten
+grapje zolder_helling/paard: Hop! Nu ben ik een boot.
+  als sneeuw_buiten
+grapje zolder_helling/kist: Ik ben weer uit de sneeuw. Mijn sokken zijn nat.
+  als sneeuw_buiten
+  derde: Boe! Ik ben maar een sok.
+grapje zolder_helling/spiegel: Ik zie jou. Met een drup op je neus.
+  als sneeuw_buiten
+  derde: Vang! O nee. Ik ben van glas.
+grapje zolder_helling/paspop: Ik was van sneeuw. Nu ben ik nat.
+  als sneeuw_buiten
+  derde: Lekker koel. Ik had het zo warm.
+grapje zolder_helling/helling: Glad! Maar nu ben ik weer een vloer.
+  als sneeuw_buiten
 grapje wagon/theepot: Fluit! Ik ben klaar. Alweer.
 grapje wagon/kuil: Hier ligt vast iets. Ik weet alleen nog niet wat.
 
@@ -2587,12 +2618,7 @@ grapje wagon/kuil: Hier ligt vast iets. Ik weet alleen nog niet wat.
 
 json later
   {
-    "uitleg": "Wat het verhaal van het beeld verwacht (H3). Plaats, beeld en voorwaarde van wat erbij komt staan in gereedschap/kunst/erbij3/erbij3.json; de namen hier zijn daaruit overgenomen.",
-    "plekken": [
-      "Vondst 1 hangt aan bakkerij/oven. Na het slot is de pegel weg: laat dat grapje dan de gewone zin van de oven houden.",
-      "Lint en doek liggen nooit op markt bij_put en stoep_bakker, en op de sneeuwtop niet op achter_bord en bij_de_slee.",
-      "Bij regel 2 van sneeuwrijm (binnen) dwarrelen er vlokjes uit het vakje van de tas (vlokje#0 tot #2 in gemeen): dat kan het script niet roepen."
-    ],
+    "uitleg": "Wat het verhaal van het beeld verwacht. De zes nieuwe plekken (kas, drakentoren, markt_kamer, bakkerij_winter, zolder_helling, vlokken) hebben alles in hun eigen plek.json; hun tweede stand (na het rijm) is het jaargetijde winter. Wat er bij het kasteel, de sneeuwtop en thuis bij komt staat in gereedschap/kunst/erbij3/erbij3.json.",
     "speelvorm": [
       "meeroep: wat er roept als dat ding op de slee springt (het kuiken met de rugzak, bij het bord kasteel).",
       "achteraan: Komma glijdt op het bakblik achter de slee aan (mee_blik) als de vlag blik_geleend staat.",
@@ -2601,7 +2627,7 @@ json later
     ],
     "motor": [
       "Vries woont na het slot op de vlag kies_tent, kies_kast of kies_kist: die staat naast dal.sneeuw, want een puzzel mag niet naar een keuze van nu kijken.",
-      "Een figuur zonder plek zegt een ballon: Wolle roept van boven bij post/helling, en praat na de rit op de post.",
-      "Het ijs over het laatste woord van sneeuwrijm_ijs (woordijs in de atlas leesding) kan het leesding nog niet vragen."
+      "Een figuur zonder plek zegt een ballon: Wolle roept van boven bij markt_kamer/postdeur, en Flap praat door de ruit van de kas.",
+      "Het kleine spel is mutsen voor de sla, bij Knol in de kas: hoogstens twee spelletjes per verhaal, de slee en dit."
     ]
   }

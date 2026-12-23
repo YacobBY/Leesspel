@@ -37,7 +37,7 @@ func test_elke_waarde_heen_en_terug() -> void:
 		waar(not Dal.zet(naam, "bestaat niet"), naam + ": onzin mag niet")
 		gelijk(Dal.waarde(naam), alle[-1], naam + " blijft")
 		if gewoon == "": waar(naam in ["dader", "lid"], naam + ": alleen dader en lid hebben geen gewoon geval")
-	gelijk(Dal.namen().size(), 25, "25 waarden")
+	gelijk(Dal.namen().size(), 26, "26 waarden")
 	_schoon()
 
 ## Wat in dal.json staat over hoe iets er voortaan bij staat, en wat een aflevering er zelf over zegt gaat voor.

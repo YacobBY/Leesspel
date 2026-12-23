@@ -60,7 +60,6 @@ begin | scherm vorige
 json wereld
   {
     "start": {"plek": "heg", "staplek": "bed", "dan": [["wacht", 1700], ["gesprek", "begin"]]},
-    "kaart": "kaart_afl2",
     "bekend": ["markt_tafel", "haven_kade", "boomhut_lijn"],
     "plekken": ["heg", "markt_tafel", "tent", "station", "loc", "wagon", "haven_kade", "boomhut_lijn"],
     "uitstapjes": [],
@@ -75,12 +74,9 @@ json wereld
       {"van": "station", "naar": "loc", "tenzij": "niet trein_weg of slot_klaar", "weg": true, "dan": []}
     ],
     "verhuisd": {
-      "plek": {
-        "markt": "markt_tafel", "boomhut": "boomhut_lijn", "haven": "haven_kade", "vijver": "haven_kade", "strand": "haven_kade", "vuurtoren": "haven_kade", "grot": "haven_kade",
-        "bosrand": "boomhut_lijn", "openplek": "boomhut_lijn", "holleboom": "boomhut_lijn", "bakkerij": "markt_tafel", "post": "markt_tafel", "molen": "markt_tafel", "molenbinnen": "markt_tafel",
-        "moestuin": "heg", "bijenwei": "heg", "kermis": "tent", "zolder": "tent", "*": "markt_tafel"
-      },
-      "lot": {"bord": {"kermis": "tent", "vijver": "haven_kade", "moestuin": "heg", "bosrand": "boomhut_lijn"}, "nacht": {"knol": "olifant"}}
+      "markt": "markt_tafel", "boomhut": "boomhut_lijn", "haven": "haven_kade", "vijver": "haven_kade", "strand": "haven_kade", "vuurtoren": "haven_kade", "grot": "haven_kade",
+      "bosrand": "boomhut_lijn", "openplek": "boomhut_lijn", "holleboom": "boomhut_lijn", "bakkerij": "markt_tafel", "post": "markt_tafel", "molen": "markt_tafel", "molenbinnen": "markt_tafel",
+      "moestuin": "heg", "bijenwei": "heg", "kermis": "tent", "zolder": "tent", "knol": "olifant", "*": "markt_tafel"
     },
     "tijd": [
       {"als": "slot_klaar", "licht": "dag"},
@@ -118,7 +114,6 @@ json wereld erbij                                             # wat er alleen nu
       ],
       "blok": [[67, 28, 81, 38]],
       "staan": {"speler": [115, 99, 2], "maatje": [100, 120, 0], "gast2": [89, 93, 3], "boom": [72, 110, 3]},
-      "weg": ["tunnel", "kermis"],
       "uitgangen": [
         {"id": "tent", "naar": "tent", "vlak": [208, 196, 62, 100], "loop": [112, 58], "richting": "rechts"},
         {"id": "wagon", "naar": "wagon", "vlak": [0, 236, 40, 52], "loop": [90, 113], "richting": "links"},

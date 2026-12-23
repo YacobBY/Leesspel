@@ -83,11 +83,12 @@ func test_een_half_spel_van_voor_de_verhuizing() -> void:
 		await klaar()
 	h = await hoofd()                                          # met het bord al in de tas, en nog in het allereerste gesprek
 	Staat.verhaal = {"aflevering": "aflevering2", "speler": "poes", "zaad": 5, "staplek": "speler", "intro": true}
-	Staat.vlaggen = {"lot:door": "roest", "lot:bord": "moestuin", "lot:opdracht": "terug", "lot:nacht": "flap", "ligt:stopbord": ""}
+	Staat.vlaggen = {"lot:door": "roest", "lot:bord": "moestuin", "lot:opdracht": "terug", "lot:nacht": "knol", "ligt:stopbord": ""}
 	Staat.tas = ["stopbord"]
 	Staat.plek = "markt"
 	Aflevering.laad("aflevering2")
 	gelijk([Staat.plek, Staat.tas, Staat.waarde("ligt:stopbord")], ["", ["stopbord"], ""], "die begint in de heg, met het bord nog in de tas")
+	gelijk([Staat.waarde("lot:bord"), Staat.waarde("lot:nacht")], ["heg", "olifant"], "een loting wijst nooit naar iets ouds")
 	await klaar()
 
 func test_iemand_komt_aanlopen_en_gaat_weer() -> void:

@@ -437,6 +437,7 @@ func test_je_krijgt_wat_je_aantikt() -> void:
 	for id: String in Platen.plekken():
 		var w := await h.ga("wereld", {"plek": id, "speler": "", "maatje": ""})
 		for g: Dictionary in Platen.plek(id)["grapjes"]:
+			if not g.has("ding"): continue                    # iets dat in de achtergrond zit (de achterdeur van de kas): daar is alleen een vlak van
 			var d: Dictionary = w.get("_dingen")[g["ding"]]
 			var s: Sprite2D = d["s"]
 			_schuif_naar(w, w.call("_vlak_ding", g["id"]).get_center().x)

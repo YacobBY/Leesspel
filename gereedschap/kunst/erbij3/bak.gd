@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://erbij/bak.gd"
-## Bakt aflevering 3. Aangeroepen door erbij3.sh:  -- plek3 <plek> <uitmap>  |  pak3 <map> <uit>  |  sneeuw <plek> <uitmap>
+## Bakt aflevering 3. Aangeroepen door erbij3.sh:  -- plek3 <plek> <uitmap>  |  pak3 <map> <uit>
 const Erbij3 := preload("res://erbij3/_bouw.gd")
 const VELLEN := ["dal3", "afl3"]
 
@@ -9,52 +9,9 @@ func _initialize() -> void:
 	match a[0]:
 		"plek3": _plek3(a[1], a[2])
 		"pak3": _pak3(a[1], a[2])
-		"sneeuw": _sneeuw(a[1], a[2])
 	Bouw.sluit()
 	print("KLAAR")
 	quit(0)
-
-# ------------------------------------------------------------------ sneeuw binnen
-
-## De plek met binnen een pak sneeuw en buiten de herfst (binnensneeuw/<plek>.gd breidt plekken/<plek>/plek.gd uit en zegt hoe).
-static func _binnen(id: String, avond: bool, zonder := [], tabel := {}):
-	var scr = load("res://erbij3/binnensneeuw/%s.gd" % id)
-	var p = scr.new()
-	p.id = id
-	p.map = "res://plekken/" + id
-	p.avond = avond
-	p.zonder_dingen = zonder
-	Jaar.zet("winter", p.map, false)
-	Jaar.regels = {}
-	for k in scr.REGELS: Jaar.regels[k] = scr.REGELS[k].duplicate(true) if scr.REGELS[k] is Dictionary or scr.REGELS[k] is Array else scr.REGELS[k]
-	for n in scr.REGELS.get("levend", []): Jaar.levend[n] = true
-	p._eigen_modellen = p._tabel_eigen().merged(tabel, true).merged(scr.modellen(), true)
-	p._eigen_modellen["leegte"] = func(_p := {}) -> Art.Plaat: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
-	p.bouw()
-	for n: String in zonder:
-		if n.begins_with("vast_"): p._spullen[int(n.substr(5))] = ["leegte", 0, 0, {"ver": true, "spiegel": false}]
-	p.dik_pak()
-	return p
-
-static func _sneeuw(id: String, uit: String) -> void:
-	var scr = load("res://plekken/%s/plek.gd" % id)
-	var geg: Dictionary = scr.new().gegevens()
-	var vloer: Array = geg.get("vloer", [])
-	Jaar.zet("", "res://plekken/" + id)
-	var z = _maak(id, null, false, [])
-	var zav = _maak(id, null, true, [])
-	z.maak_af()
-	zav.maak_af()
-	z.naar_voren(vloer, zav)
-	Bouw.sluit()
-	var p = _binnen(id, false)
-	var av = _binnen(id, true)
-	Teken.bewaar(p.maak_af(), uit + "/achter.png")
-	Teken.bewaar(av.maak_af(), uit + "/avond.png")
-	if p._voor != null: Teken.bewaar(p._voor, uit + "/voor.png")
-	Teken.bewaar(Teken.atlas(p.platen_als(z, vloer, av))[0], uit + "/dingen.png")
-	for m in p.meldingen: print("MELDING %s: %s" % [id, m])
-	for q in [z, zav, p, av]: _ruim(q)
 
 ## De plek houdt zichzelf vast in haar eigen functies (na_grond); los die, anders klaagt Godot bij het afsluiten.
 static func _ruim(p) -> void:
@@ -71,9 +28,8 @@ static func _ronde3(id: String, scr, jaar: String) -> Erbij:
 	var weg: Array = c.get("WEG", [])
 	var e := Erbij3.new()
 	var maak := func(av: bool, zonder: Array):
-		if jaar == "binnensneeuw": return _binnen(id, av, zonder, scr.tabel())
 		return _maak(id, scr, av, zonder)
-	if jaar != "binnensneeuw": _zet_jaar(id, scr, jaar, geg.get("binnen", false))
+	_zet_jaar(id, scr, jaar, geg.get("binnen", false))
 	e.jaar = jaar
 	e.p = maak.call(false, weg)
 	var beeld: Image = e.p.maak_af()
@@ -88,8 +44,6 @@ static func _ronde3(id: String, scr, jaar: String) -> Erbij:
 		_ruim(q)
 		_ruim(qa)
 	if c.has("MODELJAAR") and jaar == "": _zet_jaar(id, scr, c.MODELJAAR, false)
-	if jaar == "binnensneeuw": for n in c.get("LEVEND", []): Jaar.levend[n] = true
-	if jaar == "binnensneeuw": for k in c.get("REGELS", {}): Jaar.regels[k] = Jaar.regels.get(k, {}).merged(c.REGELS[k], true) if c.REGELS[k] is Dictionary else Jaar.regels.get(k, []) + c.REGELS[k]
 	scr.bouw(e)
 	if e.av != null: _ruim(e.av)
 	_ruim(e.p)

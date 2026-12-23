@@ -1,0 +1,56 @@
+{
+ "id":"zolder_helling",
+ "naam":"De rommelzolder",
+ "gebied":"dorp",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[70,140],
+ "geluid":"binnensneeuw",
+ "vloer":[[85,75],[80,65],[89,60],[90,50],[105,52],[114,46],[123,49],[134,67],[125,85],[110,100],[100,100],[92,85]],
+ "staan":{"speler":[113,81,0],"maatje":[90,76,0],"gast":[-2,4,0],"gast2":[97,56,0]},
+ "uitgangen":[
+  {"id":"helling","naar":"markt_kamer","vlak":[0,256,62,88],"loop":[93,84],"richting":"links"}
+ ],
+ "blok":[],
+ "dingen":[
+  {"id":"rode_draad","plaat":"rode_draad#0","x":0.0,"z":0.0,"y":0,"d":-300,"ver":false,"beeld":["rode_draad#0"],"ms":120,"lus":false},
+  {"id":"helling","plaat":"helling#0","x":0.0,"z":0.0,"y":0,"d":-290,"ver":false,"beeld":["helling#0"],"ms":120,"lus":false},
+  {"id":"duif","plaat":"duif#0","x":42.5,"z":-10.5,"y":0,"d":-40,"ver":false,"beeld":["duif#0"],"ms":120,"lus":false},
+  {"id":"woltrap","plaat":"woltrap#0","x":86.0,"z":4.0,"y":0,"d":-40,"ver":false,"beeld":["woltrap#0"],"ms":120,"lus":false},
+  {"id":"slee_raam","plaat":"slee_leeg#0","x":0.0,"z":0.0,"y":0,"d":12,"ver":false,"beeld":["slee_leeg#0"],"ms":120,"lus":false},
+  {"id":"zolderbrief","plaat":"zolderbrief#0","x":29.25,"z":52.75,"y":0,"d":72,"ver":false,"beeld":["zolderbrief#0"],"ms":120,"lus":false},
+  {"id":"lamp","plaat":"lamp#0","x":-8.5,"z":14.5,"y":0,"d":156,"ver":false,"beeld":["lamp#0"],"ms":120,"lus":false,"avond":"lamp@avond"},
+  {"id":"spiegel","plaat":"spiegel#0","x":54.0,"z":60.0,"y":0,"d":0,"ver":false,"beeld":["spiegel#0"],"ms":120,"lus":false},
+  {"id":"paard","plaat":"paard#0","x":66.5,"z":45.5,"y":0,"d":0,"ver":false,"beeld":["paard#0"],"ms":120,"lus":false},
+  {"id":"kist","plaat":"kist#0","x":91.5,"z":30.5,"y":0,"d":0,"ver":false,"beeld":["kist#0"],"ms":120,"lus":false},
+  {"id":"paspop","plaat":"paspop#0","x":136.5,"z":48.5,"y":0,"d":0,"ver":false,"beeld":["paspop#0"],"ms":120,"lus":false},
+  {"id":"spin","plaat":"spin#0","x":-51.0,"z":-89.0,"y":0,"d":100,"ver":false,"beeld":["spin#0","spin#1","spin#2","spin#3"],"ms":300,"lus":true},
+  {"id":"glim0","plaat":"glim1#0","x":-47.5,"z":-62.5,"y":0,"d":40,"ver":false,"beeld":["glim1#0","glim1#1","glim1#2","glim1#3","glim1#4","glim1#5"],"ms":230,"lus":true},
+  {"id":"glim1","plaat":"glim2#0","x":-10.5,"z":-63.5,"y":0,"d":20,"ver":false,"beeld":["glim2#0","glim2#1","glim2#2","glim2#3","glim2#4","glim2#5"],"ms":260,"lus":true},
+  {"id":"glim2","plaat":"glim3#0","x":-23.5,"z":-8.5,"y":0,"d":-20,"ver":false,"beeld":["glim3#0","glim3#1","glim3#2","glim3#3","glim3#4","glim3#5"],"ms":310,"lus":true},
+  {"id":"glim3","plaat":"glim4#0","x":13.5,"z":-69.5,"y":0,"d":40,"ver":false,"beeld":["glim4#0","glim4#1","glim4#2","glim4#3","glim4#4","glim4#5"],"ms":280,"lus":true},
+  {"id":"vast_3","plaat":"paal","x":61.75,"z":90.25,"y":0,"d":0,"ver":false,"beeld":["paal"],"ms":0,"lus":false,"avond":"paal@avond_3"},
+  {"id":"vast_4","plaat":"leuning","x":0.0,"z":0.0,"y":0,"d":176,"ver":false,"beeld":["leuning"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"raam","ding":"duif","vlak":[170,90,90,72],"geluid":"tjilp","zin":"Roekoe. Het tocht hier. Doe het dak dicht.","doet":[{"beeld":"duif#1","ms":260},{"beeld":"duif#0","ms":160},{"beeld":"duif#1","ms":260},{"beeld":"duif#2","ms":160},{"beeld":"duif#3","ms":160},{"beeld":"duif#2","ms":160},{"beeld":"duif#3","ms":160},{"beeld":"duif#0","ms":100}],"derde_zin":"Roekoe! Daar ging mijn veer. Naar buiten.","derde":[{"beeld":"duif#2","ms":160},{"geluid":"vleugels"},{"beeld":"duif#4","ms":220},{"beeld":"duif#5","ms":320},{"beeld":"duif#6","ms":320},{"beeld":"duif#7","ms":320},{"beeld":"duif#8","ms":900},{"beeld":"duif#0","ms":100}]},
+  {"id":"paard","ding":"paard","geluid":"hoeven","zin":"Hop! Vandaag ben ik een slee.","doet":[{"beeld":"paard#1","ms":180},{"beeld":"paard#0","ms":110},{"beeld":"paard#2","ms":180},{"geluid":"zoef"},{"beeld":"paard#3","ms":260},{"beeld":"paard#4","ms":700},{"beeld":"paard#3","ms":220},{"beeld":"paard#0","ms":100}]},
+  {"id":"spin","ding":"spin","geluid":"touw","zin":"Ik brei een want. Met acht duimen.","doet":[{"beeld":"spin#1","ms":260},{"beeld":"spin#3","ms":260},{"beeld":"spin#1","ms":260},{"beeld":"spin#3","ms":700},{"beeld":"spin#0","ms":100}]},
+  {"id":"kist","ding":"kist","geluid":"klop","zin":"Help! Ik zit tot mijn slot in de sneeuw.","doet":[{"schud":2},{"beeld":"kist#1","ms":800},{"beeld":"kist#2","ms":160},{"beeld":"kist#1","ms":700},{"geluid":"bonk"},{"beeld":"kist#0","ms":100},{"deeltjes":"sneeuw"}],"derde_zin":"Boe! Ik ben maar een sok.","derde":[{"schud":3},{"geluid":"boing"},{"deeltjes":"sneeuw"},{"beeld":"kist#3","ms":260},{"beeld":"kist#4","ms":200},{"beeld":"kist#5","ms":200},{"beeld":"kist#4","ms":180},{"beeld":"kist#5","ms":180},{"beeld":"kist#3","ms":1200},{"beeld":"kist#6","ms":200},{"geluid":"bonk"},{"beeld":"kist#0","ms":100}]},
+  {"id":"spiegel","ding":"spiegel","geluid":"zucht","zin":"Ik zie jou. Met een baard van sneeuw.","doet":[{"beeld":"spiegel#1","ms":350},{"beeld":"spiegel#2","ms":900},{"beeld":"spiegel#3","ms":220},{"beeld":"spiegel#2","ms":900},{"beeld":"spiegel#1","ms":260},{"beeld":"spiegel#0","ms":100}],"derde_zin":"Vang! O nee. Ik ben van glas.","derde":[{"beeld":"spiegel#1","ms":260},{"beeld":"spiegel#4","ms":500},{"geluid":"zoef"},{"beeld":"spiegel#5","ms":220},{"geluid":"plof"},{"beeld":"spiegel#6","ms":700},{"beeld":"spiegel#7","ms":700},{"beeld":"spiegel#0","ms":100}]},
+  {"id":"woltrap","ding":"woltrap","geluid":"touw","zin":"Ik ben een trap van wol. Ik rek.","doet":[{"beeld":"woltrap#1","ms":260},{"beeld":"woltrap#2","ms":400},{"beeld":"woltrap#1","ms":200},{"beeld":"woltrap#2","ms":400},{"beeld":"woltrap#1","ms":160},{"beeld":"woltrap#0","ms":100}],"derde_zin":"Boing! Nu ben ik weer kort.","derde":[{"beeld":"woltrap#1","ms":200},{"beeld":"woltrap#2","ms":260},{"beeld":"woltrap#3","ms":700},{"geluid":"boing"},{"beeld":"woltrap#4","ms":160},{"beeld":"woltrap#5","ms":160},{"beeld":"woltrap#4","ms":160},{"beeld":"woltrap#0","ms":100}]},
+  {"id":"paspop","ding":"paspop","geluid":"zwiep","zin":"Ik was een pop. Nu ben ik van sneeuw.","doet":[{"beeld":"paspop#1","ms":180},{"beeld":"paspop#0","ms":140},{"beeld":"paspop#2","ms":180},{"beeld":"paspop#0","ms":140},{"beeld":"paspop#3","ms":800},{"beeld":"paspop#0","ms":100}],"derde_zin":"Lekker koel. Ik had het zo warm.","derde":[{"beeld":"paspop#4","ms":220},{"beeld":"paspop#5","ms":220},{"beeld":"paspop#4","ms":220},{"beeld":"paspop#5","ms":220},{"beeld":"paspop#4","ms":220},{"beeld":"paspop#3","ms":700},{"beeld":"paspop#0","ms":100}]},
+  {"id":"helling","ding":"helling","vlak":[84,128,84,54],"geluid":"zoef","zin":"Glad! Hier bleef geen trede over.","doet":[{"deeltjes":"sneeuw"},{"schud":1},{"wacht":300}]},
+  {"id":"rode_draad","ding":"rode_draad","vlak":[92,108,74,24],"geluid":"touw","zin":"Kriebel! Er trekt iemand aan mij.","doet":[{"schud":2},{"wacht":400},{"schud":1}],"derde_zin":"Mee! Mee!","derde":[{"schud":2},{"hop":3},{"schud":2}]}
+ ],
+ "verstop":[
+  {"id":"onder_paard","x":75,"z":66,"y":0,"achter":""},
+  {"id":"bij_spiegel","x":66,"z":70,"y":0,"achter":""},
+  {"id":"voor_kist","x":108,"z":51,"y":0,"achter":""},
+  {"id":"in_licht","x":82,"z":56,"y":0,"achter":""},
+  {"id":"bij_paspop","x":125,"z":53,"y":0,"achter":""},
+  {"id":"bij_tapijt","x":133,"z":75,"y":0,"achter":""}
+ ],
+ "eigen_zit":["gast"],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[214,150,74,"#bfd4f2"],[34,164,78]]}
+}

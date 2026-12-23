@@ -17,7 +17,8 @@
    "id": "aflevering3",
    "nummer": 3,
    "titel": "Het sneeuwt binnen",
-   "motor": 2
+   "motor": 2,
+   "af": true
   },
   {
    "id": "aflevering4",

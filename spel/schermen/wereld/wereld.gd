@@ -206,6 +206,7 @@ func begin(g: Dictionary) -> void:
 	resized.connect(_leg)
 	_leg()                                               # eerst de maat, dan pas kan de camera iemand opzoeken
 	_kom_binnen(str(g.get("van", "")), str(g.get("staplek", "speler")))
+	if g.get("straks", false): for id_: String in ["speler", "maatje"]: if _dieren.has(id_): _dieren[id_].visible = false      # ze komen zo pas aan, op de slee (stap `zit`)
 	Platen.vergeet_dieren(_dieren.values().map(func(n: Node2D) -> String: return n.plaat))
 	_vlug = false
 	_cam = _cam_doel
@@ -237,6 +238,7 @@ func _wat_er_is(p: Dictionary) -> Dictionary:
 				over = over.map(func(q: Dictionary) -> Dictionary: return {"plaat": q["beeld"][0], "y": 0}.merged(q, true) if not (q.has("plaat") and q.has("y")) else q)      # wat een schrijver opgaf mag korter: id, atlas, beeld, x en z
 		if Platen.heeft_erbij(str(p.get("id", ""))): over = Dal.vul_alles(over)      # nu pas: wat het kind net koos (het sneeuwdier) staat er bij het volgende bezoek
 		if over != alle: uit = uit.merged({soort: over}, true)
+	for q: Dictionary in p.get("blok_als", []): if _er_nu(q): uit = uit.merged({"blok": uit.get("blok", []) + [q["blok"]]}, true)
 	return uit
 
 func _er_nu(q: Dictionary) -> bool:
@@ -334,7 +336,7 @@ func _verf(vel: String, gebakken := false, basis := _materiaal_ding) -> ShaderMa
 
 ## Waar op dit vel blad of bloesem zit; null = nergens, of er is geen kleur gekozen.
 func _masker(vel: String) -> Texture2D:
-	if _kleur == "" and _kleur_was == "" or not Platen.jaargetijde() in ["herfst", "lente"]: return null
+	if _kleur == "" and _kleur_was == "" or not Platen.jaargetijde() in ["herfst", "lente", "binnensneeuw"]: return null
 	var pad := "res://jaargetijden/blad%s/%s.png" % ["_lente" if Platen.jaargetijde() == "lente" else "", vel.trim_prefix("res://plekken/").trim_prefix("res://beeld/")]
 	return Platen._textuur(pad)
 
@@ -505,9 +507,21 @@ func _ga_van_bezoek() -> void:
 	if Hoofd.rust: n.queue_free()
 	else: n.vlieg_weg(Vector2(70.0, -190.0), 0.6)
 
+## Het gesprek gaat over een ding dat hier staat (`zien`): dat blijft in beeld, ook als het vel hoog komt.
+func _laat_zien(b: Object) -> Rect2:
+	var uit := Rect2()
+	if b == null or not b.has_method("vel_boven"): return uit
+	for id: String in b.get("zien"):
+		if not _dingen.has(id) or _dingen[id].get("weg", false) or _dingen[id]["s"].texture == null: continue
+		var r := Rect2(_dingen[id]["s"].position + _dingen[id]["s"].offset, _dingen[id]["s"].texture.get_size())
+		if r.size.x > 3.0: uit = r if not uit.has_area() else uit.merge(r)
+	return uit
+
 func _til_doel() -> float:
 	if _vorm != null: return _vorm.til()
 	var b := Hoofd.nu.blad() if Hoofd.nu != null else null
+	var laat := _laat_zien(b)
+	if laat.has_area(): return clampf(laat.end.y * _f + 4.0 - float(b.call("vel_boven")), 0.0, maxf(0.0, laat.position.y * _f - 64.0))
 	if b == null or not _dieren.has(_spreker): return 0.0
 	if b.has_method("bovenkant"): return clampf(_dieren[_spreker].voet().y * _f + 14.0 - float(b.call("bovenkant")), 0.0, HOOG * _f * 0.45)
 	var top := size.y                                      # de bovenste ballon of kaart; een portret links ervan stoort niet
@@ -579,15 +593,17 @@ func dier(id: String) -> Node2D:
 ## komt van buiten binnenlopen, en met "weg" loopt hij de plek weer af.
 func loop(id: String, waarheen: Variant) -> bool:
 	var weg: bool = waarheen is String and waarheen == "weg"
-	if not _dieren.has(id) and (weg or not _komt_binnen(id)): return false
-	if weg:
-		var u: Dictionary = plek["uitgangen"][0]
+	var deur: Array = plek.get("uitgangen", []).filter(func(q: Dictionary) -> bool: return waarheen is String and q["id"] == waarheen) if waarheen is String and _staplek(waarheen).is_empty() else []
+	if (weg or not deur.is_empty()) and not _dieren.has(id): return false
+	if weg or not deur.is_empty():                       # `loop bol bakkerij`: die deur in
+		var u: Dictionary = plek["uitgangen"][0] if weg else deur[0]
 		var n_: Node2D = _dieren[id]
 		var pad := _route(n_, Vector2(u["loop"][0], u["loop"][1]))
-		pad.append(_buiten(u))
+		if str(u.get("richting", "")) != "deur": pad.append(_buiten(u))
 		await n_.ga(pad)
 		haal_weg(id)
 		return true
+	if not _dieren.has(id) and not _komt_binnen(id): return false
 	var n: Node2D = _dieren[id]
 	var doel := Vector2.ZERO
 	var kijkt := -1
@@ -751,12 +767,17 @@ func _process(delta: float) -> void:
 			_wind_over = randf_range(0.03, 0.10)
 			_deel.waai(Vector2(_cam - 8.0, randf_range(HOOG * 0.12, HOOG * 0.9)), _wind)
 	var hup := roundf(sin(_tijd / 1000.0 * TAU / 1.1) * 1.6)
+	var laat := _laat_zien(Hoofd.nu.blad() if Hoofd.nu != null else null).has_area()
+	var dicht_: Array = gegevens.get("dicht", [])                # een deur kan opengaan terwijl je ernaast staat
 	for id: String in _pijlen:
 		var p: Sprite2D = _pijlen[id]
 		p.position = p.get_meta("px") + p.get_meta("wijst") * hup
+		p.modulate.a = move_toward(p.modulate.a, 0.0 if laat else 0.5 if id in dicht_ else p.get_meta("vol"), delta * (5.0 if laat else 1.5))      # het gaat nu om iets wat hier staat
 		var onder := minf(_vrij_tot, _ballon_tot)
 		if onder < INF:                                     # de tas of een ballon ligt over de onderrand: de pijl naar voren blijft erboven, en links ook boven het maatje
 			p.position.y = minf(p.position.y, (_zak + onder - (76.0 if _vrij_tot < INF and (p.position.x - _cam) * _f < 100.0 else 0.0)) / _f - 14.0 + hup)
+		if _zak > 1.0 and p.get_meta("px").y > 24.0:        # schuift het toneel omhoog (Komma praat over twee regels, op een lage tablet), dan blijft een pijl bovenin te zien
+			p.position.y = maxf(p.position.y, _zak / _f + 20.0 + hup)
 	if not _druk.is_empty() and _druk["wat"] == "":
 		_druk["t"] += delta
 		if _druk["t"] > LANG and _druk["doel"] == "":
@@ -1556,7 +1577,14 @@ func _stap(stap: Dictionary, d: Dictionary, id: String) -> void:
 	for k: String in ["zonder", "met"]: if stap.has(k) and _dieren.has(str(stap[k])):      # hij zit even in het plaatje zelf: dan niet ook nog ernaast
 		_dieren[str(stap[k])].visible = k == "met"
 		_deel.strooi("stof", _dieren[str(stap[k])].voet(), 6, 10.0)
-	if stap.has("stoet"): await _stoet(stap, d)
+	if stap.has("zit") and _dieren.has(str(stap["zit"])):       # hij rijdt mee op dit ding; zonder plaats stapt hij eraf
+		var n: Node2D = _dieren[str(stap["zit"])]
+		if stap.has("x"): n.zit_op(Vector2(stap["x"], stap["y"]), str(stap.get("houding", "zit")), int(stap.get("kijkt", 0)), int(d["s"].z_index) + (1 if stap["zit"] == "speler" else 2) if not d.is_empty() else Dier.VOOR - 1)
+		else: n.sta_af()
+		for p: Node2D in _pijlen.values(): p.modulate.a = 0.0      # ze komen vanzelf terug
+	if stap.has("stoet"):
+		await _stoet(stap, d)
+		ms = 0.0                                           # die tijd zat er al in
 	if stap.has("beef"):                                 # alles trilt, en iedereen schrikt
 		beef(Vector2(0, float(stap["beef"])), 1.1)
 		for wie_: String in _dieren: _dieren[wie_].doe("schrik", 1000)
@@ -1578,6 +1606,7 @@ func _stap(stap: Dictionary, d: Dictionary, id: String) -> void:
 			return
 		if Hoofd.rust:
 			if stap.has("schuif"): d["schuif"] += Vector2(stap["schuif"][0], stap["schuif"][1])
+			if stap.has("dwarrel"): await _dwarrel(d, 0.0)
 			return
 		if stap.has("hop"):
 			await _beweeg(d, ms if ms > 0.0 else 170.0 + 11.0 * absf(stap["hop"]), func(t: float) -> Vector2: return Vector2(0.0, -4.0 * t * (1.0 - t) * stap["hop"]))
@@ -1592,7 +1621,30 @@ func _stap(stap: Dictionary, d: Dictionary, id: String) -> void:
 			d["schuif"] = naar
 			_plaats(d)
 			return
+		if stap.has("dwarrel"):
+			await _dwarrel(d, ms if ms > 0.0 else 3000.0)
+			return
 	if ms > 0.0: await _wacht(ms)
+
+## Het komt van boven uit beeld naar beneden dwarrelen, voor alles langs, en landt op het puntje van de neus van het maatje. Ook 's avonds helder, met een schittering.
+func _dwarrel(d: Dictionary, ms: float) -> void:
+	var m := _volger()
+	var eind := Vector2(_cam + _zicht() * 0.5, HOOG * 0.6)
+	if m != null:
+		m.draai(3 if m.kijkt in [2, 3] else 0)               # met zijn neus naar ons toe
+		eind = m.voet() + Vector2(-15.0 if m.kijkt == 3 else 15.0, -19.0)
+	var van := Vector2(_cam + _zicht() * 0.5, _zak / _f - 14.0)
+	var s: Sprite2D = d["s"]
+	s.z_index = VOOR + 5
+	s.material = null
+	var glans := [0.0]
+	if ms > 0.0: await _beweeg(d, ms, func(t: float) -> Vector2:
+		if t > glans[0] and t < 1.0:
+			glans[0] = t + 0.13
+			_deel.glans(s.position + Vector2(randf_range(-8.0, 8.0), randf_range(-8.0, 8.0)))
+		return van.lerp(eind, t) + Vector2(sin(t * TAU * 1.5) * 30.0 * (1.0 - t), 0.0) - d["px"] - d["schuif"])
+	d["schuif"] = eind - d["px"]
+	_plaats(d)
 
 ## Een rij beesten van een plaat, die achter elkaar aan over de plek rennen en de lucht in gaan: {"stoet": plaat, "aantal": 8, "ms": 2600, "wegen": [[[x, y], ...], ...]}.
 ## De punten zijn kunstpixels; na het laagste punt van zijn weg loopt hij door de lucht, voor alles langs. Zolang is er geen pijl en geen wolkje.
@@ -2159,7 +2211,9 @@ func _zet_pijl(u: Dictionary) -> void:
 	s.set_meta("wijst", wijst)
 	s.position = px.round()
 	s.z_index = VOOR + 4
-	if _dicht(u): s.modulate.a = 0.5
+	var dicht_ := _dicht(u)
+	s.set_meta("vol", 1.0 if _alle.has(u["naar"]) else 0.5)
+	s.modulate.a = 0.5 if dicht_ else 1.0
 	_toneel.add_child(s)
 	_pijlen[u["id"]] = s
 

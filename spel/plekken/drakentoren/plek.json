@@ -1,0 +1,50 @@
+{
+ "id":"drakentoren",
+ "naam":"De toren van de draak",
+ "gebied":"hoog",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,136],
+ "geluid":"wind",
+ "vloer":[[34.0,92.5],[43.0,77.5],[34.0,62.5],[18.0,50.5],[20.5,42.0],[43.0,61.5],[58.5,58.0],[65.0,39.5],[53.5,23.0],[59.0,19.5],[77.0,33.5],[93.5,33.0],[105.5,45.0],[100.0,60.5],[110.5,76.0],[104.5,92.0],[90.5,106.0],[70.5,112.0],[48.0,106.5]],
+ "staan":{"speler":[71.0,83.5,0],"maatje":[97.5,89.0,3],"gast":[82.5,50.0,3],"gast2":[44.5,91.5,0]},
+ "uitgangen":[
+  {"id":"trap","naar":"ruine","vlak":[4,200,66,60],"loop":[45.0,73.5],"richting":"links"}
+ ],
+ "blok":[],
+ "dingen":[
+  {"id":"draak","plaat":"draak#0","x":40.0,"z":39.5,"y":0,"d":-4,"ver":false,"beeld":["draak#0","draak#1","draak#2","draak#3","draak#4","draak#5"],"ms":620,"lus":true,"avond":"draak@avond"},
+  {"id":"deken","plaat":"deken#0","x":40.0,"z":39.5,"y":0,"d":0,"ver":false,"beeld":["deken#0","deken#1","deken#2","deken#3","deken#4","deken#5"],"ms":620,"lus":true},
+  {"id":"lantaarn","plaat":"lantaarn#0","x":25.0,"z":85.0,"y":0,"d":0,"ver":false,"beeld":["lantaarn#0"],"ms":120,"lus":false,"avond":"lantaarn@avond"},
+  {"id":"tekening","plaat":"tekening#0","x":-3.5,"z":27.5,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false},
+  {"id":"draaknaam","plaat":"draaknaam#0","x":7.5,"z":37.5,"y":0,"d":0,"ver":true,"beeld":["draaknaam#0","draaknaam#1","draaknaam#2"],"ms":420,"lus":true},
+  {"id":"kauw","plaat":"kauw#0","x":9.5,"z":-49.5,"y":0,"d":0,"ver":true,"beeld":["kauw#0"],"ms":120,"lus":false},
+  {"id":"ridder","plaat":"ridder#0","x":30.5,"z":-4.5,"y":0,"d":60,"ver":false,"beeld":["ridder#0"],"ms":120,"lus":false},
+  {"id":"kachel","plaat":"kachel#0","x":75.0,"z":21.0,"y":0,"d":0,"ver":false,"beeld":["kachel#0"],"ms":120,"lus":false},
+  {"id":"bloemen","plaat":"bloemen#0","x":109.5,"z":59.0,"y":0,"d":0,"ver":false,"beeld":["bloemen#0"],"ms":120,"lus":false},
+  {"id":"wolkje","plaat":"wolkje#0","x":-18.0,"z":-34.5,"y":0,"d":0,"ver":true,"beeld":["wolkje#0","wolkje#1","wolkje#2","wolkje#3","wolkje#4","wolkje#5","wolkje#6","wolkje#7"],"ms":800,"lus":true},
+  {"id":"vlokken","plaat":"vlokken#0","x":-14.5,"z":-18.0,"y":0,"d":0,"ver":true,"beeld":["vlokken#0","vlokken#1","vlokken#2","vlokken#3"],"ms":700,"lus":true},
+  {"id":"rode_draad","plaat":"rode_draad#0","x":4.0,"z":30.5,"y":0,"d":0,"ver":true,"beeld":["rode_draad#0","rode_draad#1","rode_draad#2","rode_draad#3"],"ms":520,"lus":true},
+  {"id":"vast_2","plaat":"nest","x":40.0,"z":39.5,"y":0,"d":-14,"ver":false,"beeld":["nest"],"ms":0,"lus":false,"avond":"nest@avond_2"}
+ ],
+ "grapjes":[
+  {"id":"draak","ding":"draak","vlak":[116,190,64,52],"geluid":"snurk","zin":"Snurk. Nog vijf nachtjes. Snurk.","doet":[{"beeld":"draak#1","ms":500},{"beeld":"draak#2","ms":500},{"beeld":"draak#3","ms":1100},{"geluid":"plop"},{"beeld":"draak#4","ms":260},{"beeld":"draak#5","ms":300},{"beeld":"draak#0","ms":100}],"derde_zin":"Snurk. Een bloem voor jou. Snurk.","derde":[{"beeld":"draak#1","ms":300},{"beeld":"draak#2","ms":300},{"beeld":"draak_blaast#0","ms":700},{"geluid":"plop"},{"beeld":"draak_blaast#1","ms":160},{"beeld":"draak_blaast#2","ms":160},{"beeld":"draak_blaast#3","ms":1300},{"deeltjes":"hart"},{"beeld":"draak#0","ms":100}]},
+  {"id":"deken","ding":"deken","vlak":[92,164,82,30],"geluid":"ritsel","zin":"Ik ben van honderd lapjes. Eén is een sok.","doet":[{"schud":1},{"beeld":"deken_sok#0","ms":300},{"beeld":"deken_sok#1","ms":300},{"beeld":"deken_sok#0","ms":300},{"beeld":"deken#0","ms":100}],"derde_zin":"Die sok is van de reus. Sst!","derde":[{"beeld":"deken_sok#0","ms":200},{"beeld":"deken_sok#1","ms":220},{"beeld":"deken_sok#2","ms":220},{"beeld":"deken_sok#1","ms":220},{"beeld":"deken_sok#2","ms":220},{"beeld":"deken_sok#1","ms":700},{"beeld":"deken_sok#0","ms":200},{"beeld":"deken#0","ms":100}]},
+  {"id":"tekening","ding":"tekening","geluid":"papier","zin":"Dit ben ik. Heel groot en heel eng.","doet":[{"beeld":"tekening#1","ms":260},{"beeld":"tekening#2","ms":260},{"beeld":"tekening#1","ms":260},{"beeld":"tekening#2","ms":700},{"beeld":"tekening#0","ms":100}],"derde_zin":"Goed, ik ben klein. Maar wel groen.","derde":[{"beeld":"tekening#1","ms":260},{"geluid":"plop"},{"beeld":"tekening#3","ms":1600},{"beeld":"tekening#0","ms":100}]},
+  {"id":"vlokken","ding":"vlokken","geluid":"tinkel","zin":"Wij hangen. Is dit binnen of buiten?","doet":[{"schud":1},{"beeld":"vlokken_stem#0","ms":300},{"beeld":"vlokken#0","ms":300}],"derde_zin":"Wij stemmen. Eén zegt binnen. Eén zegt buiten.","derde":[{"beeld":"vlokken_stem#0","ms":260},{"beeld":"vlokken_stem#1","ms":700},{"geluid":"tik"},{"beeld":"vlokken_stem#2","ms":600},{"geluid":"tik"},{"beeld":"vlokken_stem#3","ms":600},{"beeld":"vlokken_stem#1","ms":400},{"beeld":"vlokken_stem#0","ms":200},{"beeld":"vlokken#0","ms":100}]},
+  {"id":"bloemen","ding":"bloemen","geluid":"ritsel","zin":"Wij komen uit zijn neus. Echt waar.","doet":[{"beeld":"bloemen#1","ms":240},{"beeld":"bloemen#0","ms":160},{"beeld":"bloemen#2","ms":240},{"beeld":"bloemen#0","ms":160},{"beeld":"bloemen#1","ms":240},{"beeld":"bloemen#0","ms":100}],"derde_zin":"Ruik maar. Wij ruiken naar warm brood.","derde":[{"beeld":"bloemen#3","ms":400},{"geluid":"snuif"},{"beeld":"bloemen#4","ms":400},{"beeld":"bloemen#3","ms":400},{"beeld":"bloemen#4","ms":700},{"beeld":"bloemen#0","ms":100}]},
+  {"id":"ridder","ding":"ridder","geluid":"tik","zin":"Ik ben een ridder. Ik pas op de draak.","doet":[{"beeld":"ridder#1","ms":300},{"beeld":"ridder#2","ms":260},{"beeld":"ridder#1","ms":260},{"beeld":"ridder#2","ms":500},{"beeld":"ridder#0","ms":100}],"derde_zin":"Gaap. Mijn dienst zit erop.","derde":[{"beeld":"ridder#3","ms":600},{"geluid":"gaap"},{"beeld":"ridder#3","ms":400},{"hop":8},{"beeld":"ridder#4","ms":300},{"geluid":"ritsel"},{"beeld":"ridder#5","ms":500},{"beeld":"ridder#6","ms":500},{"beeld":"ridder#5","ms":500},{"beeld":"ridder#6","ms":900},{"beeld":"ridder#0","ms":100}]},
+  {"id":"kachel","ding":"kachel","geluid":"stoom","zin":"Pff. Ik word warm van zijn adem.","doet":[{"beeld":"kachel#1","ms":300},{"beeld":"kachel#2","ms":400},{"beeld":"kachel#1","ms":300},{"beeld":"kachel#0","ms":100}],"derde_zin":"Pof! Ik was mais.","derde":[{"beeld":"kachel#1","ms":300},{"schud":2},{"beeld":"kachel#3","ms":260},{"geluid":"plop"},{"beeld":"kachel#4","ms":220},{"geluid":"plop"},{"beeld":"kachel#5","ms":220},{"beeld":"kachel#6","ms":1200},{"beeld":"kachel#0","ms":100}]},
+  {"id":"kauw","ding":"kauw","geluid":"kwak","zin":"Kra! Ik woon hier ook. Onder de staart.","doet":[{"beeld":"kauw#2","ms":260},{"beeld":"kauw#3","ms":200},{"beeld":"kauw#2","ms":200},{"beeld":"kauw#3","ms":500},{"beeld":"kauw#0","ms":100}],"derde_zin":"Kra! Hij snurkt. Ik slaap er goed van.","derde":[{"beeld":"kauw#3","ms":300},{"beeld":"kauw#4","ms":700},{"geluid":"zucht"},{"beeld":"kauw#5","ms":700},{"beeld":"kauw#4","ms":700},{"beeld":"kauw#5","ms":500},{"beeld":"kauw#0","ms":100}]},
+  {"id":"rode_draad","ding":"rode_draad","vlak":[84,102,30,84],"geluid":"touw","zin":"Kriebel! Er trekt iemand aan mij.","doet":[{"beeld":"rode_draad_trek#0","ms":160},{"beeld":"rode_draad_trek#1","ms":160},{"beeld":"rode_draad_trek#0","ms":160},{"beeld":"rode_draad_trek#1","ms":160},{"beeld":"rode_draad#0","ms":100}],"derde_zin":"Mee! Mee!","derde":[{"beeld":"rode_draad_trek#1","ms":300},{"geluid":"boing"},{"beeld":"rode_draad_trek#2","ms":260},{"beeld":"rode_draad_trek#0","ms":160},{"beeld":"rode_draad_trek#2","ms":300},{"beeld":"rode_draad_trek#0","ms":160},{"beeld":"rode_draad#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_nest","x":50.0,"z":22.5,"y":0,"achter":""},
+  {"id":"bij_trap","x":41.5,"z":73.0,"y":0,"achter":""},
+  {"id":"onder_tekening","x":22.0,"z":48.5,"y":0,"achter":""},
+  {"id":"bij_kachel","x":71.0,"z":31.5,"y":0,"achter":""},
+  {"id":"in_muurgat","x":71.0,"z":23.0,"y":14,"achter":""},
+  {"id":"bij_bloempot","x":106.0,"z":70.5,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[23,206,104],[147,228,62,"#ffb98a"],[38,240,30]]}
+}

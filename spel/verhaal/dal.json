@@ -18,6 +18,7 @@
       "gewoon": "oren_rond_muts"
     },
     "buik": {"van": 3, "uit": ["zaadje", "bel", "koek"], "gewoon": "zaadje"},
+    "vlok": {"van": 3, "delen": [{"ster": "ster", "rond": "rondje", "hart": "hart"}, {"punt": "punten", "boog": "bogen", "bol": "bolletjes"}], "tekst": "{1} met {2}", "gewoon": "ster_punt"},
     "draak": {"van": 3, "uit": ["lauw", "sis", "smeul"], "gewoon": "lauw", "tekst": {"lauw": "Lauw", "sis": "Sis", "smeul": "Smeul"}},
     "bezoek": {"van": 3, "uit": ["schaap", "dommel", "wasbeer", "kluit"], "gewoon": "schaap", "tekst": {"schaap": "Wolle", "dommel": "Soes", "wasbeer": "Tinus", "kluit": "Kluit"}},
     "ster": {"van": 4, "uit": ["sok", "pan", "oma"], "gewoon": "sok"},
@@ -300,7 +301,7 @@
         {"id": "bladkring", "van": 3, "als": ["dal", "bord2", "blad"], "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true},
         {"id": "bord_b", "van": 4, "atlas": "dal3", "x": 130, "z": 99, "beeld": ["bord_b#0", "bord_b#1", "bord_b#2"], "ms": 520, "lus": true, "vlak": [180, 287, 28, 44]},
         {"id": "scherf", "van": 4, "atlas": "dal3", "x": 35, "z": 65, "y": 27, "d": 3, "beeld": ["plank_scherf"], "vlak": [68, 130, 14, 17]},
-        {"id": "bed_uit", "van": 4, "als": ["dal", "bord3", "bed"], "atlas": "dal3", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit"], "vlak": [38, 144, 98, 85]},
+        {"id": "bed_uit", "van": 4, "als": ["dal", "bord3", "bed"], "atlas": "dal3", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit"], "vlak": [36, 148, 104, 81]},
         {
           "id": "theepot",
           "van": 4,

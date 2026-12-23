@@ -53,12 +53,24 @@ static func in_jaar(pad: String) -> String:
 
 static var _erbij := {}          ## plek -> [stuk]
 
-## Zet er op een plek iets bij (dal.json en `wereld.erbij`): dezelfde velden als plek.json, met "weg" = dingen, verstopplekken en uitgangen van de plek die er dan niet zijn, en bij
+## Zet er op een plek iets bij (dal.json en `wereld.erbij`): dezelfde velden als plek.json, met "weg" = dingen en verstopplekken van de plek die er dan niet zijn, en bij
 ## een ding of grapje "atlas" = het vel in beeld/ waar zijn platen in staan. Zelfde id en geen `als`: het nieuwe komt ervoor in de plaats. Bij elke aflevering
 ## een keer, voor er iets in beeld komt; zonder plek is alles weer weg. Of iets met een `als` er NU is zegt de wereld.
+## "alleen" = [{"id": "flapruit", "als": ...}]: een ding dat al in plek.json staat is er alleen als dat klopt;
+## met "blok" in plaats van "id" hetzelfde voor een blok van de plek (waar je zolang niet kunt lopen).
 static func leg_erbij(id := "", stuk := {}) -> void:
-	if id == "": _erbij.clear()
+	if id == "":
+		_erbij.clear()
+		_mee.clear()
 	else: _erbij.get_or_add(id, []).append(stuk)
+	_plekken.clear()
+
+static var _mee := {}            ## plekken waar een pijl heen mag wijzen; leeg = allemaal
+
+## Welke plekken er in dit verhaal zijn (Aflevering.pijlen()): een uitgang naar een andere plek is er dan niet. Na leg_erbij().
+static func zet_mee(plekken_: Array) -> void:
+	_mee.clear()
+	for p: String in plekken_: _mee[p] = true
 	_plekken.clear()
 
 static func heeft_erbij(id: String) -> bool: return _erbij.has(id)
@@ -68,12 +80,18 @@ static func _met_erbij(id: String, p: Dictionary) -> Dictionary:
 		var weg: Array = s.get("weg", [])
 		p["dingen"] = p.get("dingen", []).filter(func(d: Dictionary) -> bool: return not d["id"] in weg)
 		p["grapjes"] = p.get("grapjes", []).filter(func(g: Dictionary) -> bool: return not g.get("ding", "") in weg)
-		for soort: String in ["verstop", "uitgangen"]: p[soort] = p.get(soort, []).filter(func(v: Dictionary) -> bool: return not v["id"] in weg)
+		p["verstop"] = p.get("verstop", []).filter(func(v: Dictionary) -> bool: return not v["id"] in weg)
 		for soort: String in ["dingen", "grapjes", "uitgangen", "verstop"]:
 			var nieuw: Array = s.get(soort, [])
 			var plaats := nieuw.filter(func(d: Dictionary) -> bool: return not d.has("als")).map(func(d: Dictionary) -> String: return d["id"])
 			var oud: Array = p.get(soort, []).filter(func(d: Dictionary) -> bool: return not d["id"] in plaats)
 			p[soort] = nieuw + oud if soort == "grapjes" else oud + nieuw          # van twee grapjes met een id telt het eerste dat klopt
+		for q: Dictionary in s.get("alleen", []):
+			if q.has("blok"):
+				p["blok"] = p.get("blok", []).filter(func(b: Variant) -> bool: return not (b is Array and range(4).all(func(i: int) -> bool: return is_equal_approx(b[i], q["blok"][i]))))
+				p["blok_als"] = p.get("blok_als", []) + [q]
+				continue
+			p["dingen"] = p["dingen"].map(func(d: Dictionary) -> Dictionary: return d.merged({"als": q["als"]}, true) if d["id"] == q["id"] else d)
 		p["blok"] = p.get("blok", []) + s.get("blok", []).filter(func(b: Variant) -> bool: return b is Array)
 		p["staan"] = p.get("staan", {}).merged(s.get("staan", {}), true)
 	return p
@@ -123,7 +141,9 @@ static func plek(id: String) -> Dictionary:
 		if not uit.is_empty() and not p.is_empty():
 			p["dingen"] = p["dingen"].filter(func(d: Dictionary) -> bool: return not d["id"] in uit)
 			p["grapjes"] = p["grapjes"].filter(func(g: Dictionary) -> bool: return not g.get("ding", "") in uit)
-		_plekken[id] = _met_erbij(id, p) if _erbij.has(id) and not p.is_empty() else p
+		if _erbij.has(id) and not p.is_empty(): p = _met_erbij(id, p)
+		if not _mee.is_empty() and p.has("uitgangen"): p["uitgangen"] = p["uitgangen"].filter(func(u: Dictionary) -> bool: return _mee.has(u["naar"]))
+		_plekken[id] = p
 	return _plekken[id]
 
 ## Alle plekken: {id: {naam, gebied, binnen, maat, uitgangen, avond, voor, dingen}}.

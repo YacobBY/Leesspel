@@ -140,6 +140,32 @@ func vast(ja: bool) -> void:
 	_toon_houding()
 
 func toon(naam: String) -> void: _beeld(naam)
+
+var _zat := []                     ## waar hij vandaan kwam toen hij ergens op ging zitten (zit_op)
+## Hij rijdt mee op iets wat beweegt (een slee): zijn voetpunt in kunstpixels, zijn houding, zijn kant en de laag. Nog eens = een eindje verder.
+func zit_op(px: Vector2, houding_: String, kijkt_: int, z: int) -> void:
+	if _zat.is_empty():
+		halt()
+		_zat = [voxel, kijkt]
+	vast(true)
+	houding = houding_
+	kijkt = kijkt_
+	_toon_houding()
+	zet_schaduw(false)
+	position = px
+	z_index = z
+	visible = true
+
+## Hij stapt eraf, en staat weer waar hij stond.
+func sta_af() -> void:
+	if _zat.is_empty(): return
+	var was := _zat
+	_zat = []
+	houding = ""
+	kijkt = was[1]
+	vast(false)
+	zet_schaduw(true)
+	zet_neer(was[0])
 func zet_schaduw(ja: bool) -> void: _schaduw.visible = ja
 
 ## Alles in de plaat zelf: het materiaal voor de avond en dergelijke.
@@ -367,6 +393,7 @@ func _vlucht(van: Vector2, naar: Vector2, s: float, weg: bool) -> void:
 # ------------------------------------------------------------------ lopen
 
 func ga(punten: PackedVector2Array) -> bool:
+	sta_af()                                             # het kind liep weg midden in de rit
 	while _druk: await get_tree().process_frame          # eerst uitvoeren wat hij deed
 	if _loopt: _er.emit(false)
 	_rij.clear()

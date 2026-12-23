@@ -10,23 +10,18 @@ const Palet := preload("res://kern/palet.gd")
 const Art := preload("res://kern/art.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const S: Array = Palet.SNEEUW
-const LEVEND := ["sneeuwtent", "sneeuwwolk", "feestlampjes"]
+const LEVEND := ["sneeuwtent", "sneeuwwolk"]
 const TENT := ["en", "sneeuw_buiten", ["dal", "sneeuw", "tent"]]
 
-static func tabel() -> Dictionary: return {"sneeuwtent": sneeuwtent, "sneeuwwolk": N.sneeuwwolk, "feestlampjes": Oud.feestlampjes}
+static func tabel() -> Dictionary: return {"sneeuwtent": sneeuwtent, "sneeuwwolk": N.sneeuwwolk}
 
 static func bouw(e) -> void:
-	e.ding("feestlampjes", [["feestlampjes3#0", "feestlampjes", {"beeld": 0}], ["feestlampjes3#1", "feestlampjes", {"beeld": 1}]], 21, 63, {"lus": 2, "ms": 520, "d": 60, "schaduw": false, "gloed": true})
 	e.ding("sneeuwplek", [["sneeuwtent", "sneeuwtent", {}]], 22, -12, {"atlas": "dal3", "d": 0.5, "schaduw": false, "als": TENT})
 	var l: Array = []
 	for i in 3: l.append(["sneeuwwolk_tent#%d" % i, "sneeuwwolk", {"beeld": i, "b": 46, "val": 58}])
 	e.ding("sneeuwwolk", l, 14, -10, {"atlas": "dal3", "y": 50, "d": 6, "lus": 3, "ms": 420, "schaduw": false, "als": TENT})
 
-static func gegevens() -> Dictionary:
-	return {"staan_blijft": {"gast": [75, 83, 3], "gast2": [74, 54, 3]}, "niet_samen": ["sneeuwplek", "sneeuwwolk", "feestlampjes"], "grapjes": [
-		{"id": "tent", "ding": "tentdeur", "vlak": [176, 58, 64, 92], "geluid": "trommel", "zin": "Hier komt de sterke reus! Met een sjaal om.",
-			"doet": [{"beeld": "tentdeur#1", "ms": 700}, {"beeld": "tentdeur#2", "ms": 500}, {"beeld": "tentdeur#3", "ms": 800}, {"geluid": "piep"}, {"beeld": "tentdeur#4", "ms": 700}, {"geluid": "toeter"}, {"beeld": "tentdeur#5", "ms": 600},
-				{"beeld": "tentdeur#6", "ms": 260}, {"beeld": "tentdeur#5", "ms": 500}, {"deeltjes": "ster"}, {"beeld": "tentdeur#7", "ms": 900}, {"beeld": "tentdeur#1", "ms": 200}, {"beeld": "tentdeur#0", "ms": 100}]}]}
+static func gegevens() -> Dictionary: return {"staan_blijft": {"gast": [75, 83, 3], "gast2": [74, 54, 3]}, "niet_samen": ["sneeuwplek", "sneeuwwolk"]}
 
 const STANDEN := [
 	{"naam": "Schildje zoekt de markt", "kleur": "goud", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schildpad", "gast"]]},

@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## Het oude kasteel in aflevering 3: een berg vuile borden voor de weg naar boven, honderd schone op de troon (Krul noemt het zijn rek), drie bevroren doeken
-## aan een lijn, en de naam van de draak onder zijn tekening.
+## aan een lijn, en het bord van Dot waar "muts" stond en nu "mus" staat (het stond eerst bij de molen: ./_mutsbord.gd tekent het), met de mussen die komen
+## zodra je het leest. De naam van de draak hangt boven in zijn toren (plekken/drakentoren).
 const N := preload("res://erbij3/_modellen.gd")
+const Bord := preload("res://erbij3/_mutsbord.gd")
 const Ruine := preload("res://plekken/ruine/modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
@@ -10,22 +12,32 @@ const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const WIT: Array = Palet.WITHOUT
-const LEVEND := ["draak_lacht", "sop"]
+const WEG := ["vast_6", "bij_het_bord"]
+const LEVEND := ["sop", "mussen", "draad"]
+const REGELS := {"winter": {"dun": {"mutsbord": 0.8}}}
 
 static func tabel() -> Dictionary:
-	return {"stapel": stapel, "sop": sop, "rek": rek, "doeklijn": doeklijn, "naambriefje": naambriefje, "draak_lacht": draak_lacht, "niets": N.M.niets}
+	return {"stapel": stapel, "sop": sop, "rek": rek, "doeklijn": doeklijn, "mutsbord": Bord.mutsbord, "bordvorm": Bord.bordvorm, "mussen": Bord.mussen, "draad": draad, "niets": N.M.niets}
 
 static func bouw(e) -> void:
 	e.ding("stapel", [["stapel", "stapel", {}], ["stapel_kiept", "stapel", {"scheef": true}], ["stapel_sop#0", "sop", {"beeld": 0}], ["stapel_sop#1", "sop", {"beeld": 1}], ["stapel_sop#2", "sop", {"beeld": 2}],
 		["stapel_sop#3", "sop", {"beeld": 3}]], 65, 111, {"wanneer": ["niet", "weg_vrij"]})
 	e.ding("rek", [["leeg", "niets", {}], ["rek_vol", "rek", {}], ["rek_vol#1", "rek", {"beeld": 1}]], 38, 48, {"y": 6, "d": 6.5, "schaduw": false})
 	e.ding("doeklijn", [["doeklijn", "doeklijn", {}], ["doeklijn#1", "doeklijn", {"beeld": 1}]], 91, 40, {"schaduw": false})
-	e.ding("draaknaam", [["draaknaam#0", "naambriefje", {"beeld": 0}], ["draaknaam#1", "naambriefje", {"beeld": 1}], ["draaknaam#2", "naambriefje", {"beeld": 2}]], 71, 18, {"y": 45, "ver": true, "lus": 3, "ms": 420, "als": "slot_klaar", "schaduw": false})
-	e.los("draak", [["draak_lacht#0", "draak_lacht", {"beeld": 0}], ["draak_lacht#1", "draak_lacht", {"beeld": 1}]])
+	Bord.zet_bord(e, 75, 115)
+	for q: Array in [["mussen_bord", "mussen_bord", 75, 115, 1.0, 0.0], ["mussen_rek", "mussen_wiek", 22, 70, 40.0, 14.0], ["mussen_harnas", "mussen_steen", 139.5, 89, 8.0, 3.0]]:
+		var l := [["leeg", "niets", {}]]
+		for i in 3: l.append(["%s#%d" % [q[1], i], "mussen", {"waar": q[1], "beeld": i}])
+		e.ding(q[0], l, q[2], q[3], {"d": q[4], "y": q[5], "schaduw": false})
+	e.ding("rode_draad_grond", [["draad_grond", "draad", {"grond": true}]], 40, 40, {"ver": true, "schaduw": false})
+	e.ding("rode_draad", [["draad", "draad", {}], ["draad#1", "draad", {"beeld": 1}], ["draad#2", "draad", {"beeld": 2}]], 40, 40, {"d": 40, "schaduw": false})
 	e.leeg()
 
 static func gegevens() -> Dictionary:
-	return {"grapjes": [
+	return {"staan_blijft": {"speler": [84, 99.5, 0]}, "blok_ook": ["mutsbord"], "niet_samen": ["mussen_bord", "mussen_rek", "mussen_harnas"], "grapjes": [
+		{"id": "rode_draad", "ding": "rode_draad", "vlak": [120, 92, 42, 36], "geluid": "touw", "zin": "Kriebel! Er trekt iemand aan mij.",
+			"doet": [{"beeld": "draad#1", "ms": 160}, {"beeld": "draad#2", "ms": 160}, {"beeld": "draad#1", "ms": 160}, {"beeld": "draad", "ms": 300}],
+			"derde_zin": "Mee! Mee!", "derde": [{"beeld": "draad#1", "ms": 200}, {"beeld": "draad#2", "ms": 200}, {"beeld": "draad#1", "ms": 200}, {"beeld": "draad#2", "ms": 200}, {"beeld": "draad", "ms": 500}]},
 		{"id": "stapel", "ding": "stapel", "geluid": "rinkel", "zin": "Niet ademen, graag. Wij staan net.",
 			"doet": [{"schud": 1}, {"beeld": "stapel_kiept", "ms": 700}, {"geluid": "rinkel"}, {"beeld": "stapel", "ms": 260}, {"beeld": "stapel_kiept", "ms": 200}, {"beeld": "stapel", "ms": 100}]},
 		{"id": "doeklijn", "ding": "doeklijn", "geluid": "klop", "zin": "Klop maar. Ik ben nu een deur.",
@@ -34,9 +46,27 @@ static func gegevens() -> Dictionary:
 const STANDEN := [
 	{"naam": "de weg staat vol", "kleur": "goud", "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]},
 	{"naam": "Krul wast", "kleur": "rood", "beeld": {"stapel": "stapel_sop#1"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]},
-	{"naam": "honderd borden schoon, de draak lacht", "kleur": "roze", "weg": ["stapel"], "beeld": {"rek": "rek_vol", "draak": "draak_lacht#1"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]},
-	{"naam": "winterochtend", "jaar": "winter", "weg": ["stapel"], "met": ["draaknaam"], "beeld": {"rek": "rek_vol"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]},
+	{"naam": "honderd borden schoon, zes mussen", "kleur": "roze", "weg": ["stapel"], "beeld": {"rek": "rek_vol", "mussen_bord": "mussen_bord#2", "mussen_rek": "mussen_wiek#2", "mussen_harnas": "mussen_steen#2"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]},
+	{"naam": "winterochtend", "jaar": "winter", "weg": ["stapel"], "beeld": {"rek": "rek_vol", "mutsbord": "mutsbord"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]},
 	{"naam": "winteravond", "jaar": "winter", "avond": true, "weg": ["stapel"], "beeld": {"rek": "rek_vol"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["leeuw", "gast"]]}]
+
+## De rode draad, in pixels van het beeld. `grond`: van de markt over de vloer onder de blauwe deur door (de trap op, zie plekken/drakentoren). Anders: hij komt
+## boven uit de toren, hangt van de kantelen naar de kroon van de troon en over de trap naar links, naar de berg. 0 stil, 1 en 2 er trekt iemand aan.
+static func draad(p := {}) -> Art.Plaat:
+	var w: float = [0.0, 3.0, -3.0][p.get("beeld", 0)]
+	var l: Array = [[170, 101], [150, 117 + w], [131, 112 - w], [118, 99], [105, 111 + w], [86, 107], [75, 121 - w], [62, 127], [45, 131], [24, 139 + w], [0, 129]]
+	if p.get("grond", false): l = [[136, 359], [127, 344], [139, 322], [157, 301], [159, 274], [170, 250], [186, 226]]
+	var img := Image.create_empty(270, 360, false, Image.FORMAT_RGBA8)
+	var baan := PackedVector2Array()
+	for i in l.size() - 1:
+		var a := Vector2(l[i][0], l[i][1])
+		var b := Vector2(l[i + 1][0], l[i + 1][1])
+		var v0 := Vector2(l[maxi(0, i - 1)][0], l[maxi(0, i - 1)][1])
+		var v1 := Vector2(l[mini(l.size() - 1, i + 2)][0], l[mini(l.size() - 1, i + 2)][1])
+		for t in int(a.distance_to(b) * 2.0): baan.append(a.cubic_interpolate(b, v0, v1, t / (a.distance_to(b) * 2.0)))
+	for q in baan: N.stip(img, roundi(q.x), roundi(q.y) + 1, Palet.ROOD[4])
+	for i in baan.size(): N.stip(img, roundi(baan[i].x), roundi(baan[i].y), Palet.ROOD[2] if i % 9 else Palet.ROOD[0])
+	return N.snij(Art.Plaat.new(img, -135, -190))
 
 const RAND := [Palet.BLAUW, Palet.ROZE, Palet.MINT, Palet.GEEL]
 

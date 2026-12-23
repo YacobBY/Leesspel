@@ -195,7 +195,6 @@
     ]
    ]
   },
-  "kaart": "kaart_afl2",
   "bekend": [
    "markt_tafel",
    "haven_kade",
@@ -299,38 +298,26 @@
    }
   ],
   "verhuisd": {
-   "plek": {
-    "markt": "markt_tafel",
-    "boomhut": "boomhut_lijn",
-    "haven": "haven_kade",
-    "vijver": "haven_kade",
-    "strand": "haven_kade",
-    "vuurtoren": "haven_kade",
-    "grot": "haven_kade",
-    "bosrand": "boomhut_lijn",
-    "openplek": "boomhut_lijn",
-    "holleboom": "boomhut_lijn",
-    "bakkerij": "markt_tafel",
-    "post": "markt_tafel",
-    "molen": "markt_tafel",
-    "molenbinnen": "markt_tafel",
-    "moestuin": "heg",
-    "bijenwei": "heg",
-    "kermis": "tent",
-    "zolder": "tent",
-    "*": "markt_tafel"
-   },
-   "lot": {
-    "bord": {
-     "kermis": "tent",
-     "vijver": "haven_kade",
-     "moestuin": "heg",
-     "bosrand": "boomhut_lijn"
-    },
-    "nacht": {
-     "knol": "olifant"
-    }
-   }
+   "markt": "markt_tafel",
+   "boomhut": "boomhut_lijn",
+   "haven": "haven_kade",
+   "vijver": "haven_kade",
+   "strand": "haven_kade",
+   "vuurtoren": "haven_kade",
+   "grot": "haven_kade",
+   "bosrand": "boomhut_lijn",
+   "openplek": "boomhut_lijn",
+   "holleboom": "boomhut_lijn",
+   "bakkerij": "markt_tafel",
+   "post": "markt_tafel",
+   "molen": "markt_tafel",
+   "molenbinnen": "markt_tafel",
+   "moestuin": "heg",
+   "bijenwei": "heg",
+   "kermis": "tent",
+   "zolder": "tent",
+   "knol": "olifant",
+   "*": "markt_tafel"
   },
   "tijd": [
    {
@@ -872,10 +859,6 @@
       3
      ]
     },
-    "weg": [
-     "tunnel",
-     "kermis"
-    ],
     "uitgangen": [
      {
       "id": "tent",

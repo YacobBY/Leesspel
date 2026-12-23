@@ -39,8 +39,8 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
     const u = await speel(was, { naam: 'oud', hoever: zinnen }, lot);
     zeg(u.uitkomst === 'goed', `daar ${u.geteld.zinnen} zinnen gespeeld`, u.reden);
   }
-  const voor = (await spel.stand()).verhaal, daar = (await spel.stand()).plek, om = nu.afl.wereld.verhuisd || {}, plek = om.plek?.[daar] ?? daar;
-  for (const [l, w] of Object.entries(om.lot || {})) voor.lot[l] = w[voor.lot[l]] ?? voor.lot[l];
+  const voor = (await spel.stand()).verhaal, daar = (await spel.stand()).plek, om = nu.afl.wereld.verhuisd || {}, plek = nu.afl.wereld.plekken.includes(daar) ? daar : om[daar] ?? om['*'] ?? daar;
+  for (const l of nu.afl.lotingen) if (voor.lot[l.id] && !l.uit.includes(voor.lot[l.id]) && l.uit.includes(om[voor.lot[l.id]])) voor.lot[l.id] = om[voor.lot[l.id]];
   await foto('oud'); await wacht(2500);                     // de opslag van de browser, en de grote bestanden
   server.srv.map = NIEUW; log = [];
   const adres = new URL(spel.adres); adres.searchParams.delete('lot');      // de gekozen loting hoorde bij de oude; de nieuwe kan andere waarden hebben

@@ -250,12 +250,13 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'geen', vraag: { p
     spel = await begin(); r = new Raam(spel.page);
     await spel.page.goto(spel.url + 'icoon.svg'); await spel.page.evaluate(`(${legOud().toString()})(${JSON.stringify([JSON.stringify(OUD), ONS])})`);
     await r.open(spel.adres); await r.tik('verder'); const was = hoe(await r.tot((q) => q.scherm === 'wereld' && q.verhaal, 30000, 'het eerste verhaal'));
-    s = await r.verhaal(TWEE);
-    for (let i = 0; i < 40 && !s.verhaal?.vlaggen.length; i++) { const k = ['verder', 'zin1'].find((n) => s.knoppen[n]); if (k) await r.tik(k).catch(() => {}); await wacht(300); s = await r.tot((q) => q.verhaal); }      // een stukje spelen, tot er iets te onthouden valt
+    s = await r.verhaal(TWEE); const eerst = s.plek;
+    for (let i = 0; i < 120 && !s.verhaal?.vlaggen.length && s.plek === eerst; i++) { const k = ['verder', 'zin1', ...Object.keys(s.knoppen).filter((n) => n.startsWith('uitgang:'))].find((n) => s.knoppen[n]); if (k) await r.tik(k).catch(() => {}); await wacht(300); s = await r.tot((q) => q.verhaal && !q.wisselt); }      // een stukje spelen, tot er iets te onthouden valt: een vlag, of een andere plek
+    const daar = s.plek;
     await wacht(1500); await r.herlaad();
     await r.tik('verder'); s = await r.tot((q) => q.scherm === 'wereld' && q.verhaal, 30000, 'het tweede verhaal gaat verder'); await wacht(1200);
     const een = hoe(await r.verhaal('aflevering1')), twee = hoe(await r.verhaal(TWEE)); await r.foto('tweede-verhaal');
-    zeg(een === was && JSON.parse(twee)[0] === TWEE && JSON.parse(twee)[2].length > 0, 'twee verhalen in een spel: heen en weer, en het eerste staat waar het stond', `${een} hoort ${was}; ${twee}`);
+    zeg(een === was && JSON.parse(twee)[0] === TWEE && JSON.parse(twee)[1] === daar && (daar !== eerst || JSON.parse(twee)[2].length > 0), 'twee verhalen in een spel: heen en weer, en het eerste staat waar het stond', `${een} hoort ${was}; ${twee}`);
     const b2 = path.join(klad, 'twee.json');
     await wacht(700); await r.titel(); await r.tik('ouder'); await r.tik('naar_bestand'); await r.tot((q) => q.blad === 'bestand'); await geenMenu(spel.page);
     const [d2] = await Promise.all([spel.page.waitForEvent('download', { timeout: 15000 }), r.tik('zet_eerste')]); await d2.saveAs(b2);

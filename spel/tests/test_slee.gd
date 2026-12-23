@@ -14,7 +14,9 @@ var _spelen := {}
 func regels() -> GDScript: return load("res://schermen/slee/regels.gd")
 
 func spelen() -> Dictionary:
-	if _spelen.is_empty(): _spelen = JSON.parse_string(FileAccess.get_file_as_string(VERHAAL))["spelen"]
+	if _spelen.is_empty():
+		_spelen = JSON.parse_string(FileAccess.get_file_as_string(VERHAAL))["spelen"]
+		for id: String in _spelen.keys(): if _spelen[id]["vorm"] != "slee": _spelen.erase(id)      # ook de mutsen staan in dit verhaal
 	return _spelen
 
 func in_van(id: String) -> Dictionary: return spelen()[id]["in"].duplicate(true)
@@ -248,8 +250,8 @@ func test_tikvlakken_zijn_groot_genoeg() -> void:
 
 ## Met het echte verhaal erbij weet de slee welk jaargetijde en welk licht het waar is, en of het maatje op het bakblik zit.
 func test_in_het_verhaal() -> void:
-	for q: Array in [[[], "grijs", {"bakkerij": "binnensneeuw", "holleboom": "herfst", "sneeuwtop": "winter"}, 9.0],
-			[["sneeuw_buiten", "sleep_klaar", "slot_klaar", "blik_geleend"], "winter", {"bakkerij": "winter", "holleboom": "winter"}, -39.0]]:
+	for q: Array in [[[], "grijs", {"bakkerij_winter": "binnensneeuw", "holleboom": "herfst", "sneeuwtop": "winter"}, 9.0],
+			[["sneeuw_buiten", "sleep_klaar", "slot_klaar", "blik_geleend"], "winter", {"bakkerij_winter": "winter", "holleboom": "winter"}, -39.0]]:
 		h = await hoofd()
 		Staat.verhaal = {"aflevering": "aflevering3", "speler": "poes", "zaad": 1}
 		var v := (load("res://kern/verhaal.gd") as GDScript).new() as Node

@@ -140,22 +140,27 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 |---|---|---|
 | `gemeen` | `knop/<naam>` (24 x 24): boekje kaart tas huis oor microfoon hand oog weg sluit hint verder meer nogeens klaar groot lied sporen doelen lintjes geluid stil nieuw slot; `klein/<naam>` (16 x 16): oor hand laadt#0..3 vink open noot slot ster | `tas/knoppen.gd` |
 | `gemeen` | `molentje#0..3`, `kop/komma#0..3`, `vraagteken`, `bewijs/<spoor>_<dader>`, `einde/vlieger`, `strik/0..5`, `lint` | `tas/verhaal.gd` |
-| `kaart` | `dal` (het blad, 270 x 465), `wolk/0..2`, `wolk/weg#0..2`, `hier#0..1`, `gloed`, `plek/<id>` (46 x 46); in `plekken` per id het midden, het tikvlak, het wolkje en `procent` voor `wereld.kaart` | `onderdelen/kaart.gd`, `tas/plekjes.gd` |
+| `kaart` | `dal` (het blad, 270 x 465), `wolk/0..2`, `wolk/weg#0..2`, `hier#0..1`, `gloed`, `plek/<id>` (46 x 46); in `plekken` per id het midden, het tikvlak en het wolkje | `onderdelen/kaart.gd`, `tas/plekjes.gd` |
+| `kaart_afl<nr>` | hetzelfde voor een verhaal met eigen plekken; op `dal` staat dan geen plek, `_<jaar>` is een ander jaargetijde en `.blad` waar blad zit | `onderdelen/kaarten.gd` |
 | `boekje` | `blad` (270 x 465), `tab/<naam>#0` dicht en `#1` open, `foto`, `foto_leeg`, `strik_leeg`, `streepjes`, `kopje/<naam>`; in `vlak` waar alles komt | `onderdelen/boekje.gd` |
 | `leven` | klein leven en weer: beestjes als `mus/pik/0` (0 = rechts, 3 = links), dingen als `hoed#0`, `plas#0..2`, `regenboog`, witte `spoor/<soort>/<r>`; regels in `spel/leven/LEESMIJ.md`. `leven_grond.json` (`bak.sh leven_grond`, een minuut): per plek waarop je kijkt en hoe ver de lucht loopt | `onderdelen/leven.gd`, `kern/klein/leven.gd`, `kern/klein/leven_plat.gd`, `onderdelen/leven_grond.gd` |
 | `leesding` | `<soort>#<n>`, n = 1, 2 of 3 regels, 252 breed; in `vlak` het lichte stuk voor de tekst. Soorten: bord brief koek steen vlag lied korf hoorn rijm4 pot brief_nat steenrij donker rug zak maan. `rijm4` is voor een rijm van vier regels (tekstvlak 126, 194 of 262 hoog); op `donker` zijn de letters licht; bij `steenrij` staat in `stenen` waar elk woord komt en ligt `steen_licht#0..2` over een gelezen woord. `woordsteen#0..4` een losse steen achter het laatste woord, `woordijs#0..4` ijs eroverheen | `onderdelen/leesding.gd`, `leesding5/`, `leesding6/` |
 | `plakboek`, `plakboek_beestjes`, `plakboek_platen` | het tabje "Mijn jaar": vijf smalle tabjes, fotolijst, vakjes, losse letters, per plek een beestje in potlood en in kleur, en de vaste foto per aflevering | `onderdelen/plakboek.gd`, `plakboek_platen.gd` |
 | `kijkrond` | wat je door de kijker van Tuur ziet, 96 x 96 rond: `sterren sok pan oma zon_wacht zon_klopt zon_binnen`, `rand`, `klein/*`; onder `sterrenbeeld` de stippen en lijnen op 48 x 40 | `onderdelen/kijkrond.gd` |
 | `kikkers` | het kikkerkoor in alle standen (`boem/zit#0`, `@r` = naar rechts) en de bloempot met de helm | `onderdelen/kikkers.gd` |
-| `dek` | `dal_dek.json` (`bak.sh dek`, vier minuten; `DEK="markt molen" KUNST_HIER=ja bak.sh dek` = alleen die): per plek en jaargetijde precies waar hemel is, ook onder een slinger of tussen takken; voor het wolkendek bij grijs weer, regen en sneeuw (`Weer.dek`) | `onderdelen/dek.gd` |
+| `dek` | `dal_dek.json` (`DEK="markt molen" KUNST_HIER=ja bak.sh dek` = alleen die, en zo hoort het: alles in een keer duurt vijf minuten en rekent `boomhut` en `bosrand` verkeerd uit): per plek en jaargetijde precies waar hemel is, ook onder een slinger of tussen takken; voor het wolkendek bij grijs weer, regen en sneeuw (`Weer.dek`) | `onderdelen/dek.gd` |
 | `lijn`, `slee`, `slaap`, `koor`, `stenen` | het beeld van de speelvormen van aflevering 2 tot 6; van wie de speelvorm bouwt | `onderdelen/<naam>.gd` met de map `<naam>/` |
 | `dal`, `dal3` .. `dal6` en `afl2` .. `afl6` | wat er per aflevering op de plekken bij komt: zie onder | `erbij*.sh` |
 
 - **Kaart:** teken `dal`, dan per plek waar het kind nog niet was `wolk` op (x, y), dan de speld `hier#0` op `top`. Tikken gaat op `vlak`:
   die overlappen nergens. Zet je een plek te dicht op een ander, dan geeft `bak.sh kaart` een fout.
-- **Een nieuwe plek op de kaart:** een functie in `tas/plekjes.gd`, een regel in `PLEKKEN` en in `WEGEN`, en `procent` naar de JSON van de aflevering.
-- **Een aflevering met eigen plekken** heeft een eigen kaart met alleen die plekken en haar eigen wegen: `onderdelen/kaart_afl2.gd` (`bak.sh kaart_afl2 && gereedschap/spel/kaartblad.py kaart_afl2`), en in haar
-  `wereld` staat `"kaart": "kaart_afl2"`. Elk plaatje is daar los (`los`), zodat een plek ook van de kaart kan verdwijnen. Zet `beeld/kaart_afl2.*` in het pakket van die aflevering.
+- **Een nieuwe plek op de gewone kaart:** een functie in `tas/plekjes.gd`, een regel in `PLEKKEN` en in `WEGEN`.
+- **Een verhaal met eigen plekken heeft zijn eigen kaart**, met alleen zijn plekken en wegen. Dat zijn gegevens in `onderdelen/kaarten.gd`; het spel pakt hem vanzelf zodra `beeld/kaart_afl<nr>.json` er is.
+  1. In `wereld` van het script staan `plekken`, `wegen`, `dicht` en eventueel `thuis` (`gereedschap/spel/SCHRIJVEN.md`, "De kaart"). Draai `schrijf.mjs`: het bakken leest `aflevering.json`.
+  2. Een plaatje van 46 x 46 per nieuwe plek: een functie in `tas/plekjes.gd` die heet als de plek. Een `thuis` die eerst dicht is heeft ook `<plek>_vol`.
+  3. In `KAARTEN`: `jaren`, en `plek` = {plek: [x, y]} in honderdsten van het blad; wat op de gewone kaart staat ligt al ergens. Loopt een weg niet recht: `via`. Verder `later`, `onder` en `blad`, uitleg bovenin.
+  4. `bak.sh kaarten && gereedschap/spel/kaartblad.py`, en `"beeld/kaart_afl<nr>*"` in het pakket van die aflevering (`spel/pakketten.json`). Elk plaatje is los, zodat een plek ook van de kaart kan verdwijnen.
+  Verandert er later een plek of een weg in het script, bak dan opnieuw: `test_kaart.gd` ziet het als je het vergeet.
 - **Een plek die maar in een jaargetijde bestaat** (`plekken/heg`, `loc`, `tent`, `markt_tafel`, `boomhut_lijn`, `haven_kade`): `plek.gd` zet dat jaargetijde zelf aan (`if Jaar.nu == "": Jaar.zet(...)`) en `jaargetijden.gd` zegt
   overal `gelijk`. Dan is de plaat zelf al herfst en komt er niets in `jaargetijden/herfst/`. Wel een bladmasker: `erbij.sh masker <plek>`; daarna `bak.sh dek` en `bak.sh leven_grond`.
 - **Staat iemand achter een tafel**, zet dan `"bij": {"gast": [x, z]}` in `gegevens()`: daar gaat het kind staan als het met hem praat (`markt_tafel`). Een ding met draden of takken krijgt met `dingen[-1]["vlak"]`
