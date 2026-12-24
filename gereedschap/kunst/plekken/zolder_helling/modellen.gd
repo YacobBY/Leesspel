@@ -3,6 +3,7 @@ extends RefCounted
 ## Eigen modellen van de zolder als glijbaan. `beeld` kiest het bewegingsplaatje. Wat er na het rijm (jaargetijde "winter") anders uitziet gaat door
 ## _twee(): dat geeft beide standen precies dezelfde rechthoek, zodat dingen.json voor allebei geldt.
 const Oud := preload("res://plekken/zolder/modellen.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Heuvel := preload("res://plekken/zolder_helling/heuvel.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
@@ -192,11 +193,13 @@ static func waslijn(_p := {}) -> Art.Plaat:
 			1:                                                         # een das
 				for j in 34: for a in range(-4, 5): _px(los, q[0] + a, y + j, rij[1] if j / 4 % 2 else WIT[0])
 				for a in range(-4, 5, 2): for j in 3: _px(los, q[0] + a, y + 34 + j, rij[2])
-			2:                                                         # een muts
+			2:                                                         # een bontmuts
 				_ov(los, q[0], y + 9, 9, 9, rij[2])
-				for a in range(-9, 10): for j in 4: _px(los, q[0] + a, y + 12 + j, Palet.HERFST[1] if (a + 9) % 3 else Palet.HERFST[2])
+				for a in range(-9, 10): for j in 4: _px(los, q[0] + a, y + 12 + j, Bontmuts.BONT[1] if (a + 9) % 3 else Bontmuts.BONT[2])
 				for a in range(-9, 10): for j in 4: _px(los, q[0] + a, y + 16 + j, Color(0, 0, 0, 0))
-				_ov(los, q[0], y + 1, 3, 3, Palet.HERFST[1])
+				for a in [-8, 8]:                                  # de oorflappen, met een kwastje
+					_ov(los, q[0] + a, y + 18, 3, 6, Bontmuts.BONT[1])
+					for j in 5: _px(los, q[0] + a, y + 24 + j, rij[2])
 			4:                                                         # een sok
 				for j in 13: for a in range(-3, 4): _px(los, q[0] + a, y + j, rij[1] if j % 5 < 3 else WIT[0])
 				_ov(los, q[0] + 3, y + 13, 6, 3.4, rij[2])

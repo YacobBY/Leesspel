@@ -13,6 +13,8 @@ extends RefCounted
 ## _achter(d) = we zien hem van achteren. _past() = hoeveel van iets dat hangt er past zonder over de grond te slepen.
 ## Groepen: alles met dezelfde `g` vloeit in elkaar; tussen groepen komt een lijntje.
 
+const Bontmuts := preload("res://kern/bontmuts.gd")
+
 static func bouw(d, stuk: String, k: Array, m: Dictionary) -> void:
 	match stuk:
 		"halsdoek": d.halsdoek(k)
@@ -27,7 +29,7 @@ static func bouw(d, stuk: String, k: Array, m: Dictionary) -> void:
 static func _doe(d, stuk: String, k: Array, m: Dictionary) -> void:
 	match stuk:
 		"strohoed": _strohoed(d, k)
-		"wolmuts": _wolmuts(d, k)
+		"wolmuts": _wolmuts(d, k, m)
 		"slaapmuts": _slaapmuts(d, k)
 		"piraat": _piraat(d, k)
 		"toverhoed": _toverhoed(d, k)
@@ -94,20 +96,26 @@ static func _strohoed(d, k: Array) -> void:
 	d._bus(Vector3(0, 2.4, 0), 2.3, 4.6, 3.9, k[0], "bol", 1.3)
 	d._kleur(Vector3(0, 1.1, 0), Vector3(9, 0.85, 9), k[1], "bol")
 
-static func _wolmuts(d, k: Array) -> void:
-	d._bol(Vector3(-0.2, 1.8, 0), Vector3(4.9, 4.2, 4.9), k[0], "muts")
-	d._bus(Vector3(0, 0.1, 0), 1.25, 5.3, 5.1, k[1], "boord", 1.1)
-	d._bol(Vector3(-0.5, 6.6, 0), Vector3(2.0, 1.9, 2.0), k[2], "bol")
-	d._kleur(Vector3(0, 3.5, 0), Vector3(9, 0.6, 9), k[1], "muts")
+## De bontmuts (kern/bontmuts.gd): muts met flappen. k: kap, ring, bont, donker randje.
+static func _wolmuts(d, k: Array, m: Dictionary) -> void:
+	d._T = d._T * d._stelsel(Vector3(-0.2, 0.4, 0), -0.04)
+	Bontmuts.op(d, {"kl": k[0], "ring": k[1], "r": [5.1, 8.4, 5.4], "flap": [1.2, 6.5 if (m["hr"] as Vector3).z < 6.6 else 8.0, 7.4, 3.3], "wijd": 10.0, "klep": 2.3, "koord": 1.4, "dik": 1.7})
 
+## Een slaapmuts met een ster aan de punt. k: twee kleuren banen, ster.
 static func _slaapmuts(d, k: Array) -> void:
-	d._bus(Vector3(0, 0.1, 0), 1.1, 5.2, 5.0, k[2], "boord", 1.0)
-	var l := [Vector3(0, 1.4, 0), Vector3(-0.8, 5.0, 1.0), Vector3(-3.0, 7.0, 4.0), Vector3(-4.6, 4.8, 7.4), Vector3(-4.6, 1.6, 8.6)]
-	var r := [4.5, 3.5, 2.3, 1.4, 0.8]
-	for i in 4:
+	d._bus(Vector3(0, 0.3, 0), 0.6, 4.9, 4.7, k[1], "muts", 0.6)
+	var l := [Vector3(0, 1.0, 0), Vector3(-0.8, 5.0, 1.0), Vector3(-3.0, 7.0, 4.0), Vector3(-4.6, 4.8, 7.4)]
+	var r := [4.6, 3.5, 2.3, 1.3]
+	for i in 3:
 		for j in 2: d._staf(l[i].lerp(l[i + 1], j * 0.5), l[i].lerp(l[i + 1], j * 0.5 + 0.5), lerpf(r[i], r[i + 1], j * 0.5), lerpf(r[i], r[i + 1], j * 0.5 + 0.5), k[(i * 2 + j) % 2], "muts", 0.5)
-	d._bol(l[4] + Vector3(0, -0.2, 0), Vector3(1.3, 1.1, 1.3), k[3], "kwast")          # een kwast: een knoop met draden eronder
-	d._staf(l[4] + Vector3(0, -0.8, 0), l[4] + Vector3(0, -3.6, 0), 0.9, 2.0, k[3], "kwast")
+	_puntster(d, k[2])
+
+## De ster aan de punt van een slaapmuts, plat naar de kijker toe.
+static func _puntster(d, kl: Color) -> void:
+	var u := Vector3(1, 0, -1).normalized()
+	for i in 5:
+		var a := TAU * i / 5.0
+		d._staf(Vector3(-4.8, 2.0, 8.2), Vector3(-4.8, 2.0, 8.2) + u * sin(a) * 2.3 + Vector3.UP * cos(a) * 2.5, 1.2, 0.5, kl, "ster", 0.2)
 
 ## Een hoed met de rand voor en achter omhoog, en een witte graat erop in plaats van een schedel.
 static func _piraat(d, k: Array) -> void:
@@ -663,10 +671,7 @@ static func _muts_ster(d, k: Array) -> void:
 	var r := [4.6, 3.6, 2.4, 1.3]
 	for i in 3: d._staf(l[i], l[i + 1], r[i], r[i + 1], k[0], "muts", 1.0)
 	for q in [Vector3(3.6, 3.4, 1.2), Vector3(1.2, 4.6, 3.4), Vector3(1.8, 6.4, -1.2), Vector3(-1.6, 8.0, 3.6), Vector3(-3.6, 5.0, -1.0)]: d._kleur(q, Vector3.ONE * 0.9, k[2], "muts")
-	var u := Vector3(1, 0, -1).normalized()                       # plat naar de kijker toe
-	for i in 5:
-		var a := TAU * i / 5.0
-		d._staf(Vector3(-4.8, 2.0, 8.2), Vector3(-4.8, 2.0, 8.2) + u * sin(a) * 2.3 + Vector3.UP * cos(a) * 2.5, 1.2, 0.5, k[2], "ster", 0.2)
+	_puntster(d, k[2])
 
 ## Door Komma gevouwen: een band wit papier met scherpe punten, en daarop met potlood twee strepen en in elke punt een rondje.
 static func _kroon_papier(d, k: Array) -> void:

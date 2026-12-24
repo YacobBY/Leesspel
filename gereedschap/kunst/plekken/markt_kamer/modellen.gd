@@ -3,6 +3,7 @@ extends RefCounted
 ## De huiskamer op de markt. Alles met een voorkant kijkt naar +z (linksonder); met "om": true naar +x (rechtsonder).
 ## In de winter (Jaar.nu) is dezelfde plek de sneeuwkamer: sneeuw op de bank, het kleed van ijs, lege deuren.
 const O := preload("res://plekken/markt_kamer/oud.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -522,7 +523,7 @@ static func boekenput(p := {}):
 			Vorm.tak(v, Vector3(4, 15, 11), Vector3(3, 24, 15), 0.9, Palet.LILA[3])
 	return v
 
-## De gouden haan, getekend: hij zit op zijn stang en heeft een blauwe slaapmuts op. 0 hij slaapt, 1 een oog op een kier, 2 wakker, 3 er valt een
+## De gouden haan, getekend: hij zit op zijn stang en heeft een blauwe bontmuts op. 0 hij slaapt, 1 een oog op een kier, 2 wakker, 3 er valt een
 ## roze lampenkap, 4 en 5 de kap zit over zijn kop en wiebelt. Hij kijkt naar links voor, naar het plein.
 static func haan(p := {}) -> Art.Plaat:
 	var k: int = p.get("beeld", 0)
@@ -549,14 +550,16 @@ static func haan(p := {}) -> Art.Plaat:
 	for x in range(6, 52): for y in 3: O.stip(img, x, 66 + y - (x - 28) / 9, [g[2], g[3], g[4]][y])        # de stang en zijn poten
 	for x in [25, 31]: for y in 4: for a in 2: O.stip(img, x + a, 63 + y, Palet.HERFST[3])
 	for y in 6: for a in 3: O.stip(img, 28 + a, 68 + y, g[3 if a else 2])
-	# de muts: een gele rand, een blauwe punt met sterretjes die naar achteren valt, en een gele kwast
+	# de bontmuts: een blauwe kap met sterretjes, een klep van bont, en de oorflap aan onze kant met een kwastje
 	var bl: Array = [Palet.BLAUW[1], Palet.BLAUW[2], Palet.BLAUW[3]]
-	for j in 16:
-		var t := j / 15.0
-		O.bol(img, 18.5 + t * 14.0 + t * t * 3.0, 27.0 - sin(t * 2.5) * 6.0 + t * t * 13.0, 7.2 - t * 5.0, 5.6 - t * 3.2, bl)
-	for q in [[17, 23], [23, 25], [27, 22], [20, 19]]: for a in 2: for c in 2: O.stip(img, q[0] + a, q[1] + c, g[1])
-	O.bol(img, 36, 37, 3.0, 3.0, [g[1], g[2], g[3]])
-	for x in range(-8, 9): for y in 4: if absi(x) < 8 or y in [1, 2]: O.stip(img, 18 + x, 28 + y + absi(x) / 5 - x / 6, g[1] if y < 3 else g[2])
+	var bo: Array = [Bontmuts.BONT[1], Bontmuts.BONT[1], Bontmuts.BONT[2]]
+	O.bol(img, 19, 25.5, 8.8, 7.4, bl)
+	for q in [[15, 22], [20, 20], [23, 24]]: for a in 2: for c in 2: O.stip(img, q[0] + a, q[1] + c, g[1])
+	for y in 4: O.stip(img, 25, 47 + y, bl[2])
+	O.bol(img, 25.4, 51.5, 2.0, 2.4, bl)
+	O.bol(img, 25.4, 40, 4.4, 8.0, [Bontmuts.BONT[3], Bontmuts.BONT[3], Bontmuts.BONT[3]])
+	O.bol(img, 25.4, 39.6, 3.5, 7.2, bo)
+	for j in 6: O.bol(img, 11.0 + j * 3.2, 30.4 - absf(j - 2.5) * 0.2, 2.6, 3.0, bo)
 	img = O.omlijn(img, HOUT[5])
 	if k >= 3:
 		var kap := O.leeg_beeld(60, 74)
@@ -780,16 +783,14 @@ static func tentvlag(p := {}) -> Art.Plaat:
 		["gggg....", "gggggg..", "GGgggggg", "gGGG....", "GGG.....", "G......."], ["ggg.....", "ggggg...", "gGggggg.", "gGGgggg.", "GGGG....", "G......."]][k]
 	return Teken.vel(rijen, {"g": Palet.GEEL[2], "G": Palet.GEEL[3]}, 25, 10 - 62)
 
-## Het tentje waar het altijd sneeuwt: een wolkje erboven, sneeuw op het doek. Voor als Vries hier woont. muts: zijn gele muts ligt al in de opening.
+## Het tentje waar het altijd sneeuwt: een wolkje erboven, sneeuw op het doek. Voor als Vries hier woont. muts: zijn gele bontmuts ligt al in de opening.
 static func sneeuwtent(p := {}) -> Art.Plaat:
 	var v := tent({"beeld": 2})
 	if not winter(): _tentsneeuw(v, 19)
 	O.bult(v, 13, 0, 5, 6, 6, 3, 4)
 	O.bult(v, 2, 0, 15, 8, 4, 3, 6)
 	if p.get("muts", false):
-		Vorm.cil(v, 14, 2, 0, 3.4, 2, Palet.HERFST[3])
-		Vorm.ell(v, 14, 4, 0, 3.0, 3.4, 3.0, Palet.GEEL[3], {"ymin": 4})
-		Vorm.ell(v, 14, 8, 0, 1.4, 1.4, 1.4, Palet.HERFST[2])
+		Bontmuts.zet(v, 16, 6, 2, 0.25, [Palet.GEEL[2], Palet.GEEL[3]], {"lang": 0.5})
 	return O.samen([[Art.bak(v), 0, 0], [O.sneeuwwolk({"beeld": p.get("beeld", 0), "b": 44, "val": 46}), 0, -86]])
 
 # ------------------------------------------------------------------ de rode draad

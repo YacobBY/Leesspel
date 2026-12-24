@@ -7,6 +7,7 @@ extends RefCounted
 ##   kas tent pompoen   wat er achter elk bed staat; `_aan` = de lampjes branden
 const Art := preload("res://kern/art.gd")
 const Palet := preload("res://kern/palet.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const Penseel := preload("res://tas/penseel.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Jaar := preload("res://kern/jaargetijde.gd")
@@ -97,16 +98,15 @@ static func _gezicht(t: Penseel, g: String) -> void:
 			t.stip([[11, 15], [12, 15], [13, 15], [14, 15], [11, 16], [14, 16], [12, 17], [13, 17]], MOND)
 			t.stip([[12, 16], [13, 16]], Color("#EF937F"))
 
-## Een muts van Wolle: elke kleur zijn eigen breisel. Het voetpunt is het midden van de rand.
+## Een bontmuts van Wolle: elke kleur zijn eigen breisel. Het voetpunt is het midden van de rand.
 static func _muts(k: int, stand: int) -> Art.Plaat:
-	var t := Penseel.new(28, 24)
+	var t := Penseel.new(28, 28)
 	var a: Array = WOL[k][0]
 	var c: Array = WOL[k][1]
 	var d: float = [0.0, -4.0, 4.0][stand]
-	var top := Vector2(14 + d * 1.1, 5.5 if stand == 0 else 7.0)
 	match k:
-		0, 3: t.vh([[6, 17], [6.5, 12], [10 + d * 0.6, 7], [14 + d, 5], [18 + d * 0.6, 7], [21.5, 12], [22, 17]], a, {"toon": 2})
-		1: t.vh([[6, 17], [7, 12], [top.x - 1.5, top.y - 2], [top.x + 1.5, top.y - 2], [21, 12], [22, 17]], a, {"toon": 2})      # een punt
+		0, 3: t.vh([[6, 17], [6.5, 12], [9 + d * 0.5, 7], [14 + d * 0.8, 5.4], [19 + d * 0.5, 7], [21.5, 12], [22, 17]], a, {"toon": 2})
+		1: t.vh([[6, 17], [6, 10], [9 + d * 0.5, 5], [14 + d * 0.8, 3], [19 + d * 0.5, 5], [22, 10], [22, 17]], a, {"toon": 2})      # een hoge kap
 		2: t.vh([[6, 17], [6, 9], [9 + d * 0.5, 7], [13.5 + d * 0.4, 9], [14.5 + d * 0.4, 9], [19 + d * 0.5, 7], [22, 9], [22, 17]], a, {"toon": 2})      # twee bulten
 		4: t.vh([[6, 17], [7, 11], [11 + d * 0.5, 6], [17 + d * 0.5, 6], [21, 11], [22, 17]], a, {"toon": 2})
 	# breisel
@@ -118,11 +118,13 @@ static func _muts(k: int, stand: int) -> Art.Plaat:
 			2: return c[1] if (x + band * 2) % 7 == 0 and band > 3 else was
 			3: return c[3] if band in [5, 6, 7] and absi((x % 6) - 3) == absi(band - 6) + 1 else was
 		return c[2] if (x / 2 + band / 2) % 3 == 0 and band > 3 else was)
-	t.bk(5, 14, 23, 18.4, c if k != 2 else a, {"rond": 2, "toon": 1 if k != 2 else 3})
-	for x in range(6, 23, 2): t.stip([[x, 16]], (c if k != 2 else a)[2 if k != 2 else 4])
-	if k == 2:
-		for s: Array in [[7.5 + d * 0.4, 6.5], [20.5 + d * 0.4, 6.5]]: t.ov(s[0], s[1], 2.6, 2.6, c, {"toon": 1, "bol": true})
-	else: t.ov(top.x, top.y - 1.5, 3.6 if k in [0, 3] else 2.8, 3.4 if k in [0, 3] else 2.8, c, {"toon": 1, "bol": true})
+	var bont := [Color("#E2AB55"), Bontmuts.BONT, Color("#B98347"), Palet.GEEL[5], Bontmuts.BONT_D]
+	for s: float in [-1.0, 1.0]:                                          # twee flappen met een kwastje
+		t.ov(14 + s * 9.8, 25.6, 1.6, 1.8, c, {"toon": 2})
+		t.ov(14 + s * 9.2, 19.0, 3.7, 5.0, bont, {"toon": 1})
+		t.stip([[int(13 + s * 9.2), 21], [int(14 + s * 9.2), 22], [int(15 + s * 9.2), 21]], bont[3])
+	t.bk(5, 13.6, 23, 18.4, bont, {"rond": 2, "toon": 1})
+	for x in range(6, 23, 3): t.stip([[x, 15 + x % 2], [x + 1, 16 + x % 2]], bont[3])
 	return Art.Plaat.new(t.klaar(), -14, -17)
 
 ## Een lapjesdoek, 200 x 84: de lapjes lopen kriskras en verraden niets. De onderste 5 rijen zijn de franje.
@@ -180,8 +182,8 @@ static func _mand(vol: bool) -> Art.Plaat:
 	var t := Penseel.new(48, 46)
 	if vol:
 		for q: Array in [[14, 22, 0, -14], [34, 22, 3, 16], [24, 17, 1, 0], [19, 26, 4, -8], [30, 26, 2, 8]]:
-			var m := _muts(q[2], 0).img
-			t.plak(m, q[0] - 14, q[1] - 10)
+			var m := _muts(q[2], 0).img.get_region(Rect2i(4, 0, 20, 18))      # de flappen hangen erin
+			t.plak(m, q[0] - 10, q[1] - 10)
 	t.vh([[5, 24], [43, 24], [39, 43], [9, 43]], Palet.HOUT, {"toon": 3})
 	t.verf(Rect2i(0, 24, 48, 20), func(x: int, y: int, was: Color) -> Color:
 		return Palet.HOUT[2 if ((x / 4) + (y / 3)) % 2 else 4] if y > 26 and y < 42 and x > 7 and x < 40 else was)

@@ -3,6 +3,7 @@ extends RefCounted
 ## De kostuums op het portret. Zelfde stukken en kleuren als in gasten_kostuum.gd, hier van voren en groot getekend.
 ## Laag: "lijf" (trui, jas), "hals" (sjaal, onder de kin), "achter" (achter de kop), "hoed", "voor" (bril).
 const Kostuum := preload("res://kern/gasten_kostuum.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 
 const LAAG := {
@@ -270,16 +271,9 @@ static func _slaapmuts(d, o: Dictionary, y0: float, w: float) -> void:
 	d.bol(44, y0 + 0.5, w + 0.5, 4.6, kl.lightened(0.38), {"e": 3.0, "val": 3, "rand": 0.25})
 	_ster(d, 44 + w + 12, y0 + 6, st, 6.0, true)
 
+## De bontmuts: kl = de kap, boord = de ring erop.
 static func _wolmuts(d, o: Dictionary, y0: float, w: float) -> void:
-	var kl: Color = o["kl"]
-	var bol: Color = o.get("bol", o["boord"])
-	d.bol(44, y0 - 22, 6.5, 6, bol, {"rand": 0.25})
-	for q in [[41, -24], [46, -22], [43, -20]]: d.px(q[0], int(y0 + q[1] + d.dy), bol.darkened(0.16))
-	d.bol(44, y0 - 3, w * 0.98, 16, kl, {"e": 2.3, "ytot": y0 + 1})
-	for i in 5: d.boog(44 + (i - 2) * w * 0.36, y0 - 9 + absf(i - 2) * 2.0, 2.5, -2.0, kl.darkened(0.16))
-	for i in 4: d.boog(44 + (i - 1.5) * w * 0.36, y0 - 14 + absf(i - 1.5) * 2.0, 2.5, -2.0, kl.darkened(0.16))
-	d.bol(44, y0 + 0.5, w + 1, 4.8, o["boord"], {"e": 3.4, "val": 3, "rand": 0.25})
-	for i in 9: d.lijn(44 + (i - 4) * w * 0.22, y0 - 2.5, 44 + (i - 4) * w * 0.22, y0 + 3.5, (o["boord"] as Color).darkened(0.16))
+	Bontmuts.portret(d, {"kl": o["kl"], "ring": o["boord"], "y": y0 + 3.0, "w": w, "hoog": 28.0, "lang": 32.0, "uit": 6.5, "flap": 5.6})
 
 ## Een hoedje van krantenpapier; de letters zijn streepjes.
 static func _papierhoed(d, y0: float, w: float) -> void:

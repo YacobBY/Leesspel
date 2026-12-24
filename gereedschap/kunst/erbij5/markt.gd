@@ -3,6 +3,7 @@ extends RefCounted
 ## De markt na aflevering 5: van je sneeuwdier bleef de hoed over, met iets eronder dat groeit. Het verhaal zelf speelt op de plek `markt_papier`; de andere modellen hieronder (de dikke bus, het hoopje met
 ## een brief, de put met acht brieven, het antwoord) horen bij die plek.
 const M := preload("res://erbij5/_modellen.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Twee := preload("res://erbij/_modellen.gd")
 const Markt := preload("res://plekken/markt/modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
@@ -22,7 +23,7 @@ static func tabel() -> Dictionary:
 static func bouw(e) -> void:
 	# --- van je sneeuwdier
 	var q: Vector2 = e.v(252, 271)
-	e.ding("dierhoed", ["muts", "hoog", "pan"].map(func(s): return ["dierhoed_" + s, "dierhoed", {"soort": s}]), q.x, q.y, {"atlas": "dal5", "vul": "dierhoed_{dier.3#}"})
+	e.ding("dierhoed", ["muts", "hoog", "pan"].map(func(s): return ["dierhoed_" + s, "dierhoed", {"soort": s}]), q.x, q.y, {"atlas": "dal5", "vul": "dierhoed_{dier.3#}", "blok": [102, 51, 109, 58]})      # alleen het potje: over de flappen struikel je niet
 	q = e.v(236, 280)
 	e.ding("uit_buik", ["zaadje", "zaadje#1", "bel", "bel#1", "koek", "koek#1"].map(func(s): return ["uit_" + s, "uit_buik", {"soort": s.get_slice("#", 0), "beeld": 1 if "#" in s else 0}]), q.x, q.y, {"atlas": "dal5", "vul": "uit_{buik#}", "d": 2, "schaduw": ["plat", {"r": 4}], "vlak": [219, 252, 34, 34]})
 
@@ -113,10 +114,7 @@ static func dierhoed(p := {}) -> Array:
 	Vorm.tak(v, Vector3(0, 8, 0), Vector3(3, 12, -2), 0.0, Palet.HOUT[4])
 	match p.get("soort", "muts"):
 		"muts":
-			Vorm.cil(v, 0, K - 2, 0, 5.6, 3, Palet.GEEL[3])
-			for y in 7: Vorm.cil(v, 0, K + 1 + y, 0, 5.0 - y * y * 0.075, 1, [Palet.LILA[4], Palet.LILA[3]][y / 2 % 2])
-			for q in v: if q["y"] in range(K - 2, K + 1) and Vector2(q["x"], q["z"]).length() > 2 and posmod(q["x"] - q["z"], 3) == 0: q["k"] = Palet.GEEL[4]
-			Vorm.ell(v, 0, K + 9.4, 0, 2.4, 2.2, 2.4, Palet.GEEL[1])
+			Bontmuts.zet(v, 0, K - 1, 0, 0.36, [Palet.LILA[4], Palet.LILA[5]], {"lang": 0.7})
 		"hoog":
 			Vorm.cil(v, 0, K - 1, 0, 7.0, 1, Palet.GROT[3])
 			var n := v.size()

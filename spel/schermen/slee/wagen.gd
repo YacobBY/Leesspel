@@ -263,7 +263,7 @@ static func _schuin(doek: CanvasItem, q: Platen.Plaat, waar: Vector2, dy: Callab
 			Rect2(r.position.x + x, r.position.y, b, r.size.y), kleur)
 		x += b
 
-## Het losse eind van de sjaal: een staart van blokjes die achter de slee aan golft.
+## Het losse eind van de sjaal van de den, paars met lila: een staart van blokjes die achter de slee aan golft.
 func _teken_das(doek: CanvasItem, van: Vector2, licht: Color) -> void:
 	var n := mini(26, int(das * 40.0))
 	for laag in 2:
@@ -271,11 +271,11 @@ func _teken_das(doek: CanvasItem, van: Vector2, licht: Color) -> void:
 			var u := i / 26.0
 			var q := van + Vector2(-3.4 * i, -1.5 * i + sin(_t * 9.0 - i * 0.42) * (2.0 + 7.0 * u) - speler.y * u * 0.4)
 			q = q.round()
-			var rood := (i / 3) % 2 == 0
-			if laag == 0: doek.draw_rect(Rect2(q - Vector2(3, 5), Vector2(6, 10)), Color("964650") * licht)
+			var paars := (i / 3) % 2 == 0
+			if laag == 0: doek.draw_rect(Rect2(q - Vector2(3, 5), Vector2(6, 10)), Color("66588c") * licht)
 			else:
-				doek.draw_rect(Rect2(q - Vector2(2, 4), Vector2(4, 8)), (Color("de6f62") if rood else Color("fffdf6")) * licht)
-				doek.draw_rect(Rect2(q + Vector2(-2, 2), Vector2(4, 2)), (Color("be5555") if rood else Color("e4dcd4")) * licht)
+				doek.draw_rect(Rect2(q - Vector2(2, 4), Vector2(4, 8)), (Color("806eab") if paars else Color("dacbf0")) * licht)
+				doek.draw_rect(Rect2(q + Vector2(-2, 2), Vector2(4, 2)), (Color("66588c") if paars else Color("beaadf")) * licht)
 
 # ------------------------------------------------------------------ de lange slee
 

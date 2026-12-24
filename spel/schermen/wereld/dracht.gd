@@ -12,19 +12,16 @@ const KLEIN: Array[String] = ["gans", "vogel", "uil", "schildpad", "muis", "egel
 const RECHTOP: Array[String] = ["gans", "kangoeroe", "beer", "wasbeer", "leeuw", "uil", "vogel", "mol", "das"]      ## een kleed hangt om hun schouders, niet over hun rug
 ## stuk -> [punt, hoe ver daarvandaan als hij naar rechts kijkt, laag]. Laag onder nul: achter zijn lijf als je hem op de rug ziet.
 const HOORT := {
-	"slaapmuts": ["kop", Vector2(0, 8), 2], "tulp": ["kop", Vector2(0, -7), 1], "mus": ["kop", Vector2(-1, -8), 3], "broek": ["kop", Vector2(-1, 5), 3],
+	"slaapmuts": ["kop", Vector2(0, 0), 2], "tulp": ["kop", Vector2(0, -7), 1], "mus": ["kop", Vector2(-1, -8), 3], "broek": ["kop", Vector2(-1, 5), 3],
 	"sneeuwmuts": ["kop", Vector2(-1, -4), 3], "kroon": ["kop", Vector2(0, -2), 3], "glas": ["bek", Vector2(0, -5), -4], "tak": ["bek", Vector2(3, 1), -4],
 	"pan_maan": ["lijf", Vector2(11, 3), -3], "steen": ["lijf", Vector2(8, 2), -3], "tandwiel": ["lijf", Vector2(9, -1), -3], "eend": ["lijf", Vector2(8, 2), -3],
 	"touw": ["lijf", Vector2(0, 5), 1], "kleed": ["lijf", Vector2(-3, -3), 1], "wol": ["lijf", Vector2(-4, -1), 1], "boter": ["lijf", Vector2(9, 5), 2],
 	"ballonnen": ["hand", Vector2(6, -16), 3], "pan": ["hand", Vector2(4, 12), -1], "boek": ["hand", Vector2(4, 12), -1], "brief": ["hand", Vector2(4, 12), -1],
 	"stoel": ["hand", Vector2(4, -9), -2],
 }
-## Een slaapmuts zit bij de een wat hoger of verder naar achteren dan bij de ander: zijn dichte ogen moeten te zien blijven. "<dier>/<houding>" gaat voor "<dier>".
-const MUTS := {
-	"gans": Vector2(-2, 2), "gans/zit": Vector2(-1, 1), "kangoeroe": Vector2(0, 5), "kangoeroe/zit": Vector2(5, 3), "kangoeroe/slaaptA": Vector2(-1, 5), "kangoeroe/slaaptB": Vector2(-1, 5),
-	"hond": Vector2(-1, 6), "vos": Vector2(-1, 5), "poes": Vector2(0, 7), "leeuw": Vector2(3, 6), "leeuw/slaaptA": Vector2(8, 4), "leeuw/slaaptB": Vector2(8, 4), "konijn": Vector2(5, 5), "hond/slaaptA": Vector2(2, 4), "hond/slaaptB": Vector2(2, 4), "vos/slaaptA": Vector2(3, 4), "vos/slaaptB": Vector2(3, 4), "wasbeer": Vector2(0, 6), "wasbeer/slaaptA": Vector2(14, 5), "wasbeer/slaaptB": Vector2(14, 5),
-	"wasbeer/slaapt": Vector2(14, 5), "schaap": Vector2(0, 6),
-}
+## De bontmuts van een slaper zit bij de een wat hoger of verder naar achteren dan bij de ander: zijn dichte ogen moeten te zien blijven, en de flappen hangen naast
+## zijn wangen. "<dier>/<houding>" gaat voor "<dier>".
+const MUTS := {"olifant": Vector2(2, -5), "wasbeer": Vector2(0, -3), "wasbeer/slaaptA": Vector2(0, -1), "wasbeer/slaaptB": Vector2(0, -1), "wasbeer/slaapt": Vector2(0, -1)}
 ## Het midden van het lijf in rust, naar rechts gekeken; en waar iets tussen de tanden zit.
 const LIJF := {"gans": Vector2(-3, -19), "kangoeroe": Vector2(-1, -20), "konijn": Vector2(-3, -14), "hond": Vector2(-3, -15), "vos": Vector2(-2, -15), "poes": Vector2(-3, -15), "mol": Vector2(0, -13),
 	"beer": Vector2(0, -20), "leeuw": Vector2(-2, -18), "wasbeer": Vector2(0, -16), "olifant": Vector2(-6, -20), "schaap": Vector2(-3, -16), "vogel": Vector2(0, -10)}

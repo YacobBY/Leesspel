@@ -3,6 +3,7 @@ extends RefCounted
 ## Eigen modellen van de bakkerij in de winter. Alles kent twee standen: er ligt sneeuw (na = false), of de sneeuw is weg en alles is nat (na = true).
 ## `twee()` bakt een model in beide standen en geeft de plaat van nu, in een rechthoek waar allebei in passen: zo klopt dingen.json voor beide.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
@@ -725,7 +726,7 @@ static func toonbank(p: Dictionary, na: bool) -> Art.Plaat:
 			stip(img, x, y, WIT[0] if rand else (Palet.BLAUW[1] if dx > 6 else (Palet.BLAUW[2] if dx > -8 else Palet.BLAUW[3])))
 	return samen([[Art.bak(v), 0, 0], [omlijn(Art.Plaat.new(img, -23, -38), Palet.BLAUW[5]), -12, -26]])
 
-## De taart onder zijn stolp, met een hoedje van rijp. beeld 0 rust, 1 ogen open, 2 wipt, 3 boos-blij, 4 en 5 het hoedje is een muts met een pompon.
+## De taart onder zijn stolp, met een hoedje van rijp. beeld 0 rust, 1 ogen open, 2 wipt, 3 boos-blij, 4 en 5 het hoedje is een bontmuts met oorflappen.
 static func taart(p: Dictionary, na: bool) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -745,8 +746,7 @@ static func taart(p: Dictionary, na: bool) -> Art.Plaat:
 	if k < 4 and not na:                                                   # rijp
 		for y in 3: Vorm.cil(v, 0, y0 + 6 + y, 0, 4.6 - y * 1.5, 1, S[0])
 	elif k >= 4:
-		for y in 4: Vorm.cil(v, 0, y0 + 6 + y, 0, 4.8 - y * 0.9, 1, Palet.GEEL[2] if y == 0 else (Palet.BLAUW[2] if y % 2 else Palet.BLAUW[3]))
-		Vorm.ell(v, 0, y0 + 11.0, 0, 1.9, 1.7, 1.9, Palet.GEEL[2])
+		Bontmuts.zet(v, 0, y0 + 6, 0, 0.25, [Palet.BLAUW[2], Palet.BLAUW[3]], {"lang": 0.45})
 	if k > 0:
 		for x: int in [1, 4]:
 			var z := 5 if x < 3 else 4

@@ -800,7 +800,7 @@ func _zet_muts() -> void:
 	_muts = Sprite2D.new()
 	_muts.centered = false
 	_muts.texture = q.tex
-	_muts.offset = Vector2(-q.maat().x * 0.5 - 2.0, -q.maat().y + 7.0)
+	_muts.offset = Vector2(-q.maat().x * 0.5, -10.0)              # de rand op zijn voorhoofd, de flappen hangen langs zijn wangen
 	_muts.scale = Vector2.ONE * (1.0 if _pop.lang() < 80.0 else 2.0)
 	_muts.material = _pop.materiaal()
 	_muts.set_meta("t", 0.0)

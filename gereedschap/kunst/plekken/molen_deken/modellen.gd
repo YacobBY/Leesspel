@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De molen die slaapt: een muts op zijn kap, de akkers als een deken om, zijn wieken er als twee armen overheen. En de molen de dag erna.
+## De molen die slaapt: een bontmuts met oorflappen op zijn kap, de akkers als een deken om, zijn wieken er als twee armen overheen. En de molen de dag erna.
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
@@ -9,6 +9,7 @@ const Art := preload("res://kern/art.gd")
 const Oud := preload("res://plekken/molen/modellen.gd")
 const Stof := preload("res://plekken/molen_deken/texturen.gd")
 const Erbij := preload("res://erbij/_modellen.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Vier := preload("res://erbij4/_modellen.gd")
 
 const OOG := Color("#4A3F47")
@@ -239,9 +240,9 @@ static func punt(_p := {}) -> Array:
 			for y in range(roundi(hoog) - (5 if absf(z) > 7.0 or x < -10 else 2), roundi(hoog) + 1): d[Vector3i(x, y, z)] = c
 	return _schil(d)
 
-# ------------------------------------------------------------------ de slaapmuts
+# ------------------------------------------------------------------ de bontmuts
 
-## Nachtblauw met gele sterren, een gele rand en een gele ster aan de punt, zoals de muts van de sterrenuil. Nooit rood met wit: dat is een kerstmuts.
+## Nachtblauw met gele sterren. De wintermuts is overal een bontmuts met oorflappen; een punt met een bol, of rood met wit, is een kerstmuts.
 const NACHT: Array = Palet.LUCHT["nacht"]
 
 static func _brei(x: int, y: int, z: int, _t: float) -> Color:
@@ -269,66 +270,28 @@ static func _punt_ster(v: Array, m: Vector3i, r: float, scheef := 0.0) -> void:
 			var q := Vector2(s, -h)
 			if not Geometry2D.is_point_in_polygon(q, PackedVector2Array(hoek)): continue
 			for d in 2:
-				v.append({"x": m.x + ceili(s / 2.0) + d, "y": m.y + h, "z": m.z - floori(s / 2.0) + d, "k": Palet.GEEL[2] if q.length() < r * 0.5 else Palet.GEEL[3]})
+				v.append({"x": m.x + ceili(s / 2.0) + d, "y": m.y + h, "z": m.z - floori(s / 2.0) + d, "k": Palet.GEEL[1] if q.length() < r * 0.5 else Palet.GEEL[2]})
 
-## 0 rust, 1 de punt gaat omhoog, 2 de pompon hangt voor zijn ogen, 3 net zo, een beetje verder.
-static func muts(p := {}) -> Array:
-	var k := int(p.get("beeld", 0))
-	var baan: Array = [
-		[[0, 79, 0], [0, 88, 1], [-2, 93, 7], [-4, 90, 14], [-6, 82, 19], [-7, 75, 21]],
-		[[0, 79, 0], [0, 89, 1], [-1, 97, 5], [-2, 100, 11], [-4, 97, 17], [-5, 92, 20]],
-		[[0, 79, 0], [1, 88, 1], [6, 92, 4], [12, 88, 7], [15, 78, 9], [15, 68, 9]],
-		[[0, 79, 0], [1, 88, 1], [6, 92, 4], [12, 88, 7], [15, 77, 9], [16, 64, 9]]][k]
-	var d := {}
-	var naast := {}                              # hoe diep een voxel in zijn bol zit: de diepste geeft de streep
-	var t := 0.0
-	for i in baan.size() - 1:
-		var a := Vector3(baan[i][0], baan[i][1], baan[i][2])
-		var b := Vector3(baan[i + 1][0], baan[i + 1][1], baan[i + 1][2])
-		var n := ceili(a.distance_to(b) / 1.3)
-		for s in n:
-			var q := a.lerp(b, float(s) / n)
-			t += 1.3
-			var f := (i + float(s) / n) / 5.0
-			var rx := lerpf(14.0, 3.0, pow(f, 0.62))
-			var rz := lerpf(11.4, 3.0, pow(f, 0.62))
-			var ry := lerpf(9.0, 3.0, pow(f, 0.6))
-			for x in range(floori(q.x - rx), ceili(q.x + rx) + 1):
-				for y in range(maxi(76, floori(q.y - ry)) if i < 2 else floori(q.y - ry), ceili(q.y + ry) + 1):
-					for z in range(floori(q.z - rz), ceili(q.z + rz) + 1):
-						var af := pow((x - q.x) / rx, 2) + pow((y - q.y) / ry, 2) + pow((z - q.z) / rz, 2)
-						if af > 1.0: continue
-						var w := Vector3i(x, y, z)
-						if af >= naast.get(w, 9.0): continue
-						naast[w] = af
-						d[w] = _brei(x, y, z, float(y - 79) * 0.9 if f < 0.30 and q.y < 92 and y < 90 else t + 3.0)
-	# de rand: dik en geribbeld
-	for y in range(73, 79):
-		for x in range(-17, 18):
-			for z in range(-15, 16):
-				var af := pow(absf(x + 0.5) / (15.2 if y in [73, 78] else 16.0), 2.4) + pow(absf(z) / (12.6 if y in [73, 78] else 13.4), 2.4)
-				if af > 1.0 or af < 0.62: continue
-				d[Vector3i(x, y, z)] = Palet.GEEL[4] if posmod(x - z, 3) == 0 else Palet.GEEL[3]
-	var v := _schil(d)
-	_sterren(v, 13, 5)
-	# de ster aan de punt
-	var e: Array = baan[-1]
-	_punt_ster(v, Vector3i(e[0] + 2, e[1] - 5, e[2] + 2), 9.5, 0.2)
+## De bontmuts van de molen (voorwerpen/bontmuts.gd): een ronde kap met sterren, een klep van bont met een gele ster, en twee oorflappen met een koord en een kwast.
+static func _bontmuts(o := {}) -> Array:
+	var groot: bool = o.get("m", 1.0) > 0.8
+	var m: float = o.get("m", 1.0)
+	o["kap"] = func(x: int, y: int, z: int) -> Color: return _brei(x, y, z, 0.0)
+	var v := Bontmuts.lijf(o)
+	_sterren(v, 13 if groot else 9, 5)
+	Bontmuts.kwasten(v, o.merged({"koord": [NACHT[4], NACHT[2]], "band": Palet.GEEL[3]}))
+	_punt_ster(v, Vector3i(roundi(14 * m), int(o["op"]) + roundi(16 * m), roundi(14 * m)), 8.0 if groot else 4.4)
 	return v
 
-## De muts de dag erna: nat, aan een knijper, recht omlaag. Het voetpunt is de knijper.
+## 0 rust, 1 de flappen waaien op, 2 de klep zakt voor zijn ogen, 3 net zo, een beetje verder.
+static func muts(p := {}) -> Array:
+	return _bontmuts([{"op": 74}, {"op": 79, "wijd": 0.8}, {"op": 64, "klep": 17.0, "wijd": 0.35}, {"op": 61, "klep": 17.0}][int(p.get("beeld", 0))])
+
+## De muts de dag erna: nat, aan twee knijpers, met de flappen omlaag. Het voetpunt is de knijper.
 static func muts_nat(_p := {}) -> Array:
-	var d := {}
-	for y in range(-20, 1):
-		var r := lerpf(6.4, 1.8, pow(-y / 20.0, 0.8))
-		for x in range(-7, 8):
-			for z in range(-7, 8):
-				if Vector2(x * 1.5, z).length() > r: continue
-				d[Vector3i(x, y, z)] = (Palet.GEEL[4] if posmod(z - x, 3) == 0 else Palet.GEEL[3]) if y > -4 else _brei(x, y, z, float(-y))
-	var v := _schil(d)
-	_sterren(v, 9, 5)
-	_punt_ster(v, Vector3i(1, -23, 1), 6.0)
-	for z in [-3, 3]: Vorm.bx(v, 1, 0, z, 1, 3, 1, HOUT[3])
+	const M := 0.4
+	var v := _bontmuts({"m": M, "op": -roundi(23 * M), "vol": true, "lang": 0.85})
+	for q in [[-3, 2], [2, -3]]: Vorm.bx(v, q[0] + 1, -2, q[1] + 1, 1, 4, 1, HOUT[3])
 	return v
 
 # ------------------------------------------------------------------ de wieken

@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de molen binnen: de raderen, de takel, de maalstenen en wie daar tussen woont.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -251,7 +252,7 @@ static func radenbord(_p := {}) -> Array:
 	Vorm.bx(v, 0, 15, 8, 1, 3, 1, STEEN[4])
 	return v
 
-## Een klein muisje dat naar +x kijkt, met een slaapmuts of niet; `wijst` = een pootje omhoog.
+## Een klein muisje dat naar +x kijkt, met een bontmuts of niet; `wijst` = een pootje omhoog.
 static func muis(v: Array, x: int, y: int, z: int, muts := false, wijst := false, rij := [Palet.STEEN[2], Palet.STEEN[3], Palet.STEEN[4]]) -> void:
 	Vorm.ell(v, x, y + 2, z, 2.2, 2.6, 2.2, rij[0], {"e": 2.6, "ymin": y})
 	var n := v.size()
@@ -262,10 +263,7 @@ static func muis(v: Array, x: int, y: int, z: int, muts := false, wijst := false
 	for dz in [-3, 2]: Vorm.bx(v, x - 1, y + 7, z + dz, 1, 3, 2, rij[1])
 	for dz in [-3, 2]: v.append({"x": x, "y": y + 8, "z": z + dz, "k": Palet.ROZE[1]})
 	if muts:
-		Vorm.bx(v, x - 1, y + 7, z - 1, 3, 1, 3, Palet.GEEL[1])
-		Vorm.bx(v, x - 1, y + 8, z - 1, 2, 2, 2, Palet.BLAUW[2])
-		Vorm.bx(v, x - 2, y + 10, z - 1, 2, 1, 1, Palet.BLAUW[2])
-		Vorm.bx(v, x - 3, y + 9, z - 1, 1, 1, 1, Palet.GEEL[1])
+		Bontmuts.klein(v, x + 0.4, y + 7, z, 2.2, Palet.BLAUW[2], 0, {"hoog": 2.8, "lang": 2.6})
 	if wijst: Vorm.tak(v, Vector3(x + 2, y + 2, z + 2), Vector3(x + 3, y + 5, z + 1), 0.0, rij[1])
 
 ## Een lantaarn aan een haak. Hij hangt vast in de achtergrond, dan blijft hij ook 's avonds helder.
@@ -361,9 +359,9 @@ static func klompen(p := {}) -> Array:
 			if posmod(v[j]["x"] + v[j]["z"], 4) == 0: v[j]["k"] = rij[2]
 		if wakker: muis(v, 2, 4, z + 3, true, k == 4 and i == 1, [Palet.STEEN[2], Palet.STEEN[3], Palet.STEEN[4]] if i else [HOUT[2], HOUT[3], HOUT[4]])
 		elif k != 5:
-			# alleen de slaapmuts steekt eruit
+			# alleen de bontmuts steekt eruit
 			Vorm.bx(v, 1, 4, z + 2, 2, 2, 3, Palet.BLAUW[2] if i else Palet.MINT[2])
-			Vorm.bx(v, 0, 5, z + 1, 1, 1, 1, Palet.GEEL[1])
+			Vorm.bx(v, 1, 4, z + 1, 3, 1, 5, Bontmuts.BONT[1])
 		else: Vorm.bx(v, 0, 5, z + 5, 1, 1, 3, Palet.ROZE[2])
 	return v
 

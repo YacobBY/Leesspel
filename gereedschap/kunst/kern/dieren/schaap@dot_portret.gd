@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dieren/schaap_portret.gd"
-## Het portret van Dot, hoort bij schaap@dot.gd: het gezicht van Wolle in donkergrijs, lichtgrijze krullen in nette rijen, en een paarse muts met een
-## omslag, een pluim en twee naalden naast elkaar.
+## Het portret van Dot, hoort bij schaap@dot.gd: het gezicht van Wolle in donkergrijs, lichtgrijze krullen in nette rijen, en een paarse bontmuts met
+## twee naalden naast elkaar.
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const Dot := preload("res://kern/dieren/schaap@dot.gd")
 
 func maten() -> Dictionary:
@@ -35,23 +36,9 @@ func kop(m: Dictionary) -> void:
 func voor(_m: Dictionary) -> void:
 	# twee krulletjes onder de rand uit, aan elke kant een
 	for q in [[25.5, 44, 5.0, 1], [62.5, 44, 5.0, -1]]: _krul(q[0], q[1], q[2], q[3])
-	d.bol(44, 27, 21.5, 19.0, Dot.MUTS[1], {"e": 2.3, "ytot": 41.0})
-	# gebreid: rijen kleine v'tjes
-	for j in 5:
-		for i in 9:
-			var x := 44 + (i - 4) * 5 + (2 if j % 2 else 0)
-			var y := 12 + j * 5
-			for q in [[-1, 0], [0, 1], [1, 0]]: d.px(x + q[0], y + q[1] + int(d.dy), Dot.MUTS[2].lerp(Dot.MUTS[1], 0.25)) if absf(x + q[0] - 44) < 20.5 * sqrt(maxf(0.0, 1.0 - pow((y - 27) / 19.0, 2))) - 1.5 else null
-	d.bol(43, 10.2, 8.5, 6.6, Dot.PLUIM[1], {"e": 2.0, "rand": 0.35, "val": 2})
-	for q in [[39, 9], [45, 12], [47, 7], [42, 14]]: d.boog(q[0], q[1], 2.0, -1.0, Dot.PLUIM[2])
-	# de naalden staan achter de omslag
-	for i in 2: _naald(56.0 + i * 8.0, 38, 61.5 + i * 8.0, 11.0 + i * 1.5)
-	# de omslag: ribbels
-	d.hoeken([[21, 34], [32, 31], [44, 30], [56, 31], [67, 34], [69, 40], [66.5, 45], [56, 42], [44, 41], [32, 42], [21.5, 45], [19, 40]], Dot.OMSLAG[1], {"glad": 1, "rand": 0.5, "val": 3, "rond": 5.0})
-	for i in 11:
-		var x := 23.5 + i * 4.1
-		var u := (x - 44.0) / 24.0
-		d.lijn(x, 32.4 + u * u * 2.6, x + u * 0.6, 40.0 + u * u * 3.0, Dot.OMSLAG[2])
+	# de naalden staan achter de klep
+	for i in 2: _naald(57.0 + i * 8.0, 38, 63.5 + i * 8.0, 9.0 + i * 1.5)
+	Bontmuts.portret(d, {"kl": Dot.MUTS[1], "y": 40.0, "w": 21.0, "hoog": 31.0, "lang": 28.0, "uit": 4.5, "flap": 6.4, "brei": Dot.MUTS[2].lerp(Dot.MUTS[1], 0.25)})
 	_wenkbrauwen(maten()["oog"])
 
 func _naald(x0: float, y0: float, x1: float, y1: float) -> void:

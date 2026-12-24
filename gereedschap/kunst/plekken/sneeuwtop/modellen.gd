@@ -12,7 +12,8 @@ const Rijden := preload("res://voorwerpen/rijden.gd")
 const S := [Color("#FFFDF8"), Color("#F6F8FD"), Color("#E9EEF9"), Color("#D9E1F2"), Color("#C4CFE8"), Color("#A9B7DA")]
 const OOG := Color("#4A3F47")
 const ROOD: Array = Palet.ROOD
-## Wat Dot breide is paars met lila, ook de rand en de bol (de losse draad blijft rood). Nooit rood met wit: dat is een kerstmuts.
+## Wat Dot breide is paars met lila, en zijn muts is een bontmuts met oorflappen (de losse draad blijft rood). Nooit rood met wit, geen punt met een bol: dat is een kerstmuts.
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const PAARS: Array = Palet.LILA
 const HOUT: Array = Palet.HOUT
 const LICHT := Palet.LICHT
@@ -239,27 +240,15 @@ static func muts(p := {}) -> Art.Plaat:
 	if k == 9: lagen.append([Teken.vel(HARTJE, HART_KL), 32, -78])
 	return op_elkaar(lagen)
 
-## Een gebreide muts: een geribde rand, banen en een pluim. `bol` rekt hem op.
+## De bontmuts van de schoorsteen (voorwerpen/bontmuts.gd), paars met een lila baan. `bol` rekt hem op en laat de flappen opwaaien.
 static func _muts(v: Array, y0: int, bol := 1.0, scheef := 0) -> void:
-	var r := 5.9 * bol
-	for y in 3:
-		for x in range(-9, 10):
-			for z in range(-9, 10):
-				var d := Vector2(x, z).length()
-				if d > 6.3 + (bol - 1.0) * 2.0 or d < 4.0: continue
-				v.append({"x": x + (scheef * y) / 3, "y": y0 + y, "z": z, "k": PAARS[2 if posmod(x + z, 3) else 3]})
-	var hoog := int(9 * bol)
-	for y in range(0, hoog + 1):
-		var t := float(y) / hoog
-		var s := r * sqrt(maxf(0.0, 1.0 - t * t * 0.96))
-		for x in range(-ceili(s), ceili(s) + 1):
-			for z in range(-ceili(s), ceili(s) + 1):
-				var d := Vector2(x, z).length()
-				if d > s + 0.2 or (d < s - 3.0 and y < hoog - 1): continue
-				var c: Color = PAARS[4 if (x + z + y) % 2 else 3]
-				if posmod(int(y / bol), 6) in [2, 3]: c = PAARS[1 if (x + z + y) % 2 else 2]
-				v.append({"x": x + scheef * (3 + y) / 3, "y": y0 + 3 + y, "z": z, "k": c})
-	Vorm.ell(v, scheef * (hoog + 5) / 3.0, y0 + 5 + hoog, 0, 2.7, 2.5, 2.7, PAARS[2], {"e": 2.2})
+	var kap := func(x: int, y: int, z: int) -> Color:
+		if y in [8, 9]: return PAARS[2 if (x + z + y) % 2 else 1]
+		return PAARS[4 if posmod(z - x, 3) else 5]
+	var o := {"kap": kap, "m": 0.44, "bol": 1.0 + (bol - 1.0) * 0.6, "wijd": clampf((bol - 1.0) * 1.6, 0.0, 0.8) + 0.5 * signf(scheef), "lang": 0.78, "vol": true, "koord": [PAARS[4], PAARS[5]], "band": PAARS[2]}
+	var m := Bontmuts.lijf(o)
+	Bontmuts.kwasten(m, o)
+	for q in m: v.append({"x": q["x"] + scheef * int(q["y"]) / 4, "y": y0 + q["y"], "z": q["z"], "k": q["k"]})
 
 static func _wolkje(r: float) -> Art.Plaat:
 	var n := ceili(r) + 2

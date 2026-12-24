@@ -2,6 +2,7 @@
 extends RefCounted
 ## Modellen die in aflevering 4 op meer dan een plek staan: slapende mussen, lantaarntjes, de vuurvlieg, het kussen van Tuur, damp, een krasje.
 const M := preload("res://erbij/_modellen.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
@@ -217,7 +218,7 @@ static func sneeuwkuil(p := {}) -> Art.Plaat:
 	if p.has("damp"): for q: Array in [[-9, -20, 3], [2, -27, 1], [11, -18, 5]]: lijst.append([damp(int(p.damp) + q[2], 11, q[2]), q[0], q[1]])
 	return M.samen(lijst)
 
-## Vries slaapt op zijn sneeuwplek: er brandt een lichtje, en er steekt de punt van een gele muts uit. Een ding `vries` op pixel (px, py), diepte d; plek = tent, kast of kist.
+## Vries slaapt op zijn sneeuwplek: er brandt een lichtje, en er steekt een gele bontmuts uit. Een ding `vries` op pixel (px, py), diepte d; plek = tent, kast of kist.
 static func vries(e, px: float, py: float, d: float, plek: String) -> void:
 	var q: Vector2 = e.p.voxel(px, py)
 	e.ding("vries", [["vries_%s#0" % plek, "vries4", {"beeld": 0}], ["vries_%s#1" % plek, "vries4", {"beeld": 1}]], q.x, q.y, {"d": d, "lus": 2, "ms": 900, "schaduw": false, "avond": {"nacht": true}, "lichtje": [-6, -6, 44], "vlak": [px - 16, py - 26, 34, 34], "als": ["en", ["dal", "sneeuw", plek], ["niet", "zon_op"]]})
@@ -228,8 +229,9 @@ static func vriesgrap(plek: String) -> Dictionary:
 	return {"id": "vries", "ding": "vries", "geluid": "tinkel", "zin": "Wees gegroet, ster. En jij. En jij daar ook.", "doet": [a, b, {"deeltjes": "ster"}, a, b]}
 
 static func vriesmuts(p := {}) -> Art.Plaat:
-	var kl := {"d": Color("#7A5B45"), "r": Palet.GEEL[2], "R": Palet.GEEL[3], "l": Palet.GEEL[1], "w": Palet.HERFST[2], "W": Palet.HERFST[3], "k": Palet.GROT[4], "c": Color("#FFFDF6"), "o": Palet.VUUR, "y": Palet.LICHT}
-	var muts := Teken.vel([["..........dd.", ".....ddd.dwwd", "...ddlrrddwWd", "..dllrrRd.dd.", ".dllrrrRd....", ".dlrrrrRRd...", "dwwwwwwwwwd..", "dwWwWwWwWwd..", ".ddddddddd..."], ["............", ".....dddd....", "...ddlrrRddd.", "..dllrrRddwwd", ".dllrrrRd.wWd", ".dlrrrrRRd.d.", "dwwwwwwwwwd..", "dwWwWwWwWwd..", ".ddddddddd..."]][int(p.get("beeld", 0))], kl)
+	var kl := {"d": Bontmuts.BONT[3], "r": Palet.GEEL[2], "R": Palet.GEEL[3], "l": Palet.GEEL[1], "w": Bontmuts.BONT[1], "W": Bontmuts.BONT[2], "k": Palet.GROT[4], "c": Color("#FFFDF6"), "o": Palet.VUUR, "y": Palet.LICHT}
+	var boven: Array = [[".............", "....ddddd....", "..ddlrrrRdd..", ".dllrrrrrRRd."], ["....ddddd....", "..ddlrrrRdd..", ".dllrrrrrRRd.", ".dlrrrrrrrRd."]][int(p.get("beeld", 0))]
+	var muts := Teken.vel(boven + [".dlrrrrrrRRd.", ".dwwWwwWwwWd.", "dwwWwwWwwWwwd", "dwwwdddddwWwd", "dwWwd...dwwWd", "dwwWd...dwWwd", ".dwd.....dwd.", "..r.......R.."], kl)
 	return M.samen([[halo(20, 16), -4, -6], [Teken.vel(["..y..", ".yoy.", "..o..", "..c..", "..c..", ".ccc.", "kkkkk"], kl), -11, 0], [muts, 3, 1]])
 
 ## Alleen voor de slagschaduw van iets wat als plaatje getekend is: een rond blok van r breed en h hoog.

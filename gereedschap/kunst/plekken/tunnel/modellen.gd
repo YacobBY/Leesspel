@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de tunnel. `beeld` kiest het bewegingsplaatje.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
@@ -174,10 +175,7 @@ static func _pinguin(v: Array, y: int) -> void:
 	Vorm.verf(v, 4, 6, a + 12, a + 13, -1, 1, NACHT)
 	Vorm.bx(v, 6, a + 10, -1, 3, 2, 3, Palet.HERFST[2])
 	for z in [-3, 3]: Vorm.oog(v, a + 12, z, 2, OOG, n)
-	# muts met een bolletje
-	Vorm.ell(v, -0.2, a + 16.5, 0, 5.0, 3.6, 4.9, Palet.GEEL[2], {"e": 2.6, "ymin": a + 15})
-	Vorm.verf(v, -6, 6, a + 15, a + 15, -6, 6, Palet.HERFST[2])
-	Vorm.bx(v, -1, a + 20, -1, 3, 3, 3, Palet.HERFST[2])
+	Bontmuts.klein(v, -0.2, a + 15, 0, 5.4, Palet.GEEL[2], 0, {"hoog": 5.4, "lang": 6.0})      # zijn gele bontmuts
 	for z in [-7, 6]: Vorm.bx(v, -2, a + 1, z, 4, 6, 2, NACHT)
 
 ## `naar` = zoveel voxels langs x opgeschoven. Voorbij de wand (x < 0) zie je alleen wat in de boog valt, en steeds donkerder.

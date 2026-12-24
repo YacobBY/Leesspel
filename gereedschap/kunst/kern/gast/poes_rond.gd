@@ -403,11 +403,8 @@ func _hoed() -> void:
 	var t := _T
 	var m := _stuk("wolmuts")
 	if not m.is_empty():
-		_T = t * _stelsel(Vector3(-0.5, 4.2, 0), -0.16)
-		_bus(Vector3(0, 0, 0), 1.05, 4.8, 4.6, m["boord"], "boord", 0.9)
-		_bol(Vector3(-0.2, 1.8, 0), Vector3(4.3, 3.7, 4.3), m["kl"], "muts")
-		_bol(Vector3(-0.5, 6.1, 0), Vector3(1.6, 1.5, 1.6), m.get("bol", m["boord"]), "pompon")
-		for i in 8: _kleur(Vector3.ZERO, Vector3(9, 9, 0.28), (m["boord"] as Color).darkened(0.12), "boord", Vector3(0, i * PI / 8.0, 0))
+		_T = t * _stelsel(Vector3(-0.5, 4.3, 0), -0.16)
+		load("res://kern/bontmuts.gd").op(self, {"kl": m["kl"], "ring": m["boord"], "r": [4.4, 5.8, 4.7], "flap": [0.6, 5.6, 6.0, 2.3], "wijd": 12.0, "klep": 1.6, "koord": 1.6})
 	var q := _stuk("slappepet")
 	if not q.is_empty():
 		_T = t * _stelsel(Vector3(0.0, 4.6, 0), -0.10)

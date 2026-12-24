@@ -1,7 +1,7 @@
 {"dal": {
   "markt": {
    "dingen": [
-    {"van":5,"id":"dierhoed","atlas":"dal5","plaat":"dierhoed_{dier.3#}","x":105,"z":54,"y":0,"d":0,"ver":false,"beeld":["dierhoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[233,214,37,64]},
+    {"van":5,"id":"dierhoed","atlas":"dal5","plaat":"dierhoed_{dier.3#}","x":105,"z":54,"y":0,"d":0,"ver":false,"beeld":["dierhoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[223,216,47,63]},
     {"van":5,"id":"uit_buik","atlas":"dal5","plaat":"uit_{buik#}","x":105.5,"z":62.5,"y":0,"d":2,"ver":false,"beeld":["uit_{buik#}"],"ms":200,"lus":false,"vlak":[219,252,34,34]}],
    "blok": [[102,51,109,58]],
    "grapjes": [

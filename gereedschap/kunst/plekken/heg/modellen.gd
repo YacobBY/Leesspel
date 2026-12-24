@@ -3,6 +3,7 @@ extends RefCounted
 ## De reuzenheg. Alles in de maten van de wagon die eronder zit (plekken/wagon): x langs, z naar voren, y omhoog; het midden van de wagon is (0, 0).
 ## De heg loopt van X0 tot X1, Z0 tot Z1 en is HOOG voxels hoog; de holte zit waar het bed van de wagon staat.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
@@ -280,9 +281,7 @@ static func hoedje(p := {}) -> Array:
 			Vorm.bx(v, 1, 0, 1, 3, 1, 3, a[3])
 			Vorm.bx(v, 0, 4, 0, 1, 1, 1, band)
 		"muts":
-			Vorm.ell(v, 0, 2, 0, 2.6, 3.0, 2.6, a[1], {"ymin": 0})
-			Vorm.verf(v, -9, 9, 0, 1, -9, 9, band)
-			Vorm.ell(v, 0, 5.4, 0, 1.3, 1.2, 1.3, band)
+			Bontmuts.klein(v, 0, 1, 0, 2.8, a[2], 0, {"hoog": 3.6, "lang": 3.2})      # een bontmuts met oorflappen
 		_:
 			Vorm.cil(v, 0, 0, 0, 4.9 if s != "bol" else 4.2, 1, a[2] if s != "stro" else a[1])
 			Vorm.ell(v, 0, 1, 0, 2.6, 3.4, 2.6, a[2], {"ymin": 1, "e": 2.8})

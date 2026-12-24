@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de kas in thema oerwoud. `beeld` kiest het bewegingsplaatje. Wat in de verte of tegen het glas staat is in pixels getekend, met blad().
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Art := preload("res://kern/art.gd")
@@ -434,7 +435,7 @@ static func _kroon(img: Image, m: Vector2, hoek_: float) -> void:
 # ------------------------------------------------------------------ het tentje van Knol, in de rank
 
 const TIL := 12
-## Groen met wit, opgetild door een dikke rank. 0 stil, 1 de rits, 2 een slak met een slaapmuts kijkt eruit, 3 hij legt een voelspriet voor zijn mond.
+## Groen met wit, opgetild door een dikke rank. 0 stil, 1 de rits, 2 een slak met een bontmuts kijkt eruit, 3 hij legt een voelspriet voor zijn mond.
 static func tent(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -486,7 +487,7 @@ static func tent(p := {}) -> Array:
 	if w < 0: return []
 	return v
 
-## Een slakje dat naar links voor (+z) kijkt. muts: met een slaapmuts.
+## Een slakje dat naar links voor (+z) kijkt. muts: met een bontmuts.
 static func _slak(v: Array, x: int, y: int, z: int, muts: bool, wijst := false) -> void:
 	var van := v.size()
 	Vorm.ell(v, x, y + 1.2, z + 1, 2.2, 1.6, 5.0, SLAK[1], {"ymin": y})
@@ -499,11 +500,7 @@ static func _slak(v: Array, x: int, y: int, z: int, muts: bool, wijst := false) 
 		Vorm.bx(v, x + s, y + 6, z + 6, 1, 2 + int(wijst and s == 1), 1, SLAK[1])
 		Vorm.bx(v, x + s, y + 5, z + 7, 1, 1, 1, OOG)
 	if muts:
-		Vorm.bx(v, x - 2, y + 7, z + 3, 5, 1, 4, Palet.GEEL[1])
-		Vorm.bx(v, x - 1, y + 8, z + 3, 3, 2, 3, Palet.BLAUW[2])
-		Vorm.bx(v, x, y + 10, z + 3, 2, 1, 2, Palet.BLAUW[1])
-		Vorm.bx(v, x + 2, y + 9, z + 3, 2, 2, 2, Palet.BLAUW[2])
-		Vorm.bx(v, x + 4, y + 7, z + 3, 2, 2, 2, Palet.GEEL[2])
+		Bontmuts.klein(v, x + 0.5, y + 7, z + 4, 2.8, Palet.BLAUW[2], 1, {"hoog": 3.4, "lang": 3.4})
 
 # ------------------------------------------------------------------ gieter, pepers
 

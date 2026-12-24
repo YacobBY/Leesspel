@@ -295,8 +295,8 @@ func _deur(x: int, y: int, z: float, hg: float) -> bool:
 	# de klink met een mutsje
 	var kl := Vector2(z + 5.4, hg - 15.0)
 	if kl.length() < 1.8: c = Palet.GEEL[3]
-	if kl.y > 0.2 and kl.y < 3.2 and absf(kl.x) < 2.2 - kl.y * 0.5: c = M.LILA[1] if kl.y < 1.2 else M.PAARS[2]
-	if Vector2(kl.x, kl.y - 3.8).length() < 0.9: c = M.LILA[1]
+	if kl.y > 1.2 and Vector2(kl.x, (kl.y - 1.2) * 0.8).length() < 2.2: c = M.PAARS[2]
+	if kl.y > 0.2 and kl.y < 1.7 and absf(kl.x) < 2.9 or kl.y > -2.4 and kl.y < 1.0 and absf(kl.x) > 1.9 and absf(kl.x) < 2.9: c = Palet.GEEL[4]
 	if hg < 1.6: c = M.ROOD[4]
 	_verf(x, y, c * Color(0.97, 0.95, 0.98) if c != Palet.LICHT_D else c)
 	return true

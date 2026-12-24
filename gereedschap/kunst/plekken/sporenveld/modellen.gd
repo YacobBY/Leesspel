@@ -3,6 +3,7 @@ extends RefCounted
 ## Eigen modellen van het veld in de nacht: de lantaarn, de boom met rijp, het bruggetje, wie er in en op het ijs slaapt, en ver weg de berg met de
 ## spleet, het kasteel met de koepel en de molen met zijn muts. `beeld` kiest het bewegingsplaatje. `nacht` = de lichtjes ver weg branden.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Teken := preload("res://kern/teken.gd")
@@ -277,7 +278,7 @@ static func kikker(p := {}) -> Art.Plaat:
 		lijst.append([Teken.vel(bel, {"w": Color("#F6FCFE")}), 8 + k, -1])
 	return samen(lijst)
 
-## Een halve noot als bootje, met een blad als zeil, vast in het ijs. 0 stil, 1 en 2 hij wiebelt, 3 een lieveheersbeest met een slaapmuts komt kijken, 4 het gaapt.
+## Een halve noot als bootje, met een blad als zeil, vast in het ijs. 0 stil, 1 en 2 hij wiebelt, 3 een lieveheersbeest met een bontmuts komt kijken, 4 het gaapt.
 static func bootje(p := {}) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -302,10 +303,11 @@ static func bootje(p := {}) -> Art.Plaat:
 	var zeil := Teken.vel([".........w.........", "........wdw........", ".......wdndw.......", "......wdrnldw......", ".....wdrrnlldw.....", "....wdrrrnllldw....", "...wdrnrrnllnldw...", "...drrrnrnlnllld...", "..wdrrrrnnnllllldw.", "..drnrrrrnlllllnd..", "..drrnrrrnllllnld..", "..drrrnrrnlllnlld..", "...drrrnrnlnllld...", "...ddrrrnnnllldd...", ".....ddrrnlldd.....", ".......ddndd.......", ".........h.........", ".........h.........", ".........h.........", ".........h.........", ".........h........."], zl)
 	var w: int = [0, 1, -1, 0, 0][k]
 	var lijst: Array = [[Art.Plaat.new(ijs, -22, -7), 0, 0], [pl, w, 0], [zeil, w * 2 + 8, -5]]
-	if k >= 3:                                         # een lieveheersbeest met een slaapmuts, tot zijn armen in de noot
-		var bl := {"d": Color("#48446A"), "r": Palet.ROOD[2], "R": Palet.ROOD[3], "l": Palet.ROOD[1], "z": IJZER[3], "o": Color("#FFFDF6"), "b": Palet.BLAUW[2], "B": Palet.BLAUW[1], "w": Palet.GEEL[2], "p": Palet.ROZE[2]}
-		var muts: Array = ["..ww..........", ".wwwwbb.......", ".wwbBBbbb.....", "..bBBbbbbb....", "..wwwwwwwww..."]
+	if k >= 3:                                         # een lieveheersbeest met een bontmuts, tot zijn armen in de noot
+		var bl := {"d": Color("#48446A"), "r": Palet.ROOD[2], "R": Palet.ROOD[3], "l": Palet.ROOD[1], "z": IJZER[3], "o": Color("#FFFDF6"), "b": Palet.BLAUW[2], "B": Palet.BLAUW[1], "f": Bontmuts.BONT[1], "F": Bontmuts.BONT[2], "p": Palet.ROZE[2]}
+		var muts: Array = ["....bbbbb.....", "..bBBbbbbbb...", ".bBBbbbbbbbb..", ".ffFfffFfffF..", "fFfffFfffFfff."]
 		var kop: Array = [".dzzzzzzzzzd..", ".zzoozzzoozz..", ".zzozzzzozzz..", ".zzzzzzzzzzz..", "..zzzppzzzz..."] if k == 3 else [".dzzzzzzzzzd..", ".zoozzzzzooz..", ".zzzzpppzzzz..", ".zzzzpppzzzz..", "..zzzpppzzz..."]
+		for j in 5: kop[j] = ("fF" + kop[j].substr(2, 9) + "fF." if j < 4 else ".b" + kop[j].substr(2, 9) + "b..")      # de oorflappen, met een kwastje
 		lijst.append([Teken.vel(muts + kop + [".drlrrRrrrrd..", "drlzrrRrrzrrd.", "drrrrrRrrrrrd.", "drrzrrRrrzrrd."], bl), -8, -7])
 	return samen(lijst)
 
@@ -460,7 +462,7 @@ static func kasteel(p := {}) -> Art.Plaat:
 	for y in 5: for x in range(0, 8 - absi(y - 2)): img.set_pixel(65 + x, 30 + y + (x / 4), Palet.ROOD[1] if y < 3 else Palet.ROOD[2])
 	return Art.Plaat.new(img, -46, -93)
 
-## De molen met zijn slaapmuts, van ver; zijn wieken hangen slap.
+## De molen met zijn bontmuts, van ver; zijn wieken hangen slap.
 static func molen(p := {}) -> Art.Plaat:
 	var n: bool = p.get("nacht", false)
 	var img := Image.create_empty(70, 84, false, Image.FORMAT_RGBA8)
@@ -487,31 +489,35 @@ static func molen(p := {}) -> Art.Plaat:
 			if i > 6: for w in range(1, 6): _zet(img, q + m * w, (HOUT[4] if w == 5 or i % 5 == 1 or i == 23 else Palet.WITHOUT[0]))
 			_zet(img, q, HOUT[5])
 	for y in range(-2, 3): for x in range(-2, 3): if absi(x) + absi(y) < 4: _zet(img, Vector2(35 + x, 46 + y), HOUT[4] if x + y < 1 else HOUT[2])
-	if n: _slaapmuts(img, Vector2(35, 33), 1.0)
+	if n: _bontmuts(img, Vector2(35, 33), 1.0)
 	else:                                              # overdag is hij wakker: zijn eigen kap, en de muts hangt aan een wiek te drogen
 		for y in 9: for x in range(-roundi(10.0 * sqrt(1.0 - y * y / 90.0)), roundi(10.0 * sqrt(1.0 - y * y / 90.0)) + 1): _zet(img, Vector2(35 + x, 32 - y), S[0] if y > 5 else Palet.DAKPAN[1 if x > -3 else 2])
-		_slaapmuts(img, Vector2(55, 47), 0.55)
+		_bontmuts(img, Vector2(53, 44), 0.6)
 	return Art.Plaat.new(img, -34, -81)
 
-## Nachtblauw met gele sterretjes, een gele boord van ribbels, en een gele ster aan de punt: dezelfde muts als op plekken/molen_deken. q = het midden van de onderkant, m = de maat.
-static func _slaapmuts(img: Image, q: Vector2, m: float) -> void:
+## Nachtblauw met gele sterretjes, een klep van bont en twee oorflappen: dezelfde bontmuts als op plekken/molen_deken. q = het midden van de onderkant, m = de maat.
+static func _bontmuts(img: Image, q: Vector2, m: float) -> void:
 	var nb: Array = Palet.LUCHT["nacht"]
-	var h := roundi(25 * m)
-	for y in range(roundi(4 * m), h):
-		var t := (y - 4 * m) / (21.0 * m)
-		var half := (9.5 * pow(maxf(0.0, 1.0 - t), 0.62) + 1.2) * m
-		var mid := q.x - 7.0 * t * t * m
-		for x in range(roundi(mid - half), roundi(mid + half) + 1):
-			_zet(img, Vector2(x, q.y - y), nb[4] if x > mid - half * 0.25 else nb[3])
-	for p: Array in ([[3, 8], [-4, 13], [2, 18], [-8, 21], [-6, 7]] if m > 0.8 else [[1, 4], [-3, 9]]):      # de sterretjes: een kruisje, of klein een stip
-		for d: Vector2 in ([Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)] if m > 0.8 else [Vector2.ZERO]):
+	var groot := m > 0.8
+	for y in range(2, roundi(19 * m) + 1):
+		var half := 11.0 * m * sqrt(maxf(0.0, 1.0 - pow((y - 3.0 * m) / (16.6 * m), 2.0))) if y > 3.0 * m else 11.0 * m
+		for x in range(roundi(q.x - half), roundi(q.x + half) + 1): _zet(img, Vector2(x, q.y - y), nb[4] if x > q.x - half * 0.3 else nb[3])
+	for p: Array in ([[4, 10], [-4, 12], [1, 16], [-8, 8]] if groot else [[2, 5], [-2, 7]]):      # de sterretjes: een kruisje, of klein een stip
+		for d: Vector2 in ([Vector2.ZERO, Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)] if groot else [Vector2.ZERO]):
 			_zet(img, q + Vector2(p[0], -p[1]) + d, Palet.GEEL[1] if d == Vector2.ZERO else Palet.GEEL[2])
-	var b := roundi(11 * m)
-	for x in range(-b, b + 1): for y in roundi(5 * m): _zet(img, Vector2(q.x + x, q.y - y), Palet.GEEL[(2 if posmod(x, 3) else 3) if x > -5 * m else (3 if posmod(x, 3) else 4)])
-	var punt := q + Vector2(-12 * m, -18 * m)                  # de ster
-	var hoek := PackedVector2Array()
-	for i in 10: hoek.append(Vector2.from_angle(-PI / 2 + i * PI / 5) * (6.6 if i % 2 == 0 else 3.3) * m)
-	for y in range(-7, 8): for x in range(-7, 8): if Geometry2D.is_point_in_polygon(Vector2(x, y), hoek): _zet(img, punt + Vector2(x, y), Palet.GEEL[2 if x - y > -2 else 3])
+	var fb := roundi(5.0 * m)
+	for s in [-1, 1]:                                          # de flappen, met een kwastje
+		var x0 := roundi(q.x + s * 12.0 * m)
+		for y in range(-roundi(3 * m), roundi(14 * m) + 1):
+			var h := fb / 2 - (1 if y == roundi(14 * m) and groot else 0)
+			for x in range(-h, h + 1): _zet(img, Vector2(x0 + x, q.y + y), Bontmuts.BONT[3] if absi(x) == h and groot or y == roundi(14 * m) else Bontmuts.BONT[1 if x > -1 else 2])
+		for y in roundi(5 * m): for x in (3 if groot and y > 1 else 1): _zet(img, Vector2(x0 + x - (1 if groot and y > 1 else 0), q.y + roundi(14 * m) + 1 + y), nb[4])
+	var b := roundi(11 * m)                                    # de klep
+	for x in range(-b, b + 1): for y in range(-1, roundi(6 * m)): if absi(x) < b or y in [0, 1, 2]: _zet(img, Vector2(q.x + x, q.y - y), Bontmuts.BONT[2 if y == -1 or posmod(x + y * 2, 5) == 0 else (0 if y > 3 * m and x > -4 * m else 1)])
+	if groot:
+		var hoek := PackedVector2Array()
+		for i in 10: hoek.append(Vector2.from_angle(-PI / 2 + i * PI / 5) * (5.0 if i % 2 == 0 else 2.5))
+		for y in range(-6, 7): for x in range(-6, 7): if Geometry2D.is_point_in_polygon(Vector2(x, y), hoek): _zet(img, q + Vector2(x, y - 4), Palet.GEEL[1 if x - y > -2 else 2])
 
 static func _zet(img: Image, q: Vector2, k: Color) -> void:
 	var x := roundi(q.x)

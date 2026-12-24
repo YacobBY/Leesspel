@@ -93,7 +93,10 @@ om. Wat licht geeft maak je met `Palet.LICHT`, `LICHT_D` of `VUUR` (die blijven 
 - **Oogjes** van een of twee pixels. Tekst in beeld bestaat niet: borden krijgen streepjes.
 - Eigen werk: geen figuren, plekken of grappen uit een bestaand spel, boek of film.
 - **Geen kerst, ook niet in de winter** (wens van de eigenaar, 24 december 2026): geen kerstmutsen (rood met wit, een witte rand, een witte bol; ook niet in een andere kleur), geen kerstboom, geen kerstman, geen
-  zuurstokstrepen. Een muts heeft een rand en een bol in geel of in een tint van zichzelf. Wat Dot breide is paars met lila, Vries heeft een gele muts, de molen een nachtblauwe met sterren. Sneeuw op een muts mag.
+  zuurstokstrepen. **De wintermuts is een bontmuts met oorflappen**: een ronde kap in de kleur van wie hem draagt, vooraan een omgeslagen klep van bont, aan twee kanten een oorflap van hetzelfde bont, met een koordje
+  en een kwastje in de kleur van de kap. Nooit een punt met een bol, en ook geen ronde muts met een bol. Het bont is overal warm bruin (`Palet.GEEL[4]`, licht `#E2AB55`, donker `GEEL[5]`, rand `HOUT[5]`), nooit wit,
+  creme of grijs. Op een dier: `kern/bontmuts.gd`; als ding (schoorsteen, molen, sneeuwdier, aan een haak, in de tas): `voorwerpen/bontmuts.gd`. Dot is paars met lila, Vries geel, de molen nachtblauw met gele sterren.
+  De theepotmuts (de reuzenmuts in het moeras, de theemuts) is geen wintermuts en blijft een theemuts. Sneeuw op een muts mag.
 
 ## Veelgemaakte fouten
 
@@ -116,7 +119,7 @@ om. Wat licht geeft maak je met `Palet.LICHT`, `LICHT_D` of `VUUR` (die blijven 
 ## De mol, en los beeld per aflevering
 
 - De mol heeft overal dezelfde helm: blauw, een deuk, geen lamp. `kern/mol_helm.gd`: `Helm.vox()` voor een model, `Helm.px()` voor een tekening. In een vermomming zit de andere hoed er bovenop. Geen bril.
-- Hij is één figuur: `mol` (Stoer, wakker, aflevering 6), `mol@slaap` (hetzelfde lijf, met slaapmuts en nachthemd, ogen dicht: aflevering 4) en `mol@lamp` (onder de kap). Zijn portret `mol` heeft
+- Hij is één figuur: `mol` (Stoer, wakker, aflevering 6), `mol@slaap` (hetzelfde lijf, met een bontmuts over zijn helm en een nachthemd, ogen dicht: aflevering 4) en `mol@lamp` (onder de kap). Zijn portret `mol` heeft
   alle gevoelens; `slaap` is dat van aflevering 4. Verander je iets aan `kern/dieren/mol.gd` of `mol_portret.gd`, bak ze dan alle drie. Wat hij opheeft staat in `kern/mol_dracht.gd`.
 - `kern/figuren2.gd` tot `figuren6.gd`: per aflevering wat er los getekend is (Rem in het raam van de loc, het kuiken met de rugzak, de knuffel Vos, de kikkers, de stoet). Wat erin zit staat bovenaan.
   Doe in een plek `.merged(Fig.tabel())`. Zo ook `tas/afl2.gd` tot `afl6.gd` (atlas `gemeen`) en `voorwerpen/afl3.gd`.

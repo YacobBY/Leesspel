@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Node2D
-## Wat een slaper op en om heeft: een slaapmuts tot over zijn ogen, wat hij van huis meenam, en wat hij onderweg overhield. Hangt als kind onder het
+## Wat een slaper op en om heeft: een warme bontmuts (dracht `slaapmuts`), wat hij van huis meenam, en wat hij onderweg overhield. Hangt als kind onder het
 ## plaatje van een dier (schermen/wereld/dier.gd) en gaat bij elke houding mee; elk stuk is een Dracht, die weet waar het hoort.
 ##   var s := Spul.new(n)                 n = het dier; hij heeft meteen een slaapmuts op en zijn ogen dicht
 ##   s.zet("mus", true)                   erbij; s.zet("mus", false) = weg

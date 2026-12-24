@@ -83,9 +83,9 @@ static func _slee(uit: Dictionary) -> void:
 			pt.append(Vector2(48, -10).lerp(Vector2(20, -20), t) + Vector2(0, (13.0 - k * 5.0) * sin(t * PI)))
 		uit["touw/%d" % k] = _das(pt, 4)
 
-## De das van Wolle langs punten, met strepen rood en wit.
+## De das van Wolle langs punten, met strepen blauw en geel (rood met wit is een zuurstok).
 static func _das(pt: Array, dik: int) -> Art.Plaat:
-	var pl: Art.Plaat = Top.lijn(pt, dik, ROOD[2], ROOD[4])
+	var pl: Art.Plaat = Top.lijn(pt, dik, Palet.BLAUW[3], Palet.BLAUW[5])
 	var af := 0.0
 	for i in pt.size() - 1:
 		var n := ceili((pt[i] as Vector2).distance_to(pt[i + 1]))
@@ -93,7 +93,7 @@ static func _das(pt: Array, dik: int) -> Art.Plaat:
 			af += 1.0
 			if int(af / 4.0) % 2: continue
 			var q := Vector2i(((pt[i] as Vector2).lerp(pt[i + 1], float(j) / n)).round()) - Vector2i(pl.dx, pl.dy)
-			for a in dik: for b in dik: pl.img.set_pixel(q.x + a, q.y + b, WIT[0 if b < dik - 1 else 2])
+			for a in dik: for b in dik: pl.img.set_pixel(q.x + a, q.y + b, Palet.GEEL[1 if b < dik - 1 else 3])
 	return pl
 
 # ------------------------------------------------------------------ de lange slee: recht getekend, hij buigt mee met de helling

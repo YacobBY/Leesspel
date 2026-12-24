@@ -13,7 +13,8 @@ const OOG := Color("#4A3F47")
 const WIT := Color("#FFFDF6")
 const WOL := [Color("#FFFDF6"), Color("#F8F0E2"), Color("#E9DCCB"), Color("#D3C0B0"), Color("#B09A92")]
 const ROOD := [Color("#F2968A"), Color("#E06D62"), Color("#C95252"), Color("#A54049"), Color("#7E3340")]
-## Wat Dot breide is paars met lila (de draad van de vlokken blijft rood). Nooit rood met een witte rand of witte bol: dat is een kerstmuts.
+## Wat Dot breide is paars met lila (de draad van de vlokken blijft rood). De mutsen zijn bontmutsen met oorflappen, nooit een punt met een bol: dat is een kerstmuts.
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const PAARS := [Palet.LILA[2], Palet.LILA[3], Palet.LILA[4], Palet.LILA[5], Color("#54487A")]
 const LILA := [Palet.LILA[1], Palet.LILA[1], Palet.LILA[2], Palet.LILA[3], Palet.LILA[4]]
 const KOPER := [Color("#FFE3B0"), Color("#F6BC7C"), Color("#DE9058"), Color("#B96C48"), Color("#8C4E40")]
@@ -418,29 +419,25 @@ static func vlokje(p := {}) -> Art.Plaat:
 ## Zeven haakjes naast de deur. 0 stil, 1 en 2 ze zwaaien, 3 en 4 het kleintje wipt en kijkt.
 static func mutsen(p := {}) -> Art.Plaat:
 	var k: int = p.get("beeld", 0)
-	var t := Penseel.new(56, 60)
-	var hk := [[8, 25], [18, 20], [28, 15], [38, 10], [13, 41], [24, 35.5], [35, 30]]
-	t.st([[3, 27], [44, 6.5]], 4.0, HOUT, {"toon": 1})
-	t.st([[8, 43], [41, 26.5]], 4.0, HOUT, {"toon": 1})
+	var t := Penseel.new(56, 66)
+	var hk := [[6, 30], [18, 24], [30, 18], [42, 12], [11, 51], [24, 44.5], [36, 38.5]]
+	t.st([[1, 32], [48, 8.5]], 4.0, HOUT, {"toon": 1})
+	t.st([[7, 53], [43, 35]], 4.0, HOUT, {"toon": 1})
 	for i in 7:
 		var x: float = hk[i][0]
 		var y: float = hk[i][1]
 		t.stip([[int(x), int(y) - 1], [int(x), int(y)]], KOPER[4])
 		if i == 4: t.st([[x, y], [x, y + 4], [x + 2.5, y + 5.5], [x + 4, y + 3]], 1.4, [KOPER[1]], {"toon": 0, "glad": true, "lijn": false}); continue
 		var z: float = 0.0 if k in [0, 3, 4] else (1.4 if (i + k) % 2 else -1.4)
-		if i == 5:                                                       # het piepkleine mutsje
-			var op := 0.0 if k < 3 else (-7.0 if k == 3 else -4.0)
-			t.ov(x + z, y + 6 + op, 3.4, 3.8, [PAARS[0], PAARS[0], PAARS[1], PAARS[2]], {"toon": 2})
-			t.bk(x - 4 + z, y + 7 + op, x + 4 + z, y + 9.6 + op, LILA, {"rond": 1, "toon": 1})
-			t.ov(x + z, y + 1.6 + op, 1.7, 1.6, LILA, {"toon": 1})
-			continue
-		t.vh([[x - 5.5 + z, y + 10], [x - 4.6 + z * 0.6, y + 4.6], [x, y], [x + 4.6 + z * 0.6, y + 4.6], [x + 5.5 + z, y + 10]], [PAARS[0], PAARS[0], PAARS[1], PAARS[2]] if i % 2 else [PAARS[0], PAARS[1], PAARS[2], PAARS[3]], {"toon": 2})
-		t.bk(x - 5.8 + z, y + 9, x + 5.8 + z, y + 12.4, LILA, {"rond": 1.4, "toon": 1})
-		t.ov(x + z * 0.4, y + 0.6, 2.4, 2.2, LILA, {"toon": 1})
-	brei(t, Rect2i(0, 0, 56, 60))
+		var klein := i == 5                                              # het piepkleine mutsje, dat wipt en kijkt
+		var op: int = 0 if not klein or k < 3 else (-7 if k == 3 else -4)
+		var mm: Array = Bontmuts.mini([LILA[1], PAARS[0], PAARS[1]] if i % 2 else [PAARS[0], PAARS[1], PAARS[2]], int(signf(z)))
+		if klein: mm[0] = mm[0].slice(1, 6) + mm[0].slice(7, 9)
+		t.zet(int(x) - 5, int(y) + op, mm[0], mm[1])
+	brei(t, Rect2i(0, 0, 56, 66))
 	var img := t.klaar(true)
-	if k in [3, 4]: ogen(img, 22, 41 - (7 if k == 3 else 4), 3)
-	return Art.Plaat.new(img, -28, -30)
+	if k in [3, 4]: ogen(img, 22, 48 - (7 if k == 3 else 4), 3)
+	return Art.Plaat.new(img, -31, -33)
 
 # ------------------------------------------------------------------ de hangmat
 

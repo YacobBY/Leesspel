@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de rommelzolder. `beeld` kiest het bewegingsplaatje.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Teken := preload("res://kern/teken.gd")
@@ -450,7 +451,7 @@ static func hobbelpaard(p := {}) -> Array:
 	Vorm.verf(v.slice(n), 9, 10, 22, 27, -3, 3, Palet.BLAUW[3])
 	return _kantel(v, "xy", [0.0, -0.13, 0.15, 0.30, -0.24][k], Vector2(0, 22))
 
-## Deurtje van de muizen in het lage muurtje (vlak x = 0). 0 dicht, 1 op een kier, 2 muis met slaapmuts, 3 muis met een poot voor haar mond.
+## Deurtje van de muizen in het lage muurtje (vlak x = 0). 0 dicht, 1 op een kier, 2 muis met een bontmuts, 3 muis met een poot voor haar mond.
 static func muizendeur(p := {}):
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -495,12 +496,13 @@ static func _muis(sst: bool) -> Art.Plaat:
 		_ov(img, X + s * 7, 8.6, 2.2, 2.2, Palet.ROZE[1])
 	_ov(img, X, 14, 7.6, 6.4, MUIS[1])
 	_ov(img, X + 0.8, 13.2, 6.6, 5.4, MUIS[0])
-	# slaapmuts
-	_ov(img, X, 7.6, 6.0, 2.6, Palet.BLAUW[3])
-	_ov(img, X + 5, 5.4, 4.6, 2.2, Palet.BLAUW[3])
-	for x in range(-6, 7): _px(img, X + x, 10, Palet.GEEL[1])
-	for x in range(-5, 6): _px(img, X + x, 9, Palet.GEEL[1])
-	_ov(img, X + 11, 7, 2.0, 2.0, Palet.GEEL[2])
+	# een bontmuts: de kap, de klep, en een flap onder elk oor
+	_ov(img, X, 8.4, 6.6, 5.0, Palet.BLAUW[3])
+	_ov(img, X + 1, 7.4, 4.6, 3.4, Palet.BLAUW[2])
+	for x in range(-7, 8): for y in 3: _px(img, X + x, 9 + y, Bontmuts.BONT[2 if posmod(x + y, 4) == 0 else (0 if y == 0 else 1)])
+	for s in [-1, 1]:
+		_ov(img, X + s * 7.4, 14.6, 1.8, 3.8, Bontmuts.BONT[1])
+		for y in 3: _px(img, X + s * 7, 18 + y, Palet.BLAUW[3])
 	for s in [-4, 3]:
 		if sst:
 			for i in 3: _px(img, X + s - 1 + i, 14, OOG)
@@ -601,10 +603,12 @@ static func spin(p := {}) -> Art.Plaat:
 	_ov(img, cx + 0.8, cy - 0.8, 6.4, 5.8, l[3])
 	_ov(img, cx + 2.6, cy - 3.0, 2.6, 1.6, l[2])
 	# mutsje
-	_ov(img, cx, cy - 6.4, 5.4, 2.6, Palet.BLAUW[3])
-	_ov(img, cx + 1, cy - 7.4, 3.6, 1.6, Palet.BLAUW[2])
-	for x in range(-5, 6): _px(img, cx + x, cy - 5, Palet.GEEL[1 if x % 2 else 2])
-	_ov(img, cx, cy - 9.6, 1.4, 1.4, Palet.GEEL[2])
+	_ov(img, cx, cy - 6.0, 5.6, 4.4, Palet.BLAUW[3])
+	_ov(img, cx + 1, cy - 7.4, 3.6, 2.4, Palet.BLAUW[2])
+	for x in range(-6, 7): for y in 2: _px(img, cx + x, cy - 6 + y, Bontmuts.BONT[2 if posmod(x + y, 4) == 0 else 1])
+	for s in [-1, 1]:
+		_ov(img, cx + s * 7, cy - 1.6, 1.4, 3.4, Bontmuts.BONT[1])
+		for y in 2: _px(img, cx + s * 7, cy + 2 + y, Palet.BLAUW[3])
 	# gezicht
 	for s in [-3, 3]:
 		if k == 7:

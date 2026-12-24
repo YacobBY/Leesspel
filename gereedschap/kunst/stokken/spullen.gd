@@ -5,6 +5,7 @@ extends RefCounted
 const Art := preload("res://kern/art.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const Penseel := preload("res://tas/penseel.gd")
 
 const KLEUREN: Array = [Palet.ROOD, Palet.MINT, Palet.GEEL, Palet.BLAUW, Palet.LILA]
@@ -254,9 +255,7 @@ static func _buren(uit: Dictionary) -> void:
 
 		t = Penseel.new(110, 90)                                           # hij slaapt, en houdt toch de deur open
 		_zet(t, _dier("egel", "slaapt"), 54, 76)
-		t.vh([[56, 61 + i], [71, 61 + i], [66, 48 + i], [52, 47 + i], [45, 55 + i], [54, 53 + i]], Palet.BLAUW, {"toon": 2})
-		t.ov(45, 56 + i, 3, 3, Palet.GEEL, {"toon": 2})
-		t.bk(55, 59 + i, 72, 63 + i, Palet.GEEL, {"toon": 1, "rond": 1})
+		Bontmuts.klein(t, 63, 62.5 + i, 7.6, Palet.BLAUW)
 		uit["buur/slaap%d" % i] = _voet(t, 55, 80, false)
 
 		t = Penseel.new(110, 90)                                           # een feestje dat stilvalt

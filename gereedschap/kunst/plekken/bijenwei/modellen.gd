@@ -3,6 +3,7 @@ extends RefCounted
 ## Eigen modellen van de bijenwei: het bijendorp, de oude appelboom met schommel, de korf, het kraampje en alles van de klikgrapjes.
 ## `beeld` kiest het bewegingsplaatje. Wat fijner moet dan een voxel wordt op een Doek getekend: voxels en losse pixels samen.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
@@ -119,11 +120,7 @@ static func _bij(v: Array, x: float, y: float, z: float, o := {}) -> void:
 		for q in ([0, 1] if d >= 1.2 else [0]): Vorm.oog(v, roundi(y - 0.5 * d), roundi(z) - q, 2 if o.get("gaap", false) else 1, Palet.ROOD[3], k)
 	if o.has("muts"):
 		var m: Color = o["muts"]
-		Vorm.cil(v, x + 3.4 * d, roundi(y + 3 * d), z, 2.2 * d, 1, Palet.LILA[2])
-		Vorm.cil(v, x + 3.2 * d, roundi(y + 3 * d) + 1, z, 1.9 * d, 2, m)
-		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 3, z - 1, 2, 1, 3, m)
-		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 3, z + 2, 1, 1, 2, m)
-		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 2, z + 4, 2, 1, 1, Palet.LILA[2])
+		Bontmuts.klein(v, x + 3.2 * d, roundi(y + 2.4 * d), z, 1.9 * d, m, 0, {"hoog": 3.6 * d, "lang": 2.2 * d})
 
 ## Een bijtje op een baan. baan = [[px, py], ...] rond, n = aantal beeldjes. Staat het even stil, geef het punt dan twee keer.
 static func bijtje(p := {}) -> Art.Plaat:
@@ -231,7 +228,7 @@ static func _deur(v: Array, k: int) -> void:
 	if k == 0: Vorm.bx(v, 4, 7, -1, 1, 1, 1, Palet.GEEL[1])
 	else: Vorm.bx(v, 5, 4, -3, [0, 2, 4, 4, 4][k], 7, 1, Palet.HOUT[2])
 
-## De deur van het huisje, los eroverheen. 0 dicht, 1 kier, 2 bij met slaapmuts, 3 gaapt, 4 boos kijkend.
+## De deur van het huisje, los eroverheen. 0 dicht, 1 kier, 2 bij met een bontmuts, 3 gaapt, 4 boos kijkend.
 static func deurtje(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []

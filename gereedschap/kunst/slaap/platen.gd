@@ -3,6 +3,7 @@ extends RefCounted
 ## AFGESPROKEN: deze map en onderdelen/slaap.gd maakt de bouwer van de SPEELVORM van aflevering 4. Hier: het wolkje, waar iemand van droomt, de
 ## belletjes, en alles wat een slaper bij zich heeft of overhoudt. Het harnas staat in slaap/harnas.gd. Alles staat zoals het naar rechts kijkt.
 const Penseel := preload("res://tas/penseel.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
@@ -194,7 +195,7 @@ static func glas() -> Image:
 
 const VEREN := [Color("#FFFCF4"), Color("#FBF3E6"), Color("#EBDFDA")]
 
-## Wie er na het slot onder het hoopje bij je wagon zit. 0: alleen het puntje van zijn muts, met sneeuw erop. 1: zijn poot komt op. 2 en 3: hij zwaait. Een graafpoot is
+## Wie er na het slot onder het hoopje bij je wagon zit. 0: alleen zijn muts met een flap. 1: zijn poot komt op. 2 en 3: hij zwaait. Een graafpoot is
 ## plat en breed, met vijf korte nagels naast elkaar. Voetpunt = dat van het hoopje.
 static func poot(k: int) -> Image:
 	var t := Penseel.new(45, 48)
@@ -202,11 +203,15 @@ static func poot(k: int) -> Image:
 	var roze := [Color("#FFE0E2"), Color("#FBC4CC"), Color("#F2A6B5"), Color("#DC879D"), Color("#BC6A84")]
 	var blauw := [Color("#8DBCE4"), Color("#5F8AC4"), Color("#4F75AC"), Color("#44658F"), Color("#364E72")]
 	var laag: float = [5.0, 1.0, 0.0, 1.0][k]
-	# het puntje van de muts: blauw met geel, en een geel bolletje dat meewipt
-	var bol: Vector2 = Vector2(7.6, 24.0 + laag) if k in [0, 1, 3] else Vector2(6.6, 22.6)
-	t.vh([[9, 46], [9.4, 36.0 + laag], [8.0, 28.0 + laag], [12.6, 25.0 + laag], [19.6, 32.0 + laag], [21.6, 46]], blauw, {"toon": 1})
-	t.verf(Rect2i(0, 0, 26, 48), func(x: int, y: int, c: Color) -> Color: return c if posmod(y + x / 3, 8) < 4 else c.lerp(Color("#F6CB63"), 0.9))
-	t.ov(bol.x, bol.y, 4.4, 4.2, Palet.GEEL, {"toon": 3, "bol": true})
+	# zijn bontmuts, blauw met gele banen: de kap, het bont eromheen, en een flap die op de sneeuw ligt. Hij wipt mee.
+	var geel := [Color("#FFE9A0"), Color("#F6CB63"), Color("#E3B14E"), Color("#C98F3E"), Color("#9A6B35")]
+	var bont := [Color("#E2AB55"), Bontmuts.BONT, Color("#B98347"), Color("#A97648"), Bontmuts.BONT_D]
+	var y := 35.4 + laag * 0.8
+	t.ov(13.4, y - 3.0, 9.6, 11.4, blauw, {"toon": 1, "bol": true})
+	t.st([[13.4, y - 13.6], [13.4, y]], 2.2, [geel[1]], {"op": true, "glad": true, "lijn": false})
+	for s: float in [-1.0, 1.0]: t.slinger([[13.4 + s * 1.6, y - 13.6], [13.4 + s * 5.4, y - 9.0], [13.4 + s * 7.2, y]], 1.9, [geel[1]], {"op": true, "glad": true, "lijn": false})
+	t.st([[22.0, y + 1.0], [22.6, y + 5.0]], 5.4, bont, {"toon": 2})
+	t.bk(6, y + 2.0, 21, y + 9.0, [bont[4]], {"glad": true})                                           # onder de rand is het donker
 	if k > 0:
 		var p: Vector2 = [Vector2.ZERO, Vector2(29.0, 23.0), Vector2(25.0, 14.6), Vector2(33.0, 14.6)][k]
 		var knik: float = [0.0, 0.0, -9.0, 9.0][k]
@@ -223,6 +228,10 @@ static func poot(k: int) -> Image:
 		t.ov(p.x, p.y, 9.4, 7.0, roze, {"toon": 1, "lijn": false, "hoek": knik})
 		t.ov(p.x, p.y + 1.6, 4.8, 3.0, roze, {"toon": 2, "lijn": false, "glad": true, "hoek": knik})
 	for q: Array in [[10, 46.6, 5.0], [17, 45.6, 4.6], [24, 46.6, 4.6], [31, 46.0, 5.2], [37, 47.4, 3.4]] if k > 0 else [[10, 46.6, 5.0], [17, 45.8, 4.6], [22, 47.0, 3.6]]: t.ov(q[0], q[1], q[2], q[2] * 0.72, Palet.SNEEUW, {"toon": 1, "bol": true, "lijn": false})      # hij duwt de sneeuw opzij
+	t.st([[5.4, y + 1.0], [4.6, y + 6.6]], 7.0, bont, {"toon": 1})                                      # de flap met zijn kwastje ligt op de sneeuw
+	t.ov(4.4, minf(y + 11.4, 46.4), 1.7, 1.9, blauw, {"toon": 2})
+	t.st([[5.0, y - 0.4], [13.4, y + 1.2], [21.6, y - 0.4]], 6.2, bont, {"toon": 1})
+	for q: Array in [[4, -1], [8, 1], [11, -1], [14, 2], [17, 0], [20, 1], [23, -1], [4, 5]]: t.stip([[q[0], int(y) + q[1]], [q[0] + 1, int(y) + q[1] + 1], [q[0] + 2, int(y) + q[1]]], bont[3])
 	return t.klaar()
 
 ## Hetzelfde glas op haar portret: erachter is haar dichte oog heel groot.

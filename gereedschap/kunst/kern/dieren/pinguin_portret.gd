@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier_portret.gd"
-## Het portret van Vries, hoort bij pinguin.gd: een wit hartgezicht, ijsmuts met pompon, en een das die maar doorgaat.
+## Het portret van Vries, hoort bij pinguin.gd: een wit hartgezicht, een gele bontmuts, en een das die maar doorgaat.
 const Vries := preload("res://kern/dieren/pinguin.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const WIT_ := Color("#FDFAF1")
 
 func maten() -> Dictionary:
@@ -39,19 +40,7 @@ func kop(m: Dictionary) -> void:
 	_mond(m)
 	_muts()
 
-func _muts() -> void:
-	var kl: Color = C["m"]
-	var st: Color = C["c"]
-	d.bol(44, 33, 24.5, 20, kl, {"e": 2.15, "ytot": 39.0})
-	for i in 7:
-		var x := (i - 3) * 7.4
-		d.lijn(44 + x * 0.5, 16 + absf(i - 3) * 1.6, 44 + x, 36, kl.darkened(0.13))
-	d.bol(44, 37.0, 27, 5.6, st, {"e": 3.0, "val": 3, "rand": 0.3})
-	for i in 13:
-		var x := (i - 6) * 4.2
-		d.lijn(44 + x, 34, 44 + x, 40, st.darkened(0.13))
-	d.bol(44, 11.5, 8, 7.5, st, {"rand": 0.3})
-	for q in [[40, 9], [46, 7], [43, 13], [48, 12], [39, 14], [45, 16]]: d.px(q[0], q[1] + int(d.dy), st.darkened(0.16))
+func _muts() -> void: Bontmuts.portret(d, {"kl": C["m"], "y": 40.0, "w": 27.0, "hoog": 32.0, "lang": 32.0, "uit": 2.0})
 
 ## De snavel van voren: een ronde ruit die open kan.
 func _mond(m: Dictionary) -> void:

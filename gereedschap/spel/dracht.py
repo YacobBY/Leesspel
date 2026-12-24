@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Wat bewoners op kunnen hebben, en waar hun kop zit:   gereedschap/spel/dracht.py      (een minuut)
 Maakt spel/beeld/dal_dracht.png en dal_dracht.json, in het pakket p-dal (schermen/wereld/dracht.gd leest ze):
-  platen  "<stuk>/groot|klein/<kijkrichting>": de hoeden zijn die uit de kleerkast (hond = groot, muis = klein), de rest staat hieronder getekend
+  platen  "<stuk>/groot|klein/<kijkrichting>": de hoeden zijn die uit de kleerkast (hond = groot, muis = klein), de bontmuts is los gebouwd, de rest staat hieronder getekend
   kop     "<dier of dier@pak>": {"<houding>": [x0, y0, x1, y1, x2, y2, x3, y3]}  net boven de ogen, vanaf het voetpunt, per kijkrichting
 KOP is met de hand gemeten op de houding rust; in elke andere houding zoekt dit hetzelfde stukje kop op. Een nieuw dier: zet het in KOP. Heeft zijn vel een anker `kop`, dan telt dat.
 Is er van een houding geen beeld van achteren, dan laat het spel daar `rust` zien, en staat hier ook de kop van rust."""
-import json, os
+import json, os, subprocess, tempfile
 import numpy as np
 from PIL import Image
 W = os.path.realpath(os.path.join(os.path.dirname(__file__), '../..')); B = W + '/spel/beeld/'
@@ -16,9 +16,11 @@ KOP = {'gans': ((7, -41), (4, -42)), 'kangoeroe': ((5, -42), (3, -46)), 'hond': 
        'leeuw': ((7, -38), (3, -50)), 'wasbeer': ((4, -36), (1, -41)), 'das': ((1, -30), (1, -32)), 'uil': ((3, -26), (3, -32)),
        'draak': ((6, -26), (5, -30)), 'mol': ((0, -25), (0, -27))}
 # waar zoeken niet lukt, want de kop kantelt of zakt te ver: van voren naar rechts gekeken
-HAND = {('kangoeroe@bakker', 'hap1'): (19, -24), ('kangoeroe@bakker', 'hap2'): (23, -17), **{('kangoeroe@bakker', h): (14, -5) for h in ('slaapt', 'slaaptA', 'slaaptB', 'lig')}}
+HAND = {('kangoeroe@bakker', 'hap1'): (19, -24), ('kangoeroe@bakker', 'hap2'): (23, -17), **{('kangoeroe@bakker', h): (14, -5) for h in ('slaapt', 'slaaptA', 'slaaptB', 'lig')}, **{('wasbeer', h): (14, -12) for h in ('slaapt', 'slaaptA', 'slaaptB')}}
 NIET = ('speler', 'komma')                                    # die dragen wat in de kast hangt
-HOED = {'pet': 'rood', 'kroon': '', 'slaapmuts': '', 'feesthoed': '', 'wolmuts': 'paars', 'vergiet': '', 'theemuts': '', 'bloempot': ''}
+HOED = {'pet': 'rood', 'kroon': '', 'feesthoed': '', 'vergiet': '', 'theemuts': '', 'bloempot': ''}
+BONT = {'slaapmuts': 'blauw', 'wolmuts': 'paars'}              # de bontmuts, los van een dier getekend (gereedschap/kunst/kleren/muts_los.gd); de slapers van aflevering 4 dragen de blauwe
+BONT_OP = {'groot': ((-4, -4), (0, -4)), 'klein': ((-2, -4), (0, -4))}     # het midden van de rand vanaf het punt kop: van voren naar rechts gekeken, op de rug gezien
 KOP_KLEER = {'hond': ((13, -23), (12, -35)), 'muis': ((2, -21), (1, -26))}
 K = {'R': '4a3f47', 'P': 'fffdf6', 'r': 'd65f57', 'd': 'b44a50', 'l': 'f3a49a', 'b': '5a7cc2', 'B': '486081', 'h': '8bafe3', 'g': '6fa35c', 'G': '4b7a4d', 'y': 'f9cb62'}
 # getekend; het voetpunt is middenonder. (mus en eend komen uit leven.png)
@@ -49,6 +51,15 @@ def hoeden():
                 x, y = KOP_KLEER[dier][1 if k in (1, 2) else 0]
                 if k in (2, 3): x = -x
                 uit[f'{id}/{maat}/{k}'] = (knip(Image.fromarray(v), *j['vlak'][q[0]]), q[1] - x, q[2] - y)
+    with tempfile.TemporaryDirectory() as map_:
+        omg = {**os.environ, **{f'XDG_{n}_HOME': map_ for n in ('DATA', 'CONFIG', 'CACHE')}}
+        subprocess.run(['godot', '--headless', '--path', W + '/gereedschap/kunst', '--script', 'res://kleren/muts_los.gd', '--', map_], check=True, stdout=subprocess.DEVNULL, env=omg)
+        plek = lees(map_ + '/muts_los.json')
+        for id, kleur in BONT.items():
+            for maat in BONT_OP:
+                for k in range(4):
+                    n = f'{kleur}_{maat}_{k}'; x, y = BONT_OP[maat][1 if k in (1, 2) else 0]
+                    uit[f'{id}/{maat}/{k}'] = (vel(f'{map_}/{n}.png'), int(plek[n][0]) + (x if k < 2 else -x), int(plek[n][1]) + y)
     for id, rijen in TEKEN.items():
         im = Image.new('RGBA', (len(rijen[0]), len(rijen)))
         for y, r in enumerate(rijen):

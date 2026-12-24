@@ -929,7 +929,7 @@ gesprek dot
     > [rijm] Wat staat er op dat bord? | als niet ijs_gezien
       lees sneeuwrijm_ijs
     > [slee] Leer mij glijden op je slee! | als niet slee_geleerd
-      als dal kleur rood                                      # regie: je krijgt de muts met de pluim op, in jouw herfstkleur
+      als dal kleur rood                                      # regie: je krijgt een bontmuts met oorflappen op, in jouw herfstkleur
         kleed wolmuts/rood aan
       als dal kleur roze
         kleed wolmuts/roze aan
@@ -1878,7 +1878,7 @@ spel slee_beer slee | vrij nee                                 # vorm 2: het pak
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
      "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
-     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
+     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Geel en blauw. Hij is weer een jaar langer."]]},
      "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
@@ -1926,7 +1926,7 @@ spel slee_pinguin slee | vrij nee                                 # vorm 2: het 
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
      "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
-     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
+     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Geel en blauw. Hij is weer een jaar langer."]]},
      "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
@@ -1974,7 +1974,7 @@ spel slee_knol slee | vrij nee                                 # vorm 2: het pak
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
      "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
-     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
+     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Geel en blauw. Hij is weer een jaar langer."]]},
      "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},
@@ -2022,7 +2022,7 @@ spel slee_schaap slee | vrij nee                                 # vorm 2: het p
      "zeg":[["a3_slee_e_hut_1","komma","schrik","Hoe kan dat nou? Wij gingen omlaag."],["a3_slee_e_hut_2","dot","neutraal","Rond gaat het ook. Dat stond er."]]},
      "oven":{"plek":"bakkerij_winter","beeld":"einde_oven",
      "zeg":[["a3_slee_e_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed."],["a3_slee_e_oven_2","komma","neutraal","Wij kwamen door de schoorsteen. Let niet op het roet."]],
-     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Rood en wit. Hij is weer een jaar langer."]]},
+     "bij":[["a3_slee_bij_oven_1","pinguin","neutraal","Wees gegroet. U zit op mijn bed. Is dat een pakje?"],["a3_slee_bij_oven_2","pinguin","blij","Een stuk das! Geel en blauw. Hij is weer een jaar langer."]]},
      "zolder":{"plek":"zolder_helling","beeld":"einde_zolder",
      "zeg":[["a3_slee_e_zolder_1","schaap","schrik","Bezoek! Door het raam! Veeg je slee."],["a3_slee_e_zolder_2","komma","neutraal","Een lange draad. Hij hangt van de berg tot hier."]],
      "bij":[["a3_slee_bij_zolder_1","schaap","neutraal","Een pakje? Voor mij? Ik brei altijd alles zelf."],["a3_slee_bij_zolder_2","schaap","blij","Rode wol! Een hele bol. Wie stuurt mij nou wol?"],["a3_slee_bij_zolder_3","komma","neutraal","Er zit een draad aan. Die loopt het raam uit."],["a3_slee_bij_zolder_4","schaap","sip","Blijf je? Nee? Ik kom hier niet weg. Mijn trap is glad."]]},

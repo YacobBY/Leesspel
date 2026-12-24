@@ -45,8 +45,9 @@ static func kist(i: int) -> Array:
 	Vorm.verf(v, -6, 6, 13, 13, -4, -4, Palet.HOUT[2])
 	for x in [-6, 6]: Vorm.verf(v, x, x, 7, 13, -4, -4, Palet.GEEL[3])
 	Vorm.ell(v, -3, 8, 1, 2.6, 3.0, 2.4, Palet.BLAUW[3], {"e": 2.2, "ymin": 7})                 # de muts
-	Vorm.verf(v, -6, 0, 7, 7, -2, 4, Palet.GEEL[2])
-	Vorm.ell(v, -3, 12, 1, 1.3, 1.3, 1.3, Palet.GEEL[2], {"e": 2.0})
+	Vorm.ell(v, -3, 8, 1, 3.2, 1.0, 3.0, Palet.GEEL[4], {"e": 2.4})                              # met een rand van bont
+	Vorm.bx(v, -4, 3, 4, 3, 5, 1, Palet.GEEL[4])                                                  # en een flap die over de rand hangt
+	Vorm.bx(v, -3, 1, 4, 1, 2, 1, Palet.BLAUW[3])
 	Vorm.bx(v, 1, 6, 2, 1, 6, 1, Palet.GEEL[2])                                                   # het potlood
 	Vorm.bx(v, 1, 12, 2, 1, 1, 1, Palet.HOUT[0])
 	Vorm.bx(v, 1, 13, 2, 1, 1, 1, Palet.STEEN[5])

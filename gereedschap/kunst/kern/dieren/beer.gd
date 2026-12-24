@@ -1,15 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier_rond.gd"
-## Brom de beer: groot, rond en slaperig, met een gestreepte nachtmuts en een knuffelvosje onder zijn arm. Hij staat rechtop en loopt op
+## Brom de beer: groot, rond en slaperig, met een groen-blauwe bontmuts en een knuffelvosje onder zijn arm. Hij staat rechtop en loopt op
 ## vier poten; dan rijdt het vosje mee op zijn rug. Eigen grapje: `dutA dutB`, hij valt staand in slaap.
 ##
 ## Getekend met gladde vormen, zie kern/dier_rond.gd.
 const Palet := preload("res://kern/palet.gd")
 
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const MUTS := Color("#6FBFB0")
 const MUTS_L := Color("#FFE9A0")       ## de lichte banen
-const RAND := Color("#4F978A")
-const POMPON := Color("#EDB952")
 const VOS := Color("#EE8B50")
 const VOS_D := Color("#8A5546")
 const VOS_L := Color("#FFF3E2")
@@ -146,7 +145,7 @@ func _arm(s: Vector3, e: Vector3, h: Vector3, g: String) -> void:
 	_staf(e, h, 2.5, 2.2, C["b"], g, 1.0)
 	_bol(h + (h - e).normalized() * 0.6, Vector3(2.5, 2.5, 2.5), C["t"], g, 0.6)
 
-## De kop, met oren en nachtmuts. `t` = de nek; `los` = zoveel vliegt de muts omhoog.
+## De kop, met oren en bontmuts. `t` = de nek; `los` = zoveel vliegt de muts omhoog.
 func _kop(t: Transform3D, los := 0.0) -> void:
 	_T = t
 	_bol(Vector3(0.4, 4.2, 0), Vector3(6.6, 6.0, 7.4), C["b"], "kop")
@@ -159,21 +158,16 @@ func _kop(t: Transform3D, los := 0.0) -> void:
 			"perk": m = Vector3(-0.6, 9.8, kant * 5.9)
 			"hang": m = Vector3(-1.2, 7.4, kant * 7.2)
 			"vooruit": m = Vector3(0.4, 9.2, kant * 6.0)
+		m.z += kant * 0.9                    # aan weerskanten van de muts
 		_bol(m, Vector3(1.7, 2.8, 2.8), C["b"], "oor%d" % kant)
 		_kleur(m + Vector3(1.5, -0.2, 0), Vector3(1.6, 1.7, 1.7), C["e"], "oor%d" % kant)
 	_wijs("neus", Vector3(9.6, 3.9, 0))
 	_wijs("bek", Vector3(9.5, 1.2, 0))
 	_wijs("oog_ver", Vector3(6.0, 5.8, -3.5))
 	_wijs("oog", Vector3(6.0, 5.8, 3.5))
-	# de muts: een donkere rand tussen de oren, dan banen die naar achteren omvallen, en een pompon
-	_T = t * _stelsel(Vector3(-0.6, 9.0 + los, 0), -0.10)
-	_bol(Vector3(0, -0.2, 0), Vector3(4.7, 1.5, 4.7), RAND, "muts")
-	var pad: Array = [[Vector3(0, 0.8, 0), 3.7], [Vector3(-0.6, 2.5, 0.3), 3.2], [Vector3(-2.0, 3.7, 0.9), 2.7], [Vector3(-3.8, 4.0, 1.8), 2.2], [Vector3(-5.6, 3.2, 2.9), 1.8],
-		[Vector3(-6.8, 1.4, 3.8), 1.4]]
-	if los > 0.0: pad = [[Vector3(0, 0.8, 0), 3.7], [Vector3(-0.3, 2.6, 0.1), 3.1], [Vector3(-0.8, 4.4, 0.4), 2.5], [Vector3(-1.4, 6.0, 0.8), 2.0], [Vector3(-2.4, 7.3, 1.2), 1.6], [Vector3(-3.4, 8.1, 1.6), 1.2]]
-	for i in pad.size() - 1: _staf(pad[i][0], pad[i + 1][0], pad[i][1], pad[i + 1][1], MUTS if i % 2 == 0 else MUTS_L, "muts", 0.4)
-	var eind: Vector3 = pad[-1][0]
-	_bol(eind + (eind - (pad[-2][0] as Vector3)).normalized() * 1.8, Vector3(2.0, 2.0, 2.0), POMPON, "pompon")
+	# de bontmuts: zijn oren steken er aan weerskanten uit, de flappen hangen langs zijn wangen
+	_T = t * _stelsel(Vector3(0.0, 8.5 + los, 0), -0.18)
+	Bontmuts.op(self, {"kl": MUTS, "ring": MUTS_L, "r": [5.6, 6.2, 6.0], "flap": [0.2, 6.9, 6.4, 2.8], "wijd": 12.0, "klep": 1.8})
 
 ## Het knuffelvosje: zittend, met een dikke staart. `t` = het midden van zijn lijfje.
 ## `recht`: zoveel kijkt zijn kop omhoog als zijn lijfje voorover ligt.

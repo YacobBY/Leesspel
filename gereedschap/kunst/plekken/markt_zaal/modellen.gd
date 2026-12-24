@@ -3,6 +3,7 @@ extends RefCounted
 ## De slaapzaal op de markt: de bedden, wie erin ligt, de put, de gevels en alles op wielen. Wie slaapt komt uit de gebakken dieren (beeld/dieren), zodat hij precies is zoals overal.
 ## Een bed heeft drie lagen: het bed zelf, het dier, en de deken die eroverheen ligt. `na` (Jaar.nu == "winter", zie plek.gd) is de dag erna: iedereen is op.
 const Slaap := preload("res://slaap/platen.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -237,7 +238,7 @@ static func _uit(vel: String, naam: String) -> Art.Plaat:
 	img.convert(Image.FORMAT_RGBA8)
 	return Art.Plaat.new(img.get_region(Rect2i(q.x, q.y, q.b, q.h)), q.dx, q.dy)
 
-## Waar Vries slaapt: zijn kast, tent of kist (naar de keuze van het kind), met een lichtje en de punt van een gele muts.
+## Waar Vries slaapt: zijn kast, tent of kist (naar de keuze van het kind), met een lichtje en een gele bontmuts.
 static func sneeuwplek(p := {}) -> Art.Plaat:
 	var v: Array = []
 	var soort: String = p.get("soort", "kast")
@@ -470,7 +471,7 @@ static func _kijkhoed() -> Array:
 # ------------------------------------------------------------------ midden: de put, de was, het bord
 
 const DAKHOOG := 24
-## De put slaapt ook: een deken om zijn muurtje, een plankje erop, de emmer op de rand. beeld 0 stil, 1 de emmer wiebelt, 2 er komt een inktvis met een slaapmuts onder het plankje uit, 3 hij zakt weer.
+## De put slaapt ook: een deken om zijn muurtje, een plankje erop, de emmer op de rand. beeld 0 stil, 1 de emmer wiebelt, 2 er komt een inktvis met een bontmuts onder het plankje uit, 3 hij zakt weer.
 static func put(p := {}) -> Array:
 	var v: Array = []
 	var k: int = p.get("beeld", 0)
@@ -515,8 +516,7 @@ static func put(p := {}) -> Array:
 		Vorm.ell(v, 3, y + 3, 3, 5.0, 5.4, 5.0, Palet.LILA[2], {"e": 2.4, "ymin": 11})
 		for z in [1, 2, 5, 6]: Vorm.verf(v, 7, 8, y + 3, y + 3, z, z, OOG)
 		for x in [1, 2, 5, 6]: Vorm.verf(v, x, x, y + 3, y + 3, 7, 8, OOG)
-		Vorm.cil(v, 3, y + 7, 3, 4.0, 2, Palet.GEEL[2])
-		for j in 5: Vorm.cil(v, 3 - j * 0.6, y + 9 + j / 2, 3 + j * 0.6, 3.2 - j * 0.5, 1, Palet.BLAUW[3])
+		Bontmuts.zet(v, 3, y + 6, 3, 0.25, [Palet.BLAUW[3], Palet.BLAUW[4]], {"lang": 0.55})
 	return v
 
 ## De bevroren plas met de maan: groot, met een brede lichte ijsrand, zodat je hem ook in het donker ziet liggen.

@@ -157,7 +157,7 @@ func test_de_kast() -> void:
 		gelijk(Kleren.draagt("komma")["hoofd"], "toverhoed/groen", "de kast onthoudt de kleur")
 		waar(k.stand()["tekst"].begins_with("Hoed van een tovenaar!"), "en zegt hoe het heet: " + k.stand()["tekst"])
 		k.find_child("vak_wolmuts", true, false).pressed.emit()
-		waar(k.stand()["tekst"].begins_with("Muts met een bol? ") and k.stand()["tekst"].length() > 25, "ook van wat je nog niet hebt: " + k.stand()["tekst"])
+		waar(k.stand()["tekst"].begins_with("Muts met flappen? ") and k.stand()["tekst"].length() > 25, "ook van wat je nog niet hebt: " + k.stand()["tekst"])
 		waar(k.terug(), "en weer dicht")
 		await beelden(2)
 		_schoon()

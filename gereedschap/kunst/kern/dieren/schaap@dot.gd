@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dieren/schaap.gd"
 ## DOT, de zus van Wolle, boven op de berg: zelfde lijf, maar lichtgrijze wol, een donkergrijze kop en poten, en alles netjes. Ze staat breed. Op haar
-## kop een paarse gebreide muts met een omslag en een lila pluim, en daarin twee naalden, recht naast elkaar. Geen draad en geen bol: die liggen in de mand.
+## kop een paarse bontmuts, en daarin twee naalden, recht naast elkaar. Geen draad en geen bol: die liggen in de mand.
 ## Alleen bij doe("brei") heeft ze ze voor: ze breit paars met lila, voor de schoorsteen; de draad blijft rood. Zelfde houdingen als Wolle (ook brei1 en brei2).
 
 const GRIJS := [Color("#EFEEF2"), Color("#DCDBE3"), Color("#C1BFCE"), Color("#A3A0B6")]
@@ -10,9 +10,8 @@ const POOT := [Color("#716F7E"), Color("#615F6D"), Color("#524F5E"), Color("#444
 const HOEFJE := [Color("#565363"), Color("#484554"), Color("#3E3B49"), Color("#363340")]
 const OORTJE := [Color("#777582"), Color("#676573"), Color("#575463"), Color("#494655")]
 const MUTS := [Color("#9F8AC8"), Color("#846FB0"), Color("#6B5B93"), Color("#544873")]
-const MUTS2 := [Color("#9581BE"), Color("#7867A1"), Color("#62538A"), Color("#4D4269")]
-const OMSLAG := [Color("#DACBF0"), Color("#BEAADF"), Color("#9F8AC8"), Color("#7A68A4")]
-const PLUIM := [Color("#DACBF0"), Color("#C4B1E3"), Color("#A995D0"), Color("#8874B4")]
+const BONT_D := [Color("#A97648"), Color("#7A5B45"), Color("#6B4F3E"), Color("#5F473D")]
+const BONT := [Color("#DDA55A"), Color("#D0964A"), Color("#A97648"), Color("#7A5B45")]
 const DRAAD := Color("#C25156")
 const KNOP := Color("#7FA3D8")
 const EIGEN_DAS := [Color("#846FB0"), Color("#C4B1E3"), Color("#846FB0"), Color("#C4B1E3"), Color("#846FB0"), Color("#C4B1E3")]
@@ -56,12 +55,17 @@ func _kop() -> void:
 	krullen = krullen.filter(func(k: Dictionary) -> bool: return k["groep"] != "kop")
 	for q in [[-4.0, 1.6, 0.0, 3.6], [-3.0, 2.2, -2.8, 2.6], [-3.0, 2.2, 2.8, 2.6]]: krul(x + q[0], y + q[1], 7.5 + q[2], q[3], {"groep": "kop"})
 	var c := Vector3(x - 1.3, y + 5.6, 7.5)
-	krul(c.x, c.y + 1.3, c.z, 4.35, {"groep": "muts", "rij": MUTS, "hoog": 0.95})
-	krul(c.x - 0.3, c.y + 3.0, c.z, 3.7, {"groep": "muts", "rij": MUTS, "hoog": 0.9})
-	for i in 16:                                      # de omslag: ribbels om en om
+	krul(c.x, c.y + 1.3, c.z, 4.6, {"groep": "muts", "rij": MUTS, "hoog": 0.95})
+	krul(c.x - 0.3, c.y + 3.4, c.z, 4.1, {"groep": "muts", "rij": MUTS, "hoog": 0.95})
+	for i in 16:                                      # het bont: een lage ring, en vooraan een hoge klep
 		var a := TAU * i / 16.0
-		krul(c.x + cos(a) * 4.0, c.y - 0.9, c.z + sin(a) * 4.2, 1.3, {"groep": "omslag", "rij": OMSLAG if i % 2 else MUTS2, "hoog": 1.35})
-	krul(c.x - 0.5, c.y + 7.4, c.z, 2.3, {"groep": "pluim", "rij": PLUIM})
+		var voor := cos(a) > 0.2
+		krul(c.x + cos(a) * 4.2, c.y - 0.9 + (0.6 if voor else 0.0), c.z + sin(a) * 4.5, 1.45, {"groep": "bont", "rij": BONT, "hoog": 1.5 if voor else 1.0})
+		if voor: krul(c.x + cos(a) * 4.3, c.y + 1.9, c.z + sin(a) * 4.6, 1.2, {"groep": "bontrand", "rij": BONT_D})
+	for s: float in [-1.0, 1.0]:                      # de flappen, achter zijn oren langs
+		for h in 5: krul(c.x + 1.2 - h * 0.1, c.y - 2.2 - h * 1.6, c.z + s * (5.2 + h * 0.35), [1.8, 2.2, 2.4, 2.3, 1.8][h], {"groep": "flap%d" % int(s), "rij": BONT})
+		krul(c.x + 0.8, c.y - 10.4, c.z + s * 6.9, 0.7, {"groep": "kwast%d" % int(s), "rij": MUTS})
+		krul(c.x + 0.8, c.y - 11.8, c.z + s * 7.0, 1.15, {"groep": "kwast%d" % int(s), "rij": MUTS, "hoog": 1.2})
 	for q in v: if q.get("merk", []) == ["pen"]: v.erase(q); break
 	v.append({"x": roundi(c.x), "y": roundi(c.y + 1.4), "z": 11, "k": C["w"], "merk": ["pen"]})
 

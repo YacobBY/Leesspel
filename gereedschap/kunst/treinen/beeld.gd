@@ -6,6 +6,7 @@ extends RefCounted
 ##   egel eend kikker elk /0..2 (stil, en twee keer spelen)  slaper/0..2  strandgast/0..1  kussen  pompoen
 const Art := preload("res://kern/art.gd")
 const Palet := preload("res://kern/palet.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const Penseel := preload("res://tas/penseel.gd")
 const Rem := preload("res://lijn/rem.gd")
 const Lijn := preload("res://lijn/spullen.gd")
@@ -159,7 +160,7 @@ static func _gasten(uit: Dictionary) -> void:
 		uit["egel/%d" % i] = _op(egel.plaat(["zit", "zit", "praatA"][i], 3), func(t: Penseel, v: Vector2) -> void: _trom(t, v + Vector2(-20, -1), i))
 		uit["eend/%d" % i] = _op(Beestjes.plaat("eend", ["rust", "kwaak", "kwaak"][i], 3), func(t: Penseel, v: Vector2) -> void: _toeter(t, v + Vector2(-13, -10), i))
 		uit["kikker/%d" % i] = Beestjes.plaat("kikker", ["rust", "kwaak", "hap"][i], 3) if i < 2 else Beestjes.plaat("kikker", "hurkt", 3)
-		uit["slaper/%d" % i] = _op(Beestjes.plaat("eekhoorn", ["loopA", "loopB", "kijk"][i], 0), func(t: Penseel, v: Vector2) -> void: _muts(t, v + Vector2(3, -26)))
+		uit["slaper/%d" % i] = _op(Beestjes.plaat("eekhoorn", ["loopA", "loopB", "kijk"][i], 0), func(t: Penseel, v: Vector2) -> void: _muts(t, v + [Vector2(5, -21), Vector2(5, -21), Vector2(2, -23)][i]))
 	for i in 2: uit["strandgast/%d" % i] = _op(Beestjes.plaat("krab", ["rust", "knipA"][i], 3), func(t: Penseel, v: Vector2) -> void:
 		t.bk(v.x - 22, v.y - 22 - i * 2, v.x - 10, v.y - 14 - i * 2, Palet.GEEL, {"toon": 1, "hoek": -12})
 		t.st([[v.x - 19, v.y - 18 - i * 2], [v.x - 13, v.y - 19 - i * 2]], 1.0, Palet.GEEL, {"toon": 5, "lijn": false, "glad": true}))
@@ -180,10 +181,7 @@ static func _toeter(t: Penseel, m: Vector2, i: int) -> void:
 	t.vh([[m.x - 4, m.y + op * 0.5 - 2], [m.x - 12, m.y + op - 6 - i], [m.x - 12, m.y + op + 6 + i], [m.x - 4, m.y + op * 0.5 + 2]], Lijn.KOPER, {"toon": 1})
 	t.ov(m.x - 12, m.y + op, 2.4, 6.0 + i, Lijn.KOPER, {"toon": 4})
 
-static func _muts(t: Penseel, m: Vector2) -> void:
-	t.vh([[m.x - 7, m.y], [m.x + 6, m.y - 1], [m.x - 1, m.y - 9], [m.x - 9, m.y - 11]], Palet.LILA, {"toon": 2})
-	t.bk(m.x - 8, m.y - 1, m.x + 7, m.y + 2, Palet.GEEL, {"toon": 1, "rond": 1})
-	t.ov(m.x - 11, m.y - 9, 2.6, 2.6, Palet.GEEL, {"toon": 2})
+static func _muts(t: Penseel, m: Vector2) -> void: Bontmuts.klein(t, m.x + 1.0, m.y + 2.0, 6.0, Palet.LILA)
 
 # ------------------------------------------------------------------ klok en kleine dingen
 

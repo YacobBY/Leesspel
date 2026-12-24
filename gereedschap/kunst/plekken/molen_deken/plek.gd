@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/plekbouw.gd"
-## De molen slaapt: de akkers als een lappendeken om, een slaapmuts op zijn kap, en zijn wieken hangen er als twee armen overheen.
+## De molen slaapt: de akkers als een lappendeken om, een bontmuts met oorflappen op zijn kap, en zijn wieken hangen er als twee armen overheen.
 ## Twee standen, met het LICHT: 's nachts (avond.png) is hij ingestopt; overdag (achter.png) is hij wakker, liggen de akkers er weer onder een dun laagje
 ## sneeuw en droogt de muts aan een wiek. Het is altijd winter (jaargetijden.gd). Wat maar in een van de twee bestaat heeft een `als` (zon_op).
 ## Punten op de grond staan hier als pixels van het beeld: g(px, py).
@@ -35,7 +35,7 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "linkerarm#1", "ms": 600}, {"beeld": "linkerarm#0", "ms": 600}, {"schud": 1}, {"beeld": "linkerarm#1", "ms": 700}, {"beeld": "linkerarm#0", "ms": 100}],
 				"derde_zin": "Mm. Wie kriebelt daar? Nog vijf nachtjes.",
 				"derde": [{"beeld": "linkerarm#2", "ms": 400}, {"geluid": "ritsel"}, {"beeld": "linkerarm#3", "ms": 180}, {"beeld": "linkerarm#2", "ms": 180}, {"beeld": "linkerarm#3", "ms": 180}, {"beeld": "linkerarm#2", "ms": 180}, {"beeld": "linkerarm#3", "ms": 180}, {"beeld": "linkerarm#2", "ms": 700}, {"beeld": "linkerarm#0", "ms": 100}]},
-			{"id": "muts", "ding": "muts", "geluid": "boing", "zin": "Ik ben een slaapmuts voor een molen. Maat: tien paraplu's.",
+			{"id": "muts", "ding": "muts", "vlak": [20, 10, 164, 90], "geluid": "boing", "zin": "Ik ben een slaapmuts voor een molen. Maat: tien paraplu's.",
 				"doet": [{"beeld": "muts#1", "ms": 320}, {"beeld": "muts#0", "ms": 220}, {"hop": 2}, {"beeld": "muts#1", "ms": 220}, {"beeld": "muts#0", "ms": 100}],
 				"derde_zin": "Plof. Nu ziet hij niets. Dat hoort zo.",
 				"derde": [{"beeld": "muts#1", "ms": 300}, {"beeld": "muts#2", "ms": 120}, {"geluid": "plof"}, {"beeld": "muts#3", "ms": 160}, {"beeld": "muts#2", "ms": 160}, {"beeld": "muts#3", "ms": 1700}, {"beeld": "muts#1", "ms": 260}, {"beeld": "muts#0", "ms": 100}]},
@@ -43,7 +43,7 @@ func gegevens() -> Dictionary:
 				"doet": [{"beeld": "deken#1", "ms": 300}, {"beeld": "deken#0", "ms": 160}, {"beeld": "deken#1", "ms": 500}, {"beeld": "deken#0", "ms": 100}],
 				"derde_zin": "Sst! Onder mij is het warm. Het is hier vol.",
 				"derde": [{"beeld": "deken#1", "ms": 260}, {"beeld": "deken#2", "ms": 700}, {"geluid": "plop"}, {"beeld": "deken#3", "ms": 900}, {"beeld": "deken#4", "ms": 160}, {"beeld": "deken#3", "ms": 900}, {"beeld": "deken#2", "ms": 260}, {"beeld": "deken#1", "ms": 200}, {"beeld": "deken#0", "ms": 100}]},
-			{"id": "wieken", "ding": "wieken", "vlak": [138, 50, 54, 94], "geluid": "krak", "zin": "Wij hangen. Net twee armen. Zwaai eens terug.",
+			{"id": "wieken", "ding": "wieken", "vlak": [160, 50, 48, 94], "geluid": "krak", "zin": "Wij hangen. Net twee armen. Zwaai eens terug.",
 				"doet": [{"beeld": "rechterarm#1", "ms": 400}, {"beeld": "rechterarm#0", "ms": 300}, {"beeld": "rechterarm#1", "ms": 400}, {"beeld": "rechterarm#0", "ms": 100}],
 				"derde_zin": "Dag! Morgen draaien wij weer. Als er een morgen is.",
 				"derde": [{"beeld": "rechterarm#2", "ms": 300}, {"beeld": "rechterarm#3", "ms": 240}, {"beeld": "rechterarm#2", "ms": 240}, {"beeld": "rechterarm#3", "ms": 240}, {"beeld": "rechterarm#2", "ms": 240}, {"beeld": "rechterarm#3", "ms": 500}, {"beeld": "rechterarm#2", "ms": 240}, {"beeld": "rechterarm#0", "ms": 100}]},
@@ -92,7 +92,7 @@ func bouw() -> void:
 	# --- 's nachts
 	ding("deken", "haas", g(29, 226)[0], g(29, 226)[1], 5, {"als": "deken", "lus": false, "schaduw": false, "blok": false})
 	_als("deken", NACHT)
-	for w in [["molen", "links", "linkerarm", 38], ["wieken", "rechts", "rechterarm", 14]]:      # de linkerarm hoort bij de molen: die krabt aan de muts
+	for w in [["molen", "links", "linkerarm", 38], ["wieken", "rechts", "rechterarm", 36]]:      # de linkerarm hoort bij de molen: die krabt aan de muts
 		ding(w[0], "arm", m[0] + 17, m[1], 4, {"als": w[2], "y": NAAF, "d": w[3], "ms": 1400, "p": {"kant": w[1]}, "lus": true, "schaduw": false, "blok": false})
 		dingen[-1]["beeld"] = [w[2] + "#0", w[2] + "#1"]
 		_als(w[0], NACHT)

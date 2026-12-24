@@ -9,12 +9,14 @@ const WIT := "#FFFBF4"
 const CREME := "#F6EAD2"
 const GOUD := "#F4CB58"
 const GOUD_D := "#D39F3C"
+const BONT := "#D0964A"            ## het bont van elke bontmuts (kern/bontmuts.gd)
+const BONT_D := "#7A5B45"
 
 const STUKKEN := {
 	# ------------------------------------------------------------------ hoofd
 	"strohoed": {"naam": "strohoed", "soort": "hoofd", "kleuren": {"blauw": ["#EFD08A", "#6E9BDC"], "rood": ["#EFD08A", "#DB6A62"], "groen": ["#EFD08A", "#74AE76"]}},
-	"wolmuts": {"naam": "muts met een bol", "soort": "hoofd", "kleuren": {"rood": ["#C0643F", "#EDB952", "#FBD673"], "blauw": ["#6E9BDC", "#44689F", "#FBD673"], "geel": ["#F4C95C", "#C98A3E", "#DD8B50"], "paars": ["#9F82C6", "#F2C860", "#FBDB80"], "roze": ["#EE93AF", "#B85A7C", "#CC6E90"]}},
-	"slaapmuts": {"naam": "slaapmuts", "soort": "hoofd", "kleuren": {"blauw": ["#8DBCE4", "#5F86C4", "#FFE698", "#F2BE4C"], "roze": ["#F3B0C0", "#D9788F", "#FFE698", "#F2BE4C"]}},
+	"wolmuts": {"naam": "muts met flappen", "soort": "hoofd", "kleuren": {"rood": ["#C0643F", "#EDB952", BONT, BONT_D], "blauw": ["#6E9BDC", "#44689F", BONT, BONT_D], "geel": ["#F4C95C", "#6E9BDC", BONT, BONT_D], "paars": ["#9F82C6", "#F2C860", BONT, BONT_D], "roze": ["#EE93AF", "#B85A7C", BONT, BONT_D]}},
+	"slaapmuts": {"naam": "slaapmuts", "soort": "hoofd", "kleuren": {"blauw": ["#8DBCE4", "#5F86C4", "#F4CB58"], "roze": ["#F3B0C0", "#D9788F", "#F4CB58"]}},
 	"piraat": {"naam": "hoed van een piraat", "soort": "hoofd", "kleuren": {"zwart": ["#5A5470", "#F4CB58", WIT], "rood": ["#B9524F", "#F4CB58", WIT]}},
 	"toverhoed": {"naam": "hoed van een tovenaar", "soort": "hoofd", "kleuren": {"paars": ["#8A78C4", "#5F5398", "#F6D66C"], "blauw": ["#5C7FC4", "#3F5A98", "#F6D66C"], "groen": ["#5FA084", "#437862", "#F6D66C"]}},
 	"feesthoed": {"naam": "feesthoed", "soort": "hoofd", "wenk": "Voor wie zes lintjes vindt.", "kleuren": {"roze": ["#F29CB4", "#FFE9A8", "#7CC4DC"], "blauw": ["#7DB4E4", "#FFF3D8", "#F08A7C"], "groen": ["#8CC88C", "#FFF0C4", "#EE8FB0"]}},

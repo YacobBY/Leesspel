@@ -2,6 +2,7 @@
 extends RefCounted
 ## Wat je in aflevering 3 kunt oppakken, zoals het in de wereld ligt. Dezelfde namen als de tasplaatjes in tas/afl3.gd (alleen heet de slee hier slee_klein).
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const LEVEND := ["brood_warm"]
@@ -53,31 +54,27 @@ static func borden(_p := {}) -> Array:
 ## Alles wat Dot breide: paars met lila (LILA[4], een donkerder schaduw), nooit rood met wit.
 const BREI := [Color("#9F8AC8"), Color("#806EAB"), Color("#66588C")]
 
-## De veel te grote muts van de schoorsteen; ligt plat en is een beetje ingezakt. `open` = er steekt iets uit.
-static func _muts(v: Array, h: int) -> void:
-	Vorm.ell(v, 0, 2, 0, 8.6, h - 2, 8.6, BREI[1], {"e": 2.3, "ymin": 3})
-	for q in v: if (q["y"] / 2) % 2 == 0: q["k"] = Palet.LILA[1]
-	Vorm.cil(v, 0, 0, 0, 9.8, 4, Palet.LILA[2])
-	for q in v:
-		if (q["x"] + q["z"] * 2) % 3 == 0: q["k"] = (q["k"] as Color).lerp(BREI[2], 0.10)
-
+## De veel te grote bontmuts van de schoorsteen; de oorflappen hangen omlaag.
 static func schoormuts(_p := {}) -> Array:
 	var v: Array = []
-	_muts(v, 14)
-	Vorm.ell(v, 0, 15.6, 0, 3.8, 3.6, 3.8, Palet.LILA[2], {"e": 2.0})
+	Bontmuts.zet(v, 0, 13, 0, 0.42, [BREI[1], BREI[2]], {"lang": 0.72})
+	for q in v: if q["y"] in [21, 22] and q["k"] in BREI: q["k"] = Palet.LILA[1 if q["k"] == BREI[1] else 2]
 	return v
 
-## Een heet brood dat uit de grote muts steekt.
+## Een heet brood in de omgekeerde bontmuts.
 static func brood_warm(_p := {}) -> Array:
 	var v: Array = []
 	for y in 9:                                        # de muts staat met zijn opening naar boven, als een kom
 		var r := 5.4 + y * 0.42
 		Vorm.cil(v, 0, y, 0, r, 1, Palet.LILA[1] if (y / 2) % 2 else BREI[1])
-	Vorm.cil(v, 0, 9, 0, 9.6, 3, Palet.LILA[2])
 	for q in v: if (q["x"] + q["z"] * 2) % 3 == 0: q["k"] = (q["k"] as Color).lerp(BREI[2], 0.10)
+	var n := v.size()                                  # de rand van bont, met de oorflappen eraan
+	Vorm.cil(v, 0, 9, 0, 9.8, 3, Bontmuts.BONT[1])
+	for i in range(n, v.size()): v[i]["k"] = Bontmuts.pluk(v[i]["x"] - v[i]["z"], v[i]["y"] + 1)
+	Bontmuts.zet(v, 0, 9, 0, 0.44, [BREI[1], BREI[2]], {"alleen_flap": true, "lang": 0.5, "wijd": 0.0})
 	Vorm.ell(v, 0, 13.0, 0, 7.6, 5.4, 6.2, Palet.HOUT[3], {"e": 2.3, "ymin": 11})
 	for q in v:
-		if q["y"] >= 14 and posmod(int(q["x"]), 5) < 2 and absi(q["x"]) < 7: q["k"] = Palet.HOUT[0]
+		if q["y"] >= 14 and q["k"] == Palet.HOUT[3] and posmod(int(q["x"]), 5) < 2 and absi(q["x"]) < 7: q["k"] = Palet.HOUT[0]
 	return v
 
 ## De kleine slee van de sneeuwtop: mintgroen hout, een paars met lila gebreid kussen, ijzers van zilver.

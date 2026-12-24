@@ -11,7 +11,7 @@
    "dingen": [
     {"id":"sneeuwdier","atlas":"dal3","plaat":"lijf_{dier.2#}","x":93,"z":67,"y":0,"d":0,"ver":false,"beeld":["lijf_{dier.2#}"],"ms":200,"lus":false,"vlak":[171,222,70,70],"blok":[85,58,105,77],"van":4},
     {"id":"sneeuwdier_kop","atlas":"dal3","plaat":"kop_{dier.1#}","x":93,"z":67,"y":0,"d":0.2,"ver":false,"beeld":["kop_{dier.1#}"],"ms":200,"lus":false,"vlak":[161,158,66,84],"van":4},
-    {"id":"sneeuwdier_hoed","atlas":"dal3","plaat":"hoed_{dier.3#}","x":93,"z":67,"y":0,"d":0.4,"ver":false,"beeld":["hoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[183,179,38,40],"van":4},
+    {"id":"sneeuwdier_hoed","atlas":"dal3","plaat":"hoed_{dier.3#}","x":93,"z":67,"y":0,"d":0.4,"ver":false,"beeld":["hoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[175,180,66,67],"van":4},
     {"id":"sneeuwdier_buik","atlas":"dal3","plaat":"buik_{buik#}","x":93,"z":67,"y":0,"d":0.3,"ver":false,"beeld":["buik_{buik#}"],"ms":200,"lus":false,"vlak":[207,257,10,9],"van":4}],
    "grapjes": [
     {"id":"sneeuwdier","ding":"sneeuwdier_kop","geluid":"tinkel","zin":"Ik sta heel stil. Dat kan ik goed.","doet":[{"wacht":500},{"beeld":"kop_{dier.1#}_knipoog","ms":420},{"beeld":"kop_{dier.1#}","ms":200},{"deeltjes":"sneeuw"}],"vlak":[161,158,66,84],"van":4}]},
@@ -47,7 +47,7 @@
     {"id":"lapje_markt","atlas":"dal3","plaat":"lapje_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["lapje_markt"],"ms":0,"lus":false,"avond":"lapje_markt@avond"},
     {"id":"sneeuwdier","atlas":"dal3","plaat":"lijf_{dier.2#}","x":93,"z":67,"y":0,"d":0,"ver":false,"beeld":["lijf_{dier.2#}"],"ms":200,"lus":false,"vlak":[171,222,70,70],"blok":[85,58,105,77],"als":"bord_gekozen"},
     {"id":"sneeuwdier_kop","atlas":"dal3","plaat":"kop_{dier.1#}","x":93,"z":67,"y":0,"d":0.2,"ver":false,"beeld":["kop_{dier.1#}"],"ms":200,"lus":false,"vlak":[161,158,66,84],"als":"bord_gekozen"},
-    {"id":"sneeuwdier_hoed","atlas":"dal3","plaat":"hoed_{dier.3#}","x":93,"z":67,"y":0,"d":0.4,"ver":false,"beeld":["hoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[183,179,38,40],"als":"bord_gekozen"},
+    {"id":"sneeuwdier_hoed","atlas":"dal3","plaat":"hoed_{dier.3#}","x":93,"z":67,"y":0,"d":0.4,"ver":false,"beeld":["hoed_{dier.3#}"],"ms":200,"lus":false,"vlak":[175,180,66,67],"als":"bord_gekozen"},
     {"id":"sneeuwdier_buik","atlas":"dal3","plaat":"buik_{buik#}","x":93,"z":67,"y":0,"d":0.3,"ver":false,"beeld":["buik_{buik#}"],"ms":200,"lus":false,"vlak":[207,257,10,9],"als":"bord_gekozen"}],
    "staan": {"vuur":[109,63,3]},
    "grapjes": [

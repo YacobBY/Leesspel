@@ -1,6 +1,6 @@
 {
  "strohoed": {"naam":"strohoed","soort":"hoofd","voor":["speler","komma"],"kleuren":["blauw","rood","groen"],"grap":false},
- "wolmuts": {"naam":"muts met een bol","soort":"hoofd","voor":["speler","komma"],"kleuren":["rood","blauw","geel","paars","roze"],"grap":false},
+ "wolmuts": {"naam":"muts met flappen","soort":"hoofd","voor":["speler","komma"],"kleuren":["rood","blauw","geel","paars","roze"],"grap":false},
  "slaapmuts": {"naam":"slaapmuts","soort":"hoofd","voor":["speler","komma"],"kleuren":["blauw","roze"],"grap":false},
  "piraat": {"naam":"hoed van een piraat","soort":"hoofd","voor":["speler","komma"],"kleuren":["zwart","rood"],"grap":false},
  "toverhoed": {"naam":"hoed van een tovenaar","soort":"hoofd","voor":["speler","komma"],"kleuren":["paars","blauw","groen"],"grap":false},

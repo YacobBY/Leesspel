@@ -2,7 +2,7 @@
 extends "res://kern/dier_portret.gd"
 ## Portret van Stoer; hoort bij mol.gd. Een lichter gezicht, een snuit die omhoog wijst met een dikke roze neus, twee boogjes als ogen (alleen bij
 ## schrik zijn ze open), zijn blauwe helm met de deuk rechts voor, en zijn brede handen voor zijn borst. Het gevoel `slaap` is dat van
-## aflevering 4: ogen dicht, een geel-blauw gestreepte slaapmuts over de helm en een lichtblauw nachthemd.
+## aflevering 4: ogen dicht, een blauw met geel gestreepte bontmuts over de helm en een lichtblauw nachthemd.
 const Lijf := preload("res://kern/dieren/mol.gd")
 const Slaap := preload("res://kern/dieren/mol@slaap.gd")
 const Palet := preload("res://kern/palet.gd")
@@ -93,30 +93,8 @@ static func _helm(t: Doek, y: float, w: float, h := 24.0) -> void:
 
 static func _schaal(l: Array, y: float, f: float) -> Array: return l.map(func(q): return [44 + q[0] * f, y - q[1] * f])
 
-## De slaapmuts (van aflevering 4): strepen om en om, de punt valt over zijn schouder.
-func _muts(y: float) -> void:
-	y += 3.0
-	var pad := [Vector3(44, y - 8, 21.0), Vector3(45, y - 17, 18.0), Vector3(50, y - 25, 14.0), Vector3(59, y - 29.5, 10.4), Vector3(68, y - 26, 7.6), Vector3(74, y - 17, 5.2), Vector3(77.5, y - 4, 3.4)]
-	var fijn: Array = []
-	for i in 6: for j in 4: fijn.append((pad[i] as Vector3).cubic_interpolate(pad[i + 1], pad[maxi(i - 1, 0)], pad[mini(i + 2, 6)], j / 4.0))
-	fijn.append(pad[6])
-	var links: Array = []
-	var rechts: Array = []
-	for i in fijn.size():
-		var v: Vector3 = fijn[mini(i + 1, fijn.size() - 1)] - fijn[maxi(i - 1, 0)]
-		var dw := Vector2(-v.y, v.x).normalized() * float(fijn[i].z)
-		links.append([fijn[i].x - dw.x, fijn[i].y - dw.y])
-		rechts.append([fijn[i].x + dw.x, fijn[i].y + dw.y])
-	var om := rechts.duplicate()
-	om.reverse()
-	d.hoeken(links + om, Slaap.BLAUW, {"rond": 7.0, "rand": 0.2, "val": 1})
-	for i in range(4, fijn.size() - 3, 7):
-		var baan: Array = []
-		for j in 4: baan.append(links[i + j])
-		for j in 4: baan.append(rechts[i + 3 - j])
-		d.hoeken(baan, Slaap.GEEL, {"op": true})
-	d.bol(78, y + 2.0, 6.2, 6.0, Slaap.BOL, {"rand": 0.5, "val": 1})
-	d.bol(44, y - 8.0, 22.5, 4.6, Slaap.GEEL, {"e": 3.2, "rand": 0.5, "val": 2})
+## De bontmuts van aflevering 4, over zijn helm heen: de blauwe rand blijft eronder te zien.
+func _muts(y: float) -> void: Slaap.Bontmuts.portret(d, {"kl": Slaap.BLAUW, "baan": Slaap.GEEL, "y": y - 3.0, "w": 24.0, "hoog": 29.0, "lang": 34.0, "uit": 5.5})
 
 func _mondkleur() -> Color: return C["d"]
 

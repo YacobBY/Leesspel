@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de holle boom. `beeld` kiest het bewegingsplaatje.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -115,7 +116,7 @@ static func bed(p := {}) -> Array:
 	# kussen
 	Vorm.ell(v, -9.0, 6.0, 0, 4.0, 3.4, 7.4, Palet.WITHOUT[1], {"e": 2.8, "ymin": 2})
 	var vacht: Array = Palet.HERFST
-	# de kop met een slaapmuts, ogen dicht
+	# de kop met een bontmuts, ogen dicht
 	if k != 3:
 		var n := v.size()
 		Vorm.ell(v, -6.0, 11.0, 0, 4.4, 4.4, 5.0, vacht[3], {"e": 2.6})
@@ -123,12 +124,7 @@ static func bed(p := {}) -> Array:
 		Vorm.bx(v, 0, 10, 0, 1, 1, 1, Palet.ROOD[4])
 		for z in [-4, -3, 3, 4]: Vorm.oog(v, 11, z, 1, OOG, n)
 		for z in [-5, 4]: Vorm.bx(v, -8, 14, z, 2, 3, 2, vacht[4])
-		var m := v.size()
-		Vorm.ell(v, -7.4, 14.6, 0, 3.6, 3.4, 3.8, Palet.BLAUW[2], {"e": 2.6, "ymin": 14})
-		for q in range(m, v.size()):
-			if v[q]["y"] == 14: v[q]["k"] = Palet.GEEL[1]
-		Vorm.tak(v, Vector3(-9, 17, 0), Vector3(-13, 13, 4), 0.9, Palet.BLAUW[2])
-		Vorm.ell(v, -13.5, 11.0, 5, 1.7, 1.7, 1.7, Palet.WITHOUT[0], {"e": 2.4})
+		Bontmuts.klein(v, -6.6, 13, 0, 4.6, Palet.BLAUW[2], 0, {"hoog": 4.6, "lang": 5.0})
 	# de deken: een blad met een getande rand, een hoofdnerf en zijnerven
 	var bol := 0.6 if k == 0 else 1.0
 	var van := -2.5 if k != 3 else -12.0

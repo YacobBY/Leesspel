@@ -16,6 +16,7 @@ python3 overzicht.py                                # vellen in tmp/keur/kleren:
 | `stukken.gd` | hoe elk stuk gebouwd is, een keer voor alle dieren; bovenin staat wat `d`, `k` en `m` zijn; `stukken3.gd`, `stukken5.gd` en `stukken6.gd` zijn die van aflevering 3, 5 en 6 |
 | `dieren/<dier>.gd` | het dier uit `kern/gast/`, met waar hoed, hals en rug zitten in elke houding |
 | `naald.gd` | haalt het stuk als losse laag van het dier af, en maakt de lijst van kleur naar kleur |
+| `muts_los.gd` | de bontmuts (`wolmuts`) zonder dier, voor de slapers en de gasten: `gereedschap/spel/dracht.py` roept het aan |
 | `pop.gd`, `plaatje.gd`, `komma_portret.gd` | het plaatje voor de kast en het stuk op het portret van Komma |
 
 **Een nieuw stuk**: een regel in `lijst.gd`, een functie in `stukken.gd` en een tak in `_doe`. Gebruik alleen de verf uit `k`, nooit `darkened()`: anders kan

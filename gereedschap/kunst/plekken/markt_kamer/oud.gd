@@ -3,6 +3,7 @@ extends RefCounted
 ## Wat er op deze plek hetzelfde bleef als elders: overgenomen uit plekken/markt, erbij, erbij3 (de markt, de post) en erbij3/binnensneeuw/_pak.gd.
 ## Zo hangt deze plek nergens van af. Het nieuwe staat in modellen.gd.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const Teken := preload("res://kern/teken.gd")
@@ -458,10 +459,7 @@ static func dier_hoed(p := {}) -> Array:
 	var v: Array = []
 	match p.get("soort", "muts"):
 		"muts":
-			Vorm.cil(v, 0, KRUIN - 2, 0, 5.8, 3, Palet.GEEL[3])
-			for y in 7: Vorm.cil(v, 0, KRUIN + y, 0, 5.2 - y * y * 0.075, 1, [Palet.LILA[4], Palet.LILA[3]][y / 2 % 2])
-			for q in v: if q["y"] < KRUIN and posmod(q["x"] - q["z"], 3) == 0: q["k"] = Palet.GEEL[4]
-			Vorm.ell(v, 0, KRUIN + 8.4, 0, 2.4, 2.2, 2.4, Palet.GEEL[1])
+			Bontmuts.zet(v, 0, KRUIN - 2, 0, 0.38, [Palet.LILA[4], Palet.LILA[5]], {"lang": 0.8, "zij": 2.2})      # een bontmuts met oorflappen
 		"hoog":
 			Vorm.cil(v, 0, KRUIN - 2, 0, 7.4, 1, Palet.GROT[3])
 			Vorm.cil(v, 0, KRUIN - 1, 0, 4.6, 12, Palet.GROT[4], 5.2)

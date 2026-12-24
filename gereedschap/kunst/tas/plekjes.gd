@@ -3,6 +3,7 @@ extends RefCounted
 ## Voor de kaart: van elke plek een klein plaatje, recht van voren, 46 x 46. De voet staat op rij 42, het midden is (23, 23).
 ## Een nieuwe plek op de kaart: hier een functie met het id van de plek, en een regel in PLEKKEN van onderdelen/kaart.gd.
 const Penseel := preload("res://tas/penseel.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 
 const WIT: Array = Palet.WITHOUT
@@ -630,12 +631,11 @@ static func sneeuwtop(t: Penseel) -> void:
 	t.ov(23, 42, 20, 2.6, Palet.SNEEUW, {"toon": 1})
 	_den(t, 37, 42, 15)
 
-## De hut van Dot, van dichtbij: een punt met een dik pak sneeuw, de rode deur, een paarse muts op de schoorsteen, en drie vlokjes die eruit komen.
+## De hut van Dot, van dichtbij: een punt met een dik pak sneeuw, de rode deur, een paarse bontmuts op de schoorsteen, en drie vlokjes die eruit komen.
 static func vlokken(t: Penseel) -> void:
 	t.ov(23, 42, 20, 2.8, Palet.SNEEUW, {"toon": 2})
 	t.bk(9, 14, 15, 28, Palet.STEEN, {"toon": 2})
-	t.ov(12, 13, 5.0, 4.4, Palet.LILA, {"toon": 4, "bol": true})
-	t.ov(12, 8.6, 2.0, 1.8, Palet.LILA, {"toon": 2})
+	Bontmuts.prent(t, 12, 17, 6.0, [Palet.LILA[2], Palet.LILA[3], Palet.LILA[4], Palet.LILA[5]], {"lang": 1.1, "hoog": 1.5})
 	t.vh([[24, 15], [35, 41], [13, 41]], HOUT, {"toon": 2})
 	for x in [18.0, 30.0]: t.st([[x, 40], [x, 32]], 0.9, [HOUT[3]], {"op": true})
 	t.vh([[24, 9], [40, 41], [34, 42], [24, 20], [14, 42], [8, 41]], Palet.SNEEUW, {"toon": 0})
@@ -813,7 +813,7 @@ static func markt_zaal(t: Penseel) -> void:
 	t.bk(28.4, 31.4, 43.4, 38.4, Palet.LILA, {"toon": 2, "rond": 1.4})
 	for q in [[31, 34], [36, 30], [40, 35], [35, 36]]: t.ov(q[0], q[1], 1.2, 1.2, [Palet.GEEL[1]], {"lijn": false, "op": true})
 
-## De molen met een slaapmuts op, en een deken van lapjes om.
+## De molen met een bontmuts op, en een deken van lapjes om.
 static func molen_deken(t: Penseel) -> void:
 	_sneeuwvoet(t)
 	t.vh([[15.6, 18], [30.4, 18], [35, 42], [11, 42]], Palet.PLEISTER, {"toon": 1})
@@ -827,11 +827,10 @@ static func molen_deken(t: Penseel) -> void:
 		for k: float in [6.0, 9.4, 12.8]: t.st([[23 + s * k, 30.4 + k * 0.42 - 0.6], [23 + s * (k - 1.8), 35.0 + k * 0.42 - 0.8]], 0.9, [HOUT[2]], {"lijn": false, "op": true})
 		t.st([[23, 27.8], [23 + s * 18, 35]], 2.0, HOUT, {"toon": 4})
 	t.ov(23, 28.4, 2.6, 2.6, Palet.GEEL, {"toon": 3})
-	t.vh([[12, 18], [15.4, 9], [22, 3.6], [31, 3.4], [39, 10], [36, 12], [31, 10], [33, 18]], [Palet.LUCHT.nacht[5], Palet.LUCHT.nacht[4], Palet.LUCHT.nacht[3], Palet.LUCHT.nacht[2]], {"toon": 1})
-	for q in [[19, 12], [24, 7], [28, 13], [33, 7]]: t.stip([[q[0], q[1] - 1], [q[0] - 1, q[1]], [q[0], q[1]], [q[0] + 1, q[1]], [q[0], q[1] + 1]], Palet.GEEL[1])
-	t.bk(10.6, 15.8, 34.6, 20, Palet.GEEL, {"toon": 2, "rond": 1.8})
+	Bontmuts.prent(t, 23, 18.6, 12.4, [Palet.LUCHT.nacht[5], Palet.LUCHT.nacht[4], Palet.LUCHT.nacht[3], Palet.LUCHT.nacht[2]], {"lang": 0.9})
+	for q in [[16, 9], [22, 3], [29, 6], [31, 11]]: t.stip([[q[0], q[1] - 1], [q[0] - 1, q[1]], [q[0], q[1]], [q[0] + 1, q[1]], [q[0], q[1] + 1]], Palet.GEEL[1])
 	var ster: Array = []
-	for i in 10: ster.append([38.6 + sin(i * PI / 5) * (6.0 if i % 2 == 0 else 3.0), 13.4 - cos(i * PI / 5) * (6.0 if i % 2 == 0 else 3.0)])
+	for i in 10: ster.append([23.5 + sin(i * PI / 5) * (5.4 if i % 2 == 0 else 2.7), 14.6 - cos(i * PI / 5) * (5.4 if i % 2 == 0 else 2.7)])
 	t.vh(ster, Palet.GEEL, {"toon": 2})
 
 ## Het oude kasteel met een rood doek ervoor, opzij gebonden, en een rijtje lichtjes.

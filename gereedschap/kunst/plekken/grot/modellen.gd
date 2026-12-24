@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de grot.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
@@ -526,14 +527,17 @@ static func _mol(img: Image, x: int, y: int, k: int) -> void:
 		_streep(img, Vector2(x + 4, y - 24), Vector2(x + 8, y - 25), LIJN)
 		_vlakje(img, x - 2, y - 14, 5, 3, Color("#8A4A60"))
 		_vlakje(img, x - 1, y - 12, 3, 1, Palet.ROZE[3])
-	# onder de slaapmuts zit zijn helm; de punt van de muts valt opzij
+	# onder de bontmuts zit zijn helm
 	Helm.px(img, x + 0.5, y - 24, 11.0, 0.45)
 	y -= 4
-	_veel(img, [Vector2(x - 10, y - 25), Vector2(x - 5, y - 35), Vector2(x + 6, y - 36), Vector2(x + 14, y - 27), Vector2(x + 10, y - 25)], Palet.GEEL[2])
-	for q in [[-7, -30, 15], [-4, -33, 11]]: _vlakje(img, x + q[0], y + q[1], q[2], 2, Palet.BLAUW[3])
-	_vlakje(img, x - 11, y - 27, 23, 4, LIJN)
-	_vlakje(img, x - 10, y - 26, 21, 2, Palet.BLAUW[3])
-	_bol(img, x + 14, y - 23, 3, 3, [Palet.GEEL[1], Palet.GEEL[2], Palet.GEEL[3]])
+	_bol(img, x + 0.5, y - 26, 11.5, 11.0, [Palet.GEEL[1], Palet.GEEL[2], Palet.GEEL[3]], {"tot": y - 24})
+	for a in range(-10, 12): for b in 2: _stip(img, x + a, y - 31 + b + a * a / 60, Palet.BLAUW[3])
+	for s in [-1, 1]:                                    # de oorflappen, elk met een kwastje
+		_vlakje(img, x + s * 12, y - 12, 1, 4, Palet.GEEL[3])
+		_vlakje(img, x + s * 12 - 1, y - 9, 3, 4, Palet.GEEL[2])
+		_bol(img, x + s * 12, y - 18, 3.4, 7.0, [Bontmuts.BONT[0], Bontmuts.BONT[1], Bontmuts.BONT[2]])
+	_vlakje(img, x - 11, y - 28, 24, 6, LIJN)
+	for a in 22: _vlakje(img, x - 10 + a, y - 27, 1, 4, Bontmuts.BONT[2 if a % 5 == 4 else (0 if a % 5 == 1 else 1)])
 	y += 4
 	if k == 3:                                          # kaars op een schoteltje
 		_bol(img, x - 11, y - 9, 3, 2.6, vm)

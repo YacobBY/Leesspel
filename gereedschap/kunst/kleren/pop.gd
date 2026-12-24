@@ -86,14 +86,14 @@ func _teken(z: Dictionary, zicht: int, spiegel: bool) -> Art.Plaat:
 func _gezicht(_img: Image, _z: Dictionary, _o: Vector2i, _spiegel: bool) -> void: pass
 
 ## Alleen de stof, met een rand eromheen.
-func los() -> Art.Plaat:
-	var q := plaat("rust", 0)
-	var z: Dictionary = _kas[1]["zicht"][0]
+func los(rot := 0) -> Art.Plaat:
+	var q := plaat("rust", rot)
+	var z: Dictionary = _kas[1]["zicht"][1 if rot in [1, 2] else 0]
 	var img: Image = q.img
 	var uit := Image.create_empty(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
 	for y in img.get_height():
 		for x in img.get_width():
-			var zx: int = x + q.dx - z["x0"]
+			var zx: int = x + q.dx - z["x0"] if rot < 2 else -1 - (x + q.dx) - int(z["x0"])
 			var zy: int = y + q.dy - z["y0"]
 			var hier := 0
 			for o: Vector2i in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:

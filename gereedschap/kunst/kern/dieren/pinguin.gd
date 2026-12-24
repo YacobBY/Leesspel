@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier.gd"
-## Vries de pinguin: klein en rond, rechtop, met een gele ijsmuts (rand en bol oranje) en een geel-blauwe das die veel te lang is (een kort eind hangt voor, het lange eind sleept over
+## Vries de pinguin: klein en rond, rechtop, met een gele bontmuts en een geel-blauwe das die veel te lang is (een kort eind hangt voor, het lange eind sleept over
 ## de vloer achter hem aan). Hij waggelt, en als grapje glijdt hij op zijn buik: doe("glij").
 ##
 ## Hij is bijna helemaal bol. Van zulke bollen blijft in voxels op deze maat een doos met treden over, dus hij wordt niet in voxels gebouwd:
@@ -9,10 +9,10 @@ extends "res://kern/dier.gd"
 ##
 ## Raster: dat van de hond, maar gerekend vanaf het voetpunt: x naar voren, y omhoog (0 = de vloer), z opzij (+ is de kant die je ziet).
 const Deel := preload("res://kern/gast/_deel.gd")
+const Bontmuts := preload("res://kern/bontmuts.gd")
 const PAPIER := Color("#FDFAF1")
 const WANG := Color("#F6B3B0")
 const GEEL := Color("#F0BE55")
-const ORANJE := Color("#DD8B50")
 const DAS := Color("#486CA3")
 const KEEL := Color("#8C4650")
 
@@ -51,7 +51,7 @@ const DOE := {
 func gegevens() -> Dictionary:
 	return {
 		"kleuren": {"b": Color("#6080B5"), "d": Color("#506D9F"), "e": Color("#F2A350"), "l": PAPIER, "o": Color("#DC8440"),
-			"m": GEEL, "c": ORANJE},
+			"m": GEEL},
 		"loop": [0.9, 0.42, 1.2],
 		"ogen": "gewoon", "huid": PAPIER,
 		"staat": "twee",
@@ -166,22 +166,11 @@ func _voeten(s: Dictionary, lijf: Transform3D, ligt: bool) -> void:
 
 # ------------------------------------------------------------------ muts en das
 
-func _muts(t: Transform3D, ligt: bool) -> void:
-	var kl: Color = C["m"]
-	var donker := kl.darkened(0.13)
-	var rand: Color = C["c"]
-	var rand_d := rand.darkened(0.12)
-	var h := t * Transform3D(_om_z(-17.0), Vector3(-0.6, 0.35, 0))
-	bol(h, Vector3(0, 4.4, 0), Vector3(5.9, 6.1, 6.3), kl, "muts", {"verf": func(u: Vector3) -> Color:
-		if u.y < 0.02: return Color.TRANSPARENT
-		var a := atan2(u.z, u.x) / TAU * 11.0
-		return donker if absf(a - roundf(a)) < 0.13 and u.y < 0.86 else kl})
-	bol(h, Vector3(0, 4.7, 0), Vector3(6.5, 1.75, 6.9), rand, "boord", {"verf": func(u: Vector3) -> Color:
-		var a := atan2(u.z, u.x) / TAU * 20.0
-		return rand_d if absf(a - roundf(a)) < 0.17 else rand})
-	bol(h, Vector3(-0.8, 11.3, 0), Vector3(2.7, 2.6, 2.8), rand, "pompon", {"verf": func(u: Vector3) -> Color:
-		var n := (u * 2.4).round()
-		return rand_d if posmod(int(n.x) * 3 + int(n.y) * 5 + int(n.z) * 7, 6) == 0 else rand})
+## De bontmuts (kern/bontmuts.gd): gele kap, en de flappen langs zijn witte wangen.
+func _muts(t: Transform3D, _ligt: bool) -> void:
+	var h := t * Transform3D(_om_z(-10.0), Vector3(-0.3, 3.6, 0))
+	for q: Dictionary in Bontmuts.delen({"kl": C["m"], "r": [6.1, 6.2, 6.7], "flap": [0.6, 6.9, 6.8, 2.8], "wijd": 16.0}):
+		bol(h, q["m"], q["r"], q["k"], "muts" + q["g"], {"as": Basis.from_euler(q["h"])})
 
 ## De das: een ring om de hals, een eind voor zijn buik langs tot op de vloer, en een eind over de rug dat achter hem aan sleept.
 func _das(lijf: Transform3D, kop: Transform3D, s: Dictionary, ligt: bool) -> void:

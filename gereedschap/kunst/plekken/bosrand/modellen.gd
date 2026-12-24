@@ -3,6 +3,7 @@ extends RefCounted
 ## Eigen modellen van de bosrand. `beeld` kiest het bewegingsplaatje.
 ## Grote dingen zijn voxels; de kleine bewoners zijn getekend met letters (kleuren in K).
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -535,15 +536,15 @@ static func raam(p := {}) -> Art.Plaat:
 
 # ------------------------------------------------------------------ in het gras
 
-const KEVER := ["....bbb.....", "...bbBbbb...", "..bbbbBbbb..", "..qqqqqqqyy.", ".qqwwqqwwqyy", ".qqwxqqwxq..", ".qqqqqqqqq..", ".rrrrqrrrr..", "rrqrrqrrqrr.", "rrrrrqrrrrr.", "rqrrrqrrrqr.", ".rrrqqrrrr..", "..rrrqrrr...", "...q...q...."]
+const KEVER := ["....bbb.....", "..bbBbbbb...", ".bbbbBbbbb..", ".fFffFffFf..", "ffqwwqqwwff.", "fFqwxqqwxFf.", "ffqqqqqqqff.", "brrrrqrrrrb.", "rrqrrqrrqrr.", "rrrrrqrrrrr.", "rqrrrqrrrqr.", ".rrrqqrrrr..", "..rrrqrrr...", "...q...q...."]
 
-## Een paddenstoel met een deurtje. 0 uit, 1 aan, 2 iemand kijkt uit het raam, 3 een kever met een slaapmuts staat voor de deur.
+## Een paddenstoel met een deurtje. 0 uit, 1 aan, 2 iemand kijkt uit het raam, 3 een kever met een bontmuts staat voor de deur.
 static func paddohuis(p := {}) -> Art.Plaat:
 	var q := Art.bak(_paddohuis(p))
 	if int(p.get("beeld", 0)) != 3: return q
 	var img := _doek(q.img.get_width() + 6, q.img.get_height() + 8)
 	img.blit_rect(q.img, Rect2i(Vector2i.ZERO, q.img.get_size()), Vector2i(6, 0))
-	_leg(img, _figuur(KEVER), 6 - q.dx - 18, -q.dy - 10)
+	_leg(img, _figuur(KEVER, {"f": Bontmuts.BONT[1], "F": Bontmuts.BONT[2]}), 6 - q.dx - 18, -q.dy - 10)
 	return Art.Plaat.new(img, q.dx - 6, q.dy)
 
 ## Zo een, maar dan klein en zonder deur.

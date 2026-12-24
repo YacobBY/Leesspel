@@ -2,6 +2,7 @@
 extends RefCounted
 ## Eigen modellen van de kas. `beeld` kiest het bewegingsplaatje. Stand A (sneeuw binnen) of B (`winter`: binnen groen) staat in Jaar.nu.
 const Vorm := preload("res://kern/vorm.gd")
+const Bontmuts := preload("res://voorwerpen/bontmuts.gd")
 const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -69,7 +70,7 @@ static func bed(_p := {}):
 const RIJ := [-6, 0, 6]
 
 ## De twee bedden sla, links en rechts van het pad. 0 stil (A: een hoedje sneeuw), 1 ze rillen (oogjes), 2 grote adem, 3 hatsjoe: de sneeuw
-## vliegt eraf, 4 groen en blij. mutsen: elke krop een gebreide muts (0, 1: een muts wipt).
+## vliegt eraf, 4 groen en blij. mutsen: elke krop een bontmutsje (0, 1: een muts wipt).
 static func sla(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var v: Array = []
@@ -105,11 +106,11 @@ static func _krop(v: Array, cx: int, cz: int, zaad: int, k: int, muts: bool) -> 
 	if muts:
 		var c: Array = [Palet.ROOD, Palet.BLAUW, Palet.GEEL, Palet.ROZE, Palet.LILA, Palet.MINT][(zaad * 5 + 7) % 6]
 		var y := 6 + int(k == 1 and zaad % 3 == 0)
-		for r in [[0, 2.4, 0], [1, 2.4, 2], [2, 1.5, 1], [3, 1.1, 2]]:
+		for r in [[0, 2.4, 0], [1, 2.4, 2], [2, 2.1, 1], [3, 1.1, 2]]:
 			for x in range(-2, 3):
 				for z in range(-2, 3):
-					if Vector2(x, z).length() <= r[1]: Vorm.bx(v, cx + x, y + r[0], cz + z, 1, 1, 1, c[r[2]])
-		for q in [[0, 0, 4], [0, 0, 5], [1, 0, 4], [0, 1, 4]]: Vorm.bx(v, cx + q[0], y + q[2], cz + q[1], 1, 1, 1, Palet.GEEL[0] if c == Palet.GEEL else c[0])
+					if Vector2(x, z).length() <= r[1]: Vorm.bx(v, cx + x, y + r[0], cz + z, 1, 1, 1, Bontmuts.BONT[1] if r[0] == 0 else c[r[2]])
+		for q in [[2, -1], [-1, 2]]: Vorm.bx(v, cx + q[0], y - 2, cz + q[1], 1, 2, 1, Bontmuts.BONT[1])      # de oorflapjes
 	elif a() and k < 3:                                                # een hoedje sneeuw
 		for x in range(-2, 3):
 			for z in range(-2, 3):
@@ -122,7 +123,7 @@ static func _krop(v: Array, cx: int, cz: int, zaad: int, k: int, muts: bool) -> 
 # ------------------------------------------------------------------ het slaaptentje van Knol
 
 ## Groen met wit, de ingang naar links voor. stand: "dicht" (snurkt: twee oren steken eruit; beeld 0, 1), "open" (beeld 0 stil, 1 de rits gaat
-## een stukje, 2 een slak met een slaapmuts kijkt eruit, 3 hij legt een voelspriet voor zijn mond).
+## een stukje, 2 een slak met een bontmuts kijkt eruit, 3 hij legt een voelspriet voor zijn mond).
 static func tent(p := {}) -> Array:
 	var k := int(p.get("beeld", 0))
 	var dicht: bool = p.get("stand", "open") == "dicht"
@@ -168,7 +169,7 @@ static func tent(p := {}) -> Array:
 		_slak(v, 1, 0, lang + 3, true, k == 3)
 	return v
 
-## Een slakje dat naar links voor (+z) kijkt. muts: met een slaapmuts.
+## Een slakje dat naar links voor (+z) kijkt. muts: met een bontmuts.
 static func _slak(v: Array, x: int, y: int, z: int, muts: bool, wijst := false) -> void:
 	Vorm.ell(v, x, y + 1.2, z + 1, 2.2, 1.6, 5.0, SLAK[1], {"ymin": y})
 	Vorm.ell(v, x, y + 4.6, z - 1.5, 2.4, 3.6, 3.6, HUIS[1])
@@ -181,11 +182,7 @@ static func _slak(v: Array, x: int, y: int, z: int, muts: bool, wijst := false) 
 		Vorm.bx(v, x + s, y + 6, z + 6, 1, 2 + int(wijst and s == 1), 1, SLAK[1])
 		Vorm.bx(v, x + s, y + 5, z + 7, 1, 1, 1, OOG)
 	if muts:
-		Vorm.bx(v, x - 2, y + 7, z + 3, 5, 1, 4, Palet.GEEL[1])
-		Vorm.bx(v, x - 1, y + 8, z + 3, 3, 2, 3, Palet.BLAUW[2])
-		Vorm.bx(v, x, y + 10, z + 3, 2, 1, 2, Palet.BLAUW[1])
-		Vorm.bx(v, x + 2, y + 9, z + 3, 2, 2, 2, Palet.BLAUW[2])
-		Vorm.bx(v, x + 4, y + 7, z + 3, 2, 2, 2, Palet.GEEL[2])
+		Bontmuts.klein(v, x + 0.5, y + 7, z + 4, 2.8, Palet.BLAUW[2], 1, {"hoog": 3.4, "lang": 3.4})
 
 # ------------------------------------------------------------------ gieter, ton, potten
 
