@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Herkomst: art/gasten.gd van het rekenspel (Dierenhotel Kwispelsteeg, zelfde eigenaar). Erbij: houdingen schrik, juich, praat, wijs; dezelfde modelcode maakt ook de kop van het portret.
 # Hier onder GPL-3.0-or-later, zie LICENSE in de projectwortel.
 extends RefCounted

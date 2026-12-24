@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Draait bak.sh of keur.sh op een andere machine als deze pc vol zit.  Gaat vanzelf: bak.sh en keur.sh roepen dit aan.
 #   ver.sh kan                    uitgang 0 als er een andere machine is en deze pc drukker is dan KUNST_DRUK (12)
 #   ver.sh <bak.sh|keur.sh> ...   zet de bron over, draait daar, haalt de uitkomst terug
@@ -7,7 +8,7 @@
 set -uo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"
 LIJST="$WORTEL/tmp/ver-machines"
-[ "${1:-}" ] || { sed -n '2,7p' "$0"; exit 2; }
+[ "${1:-}" ] || { sed -n '3,8p' "$0"; exit 2; }
 # De rustigste machine uit de lijst, gerekend per kern; niets als deze pc zelf het rustigst is of er geen antwoordt.
 kies() {
   { sort -u "$LIJST" | grep -v '^#' | while read -r N M B; do

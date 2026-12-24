@@ -224,9 +224,29 @@ func test_opnieuw_gespeeld_welke_bladzij_blijft() -> void:
 	v.doe([["zet", "feest_klaar"]])
 	await beelden(10)
 	gelijk(st()["blad"], "blijft", "een vraag voor alles samen")
+	waar(not Staat.is_uit() and not Staat.heeft("zag:einde"), "tot het antwoord telt het einde nog niet: wie nu herlaadt krijgt het slot straks alsnog")
 	past(h, "blijft")
 	await tik("blijft_oud")
 	await beelden(20)
 	gelijk(Dal.waarde("kleur"), "roze", "het blijft zoals het was")
 	gelijk(st()["bladzij"]["zinnen"][0], "De taart werd roze.", "ook op de bladzij")
+	waar(Staat.is_uit(), "nu telt het")
+	klaar()
+
+func test_een_blad_aan_de_vliegerstaart() -> void:
+	await start({}, "markt")
+	Staat.boek["dal"] = {"kleur": "goud"}
+	Staat.boek["staart"] = ["vlok", "blad_goud", "blad_roze", "ster"]
+	Staat.staart("blad_rood")
+	gelijk(Staat.boek["staart"].size(), 4, "er komt geen tweede blad bij")
+	Dal.zet("kleur", "rood")
+	Dal.rond_af("nieuw")
+	gelijk(Staat.boek["staart"], ["vlok", "blad_rood", "ster"], "een blad, in de kleur die in het boek staat")
+	klaar()
+
+func test_een_blad_dat_meteen_klaar_is() -> void:
+	await start({}, "markt")
+	var b: Scherm = h.leg_op("rust", {})
+	b.klaar.emit({"uit": "goed"})
+	gelijk(await h.uitkomst(b), {"uit": "goed"}, "ook als het sein al geweest is")
 	klaar()

@@ -5,19 +5,18 @@ het spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-24: aflevering 1 tot en met 5 zijn af en te spelen op
+**Stand 2026-12-24: alle zes afleveringen zijn af, een heel jaar rond, en te spelen op
 https://yacobby.github.io/Leesspel/spel/ .** "De wind is weg" (zomer), "Wat zei je?"
-(herfst), "Het sneeuwt binnen" (winter), "De zon komt later" (de langste nacht) en
-"Het regent post" (lente). Een kind doet rechtdoor 23 tot 30 minuten over een verhaal,
-en het dubbele als het alles leest. Aflevering 6 (nazomer) is gebouwd en volgt zodra
-haar opnamen er zijn. Zes kleine spelletjes (schrijven, tafels, de
+(herfst), "Het sneeuwt binnen" (winter), "De zon komt later" (de langste nacht),
+"Het regent post" (lente) en "De woorden zijn weg" (nazomer). Een kind doet rechtdoor
+20 tot 35 minuten over een verhaal, en het dubbele als het alles leest. Zes kleine spelletjes (schrijven, tafels, de
 getallenlijn, klokkijken en juichen) zitten in de verhalen en achter de knop
 "Spelletjes".
 
 **De verhalen worden langzaam moeilijker** (eigenaar, 23 december 2026: "Kan je deel 4
 5 en 6 op groep 5 niveau doen? Begin midden en eind groep 5"). Aflevering 1 tot en met
 3 zijn voor eind groep 4 (AVI E4), aflevering 4 is voor begin groep 5 en 5 voor midden
-groep 5; 6 wordt eind groep 5. Hoe je dat schrijft staat in `gereedschap/spel/SCHRIJVEN.md` ("Groep 5").
+groep 5 en 6 voor eind groep 5. Hoe je dat schrijft staat in `gereedschap/spel/SCHRIJVEN.md` ("Groep 5").
 
 **Het kind leest vanaf de eerste zin zelf voor.** De eerste keer vraagt Komma na
 "Speel" of hij mag luisteren; dat is een tik. Terwijl het oor laadt kiest het kind
@@ -36,18 +35,18 @@ Een eerste bezoek, nagebootst op de pc: een processor die vier keer trager is,
 een lijn die alle bestanden samen delen, een kind dat de film uitkijkt en een
 computerstem die voorleest (`gereedschap/spel/bezoek.js`).
 
-| lijn | er is iets te zien | de titel staat er | het oor is wakker | het kind leest de eerste zin voor |
+| lijn | er is iets te zien | de titel staat er | het oor is wakker | het kind leest de naam van het verhaal voor |
 |---|---|---|---|---|
-| 40 Mbit | 0,4 s | 8 s | 17 s | na 56 s, met de stem |
-| 10 Mbit | 0,6 s | 16 s | 50 s | na 64 s, met de stem |
-| 10 Mbit, film overgeslagen | 0,4 s | 16 s | 50 s | na 51 s, met de stem; eerst 15 s in het speelplekje |
+| 40 Mbit | 0,5 s | 8 s | 18 s | na 49 s, met de stem |
+| 10 Mbit | 0,4 s | 14 s | 50 s | na 54 s, met de stem |
+| 10 Mbit, film overgeslagen | 0,4 s | 13 s | 50 s | na 51 s, met de stem; eerst 24 s in het speelplekje |
 
 Door de automatische speler uitgespeeld, met het echte oor en kunstmatige
 stemmen. Sinds 22 december spelen er ook echte kinderen mee; wat zij merken wordt
 verwerkt. De film en de dierentaal heeft nog geen kind geprobeerd.
 
-Het eerste bezoek haalt 12,6 MB op, met de spraakherkenning erbij 51,3 MB; een
-heel verhaal voegt daar 0,9 MB aan toe. Op de pc gebruikt het spel hoogstens 531 MB
+Voor de titel haalt een eerste bezoek 9,8 MB op, en de spraakherkenning is nog
+eens 38,7 MB; een later verhaal ophalen kost 1,6 tot 6,5 MB. Op de pc gebruikt het spel hoogstens 531 MB
 geheugen, met het oor 750 MB. Dat kan doordat het een eigen, kleinere bouw van Godot
 gebruikt. Het werkt in Chrome, Firefox en Safari, op telefoon, tablet en computer,
 met een knop voor volledig scherm (een iPhone laat dat niet toe).

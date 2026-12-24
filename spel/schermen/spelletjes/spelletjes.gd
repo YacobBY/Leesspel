@@ -164,7 +164,7 @@ func _speel(s: Dictionary) -> void:
 			"maatje": "muis@komma", "hints": Oefening.hints(s["vorm"], s["in"])}) as Speelvorm
 		b.bewaar.connect(func(st: Dictionary) -> void: Regels.leg_weg({"id": s["id"], "in": in_, "stand": st, "hint": b.hint_nr}))
 		_stil(true)
-		var u: Dictionary = await b.klaar
+		var u: Dictionary = await Hoofd.nu.uitkomst(b)
 		_stil(false)
 		Oefening.tel(u.get("gevonden", []))
 		if u.get("weg", false): return

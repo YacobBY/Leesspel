@@ -26,7 +26,7 @@ met libvorbis.
 | `afl3.py` | aflevering 3: de slee, de brul, het ijs, `sleebellen` en sneeuw in huis |
 | `afl4.py` | aflevering 4: de slapers, de kijker, de zon, het voetlicht, en hoe een plek klinkt als iedereen slaapt (`nacht` bij een plek: zo klinkt hij in het donker, wat voor weer het ook is) |
 | `afl5.py` | aflevering 5: de drie noten van het kikkerkoor, de muziek `koor`, de geluidjes van post en regen, de zee die terugkomt, de wolk die loskomt, en de lagen `kas`, `papier_wind` en `dakregen`. `als=[V, {...}]` bij een plek: zo klinkt hij zolang dat waar is, ook als hij luw is (de regen op het dak) |
-| `afl6.py` | aflevering 6: de woordstenen, de tunnel, het hol, de zwerm en de wind |
+| `afl6.py` | aflevering 6: de woordstenen, de vliegers en de lijn omlaag, de paal die draait, de beek, de tunnel, het hol, de zak en de zwerm, de slaapsteen, het bed in het koren en de wind; de laag `hoog`. Het lege perron leent de laag `klok` van het postkantoor |
 | `spelletjes.py` | de losse spelletjes: `hinnik` en `juich` van de race |
 | `knip.py` | haalt dieropnames op, knipt er roepjes uit en schrijft op van wie ze zijn: `opname/`, met `opname/HERKOMST.md` |
 | `taal.py` | maakt van de roepjes zinnetjes. **Hoe een figuur praat staat hier**: `FIGUUR` |
@@ -63,7 +63,7 @@ Waarom deze manier (gemeten 22 december met vier figuren op vier manieren; AST e
 - **Op een plek is geen muziek.** Alleen een zachte laag (15 dB of meer onder een pratend dier), na een halve minuut eens iets kleins,
   en op vijf plekken iets eigens. Muziek is er op de titel en bij het slotfeest; een deuntje bij een vondst duurt hoogstens
   twee tellen. De stukken per gebied staan nog in `muziek.py`; `THUIS` in `maak.py` houdt ze uit het spel (dat scheelt 0,85 MB).
-- **In een laag zit geen ritme, geen toon en geen uitschieter.** Alleen de klok in het postkantoor tikt.
+- **In een laag zit geen ritme, geen toon en geen uitschieter.** Alleen de klok tikt: in het postkantoor, en op het lege perron van aflevering 6.
 - **Niets is schel:** `tem` in `effecten.py` haalt van elk geluidje, en van elk zinnetje dierentaal, het deel tussen 2,5 en 6 kHz terug.
 - **Luistert het oor, dan is alles stil.** De hoofdkraan gaat in 0,3 s dicht, `brug.js` laat de microfoon pas na 0,45 s tellen
   (`Geluid.STIL_MS`), en daarna komt de laag in een seconde terug. Dat moet echt op nul: zie de meting hieronder.

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## Jouw wagon in aflevering 6. In het begin: drie stenen onder je eerste bord, het hoopje ligt nu tegen de trede, en op je plank staat naast het oude krasje een nieuw. De ochtend
-## erna: een heuveltje met een kleine ronde deur naast de wagon. Daar woont je buur. En op je plank de la met stenen en een brief met zijn naam.
+## Jouw wagon in aflevering 6, alleen de ochtend erna (het verhaal begint boven het dal). Je bed is terug, nu met twee krasjes in het voeteneind. En buiten: een heuveltje met een kleine ronde deur naast de wagon. Daar woont je buur. En op je plank de la met stenen en een brief met zijn naam.
 const M := preload("res://erbij6/_modellen.gd")
 const Wagon := preload("res://plekken/wagon/modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
@@ -14,25 +13,19 @@ const WIT: Array = Palet.WITHOUT
 const POTLOOD := Color("#544E72")
 
 const WEG := ["hoopje"]
-const LEVEND := ["damp6", "deurbord", "lade6", "naam6", "plankkras2"]
-const REGELS := {"alle": {"kaal": ["bordje", "lade6", "naam6", "deurbord"]}}
+const LEVEND := ["damp6", "deurbord", "lade6", "naam6", "bedtwee"]
+const REGELS := {"alle": {"kaal": ["bordje", "lade6", "naam6", "deurbord", "bedtwee"]}}
 const HEUVEL := [240, 288]
 
 static func tabel() -> Dictionary:
-	return M.tabel().merged({"plankkras2": plankkras, "lade6": lade, "naam6": naam, "molheuvel": molheuvel, "deurbord": deurbord, "damp6": damp})
+	return M.tabel().merged({"bedtwee": bedtwee, "lade6": lade, "naam6": naam, "molheuvel": molheuvel, "deurbord": deurbord, "damp6": damp})
 
 static func bouw(e) -> void:
-	var q: Vector2 = e.p.voxel(144, 330)
-	e.ding("stenen3", [["stenen3", "stenen", {"lijst": [[0, 9, "zacht"], [0, 0, "rond"], [0, -9, "hoekig"]]}]], q.x, q.y, {"d": -6, "schaduw": false, "wanneer": ["niet", ["of", ["heeft", "groetstenen"], "gegroet"]]})
-	q = e.p.voxel(206, 267)
-	e.ding("hoopje", [["hoopje_deur", "hoopje"], ["hoopje_deur#1", "hoopje", {"beeld": 1}], ["hoopje_deur#2", "hoopje", {"beeld": 2}], ["hoopje_deur#3", "hoopje", {"beeld": 3}], ["hoopje_deur#4", "hoopje", {"beeld": 4}]], q.x, q.y, {"wanneer": ["niet", "slot_klaar"]})
-	q = e.p.voxel(190, 300)
-	e.ding("kiezels", [["kiezels", "kiezels", {}]], q.x, q.y, {"d": -14, "schaduw": false, "wanneer": ["niet", "woorden_thuis"]})
-	e.bij("plank", [["plank_kras2", "plankkras2", {}]], {"atlas": "dal6"})
-	var pl: Art.Plaat = M.leeg_bord(e.p.platen["bord_a#0"], M.BORD.bord_a)
-	e.p._eigen_modellen["bord_a_kras"] = func(_p := {}) -> Art.Plaat: return pl
-	e.bij("bord_a", [["bord_a_kras", "bord_a_kras"]])
-	for b: Array in [["bord_b", "dal3"], ["bord_c", "dal4"], ["bord_d", "dal5"]]: M.vreemd_bord(e, b[0], b[1], b[0] + "#0")
+	# --- je bed is terug, met het tweede krasje naast het eerste: hetzelfde bed als aan de vliegers (plekken/vliegers), met zijn vier beeldjes
+	var bed: Dictionary = e.p.dingen.filter(func(d): return d.id == "bed")[0]
+	e.ding("bed_twee", range(4).map(func(k): return ["bed_twee#%d" % k, "bedtwee", {"beeld": k}]), bed.x, bed.z, {"atlas": "dal6", "y": bed.y, "d": bed.d + 1, "schaduw": false, "avond": {}, "als": ["en", "wind_slaapt", ["niet", ["dal", "bord3", "bed"]]]})
+	e.ding("bed_twee_uit", [["bed_twee_uit", "bedtwee", {"uit": true}]], 42, 56, {"atlas": "dal6", "y": 8, "d": 15, "schaduw": false, "avond": {}, "als": ["en", "wind_slaapt", ["dal", "bord3", "bed"]]})
+	var q: Vector2
 	# --- de ochtend erna, en dan voor altijd
 	q = e.p.voxel(HEUVEL[0], HEUVEL[1])
 	e.ding("deur_mol", [["deur_mol", "molheuvel", {}]], q.x, q.y, {"atlas": "dal6", "als": "wind_slaapt", "d": -10, "schaduw": ["zuil", {"r": 9.0, "h": 8}], "vlak": [214, 240, 54, 48], "avond": {"nacht": true}})
@@ -46,28 +39,29 @@ static func _reeks(naam_: String, model: String, n: int) -> Array: return range(
 
 static func gegevens() -> Dictionary:
 	return {
-		"staan": {"deur_mol": [119.5, 78.5, 0], "gast2": [109, 84, 3]}, "wissel": [], "eigen_zit": ["deur_mol"], "niet_samen": ["deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "blok_ook": [],
-		"toestanden": M.krasstand(["bord_a", "bord_b", "bord_c", "bord_d"]).merged({
-			"plank": [{"beeld": "plank_kras2"}],
-			"deurbord": [{"als": ["niet", "slot_klaar"], "beeld": "deurbord_leeg"}, {"als": ["dal", "deur", "vriend"], "beeld": "deurbord_vriend"}, {"als": ["dal", "deur", "welkom"], "beeld": "deurbord_welkom"}, {"beeld": "deurbord_thuis"}]}),
+		"staan": {"deur_mol": [119.5, 78.5, 0], "gast2": [109, 84, 3]}, "wissel": [], "eigen_zit": ["deur_mol"], "niet_samen": ["bed_twee", "bed_twee_uit", "deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "blok_ook": [],
+		"toestanden": {
+			"deurbord": [{"als": ["niet", "slot_klaar"], "beeld": "deurbord_leeg"}, {"als": ["dal", "deur", "vriend"], "beeld": "deurbord_vriend"}, {"als": ["dal", "deur", "welkom"], "beeld": "deurbord_welkom"}, {"beeld": "deurbord_thuis"}]},
 		"grapjes": [
-			{"id": "hoopje", "ding": "hoopje", "geluid": "poef", "doet": [{"beeld": "hoopje_deur#1", "ms": 160}, {"beeld": "hoopje_deur#2", "ms": 160}, {"beeld": "hoopje_deur#3", "ms": 260}, {"beeld": "hoopje_deur", "ms": 100}]}]}
+			{"id": "bed", "ding": "bed_twee", "geluid": "boing", "zin": "Boing! Ik ben een bed. Ik heb gevlogen.",
+				"doet": [{"beeld": "bed_twee#1", "ms": 120}, {"beeld": "bed_twee#2", "ms": 160}, {"beeld": "bed_twee#1", "ms": 140}, {"geluid": "boing"}, {"beeld": "bed_twee#2", "ms": 160}, {"beeld": "bed_twee#1", "ms": 120}, {"beeld": "bed_twee#0", "ms": 100}],
+				"derde": [{"beeld": "bed_twee#1", "ms": 300}, {"geluid": "boing"}, {"beeld": "bed_twee#3", "ms": 700}, {"schud": 3}, {"beeld": "bed_twee#3", "ms": 1200}, {"geluid": "schuiffluit_neer"}, {"beeld": "bed_twee#1", "ms": 200}, {"beeld": "bed_twee#0", "ms": 100}]}]}
 
 const OUD := ["bord_b", "bord_c", "bord_d", "blikje_plank", "lelieblad", "zonpotje"]
 const STANDEN := [
-	{"naam": "het begin", "beeld": {"plank": "plank_kras2", "bord_a": "bord_a_kras", "bord_b": "bord_b_kras", "bord_c": "bord_c_kras", "bord_d": "bord_d_kras", "naambord": "naambord#0"}, "met": OUD, "weg": ["steen"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast"], ["wasbeer", "gast2"]]},
-	{"naam": "de ochtend erna", "beeld": {"plank": "plank_kras2", "bord_a": "bord_a#0", "deurbord": "deurbord_leeg", "naambord": "naambord#0"}, "met": OUD + ["deur_mol", "deurbord", "damp_mol"], "weg": ["steen", "stenen3", "kiezels", "hoopje"],
+	{"naam": "de ochtend erna", "beeld": {"plank": "plank_kras", "bord_a": "bord_a#0", "deurbord": "deurbord_leeg", "naambord": "naambord#0"}, "met": OUD + ["bed_twee", "deur_mol", "deurbord", "damp_mol"], "weg": ["steen", "hoopje"],
 		"dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast", "blijA"], ["gans@dons", "gast2"], ["mol", "deur_mol", "blijA"]]},
-	{"naam": "voor altijd: thuis", "beeld": {"plank": "plank_kras2", "bord_a": "bord_a#0", "deurbord": "deurbord_thuis", "naambord": "naambord#0"}, "met": OUD + ["deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "weg": ["steen", "stenen3", "kiezels", "hoopje"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"]]},
-	{"naam": "avond: welkom", "licht": "avond", "beeld": {"plank": "plank_kras2", "bord_a": "bord_a#0", "deurbord": "deurbord_welkom", "naambord": "naambord#0"}, "met": OUD + ["deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "weg": ["steen", "stenen3", "kiezels", "hoopje"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]},
-	{"naam": "winter: vriend", "jaar": "winter", "beeld": {"plank": "plank_kras2", "bord_a": "bord_a#0", "deurbord": "deurbord_vriend", "naambord": "naambord#0"}, "met": OUD + ["deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "weg": ["steen", "stenen3", "kiezels", "hoopje"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]}]
+	{"naam": "voor altijd: thuis", "beeld": {"plank": "plank_kras", "bord_a": "bord_a#0", "deurbord": "deurbord_thuis", "naambord": "naambord#0"}, "met": OUD + ["bed_twee", "deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "weg": ["steen", "hoopje"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"]]},
+	{"naam": "avond: welkom", "licht": "avond", "beeld": {"plank": "plank_kras", "bord_a": "bord_a#0", "deurbord": "deurbord_welkom", "naambord": "naambord#0"}, "met": OUD + ["bed_twee", "deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "weg": ["steen", "hoopje"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]},
+	{"naam": "winter: vriend", "jaar": "winter", "beeld": {"plank": "plank_kras", "bord_a": "bord_a#0", "deurbord": "deurbord_vriend", "naambord": "naambord#0"}, "met": OUD + ["bed_twee", "deur_mol", "deurbord", "damp_mol", "lade_plank", "naam_plank"], "weg": ["steen", "hoopje"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]}]
 
 # ------------------------------------------------------------------ modellen
 
-const KRASJE := ["a.a.a", ".aaa.", ".aaa.", ".....", "aa.aa", "aaaaa", ".aaa.", "..a.."]
-## De plank met het krasje van de winter en ernaast een nieuw: het stuk *bericht* is weg.
-static func plankkras(_p := {}) -> Art.Plaat:
-	return M.samen([[Teken.vel(KRASJE, {"a": Palet.HOUT[6]}, 0, 0), -6, -12], [Teken.vel(KRASJE, {"a": Palet.HOUT[5]}, 0, 0), -19, 4], [Art.bak(Wagon.plank()), 0, 0]])
+## Je bed met twee krasjes in het voeteneind. beeld 0 tot 3: de vier beeldjes van het bed. uit: het bed steekt de wagon uit (dal.bord3 = bed).
+static func bedtwee(p := {}) -> Art.Plaat:
+	var kras: Art.Plaat = load("res://plekken/vliegers/modellen.gd").krasje({"twee": true})
+	if p.get("uit", false): return M.samen([[Art.bak(load("res://erbij3/wagon.gd").bed_uit({})), 0, 0], [kras, 0, 0]])
+	return M.samen([[Art.bak(Wagon.bed(p)), 0, 0], [kras, 0, [0, 1, -3, 0][int(p.get("beeld", 0))]]])
 
 ## De la van Oma Dons, klein genoeg voor je plank: een koperen knopje, vol stenen.
 static func lade(_p := {}) -> Array:
@@ -123,8 +117,9 @@ static func molheuvel(p := {}) -> Art.Plaat:
 	else: licht = [[Teken.vel([".ccc.", "ccccc", "bcccc", ".bbb."], {"c": Palet.WATER[1], "b": Palet.WATER[3]}, -2, -2), 20, -20]]
 	return M.samen([[Art.bak(v), 0, 0], [Art.Plaat.new(t.klaar(), -18, -33), 2, 11]] + licht)
 
+const KOMMA := Color("#C4761F")                       ## goud: de komma is de laatste grap van het jaar, die moet je zien
 const LETTERS := {"t": ["#.", "##", "#.", "#.", ".#"], "h": ["#..", "#..", "##.", "#.#", "#.#"], "u": ["...", "...", "#.#", "#.#", "##."], "i": ["#", ".", "#", "#", "#"], "s": ["...", "...", ".##", ".#.", "##."], "v": ["...", "...", "#.#", "#.#", ".#."],
-	"r": ["..", "..", "##", "#.", "#."], "e": ["...", ".#.", "#.#", "##.", ".##"], "n": ["...", "...", "##.", "#.#", "#.#"], "d": ["..#", "..#", ".##", "#.#", ".##"], "w": [".....", ".....", "#.#.#", "#.#.#", ".#.#."], "l": ["#", "#", "#", "#", "#"], "k": ["#..", "#.#", "##.", "##.", "#.#"], "o": ["...", "...", ".#.", "#.#", ".#."], "m": [".....", ".....", "####.", "#.#.#", "#.#.#"], ",": [".", ".", ".", "#", "#"]}
+	"r": ["..", "..", "##", "#.", "#."], "e": ["...", ".#.", "#.#", "##.", ".##"], "n": ["...", "...", "##.", "#.#", "#.#"], "d": ["..#", "..#", ".##", "#.#", ".##"], "w": [".....", ".....", "#.#.#", "#.#.#", ".#.#."], "l": ["#", "#", "#", "#", "#"], "k": ["#..", "#.#", "##.", "##.", "#.#"], "o": ["...", "...", ".#.", "#.#", ".#."], "m": [".....", ".....", "####.", "#.#.#", "#.#.#"], ",": ["..", "..", "..", "##", "##", ".#", "#."]}
 
 ## Het bordje op zijn deur, hangt aan een touwtje: leeg, of een woord in potlood met een komma erachter.
 static func deurbord(p := {}) -> Art.Plaat:
@@ -138,8 +133,8 @@ static func deurbord(p := {}) -> Art.Plaat:
 	var x := 25 - ceili(breed / 2.0)                              # `welkom,` is het langst: 27 breed
 	for c in woord:
 		var l: Array = LETTERS[c]
-		for y in 5:
-			for i in l[y].length(): if l[y][i] == "#": t.stip([[x + i, 12 + y]], POTLOOD)
+		for y in l.size():
+			for i in l[y].length(): if l[y][i] == "#": t.stip([[x + i, 12 + y]], POTLOOD if c != "," else KOMMA)
 		x += l[2].length() + 1
 	return Art.Plaat.new(t.klaar(), -22, -46)
 

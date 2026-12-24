@@ -217,16 +217,23 @@ function nepMond() {
 const vlakVan = (s, id) => s?.knoppen?.[id] || s?.woorden?.[id];
 
 /** Waar tik je om `id` te raken? In de wereld liggen knoppen (zonder dubbele punt in de naam) over de dingen heen, en woorden: een tik daarop spelt het woord. */
+/** De ballonnen in beeld, als hele vlakken: ook tussen de woorden en op de rand is het de ballon. */
+function ballonnen(woorden) {
+  const per = {}; for (const [n, [x, y, b, h]] of Object.entries(woorden)) (per[n.replace(/_\d+$/, '')] ||= []).push([x, y, x + b, y + h]);
+  return Object.values(per).map((l) => { const [x0, y0, x1, y1] = [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...l.map((r) => r[i]))); return [x0 - 14, y0 - 14, x1 - x0 + 28, y1 - y0 + 28]; });
+}
 function raakpunt(s, id) {
   const { knoppen, woorden = {} } = s; let [x, y, b, h] = vlakVan(s, id); const punten = [];
   if (woorden[id]) return [x + b / 2, y + h / 2];
   if (id.startsWith('uitgang:') && knoppen.molentje) { const g = knoppen.molentje[1] - 0.55 * knoppen.molentje[2]; if (y + h > g) h = Math.max(6, g - y); }                       // een uitgang naar voren loopt half onder de tas door: niet daar tikken
   if (/^zin\d$/.test(id)) return [x + b / 2, y + h - Math.min(6, h / 4)];          // op de rand: midden op een zin ligt een woord, en dat kan hulp geven
-  const erover = [...(id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : []), ...Object.values(woorden)];
+  const erover = [...(id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : []), ...ballonnen(woorden)];
   for (const dy of [0, -0.25, 0.25, -0.4, 0.4]) for (const dx of [0, -0.25, 0.25, -0.4, 0.4]) punten.push([x + b * (0.5 + dx), y + h * (0.5 + dy)]);
   if (id.startsWith('uitgang:')) { for (let i = 1; i < 20; i++) for (let j = 1; j < 10; j++) punten.push([x + b * j / 10, y + h * i / 20]);                                  // een kind tikt op de pijl, niet op het bord ernaast; staat je eigen dier ervoor, dan telt de pijl
     const ding = Object.entries(knoppen).filter(([n]) => /^(ding|dier|voorwerp):(?!speler$|maatje$)/.test(n)).map(([, r]) => r), vrij = punten.find(([px, py]) => ![...erover, ...ding].some((r) => px > r[0] - 2 && px < r[0] + r[2] + 2 && py > r[1] - 2 && py < r[1] + r[3] + 2));
     if (vrij) return vrij;
+    const over = ballonnen(woorden).find((r) => x + b / 2 > r[0] && x + b / 2 < r[0] + r[2] && r[1] < y + h && r[1] + r[3] > y);       // ligt de ballon op de hele uitgang (een lage tablet), dan staat de pijl er net boven
+    if (over) return [x + b / 2, over[1] - 24];
   }
   return punten.find(([px, py]) => !erover.some((r) => px > r[0] - 2 && px < r[0] + r[2] + 2 && py > r[1] - 2 && py < r[1] + r[3] + 2)) || punten[0];
 }

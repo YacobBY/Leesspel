@@ -1005,7 +1005,7 @@ gesprek gat | dier mol                                        # S2 (H9.4) en daa
       komma: Bij. Daar heeft hij weinig aan.
     > [koek] Naast jouw envelop ligt een heerlijke koek. | als bij_gezegd; echo; -> regel
       mol: Koek.
-    > [feest a5_k_feest] Kom je dit voorjaar eindelijk naar het feest? | echo; -> regel
+    > [feest a5_k_feest] Kom je deze zomer eindelijk naar het feest? | echo; -> regel
       mol [a5_mol_feest]: Feest.
     > [s a5_k_heet_s] Zeg eens, heet jij misschien S? | echo; -> regel
       mol [a5_mol_s]: S.
@@ -1019,7 +1019,7 @@ gesprek gat | dier mol                                        # S2 (H9.4) en daa
       komma: Bij. Daar heeft hij weinig aan.
     > [lint] Om jouw envelop zit een strik van vrolijk lint. | als bij_gezegd; echo; -> regel
       mol: Lint.
-    > [feest a5_k_feest] Kom je dit voorjaar eindelijk naar het feest? | echo; -> regel
+    > [feest a5_k_feest] Kom je deze zomer eindelijk naar het feest? | echo; -> regel
       mol [a5_mol_feest]: Feest.
     > [s a5_k_heet_s] Zeg eens, heet jij misschien S? | echo; -> regel
       mol [a5_mol_s]: S.
@@ -1033,7 +1033,7 @@ gesprek gat | dier mol                                        # S2 (H9.4) en daa
       komma: Bij. Daar heeft hij weinig aan.
     > [tekening] Naast jouw envelop ligt een prachtige tekening. | als bij_gezegd; echo; -> regel
       mol: Tekening.
-    > [feest a5_k_feest] Kom je dit voorjaar eindelijk naar het feest? | echo; -> regel
+    > [feest a5_k_feest] Kom je deze zomer eindelijk naar het feest? | echo; -> regel
       mol [a5_mol_feest]: Feest.
     > [s a5_k_heet_s] Zeg eens, heet jij misschien S? | echo; -> regel
       mol [a5_mol_s]: S.
@@ -1047,7 +1047,7 @@ gesprek gat | dier mol                                        # S2 (H9.4) en daa
       komma: Bij. Daar heeft hij weinig aan.
     > [jou] Die natte envelop daarboven is helemaal voor jou. | als bij_gezegd; echo; -> regel
       mol: Jou.
-    > [feest a5_k_feest] Kom je dit voorjaar eindelijk naar het feest? | echo; -> regel
+    > [feest a5_k_feest] Kom je deze zomer eindelijk naar het feest? | echo; -> regel
       mol [a5_mol_feest]: Feest.
     > [s a5_k_heet_s] Zeg eens, heet jij misschien S? | echo; -> regel
       mol [a5_mol_s]: S.
@@ -1079,7 +1079,7 @@ nalezen markt_papier | als niet rijm_goed                                       
   toon hoopje: geluid poef, deeltjes stof 6
 
 ding markt_papier/stoeltje: het stoeltje
-  komma [a5_ding_markt_stoeltje_kijk_1]: Het stoeltje van S staat klaar, zoals elk voorjaar. Er zat nog nooit iemand op.
+  komma [a5_ding_markt_stoeltje_kijk_1]: Het stoeltje van S staat alvast klaar voor de zomer. Er zat nog nooit iemand op.
 
 ding markt_papier/brilbord: het bord
   tik als dal bril bril
@@ -2816,7 +2816,7 @@ gesprek ochtend | dier komma
     ? dal.hoopje tekening
       komma: De brief is weg, en de tekening ook. Netjes opgerold, vermoed ik.
       flap blij: Bezorgd, met een tekening erbij! Bij postbodes telt dat dubbel.
-    dons: Elk voorjaar een uitnodiging, elk voorjaar een lege stoel. Ik blijf schrijven, kuiken.
+    dons: Elk voorjaar een uitnodiging, elke zomer een lege stoel. Ik blijf schrijven, kuiken.
     gesprek helm
     -> einde
 
@@ -3168,7 +3168,7 @@ hint h_muts_peper | als niet muts_af en heeft peper; hier hier moeras
 hint h_muts_kas | als niet muts_af en nies_bijna; hier hier kas_oerwoud
   komma denkt: De theepot durft niet te niezen. Wie is daar expert in?
   komma: Wandel eens naar de kas van Knol.
-  komma: Knol kent het recept, dus vraag hem hoe je het beste kunt niezen.
+  komma: Knol kent het recept, dus vraag haar hoe je het beste kunt niezen.
 
 hint h_muts_veer | als niet muts_af en heeft veer; hier hier moeras
   komma denkt: Kijk eens in de tas! Daar zit iets kriebeligs. Wie heeft een grote neus?

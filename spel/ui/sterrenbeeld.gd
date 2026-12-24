@@ -30,11 +30,13 @@ const BEELD := {
 ## Zachte kleur in de vakken: zo zie je dat het een sok is, en geen kluwen lijnen.
 const VERF := {"rood": Color("#E8857C"), "wit": Color("#E6E9FF"), "roze": Color("#F6B9C9"), "blauw": Color("#8FA8F2"), "paars": Color("#B48FE6"), "oranje": Color("#F5B067")}
 ## Linksboven van het beeld: naast de maan, waar genoeg lucht is, en tussen de knoppen (die staan links van 66 en rechts van 187). Een plek die hier niet staat zoekt het zelf uit.
-const WAAR := {"bijenwei": [70, 4], "bosrand": [176, 2], "haven": [70, 4], "markt": [92, 2], "moeras": [134, 2], "moestuin": [112, 3], "molen": [94, 2], "ruine": [122, 4],
-	"sneeuwtop": [104, 3], "station": [96, 3], "sterrenwacht": [138, 6], "strand": [118, 3], "vijver": [130, 3],
+const WAAR := {"beek": [94, 3], "bijenwei": [70, 4], "bosrand": [176, 2], "haven": [70, 4], "markt": [92, 2], "moeras": [134, 2], "moestuin": [112, 3], "molen": [94, 2], "ruine": [122, 4],
+	"sneeuwtop": [104, 3], "station": [96, 3], "sterrenwacht": [138, 6], "strand": [118, 3], "vijver": [130, 3], "viersprong": [108, 3], "wagon": [70, 3], "wolk": [100, 3],
 	"sporenveld": [96, 4], "markt_zaal": [88, 2], "molen_deken": [122, 2], "ruine_toneel": [160, 4]}
+const GEEN := ["molen_feest", "markt_wit"]      ## daar draaien de wieken ervoor, of staat er een knop: liever geen beeld dan een half
 const KLEIN := 0.32                    ## zo groot is het in een raam
 const GENOEG := 0.7                    ## zoveel van het beeld moet in de lucht passen
+const RUIM := 0.8                      ## en zoveel als het lager hangt
 const TWINKEL_HZ := 3.0
 
 static var _platen := {}
@@ -42,6 +44,8 @@ static var _platen := {}
 var _lucht: Array = []
 var _stap := 2
 var _beeld := ""
+var _wereld: Control
+var _hoort := Vector2.ZERO             ## hier hangt het als het hele toneel in beeld is, en op een foto
 var _twinkel: Array[Vector2] = []
 var _t := 0.0
 var _r := RandomNumberGenerator.new()
@@ -68,8 +72,18 @@ static func leg(w: Control) -> Sterrenbeeld:
 	w._toneel.add_child(s)
 	w._toneel.move_child(s, 1)                           # net voor de achtergrond
 	if nacht: s._strooi(int(w.plek["maat"][0]))
+	s._wereld = w
 	if ster != "": s._hang(ster, str(w.plek["id"]), int(w.plek["maat"][0]))
+	schuif(w)
 	return s
+
+## Op een lage tablet valt er boven een reep van het toneel af, omdat de tas eronder ligt: dan hangt het beeld zoveel lager, als daar lucht genoeg is. De wereld roept dit als haar maat verandert.
+static func schuif(w: Control) -> void:
+	var s := w._toneel.get_node_or_null("sterren") as Sterrenbeeld
+	if s == null or s._beeld == "" or w._vrij_tot == INF or w.size.x > w.size.y * 0.9: return
+	var p := s._hoort + Vector2(0.0, maxf(0.0, ceilf(w.HOOG - minf(w.size.y, w._vrij_tot) / w._f)))
+	if s._past(p) < RUIM: p = s._hoort
+	if p != (s.get_node("beeld") as Sprite2D).position: s._leg_neer(p)
 
 ## Het beeld dat er nu hangt: in de aflevering waarin je kiest pas na de keuze, daarna altijd.
 static func gekozen() -> String:
@@ -130,19 +144,28 @@ func _past(p: Vector2) -> float:
 	return som / (MAAT.y * MAAT.x / 2.0)
 
 func _hang(naam: String, plek: String, breed: int) -> void:
+	if plek in GEEN: return
 	var p := Vector2(WAAR[plek][0], WAAR[plek][1]) if WAAR.has(plek) else Vector2(0, 3)
 	if not WAAR.has(plek): for x in range(4, breed - MAAT.x - 4, 4): if _past(Vector2(x, 3)) > _past(p): p = Vector2(x, 3)
 	if _past(p) < GENOEG: return
 	_zet(plaat(naam).get_image(), p)
 	(get_child(-1) as Sprite2D).name = "beeld"
 	_beeld = naam
+	_hoort = p
 	for q: Array in BEELD[naam]["stippen"]: _twinkel.append(p + Vector2(q[0] + 1, q[1] + 1))
 
-## Voor een foto van de lucht: het beeld staat er helderder op, met grotere sterren.
-func helder(ja: bool) -> void:
+## Hangt het beeld op `p`. `fel`: voor een foto.
+func _leg_neer(p: Vector2, fel := false) -> void:
 	var s := get_node_or_null("beeld") as Sprite2D
 	if s == null: return
-	s.texture = _knip(plaat(_beeld, ja).get_image(), s.position)
+	for i in range(_twinkel.size() - BEELD[_beeld]["stippen"].size(), _twinkel.size()): _twinkel[i] += p - s.position      # zijn sterren staan achteraan in de rij
+	s.position = p
+	s.texture = _knip(plaat(_beeld, fel).get_image(), p)
+
+## Voor een foto van de lucht: het beeld staat er helderder op, met grotere sterren, en op zijn eigen plaats (de foto begint bovenaan).
+func helder(ja: bool) -> void:
+	_leg_neer(_hoort, ja)
+	if not ja: schuif(_wereld)
 
 ## Een plaatje in de lucht, zonder wat achter een dak valt.
 func _knip(img: Image, p: Vector2) -> ImageTexture:

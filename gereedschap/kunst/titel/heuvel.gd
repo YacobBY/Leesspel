@@ -3,6 +3,7 @@ extends "res://kern/plekbouw.gd"
 ## De heuvel vooraan, waar jij en Komma staan te kijken. Boven de rand is het beeld doorzichtig.
 
 const HOOG := 300
+var nazomer := false             ## voor aflevering 6: twee schoven, en koren langs de kanten
 
 ## De rand van de heuvel, in rijen van boven.
 static func kam(x: float) -> float:
@@ -14,7 +15,11 @@ func bouw() -> void:
 	vlak(strook([[118, 62], [96, 100], [112, 150], [150, 200], [170, 330]], 13).ruw(2.0, 9.0), "aarde/pad", {"rafel": 0.4})
 	strooi(["spriet", "spriet_hoog", "pol"], overal(), 150, {"op": ["gras"]})
 	strooi(["madelief", "boterbloem", "madelief_klein", "klaver"], overal(), 34, {"op": ["gras"], "groep": 4})
-	strooi(["klaproos", "korenbloem"], overal(), 12, {"op": ["gras"], "groep": 3})
+	strooi(["klaproos", "korenbloem"], overal(), 34 if nazomer else 12, {"op": ["gras"], "groep": 3})
+	if nazomer: for q in [[22, 84, 1.45, 1], [38, 96, 1.25, 2], [252, 80, 1.45, 3], [238, 92, 1.2, 6], [240, 214, 1.4, 4], [24, 226, 1.4, 5]]:
+		var s: int = q[1] - o.y
+		var d: float = (q[0] - o.x) / 2.0
+		zet("mini_schoof", (s + d) / 2.0, (s - d) / 2.0, {"p": {"maat": q[2], "zaad": q[3]}, "los": false})
 
 func maak_af() -> Image:
 	var img := super.maak_af()

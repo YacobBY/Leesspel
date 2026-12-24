@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt beeld. Mag met tientallen tegelijk draaien: elk proces werkt in een eigen map en schrijft niets in dit project.
 #   bak.sh <plek>            bakt plekken/<plek>/ naar spel/plekken/<plek>/ en werkt spel/plekken/index.json bij
 #   bak.sh dier <id>         bakt kern/dieren/<id>.gd naar spel/beeld/dieren/<id>.png + .json (alleen dat dier)
@@ -17,7 +18,7 @@ WORTEL="$(cd "$HIER/../.." && pwd)"
 PLEKKEN="$WORTEL/spel/plekken"
 KLAD="$WORTEL/tmp/kunst"
 GODOT="${GODOT:-godot}"
-[ $# -ge 1 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,14p' "$0"; exit 2; }
 WAT="$1"
 if "$HIER/ver.sh" kan 2>/dev/null; then exec "$HIER/ver.sh" bak.sh "$@"; fi   # deze pc vol: op een andere machine
 mkdir -p "$KLAD" "$PLEKKEN" "$WORTEL/spel/beeld"

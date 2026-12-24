@@ -810,7 +810,7 @@ class Speler {
       await this.noteer('titel', `na het einde: ${['verder', 'speel', 'nogeens', 'kies'].filter((k) => t.knoppen[k])}, ${t.gekozen}`, t, 'titel-na-einde');
       if (this.beurt(t) !== 'titel' || !['speel', 'nogeens', 'kies'].some((n) => t.knoppen[n])) await this.meld('fout', 'na het einde en herladen is er geen nieuw verhaal te beginnen', t);
     } else if (this.run.grondig && s.knoppen.rond) {
-      await this.tik('rond');
+      await wacht(this.spel.droog ? 0 : 800); await this.tik('rond');      // een vakje dat net openging neemt nog geen tik aan
       const t = await this.spel.tot((q) => q.scherm === 'wereld' && !q.wisselt, 15000, 'verder rondlopen na het einde').catch((e) => { throw new Vast(e.message); });
       await this.noteer('rond', t.plek, t, 'rond-na-einde');
       const u = this.uitgangen(t.plek).find((x) => !this.nieuw || this.route(t.plek, x.naar, t));

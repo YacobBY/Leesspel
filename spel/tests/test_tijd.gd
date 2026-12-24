@@ -145,6 +145,26 @@ func test_je_sterrenbeeld_in_de_lucht_en_in_een_raam() -> void:
 	Dal.dwing = {}
 	_klaar()
 
+func test_op_een_lage_tablet_hangt_het_sterrenbeeld_lager() -> void:
+	var h := await hoofd()
+	Dal.dwing = {"ster": "sok"}
+	await h.ga("wereld", {"plek": "beek", "speler": "hond@speler", "maatje": "", "tijd": _t("zomer", "avond")})
+	var w: Scherm = h.scherm
+	var s := w._toneel.get_node("sterren") as Sterrenbeeld
+	var hoort: Vector2 = s._hoort
+	w.zet_vrij(w.HOOG * w._f + 4.0)
+	gelijk(s.get_node("beeld").position, hoort, "het hele toneel in beeld: op zijn plaats")
+	w.zet_vrij((w.HOOG - 40.0) * w._f)
+	gelijk(s.get_node("beeld").position, hoort + Vector2(0.0, 40.0), "veertig eraf: veertig lager")
+	s.helder(true)
+	gelijk(s.get_node("beeld").position, hoort, "op een foto hangt het op zijn plaats")
+	s.helder(false)
+	gelijk(s.get_node("beeld").position, hoort + Vector2(0.0, 40.0), "en daarna weer lager")
+	w.zet_vrij((w.HOOG - 90.0) * w._f)
+	gelijk(s.get_node("beeld").position, hoort, "past het daar niet, dan blijft het waar het hoort")
+	Dal.dwing = {}
+	_klaar()
+
 func test_elk_weer_kan() -> void:
 	var h := await hoofd()
 	for s: String in Weer.SOORTEN:

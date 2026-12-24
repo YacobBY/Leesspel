@@ -141,7 +141,18 @@ static func rond_af(blijft := "nieuw") -> void:
 		if not d.is_empty() and (blijft != "oud" or d.get("opnieuw", "") == "laatste"): _rij(Staat.boek, "dal")[naam] = "_".join(_gelezen(naam, d))
 	Staat.verhaal["dal"] = {}
 	Staat.verhaal["opnieuw"] = false
+	_een_blad()
 	_bewaar()
+
+## Aan de vliegerstaart hangt een blad, in de kleur die in het boek staat.
+static func _een_blad() -> void:
+	if not Staat.boek.get("staart") is Array or not gekozen("kleur"): return
+	var staart: Array = Staat.boek["staart"]
+	var plek := -1
+	for i in staart.size(): if plek < 0 and str(staart[i]).begins_with("blad_"): plek = i
+	if plek < 0: return
+	staart[plek] = "blad_" + waarde("kleur")
+	for i in range(staart.size() - 1, plek, -1): if str(staart[i]).begins_with("blad_"): staart.remove_at(i)
 
 ## Een opslag van voor het geheugen aanvullen; loopt bij elk laden, en als aflevering 1 net uit is (`vers`: die loting telt, ook als er al een stond).
 static func neem_over(s: Node, vers := false) -> void:

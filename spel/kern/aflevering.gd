@@ -396,6 +396,13 @@ func dicht(plek: String) -> Array[String]:
 		if not _open(plek, str(u.get("naar", ""))): uit.append(u["id"])
 	return uit
 
+## Uitgangen waar nu geen pijl hoort: de regel in `dicht` heeft een `zolang`, en die klopt nu niet. In het donker van de tunnel is het gat er nog niet te zien.
+func geen_pijl(plek: String) -> Array[String]:
+	var uit: Array[String] = []
+	for u: Dictionary in Platen.plek(plek).get("uitgangen", []):
+		if gegevens["wereld"].get("dicht", []).any(func(d: Dictionary) -> bool: return d["van"] == plek and d["naar"] == u.get("naar", "") and d.has("zolang") and not klopt(d["zolang"])): uit.append(u["id"])
+	return uit
+
 ## Jouw wagon staat als "Thuis" op de kaart (`wereld.thuis`), en is zolang dicht als de regel van `dicht` die erheen gaat het zegt. Geeft de gevolgen van die
 ## regel (iemand zegt waarom), of [] als het kind er heen kan.
 func thuis_dicht() -> Array:
@@ -460,6 +467,8 @@ func knoop(gesprek: String, knoop_: String) -> Dictionary:
 	var vlag := "half:" + gesprek
 	if _aan(vlag) and not _leest_nog(_knoop(gesprek, _tekst(vlag))): _zet(vlag, knoop_ if _keten_doet(gesprek, knoop_) else "")
 	if _aan(vlag) and _tekst(vlag) != knoop_: pass                                       # er is eerder een brief blijven liggen
+	elif k.get("heel", false):                                                            # hier wordt iets voorgespeeld (de woorden vliegen naar huis): wie halverwege weggaat ziet het de volgende keer helemaal. Waar het dan verder gaat zegt `start`
+		if _aan(vlag): dan.push_front(["zet", vlag, ""])
 	elif _aan(vlag) or _doet(dan, false):
 		var straks := knoop_ if _doet(dan.filter(_is_lees)) else naar if not k.has("kies") and _keten_doet(gesprek, naar) else ""
 		if straks != _tekst(vlag): dan.insert(0 if straks == knoop_ else _na_het_laatste(dan), ["zet", vlag, straks])
@@ -511,7 +520,7 @@ func leesding(id_: String) -> Dictionary:
 	if l.is_empty(): return {}
 	var uit := {"id": id_, "soort": l["soort"], "titel": Dal.vul(l["titel"]), "regels": l["regels"].map(func(r: Array) -> Dictionary: return {"id": r[0], "tekst": Dal.vul(r[1])}),
 		"voor": zinnen(l.get("voor", [])), "na": zinnen(l.get("na", [])), "dan": plat(l.get("dan", []))}
-	for k: String in ["steen", "ijs", "laag", "leeg", "nadert", "blijft", "naam"]: if l.has(k): uit[k] = l[k]
+	for k: String in ["steen", "ijs", "laag", "leeg", "nadert", "blijft", "naam", "meteen"]: if l.has(k): uit[k] = l[k]
 	if l.has("per_regel"): uit["per_regel"] = l["per_regel"].map(plat)
 	return uit
 

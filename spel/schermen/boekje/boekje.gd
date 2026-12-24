@@ -292,6 +292,7 @@ func _lintjes(afl: Aflevering) -> void:
 		if Staat.heeft("lint:" + str(q["plek"])): v.lintjes.append(str(q["plek"]))
 	var alles: bool = v.lintjes.size() >= afl.gegevens.get("verzamel", []).size()
 	v.meer = not alles
+	v.staart.assign(Staat.boek["staart"] if Staat.boek.get("staart") is Array else [])
 	_pagina.add_child(v)
 	var zin := "Overal hangt een lintje." if v.lintjes.is_empty() else "Dit zijn alle lintjes!" if alles else "Er zijn nog meer lintjes."
 	var l := _label(zin, _pagina.size.y + 14.0, _pagina.size.x - 60.0)
@@ -475,6 +476,7 @@ class Doel extends Control:
 ## De vlieger van het kind, met een lintje aan de staart voor elke plek waar het er een vond.
 class Vlieger extends Control:
 	var lintjes: Array[String] = []
+	var staart: Array[String] = []     ## wat elk verhaal erbij gaf: een blad, een vlok, een ster ... (Staat.staart); die hangen bovenaan, de lintjes eronder
 	var meer := false
 	var _tijd := 0.0
 	var _stap := -1
@@ -494,7 +496,7 @@ class Vlieger extends Control:
 		var maat := q.maat() * PX if q != null else Vector2(114, 140)
 		var knoop := Vector2(roundf(size.x * 0.5 / PX) * PX, maat.y + 6.0)
 		var baan := _baan(knoop + Vector2(0.0, -4.0))
-		var n := lintjes.size()
+		var n := lintjes.size() + staart.size()
 		var stap := minf(34.0, _lengte(baan) / (n + 1.6)) if n > 0 else 34.0
 		var eind := _lengte(baan) if n * stap > _lengte(baan) - 60.0 else stap * n + 60.0      # elk lintje maakt de staart langer
 		var af := 0.0
@@ -505,7 +507,7 @@ class Vlieger extends Control:
 		if q != null: draw_texture_rect(q.tex, Rect2(knoop - Vector2(maat.x * 0.5, maat.y), maat), false)
 		for i in n:
 			var p := _op(baan, stap * (i + 0.8))
-			if not Paneel.teken(self, "strik/%d" % (i % 6), p + Vector2(0.0, PX if (_stap + i) % 7 == 0 else 0.0)): draw_circle(p, 7.0, Stijl.ROZE)
+			if not Paneel.teken(self, "staart/" + staart[i] if i < staart.size() else "strik/%d" % ((i - staart.size()) % 6), p + Vector2(0.0, PX if (_stap + i) % 7 == 0 else 0.0)): draw_circle(p, 7.0, Stijl.ROZE)
 		var leeg := Platen.plaat("boekje", "strik_leeg")          # hier komt het volgende; hoeveel er nog zijn staat nergens
 		if meer and leeg != null: draw_texture_rect(leeg.tex, Rect2(((_op(baan, stap * (n + 0.8)) / PX).round() + leeg.schuif) * PX, leeg.maat() * PX), false)
 

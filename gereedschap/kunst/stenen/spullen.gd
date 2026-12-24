@@ -129,6 +129,10 @@ static func _stenen(uit: Dictionary) -> void:
 	for k in 3:
 		uit["steen_rond#%d" % k] = _steen(60, 36, func(b: float, h: float) -> Array: return _kei(b, h, 1.2), ROND, 3 + k)
 		uit["steen_hoek#%d" % k] = _steen(70, 36, func(b: float, h: float) -> Array: return _brok(b, h, 1.2, k), HOEK, 11 + k)
+	for l: String in ["S", "t", "o", "e", "r"]:                                                              # de vijf van zijn naam: de rand van hun bord, en licht in het midden voor de inkt
+		var q := Penseel.new(36, 40)
+		load("res://tas/afl6.gd").bordstuk(q, l, 1.2, 1.2, 34.8, 35.4, true)
+		uit["lettertegel_" + l] = _hoekpunt(q, true)
 	uit["lettertegel"] = _steen(36, 40, func(b: float, h: float) -> Array: return _tegel(b, h, 1.2), KLEI, 21)
 
 # ------------------------------------------------------------------ wat er gebeurt: losse plaatjes, zo groot als Komma

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt wat er in aflevering 3 bij de plekken komt (erbij3/<plek>.gd) naar spel/beeld/{afl3,dal3}*.png en erbij3/erbij3.json. De plekken met
 # sneeuw binnen (kas, bakkerij_winter, zolder_helling) zijn eigen plekken, met alles in plekken/<id>. Uitleg staat boven in erbij3/_bouw.gd en erbij/_bouw.gd.
 #   erbij3.sh <plek ...|alles>       bakt, maakt de vellen, keurt, en maakt tmp/keur/aflevering3/<plek>.png
@@ -8,7 +9,7 @@
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"
 KLAD="$WORTEL/tmp/kunst/erbij3"; VEL="$WORTEL/tmp/keur/aflevering3"; mkdir -p "$KLAD/los" "$KLAD/uit" "$VEL"
-[ $# -ge 1 ] || { sed -n '2,8p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,9p' "$0"; exit 2; }
 export HIER WORTEL KLAD VEL
 draai() {   # draai <script> <argumenten ...>
 	local w s=0; w="$(mktemp -d "$KLAD/werk-XXXXXX")"

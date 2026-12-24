@@ -13,7 +13,7 @@ const OOG := Color("#4A3F47")
 const NAAF := 41                      ## zo hoog zit het midden van de wieken
 
 static func tabel() -> Dictionary:
-	return {"mini_molen": molen, "mini_wieken": wieken, "mini_huis": huis, "mini_kerk": kerk, "mini_boom": boom, "mini_den": den, "mini_toren": toren,
+	return {"mini_molen": molen, "mini_wieken": wieken, "mini_huis": huis, "mini_kerk": kerk, "mini_boom": boom, "mini_schoof": schoof, "mini_den": den, "mini_toren": toren,
 		"mini_schaap": schaap, "mini_boot": boot, "mini_brug": brug, "mini_put": put, "mini_kraam": kraam, "mini_rook": rook, "mini_wolk": wolk, "mini_eend": eend,
 		"soeppan": soeppan, "postnest": postnest, "taarttafel": taarttafel}
 
@@ -156,10 +156,28 @@ static func boom(p := {}) -> Array:
 	var soort: String = p.get("kleur", "loof")
 	Vorm.cil(v, 0, 0, 0, 1.0 if r < 6.0 else 1.5, int(r), HOUT[4])
 	var n := v.size()
-	Vorm.loof(v, 0, r * 1.5, 0, r, r * 0.95, r, Palet.BLOESEM if soort == "bloesem" else Palet.WILG if soort == "geel" else Palet.LOOF, {"zaad": int(p.get("zaad", 1))})
+	Vorm.loof(v, 0, r * 1.5, 0, r, r * 0.95, r, Palet.BLOESEM if soort == "bloesem" else Palet.WILG if soort == "geel" else GOUD if soort == "goud" else Palet.LOOF, {"zaad": int(p.get("zaad", 1))})
 	if soort == "appel":
 		for i in range(n, v.size()):
 			if Ruis.punt(int(v[i]["x"]) * 5 + int(v[i]["y"]), int(v[i]["z"]), 4) < 0.05: v[i]["k"] = Palet.ROOD[2]
+	return v
+
+## Een boom die al een beetje geel wordt.
+const GOUD := [Color("#F6EBA0"), Color("#EBD87C"), Color("#D9C467"), Color("#BFB05C"), Color("#9B9A5A"), Color("#7C8558"), Color("#667552")]
+
+## Een schoof koren: een bos halmen, smal in het midden waar het touw zit, met de aren naar buiten.
+static func schoof(p := {}) -> Array:
+	var v: Array = []
+	var m: float = p.get("maat", 1.0)
+	var h := int(round(11.0 * m))
+	for y in h:
+		var t := float(y) / (h - 1)
+		var r := (3.1 - 2.6 * t if t < 0.55 else 1.7 + 3.2 * (t - 0.55)) * m
+		for x in range(-ceili(r), ceili(r) + 1):
+			for z in range(-ceili(r), ceili(r) + 1):
+				if Vector2(x, z).length() > r or t > 0.72 and Ruis.punt(x, z, int(p.get("zaad", 1)) + 9) < (t - 0.72) * 2.6: continue      # de aren staan niet allemaal even hoog
+				var s := Ruis.punt(x * 5 + z * 3, y / 3, int(p.get("zaad", 1)))
+				v.append({"x": x, "y": y, "z": z, "k": Palet.ROOD[2] if absf(t - 0.55) < 0.05 else Palet.GEEL[1 if s < 0.4 else 2 if s < 0.8 else 3] if t > 0.62 else Palet.GEEL[2 if s < 0.55 else 3]})
 	return v
 
 static func den(p := {}) -> Array:

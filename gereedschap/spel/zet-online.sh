@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Zet het spel op GitHub Pages, onder /spel/, naast de proefpagina die er al staat (/proef/).
 #   gereedschap/spel/zet-online.sh [exportmap]     zonder map: maakt eerst een verse gewone export
 # Daarna opent online.js de echte site: als nieuw kind, en elk later verhaal een keer kort. De voorpagina maakt voorpagina.mjs.

@@ -51,6 +51,38 @@ def _(r):
     for i, h in enumerate((392, 523, 659)): leg(uit, staven(0.75, [(h, 1, 0.8), (h * 2.76, 0.12, 0.25)], 0.01), 1.5 + 0.13 * i, 0.22)
     return galm(uit, 0.14, 0.7)
 
+# ================================================================== boven het dal, de viersprong en de beek
+@klank("vliegers_klapperen", "natuur", "vijf vliegers boven je bed: een vlaag, vijf doeken die klapperen, elk op zijn eigen toon, en de touwen die kraken")
+def _(r):
+    D = 3.0; uit = np.zeros(n_(D)); leg(uit, ruisglij(2.9, r, glij(2.9, (0, 380), (0.3, 760), (0.7, 560), (1, 340)), 0.6) * lijn(2.9, (0, 0), (0.3, 1), (0.7, 0.7), (1, 0)), 0, 0.5)
+    for k in range(5):
+        h = (420, 560, 700, 900, 1150)[k]; t = 0.15 + 0.17 * k; stap = r.uniform(0.075, 0.11)
+        while t < 2.5: leg(uit, ruisglij(0.06, r, glij(0.06, h, h * 1.6), 0.7) * bol(0.06, 0.3, 0.5), t, (0.35 + 0.35 * np.sin(1.9 * t + k)) * (1 - 0.3 * t / 2.5)); t += stap * r.uniform(0.85, 1.3)
+    for t0 in (0.4, 1.25, 2.1): leg(uit, F.LIJST["touw"][3](r), t0, 0.22)
+    return galm(uit, 0.12, 0.6)
+@klank("lijn_glijdt", "grap", "langs een lijn omlaag: een zoem die zakt, steeds sneller, met de ringen die tikken")
+def _(r):
+    d = 1.5; f = glij(d, (0, 760), (0.25, 690), (1, 300)); uit = np.zeros(n_(d + 0.1)); t = np.arange(n_(d)) / HZ
+    leg(uit, ruisglij(d, r, f * 2.4, 0.4) * lijn(d, (0, 0), (0.1, 0.7), (0.8, 1), (1, 0)), 0, 0.8); leg(uit, toon(f * (1 + 0.012 * np.sin(2 * np.pi * 21 * t)), (1, 0.3, 0.12)) * lijn(d, (0, 0), (0.12, 0.6), (0.85, 0.9), (1, 0)), 0, 0.4)
+    x, stap = 0.05, 0.12
+    while x < 1.42: leg(uit, tikje(r, 0.006, 900, 4000), x, 0.45); x += stap; stap *= 0.93
+    return galm(uit, 0.12, 0.5)
+@klank("paal_draait", "ding", "honderd houten pijlen draaien: de paal kreunt, en dan klapperen ze een voor een de andere kant op")
+def _(r):
+    D = 1.9; uit = np.zeros(n_(D)); d = 1.2
+    leg(uit, filter_(toon(glij(d, (0, 88), (0.4, 132), (1, 96)) * (1 + 0.05 * np.sin(2 * np.pi * 11 * np.arange(n_(d)) / HZ)), [1 / k for k in range(1, 12)]), 'band', [180, 1200], 1) * bol(d, 0.35, 0.5), 0, 0.5)
+    for i in range(46): t = 0.12 + 1.45 * r.beta(1.6, 2.2); leg(uit, hout_(r.uniform(340, 980), 0.06, r), t, r.uniform(0.15, 0.6))
+    leg(uit, hout_(240, 0.16, r), 1.28, 0.9); leg(uit, hout_(205, 0.2, r), 1.42, 0.7); return galm(uit, 0.16, 0.5)
+@klank("steen_nat", "stap", "een sprong op een steen in het water: tok, en een kringetje", keer=2)
+def _(r): h = r.uniform(430, 520); return rij(0.4, (steen_(r, h, 0.09), 0, 0.9), (toon(glij(0.09, 190, 110), (1, 0.3)) * omhul(0.09, 0.002), 0, 0.5), (druppel_(r.uniform(620, 900), 0.07, 1.5), 0.07, 0.4), (druppel_(r.uniform(900, 1250), 0.05, 1.5), 0.15, 0.2))
+@klank("plons_groot", "grap", "een heel dier in de beek: een klap, een muur van water die weer neerkomt, en dan stil")
+def _(r):
+    D = 2.2; uit = np.zeros(n_(D)); leg(uit, toon(glij(0.3, 210, 60), (1, 0.4)) * omhul(0.3, 0.004), 0, 1.2); leg(uit, ruis(0.9, r, 260, 4200, -2) * omhul(0.9, 0.012, 0.5), 0, 1.3)
+    for _ in range(46): t = 0.25 + 1.4 * r.beta(1.5, 2.6); leg(uit, druppel_(r.uniform(380, 1300), r.uniform(0.04, 0.09), 1.6), t, r.uniform(0.1, 0.5) * (1 - 0.4 * t))
+    leg(uit, ruisglij(0.8, r, glij(0.8, 900, 420), 0.8) * bol(0.8, 0.2, 0.7), 0.45, 0.5); return galm(uit, 0.14, 0.6)
+@klank("blub", "grap", "even is er niemand: vier luchtbellen, elk een beetje hoger")
+def _(r): return rij(1.15, *[(toon(glij(0.12, (0, h), (0.5, h * 1.5), (1, h * 2.1)), (1, 0.15)) * bol(0.12, 0.25, 0.4), t, s) for h, t, s in ((170, 0, 0.7), (205, 0.26, 0.8), (250, 0.46, 0.9), (320, 0.8, 1.0))])
+
 # ================================================================== de tunnel, de markt en de molen
 @klank("lichtjes", "grap", "overal in het donker gaan lichtjes aan: gewemel van kleine klokjes, en de lantaarn van de kikker")
 def _(r):
@@ -67,6 +99,28 @@ def _(r):
     for t0, s in ((0.12, 1.1), (0.6, 1.2), (1.2, 1.0), (1.85, 0.75), (2.5, 0.5), (3.2, 0.3)): leg(uit, F.LIJST["vleugels"][3](r), t0, s)
     for i in range(20): t = 0.25 + 3.9 * (i / 19) ** 1.15; leg(uit, staven(0.5, [(TRAP[min(11, 2 + int(i * 0.42 + r.uniform(0, 2)))], 1, 0.5)], 0.004), t, 0.09 * (1 - 0.4 * i / 19))          # steentjes die weer woorden worden
     return galm(uit, 0.2, 0.9)
+@klank("zak_bolt", "ding", "de zak bolt op: jute die kraakt en ritselt, steeds voller, en hij houdt zijn adem in")
+def _(r):
+    d = 1.15; uit = np.zeros(n_(d + 0.1)); op_ = lijn(d, (0, 0.05), (0.8, 1), (0.95, 0.9), (1, 0)); leg(uit, ruisglij(d, r, glij(d, 300, 1100), 0.9) * op_, 0, 0.7)
+    for i in range(30): u = (i / 30) ** 0.8; leg(uit, ruis(0.04, r, 400, 2600 + 900 * u, -2) * bol(0.04, 0.3, 0.5), u * 1.02, 0.15 + 0.5 * u * r.random())
+    leg(uit, toon(glij(d, 90, 210), (1, 0.4, 0.2)) * op_, 0, 0.35); return uit
+@klank("lijn_zoemt", "ding", "een vliegerlijn staat strak: hij zoemt in je poot, en de vlieger trekt er twee keer aan")
+def _(r):
+    D = 2.0; uit = np.zeros(n_(D)); t = np.arange(n_(1.9)) / HZ; f = glij(1.9, (0, 196), (0.12, 220), (0.45, 210), (0.55, 233), (1, 220))
+    leg(uit, filter_(toon(f * (1 + 0.006 * np.sin(2 * np.pi * 6 * t)), [1 / k for k in range(1, 9)]), 'low', 1400, 1) * lijn(1.9, (0, 0), (0.05, 1), (0.42, 0.5), (0.5, 0.9), (1, 0)), 0, 0.5)
+    for t0 in (0.0, 0.9): leg(uit, snaar(220, 0.6, r, 0.5), t0, 0.6); leg(uit, F.LIJST["touw"][3](r), t0 + 0.02, 0.3)
+    leg(uit, ruisglij(1.8, r, glij(1.8, 420, 800, 460), 0.6) * bol(1.8, 0.4, 0.5), 0.1, 0.35); return galm(uit, 0.12, 0.6)
+@klank("steen_klikt", "ding", "het stuk schuift in de slaapsteen: steen over steen, klik, en de steen zingt heel zacht zijn eigen toon")
+def _(r):
+    uit = np.zeros(n_(2.6)); d = 0.75; leg(uit, ruis(d, r, 180, 1500, -3) * lijn(d, (0, 0), (0.2, 0.8), (0.85, 1), (1, 0)) * (0.7 + 0.3 * r.random(n_(d))), 0, 0.8)
+    leg(uit, steen_(r, 330, 0.14), 0.76, 1.3); leg(uit, toon(glij(0.14, 170, 80), (1, 0.4)) * omhul(0.14, 0.002), 0.76, 0.9)
+    for i, h in enumerate((294, 440, 587, 880)): leg(uit, staven(1.6, [(h, 1, 1.5), (h * 2.0, 0.2, 0.8)], 0.05), 0.92 + 0.11 * i, 0.2)
+    return galm(uit, 0.32, 1.3, 2600)
+@klank("koren_ruist", "natuur", "een bed landt in het koren: de halmen buigen, het zucht, en de veren geven nog een keer na")
+def _(r):
+    D = 2.4; uit = np.zeros(n_(D)); leg(uit, ruisglij(1.7, r, glij(1.7, (0, 900), (0.3, 1500), (1, 600)), 0.9) * lijn(1.7, (0, 0), (0.22, 1), (0.5, 0.5), (1, 0)), 0, 0.9)
+    for i in range(60): t = 0.05 + 1.5 * r.beta(1.4, 2.6); leg(uit, tikje(r, r.uniform(0.004, 0.012), 900, 3600), t, r.uniform(0.08, 0.35))
+    leg(uit, toon(glij(0.4, 130, 70), (1, 0.4)) * omhul(0.4, 0.02), 0.32, 0.6); leg(uit, F.LIJST["krak"][3](r), 0.95, 0.18); return galm(uit, 0.14, 0.7)
 @klank("wind_ligt", "natuur", "de wind gaat liggen: een lange vlaag die uitademt, de wieken kraken en staan stil, en ver weg zakt een vlieger in het koren")
 def _(r):
     D = 6.0; uit = np.zeros(n_(D)); d = 5.0; adem = lijn(d, (0, 0.15), (0.10, 1), (0.28, 0.55), (0.40, 0.75), (0.58, 0.33), (0.68, 0.38), (1, 0)); hoogte = glij(d, (0, 350), (0.10, 900), (0.28, 520), (0.40, 720), (0.58, 430), (0.68, 470), (1, 260))
@@ -83,6 +137,24 @@ def _(r, D):
     while t < D - 2.5: leg(drup, druppel_(r.uniform(430, 780), 0.1, 1.35), t, r.uniform(0.35, 0.7)); t += r.uniform(4.0, 7.0)
     return 0.7 * ruis(D, r, 210, 950, -4) * S.traag(r, D, 0.75, 1, 2.2) + 0.9 * markt, 0.32 * galm(drup, 0.8, 0.9, 1800, 0)
 
+@laag("hoog", "hoog in de lucht: wind om je oren, en vijf doeken die af en toe klapperen", 17.0, 1.0)
+def _(r, D):
+    uit = ruisglij(D, r, np.exp(S.traag(r, D, np.log(380), np.log(820), 2.4)), 0.6) * S.traag(r, D, 0.45, 1, 2.2)
+    def klapper_():
+        k = int(r.integers(3, 8)); x = np.zeros(n_(0.9)); h = r.uniform(420, 1000)
+        for i in range(k): leg(x, ruisglij(0.06, r, glij(0.06, h, h * 1.5), 0.7) * bol(0.06, 0.3, 0.5), i * r.uniform(0.07, 0.11), 1 - 0.1 * i)
+        return x
+    return S.strooi(uit, r, 0.45, klapper_, 0.08, 0.28)
+
 # ================================================================== wat je waar hoort
-PLEKKEN = {'hol': p("zand", "hol", ["krak", "ritsel", "vogel"], luw=True), 'wagon': p("gras", "weide", ["vogel", "vogel", "tjilp", "blaadjes"])}
+# Tot de woorden thuis zijn is de markt stiller dan ooit: geen stem, alleen wat lucht en een blad dat ritselt; daarna klinkt hij weer zoals altijd (`als`). Op het lege perron
+# hoor je de grote klok (dezelfde laag als in het postkantoor), tot de trein van vier uur er is.
+THUIS_ = 'woorden_thuis'
+PLEKKEN = {'vliegers': p("hout", "hoog", ["vogel", "vlag", "vogel", "tjilp"]),
+    'markt_wit': p("steen", "weide", ["ritsel", "vogel", "ritsel"], als=[THUIS_, {'sfeer': 'markt', 'los': ["vogel", "vogel", "vleugels"]}]),
+    'viersprong': p("zand", "wind", ["vogel", "krekel", "vogel", "krak"]),
+    'beek': p("gras", "beek", ["vogel", "kwaak", "plonsje", "koekoek"]),
+    'station_tijd': p("steen", "klok", ["vogel", "stoom", "vogel"], als=['dal_las', {'sfeer': 'trein', 'los': ["vogel", "stoom"]}]),
+    'molen_feest': p("gras", "wind", ["vogel", "wieken", "krekel"], als=[['en', 'feest_klaar', ['niet', 'ochtend']], {'sfeer': 'nacht', 'los': ["krekel", "uil", "krekel"]}]),      # na het feest: krekels, en geen zuchtje wind
+    'hol': p("zand", "hol", ["krak", "ritsel", "vogel"], luw=True), 'wagon': p("gras", "weide", ["vogel", "vogel", "tjilp", "blaadjes"])}
 WEER, ZONDER_TREIN = {}, {}

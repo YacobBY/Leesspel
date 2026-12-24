@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // tinyasr in een eigen draad.  Naar de werker van de demopagina van tinyasr
 // (github.com/dkaraush/tinyasr, web/index.html; GPL-3.0-or-later), ingekort tot wat de proef nodig heeft:
 // één model, één taal, live luisteren, en de zinnen op het scherm als verwachte tekst.

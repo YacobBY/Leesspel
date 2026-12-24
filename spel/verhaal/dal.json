@@ -123,18 +123,23 @@
       "zinnen": [
         {
           "per": "dal.hoed",
-          "punt": [["b6_punt_1", "Wij delen de hoed met de sterren."]],
-          "oren": [["b6_oren_1", "Wij delen twee lange oren."]],
-          "hoog": [["b6_hoog_1", "Wij delen de hoge hoed."]],
-          "kijker": [["b6_kijker_1", "Wij delen de hoed met de kijker."]],
-          "imker": [["b6_imker_1", "Wij delen de hoed met de sluier."]]
+          "punt": [["b6_punt_1", "Stoer en ik delen de hoed met de sterren erop."]],
+          "oren": [["b6_oren_1", "Stoer en ik delen twee lange oren."]],
+          "hoog": [["b6_hoog_1", "Stoer en ik delen de deftige hoge hoed."]],
+          "kijker": [["b6_kijker_1", "Stoer en ik delen de hoed met de verrekijker."]],
+          "imker": [["b6_imker_1", "Stoer en ik delen de hoed met de sluier."]]
         },
-        {"per": "dal.kan", "fluiten": [["b6_fluiten_1", "Fluiten kan ik niet."]], "stil": [["b6_stil_1", "Ik zit nooit stil."]], "kietelen": [["b6_kietelen_1", "Van kietelen moet ik gillen."]]},
+        {
+          "per": "dal.kan",
+          "fluiten": [["b6_fluiten_1", "Fluiten lukt mij niet, hoe geduldig ik ook oefen."]],
+          "stil": [["b6_stil_1", "Ik zit hoogstens stil zolang een liedje duurt."]],
+          "kietelen": [["b6_kietelen_1", "Zodra iemand mij kietelt, ga ik vreselijk gillen."]]
+        },
         {
           "per": "dal.deur",
-          "thuis": [["b6_thuis_1", "Op zijn deur staat thuis."]],
-          "vriend": [["b6_vriend_1", "Op zijn deur staat vriend."]],
-          "welkom": [["b6_welkom_1", "Op zijn deur staat welkom."]]
+          "thuis": [["b6_thuis_1", "Op de deur van Stoer staat thuis."]],
+          "vriend": [["b6_vriend_1", "Op de deur van Stoer staat vriend."]],
+          "welkom": [["b6_welkom_1", "Op de deur van Stoer staat welkom."]]
         }
       ]
     },
@@ -194,8 +199,7 @@
         "bad": [["b_slot_bad", "Hier woont een kikker in het bad."]],
         "schat": [["b_slot_schat", "Er ligt een schat in elk klein gat."]],
         "mat": [["b_slot_mat", "Een poes slaapt hier op elke mat."]]
-      },
-      {"per": "dal.kan", "fluiten": [["b_slot_fluiten", "Fluiten kan ik niet."]], "stil": [["b_slot_stil", "Ik zit nooit stil."]], "kietelen": [["b_slot_kietelen", "Van kietelen moet ik gillen."]]}
+      }
     ]
   },
   "letters": {

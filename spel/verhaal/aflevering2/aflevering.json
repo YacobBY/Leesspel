@@ -1208,6 +1208,11 @@
    },
    "wagon": {
     "staan": {
+     "bij_bed": [
+      74,
+      66,
+      0
+     ],
      "speler": [
       96,
       101,
@@ -9043,8 +9048,14 @@
        "bed"
       ],
       [
+       "loop",
+       "maatje",
+       "bij_bed"
+      ],
+      [
        "foto",
-       1
+       1,
+       "samen"
       ]
      ],
      "naar": "klusser"
@@ -13523,8 +13534,15 @@
   {
    "id": "h_begin",
    "als": [
-    "niet",
-    "begin_klaar"
+    "en",
+    [
+     "niet",
+     "begin_klaar"
+    ],
+    [
+     "niet",
+     "slot_klaar"
+    ]
    ],
    "dringend": true,
    "hier": [

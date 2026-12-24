@@ -885,6 +885,22 @@ window.LIJST = {
    "natuur",
    2
   ],
+  "klep_piept": [
+   "ding",
+   1
+  ],
+  "wolk_los": [
+   "natuur",
+   1
+  ],
+  "zee": [
+   "natuur",
+   1
+  ],
+  "koer": [
+   "dier",
+   1
+  ],
   "st_leg": [
    "ding",
    1
@@ -909,11 +925,51 @@ window.LIJST = {
    "ding",
    1
   ],
+  "vliegers_klapperen": [
+   "natuur",
+   1
+  ],
+  "lijn_glijdt": [
+   "grap",
+   1
+  ],
+  "paal_draait": [
+   "ding",
+   1
+  ],
+  "steen_nat": [
+   "stap",
+   2
+  ],
+  "plons_groot": [
+   "grap",
+   1
+  ],
+  "blub": [
+   "grap",
+   1
+  ],
   "lichtjes": [
    "grap",
    1
   ],
   "zwerm": [
+   "natuur",
+   1
+  ],
+  "zak_bolt": [
+   "ding",
+   1
+  ],
+  "lijn_zoemt": [
+   "ding",
+   1
+  ],
+  "steen_klikt": [
+   "ding",
+   1
+  ],
+  "koren_ruist": [
    "natuur",
    1
   ],
@@ -1391,6 +1447,244 @@ window.LIJST = {
     ]
    }
   },
+  "busbuik": {
+   "grond": "blad",
+   "sfeer": "binnen",
+   "los": [
+    "papier",
+    "krak",
+    "papier"
+   ],
+   "luw": true,
+   "eigen": "brief_land",
+   "als": [
+    [
+     "en",
+     "rijm_goed",
+     [
+      "niet",
+      "dag_klaar"
+     ]
+    ],
+    {
+     "sfeer": "dakregen",
+     "los": [
+      "druppel",
+      "papier"
+     ]
+    }
+   ]
+  },
+  "markt_papier": {
+   "grond": "steen",
+   "sfeer": "papier_wind",
+   "los": [
+    "brief_land",
+    "papier",
+    "vogel",
+    "koer"
+   ],
+   "als": [
+    [
+     "of",
+     "dag_klaar"
+    ],
+    {
+     "sfeer": "markt",
+     "los": [
+      "vogel",
+      "druppel",
+      "vogel",
+      "koer"
+     ]
+    }
+   ]
+  },
+  "putbodem": {
+   "grond": "water",
+   "sfeer": "grot",
+   "los": [
+    "druppel",
+    "druppel",
+    "plonsje"
+   ],
+   "luw": true
+  },
+  "kas_oerwoud": {
+   "grond": "steen",
+   "sfeer": "kas",
+   "los": [
+    "druppel",
+    "bij",
+    "druppel",
+    "vogel"
+   ],
+   "luw": true,
+   "als": [
+    [
+     "en",
+     "rijm_goed",
+     [
+      "niet",
+      "dag_klaar"
+     ]
+    ],
+    {
+     "sfeer": "dakregen",
+     "los": [
+      "druppel",
+      "druppel",
+      "plonsje"
+     ]
+    }
+   ]
+  },
+  "haven_leeg": {
+   "grond": "zand",
+   "sfeer": "wind",
+   "los": [
+    "meeuw",
+    "meeuw",
+    "touw"
+   ],
+   "als": [
+    [
+     "of",
+     "kade_klaar",
+     "dag_klaar"
+    ],
+    {
+     "sfeer": "zee",
+     "los": [
+      "meeuw",
+      "golf",
+      "plonsje"
+     ]
+    }
+   ]
+  },
+  "wolk": {
+   "grond": "sneeuw",
+   "sfeer": "wind",
+   "los": [
+    "papier",
+    "vogel",
+    "papier"
+   ],
+   "als": [
+    [
+     "en",
+     "wolk_klaar",
+     [
+      "niet",
+      "dag_klaar"
+     ]
+    ],
+    {
+     "sfeer": "regen",
+     "los": [
+      "druppel",
+      "papier"
+     ]
+    }
+   ]
+  },
+  "vliegers": {
+   "grond": "hout",
+   "sfeer": "hoog",
+   "los": [
+    "vogel",
+    "vlag",
+    "vogel",
+    "tjilp"
+   ]
+  },
+  "markt_wit": {
+   "grond": "steen",
+   "sfeer": "weide",
+   "los": [
+    "ritsel",
+    "vogel",
+    "ritsel"
+   ],
+   "als": [
+    "woorden_thuis",
+    {
+     "sfeer": "markt",
+     "los": [
+      "vogel",
+      "vogel",
+      "vleugels"
+     ]
+    }
+   ]
+  },
+  "viersprong": {
+   "grond": "zand",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "krekel",
+    "vogel",
+    "krak"
+   ]
+  },
+  "beek": {
+   "grond": "gras",
+   "sfeer": "beek",
+   "los": [
+    "vogel",
+    "kwaak",
+    "plonsje",
+    "koekoek"
+   ]
+  },
+  "station_tijd": {
+   "grond": "steen",
+   "sfeer": "klok",
+   "los": [
+    "vogel",
+    "stoom",
+    "vogel"
+   ],
+   "als": [
+    "dal_las",
+    {
+     "sfeer": "trein",
+     "los": [
+      "vogel",
+      "stoom"
+     ]
+    }
+   ]
+  },
+  "molen_feest": {
+   "grond": "gras",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "wieken",
+    "krekel"
+   ],
+   "als": [
+    [
+     "en",
+     "feest_klaar",
+     [
+      "niet",
+      "ochtend"
+     ]
+    ],
+    {
+     "sfeer": "nacht",
+     "los": [
+      "krekel",
+      "uil",
+      "krekel"
+     ]
+    }
+   ]
+  },
   "hol": {
    "grond": "zand",
    "sfeer": "hol",
@@ -1430,7 +1724,11 @@ window.LIJST = {
   "sneeuwnacht": 9.0,
   "molen_snurkt": 12.0,
   "ochtend": 8.0,
-  "hol": 17.0
+  "kas": 8.2,
+  "papier_wind": 8.2,
+  "dakregen": 8.2,
+  "hol": 17.0,
+  "hoog": 17.0
  },
  "muziek": {
   "titel": {
@@ -1467,8 +1765,7 @@ window.LIJST = {
    "duur": 12.86,
    "delen": [
     "a",
-    "b",
-    "c"
+    "b"
    ]
   }
  },
@@ -3054,6 +3351,34 @@ window.LIJST = {
     "brief_land_2"
    ]
   ],
+  "klep_piept": [
+   "ding",
+   "de gleuf van de brievenbus gaat een stukje open: blik piept, en op 0,55 s tikt het tegen de rand; er komt lucht binnen",
+   [
+    "klep_piept"
+   ]
+  ],
+  "wolk_los": [
+   "natuur",
+   "een wolk van duizend brieven komt los: hij zucht, alles ritselt, en hij stijgt; duurt 3 s",
+   [
+    "wolk_los"
+   ]
+  ],
+  "zee": [
+   "natuur",
+   "de zee komt terug: een gerommel ver weg, en dan vier golven, elke dichterbij; de laatste, op 2,9 s, rolt tot aan je poten",
+   [
+    "zee"
+   ]
+  ],
+  "koer": [
+   "dier",
+   "de postduif: roekoe, roekoe, en ze is moe van het kijken",
+   [
+    "koer"
+   ]
+  ],
   "st_leg": [
    "ding",
    "de poot van Stoer legt een steen: een zachte plof, en een tikje van zijn helm",
@@ -3112,6 +3437,49 @@ window.LIJST = {
     "sleutel_past"
    ]
   ],
+  "vliegers_klapperen": [
+   "natuur",
+   "vijf vliegers boven je bed: een vlaag, vijf doeken die klapperen, elk op zijn eigen toon, en de touwen die kraken",
+   [
+    "vliegers_klapperen"
+   ]
+  ],
+  "lijn_glijdt": [
+   "grap",
+   "langs een lijn omlaag: een zoem die zakt, steeds sneller, met de ringen die tikken",
+   [
+    "lijn_glijdt"
+   ]
+  ],
+  "paal_draait": [
+   "ding",
+   "honderd houten pijlen draaien: de paal kreunt, en dan klapperen ze een voor een de andere kant op",
+   [
+    "paal_draait"
+   ]
+  ],
+  "steen_nat": [
+   "stap",
+   "een sprong op een steen in het water: tok, en een kringetje",
+   [
+    "steen_nat_1",
+    "steen_nat_2"
+   ]
+  ],
+  "plons_groot": [
+   "grap",
+   "een heel dier in de beek: een klap, een muur van water die weer neerkomt, en dan stil",
+   [
+    "plons_groot"
+   ]
+  ],
+  "blub": [
+   "grap",
+   "even is er niemand: vier luchtbellen, elk een beetje hoger",
+   [
+    "blub"
+   ]
+  ],
   "lichtjes": [
    "grap",
    "overal in het donker gaan lichtjes aan: gewemel van kleine klokjes, en de lantaarn van de kikker",
@@ -3124,6 +3492,34 @@ window.LIJST = {
    "de zak springt open en alle woorden vliegen uit, over de daken naar huis: papier en vleugels, vijf tellen",
    [
     "zwerm"
+   ]
+  ],
+  "zak_bolt": [
+   "ding",
+   "de zak bolt op: jute die kraakt en ritselt, steeds voller, en hij houdt zijn adem in",
+   [
+    "zak_bolt"
+   ]
+  ],
+  "lijn_zoemt": [
+   "ding",
+   "een vliegerlijn staat strak: hij zoemt in je poot, en de vlieger trekt er twee keer aan",
+   [
+    "lijn_zoemt"
+   ]
+  ],
+  "steen_klikt": [
+   "ding",
+   "het stuk schuift in de slaapsteen: steen over steen, klik, en de steen zingt heel zacht zijn eigen toon",
+   [
+    "steen_klikt"
+   ]
+  ],
+  "koren_ruist": [
+   "natuur",
+   "een bed landt in het koren: de halmen buigen, het zucht, en de veren geven nog een keer na",
+   [
+    "koren_ruist"
    ]
   ],
   "wind_ligt": [
@@ -3336,11 +3732,39 @@ window.LIJST = {
     "sfeer/ochtend"
    ]
   ],
+  "sfeer/kas": [
+   "sfeer",
+   "een kas vol groen: het drupt op blad, er zoemt een bij, en ver weg klatert er iets",
+   [
+    "sfeer/kas"
+   ]
+  ],
+  "sfeer/papier_wind": [
+   "sfeer",
+   "een plein vol brieven: een zuchtje wind, en overal ritselt er een",
+   [
+    "sfeer/papier_wind"
+   ]
+  ],
+  "sfeer/dakregen": [
+   "sfeer",
+   "regen op een dak van blik of glas: duizend kleine tikken, en jij zit droog",
+   [
+    "sfeer/dakregen"
+   ]
+  ],
   "sfeer/hol": [
    "sfeer",
    "een kleine ronde kamer van aarde: bijna stil, een drup, en heel ver boven je de markt",
    [
     "sfeer/hol"
+   ]
+  ],
+  "sfeer/hoog": [
+   "sfeer",
+   "hoog in de lucht: wind om je oren, en vijf doeken die af en toe klapperen",
+   [
+    "sfeer/hoog"
    ]
   ],
   "muziek/titel": [
@@ -3382,8 +3806,7 @@ window.LIJST = {
    "onder het wijsje van het kind, na het rijm: getokkelde druppels en een zachte lage toon",
    [
     "muziek/koor_a",
-    "muziek/koor_b",
-    "muziek/koor_c"
+    "muziek/koor_b"
    ]
   ]
  }

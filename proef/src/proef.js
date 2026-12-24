@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // De proefpagina: meet of spraakherkenning op dit toestel goed genoeg is voor het leesspel.
 // Geen spel.  Er wordt niets opgenomen of verstuurd; alleen getallen blijven staan.
 import { ZINNEN, RONDES } from './zinnen.js';

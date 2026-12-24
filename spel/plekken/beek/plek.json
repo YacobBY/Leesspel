@@ -1,0 +1,58 @@
+{
+ "id":"beek",
+ "naam":"De beek",
+ "gebied":"water",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"water",
+ "vloer":[[60,110],[75,97],[73,93],[57,77],[33,47],[23,41],[18,40],[13,35],[24,22],[41,1],[46,-14],[52,-14],[57,-7],[52,6],[41,21],[31,33],[38,42],[62,72],[78,88],[81,91],[102,72],[123,77],[134,68],[155,89],[148,102],[131,123],[118,132],[100,120],[80,128],[70,124]],
+ "staan":{"speler":[104,94,0],"maatje":[102,114,0],"gast":[74,106,0],"overkant":[31,24,0],"hoop":[119,91,0],"tast":[64,106,3],"knie":[63,53,2],"val":[74,41,2],"oever":[121,69,3]},
+ "uitgangen":[
+  {"id":"viersprong","naar":"viersprong","vlak":[234,300,36,44],"loop":[141,83],"richting":"rechts"},
+  {"id":"perron","naar":"station_tijd","vlak":[228,104,42,40],"loop":[50,-8],"richting":"achter"}
+ ],
+ "blok":[[109,71,118,80]],
+ "dingen":[
+  {"id":"rook","plaat":"rook#0","x":8.0,"z":-7.0,"y":0,"d":0,"ver":true,"beeld":["rook#0","rook#1","rook#2","rook#3"],"ms":420,"lus":true},
+  {"id":"rij_door","plaat":"rij_door#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["rij_door#0"],"ms":120,"lus":false},
+  {"id":"rij_val","plaat":"rij_val#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["rij_val#0"],"ms":120,"lus":false},
+  {"id":"rij_over","plaat":"rij_over#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["rij_over#0"],"ms":120,"lus":false},
+  {"id":"woorden","plaat":"woorden#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["woorden#0"],"ms":120,"lus":false,"als":["niet","woorden_thuis"]},
+  {"id":"waad","plaat":"waad_uit#0","x":63.0,"z":53.0,"y":2,"d":14,"ver":false,"beeld":["waad_uit#0"],"ms":120,"lus":false},
+  {"id":"plons","plaat":"plons_uit#0","x":74.0,"z":41.0,"y":0,"d":16,"ver":false,"beeld":["plons_uit#0"],"ms":120,"lus":false},
+  {"id":"kopsteen","plaat":"kopsteen_uit#0","x":31.0,"z":24.0,"y":22,"d":6,"ver":false,"beeld":["kopsteen_uit#0"],"ms":120,"lus":false},
+  {"id":"dicht","plaat":"leeg","x":51,"z":65,"y":0,"d":0,"ver":true,"beeld":["leeg"],"ms":300,"lus":false,"als":["niet","beek_over"],"blok":[31,45,71,85]},
+  {"id":"kiezels","plaat":"kiezels#0","x":43.0,"z":4.0,"y":0,"d":-14,"ver":false,"beeld":["kiezels#0"],"ms":120,"lus":false,"als":["niet","woorden_thuis"]},
+  {"id":"lok_a","plaat":"lok_a#0","x":-2.0,"z":18.0,"y":0,"d":0,"ver":false,"beeld":["lok_a#0","lok_a#1","lok_a#2","lok_a#3"],"ms":460,"lus":true},
+  {"id":"lok_b","plaat":"lok_b#0","x":-16.0,"z":48.0,"y":0,"d":0,"ver":false,"beeld":["lok_b#0","lok_b#1","lok_b#2","lok_b#3"],"ms":520,"lus":true},
+  {"id":"wilg","plaat":"wilg#0","x":18.0,"z":56.0,"y":0,"d":0,"ver":false,"beeld":["wilg#0","wilg#1","wilg#2","wilg#3"],"ms":480,"lus":true,"loop":[74,108]},
+  {"id":"steen","plaat":"steen#0","x":91.0,"z":143.0,"y":0,"d":0,"ver":false,"beeld":["steen#0"],"ms":120,"lus":false},
+  {"id":"deegje","plaat":"deegje_weg#0","x":91.0,"z":143.0,"y":5,"d":4,"ver":false,"beeld":["deegje_weg#0"],"ms":120,"lus":false},
+  {"id":"bord","plaat":"bord#0","x":105.0,"z":137.0,"y":0,"d":0,"ver":false,"beeld":["bord#0"],"ms":120,"lus":false},
+  {"id":"riet","plaat":"riet#0","x":106.0,"z":48.0,"y":0,"d":0,"ver":false,"beeld":["riet#0","riet#1","riet#2","riet#3"],"ms":360,"lus":true},
+  {"id":"eend","plaat":"eend#0","x":100.0,"z":48.0,"y":0,"d":6,"ver":false,"beeld":["eend#0"],"ms":120,"lus":false},
+  {"id":"vis","plaat":"vis#0","x":67.0,"z":20.0,"y":0,"d":0,"ver":false,"beeld":["vis#0"],"ms":120,"lus":false},
+  {"id":"hoopje","plaat":"hoopje#0","x":113.0,"z":75.0,"y":0,"d":0,"ver":false,"beeld":["hoopje#0"],"ms":120,"lus":false},
+  {"id":"stapels","plaat":"stapels#0","x":119.0,"z":63.0,"y":0,"d":0,"ver":false,"beeld":["stapels#0"],"ms":120,"lus":false,"als":["niet","woorden_thuis"]},
+  {"id":"libel","plaat":"libel#0","x":67.0,"z":69.0,"y":12,"d":20,"ver":false,"beeld":["libel#0","libel#1"],"ms":80,"lus":true},
+  {"id":"water_beweegt","plaat":"water_beweegt#0","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["water_beweegt#0","water_beweegt#1","water_beweegt#2","water_beweegt#3"],"ms":420,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"wilg","ding":"wilg","vlak":[2,62,92,148],"geluid":"ritsel","zin":"Ik hang boven het water. Ik kijk naar mijn haar.","doet":[{"beeld":"wilg#4","ms":500},{"beeld":"wilg#5","ms":240},{"beeld":"wilg#4","ms":200},{"beeld":"wilg#5","ms":240},{"beeld":"wilg#4","ms":900},{"beeld":"wilg#0","ms":100}],"derde_zin":"Plons! Ik ving een steen. Die lust ik niet.","derde":[{"beeld":"wilg#4","ms":450},{"beeld":"wilg#6","ms":170},{"geluid":"plons"},{"beeld":"wilg#7","ms":620},{"beeld":"wilg#8","ms":260},{"beeld":"wilg#9","ms":1500},{"beeld":"wilg#10","ms":260},{"geluid":"plop"},{"beeld":"wilg#11","ms":420},{"beeld":"wilg#4","ms":500},{"beeld":"wilg#0","ms":100}]},
+  {"id":"eend","ding":"eend","geluid":"kwak","zin":"Kwak! Dat is geen woord. Dat blijft dus.","doet":[{"beeld":"eend#1","ms":320},{"beeld":"eend#0","ms":180},{"beeld":"eend#1","ms":420},{"beeld":"eend#0","ms":100}],"derde_zin":"Kwak! Ik lees niet. Ik zwem er omheen.","derde":[{"beeld":"eend#1","ms":350},{"beeld":"eend#2","ms":420},{"beeld":"eend#3","ms":460},{"beeld":"eend#4","ms":460},{"beeld":"eend#5","ms":420},{"beeld":"eend#1","ms":380},{"beeld":"eend#0","ms":100}]},
+  {"id":"vis","ding":"vis","vlak":[234,168,34,30],"geluid":"plons","zin":"Hop! Ik lees ook mee. Van onderen.","doet":[{"beeld":"vis#1","ms":130},{"beeld":"vis#2","ms":130},{"beeld":"vis#3","ms":170},{"beeld":"vis#4","ms":130},{"beeld":"vis#5","ms":120},{"geluid":"plons"},{"beeld":"vis#6","ms":380},{"beeld":"vis#0","ms":100},{"deeltjes":"druppel"}],"derde_zin":"Van onderen staat er: retaw. Raar woord.","derde":[{"geluid":"plop"},{"beeld":"vis#7","ms":900},{"beeld":"vis#8","ms":160},{"beeld":"vis#7","ms":900},{"beeld":"vis#8","ms":160},{"beeld":"vis#7","ms":500},{"beeld":"vis#0","ms":100}]},
+  {"id":"riet","ding":"riet","vlak":[226,194,44,40],"geluid":"ritsel","zin":"Sst. Wij ruisen. Dat mag zonder woorden.","doet":[{"beeld":"riet#1","ms":170},{"beeld":"riet#2","ms":260},{"beeld":"riet#1","ms":170},{"beeld":"riet#0","ms":170},{"beeld":"riet#1","ms":170},{"beeld":"riet#2","ms":260},{"beeld":"riet#1","ms":170},{"beeld":"riet#0","ms":100}],"derde_zin":"Ik ben een streepje. Ik hoor bij geen woord.","derde":[{"beeld":"riet#4","ms":420},{"beeld":"riet#5","ms":300},{"beeld":"riet#6","ms":800},{"beeld":"riet#5","ms":160},{"beeld":"riet#6","ms":900},{"beeld":"riet#4","ms":300},{"beeld":"riet#0","ms":100}]},
+  {"id":"steen","ding":"steen","geluid":"klop","doet":[{"hop":1}]}
+ ],
+ "verstop":[
+  {"id":"onder_de_wilg","x":75,"z":121,"y":0,"achter":""},
+  {"id":"in_het_riet","x":109,"z":63,"y":0,"achter":""},
+  {"id":"bij_de_stapels","x":128,"z":74,"y":0,"achter":""},
+  {"id":"bij_het_bord","x":111,"z":129,"y":0,"achter":""},
+  {"id":"aan_de_overkant","x":40,"z":14,"y":0,"achter":""},
+  {"id":"bij_het_hoopje","x":106,"z":82,"y":0,"achter":""}
+ ],
+ "eigen_zit":["hoop","tast","knie","val","oever"],
+ "avond":{"tint":[0.88,0.8,0.9],"lichtjes":[[216,82,34]]}
+}

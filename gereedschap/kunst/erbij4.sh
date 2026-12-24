@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt wat er in en na aflevering 4 bij bestaande plekken bij komt (sterrenwacht en wagon; op de markt, de haven en het kasteel alleen wat blijft: de lange nacht speelt op eigen plekken) (erbij4/<plek>.gd) naar twee atlassen in spel/beeld: afl4 (alleen nu, winter) en dal4 (blijft, vier jaargetijden).
 #   erbij4.sh <plek ...|alles>   bakt die plekken, maakt de atlassen, keurt, en maakt tmp/keur/aflevering4/<plek>.png
 #   erbij4.sh vel <plek> [stand] alleen het kijkvel
@@ -7,7 +8,7 @@
 # Bouwt voort op erbij/ (aflevering 2); de kijkvellen en de keuring nemen mee wat uit aflevering 2 tot 3 blijft staan.
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,8p' "$0"; exit 2; }
 SPEL="$WORTEL/spel"; KLAD="$WORTEL/tmp/kunst/erbij4"; VEL="$WORTEL/tmp/keur/aflevering4"; mkdir -p "$KLAD/los" "$KLAD/uit" "$VEL" "$WORTEL/spel/beeld"
 export HIER WORTEL SPEL KLAD VEL
 draai() {   # draai <script> <argumenten ...>

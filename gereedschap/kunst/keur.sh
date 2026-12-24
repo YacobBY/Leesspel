@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt en keurt een plek en maakt een kijkvel. Mag met tientallen tegelijk draaien.
 #   keur.sh <plek>       fouten en waarschuwingen, en tmp/keur/<plek>.png (vel) en <plek>-telefoon.png (toneel op ware grootte)
 #   keur.sh dier <hond|poes|konijn|gans|vos|muis>[@rol] [houding ...]    snel kijken (rond 15 s): tmp/keur/dier-<id>.png (portretten, telefoonmaat, 1x),
@@ -11,7 +12,7 @@
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORTEL="$(cd "$HIER/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,11p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,12p' "$0"; exit 2; }
 WAT="$1"
 if [ "$WAT" = dier ] && ls "$HIER/kern/gast/" | grep -qx "$(echo "${2:-}" | sed 's/@.*//').gd"; then export KUNST_HIER=ja; fi      # dat duurt maar even
 if "$HIER/ver.sh" kan 2>/dev/null; then exec "$HIER/ver.sh" keur.sh "$@"; fi   # deze pc vol: op een andere machine

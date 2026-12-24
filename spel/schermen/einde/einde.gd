@@ -8,7 +8,7 @@ extends Scherm
 ##   begin({"lintjes": int, "tekst": [[zin-id, tekst] of tekst, ...]})
 ## Mag erbij: "speler" (id), "dader", "nogeens": true (van de titel, nog eens kijken: dan telt het niet mee).
 ## Wat er niet bij staat komt uit Staat. Het lopende verhaal wordt hier afgerond (Staat.rond_af).
-## Knoppen: nogeens (een nieuw verhaal), rond (terug naar het dal, nu met wind), titel. Vlakken: vlieger, lucht, taart, en elk dier op zijn naam ("dons", "held", "komma").
+## Knoppen: volgende (naar de titel, waar het volgende verhaal klaarstaat; alleen als er meer verhalen zijn), nogeens (een nieuw verhaal), rond (terug naar het dal, nu met wind), titel. Vlakken: vlieger, lucht, taart, en elk dier op zijn naam ("dons", "held", "komma").
 
 const Dier := preload("res://schermen/wereld/dier.gd")
 const Deeltjes := preload("res://schermen/wereld/deeltjes.gd")
@@ -238,6 +238,7 @@ func _maak_paneel(kijkt_terug: bool) -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		kolom.add_child(l)
 	var knoppen: Array = [[["nogeens", "Nog een keer", ""]], [["rond", "Nog even rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]
+	if Hoofd.verhalen().size() > 1: knoppen = [[["volgende", "Andere verhalen", ""]], [["nogeens", "Nog een keer", "Zacht"], ["rond", "Rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]      # zoals bij het slot van de andere (schermen/uit)
 	if kijkt_terug: knoppen = [[["titel", "Klaar", ""]]]                   # van de titel: er kan een ander verhaal lopen
 	for r: Array in knoppen:
 		var rij := HBoxContainer.new()
@@ -250,8 +251,10 @@ func _maak_paneel(kijkt_terug: bool) -> void:
 			k.theme_type_variation = q[2]
 			k.custom_minimum_size.y = 58.0 if q[2] == "" else 50.0
 			k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			k.size_flags_stretch_ratio = 2.2 if q[0] == "rond" else 1.0
-			k.add_theme_font_size_override("font_size", 20 if q[2] == "" else 17)
+			k.size_flags_stretch_ratio = 2.2 if q[0] == "rond" and r.size() < 3 else 1.0
+			k.add_theme_font_size_override("font_size", 20 if q[2] == "" else 17 if r.size() < 3 else 16)
+			if r.size() > 2: for w: String in ["normal", "hover", "pressed", "focus"]:      # drie naast elkaar op 360 breed
+				k.add_theme_stylebox_override(w, PixelVak.maak(Stijl.PAPIER if w != "pressed" else Stijl.PAPIER.lerp(Stijl.RAND, 0.14), Stijl.RAND, Vector2(6, 8), 3 if w != "pressed" else 0))
 			k.pressed.connect(_weg.bind(q[0]))
 			rij.add_child(k)
 
@@ -277,6 +280,9 @@ func _leg() -> void:
 
 func _weg(naar: String) -> void:
 	Geluid.speel("tik")
+	if naar == "volgende":
+		Hoofd.nu.kies()
+		return
 	if naar == "titel":
 		Hoofd.nu.ga("titel")
 		return

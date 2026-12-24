@@ -147,6 +147,7 @@ func leg_op(naam_: String, gegevens := {}) -> Scherm:
 	_hang(_boven, b)
 	_meld_scherm()
 	b.klaar.connect(func(u: Dictionary) -> void:
+		b.set_meta("uitkomst", u)
 		if bool(gegevens.get("blijft", false)) and not u.is_empty(): return
 		_weg(b)
 		_meld_scherm()
@@ -167,8 +168,12 @@ func leg_op(naam_: String, gegevens := {}) -> Scherm:
 ## Leg een blad op en wacht op de uitkomst; {} als het blad niet bestaat.
 func vraag(naam_: String, gegevens := {}) -> Dictionary:
 	var b := leg_op(naam_, gegevens)
+	return await uitkomst(b)
+
+## Wacht tot een blad van leg_op() klaar is. Was het dat meteen al (een spelletje dat al uit was toen de pagina dichtging), dan is zijn signaal geweest.
+func uitkomst(b: Scherm) -> Dictionary:
 	if b == null: return {}
-	return await b.klaar
+	return b.get_meta("uitkomst") if b.has_meta("uitkomst") else await b.klaar
 
 func blad() -> Scherm:
 	for i in range(_boven.get_child_count() - 1, -1, -1):

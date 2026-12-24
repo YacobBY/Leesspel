@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt wat er in een aflevering bij bestaande plekken bij komt (erbij/<plek>.gd) naar twee atlassen in spel/beeld: dal (blijft) en afl2.
 #   erbij.sh <plek ...|alles>    bakt die plekken, maakt de atlassen, keurt, en maakt tmp/keur/aflevering2/<plek>.png
 #   erbij.sh vel <plek> [stand]  alleen het kijkvel
@@ -8,7 +9,7 @@
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"
 KLAD="$WORTEL/tmp/kunst/erbij"; VEL="$WORTEL/tmp/keur/aflevering2"; mkdir -p "$KLAD/los" "$KLAD/uit" "$VEL"
-[ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,8p' "$0"; exit 2; }
 draai() {   # draai <script> <argumenten ...>
 	local w s=0; w="$(mktemp -d "$KLAD/werk-XXXXXX")"
 	XDG_DATA_HOME="$w" XDG_CONFIG_HOME="$w" XDG_CACHE_HOME="$w" timeout -k 5 "${BAK_TIJD:-170}" "${GODOT:-godot}" --headless --path "$HIER" --script "res://erbij/$1.gd" -- "${@:2}" >"$w/log" 2>&1 || s=$?

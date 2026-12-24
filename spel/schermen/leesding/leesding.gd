@@ -42,6 +42,8 @@ var _per_regel := []
 var _snoer: Snoer
 var _rug: Rug
 var _nadert := {}
+const NAAM_HOOG := 16.0
+var _meteen := false                       ## `meteen`: niemand vraagt eerst wat er staat, het kind is meteen aan de beurt; wie net praatte (`bij`) blijft in beeld. Voor een regel van het kind midden in een gesprek
 var _ballon_hoog := 0.0
 var _g := {}
 var _stemmen := []
@@ -66,11 +68,12 @@ func _lees_in(g: Dictionary) -> void:
 	if wie == "": for f: String in PratendPortret.figuren: if _is_maatje(f): wie = f
 	if wie == "": wie = "muis"
 	var voor: Array = g.get("voor", [])
-	if voor.is_empty():
+	_meteen = bool(g.get("meteen", false)) and voor.is_empty()
+	if voor.is_empty() and not _meteen:
 		var z := LeesRonde.vaste("leesvoor")
 		voor = [[z[0], z[1] if z[1] != "" else wie, z[2], z[3]]]
 	_na = g.get("na", [])
-	super._lees_in({"zeg": voor, "met": wie})
+	super._lees_in({"zeg": voor, "met": str(g.get("bij", wie)) if _meteen else wie})
 	_per_regel = g.get("per_regel", [])
 	_blijft = float(g.get("blijft", 0.0)) / 1000.0
 	for r in _regels: _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(r["tekst"], _kolombreed()))
@@ -190,6 +193,7 @@ func _op_maat() -> void:
 
 func _bouw() -> void:
 	super._bouw()
+	if _meteen and _met != "" and _soort != "rug": super._portret(_met, "blij")
 	_weg.name = "dicht"
 	_sluit_aan()
 	if _rug != null:
@@ -245,6 +249,7 @@ func _plaats(deel: float) -> void:
 	var y := _bord.position.y + _bord.size.y - 6.0
 	_rug.position = Vector2(0, y)
 	_rug.size = Vector2(size.x, maxf(60.0, _anker().global_position.y - global_position.y - y + 4.0))
+	_rug.boven = NAAM_HOOG if _naam.visible else 0.0
 
 ## Bij het lied staat er geen groot dier voor de molen, en bij het blad met je rug zit het maatje al bij je.
 func _portret(wie: String, gevoel: String) -> void:
@@ -357,6 +362,7 @@ class Snoer extends Control:
 ## Jij van achteren, het maatje naast je dat over je schouder kijkt, en iemand die bij elke regel een stap dichterbij komt. Het wordt steeds lichter.
 class Rug extends Control:
 	signal geraakt()
+	var boven := 0.0                     ## zegt het maatje iets, dan hangt zijn naam over de onderrand: zolang staan jullie zoveel hoger
 	var _regels := 3
 	var _van := 0.0                      ## waar hij op dit blad begint en eindigt: 0 = achteraan, 1 = vlak achter je
 	var _tot := 1.0
@@ -364,6 +370,7 @@ class Rug extends Control:
 	var _doel := 0.0
 	var _stil := 0.0                     ## s dat hij stilstaat omdat je hem aanraakte
 	var _platen := {}
+	var _groot := 0                      ## 1 of 2: zo groot staan jullie er
 	var _kamer: Array = []               ## de plek waar je zit, bij avond en bij dag: van dichtbij, achter jullie
 	const HOEK := Vector2(98, 268)       ## linksonder in het stuk van de plek dat je ziet
 
@@ -399,11 +406,13 @@ class Rug extends Control:
 		queue_redraw()
 
 	func _vak() -> Rect2:
-		var m := Vector2(lerpf(size.x - 26.0, size.x * 0.68, _nu), size.y - 8.0)
+		var m := Vector2(lerpf(size.x - 26.0, size.x * 0.68, _nu), size.y - boven - 8.0)
 		return Rect2(m - Vector2(36, 84), Vector2(72, 90))
 
 	func _draw() -> void:
-		var s := clampf(floorf(size.y / 84.0), 1.0, 2.0) * PixelVak.PX       # groter past Stoer er niet meer achter
+		var ruim := size.y - boven
+		if _groot == 0 or _groot == 1 and ruim >= 168.0 or _groot == 2 and ruim < 104.0: _groot = 2 if ruim >= 168.0 else 1      # komt er een ballon bij, dan krimpen jullie niet zolang het nog past
+		var s := _groot * PixelVak.PX       # groter past Stoer er niet meer achter
 		draw_rect(Rect2(Vector2.ZERO, size), Color("2b2547").lerp(Color("a98a6e"), _nu * 0.75))
 		draw_rect(Rect2(0, size.y - 16.0, size.x, 16.0), Color("231d3b").lerp(Color("8a6d54"), _nu * 0.75))
 		for i in _kamer.size():                                               # eerst donker; met elke regel komt het licht erdoorheen
@@ -414,8 +423,8 @@ class Rug extends Control:
 			draw_texture_rect_region(t, Rect2(0, size.y - stuk.y * k, size.x, stuk.y * k), Rect2(Vector2(minf(HOEK.x, t.get_width() - stuk.x), HOEK.y - stuk.y), stuk), kleur)
 		var licht := Color(0.42, 0.4, 0.6).lerp(Color.WHITE, _nu)
 		if _platen.get("ander") != null: _zet_neer(_platen["ander"], _vak().get_center() + Vector2(0, 36), s, licht)
-		if _platen.get("jij") != null: _zet_neer(_platen["jij"], Vector2(size.x * 0.24, size.y - 6.0), s, licht.lightened(0.15))
-		if _platen.get("maatje") != null: _zet_neer(_platen["maatje"], Vector2(size.x * 0.24 + 32.0 * s, size.y - 6.0), s, licht.lightened(0.15))
+		if _platen.get("jij") != null: _zet_neer(_platen["jij"], Vector2(size.x * 0.24, size.y - boven - 6.0), s, licht.lightened(0.15))
+		if _platen.get("maatje") != null: _zet_neer(_platen["maatje"], Vector2(size.x * 0.24 + 32.0 * s, size.y - boven - 6.0), s, licht.lightened(0.15))
 
 	func _zet_neer(q: Platen.Plaat, voet: Vector2, s: float, kleur: Color) -> void:
 		draw_set_transform(voet - Vector2(0, 3.0 * s), 0.0, Vector2(1.0, 0.32))

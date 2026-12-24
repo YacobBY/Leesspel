@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Zet de proefpagina op GitHub Pages: bouwt haar en pusht de uitkomst naar de tak gh-pages, onder /proef/. Wat er verder al
 # staat (het spel onder /spel/, de voorpagina) blijft staan; dat is van gereedschap/spel/zet-online.sh.
 #   proef/zet-op-pages.sh          --droog = alles klaarzetten, maar niet pushen

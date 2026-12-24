@@ -37,6 +37,7 @@ var paneel: Paneel
 var _gesprek := ""                 ## "bol.hub", of "" buiten een gesprek
 var _kaartjes: Array[String] = []  ## de keuze-id's die er nu liggen
 var _met := ""                     ## met wie we praten
+var _sprak := ""                   ## wie er het laatst iets zei, op het maatje na: die blijft in beeld als het kind meteen daarna leest (leesding `meteen`)
 var _dut := ""                     ## wie midden in het gesprek in slaap viel
 var _rij: Array[Dictionary] = []   ## zinnen die nog gezegd moeten worden
 var _diep := 0                     ## > 0: de regie is bezig, tikken op de wereld tellen even niet
@@ -65,7 +66,7 @@ var _kaart_was := ""                ## de kleur van voor die golf: de kaart laat
 var _speelt := false               ## er loopt een speelvorm
 var _bios := false                 ## een groot moment (gesprek met `bios`): geen tas en geen knoppen, alleen het toneel
 var _spaar: Array[String] = []     ## dingen die het verhaal zo pas laat veranderen (de kikker springt eerst in de emmer): die blijven tot dan zoals ze waren
-const SPEELT_VOOR: Array[String] = ["emmer", "vloei", "stijgt", "onthul"]
+const SPEELT_VOOR: Array[String] = ["emmer", "vloei", "stijgt", "onthul", "drijft", "landt", "valt"]
 var _terug := false                ## net weggegaan uit een spelletje: het gesprek gaat verder met dezelfde kaartjes
 
 func _enter_tree() -> void:
@@ -117,6 +118,10 @@ func speel() -> void:
 	if _is_uit():                                           # de pagina ging dicht tussen het feest en het slotbeeld
 		await _einde()
 		return
+	if str(Staat.verhaal.get("terug", "")) != "":           # de pagina ging dicht bij een kort beeld van een andere plek
+		Staat.plek = str(Staat.verhaal["terug"])
+		_onthoud("staplek", "speler")
+		_onthoud("terug", "")
 	var dicht := not bool(Staat.verhaal.get("begonnen", false)) and start.has("doek")
 	if dicht: await _donker(1.0, str(start["doek"]))        # het verhaal begint in het donker: waar je bent zie je pas als het doek open gaat
 	if Staat.plek == "" or not Platen.plekken().has(Staat.plek): await naar(str(start["plek"]), str(start["staplek"]))
@@ -209,17 +214,22 @@ func _naar_titel() -> void:
 
 # ------------------------------------------------------------------ een plek
 
+var _kom_later := false                                     ## `ga plek staplek meteen`: de aankomst komt als het gesprek uit is
+var _even := false                                          ## `ga vliegers bed even`: een kort beeld van een andere plek. Wie dan weggaat of herlaadt staat weer waar hij was
 var _straks := false                                        ## `ga markt speler straks`: jullie komen er zo pas aan, op de slee (stap `zit`)
 func naar(plek: String, staplek := "", van := "") -> void:
 	if not Platen.plekken().has(plek):
 		_zeg_vast("dicht")
 		return
+	if _even and str(Staat.verhaal.get("terug", "")) == "": _onthoud("terug", Staat.plek)
+	elif not _even and str(Staat.verhaal.get("terug", "")) != "": _onthoud("terug", "")
+	_even = false
 	Staat.plek = plek
 	Staat.zet("was:" + plek)
 	Stemmen.haal()
 	_onthoud("staplek", staplek)
 	var g := {"plek": plek, "dieren": afl.dieren(plek), "voorwerpen": afl.voorwerpen(plek), "toestanden": afl.toestanden(plek),
-		"tikbaar": afl.tikbaar(plek), "namen": afl.namen(plek), "dicht": afl.dicht(plek), "maatje": _plaat_van(_maatje),
+		"tikbaar": afl.tikbaar(plek), "namen": afl.namen(plek), "dicht": afl.dicht(plek), "geen_pijl": afl.geen_pijl(plek), "maatje": _plaat_van(_maatje),
 		"avond": afl.is_avond(), "ongelezen": _ongelezen(plek)}
 	for s: Dictionary in afl.gegevens["spelers"]:
 		if s["id"] == Staat.verhaal.get("speler", ""): g["speler"] = s["plaat"]
@@ -229,6 +239,7 @@ func naar(plek: String, staplek := "", van := "") -> void:
 	if staplek != "": g["staplek"] = staplek
 	if van != "": g["van"] = van
 	if _straks: g["straks"] = true
+	if not bool(Staat.verhaal.get("begonnen", false)): g["wakker_worden"] = true
 	if _bios and _doek == null: g["vloeit"] = true          # midden in een groot moment: de ene plek vloeit over in de andere
 	if _doek != null and is_instance_valid(_doek) and _doek.get_meta("hoe", "") == "dicht": g["slaapt_door"] = true
 	_straks = false
@@ -322,12 +333,16 @@ func _ververs() -> bool:
 		w.call("zet_beeld", ding, str(t[ding].get("beeld", "")), bool(t[ding].get("lus", false)))
 		anders = true
 	for ding: String in _beelden: if not t.has(ding):          # geen enkele regel klopt meer: weer zoals het gewoon staat
+		if ding in _spaar:                                  # ... maar het verhaal laat het zo pas zien: de kap ligt er pas als hij gevallen is
+			t[ding] = _beelden[ding]
+			continue
 		w.call("zet_gewoon", ding)
 		anders = true
 	_beelden = t.duplicate(true)
 	var g: Dictionary = w.get("gegevens")                   # de wereld leest deze lijsten bij elke tik
 	g["tikbaar"] = afl.tikbaar(plek)
 	g["dicht"] = afl.dicht(plek)
+	g["geen_pijl"] = afl.geen_pijl(plek)
 	g["ongelezen"] = _ongelezen(plek)
 	for d: Dictionary in afl.dieren(plek):                  # het wolkje van wie uitgepraat is gaat weg
 		var n: Node2D = w.call("dier", d["id"])
@@ -353,7 +368,13 @@ func _ververs_dal(w: Scherm, plek: String) -> bool:
 		if golf: _kaart_was = str(_tijd["kleur"])
 	_tijd = t
 	var dr := afl.dracht(plek)
-	for f: String in dr.keys() + _dracht.keys(): if dr.get(f, "") != _dracht.get(f, ""): w.call("draag", f, dr.get(f, ""))
+	for h: Dictionary in _hier:                              # wie hier al niet meer woont maar nog op het toneel staat houdt op wat hij op heeft: de hoed van Stoer, de kroon
+		if not dr.has(h["id"]) and w.call("dier", _id(str(h["id"]))) != null and afl.heeft_op(str(h["id"]), plek) != "": dr[h["id"]] = afl.heeft_op(str(h["id"]), plek)
+	for f: String in dr.keys() + _dracht.keys():
+		if "dracht:" + f in _spaar:
+			dr[f] = _dracht.get(f, "")
+			continue
+		if dr.get(f, "") != _dracht.get(f, ""): w.call("draag", f, dr.get(f, ""))
 	_dracht = dr
 	w.get("gegevens")["dracht"] = dr                         # wie zo pas aan komt lopen heeft het ook op (de koning zijn kroon)
 	w.get("gegevens")["zinnen"] = afl.grapjes(plek)
@@ -386,7 +407,9 @@ func _voer(gevolgen: Array) -> bool:
 			for j in range(i, gevolgen.size()):
 				if gevolgen[j][0] in BREEKT: break
 				if gevolgen[j][0] in DIRECT: _direct(gevolgen[j])
-				elif gevolgen[j][0] == "toon" and gevolgen[j][2].any(func(q: Dictionary) -> bool: return SPEELT_VOOR.any(func(k: String) -> bool: return q.has(k))): _spaar.append(str(gevolgen[j][1]).get_file())
+				elif gevolgen[j][0] == "toon" and gevolgen[j][2].any(func(q: Dictionary) -> bool: return SPEELT_VOOR.any(func(k: String) -> bool: return q.has(k))):
+					_spaar.append(str(gevolgen[j][1]).get_file())
+					for q: Dictionary in gevolgen[j][2]: if q.has("valt"): _spaar.append("dracht:" + str(q["valt"]))      # wat er straks van hem af valt heeft hij tot dan nog op
 			var lied: bool = _oud() and i > 0 and gevolgen[i - 1][0] == "lees" and afl.leesding(str(gevolgen[i - 1][1])).get("soort", "") == "lied"
 			if _ververs() and _rij.is_empty() and Hoofd.nu.blad() == null:       # eerst zien, dan pas praten
 				if not _golft: Geluid.speel("gelukt")
@@ -415,11 +438,17 @@ func _voer(gevolgen: Array) -> bool:
 			"ga":
 				if not await _spreek(): return false
 				var nacht: bool = g.size() > 3 and g[3] == "nacht"
-				_straks = g.size() > 3 and g[3] == "straks"
+				_straks = g.size() > 3 and g[3] in ["straks", "meteen", "even"]      # `meteen`: en er wordt niet eerst rondgekeken; `even`: jullie zijn daar niet, je ziet alleen die plek
+				_even = g.size() > 3 and g[3] == "even"
 				if nacht: await _donker(1.0)
 				await naar(str(g[1]), str(g[2]) if g.size() > 2 else "")
 				if nacht: await _donker(0.0)
-				if _doek == null: await _kijk_rond()
+				if g.size() > 3 and g[3] == "meteen":              # wat er bij aankomst gezegd wordt komt als jullie er echt zijn
+					_kom_later = true
+					if _met != "": _let_op(_met)
+					continue
+				if _doek == null and str(Staat.verhaal.get("terug", "")) == "": await _kijk_rond()
+				elif _doek == null: await _wacht(500)
 				await _kom_aan()
 				if _met != "": _let_op(_met)
 			"doek" when str(g[1]) in ["bios", "tas"]: _zet_bios(g[1] == "bios")      # midden in een gesprek: de tas even weg voor een groot moment, en weer terug
@@ -441,7 +470,9 @@ func _voer(gevolgen: Array) -> bool:
 			"toon":
 				if _wereld() != null: await _wereld().call("toon", str(g[1]), g[2])
 				_spaar.erase(str(g[1]).get_file())
+				for q: Dictionary in g[2]: if q.has("valt"): _spaar.erase("dracht:" + str(q["valt"]))
 			"opdracht": if _wereld() != null: await _wereld().call("opdracht", str(g[1]), str(g[2]))
+			"loop" when str(g[1]) == "*": if _wereld() != null: await _wereld().call("loop_allen", str(g[2]))
 			"loop":
 				if _wereld() != null:
 					if g.size() > 3 and _wereld().call("dier", _id(str(g[1]))) == null:      # hij woont hier net, maar het kind zag hem nog niet: hij komt van die staplek
@@ -528,7 +559,7 @@ func _speel(id: String) -> bool:
 	if b.dekt and w != null:                                # het toneel eronder is weg en staat stil
 		w.hide()
 		w.process_mode = Node.PROCESS_MODE_DISABLED
-	var u: Dictionary = await b.klaar
+	var u: Dictionary = await Hoofd.nu.uitkomst(b)
 	_speelt = false
 	if u.get("donker", false): _doek = _vlak(Color("2b2547"))               # het was al nacht: de plek eronder komt niet nog even terug
 	if w != null and is_instance_valid(w):
@@ -549,7 +580,7 @@ func _speel(id: String) -> bool:
 	Staat.verhaal = over
 	return await _voer(afl.spel_uit(id, str(u.get("uit", "")), u.get("dal", {})))
 
-## `lucht`: de lucht staat erop, met het sterrenbeeld. Komt de zon al op, dan is het voor de foto nog even nacht. Achter een dicht doek is er geen flits.
+## `lucht`: de lucht staat erop, met het sterrenbeeld. Komt de zon al op, dan is het voor de foto nog even avond (in de nacht zie je de toren en het doek bijna niet). Achter een dicht doek is er geen flits.
 ## `wat`: "lucht", of plek/ding waar het om gaat: dat staat er dan helemaal op.
 func _foto(nr: int, wat: String) -> void:
 	if _wereld() == null: return
@@ -557,7 +588,7 @@ func _foto(nr: int, wat: String) -> void:
 	var flits := _vlak(Color.WHITE if not Hoofd.rust else Color.TRANSPARENT)
 	var w := _wereld()
 	var gloed: bool = wat == "lucht" and str(w.get("licht")).begins_with("gloed")
-	if gloed: w.call("zet_tijd", _tijd.merged({"licht": "nacht"}, true))
+	if gloed: w.call("zet_tijd", _tijd.merged({"licht": "avond"}, true))
 	var goed := await Bladzij.maak_foto(w, afl.id, nr, bool(Staat.verhaal.get("opnieuw", false)), wat)
 	if gloed and is_instance_valid(w): w.call("zet_tijd", _tijd)
 	if not goed or Hoofd.rust or _doek != null:
@@ -784,7 +815,14 @@ func _klaar_met() -> void:
 	if _diep > 0: return
 	_dut = ""
 	_spaar.clear()
+	if str(Staat.verhaal.get("terug", "")) != "" and _wereld() != null:      # het kind liep weg bij een kort beeld van een andere plek: terug naar waar het was
+		_diep += 1
+		await naar(str(Staat.verhaal["terug"]), "speler")
+		_diep -= 1
 	_ververs()
+	if _kom_later:
+		_kom_later = false
+		if _wereld() != null: await _kom_aan()
 	if _is_uit(): await _einde()
 	else:
 		_draai()
@@ -851,7 +889,10 @@ func _blad(naam: String, g: Dictionary) -> Dictionary:
 	if naam == "gesprek":
 		if _gesprek != "" and afl.gegevens["gesprekken"].get(_gesprek.get_slice(".", 0), {}).has("helder"): g["helder"] = afl.gegevens["gesprekken"][_gesprek.get_slice(".", 0)]["helder"]
 		g["slaapt"] = _slaapt(str(g.get("met", "")))
-		for z: Dictionary in g["zeg"]: if z["wie"] != _maatje: _dut = z["wie"] if z["gevoel"] == "slaap" else ""
+		for z: Dictionary in g["zeg"]:
+			if z["wie"] == _maatje: continue
+			_dut = z["wie"] if z["gevoel"] == "slaap" else ""
+			_sprak = z["wie"]
 	var u: Dictionary = await Hoofd.nu.vraag(naam, g)
 	_aansluit = Engine.get_process_frames()
 	return u
@@ -874,6 +915,8 @@ func praat(gesprek: String, knoop := "", met := "") -> void:
 		_nieuws("gesprek", _gesprek)
 		knoop = await _knoop(gesprek, knoop)
 	if knoop == "einde": await _spreek()
+	elif _wereld() != null:                                 # het kind liep weg terwijl het door de kijker keek: dat ronde beeld blijft niet boven de kamer staan
+		for d: String in afl.gegevens["gesprekken"][gesprek].get("helder", []): if d.begins_with("kijk"): await _wereld().call("toon", d, [{"weg": true}])
 	_rij.clear()
 	_gesprek = ""
 	_met = vorige
@@ -928,7 +971,8 @@ func _lees(id: String) -> bool:
 		if regels.is_empty(): regels = [{"id": "vast_niets", "tekst": "Er staat niets."}]
 	var g := {"id": id, "soort": d.get("soort", "bord"), "titel": d.get("titel", ""), "regels": regels, "voor": _zinnen(d.get("voor", [])), "na": _zinnen(d.get("na", [])),
 		"wie": _maatje}
-	for k: String in ["steen", "ijs", "laag", "leeg", "blijft", "per_regel", "naam"]: if d.has(k): g[k] = d[k]
+	for k: String in ["steen", "ijs", "laag", "leeg", "blijft", "per_regel", "naam", "meteen"]: if d.has(k): g[k] = d[k]
+	if d.get("meteen", false): g["bij"] = "" if _gesprek == "" else _sprak if _sprak != "" else _met      # los gelezen, met een tik op het blad: dan is er niemand die net praatte
 	if d.has("nadert"):                                     # een figuur, of {"figuur", "zin", "van", "tot", "stappen"}
 		var n: Dictionary = d["nadert"] if d["nadert"] is Dictionary else {"figuur": d["nadert"]}
 		g["nadert"] = n.merged({"plaat": _plaat_van(str(n["figuur"])), "speler": Staat.verhaal.get("speler", "hond") + "@speler"})

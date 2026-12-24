@@ -25,6 +25,8 @@ var _stopt := false
 var _nr := 0                             ## hij legt: hoeveel zinnen zijn er al gelezen
 var _knop := Button.new()
 var _haast := false
+var _opgeraapt: Array[Dictionary] = []
+var _la_y := 0.0                         ## waar de la hoort te liggen; bij een hoge ballon schuift hij even omhoog
 
 static func keur(in_: Dictionary) -> Array[String]: return Regels.keur(in_)
 static func teksten(in_: Dictionary) -> Array: return Regels.teksten(in_)
@@ -54,6 +56,11 @@ func bouw() -> void:
 		la.zet_letters(invoer["letters"]["leg"])
 	elif invoer.has("legt"): la.zet_blind()
 	else: la.zet(_la)
+	for id: String in invoer.get("weg", []):                 # wat er nu in de la ligt, lag net nog op de grond
+		var d: Dictionary = wereld.ding(id)
+		if d.is_empty() or d.get("weg", false): continue
+		_opgeraapt.append(d)
+		d["s"].visible = false
 	la.veranderd.connect(func() -> void: _gelegd.emit())
 	la.getikt.connect(func() -> void: _haast = true)
 	if toneel.klein: strook.wijs = func(_w: String) -> float: return size.x * 0.5      # van dichtbij staat niemand in beeld, en een portret zou op de vakjes liggen
@@ -66,6 +73,7 @@ func bouw() -> void:
 	_leg_uit()
 
 func _exit_tree() -> void:
+	for d: Dictionary in _opgeraapt: if is_instance_valid(d["s"]): d["s"].visible = not d.get("weg", false)
 	if Hoofd.nu != null and Hoofd.nu.randen_veranderd.is_connected(_leg_uit): Hoofd.nu.randen_veranderd.disconnect(_leg_uit)
 
 func _leg_uit() -> void:
@@ -77,6 +85,7 @@ func _leg_uit() -> void:
 	var y := minf(size.y - hoog, maxf(360.0 * size.x / 270.0 - 14.0, size.y * 0.5))          # is er ruimte onder de wereld, dan begint de la daar
 	if invoer.has("letters"): y = minf(y, size.y - Hoofd.randen[3] - la.plank_onder() - LEESVEL)      # die zin loopt over twee regels: op een korte telefoon schuift de plank omhoog, anders ligt het vel over de letters
 	if ruim(): y = minf(y, size.y - Hoofd.randen[3] - 196.0 - la.plank_onder())      # een ballon van twee regels met Verder eronder komt niet over de vakjes
+	_la_y = y
 	la.position = Vector2(0.0, y)
 	la.size = Vector2(size.x, size.y - y)
 	la.leg()
@@ -87,6 +96,16 @@ func _leg_uit() -> void:
 	if toneel.klein: wereld.van_dichtbij(2.0, toneel.plaats_los()[0].x)
 
 func bovenkant() -> float: return la.position.y
+
+## Zegt iemand iets van drie regels, dan is het vel hoger dan er plaats is: de plank schuift zolang mee omhoog (en de wereld daarboven ook), zodat je blijft zien wat er ligt.
+func _process(delta: float) -> void:
+	super(delta)
+	var wil := _la_y
+	if strook.bezig() and strook.bovenkant() > size.y * 0.3: wil = minf(wil, strook.bovenkant() - la.plank_onder() + 2.0)
+	if absf(la.position.y - wil) < 0.5: return
+	la.position.y = wil if Hoofd.rust or absf(la.position.y - wil) < 1.5 else lerpf(la.position.y, wil, 1.0 - exp(-14.0 * delta))
+	var k := la.knop_plek()
+	_knop.position = la.position + k.position
 
 ## De plank van dichtbij komt midden in wat er boven de la te zien is.
 func til() -> float:

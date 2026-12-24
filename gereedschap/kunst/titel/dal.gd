@@ -5,8 +5,11 @@ extends "res://kern/plekbouw.gd"
 ## Punten zijn pixels op het beeld: g(px, py). De einder ligt op rij EINDER.
 ## Met `avond` waar wordt het nacht.png, voor de film in het begin: maan, sterren, en licht achter de ramen.
 
+## Met `nazomer` waar is het de titel van aflevering 6 (nazomer.gd): alle velden rijp koren, geen bloesem meer, en schoven in het veld.
+
 const EINDER := 330
 const O := Vector2i(135, EINDER)
+var nazomer := false
 
 static func g(px: float, py: float) -> Array:
 	var s := py - O.y
@@ -42,9 +45,14 @@ func bouw() -> void:
 	var bult := gp(262, 104)
 	verhoog(ovaal(bult[0], bult[1], 24, 26), 16, 24.0)
 	# --- velden
-	vlak(veelhoek(rij([p(76, 18), p(104, 14), p(122, 32), p(86, 42)])).ruw(1.0), "eigen/tulpen", {"rand": "gras/bos", "randbreed": 1.0})
-	vlak(veelhoek(rij([p(30, 12), p(68, 14), p(76, 34), p(40, 36)])).ruw(1.0), "eigen/koren", {"rand": "gras/bos", "randbreed": 1.0})
-	vlak(veelhoek(rij([p(-6, 116), p(30, 126), p(38, 160), p(-6, 166)])).ruw(1.0), "eigen/lavendel", {"rand": "gras/bos", "randbreed": 1.2})
+	if nazomer:                                         # ook om de voet van de molenheuvel en achter het dorp
+		vlak(veelhoek(rij([p(-6, 14), p(26, 12), p(34, 38), p(22, 48), p(-6, 46)])).ruw(1.4), "eigen/rijp", {"rand": "gras/bos", "randbreed": 1.0})
+		vlak(veelhoek(rij([p(76, 48), p(98, 46), p(100, 78), p(84, 82)])).ruw(1.4), "eigen/rijp", {"rand": "gras/bos", "randbreed": 1.0})
+		vlak(veelhoek(rij([p(178, 146), p(206, 134), p(284, 120), p(284, 184), p(196, 186)])).ruw(1.6), "eigen/rijp", {"rand": "gras/bos", "randbreed": 1.0})
+	var rijp := "eigen/rijp" if nazomer else ""
+	vlak(veelhoek(rij([p(76, 18), p(104, 14), p(122, 32), p(86, 42)])).ruw(1.0), rijp if nazomer else "eigen/tulpen", {"rand": "gras/bos", "randbreed": 1.0})
+	vlak(veelhoek(rij([p(30, 12), p(68, 14), p(76, 34), p(40, 36)])).ruw(1.0), rijp if nazomer else "eigen/koren", {"rand": "gras/bos", "randbreed": 1.0})
+	vlak(veelhoek(rij([p(-6, 112), p(34, 122), p(44, 166), p(-6, 178)] if nazomer else [p(-6, 116), p(30, 126), p(38, 160), p(-6, 166)])).ruw(1.0), rijp if nazomer else "eigen/lavendel", {"rand": "gras/bos", "randbreed": 1.2})
 	# --- de vijver, met een beekje naar zee
 	water(strook(rij([p(150, 18), p(140, 40), p(116, 58), p(108, 82), p(108, 116)]), 4.6).ruw(1.0), {"soort": "water/beek", "diep": 3, "oever": "gras/bos", "oeverbreed": 1.0})
 	water(ovaal(gp(108, 142)[0], gp(108, 142)[1], 18, 14).ruw(2.0), {"diep": 4, "oever": "zand", "oeverbreed": 1.6})
@@ -59,12 +67,13 @@ func bouw() -> void:
 	# --- het bos rechts en achter
 	for q in [[268, 92, 17, 1], [254, 104, 18, 3], [270, 110, 21, 4]]: neer("mini_den", q[0], q[1], {"h": q[2], "zaad": q[3]})
 	for q in [[10, 74, 5.0, "loof", 1], [22, 54, 4.2, "bloesem", 2], [6, 100, 5.6, "geel", 8], [128, 50, 3.4, "loof", 9], [90, 56, 3.4, "loof", 11], [100, 50, 3.0, "bloesem", 12],
-		[146, 66, 3.6, "geel", 10]]: neer("mini_boom", q[0], q[1], {"r": q[2], "kleur": q[3], "zaad": q[4]})
+		[146, 66, 3.6, "geel", 10]]: neer("mini_boom", q[0], q[1], {"r": q[2], "kleur": _blad(q[3], q[4]), "zaad": q[4]})
 	# de bomen vooraan staan los: ze wiegen in de wind, en staan stil als hij weg is
 	for q in [[252, 132, 6.4, "loof", 3], [232, 140, 5.0, "bloesem", 4], [264, 150, 7.0, "geel", 5], [240, 156, 5.6, "loof", 6], [216, 146, 4.4, "loof", 7],
 		[66, 150, 5.6, "appel", 14], [48, 160, 4.8, "loof", 15], [142, 140, 4.4, "bloesem", 16]]:
 		var plek := gp(q[0], q[1])
-		ding("boom%d" % q[4], "mini_boom", plek[0], plek[1], 1, {"als": "boom%d" % q[4], "p": {"r": q[2], "kleur": q[3], "zaad": q[4]}})
+		ding("boom%d" % q[4], "mini_boom", plek[0], plek[1], 1, {"als": "boom%d" % q[4], "p": {"r": q[2], "kleur": _blad(q[3], q[4]), "zaad": q[4]}})
+	if nazomer: for q in [[8, 136, 1], [26, 144, 2], [14, 156, 3], [32, 162, 4], [188, 158, 5], [204, 168, 6]]: neer("mini_schoof", q[0], q[1], {"zaad": q[2], "maat": 0.62})
 	# --- het dorp: een krans huisjes om de markt, met de kerk erachter
 	for q in [
 		[158, 78, {"b": 8, "d": 8, "h": 8, "muur": "blauw", "dak": "rood", "nok": "z"}],
@@ -100,6 +109,10 @@ func bouw() -> void:
 	for q in [[158, 78, 30], [226, 88, 24], [150, 100, 34], [234, 114, 28], [164, 124, 34], [192, 88, 30], [62, 84, 34], [208, 116, 26]]:
 		var g_ := gp(q[0], q[1])
 		lichtje(g_[0], g_[1], 4.0, q[2])
+
+## In de nazomer is de bloesem allang een appel, en wordt hier en daar een boom al geel.
+func _blad(soort: String, nr: int) -> String:
+	return soort if not nazomer else "appel" if soort == "bloesem" else "goud" if nr in [5, 8, 15] else soort
 
 ## De maan en meer sterren dan een gewone nacht: tot vlak boven de bergen, want op een laag scherm is de bovenkant niet te zien.
 const MAAN := Vector2i(166, 212)

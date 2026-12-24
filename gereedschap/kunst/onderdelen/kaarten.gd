@@ -14,11 +14,15 @@ extends RefCounted
 ##   onder   {plek: plaatje}: wat er op het blad te zien is als die plek er niet meer is (`"weg": true` in `dicht`)
 ##   stippel ["van-naar", ...]: een weg die pas laat in het verhaal opengaat, als een rij stippen
 ##   ruim    true: ook de kruin van een boom blijft van de paden af, niet alleen zijn voet
+##   koren   [[x, y, rx, ry], ...]: rijpe akkers op het blad, in pixels
+##   spoor   [[x, y], ...]: een eigen treinspoor, in pixels
+##   lijn    {plek: [van, naar]}: een draad in het plaatje van die plek, van een punt op het plaatje (vanaf het midden) naar een punt op het blad; zet die weg in `via` op false
 ##   nacht   true: ook hetzelfde vel in de nacht, beeld/kaart_afl<nr>_nacht.png. Het spel pakt dat zolang het licht in het dal (`wereld.tijd` zonder plek) nacht of avond is
 ##   licht   {plek: straal}: in de nacht ligt er op het blad een rondje lamplicht om die plek
 ##   blad    plekken met blad in hun plaatje: een boom kleurt mee
 ##   plaatje {plek: functie}: een ander plaatje dan dat met de naam van de plek (in dit verhaal staat de theepot in het moeras)
 ##   wissel  {plek: [[als, functie], ...]}: het plaatje dat er staat zodra `als` klopt; de eerste die klopt telt. Het spel kijkt ernaar bij het openen van de kaart
+## Staat het script van een verhaal er nog niet (geen enkele plek uit `plek` in `wereld`), dan slaat het bakken dat verhaal over. Met KAART_WERELD=<map> leest het <map>/<verhaal>.json, met daarin {"wereld": {...}}.
 ## Het plaatje van een plek is de functie met dezelfde naam in tas/plekjes.gd; van een "Thuis" die eerst dicht is ook nog <plek>_vol.
 const Kaart := preload("res://onderdelen/kaart.gd")
 const Plekjes := preload("res://tas/plekjes.gd")
@@ -53,19 +57,34 @@ const KAARTEN := {
 		"plaatje": {"moeras": "moeras_pot"},
 		"wissel": {"haven_leeg": [[["of", "kade_klaar", "dag_klaar"], "haven"]], "wolk": [["maan_klaar", "wolk_leeg"], [["of", "wolk_klaar", "dag_klaar"], "wolk_hoog"]]},
 	},
+	"aflevering6": {
+		"jaren": [""], "ruim": true, "koren": [[150, 236, 62, 42], [80, 214, 66, 44], [190, 176, 46, 36]],
+		"plek": {"vliegers": [65, 32], "markt_wit": [27, 63], "viersprong": [58, 52.4], "beek": [62, 71], "station_tijd": [53, 89.5], "tunnel": [30, 89.5], "hol": [30, 76], "molen_feest": [23, 42], "wagon": [9, 80]},
+		"via": {"vliegers-markt_wit": false, "markt_wit-viersprong": [[104, 300], [132, 276]], "viersprong-molen_feest": [[118, 232], [92, 222]], "viersprong-beek": [[162, 290]], "beek-station_tijd": [[170, 372], [160, 398]],
+			"station_tijd-tunnel": [], "tunnel-hol": [], "station_tijd-wagon": [[134, 446], [100, 451], [50, 448], [32, 430]]},
+		"stippel": ["beek-station_tijd", "station_tijd-tunnel", "tunnel-hol", "station_tijd-wagon"], "lijn": {"vliegers": [[-2, 16], [80, 281]]},
+	},
 }
 
 static func bak(uit: String) -> void:
 	for verhaal: String in KAARTEN: _een(uit, verhaal, KAARTEN[verhaal])
 
 static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
-	var w: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../../spel/verhaal/%s/aflevering.json" % verhaal)))["wereld"]
+	var bron := ProjectSettings.globalize_path("res://").path_join("../../spel/verhaal/%s/aflevering.json" % verhaal)
+	var klad := "%s/%s.json" % [OS.get_environment("KAART_WERELD"), verhaal]
+	if OS.get_environment("KAART_WERELD") != "" and FileAccess.file_exists(klad): bron = klad
+	var w: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(bron))["wereld"]
+	if not w["plekken"].any(func(id: String) -> bool: return k["plek"].has(id)):
+		print("MELDING kaarten: %s overgeslagen, zijn plekken staan nog niet in het script" % verhaal)
+		return
 	var plek := {}
 	Kaart.thuis = str(w.get("thuis", ""))
 	Kaart.onder = k.get("onder", {})
 	Kaart.los = true
 	Kaart.stippel = k.get("stippel", [])
 	Kaart.ruim = k.get("ruim", false)
+	Kaart.koren = k.get("koren", [])
+	Kaart.spoor = k.get("spoor", [])
 	Kaart.plekken = {}
 	for id: String in w["plekken"] + w["uitstapjes"]: Kaart.plekken[id] = k.get("plek", {}).get(id, Kaart.PLEKKEN.get(id, Kaart.LATER.get(id)))
 	for id: String in Kaart.plekken: if Kaart.plekken[id] == null: push_error("kaarten: waar staat %s op de kaart van %s? Zet hem in `plek`" % [id, verhaal])
@@ -82,6 +101,7 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 		for id: String in Kaart.plekken:
 			platen["plek/" + id] = Kaart.met_schaduw(Plekjes.teken(k.get("plaatje", {}).get(id, id)))
 			for q: Array in k.get("wissel", {}).get(id, []): platen["plek/%s_%s" % [id, q[1]]] = Kaart.met_schaduw(Plekjes.teken(q[1]))
+		for id: String in k.get("lijn", {}): platen["plek/" + id] = Kaart.met_lijn(platen["plek/" + id], id, k["lijn"][id][0], k["lijn"][id][1])
 		if vol: platen["plek/%s_vol" % Kaart.thuis] = Kaart.met_schaduw(Plekjes.teken(Kaart.thuis + "_vol"))
 		var pad := "%s/kaart_afl%s" % [uit, verhaal.trim_prefix("aflevering")]
 		if i == 0: Kaart.bewaar(pad, platen, plek, {"jaren": k["jaren"]})
@@ -91,6 +111,8 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 			Kaart.Teken.bewaar(Kaart.Teken.atlas(platen, 512)[0], pad + "_nacht.png")
 	Kaart.stippel = []
 	Kaart.ruim = false
+	Kaart.koren = []
+	Kaart.spoor = []
 
 ## Hetzelfde plaatje in de nacht. Het land wordt nachtblauw, de paden blijven licht en rond elke plek brandt een lampje; de plaatjes zelf blijven bijna zoals ze zijn, zodat een kind ze op een telefoon in de zon ook ziet.
 static func _nacht(pl: Kaart.Art.Plaat, naam: String, licht: Dictionary) -> Kaart.Art.Plaat:

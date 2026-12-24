@@ -32,7 +32,7 @@ func test_tweeenveertig_zinnen() -> void:
 
 ## Een steen met een `mits` die niet klopt ligt er nog niet; dat regelt het verhaal, voor elke vorm.
 func test_stenen_die_er_nog_niet_zijn() -> void:
-	var b := await open("stenen_kar", {"vlaggen": ["st_a", "st_b"]})
+	var b := await open("stenen_kar", {"vlaggen": ["st_a", "beek_door", "beek_val"]})
 	gelijk(Regels.la(b.invoer), ["put", "kaas", "danst", "groeit", "zingt", "kar", "vliegt", "gat", "loopt_weg"], "muis, slaapt, soep en hoed komen later")
 	ruim_op()
 	b = await open("stenen_markt_vrij", {"vlaggen": ["boven"]})

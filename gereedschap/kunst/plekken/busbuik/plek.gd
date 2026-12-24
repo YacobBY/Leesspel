@@ -89,7 +89,7 @@ func bouw() -> void:
 	# --- aan de wand
 	los_px("flapgleuf", "flapoog", 4, {"als": "flapgleuf"})
 	dingen[-1].merge({"beeld": _lang("flapgleuf", [0, 0, 0, 0, 1, 0, 0, 2, 2, 2, 0, 1]), "ms": 380, "lus": true}, true)
-	_als("flapgleuf", ["niet", "begin_klaar"])
+	_als("flapgleuf", ["niet", ["was", "markt_papier"]])                 # tot je naar buiten gaat; ook na herladen in zijn gesprek
 	op_("tekening", "tekening", 78, 175, 1, {"als": "tekening"})
 	op_("kaart_giraf", "kaart_giraf", 34, 184, 2, {"lus": false})
 	op_("sok", "sok", 186, 118, 7)
@@ -127,7 +127,7 @@ func bouw() -> void:
 	los_px("stempel", "stempel", 8, {"d": 260, "ver": false})
 	dingen[-1].merge({"beeld": ["stempel#0", "stempel#1"], "ms": 900, "lus": true}, true)
 	los_px("gleuf", "valpost", 10, {"als": "gleuf", "lus": false, "d": 262, "ver": false})
-	_als("gleuf", "begin_klaar")
+	_als("gleuf", ["was", "markt_papier"])
 	beeldje("kaart_valt", "kaartval")
 	_licht()
 

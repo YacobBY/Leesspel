@@ -7,7 +7,7 @@ extends Control
 
 const PX := PixelVak.PX
 const RAND := 16.0
-const ONDER := 84.0                  ## de strook met de komma, en jullie drie ernaast
+const ONDER := 90.0                  ## de strook met de komma, en jullie drie ernaast
 const Dracht := preload("res://schermen/wereld/dracht.gd")
 const HOED := {"punt": "hoed_punt", "oren": "oren_mol", "hoog": "hoed_hoog", "kijker": "hoed_kijker", "imker": "hoed_imker"}
 
@@ -56,7 +56,7 @@ func _teken_ons(c: Control) -> void:
 	for w: Array in _wij:
 		var q: Platen.Plaat = w[0]
 		if q == null: continue
-		c.draw_set_transform(Vector2(roundf(size.x * w[1] / PX) * PX, size.y - 14.0), 0.0, Vector2(-PX if w[2] else PX, PX))
+		c.draw_set_transform(Vector2(roundf(size.x * w[1] / PX) * PX, size.y - 24.0), 0.0, Vector2(-PX if w[2] else PX, PX))
 		c.draw_texture(q.tex, q.schuif)
 		if not w[2]: continue
 		var h := Platen.plaat("gemeen", "dracht/" + str(HOED.get(Dal.waarde("hoed"), "hoed_punt")))

@@ -1,17 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De bakkerij in aflevering 6: twee woordstenen voor de toonbank, en een ventje van deeg dat voordoet wat Bol zag.
+## Alleen een model: het ventje van deeg waarmee Bol voordoet wat hij zag, op de platte steen op de viersprong of bij de beek.
 const M := preload("res://erbij6/_modellen.gd")
 const Penseel := preload("res://tas/penseel.gd")
-static func tabel() -> Dictionary: return M.tabel().merged({"deegje": deegje})
-static func bouw(e) -> void:
-	M.krasje(e, "prijsbord")
-	var q: Vector2 = e.p.voxel(150, 274)
-	e.ding("spoorstenen", [["spoorstenen", "stenen", {"lijst": M.TWEE}]], q.x, q.y, {"d": -8, "schaduw": false, "wanneer": M.spoorstand("bakkerij")})
-	e.ding("deegje", [["deegje_weg", "niets"], ["deegje#0", "deegje", {"beeld": 0}], ["deegje#1", "deegje", {"beeld": 1}], ["deegje#2", "deegje", {"beeld": 2}]], 104, 58, {"y": 24, "d": 12, "schaduw": false})
-static func gegevens() -> Dictionary: return {"toestanden": M.krasstand(["prijsbord"])}
-const STANDEN := [
-	{"naam": "stenen voor de toonbank", "beeld": {"prijsbord": "prijsbord_kras", "deegje": "deegje#0"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["kangoeroe@bakker", "gast"]]}, {"naam": "avond", "licht": "avond", "weg": ["spoorstenen"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["kangoeroe@bakker", "gast"]]}]
 
 ## Een ventje van deeg met een dop als helm en een zakje van deeg op zijn rug. 0 staat, 1 loopt, 2 er valt meel uit het zakje.
 static func deegje(p := {}) -> M.Art.Plaat:

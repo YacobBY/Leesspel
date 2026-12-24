@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # De kleren: bakken naar spel/beeld en ernaar kijken. Wat er is staat in lijst.gd, hoe het eruitziet in stukken.gd. Zie LEESMIJ.md.
 #   kleren.sh bak [stuk ...]      bakt alles, of alleen deze stukken (de blote dieren alleen bij alles, of met BLOOT=ja)
 #   kleren.sh kijk <uit.png> <kleur> <dier,...> <houding/richting,...> <stuk[+stuk],...> [schaal] [kolommen]     bakt niets, laat alleen zien
@@ -6,7 +7,7 @@
 # KLEREN_TEGELIJK is hoeveel er naast elkaar mogen (hier 6, daar 28).
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; KUNST="$(dirname "$HIER")"; WORTEL="$(cd "$KUNST/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,8p' "$0"; exit 2; }
 WAT="$1"; shift
 mkdir -p "$WORTEL/tmp/kunst"; WERK="$(mktemp -d "$WORTEL/tmp/kunst/kleren-XXXXXX")"; trap 'rm -rf "$WERK"' EXIT
 OP="${KLEREN_OP:-}"; N="${KLEREN_TEGELIJK:-$([ -n "$OP" ] && echo 28 || echo 6)}"; VER=Documents/leesspel-kleren

@@ -108,7 +108,7 @@ func _vul() -> void:
 	_tekst(d, "Dit is geen toets. Het spel volgt waar je kind is; het beoordeelt niet hoe goed het leest.")
 	_tekst(d, "Er wordt geen opname bewaard. Het geluid blijft op dit toestel.")
 	if Hoofd.verhalen().size() > 1:
-		_tekst(d, "Een volgend verhaal komt van internet als je kind het kiest (3 tot 7 MB). Daarna werkt het ook zonder.")
+		_tekst(d, "Een volgend verhaal komt van internet als je kind het kiest (2 tot 7 MB). Daarna werkt het ook zonder.")
 	if Pakket.vol: _tekst(d, "Dit toestel is bijna vol. Het volgende verhaal past er niet op en moet elke keer opnieuw van internet komen.")
 	var g := _vak("Opnieuw beginnen")
 	_tekst(g, "Wist in dit spel het verhaal, de lintjes en wat hierboven staat. De naam en de instellingen blijven, en andere spellen ook. Bij \"Spellen\" ligt er dan nog een kopie, tot je die ook weggooit.")

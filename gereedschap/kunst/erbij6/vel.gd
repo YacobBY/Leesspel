@@ -232,7 +232,7 @@ func _samen(id: String, _map: String, uit: String) -> void:
 	j.uitgangen += geg.get("uitgangen", [])
 	j.verstop += geg.get("verstop", [])
 	j["erbij"] = true
-	j["eigen_zit"] = geg.get("eigen_zit", []) + geg.get("wissel", [])
+	j["eigen_zit"] = j.get("eigen_zit", []) + geg.get("eigen_zit", []) + geg.get("wissel", [])
 	DirAccess.make_dir_recursive_absolute(uit)
 	Teken.bewaar(vel, uit + "/dingen.png")
 	for f: String in ["achter", "avond", "voor"]:

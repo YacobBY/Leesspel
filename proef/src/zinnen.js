@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // De leesteksten van de proef: twintig zinnen op niveau AVI E4 en vijf keuzerondes.
 export const ZINNEN = [
   'De hond rent snel naar het park.',

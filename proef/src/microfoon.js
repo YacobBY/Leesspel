@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // De microfoon: 16 kHz mono, in stukjes.  Het geluid blijft op het toestel.
 const HZ = 16000;
 

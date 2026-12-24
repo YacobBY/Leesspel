@@ -139,6 +139,9 @@ func bouw() -> void:
 	# --- 's avonds
 	lichtje(TOREN.x + 4, TOREN.y + 4, 44, 52)
 	lichtje(TOREN.x + 11, TOREN.y + 16, 18, 50)
+	for l in [[74, 204, 50], [30, 262, 38]]:                         # er brandt iets in de poort: dan zie je waar de trap ophoudt en het bord begint
+		q = g(l[0], l[1])
+		lichtje(q[0], q[1], 0, l[2])
 
 ## Achter de muren gaat het steil naar beneden: daar is geen grond meer.
 func _rand_van_de_berg() -> void:

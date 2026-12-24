@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bouwt de proefpagina: bundelt de code en haalt op wat niet in git staat
 # (de rekenkern van onnxruntime, vosk.js, het kleine Nederlandse Vosk-model, en het model van tinyasr via ../oor).
 set -euo pipefail

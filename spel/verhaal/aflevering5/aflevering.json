@@ -7007,7 +7007,7 @@
        "id": "feest",
        "zin": [
         "a5_k_feest",
-        "Kom je dit voorjaar eindelijk naar het feest?"
+        "Kom je deze zomer eindelijk naar het feest?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7119,7 +7119,7 @@
        "id": "feest",
        "zin": [
         "a5_k_feest",
-        "Kom je dit voorjaar eindelijk naar het feest?"
+        "Kom je deze zomer eindelijk naar het feest?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7231,7 +7231,7 @@
        "id": "feest",
        "zin": [
         "a5_k_feest",
-        "Kom je dit voorjaar eindelijk naar het feest?"
+        "Kom je deze zomer eindelijk naar het feest?"
        ],
        "echo": true,
        "naar": "regel",
@@ -7343,7 +7343,7 @@
        "id": "feest",
        "zin": [
         "a5_k_feest",
-        "Kom je dit voorjaar eindelijk naar het feest?"
+        "Kom je deze zomer eindelijk naar het feest?"
        ],
        "echo": true,
        "naar": "regel",
@@ -14933,7 +14933,7 @@
         "a5_ochtend_pot_1",
         "dons",
         "neutraal",
-        "Elk voorjaar een uitnodiging, elk voorjaar een lege stoel. Ik blijf schrijven, kuiken."
+        "Elk voorjaar een uitnodiging, elke zomer een lege stoel. Ik blijf schrijven, kuiken."
        ]
       ],
       [
@@ -15789,7 +15789,7 @@
      "a5_ding_markt_stoeltje_kijk_1",
      "komma",
      "neutraal",
-     "Het stoeltje van S staat klaar, zoals elk voorjaar. Er zat nog nooit iemand op."
+     "Het stoeltje van S staat alvast klaar voor de zomer. Er zat nog nooit iemand op."
     ]
    ]
   },
@@ -21491,7 +21491,7 @@
      "a5_hint_h_muts_kas_3",
      "komma",
      "neutraal",
-     "Knol kent het recept, dus vraag hem hoe je het beste kunt niezen."
+     "Knol kent het recept, dus vraag haar hoe je het beste kunt niezen."
     ]
    ]
   },

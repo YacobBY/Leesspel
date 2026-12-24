@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Herkomst: art/personeel.gd van het rekenspel (Dierenhotel Kwispelsteeg, zelfde eigenaar). Hoeden bouwen hier met een verwisselbare bouwer; speurpet erbij.
 # Hier onder GPL-3.0-or-later, zie LICENSE in de projectwortel.
 extends RefCounted

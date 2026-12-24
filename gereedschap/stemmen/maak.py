@@ -7,7 +7,7 @@ Een poging is schoon als Whisper large-v3 elk woord terug hoort, het geluid niet
 de stem op zijn anker lijkt en het ritme klopt (ritme.py: pauzes, vlotheid). Uit minstens drie schone pogingen wint de natuurlijkste met het beste ritme.
 Het model doet ook het ritme van het ankerfragment na; daarom krijgt het dat zonder lange stiltes, en als dat nodig is iets vlotter of rustiger (`ankertempo`). Pas daarna luistert tinyasr, het oor van het spel, dat
 de zin niet kent. Zijn eerste oordeel (tiny1) is de eerlijke meting; hoort het iets anders, dan mag een andere schone poging het beter doen."""
-import sys, os, json, time, subprocess, numpy as np, soundfile as sf
+import sys, os, re, json, time, subprocess, numpy as np, soundfile as sf
 from stem import *; from ritme import *; import letters as L
 UIT = WERK + "/uit"; MIN, MAX = 3, 12; MIN_LOS, MAX_LOS = 2, 14
 RONDES = 24                                             # zo vaak komt elke letternaam langs voor er gekozen wordt: een lettergreep van een halve tel komt zelden meteen goed
@@ -108,11 +108,14 @@ def maak_letters(S, M, T, anker, E):
         print(f"  letter {l:2} {b['zo']:10} fout {b['fout']} {gehoord}, tinyasr {b['tiny_gehoord']!r}, {b['duur']} s, {b['hoogte']} Hz, mos {b['mos']}; goed gekozen {sum(not q['fout'] for q in k)} van {len(k)}, ook in klank {sum(not q['fout'] and not q['klank'] for q in k)}", flush=True)
         if b["fout"]: json.dump({x: op[l][x] for x in ("id", "bron", "wie", "tekst", "soort", "k")} | dict(geen=True, pogingen=len(k), gehoord=gehoord), open(f"{UIT}/{op[l]['bron']}.json", "w"), ensure_ascii=False)
         else: bewaar(op[l], b | dict(gehoord=gehoord), pogingen=len(k), eerste=None, tiny1=b["tiny"])
+def _stom(t):
+    """De n achteraan zegt niemand, en een dubbele medeklinker klinkt als een: zette, zetten; landde, lande."""
+    return klank(re.sub(r"(?<=[^aeiou\W])en\b", "e", norm(t)))
 def _raak(woorden, gehoord):
     """Per woord van het rijtje het hoeveelste gehoorde woord het is, op volgorde; None = niet gehoord."""
     h = norm(gehoord).split(); uit = []; v = 0
     for w in woorden:
-        j = next((j for j in range(v, len(h)) if any(not verschil(w, " ".join(h[j:j + m])) for m in (1, 2))), None); uit.append(j)
+        j = next((j for j in range(v, len(h)) if any(not verschil(w, " ".join(h[j:j + m])) or _stom(w) == _stom(" ".join(h[j:j + m])) for m in (1, 2))), None); uit.append(j)
         if j is not None: v = j + 1
     return uit
 if __name__ == "__main__":

@@ -88,7 +88,10 @@ func test_kijkrichting() -> void:
 func _standen(id: String) -> Array:
 	var d: Array = Platen.plek(id).get("dingen", [])
 	var van := func(als: Variant) -> Array: return d.filter(func(x: Dictionary) -> bool: return str(x.get("als")) == str(als)).map(func(x: Dictionary) -> String: return x["id"])
-	return [van.call("zon_op"), van.call(["niet", "zon_op"])] if d.any(func(x: Dictionary) -> bool: return x.get("als") is String and x["als"] == "zon_op") else [[]]
+	# wat er alleen voor en wat er alleen na een vlag is, staat er nooit samen: twee standen (de zon in 4, de trein van vier uur in 6)
+	for vlag: String in ["zon_op", "dal_las"]:
+		if d.any(func(x: Dictionary) -> bool: return x.get("als") is String and x["als"] == vlag): return [van.call(vlag), van.call(["niet", vlag])]
+	return [[]]
 
 func _elke_stand() -> Array:
 	var uit := []

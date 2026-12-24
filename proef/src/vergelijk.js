@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Vergelijkt wat de herkenner hoorde met de zin die er stond.
 // Het spel kent de tekst al: het hoeft alleen te volgen hoe ver het kind is.
 

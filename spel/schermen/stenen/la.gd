@@ -94,7 +94,8 @@ func zet_letters(l: Array) -> void:
 	for c: String in l:
 		var s := Steen.new()
 		s.tekst = c
-		s.plaat = _plaat("lettertegel")
+		s.plaat = _plaat("lettertegel_" + c)                  # elke letter is nog van het hout van zijn eigen bord
+		if s.plaat == null: s.plaat = _plaat("lettertegel")
 		letters.append(s)
 	leg()
 

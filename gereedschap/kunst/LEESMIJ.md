@@ -163,6 +163,8 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
      Verandert een plaatje in het verhaal (de haven loopt vol, de raket is weg)? `wissel`: {plek: [[als, functie], ...]}. Een ander plaatje dan de naam van de plek: `plaatje`.
   4. `bak.sh kaarten && gereedschap/spel/kaartblad.py`, en `"beeld/kaart_afl<nr>*"` in het pakket van die aflevering (`spel/pakketten.json`). Elk plaatje is los, zodat een plek ook van de kaart kan verdwijnen.
   Verandert er later een plek of een weg in het script, bak dan opnieuw: `test_kaart.gd` ziet het als je het vergeet.
+- **Meer voor zo'n kaart:** `koren` (rijpe akkers), `ruim` (bomen blijven van de paden af), `lijn` (een draad in het plaatje van een plek, zoals de vliegerlijn van je bed). Is het script er nog niet, dan slaat het bakken dat
+  verhaal over; `KAART_WERELD=<map> BAK_UIT=<map> KUNST_HIER=ja ./bak.sh kaarten` leest `<map>/aflevering<nr>.json` met alleen `{"wereld": {...}}`.
 - **Een plek die maar in een jaargetijde bestaat** (`plekken/heg`, `loc`, `tent`, `markt_tafel`, `boomhut_lijn`, `haven_kade`): `plek.gd` zet dat jaargetijde zelf aan (`if Jaar.nu == "": Jaar.zet(...)`) en `jaargetijden.gd` zegt
   overal `gelijk`. Dan is de plaat zelf al herfst en komt er niets in `jaargetijden/herfst/`. Wel een bladmasker: `erbij.sh masker <plek>`; daarna `bak.sh dek` en `bak.sh leven_grond`.
 - **Staat iemand achter een tafel**, zet dan `"bij": {"gast": [x, z]}` in `gegevens()`: daar gaat het kind staan als het met hem praat (`markt_tafel`). Een ding met draden of takken krijgt met `dingen[-1]["vlak"]`
@@ -241,6 +243,10 @@ aflevering 6 krast in borden van aflevering 2 tot 5: verander je iets in een, dr
 `erbij5.sh bloesem alles` waar bloesem zit. **Aflevering 4** speelt op eigen plekken: `erbij4/` doet alleen nog de sterrenwacht en de wagon, en wat er na dat verhaal blijft (het bord in de haven, het kopje op de markt,
 het lege bed van de draak). In `erbij4/markt.gd` en `ruine.gd` staan verder modellen die `markt_zaal` en `ruine_toneel` gebruiken. **Aflevering 5** net zo: `erbij5/` doet het moeras (de krul onder de muts, de muts op de wilg,
 het blad van Komma) en de wagon (`bedzegel`: je bed met de postzegel, ook in `busbuik`), en wat er op de markt en in de moestuin blijft; `prent/blad`, `prent/stuk` en `prent/heel` in `afl5` zijn de tekening en de steen groot in beeld.
+
+**Aflevering 6** ook: `erbij6/` doet de tunnel, het hol, jouw wagon in de ochtend erna (`bed_twee`: je bed met twee krasjes), wat er op de gewone markt blijft, en op de viersprong en bij de beek de vracht van wie
+daar staat (`_vracht.gd`: een ding `vracht` met zeven beelden, elk met zijn `als`). De vijf letters van zijn naam zitten elk nog in het hout van hun bord: `tas/afl6.gd`, `bordstuk()` en `letterstuk()`; die gebruiken het
+plankje in het hol, de bladzij Letters en de la (`lettertegel_S` .. `lettertegel_r` in `stenen`).
 
 ## Een dier maken
 

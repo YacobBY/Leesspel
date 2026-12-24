@@ -24,7 +24,7 @@ const VERF := [Color("#DCE6B4"), Color("#C6D49C"), Color("#AFC088"), Color("#93A
 const LEVEND := ["damp", "stofjes"]
 
 static func tabel() -> Dictionary:
-	return {"kast": kast, "haak": haak, "planken": planken, "bezem": bezem, "mooiste": mooiste, "tekening": tekening, "kaarsnis": kaarsnis, "kaars": kaars, "blikje": blikje,
+	return {"kast": kast, "haak": haak, "planken": planken, "bezem": bezem, "mooiste": mooiste, "tekening": tekening, "kaarsnis": kaarsnis, "kaars": kaars, "blikje": blikje, "gaatje": gaatje,
 		"putwand": putwand, "gat_dak": gat_dak, "stronktafel": stronktafel, "theepot": theepot, "kopje": kopje, "plankje": plankje, "bed": bed, "zak": zak, "doos": doos,
 		"schep": schep, "kap_los": kap_los, "kap_val": kap_val, "kap_staat": kap_staat, "stofjes": stofjes, "aardrand": aardrand,
 		"niets": func(_p := {}) -> Art.Plaat: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)}
@@ -174,16 +174,37 @@ static func _nis(aan: bool, k: int, pot := false) -> Art.Plaat:
 	else: t.stip([[10, 13], [10, 12]], Palet.AARDE[5])
 	return _plaat(t, -10, -24)
 
-## Een blikje aan een draad, die door het dak naar boven loopt.
+## Een blikje aan een pen in de wand. De draad gaat niet door het dak, maar opzij: door het gaatje in de wand van de put (zie gaatje).
 static func blikje(_p := {}) -> Art.Plaat:
-	var t := Penseel.new(20, 92)
-	for y in 74: t.stip([[10 + roundi(sin(y / 23.0) * 1.2), y]], Palet.PLEISTER[0] if y % 5 else Palet.PLEISTER[3])
-	t.bk(4, 73, 16, 88, Palet.MINT, {"rond": 1.5, "toon": 2})
-	t.bk(4, 77, 16, 83, WIT, {"toon": 1, "lijn": false})
-	t.zet(7, 78, ["b.b.b.", ".bb.bb"], {"b": Palet.BLAUW[3]})
-	t.ov(10, 88, 5.6, 2.2, Palet.AARDE, {"toon": 5, "glad": true})
-	t.stip([[14, 75], [14, 76]], WIT[0])
-	return _plaat(t, -10, -90)
+	var t := Penseel.new(20, 34)
+	t.st([[10, 6], [10, 17]], 1.8, DRAAD, {"toon": 1, "lijn": false})
+	t.bk(4, 15, 16, 30, Palet.MINT, {"rond": 1.5, "toon": 2})
+	t.bk(4, 19, 16, 25, WIT, {"toon": 1, "lijn": false})
+	t.zet(7, 20, ["b.b.b.", ".bb.bb"], {"b": Palet.BLAUW[3]})
+	t.ov(10, 30, 5.6, 2.2, Palet.AARDE, {"toon": 5, "glad": true})
+	t.stip([[14, 17], [14, 18]], WIT[0])
+	t.ov(10, 5, 2.8, 2.8, Palet.HOUT, {"toon": 2, "bol": true})
+	return _plaat(t, -10, -32)
+
+## Het ronde gaatje in de natte wand van de put, met verse aarde aan de rand, en de grijze draad van het blikje die erin verdwijnt: hetzelfde gaatje en dezelfde draad als onder in de
+## put (plekken/putbodem), maar dan van deze kant. Voetpunt = het midden van het gaatje; `pen` = waar het blikje hangt, van daaruit gerekend.
+const GAATJE := Vector2i(251, 139)
+const DRAAD := [Color("#F2F0F4"), Color("#D6D3DE"), Color("#B9B6C4"), Color("#6F6E82")]
+static func gaatje(p := {}) -> Art.Plaat:
+	var pen: Array = p.get("pen", [-37, -58])
+	var t := Penseel.new(64, 96)
+	var m := Vector2(44, 70)
+	for q in [[-9, 6, 3.2], [-6, 9, 3.4], [-1, 10.5, 3.0], [5, 9.4, 3.2], [9.5, 5, 2.8], [10.6, -1, 2.6], [8.6, -6.6, 2.8], [3, -9.6, 2.8], [-3, -9.8, 2.6], [-8.6, -6, 2.8], [-10.8, 0, 2.6]]:
+		t.ov(m.x + q[0], m.y + q[1] * 0.96, q[2], q[2] * 0.86, Palet.AARDE, {"toon": 1 + int(absf(q[0] * 3.0 + q[1])) % 3, "bol": true})
+	t.ov(m.x, m.y, 9.4, 9.0, [Color("#664A5B"), Color("#4A3F5B"), Color("#363353"), Color("#2B2A46")], {"toon": 2, "glad": true})
+	t.ov(m.x + 2.0, m.y - 0.6, 6.0, 5.6, [Color("#2B2A46")], {"lijn": false, "glad": true})
+	for q in [[-5, 14, 1.6], [-7.4, 18.4, 1.3], [-3, 19.6, 1.0]]: t.ov(m.x + q[0], m.y + q[1], q[2], q[2] * 0.8, Palet.AARDE, {"toon": 2})
+	# de draad: van de pen, met een boog naar beneden, over de rand het donker in
+	var baan := [[m.x + pen[0] + 2, m.y + pen[1] - 1], [m.x + pen[0] + 9, m.y + pen[1] + 3], [m.x - 18, m.y - 36], [m.x - 13, m.y - 18], [m.x - 6, m.y - 7], [m.x + 2, m.y + 1]]
+	t.slinger(baan.map(func(q): return [q[0], q[1] + 1.4]), 1.6, [DRAAD[3]], {"lijn": false})
+	t.slinger(baan, 2.0, [DRAAD[0]], {"lijn": false})
+	t.verf(Rect2i(0, 0, 64, 96), func(x: int, y: int, k: Color): return DRAAD[2] if k == DRAAD[0] and (x + y * 2) % 7 < 2 else k)
+	return _plaat(t, -int(m.x), -int(m.y))
 
 const KB := 78
 const KH := 78
@@ -479,21 +500,17 @@ static func kopje(p := {}) -> Art.Plaat:
 		"..xxxxxx....", ".wAAAAAAw...", "wwxxxxxxwwx.", "wwwwwwwwxx.x", "ppwppwppxx.x", "wwwwwwwxxxx.", ".wwwwwxx....", "..xxxxx....."],
 		{"w": WIT[0], "x": WIT[2], "p": Palet.ROZE[2], "A": Palet.HERFST[3]} if roos else {"w": Color("#D48E66"), "x": Color("#9C5D49"), "p": Color("#E8A87C"), "A": Palet.HERFST[4]}, -5, -7)
 
-## Een klein plankje met een opstaand randje, en daarop vijf losse stenen met elk een letter, door elkaar (die uit zijn naam). leeg: het plankje alleen.
+## Een klein plankje met een opstaand randje, en daarop de vijf losse letters, door elkaar (die uit zijn naam). Elk is nog van het bord waar hij vanaf kwam: zie tas/afl6.gd, letterstuk().
+## leeg: het plankje alleen.
 static func plankje(p := {}) -> Art.Plaat:
-	const LETTER := {"S": ["kkk", "k..", "kkk", "..k", "kkk"], "t": [".k.", "kkk", ".k.", ".k.", ".kk"], "o": ["...", "kkk", "k.k", "k.k", "kkk"], "e": ["kkk", "k.k", "kkk", "k..", "kkk"], "r": ["...", "kkk", "k..", "k..", "k.."]}
-	var t := Penseel.new(62, 32)
-	for x in [8, 48]: t.bk(x, 20, x + 5, 28, Palet.HOUT, {"toon": 4})
-	t.vh([[5, 12], [59, 12], [56, 20], [2, 20]], Palet.HOUT, {"toon": 1})
-	t.bk(2, 19.5, 56, 23, Palet.HOUT, {"toon": 3})
-	for i in 5: t.st([[9 + i * 10.6, 13], [7 + i * 10.6, 19]], 1, Palet.HOUT, {"toon": 3, "lijn": false, "glad": true})
+	var t := Penseel.new(66, 38)
+	for x in [8, 52]: t.bk(x, 26, x + 5, 34, Palet.HOUT, {"toon": 4})
+	t.vh([[5, 18], [65, 18], [62, 26], [2, 26]], Palet.HOUT, {"toon": 1})
+	t.bk(2, 25.5, 62, 29, Palet.HOUT, {"toon": 3})
+	for i in 5: t.st([[9 + i * 12, 19], [7 + i * 12, 25]], 1, Palet.HOUT, {"toon": 3, "lijn": false, "glad": true})
 	if not p.get("leeg", false):
-		for i in 5:
-			var x: float = 9 + i * 10.8
-			var y: float = 10.0 + [0, 1, 0, -1, 0][i]
-			t.ov(x, y, 5, 5.6, KEI, {"toon": 1, "bol": true})
-			t.zet(int(x) - 1, int(y) - 3, LETTER[["o", "S", "r", "t", "e"][i]], {"k": Palet.GROT[5]})
-	var pl := _plaat(t, -31, -26)
+		for i in 5: t.plak(load("res://tas/afl6.gd").letterstuk(["o", "S", "r", "t", "e"][i]), 3 + i * 12, 6 + [0, 1, 0, 1, 0][i])
+	var pl := _plaat(t, -33, -32)
 	var sch := Image.create_empty(58, 9, false, Image.FORMAT_RGBA8)
 	for y in 9: for x in 58: if absf(x - 28 + (y - 4) * 1.4) < 25: sch.set_pixel(x, y, Color(0.07, 0.07, 0.47, 0.20))
 	return samen([[Art.Plaat.new(sch, -34, -4), 0, 0], [pl, 0, 0]])
@@ -672,6 +689,9 @@ static func doos(p := {}) -> Array:
 
 # ------------------------------------------------------------------ de kap
 
+const Kap := preload("res://kern/mol_kap.gd")
+const LIGT := 1.9                     ## op zijn kant: op zijn rand en zijn top
+
 ## Een grote stoffen lampenkap met plooien en franje: onderaan straal r0, boven r1, h hoog, vanaf y0.
 static func _kap(v: Array, y0: int, h: int, r0: float, r1: float, licht := false) -> void:
 	for y in h:
@@ -700,52 +720,29 @@ static func kap_staat(p := {}) -> Array:
 	Helm.vox(v, 0, 20 + k, 0, 5.0)
 	return v
 
-## De schaduw van de kap zit in zijn eigen plaatje: zolang de mol hem op heeft ligt er niets op de vloer. (px, py) vanaf het voetpunt.
-static func _met_schaduw(v: Array, px: float, py: float, r: Vector2) -> Art.Plaat:
+## De kap zonder Stoer is die van zijn kop, op dezelfde maat (kern/mol_kap.gd). De schaduw zit in zijn eigen plaatje: zolang de mol hem op heeft ligt er niets op de vloer.
+## (px, py): waar hij hangt vanaf het voetpunt, r: de schaduw recht onder hem.
+static func _kap_leeg(hoek: float, op: float, px := 0, py := 0, r := Vector2(16, 8), helm := false) -> Array:
 	var img := Image.create_empty(int(r.x) * 2 + 2, int(r.y) * 2 + 2, false, Image.FORMAT_RGBA8)
 	for y in img.get_height(): for x in img.get_width(): if ((Vector2(x + 0.5, y + 0.5) - r - Vector2.ONE) / r).length() < 1.0: img.set_pixel(x, y, Color(0.07, 0.07, 0.27, 0.24))
-	return samen([[Art.Plaat.new(img, -int(r.x) - 1, -int(r.y) - 1), roundi(px), roundi(py)], [Art.bak(v), 0, 0]])
+	return [[Art.Plaat.new(img, -int(r.x) - 1, -int(r.y) - 1), px, py], [Kap.plaat_los(hoek, op, helm), px, py]]
 
-## De kap valt van zijn kop: hij wipt op, kantelt, glijdt van hem af en stuitert een keer. Het voetpunt is dat van `kap_los`, waar hij blijft liggen; de mol staat dan 45 px links en 28 px hoger (staplek `naast`).
+## De kap valt van zijn kop: hij wipt op, kantelt, glijdt van hem af en stuitert een keer. Het voetpunt is dat van `kap_los`, waar hij blijft liggen; de mol staat dan 34 px links en 31 px hoger (staplek `naast`), en kijkt naar rechts.
 static func kap_val(p := {}) -> Art.Plaat:
-	const BAAN := [[-22, 3, -5, 0.0], [-22, 13, -5, 0.15], [-18, 18, -5, 0.5], [-11, 12, -5, 0.95], [-3, 0, -5, 1.4], [0, 5, -5, 0.75]]
+	const BAAN := [[-35, -31, 3.6, 0.0], [-34, -31, 14.0, 0.12], [-29, -26, 18.0, 0.5], [-18, -16, 12.0, 1.0], [-6, -5, 0.0, 1.5], [0, 0, 5.0, 1.75]]
 	var b: Array = BAAN[int(p.get("beeld", 0))]
-	var w: Array = []
-	_kap(w, 0, 17, 9.4, 4.8)
-	var v := _gekanteld(w, b[3], Vector3i(b[0], b[1], b[2]))
-	return _met_schaduw(v, (b[0] - b[2] - 5) * 2.0 - 3.0, b[0] + b[2] + 6.0, Vector2(17, 7) * (1.0 - b[1] * 0.02))
+	return samen(_kap_leeg(b[3], b[2], b[0], b[1], Vector2(16, 8) * (1.0 - b[2] * 0.02), int(p.get("beeld", 0)) == 0))
 
-static func _gekanteld(w: Array, hoek: float, op: Vector3i) -> Array:
-	var gezien := {}
-	var laag := 999
-	for q in w:
-		for h: float in [0.0, 0.5]:
-			var d := Vector2(q["z"] + h, q["y"]).rotated(-hoek)
-			var s := Vector3i(q["x"], roundi(d.y), roundi(d.x))
-			if gezien.has(s): continue
-			gezien[s] = q["k"]
-			laag = mini(laag, s.y)
-	var v: Array = []
-	for s: Vector3i in gezien: v.append({"x": s.x + op.x, "y": s.y - laag + op.y, "z": s.z + op.z, "k": gezien[s]})
-	return v
-
-## De kap op de vloer. 0 ligt scheef, 1 en 2 hij wipt op, 3 en 4 Komma zit eronder: twee pootjes en een staart.
+## De kap op de vloer. 0 ligt op zijn kant, 1 en 2 hij wipt op, 3 en 4 Komma zit eronder: twee pootjes en een staart.
 static func kap_los(p := {}) -> Art.Plaat:
-	return _met_schaduw(_kap_ligt(p), 0.0, 2.0, Vector2(21, 9))
-
-static func _kap_ligt(p := {}) -> Array:
-	var v: Array = []
 	var k := int(p.get("beeld", 0))
-	if k >= 3:
-		for z in [-2, 2]: Vorm.ell(v, 6.0, 0.4, z, 2.2, 0.8, 1.5, Palet.ROZE[2], {"e": 2.4, "ymin": 0})
-		Vorm.tak(v, Vector3(-4, 0, 6), Vector3(-9, 0, 9), 0.4, Palet.ROZE[2])
-		Vorm.tak(v, Vector3(-9, 0, 9), Vector3(-10, 2 + (k - 3) * 2, 12), 0.4, Palet.ROZE[2])
-		_kap(v, 1 + (k - 3), 15, 9.0, 4.6)
-		return v
-	var w: Array = []
-	_kap(w, 0, 17, 9.4, 4.8)
-	if k == 2: return w.map(func(q): return {"x": q["x"], "y": q["y"] + 3, "z": q["z"], "k": q["k"]})
-	return _gekanteld(w, 1.12 if k == 0 else 0.6, Vector3i(0, 0, -5))                       # op zijn rand
+	if k < 3: return samen(_kap_leeg([LIGT, 0.9, 0.0][k], [0.0, 1.0, 3.0][k]))
+	var v: Array = []
+	for z in [-2, 2]: Vorm.ell(v, 6.0, 0.4, z, 2.2, 0.8, 1.5, Palet.ROZE[2], {"e": 2.4, "ymin": 0})
+	Vorm.tak(v, Vector3(-4, 0, 6), Vector3(-8, 0, 8), 0.2, Palet.ROZE[2])
+	Vorm.tak(v, Vector3(-8, 0, 8), Vector3(-9, 2 + (k - 3) * 2, 10), 0.2, Palet.ROZE[2])
+	var q := _kap_leeg(0.0, 1.6 + (k - 3) * 1.4)
+	return samen([q[0], [Art.bak(v), 0, 0], q[1]])
 
 ## Stofjes in de straal, 4 beeldjes. Voetpunt = het gat in het dak.
 static func stofjes(p := {}) -> Art.Plaat:

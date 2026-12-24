@@ -85,7 +85,7 @@ func bouw() -> void:
 	ding("luik", "dasluik", 112, 90, 5, {"als": "luik", "lus": false})
 	zet("pijpje", 129, 83)
 	ding("rook", "rook", 129, 83, 6, {"y": 18, "ms": 300, "blok": false, "schaduw": false, "d": 1})
-	zet("houweel", 69, 132)
+	zet("houweel", 74, 143)                                    # in de hoek vooraan: in aflevering 6 komt er links een deur in de aarde, daar mag niets voor staan
 	ding("potten", "potten3", 14, 74, 6, {"als": "potten", "ms": 380, "blok": [8, 60, 24, 92]})
 	for k in range(6, 12): beeldje("potten#%d" % k, "potten3", {"beeld": k})
 	var wo := voxel(214, 3)

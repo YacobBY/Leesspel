@@ -52,6 +52,7 @@ func bouw() -> void:
 	_lucht.draw.connect(_teken_lucht)
 	_lucht.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_lucht)
+	toneel.stof = str(invoer.get("perron", ""))
 	add_child(toneel)
 	toneel.zet_orkest(nr)
 	toneel.bord_schuift.connect(_schik_bord)
@@ -156,8 +157,8 @@ func _teken_bank() -> void:
 	var haken := _haken()
 	for i in 2:
 		if not [ligt["deel"] == "", ligt["uur"] == 0][i]: continue
-		_bank.draw_rect(haken[i].grow(-1.0), Color("9dd5bf"))
-		_bank.draw_rect(haken[i].grow(-1.0 - PixelVak.PX * 2), Color("4b7f77"))
+		_bank.draw_rect(haken[i].grow(-1.0), Color("9dd5bf") if toneel.stof == "" else Color("beaadf"))
+		_bank.draw_rect(haken[i].grow(-1.0 - PixelVak.PX * 2), Color("4b7f77") if toneel.stof == "" else Color("e9e0f4"))
 
 # ------------------------------------------------------------------ het verloop
 
@@ -167,7 +168,7 @@ func speel() -> void:
 	toneel.stap.connect(_wie_praat)
 	var verder := not oud.is_empty()
 	if not verder:
-		if nr < lijst.size(): toneel.klok.tijd = _klok_van(lijst[nr]) - 100.0
+		if nr < lijst.size(): toneel.klok.tijd = _klok_van(lijst[nr]) - (0.0 if toneel.stof == "tijd" and nr == 0 else 100.0)      # in aflevering 6 is het echt tien uur, net als op de stationsklok
 		var begin: Array = invoer.get("weer", Regels.WEER) if int(invoer.get("keer", 0)) > 0 else invoer.get("begin", Regels.BEGIN)
 		if not begin.is_empty(): await strook.zeg(begin)
 		verder = begin.is_empty()

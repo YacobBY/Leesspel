@@ -1,0 +1,62 @@
+{
+ "id":"viersprong",
+ "naam":"De viersprong",
+ "gebied":"heuvels",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"wind",
+ "vloer":[[34,100],[44,90],[44,76],[46,64],[54,56],[64,44],[72,38],[77,27],[83,17],[93,27],[90,36],[97,47],[112,60],[120,74],[122,86],[119,99],[134,118],[120,132],[105,119],[94,126],[82,120],[66,112],[55,105],[45,111]],
+ "staan":{"speler":[86,94,0],"maatje":[106,90,3],"gast":[104,64,3],"hoop":[91,121,3],"tast":[46,94,0],"gast2":[47,65,0]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt_wit","vlak":[110,322,58,38],"loop":[125,123],"richting":"voor"},
+  {"id":"molen","naar":"molen_feest","vlak":[0,220,36,44],"loop":[44,102],"richting":"links"},
+  {"id":"beek","naar":"beek","vlak":[234,188,36,44],"loop":[86,28],"richting":"rechts"}
+ ],
+ "blok":[[58,54,65,61]],
+ "dingen":[
+  {"id":"molen_ver","plaat":"molen#0","x":-10.0,"z":46.0,"y":0,"d":0,"ver":true,"beeld":["molen#0","molen#1","molen#2"],"ms":520,"lus":true},
+  {"id":"golf_l","plaat":"golf_l#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["golf_l#0","golf_l#1","golf_l#2","golf_l#3"],"ms":420,"lus":true},
+  {"id":"golf_r","plaat":"golf_r#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["golf_r#0","golf_r#1","golf_r#2","golf_r#3"],"ms":420,"lus":true},
+  {"id":"golf_v","plaat":"golf_v#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["golf_v#0","golf_v#1","golf_v#2","golf_v#3"],"ms":420,"lus":true},
+  {"id":"palen_a","plaat":"palen_a#0","x":39.0,"z":37.0,"y":0,"d":0,"ver":false,"beeld":["palen_a#0"],"ms":120,"lus":false},
+  {"id":"zeeweg","plaat":"zeeweg#0","x":52.0,"z":28.0,"y":0,"d":0,"ver":false,"beeld":["zeeweg#0"],"ms":120,"lus":false},
+  {"id":"palen_l","plaat":"palen_l#0","x":37.0,"z":65.0,"y":0,"d":0,"ver":false,"beeld":["palen_l#0"],"ms":120,"lus":false},
+  {"id":"palen_r","plaat":"palen_r#0","x":67.0,"z":21.0,"y":0,"d":0,"ver":false,"beeld":["palen_r#0"],"ms":120,"lus":false},
+  {"id":"paal","plaat":"paal#0","x":61.0,"z":57.0,"y":0,"d":0,"ver":false,"beeld":["paal#0"],"ms":120,"lus":false,"loop":[69,81]},
+  {"id":"woorden_paal","plaat":"woorden_paal#0","x":61.0,"z":57.0,"y":0,"d":0.5,"ver":false,"beeld":["woorden_paal#0"],"ms":120,"lus":false,"als":"woorden_thuis"},
+  {"id":"woorden_l","plaat":"woorden_l#0","x":37.0,"z":65.0,"y":0,"d":0.5,"ver":false,"beeld":["woorden_l#0"],"ms":120,"lus":false,"als":"woorden_thuis"},
+  {"id":"woorden_r","plaat":"woorden_r#0","x":67.0,"z":21.0,"y":0,"d":0.5,"ver":false,"beeld":["woorden_r#0"],"ms":120,"lus":false,"als":"woorden_thuis"},
+  {"id":"woorden_a","plaat":"woorden_a#0","x":39.0,"z":37.0,"y":0,"d":0.5,"ver":false,"beeld":["woorden_a#0"],"ms":120,"lus":false,"als":"woorden_thuis"},
+  {"id":"woorden_zee","plaat":"woorden_zee#0","x":52.0,"z":28.0,"y":0,"d":0.5,"ver":false,"beeld":["woorden_zee#0"],"ms":120,"lus":false,"als":"woorden_thuis"},
+  {"id":"woorden_plat","plaat":"woorden_plat#0","x":106.0,"z":134.0,"y":0,"d":0.5,"ver":false,"beeld":["woorden_plat#0"],"ms":120,"lus":false,"als":"woorden_thuis"},
+  {"id":"kraai","plaat":"kraai#0","x":61,"z":57,"y":60,"d":1,"ver":false,"beeld":["kraai#0","kraai#0","kraai#0","kraai#1","kraai#0","kraai#0","kraai#2","kraai#2","kraai#1"],"ms":620,"lus":true},
+  {"id":"koren","plaat":"koren#0","x":68.0,"z":126.0,"y":0,"d":0,"ver":false,"beeld":["koren#0","koren#1","koren#2","koren#3"],"ms":460,"lus":true},
+  {"id":"hoopje","plaat":"hoopje#0","x":85.0,"z":131.0,"y":0,"d":0,"ver":false,"beeld":["hoopje#0"],"ms":120,"lus":false},
+  {"id":"pijl_op","plaat":"pijl_op#0","x":35.0,"z":68.0,"y":53,"d":0,"ver":false,"beeld":["pijl_op#0"],"ms":120,"lus":false},
+  {"id":"pijl_plat","plaat":"pijl_plat#0","x":106.0,"z":134.0,"y":0,"d":0,"ver":false,"beeld":["pijl_plat#0"],"ms":120,"lus":false},
+  {"id":"spoorstenen","plaat":"spoorstenen#0","x":65.0,"z":42.0,"y":0,"d":-4,"ver":false,"beeld":["spoorstenen#0"],"ms":120,"lus":false},
+  {"id":"kiezels","plaat":"kiezels#0","x":76.0,"z":55.0,"y":0,"d":-14,"ver":false,"beeld":["kiezels#0"],"ms":120,"lus":false,"als":["niet","woorden_thuis"]},
+  {"id":"mijlpaal","plaat":"mijlpaal#0","x":138.0,"z":86.0,"y":0,"d":0,"ver":false,"beeld":["mijlpaal#0"],"ms":120,"lus":false},
+  {"id":"deegje","plaat":"deegje_weg#0","x":138.0,"z":86.0,"y":5,"d":4,"ver":false,"beeld":["deegje_weg#0"],"ms":120,"lus":false},
+  {"id":"bord","plaat":"bord#0","x":133.0,"z":103.0,"y":0,"d":0,"ver":false,"beeld":["bord#0"],"ms":120,"lus":false},
+  {"id":"vlinder","plaat":"vlinder#0","x":111.0,"z":55.0,"y":22,"d":30,"ver":false,"beeld":["vlinder#0","vlinder#1"],"ms":190,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"paal","ding":"paal","geluid":"kraak","zin":"Ik wijs overal heen. Dan klopt er altijd één.","doet":[{"beeld":"pijlen_draai#0","ms":170},{"beeld":"pijlen_draai#1","ms":170},{"beeld":"pijlen_draai#2","ms":170},{"beeld":"pijlen_draai#3","ms":170},{"beeld":"pijlen_om","ms":100}],"derde_zin":"Draai mij nog eens. Ik word er vrolijk van.","derde":[{"beeld":"pijlen_draai#0","ms":170},{"beeld":"pijlen_draai#1","ms":170},{"beeld":"pijlen_draai#2","ms":170},{"beeld":"pijlen_draai#3","ms":170},{"beeld":"pijlen_draai#0","ms":170},{"beeld":"pijlen_draai#1","ms":170},{"beeld":"pijlen_draai#2","ms":170},{"beeld":"pijlen_draai#3","ms":170},{"beeld":"pijlen_draai#0","ms":170},{"beeld":"pijlen_draai#1","ms":170},{"beeld":"pijlen_draai#2","ms":170},{"beeld":"pijlen_draai#3","ms":170},{"beeld":"pijlen_om","ms":100},{"schud":2}]},
+  {"id":"kraai","ding":"kraai","geluid":"vleugels","zin":"Kra! Waar is het feest? Ik vlieg maar rond.","doet":[{"beeld":"kraai#3","ms":400},{"beeld":"kraai#2","ms":600},{"beeld":"kraai#0","ms":500},{"beeld":"kraai#2","ms":600},{"beeld":"kraai#3","ms":500},{"beeld":"kraai#0","ms":100}],"derde_zin":"Kra! Ik neem een pijl mee. Voor mijn nest.","derde":[{"beeld":"kraai#3","ms":500},{"beeld":"kraai#4","ms":260},{"beeld":"kraai#5","ms":260},{"beeld":"kraai#6","ms":260},{"beeld":"kraai#7","ms":260},{"beeld":"kraai#8","ms":1500},{"beeld":"kraai#4","ms":220},{"beeld":"kraai#0","ms":100}]},
+  {"id":"pijl_op","ding":"pijl_op","geluid":"piep","zin":"Ik wijs omhoog. Daar hangt een bed.","doet":[{"beeld":"pijl_op#1","ms":300},{"beeld":"pijl_op#0","ms":200},{"beeld":"pijl_op#1","ms":300},{"beeld":"pijl_op#2","ms":2600},{"beeld":"pijl_op#0","ms":100}],"derde_zin":"Zie je wel? Ik had gelijk. Dag bed!","derde":[{"beeld":"pijl_op#1","ms":250},{"beeld":"pijl_op#3","ms":420},{"beeld":"pijl_op#4","ms":420},{"beeld":"pijl_op#5","ms":420},{"beeld":"pijl_op#6","ms":420},{"beeld":"pijl_op#7","ms":420},{"beeld":"pijl_op#0","ms":100}]},
+  {"id":"pijl_plat","ding":"pijl_plat","geluid":"kraak","zin":"Ik lig. Dus ik wijs naar een mier.","doet":[{"schud":1},{"beeld":"pijl_plat#1","ms":900},{"beeld":"pijl_plat#0","ms":100}],"derde_zin":"Dank je. Ik zocht de weg naar huis.","derde":[{"beeld":"pijl_plat#1","ms":340},{"beeld":"pijl_plat#2","ms":340},{"beeld":"pijl_plat#3","ms":340},{"beeld":"pijl_plat#4","ms":340},{"beeld":"pijl_plat#5","ms":340},{"beeld":"pijl_plat#6","ms":260},{"beeld":"pijl_plat#5","ms":260},{"beeld":"pijl_plat#6","ms":260},{"beeld":"pijl_plat#5","ms":500},{"beeld":"pijl_plat#0","ms":100}]},
+  {"id":"koren","ding":"koren","geluid":"ritsel","zin":"Sst! Wij zijn koren. Wij wuiven naar iedereen.","doet":[{"beeld":"koren#1","ms":160},{"beeld":"koren#2","ms":220},{"beeld":"koren#1","ms":160},{"beeld":"koren#0","ms":160},{"beeld":"koren#1","ms":160},{"beeld":"koren#2","ms":220},{"beeld":"koren#1","ms":160},{"beeld":"koren#0","ms":100}],"derde_zin":"Mmm. Mijn wangen zitten vol. Zeg jij maar dag.","derde":[{"beeld":"koren#4","ms":400},{"beeld":"koren#5","ms":700},{"beeld":"koren#6","ms":220},{"beeld":"koren#5","ms":220},{"beeld":"koren#6","ms":220},{"beeld":"koren#5","ms":220},{"beeld":"koren#6","ms":220},{"beeld":"koren#5","ms":600},{"beeld":"koren#7","ms":600},{"beeld":"koren#5","ms":300},{"beeld":"koren#4","ms":260},{"beeld":"koren#0","ms":100}]},
+  {"id":"mijlpaal","ding":"mijlpaal","geluid":"klop","zin":"Hier stond hoe ver het is. Nu is alles dichtbij.","doet":[{"hop":2},{"wacht":300},{"hop":2}],"derde_zin":"Ver? Ik spring het in één keer. Dag!","derde":[{"beeld":"mijlpaal#1","ms":1100},{"beeld":"mijlpaal#2","ms":300},{"beeld":"mijlpaal#3","ms":240},{"beeld":"mijlpaal#4","ms":240},{"beeld":"mijlpaal#0","ms":500}]}
+ ],
+ "verstop":[
+  {"id":"achter_de_paal","x":60,"z":48,"y":0,"achter":""},
+  {"id":"bij_het_hoopje","x":85,"z":141,"y":0,"achter":""},
+  {"id":"in_het_koren","x":62,"z":110,"y":0,"achter":""},
+  {"id":"bij_de_mijlpaal","x":130,"z":70,"y":0,"achter":""},
+  {"id":"onder_de_pijl","x":109,"z":125,"y":0,"achter":""},
+  {"id":"bij_het_touw","x":64,"z":28,"y":0,"achter":""}
+ ],
+ "avond":{"tint":[0.9,0.79,0.86],"lichtjes":[[25,94,60]]}
+}

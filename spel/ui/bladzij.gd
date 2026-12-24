@@ -187,7 +187,7 @@ static func pad(afl_: String, nr := 1, klad := false) -> String:
 
 ## Een foto van het toneel zoals het er nu staat, zonder knoppen en bladen, of null als dit toestel het niet kan. Een tweede, kleine camera kijkt
 ## naar dezelfde wereld: op het scherm is er niets van te zien.
-## `wat` = plek/ding: dat staat er helemaal op, ook als het hoog is. `wat` = "lucht": Komma kijkt omhoog. Het sterrenbeeld staat erop, en wat er aan de lucht hangt; jullie staan er onderin voor.
+## `wat` = "samen": jij en het maatje samen in het midden. `wat` = plek/ding: dat staat er helemaal op, ook als het hoog is. `wat` = "lucht": Komma kijkt omhoog. Het sterrenbeeld staat erop, en wat er aan de lucht hangt; jullie staan er onderin voor.
 static func neem(wereld: Scherm, wat := "") -> Image:
 	if wereld == null: return null
 	var lucht := wat == "lucht"
@@ -200,6 +200,10 @@ static func neem(wereld: Scherm, wat := "") -> Image:
 		var links := clampf(beeld[0] + Sterrenbeeld.MAAT.x * 0.5 - FOTO.x * 0.62, 0.0, maxf(0.0, wereld.get("plek")["maat"][0] - FOTO.x))
 		midden = Vector2(links + FOTO.x * 0.5, 0.0)
 		voor = [["speler", Vector2(links + 46.0, FOTO.y - 7.0), 1], ["maatje", Vector2(links + 104.0, FOTO.y - 9.0), 1]]      # op hun rug gezien, met hun neus naar de sterren
+	elif wat == "samen" and held != null:                 # jullie twee midden op de foto, met wie er tussen jullie in zit (het slotfeest): op een telefoon gaat er links en rechts een reep af
+		var maat2: Node2D = wereld.call("dier", "maatje")
+		if maat2 != null: voor = [["maatje", maat2.position, -1, maat2.z_index]]      # hij blijft waar hij is, maar kijkt je aan
+		if maat2 != null: midden = Vector2((held.position.x + maat2.position.x) * 0.5, maxf(held.position.y, maat2.position.y) - 21.0)      # iets hoger dan je voeten: anders vallen de hoeden van wie achter jullie staat eraf
 	elif wat != "" and held != null:
 		var ids := wat.get_slice("/", 1).split("+")        # "moeras/boem+piep_zit": alles daartussen moet erop, met wat erboven staat
 		var r: Rect2 = wereld.call("_vlak_ding", ids[0])

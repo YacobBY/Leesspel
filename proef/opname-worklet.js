@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Geeft het geluid van de microfoon door aan de pagina, in stukjes van een tiende seconde.
 class Opname extends AudioWorkletProcessor {
   constructor() {

@@ -425,9 +425,6 @@ func aan() -> void:
 	Geluid.speel("lijn_aan")
 	_draden[-1].duw(0.9, 60.0)
 
-func bobbel_weg() -> void:
-	_bobbel.hide()
-
 # ------------------------------------------------------------------ kleine effecten
 
 func wacht(s: float) -> void:

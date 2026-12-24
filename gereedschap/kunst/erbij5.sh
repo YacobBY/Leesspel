@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Bakt wat er in aflevering 5 bij bestaande plekken komt (het moeras en jouw wagon; op de markt en de moestuin alleen wat blijft: het verhaal speelt verder op eigen plekken) (erbij5/<plek>.gd) naar spel/beeld/{afl5,dal5*}.png + .json en erbij5/erbij5.json. Uitleg staat boven in erbij5/_bouw.gd.
 #   erbij5.sh <plek ...|alles>       bakt, maakt de vellen, keurt, en maakt tmp/keur/aflevering5/<plek>.png
 #   erbij5.sh vel <plek> [stand]     alleen het kijkvel
@@ -9,7 +10,7 @@ set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"
 KUNST="$HIER"
 KLAD="$WORTEL/tmp/kunst/erbij5"; VEL="$WORTEL/tmp/keur/aflevering5"; mkdir -p "$KLAD/los" "$KLAD/uit" "$VEL"
-[ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,8p' "$0"; exit 2; }
 export HIER WORTEL KUNST KLAD VEL
 draai() {   # draai <script> <argumenten ...>
 	local w s=0; w="$(mktemp -d "$KLAD/werk-XXXXXX")"

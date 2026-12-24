@@ -17,6 +17,7 @@ const TINUS_MS := {"praat": 170, "schud": 180, "veer": 240}
 signal stap()                             ## een beeld verder, voor wie meebeweegt
 signal bord_schuift()
 
+var stof := ""                            ## "tijd" = het perron zoals het in aflevering 6 is: paars dak, een wit bord en rijp koren (invoer `perron`)
 var klok := Klok.new()
 var roep_klok := Klok.new()               ## die voorop de trein: de tijd die het kind riep
 var trein := Node2D.new()
@@ -58,13 +59,17 @@ var _was := 0.0
 var _voorop := false
 var _bordje_wip := 0.0
 var _dans := {}                           ## nummer in het orkest -> tot wanneer hij speelt
+var _ijzer := Color("4b5f62")             ## de kettingen waar het bord aan hangt
 var _vak := PixelVak.maak(Color("5e8f83"), Color("4b5f62"), Vector2.ZERO, 3)
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var achter := Sprite2D.new()
 	achter.centered = false
-	achter.texture = load("res://beeld/treinen_perron.png")
+	achter.texture = load("res://beeld/treinen_%s.png" % (stof if stof != "" and ResourceLoader.exists("res://beeld/treinen_%s.png" % stof) else "perron"))
+	if stof == "tijd":
+		_vak = PixelVak.maak(Color("fbf6ec"), Color("66588c"), Vector2.ZERO, 3)
+		_ijzer = Color("66588c")
 	_wagon = beeldje("wagon/muziek", Vector2(-104, 0))
 	_deur = beeldje("deur", Vector2(-52, -15))
 	_rem = beeldje("rem/kijkt", Vector2(23, -23))
@@ -298,8 +303,8 @@ func _teken_draad() -> void:
 
 func _teken_bord() -> void:
 	for x: float in [bord.position.x + 12.0, bord.end.x - 14.0]:
-		for y in range(104, int(bord.position.y), 4): _bord.draw_rect(Rect2(x, y, 2, 3), Color("4b5f62"))
-	for y in range(104, int(midden) - klok.r + 2, 4): _bord.draw_rect(Rect2(134, y, 2, 3), Color("4b5f62"))
+		for y in range(104, int(bord.position.y), 4): _bord.draw_rect(Rect2(x, y, 2, 3), _ijzer)
+	for y in range(104, int(midden) - klok.r + 2, 4): _bord.draw_rect(Rect2(134, y, 2, 3), _ijzer)
 	_bord.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / PixelVak.PX)
 	_bord.draw_style_box(_vak, Rect2(bord.position * PixelVak.PX, bord.size * PixelVak.PX))
 	_bord.draw_set_transform(Vector2.ZERO)
@@ -315,7 +320,7 @@ func _papiertje(tekst: String, p: Vector2, wip_ := 0.0) -> void:
 	var hoog := regels.size() * maat * 1.3 + 7.0
 	p.y += roundf(sin(wip_ * 14.0) * 4.0 * wip_)
 	var r := Rect2((p - Vector2(breed, hoog) * 0.5).round(), Vector2(breed, hoog).round())
-	if regels.size() > 1: for y in range(104, int(r.position.y), 4): _bord.draw_rect(Rect2(roundf(p.x), y, 1, 3), Color("4b5f62"))
+	if regels.size() > 1: for y in range(104, int(r.position.y), 4): _bord.draw_rect(Rect2(roundf(p.x), y, 1, 3), _ijzer)
 	_bord.draw_rect(r.grow(1.0), Stijl.RAND)
 	_bord.draw_rect(r, Stijl.PAPIER)
 	_bord.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / scale.x)

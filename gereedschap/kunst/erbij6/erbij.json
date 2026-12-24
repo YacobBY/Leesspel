@@ -1,208 +1,71 @@
 {"dal": {
   "markt": {
    "dingen": [
-    {"id":"mat","atlas":"dal6","plaat":"mat_leeg","x":69,"z":102,"y":0,"d":-12,"ver":false,"beeld":["mat_leeg"],"ms":200,"lus":false,"vlak":[47,263,74,40]},
+    {"id":"mat","atlas":"dal6","plaat":"mat_heel","x":69,"z":102,"y":0,"d":-12,"ver":false,"beeld":["mat_heel"],"ms":200,"lus":false,"vlak":[47,263,74,40]},
     {"id":"uit_buik","atlas":"dal6","plaat":"buik_zaadje","x":104,"z":62,"y":0,"d":0,"ver":false,"beeld":["buik_zaadje"],"ms":200,"lus":false,"vlak":[215,208,38,75]},
-    {"id":"stoeltje","atlas":"dal6","plaat":"stoeltje_kaal","x":77,"z":62,"y":0,"d":-12,"ver":false,"beeld":["stoeltje_kaal"],"ms":200,"lus":false,"vlak":[163,203,34,57]}],
+    {"id":"stoeltje","atlas":"dal6","plaat":"stoeltje_s","x":77,"z":62,"y":0,"d":-12,"ver":false,"beeld":["stoeltje_s"],"ms":200,"lus":false,"vlak":[163,203,34,57]}],
    "blok": [[101,59,108,66],[73,58,81,66]]},
   "wagon": {
    "dingen": [
+    {"id":"bed_twee","atlas":"dal6","plaat":"bed_twee#0","x":42,"z":56,"y":8,"d":9,"ver":false,"beeld":["bed_twee#0"],"ms":200,"lus":false,"avond":"bed_twee#0@avond","vlak":[74,147,66,51],"als":["en","wind_slaapt",["niet",["dal","bord3","bed"]]]},
+    {"id":"bed_twee_uit","atlas":"dal6","plaat":"bed_twee_uit","x":42,"z":56,"y":8,"d":15,"ver":false,"beeld":["bed_twee_uit"],"ms":200,"lus":false,"avond":"bed_twee_uit@avond","vlak":[36,148,104,81],"als":["en","wind_slaapt",["dal","bord3","bed"]]},
     {"id":"deur_mol","atlas":"dal6","plaat":"deur_mol","x":122.25,"z":69.75,"y":0,"d":-10,"ver":false,"beeld":["deur_mol"],"ms":200,"lus":false,"avond":"deur_mol@avond","blok":[109,57,134,74],"vlak":[214,240,54,48],"als":"wind_slaapt"},
     {"id":"damp_mol","atlas":"dal6","plaat":"damp_mol#0","x":122.25,"z":69.75,"y":0,"d":-9,"ver":false,"beeld":["damp_mol#0","damp_mol#1","damp_mol#2","damp_mol#3"],"ms":380,"lus":true,"vlak":[236,216,6,26],"als":"wind_slaapt"},
     {"id":"deurbord","atlas":"dal6","plaat":"deurbord_leeg","x":122.25,"z":69.75,"y":0,"d":-8,"ver":false,"beeld":["deurbord_leeg"],"ms":200,"lus":false,"vlak":[219,232,48,33],"als":"wind_slaapt"},
     {"id":"lade_plank","atlas":"dal6","plaat":"lade_plank","x":34,"z":58.5,"y":27,"d":7,"ver":false,"beeld":["lade_plank"],"ms":200,"lus":false,"vlak":[73,121,30,23],"als":"slot_klaar"},
-    {"id":"naam_plank","atlas":"dal6","plaat":"naam_plank","x":33,"z":64.5,"y":27,"d":8,"ver":false,"beeld":["naam_plank"],"ms":200,"lus":false,"vlak":[65,124,14,18],"als":"slot_klaar"}]}},
- "afl6": {
-  "bakkerij": {
-   "dingen": [
-    {"id":"spoorstenen","atlas":"afl6","plaat":"spoorstenen","x":72,"z":52,"y":0,"d":-8,"ver":false,"beeld":["spoorstenen"],"ms":200,"lus":false,"vlak":[123,262,56,20],"als":["of",["en",["lot","spoor","bakkerij"],["niet","st_a"]],["en",["lot","spoor","haven"],["niet","st_b"]]]},
-    {"id":"deegje","atlas":"afl6","plaat":"deegje_weg","x":104,"z":58,"y":24,"d":12,"ver":false,"beeld":["deegje_weg"],"ms":200,"lus":false,"vlak":[202,264,0,0]}],
-   "toestanden": {"prijsbord":[{"als":["niet","woorden_thuis"],"beeld":"prijsbord_kras"}]}},
-  "bijenwei": {
-   "toestanden": {"bijenbord":[{"als":["niet","woorden_thuis"],"beeld":"bijenbord_kras"}]}},
-  "boomhut": {
-   "toestanden": {"vlag":[{"als":["niet","woorden_thuis"],"beeld":"vlag_kras"}]}},
-  "bosrand": {
-   "toestanden": {"wegwijzer":[{"als":["niet","woorden_thuis"],"beeld":"wegwijzer_kras"}]}},
-  "grot": {
-   "toestanden": {"grotwand":[{"als":["niet","woorden_thuis"],"beeld":"grotwand_kras"}]}},
-  "haven": {
-   "dingen": [
-    {"id":"spoorstenen","atlas":"afl6","plaat":"spoorstenen","x":109.25,"z":106.75,"y":0,"d":-8,"ver":false,"beeld":["spoorstenen"],"ms":200,"lus":false,"vlak":[113,300,56,20],"als":["of",["en",["lot","spoor","haven"],["niet","st_a"]],["en",["lot","spoor","vijver"],["niet","st_b"]]]}],
-   "staan": {"gast2":[51,80,0]},
-   "toestanden": {"havenbord":[{"als":["niet","woorden_thuis"],"beeld":"havenbord_kras"}],"botbord":[{"als":["niet","woorden_thuis"],"beeld":"botbord_kras"}]}},
-  "hol": {
-   "toestanden": {"zak":[{"als":"boven","beeld":"leeg"}],"doos":[{"als":"doos_open","beeld":"doos_open"}],"kap_los":[{"als":["niet","brieven_gelezen"],"beeld":"leeg"}],"planken":[{"als":"woorden_thuis","beeld":"planken_leeg"}],"plankje":[{"als":"naam_gelezen","beeld":"plankje_leeg"}],"bezem":[{"als":"woorden_thuis","beeld":"bezem_leeg"}],"mooiste":[{"als":["dal","hoopje","lint"],"beeld":"mooiste_lint"},{"als":["dal","hoopje","tekening"],"beeld":"mooiste_tekening"}],"bed_tekening":[{"als":["niet",["dal","hoopje","tekening"]],"beeld":"leeg"}],"kopje2":[{"als":["niet",["dal","geheim","kopje"]],"beeld":"leeg"}],"lichtje":[{"als":["niet",["dal","geheim","zwijg"]],"beeld":"lichtje_uit"}]}},
-  "holleboom": {
-   "toestanden": {"boombordje":[{"als":["niet","woorden_thuis"],"beeld":"boombordje_kras"}]}},
-  "kermis": {
-   "dingen": [
-    {"id":"spoorstenen","atlas":"afl6","plaat":"spoorstenen","x":33.5,"z":68.5,"y":0,"d":-8,"ver":false,"beeld":["spoorstenen"],"ms":200,"lus":false,"vlak":[49,188,56,20],"als":["of",["en",["lot","spoor","kermis"],["niet","st_a"]],["en",["lot","spoor","moestuin"],["niet","st_b"]]]},
-    {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":28,"z":80,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[34,202,15,7],"als":["niet","woorden_thuis"]}],
-   "toestanden": {"kermisbord":[{"als":["niet","woorden_thuis"],"beeld":"kermisbord_kras"}]}},
-  "markt": {
-   "weg": ["feestbord","ballonnen"],
-   "dingen": [
-    {"id":"lapje6_markt","atlas":"afl6","plaat":"lapje6_markt","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["lapje6_markt"],"ms":0,"lus":false,"avond":"lapje6_markt@avond"},
-    {"id":"putstenen","atlas":"afl6","plaat":"putstenen","x":75.5,"z":84.5,"y":0,"d":-10,"ver":false,"beeld":["putstenen"],"ms":200,"lus":false,"vlak":[99,250,76,41],"als":["niet","lade_er"]},
-    {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":47,"z":103,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[30,258,15,7],"als":["niet","woorden_thuis"]},
-    {"id":"kiezels_bakkerij","atlas":"afl6","plaat":"kiezels","x":23,"z":49,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[90,180,15,7],"als":["en",["niet","woorden_thuis"],["lot","spoor",["bakkerij","haven"]]]},
-    {"id":"kiezels_molen","atlas":"afl6","plaat":"kiezels","x":32,"z":28,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[150,168,15,7],"als":["en",["niet","woorden_thuis"],["lot","spoor",["bakkerij","moestuin"]]]},
-    {"id":"kiezels_vijver","atlas":"afl6","plaat":"kiezels","x":102.5,"z":61.5,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[224,272,15,7],"als":["en",["niet","woorden_thuis"],["lot","spoor",["kermis","vijver","haven"]]]},
-    {"id":"slingers","atlas":"afl6","plaat":"slingers_goud","x":16,"z":22,"y":0,"d":220,"ver":false,"beeld":["slingers_goud"],"ms":200,"lus":false,"vlak":[40,132,190,40]},
-    {"id":"zak","atlas":"afl6","plaat":"zak_dicht","x":43.5,"z":106.5,"y":0,"d":0,"ver":false,"beeld":["zak_dicht"],"ms":200,"lus":false,"blok":[50,96,66,112],"vlak":[0,213,55,72],"als":"boven"},
-    {"id":"stoet","atlas":"afl6","plaat":"stoet#0","x":-33,"z":117,"y":0,"d":0,"ver":false,"beeld":["stoet#0","stoet#1"],"ms":220,"lus":true,"vlak":[0,0,0,0],"als":"slot_bezig"},
-    {"id":"put","plaat":"put#0","x":54,"z":60,"y":0,"d":-24,"ver":false,"beeld":["put#0"],"ms":120,"lus":false,"avond":"put#0@avond","atlas":""},
-    {"id":"kar","plaat":"kar#0","x":134,"z":96,"y":0,"d":-32,"ver":false,"beeld":["kar#0"],"ms":120,"lus":false,"avond":"kar#0@avond","atlas":""},
-    {"id":"tafel","atlas":"dal","plaat":"tafel_dag","x":54,"z":60,"y":0,"d":-22,"ver":false,"beeld":["tafel_dag"],"ms":200,"lus":false,"avond":"tafel_dag@avond"}],
-   "staan": {"gast2":[90,60,3],"stoeltje":[72.5,56.5,0],"mol":[49,105,0],"steen":[123,118,0],"vier_1":[47.5,54.5,0],"vier_2":[41,74,0],"vier_3":[119,81,3],"vier_4":[53,36,3],"vier_5":[133.5,106.5,2]},
-   "toestanden": {"kraam":[{"als":["niet","woorden_thuis"],"beeld":"kraam_kras"}],"brilbord":[{"als":["niet","woorden_thuis"],"beeld":"brilbord_kras"}],"mat":[{"als":"woorden_thuis","beeld":"mat_heel"},{"als":"gegroet","beeld":"mat_soep"},{"beeld":"mat_leeg"}],"slingers":[{"als":["dal","kleur","rood"],"beeld":"slingers_rood"},{"als":["dal","kleur","roze"],"beeld":"slingers_roze"},{"beeld":"slingers_goud"}],"uit_buik":[{"als":["dal","buik","bel"],"beeld":"buik_bel"},{"als":["dal","buik","koek"],"beeld":"buik_koek"},{"beeld":"buik_zaadje"}],"zak":[{"als":"woorden_thuis","beeld":"zak_leeg"},{"als":"slot_bezig","beeld":"zak_dicht"}],"stoeltje":[{"als":"woorden_thuis","beeld":"stoeltje_s"},{"beeld":"stoeltje_kaal"}]},
+    {"id":"naam_plank","atlas":"dal6","plaat":"naam_plank","x":33,"z":64.5,"y":27,"d":8,"ver":false,"beeld":["naam_plank"],"ms":200,"lus":false,"vlak":[65,124,14,18],"als":"slot_klaar"}],
    "grapjes": [
-    {"id":"vlinder","ding":"vlinder","geluid":"vleugels","zin":"Ik ben een puntje. Waar is mijn i?","doet":[{"hop":6},{"schuif":[-14,-10],"ms":300},{"schuif":[18,4],"ms":300},{"schuif":[-4,6],"ms":260}],"derde_zin":"Is dit een i? Nee. Het kietelt wel.","derde":[{"schuif":[-50,24],"ms":420},{"schuif":[-56,66],"ms":520},{"wacht":1500},{"schuif":[60,-70],"ms":480},{"schuif":[46,-20],"ms":420}],"vlak":[217,193,34,34]},
-    {"id":"stoet","ding":"stoet","als":"slot_bezig","geluid":"hee","doet":[{"hop":4},{"hop":3}],"vlak":[0,0,0,0]},
-    {"id":"put","ding":"put","geluid":"kraak","doet":[{"beeld":"put#1","ms":260},{"beeld":"put#2","ms":260},{"geluid":"plonsje"},{"beeld":"put#3","ms":500},{"beeld":"put_ballon#0","ms":900},{"beeld":"put_ballon#1","ms":500},{"beeld":"put_ballon#0","ms":900},{"beeld":"put#3","ms":260},{"beeld":"put#1","ms":260},{"beeld":"put#0","ms":100}],"derde_zin":"O! Praten is geen schrijven. Hallo!","derde":[{"beeld":"put#3","ms":400},{"beeld":"put_ballon#0","ms":700},{"beeld":"put_ballon#1","ms":260},{"geluid":"hee"},{"beeld":"put#4","ms":300},{"beeld":"put#5","ms":300},{"beeld":"put#4","ms":300},{"beeld":"put#5","ms":700},{"beeld":"put#3","ms":260},{"beeld":"put#0","ms":100}]}]},
-  "moestuin": {
+    {"id":"bed","ding":"bed_twee","geluid":"boing","zin":"Boing! Ik ben een bed. Ik heb gevlogen.","doet":[{"beeld":"bed_twee#1","ms":120},{"beeld":"bed_twee#2","ms":160},{"beeld":"bed_twee#1","ms":140},{"geluid":"boing"},{"beeld":"bed_twee#2","ms":160},{"beeld":"bed_twee#1","ms":120},{"beeld":"bed_twee#0","ms":100}],"derde":[{"beeld":"bed_twee#1","ms":300},{"geluid":"boing"},{"beeld":"bed_twee#3","ms":700},{"schud":3},{"beeld":"bed_twee#3","ms":1200},{"geluid":"schuiffluit_neer"},{"beeld":"bed_twee#1","ms":200},{"beeld":"bed_twee#0","ms":100}],"vlak":[74,147,66,51]}]}},
+ "afl6": {
+  "beek": {
    "dingen": [
-    {"id":"spoorstenen","atlas":"afl6","plaat":"spoorstenen","x":92.25,"z":129.75,"y":0,"d":-8,"ver":false,"beeld":["spoorstenen"],"ms":200,"lus":false,"vlak":[33,306,56,20],"als":["of",["en",["lot","spoor","moestuin"],["niet","st_a"]],["en",["lot","spoor","bakkerij"],["niet","st_b"]]]}],
-   "toestanden": {"tuinbord":[{"als":["niet","woorden_thuis"],"beeld":"tuinbord_kras"}],"soepbord":[{"als":["niet","woorden_thuis"],"beeld":"soepbord_kras"}]}},
-  "molen": {
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_bol","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_bol"],"ms":260,"lus":false,"vlak":[3,249,37,42],"als":["en","tweede_bol",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_knol","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_knol"],"ms":260,"lus":false,"vlak":[0,253,42,39],"als":["en","tweede_knol",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_olifant#0","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_olifant#0"],"ms":260,"lus":false,"vlak":[2,246,39,43],"als":["en","tweede_olifant",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_roest","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_roest"],"ms":260,"lus":false,"vlak":[2,250,40,41],"als":["en","tweede_roest",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_pinguin_tent","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_pinguin_tent"],"ms":260,"lus":false,"vlak":[0,251,45,47],"als":["en","tweede_pinguin",["niet","boven"],["dal","sneeuw","tent"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_pinguin_kast","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_pinguin_kast"],"ms":260,"lus":false,"vlak":[0,245,45,53],"als":["en","tweede_pinguin",["niet","boven"],["dal","sneeuw","kast"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_pinguin_kist","x":66.75,"z":123.25,"y":0,"d":0,"ver":false,"beeld":["vracht_pinguin_kist"],"ms":260,"lus":false,"vlak":[0,243,45,55],"als":["en","tweede_pinguin",["niet","boven"],["dal","sneeuw","kist"]]}]},
+  "hol": {
    "dingen": [
-    {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":98.75,"z":55.25,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[214,260,15,7],"als":["en",["niet","woorden_thuis"],["lot","spoor",["bakkerij","moestuin"]]]}],
-   "staan": {"steen":[68,99,3],"gast2":[80,73,0]},
-   "toestanden": {"mutsbord":[{"als":["niet","woorden_thuis"],"beeld":"mutsbord_kras"}],"slaapsteen":[{"als":"wind_slaapt","beeld":"steen_heel"}]}},
-  "molenbinnen": {
-   "toestanden": {"radenbord":[{"als":["niet","woorden_thuis"],"beeld":"radenbord_kras"}]}},
-  "openplek": {
-   "toestanden": {"raadselbord":[{"als":["niet","woorden_thuis"],"beeld":"raadselbord_kras"}]}},
-  "post": {
-   "toestanden": {"postbord":[{"als":["niet","woorden_thuis"],"beeld":"postbord_kras"}]}},
-  "sneeuwtop": {
-   "toestanden": {"topbord":[{"als":["niet","woorden_thuis"],"beeld":"topbord_kras"}]}},
-  "station": {
-   "dingen": [
-    {"id":"hart","atlas":"afl6","plaat":"leeg","x":0,"z":0,"y":0,"d":0,"ver":false,"beeld":["leeg"],"ms":0,"lus":false,"vlak":[196,62,38,34]},
-    {"id":"spoorstenen","atlas":"afl6","plaat":"spoorstenen","x":61.75,"z":28.25,"y":0,"d":-8,"ver":false,"beeld":["spoorstenen"],"ms":200,"lus":false,"vlak":[175,174,56,20],"als":["niet","st_p"]},
-    {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":107.75,"z":62.25,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[218,262,15,7],"als":["niet","woorden_thuis"]},
-    {"id":"kiezels_tunnel","atlas":"afl6","plaat":"kiezels","x":69.25,"z":48.75,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[168,210,15,7],"als":["niet","woorden_thuis"]}],
-   "toestanden": {"stationsbord":[{"als":["niet","woorden_thuis"],"beeld":"stationsbord_kras"}]}},
-  "strand": {
-   "dingen": [
-    {"id":"lampjes","atlas":"afl6","plaat":"lampjes_half","x":50.5,"z":83.5,"y":0,"d":0,"ver":false,"beeld":["lampjes_half"],"ms":200,"lus":false,"avond":"lampjes_half@avond","vlak":[4,180,170,84]},
-    {"id":"slingers","atlas":"afl6","plaat":"strand_goud","x":-10.75,"z":-1.25,"y":0,"d":-30,"ver":false,"beeld":["strand_goud"],"ms":200,"lus":false,"vlak":[119,54,203,54],"als":"feest_begint"},
-    {"id":"koelte","atlas":"afl6","plaat":"koelte#0","x":71,"z":157,"y":0,"d":0,"ver":false,"beeld":["koelte#0","koelte#1"],"ms":1100,"lus":true,"blok":[47,127,62,140],"vlak":[9,303,38,32],"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"stoeltje_s","atlas":"afl6","plaat":"stoel_feest","x":74,"z":60,"y":0,"d":-12,"ver":false,"beeld":["stoel_feest"],"ms":200,"lus":false,"vlak":[215,196,26,42],"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"sok","atlas":"afl6","plaat":"sok","x":74,"z":60,"y":0,"d":-11,"ver":false,"beeld":["sok"],"ms":200,"lus":false,"vlak":[194,194,26,32],"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"vlieger_mol","atlas":"afl6","plaat":"vlieger_mol#0","x":69.5,"z":54.5,"y":0,"d":300,"ver":false,"beeld":["vlieger_mol#0","vlieger_mol#1"],"ms":700,"lus":true,"avond":"vlieger_mol#0@avond","vlak":[193,50,57,141],"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"beestjes","atlas":"afl6","plaat":"leeg","x":0,"z":0,"y":0,"d":400,"ver":false,"beeld":["leeg"],"ms":0,"lus":false,"vlak":[326,244,56,72],"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"beestje_0","atlas":"plakboek_beestjes","plaat":"bakkerij#1","x":31,"z":81,"y":0,"d":24,"ver":false,"beeld":["bakkerij#1"],"ms":200,"lus":false,"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"beestje_1","atlas":"plakboek_beestjes","plaat":"bijenwei#1","x":123.5,"z":42.5,"y":0,"d":300,"ver":false,"beeld":["bijenwei#1"],"ms":200,"lus":false,"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"beestje_2","atlas":"plakboek_beestjes","plaat":"boomhut#1","x":137,"z":67,"y":0,"d":24,"ver":false,"beeld":["boomhut#1"],"ms":200,"lus":false,"als":["en","feest_begint",["niet","feest_klaar"]]},
-    {"id":"beestje_3","atlas":"plakboek_beestjes","plaat":"bosrand#1","x":72,"z":-22,"y":0,"d":24,"ver":false,"beeld":["bosrand#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",9]]},
-    {"id":"beestje_4","atlas":"plakboek_beestjes","plaat":"grot#1","x":0.5,"z":-30.5,"y":0,"d":-10,"ver":false,"beeld":["grot#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",12]]},
-    {"id":"beestje_5","atlas":"plakboek_beestjes","plaat":"haven#1","x":1.5,"z":88.5,"y":0,"d":-10,"ver":false,"beeld":["haven#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",15]]},
-    {"id":"beestje_6","atlas":"plakboek_beestjes","plaat":"holleboom#1","x":121.5,"z":118.5,"y":0,"d":24,"ver":false,"beeld":["holleboom#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",18]]},
-    {"id":"beestje_7","atlas":"plakboek_beestjes","plaat":"kermis#1","x":143,"z":101,"y":0,"d":24,"ver":false,"beeld":["kermis#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",21]]},
-    {"id":"beestje_8","atlas":"plakboek_beestjes","plaat":"markt#1","x":77,"z":27,"y":0,"d":24,"ver":false,"beeld":["markt#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",24]]},
-    {"id":"beestje_9","atlas":"plakboek_beestjes","plaat":"moeras#1","x":100.5,"z":65.5,"y":0,"d":24,"ver":false,"beeld":["moeras#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",27]]},
-    {"id":"beestje_10","atlas":"plakboek_beestjes","plaat":"moestuin#1","x":89,"z":95,"y":0,"d":24,"ver":false,"beeld":["moestuin#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",30]]},
-    {"id":"beestje_11","atlas":"plakboek_beestjes","plaat":"molen#1","x":96,"z":20,"y":0,"d":24,"ver":false,"beeld":["molen#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",33]]},
-    {"id":"beestje_12","atlas":"plakboek_beestjes","plaat":"molenbinnen#1","x":3,"z":5,"y":0,"d":-10,"ver":false,"beeld":["molenbinnen#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",36]]},
-    {"id":"beestje_13","atlas":"plakboek_beestjes","plaat":"openplek#1","x":96.5,"z":3.5,"y":0,"d":300,"ver":false,"beeld":["openplek#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",39]]},
-    {"id":"beestje_14","atlas":"plakboek_beestjes","plaat":"post#1","x":36.5,"z":93.5,"y":0,"d":24,"ver":false,"beeld":["post#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",42]]},
-    {"id":"beestje_15","atlas":"plakboek_beestjes","plaat":"ruine#1","x":150,"z":100,"y":0,"d":24,"ver":false,"beeld":["ruine#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",45]]},
-    {"id":"beestje_16","atlas":"plakboek_beestjes","plaat":"sneeuwtop#1","x":100.5,"z":89.5,"y":0,"d":24,"ver":false,"beeld":["sneeuwtop#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",48]]},
-    {"id":"beestje_17","atlas":"plakboek_beestjes","plaat":"station#1","x":-62,"z":18,"y":0,"d":-10,"ver":false,"beeld":["station#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",51]]},
-    {"id":"beestje_18","atlas":"plakboek_beestjes","plaat":"sterrenwacht#1","x":116,"z":26,"y":0,"d":300,"ver":false,"beeld":["sterrenwacht#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",54]]},
-    {"id":"beestje_19","atlas":"plakboek_beestjes","plaat":"strand#1","x":117,"z":49,"y":0,"d":24,"ver":false,"beeld":["strand#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",57]]},
-    {"id":"beestje_20","atlas":"plakboek_beestjes","plaat":"tunnel#1","x":-18,"z":38,"y":0,"d":24,"ver":false,"beeld":["tunnel#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",60]]},
-    {"id":"beestje_21","atlas":"plakboek_beestjes","plaat":"vijver#1","x":21.5,"z":114.5,"y":0,"d":-10,"ver":false,"beeld":["vijver#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",63]]},
-    {"id":"beestje_22","atlas":"plakboek_beestjes","plaat":"vuurtoren#1","x":5.5,"z":-5.5,"y":0,"d":-10,"ver":false,"beeld":["vuurtoren#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",66]]},
-    {"id":"beestje_23","atlas":"plakboek_beestjes","plaat":"zolder#1","x":167.5,"z":78.5,"y":0,"d":24,"ver":false,"beeld":["zolder#1"],"ms":200,"lus":false,"als":["en",["en","feest_begint",["niet","feest_klaar"]],["grapjes",69]]}],
-   "staan": {"rots":[62,84,0],"feest_mol":[69.5,54.5,0],"feest_beer":[99,155,0],"feest_pinguin":[55,141,0],"feest_uil":[29.5,20.5,0],"feest_draak":[48,-44,3]},
-   "toestanden": {"strandbord":[{"als":["niet","woorden_thuis"],"beeld":"strandbord_kras"}],"lampjes":[{"als":"feest_begint","beeld":"lampjes_aan"},{"beeld":"lampjes_half"}],"vliegers":[{"als":"feest_begint","beeld":"vliegers_op"}],"vlieger_mol":[{"als":"feest_gevierd","beeld":"vlieger_mol"},{"beeld":"leeg"}],"slingers":[{"als":["dal","kleur","rood"],"beeld":"strand_rood"},{"als":["dal","kleur","roze"],"beeld":"strand_roze"},{"beeld":"strand_goud"}]}},
+    {"id":"kopje2","plaat":"kopje#0","x":41.75,"z":45.25,"y":10,"d":3,"ver":false,"beeld":["kopje#0"],"ms":120,"lus":false,"atlas":"","als":["dal","geheim","kopje"]},
+    {"id":"bed_tekening","plaat":"tekening#0","x":-1.75,"z":59.75,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false,"atlas":"","als":["dal","hoopje","tekening"]},
+    {"id":"zak","plaat":"zak_dicht#0","x":65.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["zak_dicht#0"],"ms":120,"lus":false,"atlas":"","als":["niet","boven"]}],
+   "toestanden": {"zak":[{"als":"boven","beeld":"leeg"}],"doos":[{"als":"brieven_gelezen","beeld":"doos_leeg"},{"als":"doos_open","beeld":"doos_open"}],"kap_los":[{"als":["niet","brieven_gelezen"],"beeld":"leeg"}],"planken":[{"als":"woorden_thuis","beeld":"planken_leeg"}],"plankje":[{"als":"naam_gelezen","beeld":"plankje_leeg"}],"bezem":[{"als":"woorden_thuis","beeld":"bezem_leeg"}],"mooiste":[{"als":["dal","hoopje","lint"],"beeld":"mooiste_lint"},{"als":["dal","hoopje","tekening"],"beeld":"mooiste_tekening"}],"lichtje":[{"als":["niet",["dal","geheim","zwijg"]],"beeld":"lichtje_uit"}]}},
+  "markt": {
+   "toestanden": {"uit_buik":[{"als":["dal","buik","bel"],"beeld":"buik_bel"},{"als":["dal","buik","koek"],"beeld":"buik_koek"},{"beeld":"buik_zaadje"}]}},
   "tunnel": {
    "weg": ["sjaal"],
    "dingen": [
-    {"id":"kar_dwars","atlas":"afl6","plaat":"kar_dwars","x":68,"z":122,"y":0,"d":0,"ver":false,"beeld":["kar_dwars"],"ms":200,"lus":false,"blok":[57,110,79,135],"vlak":[5,244,94,80],"als":["niet","kar_weg"]},
-    {"id":"houweel","atlas":"","plaat":"houweel","x":69,"z":132,"y":0,"d":0.1,"ver":false,"beeld":["houweel"],"ms":0,"lus":false},
+    {"id":"kar_dwars","atlas":"afl6","plaat":"kar_dwars","x":69,"z":116,"y":0,"d":0,"ver":false,"beeld":["kar_dwars"],"ms":200,"lus":false,"blok":[58,104,80,129],"vlak":[19,239,94,80],"als":["niet","kar_weg"]},
+    {"id":"houweel","atlas":"","plaat":"houweel","x":74,"z":143,"y":0,"d":0.1,"ver":false,"beeld":["houweel"],"ms":0,"lus":false},
     {"id":"gat","atlas":"afl6","plaat":"gat_leeg","x":51,"z":97,"y":0,"d":0,"ver":false,"beeld":["gat_leeg"],"ms":200,"lus":false,"vlak":[34,192,64,66]},
+    {"id":"wei","atlas":"afl6","plaat":"leeg","x":0,"z":0,"y":0,"d":0,"ver":false,"beeld":["leeg"],"ms":0,"lus":false,"vlak":[44,108,34,30]},
+    {"id":"rails","atlas":"afl6","plaat":"leeg","x":0,"z":0,"y":0,"d":0,"ver":false,"beeld":["leeg"],"ms":0,"lus":false,"vlak":[98,158,56,38]},
+    {"id":"kristal","atlas":"afl6","plaat":"leeg","x":0,"z":0,"y":0,"d":0,"ver":false,"beeld":["leeg"],"ms":0,"lus":false,"vlak":[204,112,38,40]},
     {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":59,"z":81,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[108,246,15,7],"als":["niet","woorden_thuis"]},
     {"id":"lichtjes","atlas":"afl6","plaat":"tunnellicht#0","x":60,"z":60,"y":0,"d":2900,"ver":false,"beeld":["tunnellicht#0","tunnellicht#1"],"ms":520,"lus":true,"vlak":[0,26,270,334],"als":"licht_aan"}],
    "blok": [[41,82,60,101]],
-   "staan": {"speler":[70,84,0],"maatje":[93,113,3],"steen":[87,79,0],"gast":[98,68,3]},
+   "staan": {"speler":[70,84,0],"maatje":[99,113,3],"steen":[87,79,0],"gast":[98,68,3]},
    "uitgangen": [{"id":"hol","naar":"hol","vlak":[40,196,54,62],"loop":[70,94],"richting":"links"}],
    "toestanden": {"tunnelbord":[{"als":["niet","woorden_thuis"],"beeld":"tunnelbord_kras"}],"kar":[{"als":["niet","kar_weg"],"beeld":"leeg"}],"gat":[{"als":"gat_groot","beeld":"gat_groot"},{"als":"gat_open","beeld":"gat_klein"},{"beeld":"gat_leeg"}],"slang":[{"beeld":"slang_das#0"}]},
    "grapjes": [
     {"id":"slang","ding":"slang","geluid":"zucht","zin":"Ik ben geen das. Maar ik heb er nu wel één.","doet":[{"beeld":"slang_das#1","ms":350},{"beeld":"slang_das#2","ms":600},{"beeld":"slang_das#3","ms":160},{"beeld":"slang_das#2","ms":160},{"beeld":"slang_das#3","ms":160},{"beeld":"slang_das#2","ms":900},{"beeld":"slang_das#1","ms":350},{"beeld":"slang_das#0","ms":100}],"derde_zin":"Hij past. Op een puntje na. Dat is mijn staart.","derde":[{"schud":2},{"beeld":"slang_das#1","ms":300},{"beeld":"slang_das#2","ms":1300},{"geluid":"gaap"},{"beeld":"slang_das#1","ms":300},{"beeld":"slang_das#0","ms":100}]}]},
-  "vijver": {
+  "viersprong": {
    "dingen": [
-    {"id":"spoorstenen","atlas":"afl6","plaat":"spoorstenen","x":59.75,"z":82.25,"y":1,"d":18,"ver":false,"beeld":["spoorstenen"],"ms":200,"lus":false,"vlak":[63,224,56,20],"als":["of",["en",["lot","spoor","vijver"],["niet","st_a"]],["en",["lot","spoor","kermis"],["niet","st_b"]]]},
-    {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":123.75,"z":78.25,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[218,294,15,7],"als":["en",["niet","woorden_thuis"],["lot","spoor",["vijver","haven"]]]}]},
-  "vuurtoren": {
-   "toestanden": {"torenbord":[{"als":["niet","woorden_thuis"],"beeld":"torenbord_kras"}]}},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_bol","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_bol"],"ms":260,"lus":false,"vlak":[229,241,37,42],"als":["en","eerste_bol",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_knol","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_knol"],"ms":260,"lus":false,"vlak":[226,245,42,39],"als":["en","eerste_knol",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_olifant#0","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_olifant#0"],"ms":260,"lus":false,"vlak":[228,238,39,43],"als":["en","eerste_olifant",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_roest","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_roest"],"ms":260,"lus":false,"vlak":[228,242,40,41],"als":["en","eerste_roest",["niet","boven"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_pinguin_tent","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_pinguin_tent"],"ms":260,"lus":false,"vlak":[224,243,46,47],"als":["en","eerste_pinguin",["niet","boven"],["dal","sneeuw","tent"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_pinguin_kast","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_pinguin_kast"],"ms":260,"lus":false,"vlak":[224,237,46,53],"als":["en","eerste_pinguin",["niet","boven"],["dal","sneeuw","kast"]]},
+    {"id":"vracht","atlas":"afl6","plaat":"vracht_pinguin_kist","x":119.25,"z":62.75,"y":0,"d":0,"ver":false,"beeld":["vracht_pinguin_kist"],"ms":260,"lus":false,"vlak":[224,235,46,55],"als":["en","eerste_pinguin",["niet","boven"],["dal","sneeuw","kist"]]}]},
   "wagon": {
    "weg": ["hoopje"],
-   "dingen": [
-    {"id":"stenen3","atlas":"afl6","plaat":"stenen3","x":119.25,"z":114.75,"y":0,"d":-6,"ver":false,"beeld":["stenen3"],"ms":200,"lus":false,"vlak":[115,309,62,37],"als":["niet",["of",["heeft","groetstenen"],"gegroet"]]},
-    {"id":"hoopje","atlas":"afl6","plaat":"hoopje_deur","x":103.25,"z":67.75,"y":0,"d":0,"ver":false,"beeld":["hoopje_deur"],"ms":200,"lus":false,"vlak":[185,251,44,29],"als":["niet","slot_klaar"]},
-    {"id":"kiezels","atlas":"afl6","plaat":"kiezels","x":115.75,"z":88.25,"y":0,"d":-14,"ver":false,"beeld":["kiezels"],"ms":200,"lus":false,"vlak":[182,296,15,7],"als":["niet","woorden_thuis"]}],
    "staan": {"deur_mol":[119.5,78.5,0],"gast2":[109,84,3]},
-   "toestanden": {"bord_a":[{"als":["niet","woorden_thuis"],"beeld":"bord_a_kras"}],"bord_b":[{"als":["niet","woorden_thuis"],"beeld":"bord_b_kras"}],"bord_c":[{"als":["niet","woorden_thuis"],"beeld":"bord_c_kras"}],"bord_d":[{"als":["niet","woorden_thuis"],"beeld":"bord_d_kras"}],"plank":[{"beeld":"plank_kras2"}],"deurbord":[{"als":["niet","slot_klaar"],"beeld":"deurbord_leeg"},{"als":["dal","deur","vriend"],"beeld":"deurbord_vriend"},{"als":["dal","deur","welkom"],"beeld":"deurbord_welkom"},{"beeld":"deurbord_thuis"}]},
-   "grapjes": [
-    {"id":"hoopje","ding":"hoopje","geluid":"poef","doet":[{"beeld":"hoopje_deur#1","ms":160},{"beeld":"hoopje_deur#2","ms":160},{"beeld":"hoopje_deur#3","ms":260},{"beeld":"hoopje_deur","ms":100}],"vlak":[185,251,44,29]}]},
-  "zolder": {
-   "toestanden": {"zolderbrief":[{"als":["niet","woorden_thuis"],"beeld":"zolderbrief_kras"}]}}},
+   "toestanden": {"deurbord":[{"als":["niet","slot_klaar"],"beeld":"deurbord_leeg"},{"als":["dal","deur","vriend"],"beeld":"deurbord_vriend"},{"als":["dal","deur","welkom"],"beeld":"deurbord_welkom"},{"beeld":"deurbord_thuis"}]}}},
  "beelden": {
-  "bakkerij": {
-   "prijsbord": ["prijsbord_kras"]},
-  "bijenwei": {
-   "bijenbord": ["bijenbord_kras"]},
-  "boomhut": {
-   "vlag": ["vlag_kras"]},
-  "bosrand": {
-   "wegwijzer": ["wegwijzer_kras"]},
-  "grot": {
-   "grotwand": ["grotwand_kras"]},
-  "haven": {
-   "havenbord": ["havenbord_kras"],
-   "botbord": ["botbord_kras"]},
-  "holleboom": {
-   "boombordje": ["boombordje_kras"]},
-  "kermis": {
-   "kermisbord": ["kermisbord_kras"]},
-  "markt": {
-   "kraam": ["kraam_kras"],
-   "brilbord": ["brilbord_kras"],
-   "put": ["put_ballon#0","put_ballon#1"]},
-  "moestuin": {
-   "tuinbord": ["tuinbord_kras"],
-   "soepbord": ["soepbord_kras"]},
-  "molen": {
-   "mutsbord": ["mutsbord_kras"],
-   "slaapsteen": ["steen_heel","steen_poot#0","steen_poot#1"]},
-  "molenbinnen": {
-   "radenbord": ["radenbord_kras"]},
-  "openplek": {
-   "raadselbord": ["raadselbord_kras"]},
-  "post": {
-   "postbord": ["postbord_kras"]},
-  "sneeuwtop": {
-   "topbord": ["topbord_kras"]},
-  "station": {
-   "stationsbord": ["stationsbord_kras"]},
-  "strand": {
-   "strandbord": ["strandbord_kras"]},
   "tunnel": {
    "tunnelbord": ["tunnelbord_kras"],
    "kar": ["leeg"],
-   "slang": ["slang_das#0","slang_das#1","slang_das#2","slang_das#3"]},
-  "vuurtoren": {
-   "torenbord": ["torenbord_kras"]},
-  "wagon": {
-   "plank": ["plank_kras2"],
-   "bord_a": ["bord_a_kras"],
-   "bord_b": ["bord_b_kras"],
-   "bord_c": ["bord_c_kras"],
-   "bord_d": ["bord_d_kras"]},
-  "zolder": {
-   "zolderbrief": ["zolderbrief_kras"]}}}
+   "slang": ["slang_das#0","slang_das#1","slang_das#2","slang_das#3"]}}}

@@ -51,6 +51,8 @@ static var wegen: Array = WEGEN
 static var stippel: Array = []                ## ["van-naar", ...]: die weg is alleen een rij stippen (hij gaat pas later open)
 static var los := false
 static var ruim := false                      ## ook de kruin van een boom blijft van de paden af
+static var koren: Array = []                  ## [[x, y, rx, ry], ...] in pixels: hier staat rijp koren op het blad
+static var spoor: Array = []                  ## een eigen spoor, in pixels; leeg = dat van het gewone perron, als dat op de kaart staat
 static var thuis := ""                        ## die plek heet op de kaart "Thuis", met een bordje eronder
 static var onder := {}                        ## {plek: plaatje uit tas/plekjes.gd}: wat er op het blad te zien is als die plek er niet meer staat
 
@@ -106,6 +108,22 @@ static func _later(id: String) -> Art.Plaat:
 		var pas := Teken.vel(["d.d.", ".ddd", "dddd", ".dd."], {"d": Palet.AARDE[3]}).img
 		img.blend_rect(pas, Rect2i(0, 0, 4, 4), Vector2i(23 + q[0] - 2, 23 + q[1] - 2))
 	return Art.Plaat.new(img, -23, -23)
+
+## Een draad van een plek naar een ander punt (de vliegerlijn van je bed), in het plaatje van die plek zelf: is de plek van de kaart, dan is de draad dat ook. `naar` in pixels van het blad.
+static func met_lijn(pl: Art.Plaat, id: String, van: Array, naar: Array) -> Art.Plaat:
+	var m := midden(id)
+	var a := Vector2(van[0], van[1])
+	var b := Vector2(naar[0], naar[1]) - m
+	var r := Rect2i(pl.dx, pl.dy, pl.img.get_width(), pl.img.get_height()).expand(Vector2i(b)).grow(2)
+	var img := Image.create_empty(r.size.x, r.size.y, false, Image.FORMAT_RGBA8)
+	var n := int(a.distance_to(b) * 1.6)
+	for i in n + 1:
+		var f := float(i) / n
+		var q := Vector2i((a.lerp(b, f) + Vector2(0, sin(PI * f) * 5.0)).floor()) - r.position
+		for o: Vector2i in [Vector2i(0, 1), Vector2i(1, 1)]: img.set_pixelv(q + o, Color(Palet.HOUT[5], 0.55))
+		for o: Vector2i in [Vector2i.ZERO, Vector2i(1, 0)]: img.set_pixelv(q + o, Palet.WITHOUT[0] if i / 6 % 2 else Palet.ROOD[2])
+	img.blend_rect(pl.img, Rect2i(Vector2i.ZERO, pl.img.get_size()), Vector2i(pl.dx, pl.dy) - r.position)
+	return Art.Plaat.new(img, r.position.x, r.position.y)
 
 ## Vlakken van 33 tot 46 breed en hoog die elkaar niet raken. Past het niet, dan is dat een fout: schuif de plekken uit elkaar.
 static func tikvlakken() -> Dictionary:
@@ -178,6 +196,7 @@ static func dal() -> Image:
 				var d := _ver_van(w, bk[0], false)
 				if bk[0] == beek2: d = minf(d, (Vector2((w.x - 124) / 15.0, (w.y - 154) / 8.0).length() - 1.0) * 9.0 + 2.6)
 				if d < bk[1] + 1.2 and _ver_van(w, zee) > 0.0: img.set_pixel(x, y, Palet.ZAND[2] if d > bk[1] else (Palet.WATER[3] if d > 1.2 else Palet.WATER[2]))
+	_koren(img)
 	var zomer := img
 	if Jaar.nu != "":
 		zomer = img.duplicate()                                 # hieraan ziet _stempels() waar bos en wei is
@@ -188,6 +207,23 @@ static func dal() -> Image:
 	_stempels(img, zomer)
 	_papier(img)
 	return img
+
+## Rijpe akkers: goudgeel, in stroken schuin over elkaar, met een grillige rand en hier en daar een schoof.
+static func _koren(img: Image) -> void:
+	if koren.is_empty(): return
+	const RIJP := [Color("#FBE3A0"), Color("#F5D383"), Color("#EBBE68"), Color("#D8A455")]
+	for y in H:
+		for x in B:
+			var d := 9.0
+			for q: Array in koren: d = minf(d, Vector2(float(x - q[0]) / q[2], float(y - q[1]) / q[3]).length())
+			d += (Ruis.vlek(x, y, 17.0, 61) - 0.5) * 0.42 + (Ruis.vlek(x, y, 6.0, 62) - 0.5) * 0.12
+			if d > 1.0 or not img.get_pixel(x, y) in Palet.GRAS + Palet.WEI: continue
+			if d > 0.955: img.set_pixel(x, y, Palet.WEI[3])
+			else:
+				var akker := Ruis.heel(floori((x + y * 0.35) / 37.0), floori((y - x * 0.2) / 29.0), 5) % 3
+				var rij := posmod(x + y * 2, 6) if akker == 0 else (posmod(x - y * 2, 6) if akker == 1 else posmod(y, 4) + 1)
+				var t := (1 if akker < 2 else 0) + (1 if rij < 2 else 0) + (1 if Ruis.punt(x, y, 7) > 0.93 else 0)
+				img.set_pixel(x, y, RIJP[mini(3, t)])
 
 static func _land(x: int, y: int, g: float) -> Color:
 	var u := g + (Ruis.punt(x, y, 5) - 0.5) * 0.06
@@ -252,9 +288,9 @@ static func _paden(img: Image) -> void:
 		for i in l.size() - 1:
 			af += l[i].distance_to(l[i + 1])
 			if int(af) % 3 == 0: _streep(img, PackedVector2Array([l[i], l[i]]), 1.0, Palet.ZAND[3])
-	if not plekken.has("station"): return
+	if spoor.is_empty() and not plekken.has("station"): return
 	# het spoor van het station, door de tunnel, naar de grot
-	var s := _lijn(_vec(SPOOR))
+	var s := _lijn(_vec(spoor if not spoor.is_empty() else SPOOR))
 	_streep(img, s, 6.0, Palet.ZAND[3])
 	var over := 0.0
 	for i in s.size() - 1:
@@ -296,7 +332,7 @@ static func _stempels(img: Image, land: Image) -> void:
 		elif onder.has(id): lijst.append([m.y + 19, Plekjes.teken(onder[id]), m.x - 23, m.y - 23, false])
 	for q in [[14, 304, 42, 42], [89, 330, 36, 24], [116, 370, 36, 24], [104, 142, 40, 24]]: bezet.append(Rect2(q[0], q[1], q[2], q[3]))
 	var weg := paden()
-	if plekken.has("station"): weg.append(_lijn(_vec(SPOOR)))
+	if plekken.has("station") or not spoor.is_empty(): weg.append(_lijn(_vec(spoor if not spoor.is_empty() else SPOOR)))
 	var vrij := func(p: Vector2, r: float) -> bool:
 		for q: Rect2 in bezet:
 			if q.intersects(Rect2(p.x - r, p.y - r * 2.6, r * 2.0, r * 2.6)): return false

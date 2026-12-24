@@ -127,7 +127,7 @@ json wereld erbij                                             # wat er alleen nu
       ]
     },
     "wagon": {
-      "staan": {"speler": [96, 101, 0], "maatje": [90, 114, 0]},
+      "staan": {"bij_bed": [74, 66, 0], "speler": [96, 101, 0], "maatje": [90, 114, 0]},
       "dingen": [
         {"id": "spoor_kaal", "atlas": "afl2", "x": 0, "z": 0, "ver": true, "beeld": ["spoor_kaal"], "avond": "spoor_kaal@avond"},
         {"id": "wagon_rolt", "atlas": "afl2", "x": 61, "z": 58, "d": 20, "beeld": ["leeg"]},
@@ -1797,7 +1797,7 @@ gesprek ochtend | dier wasbeer
     > [ja a2_ja] Ja, zo wil ik het. | -> klaar
     > [nee a2_nee] Nee, ik kies opnieuw. | wis blad_danst; loop knol weg; loop flap weg; -> regel
   knoop klaar
-    zet regel_gekozen; staart blad_{kleur#}; loop speler bed; foto 1      # na herladen sta je buiten het bed
+    zet regel_gekozen; staart blad_{kleur#}; loop speler bed; loop maatje bij_bed; foto 1 samen      # na herladen sta je buiten het bed. Komma staat ervoor: anders zie je op de foto alleen zijn oren
     -> klusser
   knoop klusser                                               # het laatste beeld: op de paal, een oor tegen het hoorntje
     komma: Kijk. Een klusser, op onze paal. Met een helm. Hij luistert.
@@ -2087,7 +2087,7 @@ toestand wagon/raam raam_dag
 
 # ------------------------------------------------------------------ hints: wat, waar, hoe
 
-hint h_begin | als niet begin_klaar; dringend; hier hier markt_tafel
+hint h_begin | als niet begin_klaar en niet slot_klaar; dringend; hier hier markt_tafel
   komma denkt: Op de markt weten ze vast meer.
   komma: Oma Dons staat bij de lange tafel, op de markt.
   komma: Tik op Oma Dons en vraag: wat riep je dan?

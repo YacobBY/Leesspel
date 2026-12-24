@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Parakeet rekent hier, in een eigen draad.  Zo blijft de pagina vrij: de knoppen
 // reageren meteen en er valt geen geluid van de microfoon weg tijdens het rekenen.
 import { fromHub, fromUrls, getModelFile } from 'parakeet.js';

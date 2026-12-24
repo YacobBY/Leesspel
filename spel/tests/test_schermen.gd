@@ -97,6 +97,10 @@ func test_de_wereld_op_een_tablet() -> void:
 			w._zak_hand = -1.0
 			p.zet_tekst("Daar ben je weer! Ik heb op de tas gepast.", "komma")      # zijn ballon ligt ook over het toneel: jij blijft te zien
 			await beelden(3)
+			for id: String in w._pijlen:                         # de pijl die voor de ballon opzij ging: een tik erop is een tik op de weg (behalve als er iets van het verhaal voor staat)
+				var tik_: Vector2 = w.op_scherm(w._pijlen[id].get_meta("hier"))
+				var raak: String = w._wat(tik_)
+				waar(raak == "uitgang:" + id or raak.get_slice(":", 0) in ["voorwerp", "schuif", "praatje"], "%s: een tik op de pijl %s raakt %s" % [wat, id, raak])
 			for wie: String in ["speler", "maatje"]:
 				var n: Node2D = w.dier(wie)
 				waar(n == null or w.op_scherm(n.voet()).y <= p._zeg.position.y, "%s: %s staat niet achter de ballon" % [wat, wie])

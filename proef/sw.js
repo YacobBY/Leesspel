@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Zet op elk antwoord de twee koppen waarmee de browser met meerdere draden mag rekenen
 // (cross-origin isolation).  Nodig op GitHub Pages, dat zelf geen koppen kan zetten.
 self.addEventListener('install', () => self.skipWaiting());

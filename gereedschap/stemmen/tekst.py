@@ -11,10 +11,16 @@ LETTERS = dict(a="aa", b="bee", c="see", d="dee", e="ee", f="ef", g="gee", h="ha
 TEKENS = dict(komma="Hoge komma.", e_streepje="Ee met een streepje.")
 
 _GETAL = "nul een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig".split()
+_TIEN = dict(zip(range(2, 10), "twintig dertig veertig vijftig zestig zeventig tachtig negentig".split()))
+def _getal(n):
+    """24 -> vierentwintig, 120 -> honderdtwintig: Whisper schrijft een groot getal in cijfers."""
+    if n >= 100: return ("" if n < 200 else _GETAL[n // 100]) + "honderd" + (_getal(n % 100) if n % 100 else "")
+    if n <= 20: return _GETAL[n]
+    return (_GETAL[n % 10] + ("ën" if n % 10 in (2, 3) else "en") if n % 10 else "") + _TIEN[n // 10]
 def norm(t):
     """Kleine letters, geen leestekens, getallen als woord, een spelling voor wat hetzelfde klinkt."""
     t = t.lower().replace("’", "'").replace("…", " ").replace("é", "e").replace("ë", "e").replace("è", "e")
-    t = re.sub(r"\b(\d+)\b", lambda m: _GETAL[int(m[1])] if int(m[1]) <= 20 else {"30": "dertig", "50": "vijftig", "100": "honderd"}.get(m[1], m[1]), t)
+    t = re.sub(r"\b(\d{1,3})\b", lambda m: _getal(int(m[1])).replace("ë", "e"), t)
     t = re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", t)).strip()
     for vormen in UITSPRAAK["gelijk"]:
         v = [re.sub(r"[èé]", "e", x) for x in vormen]

@@ -187,6 +187,7 @@ func _bouw() -> void:
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _helder != null:
 		_alles.add_child(_helder)
+		_helder.visible = not _licht                            # er ligt geen schaduw: dan hoeft er niets bovenuit te komen (de stenen in de beek), en lopen jullie er gewoon overheen
 		_helder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _bord != null: _alles.add_child(_bord)
 	if _met != "": _portret(_met, _gewoon(_met))
@@ -342,7 +343,7 @@ func _boven() -> float:
 ## Het vel vult het lege stuk onder de plaat van de wereld (270 x 360), dan staat het dier in de wereld en verspringt er weinig.
 ## Hieronder dekt dit blad de wereld af. Staat het dier zelf groot in beeld, dan hoeft de wereld niet voor hem op te schuiven.
 func bovenkant() -> float:
-	if _plaat != "" or Prent.ligt() or _helder != null and _helder.vlak().has_area(): return size.y
+	if _plaat != "" or Prent.ligt() or _helder != null and _helder.visible and _helder.vlak().has_area(): return size.y      # zonder schaduw (`licht`) schuift de wereld gewoon op: dan zie je jezelf
 	for wie: String in _portretten: if _portretten[wie].visible: return size.y
 	return _anker().global_position.y - global_position.y
 
@@ -457,6 +458,7 @@ func _plaats(deel: float) -> void:
 		if _opzij: x = size.x * (0.27 if not twee else 0.14 if maatje else 0.40)
 		var hoogte := PratendPortret.HOOG * px
 		var y := maxf(top - hoogte + 8.0 * px, minf(boven, top - PratendPortret.GEZICHT * px))
+		y = maxf(y, minf(p.hoed_boven(), y + 10.0 * px))                # een hoge punthoed blijft in beeld: de kop zakt dan iets
 		if twee and wie != vooraan: y += 9.0 * px                      # wie luistert zakt een stukje achter de ballon
 		var doel := Vector2(x - PratendPortret.BREED * px * 0.5, y)
 		p.position = ((doel if deel >= 1.0 else p.position.lerp(doel, deel)) * _s).round() / _s

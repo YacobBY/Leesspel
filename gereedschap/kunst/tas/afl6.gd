@@ -9,6 +9,7 @@ extends RefCounted
 ##   bewijs/<spoor>                            de zeven sporen in het boekje, 40 x 32: krasje deeg tel bonk tast poten tikje (ook als bewijs/<spoor>_, zo zoekt het boekje)
 ##   bewijs/bezemsteen                         de steen op het hoogste plankje, groot, voor in de ballon: er staat bezem op; 72 x 44
 ##   staart/hart                               het hart aan de vliegerstaart, 21 x 18, op hetzelfde punt als strik/0..5
+##   (geen plaat) letterstuk(), bordstuk()     de vijf letters die van een bord verdwenen, elk nog in het hout van dat bord: op het plankje in het hol, op de bladzij Letters en in de la
 ##   deeltje/woord#0..2                        kleine lichte strookjes, voor de zwerm en het late woord; woord_vliegt#0..1 = een strookje met vleugeltjes
 const Penseel := preload("res://tas/penseel.gd")
 const Palet := preload("res://kern/palet.gd")
@@ -53,6 +54,59 @@ static func alle() -> Dictionary:
 	uit["woord_vliegt#1"] = Teken.vel([".............", ".............", "..rrrrrrrrr..", "..rwwwwwwwr..", "VVrwkkwkkwrVV", "VvvrlllllrvvV", ".VVVrrrrrVVV."], str_, -6, -4)
 	uit.merge(dracht())
 	return uit
+
+# ------------------------------------------------------------------ de vijf letters van zijn naam
+
+## Zo herken je ze: r van het bord van Oma Dons (lichtblauw met een parelrandje), t van dat van Dot (een gebreid randje), o van dat van Roest (wrakhout met touw),
+## e van dat van Knol (een krijtbord met roet), S van het stoeltje (warm hout, de letter blauw).
+const LEI := [Color("#8A9AA0"), Color("#6E8088"), Color("#5A6B75"), Color("#495863"), Color("#3B4752")]
+const WRAK := [Color("#DAD3C4"), Color("#C2B9AB"), Color("#A79D93"), Color("#8A8080"), Color("#6D6569")]
+const BORDJE := {"r": [Palet.BLAUW, 1, "#44658F"], "t": [Palet.ZAND, 0, "#985572"], "o": [WRAK, 1, "#4A4450"], "e": [LEI, 2, "#FFFDF6"], "S": [Palet.HOUT, 1, "#44658F"]}
+
+## Het bordje zelf, van (x0, y0) tot (x1, y1), met de rand die erbij hoort; `licht` maakt het vlak binnen de rand licht, voor een letter in inkt.
+static func bordstuk(t: Penseel, l: String, x0: float, y0: float, x1: float, y1: float, licht := false) -> void:
+	var b: Array = BORDJE[l]
+	var rij: Array = b[0]
+	var groot := x1 - x0 > 20.0
+	var r := 3.4 if groot else 1.6
+	if groot: t.bk(x0, y0 + 3, x1, y1 + 3, rij, {"rond": r, "toon": mini(4, b[1] + 3)})
+	t.bk(x0, y0, x1, y1, rij, {"rond": r, "toon": b[1]})
+	match l:
+		"o": t.verf(Rect2i(int(x0), int(y0), int(x1 - x0) + 1, int(y1 - y0) + 1), func(x: int, y: int, k: Color): return WRAK[2] if k == WRAK[1] and (y - int(y0)) % (7 if groot else 5) == (5 if groot else 3) else k)
+		"S": t.verf(Rect2i(int(x0), int(y0), int(x1 - x0) + 1, int(y1 - y0) + 1), func(x: int, y: int, k: Color): return Palet.HOUT[2] if k == Palet.HOUT[1] and (x * 3 + y * 7 + y / 3) % 11 < 2 else k)
+		"e": for q in [[0.22, 0.25, 0.14], [0.8, 0.8, 0.16], [0.74, 0.2, 0.1]]: t.ov(lerpf(x0, x1, q[0]), lerpf(y0, y1, q[1]), (x1 - x0) * q[2], (y1 - y0) * q[2] * 0.7, [LEI[1]], {"lijn": false, "op": true})
+	if licht: t.bk(x0 + 4.4, y0 + 4.4, x1 - 4.4, y1 - 4.4, [PAPIER[1]], {"rond": 2.4, "lijn": false})
+	# de rand: om de zoveel een parel, een steek, een slag touw; het krijtbord heeft een lijst van hout
+	var d := 2.4 if groot else 1.0
+	var om := func(stap: float, f: Callable) -> void:
+		var nx := roundi((x1 - x0 - 2 * d) / stap)
+		var ny := roundi((y1 - y0 - 2 * d) / stap)
+		for i in nx + 1: for y in [y0 + d, y1 - d]: f.call(lerpf(x0 + d, x1 - d, float(i) / nx), y, i, true)
+		for i in range(1, ny): for x in [x0 + d, x1 - d]: f.call(x, lerpf(y0 + d, y1 - d, float(i) / ny), i, false)
+	match l:
+		"r": om.call(4.0 if groot else 2.5, func(x: float, y: float, _i: int, _h: bool) -> void:
+			if groot: t.ov(x, y, 1.5, 1.5, [Color.WHITE, Color("#FFFDF6"), Color("#D9CFE0"), Color("#B9AEC8")], {"toon": 1, "op": true})
+			else: t.stip([[int(x), int(y)]], Color.WHITE))
+		"t": om.call(2.9 if groot else 2.0, func(x: float, y: float, i: int, h: bool) -> void:
+			var k: Color = Palet.ROZE[2] if i % 2 else Palet.ROOD[1]
+			if groot: t.st([[x - 0.9, y - 1.3], [x + 0.6, y + 1.1]] if h else [[x - 1.3, y - 0.9], [x + 1.1, y + 0.6]], 1.7, [k], {"lijn": false, "op": true})
+			else: t.stip([[int(x), int(y)]], k))
+		"o": if groot:
+			for q in [[x0 + 3.4, y0 + 3.4], [x1 - 3.4, y1 - 3.4]]:
+				t.ov(q[0], q[1], 2.0, 2.0, Palet.HOUT, {"toon": 5})
+			t.slinger([[x0 + 3.4, y0 + 3.0], [x0 + 1.0, y0 + 8], [x0 + 2.6, y0 + 13]], 2.0, Palet.ZAND, {"toon": 2})
+			t.slinger([[x1 - 3.4, y1 - 3.0], [x1 - 1.4, y1 - 8], [x1 - 3.0, y1 - 12]], 2.0, Palet.ZAND, {"toon": 2})
+		else: t.stip([[int(x0) + 1, int(y0) + 1], [int(x0) + 1, int(y0) + 2], [int(x0) + 2, int(y0) + 1]], Palet.ZAND[1])
+		"e": if groot: for q in [[[x0 + 1.4, y0 + 1.4], [x1 - 1.4, y0 + 1.4]], [[x0 + 1.4, y1 - 1.4], [x1 - 1.4, y1 - 1.4]], [[x0 + 1.4, y0 + 1.4], [x0 + 1.4, y1 - 1.4]], [[x1 - 1.4, y0 + 1.4], [x1 - 1.4, y1 - 1.4]]]: t.st(q, 2.6, [Palet.HOUT[3]], {"lijn": false, "op": true})
+		"S": if groot: for q in [[x0 + 3.4, y0 + 3.4], [x1 - 3.4, y0 + 3.4], [x0 + 3.4, y1 - 3.4], [x1 - 3.4, y1 - 3.4]]: t.ov(q[0], q[1], 1.1, 1.1, [Palet.HOUT[5]], {"lijn": false, "op": true})
+
+const KLEINE_LETTER := {"S": [".kkkk", "kk...", ".kkk.", "...kk", "kkkk."], "t": [".kk..", "kkkk.", ".kk..", ".kk..", "..kk."], "o": [".kkk.", "kk.kk", "kk.kk", "kk.kk", ".kkk."], "e": [".kkk.", "kk.kk", "kkkkk", "kk...", ".kkk."], "r": ["kk.kk", "kkk..", "kk...", "kk...", "kk..."]}
+## Klein, voor op het plankje in het hol: 13 x 15 met de omlijning erbij.
+static func letterstuk(l: String) -> Image:
+	var t := Penseel.new(13, 15)
+	bordstuk(t, l, 1, 1, 12, 14)
+	t.zet(4, 5, KLEINE_LETTER[l], {"k": Color(BORDJE[l][2])})
+	return t.klaar()
 
 # ------------------------------------------------------------------ voorwerpen
 

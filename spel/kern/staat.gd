@@ -182,8 +182,9 @@ func grapje(id: String) -> bool:
 func vondst(id: String) -> bool:
 	return _bij("gevonden", id)
 
-## Iets aan de staart van de vlieger.
+## Iets aan de staart van de vlieger. Er hangt maar een blad: speelt het kind nog eens met een andere kleur, dan beslist de bladzij die blijft (Dal.rond_af).
 func staart(ding: String) -> bool:
+	if ding.begins_with("blad_") and boek.get("staart") is Array and boek["staart"].any(func(s: Variant) -> bool: return str(s).begins_with("blad_")): return false
 	return _bij("staart", ding)
 
 func _bij(lijst: String, id: String) -> bool:

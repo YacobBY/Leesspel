@@ -2,7 +2,7 @@
 extends RefCounted
 ## De regels van de woordstenen, zonder beeld: dertien stenen, 42 zinnen, en wat er in een spel een goede zin is. Een zin is hier altijd [wie, doet].
 ## Een steen of een regel met een `mits` die niet klopt haalt het verhaal eruit (Aflevering.spel); hier telt alles wat er staat.
-##   in: {"plek", "la": [id, {"id", "mits"}], "echt": {wie: "markt/put" | "maatje"}, "hobbel": {"ding", "goed": [[wie, doet]], "beeld"}, "na": 2,
+##   in: {"plek", "la": [id, {"id", "mits"}], "echt": {wie: "markt/put" | "maatje"}, "hobbel": {"ding", "goed": [[wie, doet]], "beeld", "opzij": staplek (daar springt het kind heen als het ding langskomt)}, "na": 2,
 ##        "begin": Z[], "zeg": [{"zin": [wie, doet], "zeg": Z[], "dan": G[], "roep": [id, tekst]}], "slot": Z[], "klein": ja,
 ##        "legt": {"wie", "lot", "aantal", "kring": [[wie, doet]]}, "eerste": Z[],        hij legt, jij leest
 ##        "letters": {"wie", "leg": ["S", "t"], "zin": [id, tekst]}}                       vijf letters in plaats van twee vakjes

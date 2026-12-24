@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // De herkenners van de proef, achter één gezicht:
 //
 //   const h = await HERKENNERS[i].laad(voortgang)      // downloadt en start het model

@@ -14,7 +14,7 @@
  "blok":[[18,74,39,91],[38.5,16.0,52.5,30.0],[23,40,46,55]],
  "dingen":[
   {"id":"gleuflucht","plaat":"gleuflucht","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["gleuflucht"],"ms":0,"lus":false,"als":["en","rijm_goed",["niet","dag_klaar"]]},
-  {"id":"flapgleuf","plaat":"flapgleuf#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["flapgleuf#0","flapgleuf#0","flapgleuf#0","flapgleuf#0","flapgleuf#1","flapgleuf#0","flapgleuf#0","flapgleuf#2","flapgleuf#2","flapgleuf#2","flapgleuf#0","flapgleuf#1"],"ms":380,"lus":true,"als":["niet","begin_klaar"]},
+  {"id":"flapgleuf","plaat":"flapgleuf#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["flapgleuf#0","flapgleuf#0","flapgleuf#0","flapgleuf#0","flapgleuf#1","flapgleuf#0","flapgleuf#0","flapgleuf#2","flapgleuf#2","flapgleuf#2","flapgleuf#0","flapgleuf#1"],"ms":380,"lus":true,"als":["niet",["was","markt_papier"]]},
   {"id":"tekening","plaat":"tekening#0","x":-1.75,"z":26.75,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false},
   {"id":"kaart_giraf","plaat":"kaart_giraf#0","x":-8.25,"z":42.25,"y":0,"d":0,"ver":true,"beeld":["kaart_giraf#0"],"ms":120,"lus":false},
   {"id":"sok","plaat":"sok#0","x":-3.25,"z":-28.75,"y":0,"d":0,"ver":true,"beeld":["sok#0","sok#1","sok#0","sok#3"],"ms":620,"lus":true},
@@ -31,7 +31,7 @@
   {"id":"brief_hik","plaat":"brief_hik#0","x":34.5,"z":45.0,"y":0,"d":14,"ver":false,"beeld":["brief_hik#0"],"ms":120,"lus":false,"als":["niet","dag_klaar"]},
   {"id":"kaasbrief","plaat":"kaasbrief#0","x":102.0,"z":55.5,"y":0,"d":0,"ver":false,"beeld":["kaasbrief#0"],"ms":120,"lus":false},
   {"id":"stempel","plaat":"stempel#0","x":0.0,"z":0.0,"y":0,"d":260,"ver":false,"beeld":["stempel#0","stempel#1"],"ms":900,"lus":true},
-  {"id":"gleuf","plaat":"gleuf#0","x":0.0,"z":0.0,"y":0,"d":262,"ver":false,"beeld":["gleuf#0"],"ms":120,"lus":false,"als":"begin_klaar"},
+  {"id":"gleuf","plaat":"gleuf#0","x":0.0,"z":0.0,"y":0,"d":262,"ver":false,"beeld":["gleuf#0"],"ms":120,"lus":false,"als":["was","markt_papier"]},
   {"id":"gleuflicht","plaat":"gleuflicht","x":0,"z":0,"y":0,"d":30,"ver":false,"beeld":["gleuflicht"],"ms":0,"lus":false,"als":["of",["niet","rijm_goed"],"dag_klaar"]},
   {"id":"gleuflicht_regen","plaat":"gleuflicht_regen","x":0,"z":0,"y":0,"d":30,"ver":false,"beeld":["gleuflicht_regen"],"ms":0,"lus":false,"als":["en","rijm_goed",["niet","dag_klaar"]]},
   {"id":"stofjes","plaat":"stofjes#0","x":0.0,"z":0.0,"y":0,"d":204,"ver":false,"beeld":["stofjes#0","stofjes#1","stofjes#2","stofjes#3"],"ms":460,"lus":true}

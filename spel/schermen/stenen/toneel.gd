@@ -95,6 +95,7 @@ func start(z: Array, o := {}) -> void:
 	_keer.clear()
 	_naar = Vector2.ZERO
 	_kies()
+	if _goed.has("opzij") and wereld.dier("speler") != null: wereld.call("_boog", {"boog": "speler", "naar": str(_goed["opzij"]), "ms": 380, "hoog": 16, "houding": "juich"})      # hij komt hierlangs: jij springt eerst opzij
 	if Hoofd.rust:
 		if not _goed.is_empty(): _af()
 		return
@@ -127,7 +128,7 @@ func _kies() -> void:
 		_mee = [_ding]
 		for ander: String in dingen:
 			var a: Dictionary = dingen[ander]
-			if ander != id and a["g"]["x"] == _ding["g"]["x"] and a["g"]["z"] == _ding["g"]["z"] and a["s"].visible:
+			if ander != id and a["g"]["x"] == _ding["g"]["x"] and a["g"]["z"] == _ding["g"]["z"] and a["s"].visible and not a["g"].get("ver", false):      # wat plat op de grond ligt blijft liggen
 				lagen.append(a["s"])
 				_mee.append(a)
 		for a in _mee: a["stenen_bezig"] = a["bezig"]
@@ -836,7 +837,7 @@ func _onder_de_wielen() -> float: return 9.0
 
 ## Waar de muts zit, vanaf het midden van de bovenrand.
 const MUTS := {"soep": Vector2(0, 26), "put": Vector2(0, 8), "kaas": Vector2(-1, 7), "kar": Vector2(0, 14), "hoed": Vector2(0, 8), "muis": Vector2(0, 12)}
-const MUTS_ECHT := {"markt/put": Vector2(0, 10), "markt/kaas": Vector2(3, 8), "markt/kar": Vector2(0, 16), "tunnel/kar": Vector2(20, 26), "tunnel/kar_dwars": Vector2(-21, 26)}
+const MUTS_ECHT := {"markt/put": Vector2(0, 10), "markt/kaas": Vector2(3, 8), "markt/kar": Vector2(0, 16), "markt_wit/put": Vector2(0, 10), "markt_wit/kaas": Vector2(3, 8), "markt_wit/kar": Vector2(0, 16), "tunnel/kar": Vector2(20, 26), "tunnel/kar_dwars": Vector2(-21, 26)}
 
 func _strooi(soort: String, waar: Vector2, n: int, breed: float) -> void:
 	wereld.deeltjes().strooi(soort, waar, n if not klein else maxi(1, n / 3), breed * (0.4 if klein else 1.0))

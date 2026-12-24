@@ -26,8 +26,8 @@
   {"id":"kuiken","plaat":"kuiken#0","x":36.0,"z":90.0,"y":18,"d":8,"ver":false,"beeld":["kuiken#0"],"ms":120,"lus":false},
   {"id":"kauwen","plaat":"kauwen#0","x":-60.0,"z":-16.5,"y":0,"d":0,"ver":true,"beeld":["kauwen#0","kauwen#1","kauwen#2","kauwen#3","kauwen#4","kauwen#5","kauwen#6","kauwen#7","kauwen#8","kauwen#9","kauwen#10","kauwen#11"],"ms":170,"lus":true},
   {"id":"wolkje_links","plaat":"wolkje_links#0","x":7.0,"z":59.5,"y":0,"d":0,"ver":true,"beeld":["wolkje_links#0","wolkje_links#1","wolkje_links#2","wolkje_links#3","wolkje_links#4","wolkje_links#5","wolkje_links#6","wolkje_links#7"],"ms":700,"lus":true},
-  {"id":"vast_5","plaat":"trap_nergens","x":36.0,"z":98.0,"y":0,"d":-12,"ver":false,"beeld":["trap_nergens"],"ms":0,"lus":false},
-  {"id":"vast_6","plaat":"pijlbord~6","x":67.0,"z":121.5,"y":0,"d":0,"ver":false,"beeld":["pijlbord~6"],"ms":0,"lus":false},
+  {"id":"vast_5","plaat":"trap_nergens","x":36.0,"z":98.0,"y":0,"d":-12,"ver":false,"beeld":["trap_nergens"],"ms":0,"lus":false,"avond":"trap_nergens@avond_5"},
+  {"id":"vast_6","plaat":"pijlbord~6","x":67.0,"z":121.5,"y":0,"d":0,"ver":false,"beeld":["pijlbord~6"],"ms":0,"lus":false,"avond":"pijlbord~6@avond_6"},
   {"id":"vast_7","plaat":"pijlbord~7","x":99.0,"z":43.5,"y":0,"d":0,"ver":false,"beeld":["pijlbord~7"],"ms":0,"lus":false,"avond":"pijlbord~7@avond_7"},
   {"id":"vast_8","plaat":"zuil_om","x":84.5,"z":142.0,"y":0,"d":0,"ver":false,"beeld":["zuil_om"],"ms":0,"lus":false},
   {"id":"vast_9","plaat":"hei~9","x":108.0,"z":136.5,"y":0,"d":0,"ver":false,"beeld":["hei~9"],"ms":0,"lus":false}
@@ -49,5 +49,5 @@
   {"id":"bij_het_bord","x":71.0,"z":111.5,"y":0,"achter":""},
   {"id":"bij_de_zuil","x":94.0,"z":122.5,"y":0,"achter":""}
  ],
- "avond":{"tint":[0.5,0.589999973773956,0.860000014305115],"lichtjes":[[213,125,52],[203,196,50]]}
+ "avond":{"tint":[0.5,0.59,0.86],"lichtjes":[[213,125,52],[203,196,50],[74,205,50],[30,263,38]]}
 }

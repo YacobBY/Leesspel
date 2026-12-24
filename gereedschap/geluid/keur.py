@@ -64,7 +64,7 @@ if __name__ == '__main__':
     for w in maak.werk(): maat[maak.pakket(w)] += os.path.getsize(os.path.join(G, w[0] + '.ogg'))
     print('bestanden: %d, eerste pakket %.2f MB' % (len(X), maat.pop(None) / 1e6), *['%s %.0f kB' % (p, v / 1e3) for p, v in maat.items()], sep=', ')
     eis(sum(os.path.getsize(os.path.join(G, w[0] + '.ogg')) for w in maak.werk() if not maak.pakket(w)) < 2.2e6, 'samen meer dan 2,2 MB')
-    for p, v in maat.items(): eis(v + sum(os.path.getsize(q) for q in ['%s/taal_%s.bin' % (G, p)] if os.path.exists(q)) < 400e3, '%s: meer dan 400 kB met de dierentaal erbij' % p)
+    for p, v in maat.items(): mag = 540e3 if p == 'afl6' else 400e3; eis(v + sum(os.path.getsize(q) for q in ['%s/taal_%s.bin' % (G, p)] if os.path.exists(q)) < mag, '%s: meer dan %d kB met de dierentaal erbij' % (p, mag / 1e3))      # aflevering 6 is het slot, met zes nieuwe plekken
     for n, x in X.items():
         eis(np.abs(x).max() < 0.95, '%s: piek %.2f' % (n, np.abs(x).max())); eis(abs(x.mean()) < 0.003, n + ': niet rond nul')
         eis(abs(x[:2]).max() < 0.11 * np.abs(x).max() and abs(x[-20:]).max() < 0.02, n + ': begint of eindigt niet op nul')

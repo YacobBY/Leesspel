@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Herkomst: kunstverkenning bij art/vorm.gd van het rekenspel (Dierenhotel Kwispelsteeg, zelfde eigenaar). Zelfde bouwstenen op een fijner raster.
 # Hier onder GPL-3.0-or-later, zie LICENSE in de projectwortel.
 extends RefCounted

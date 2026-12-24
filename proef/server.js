@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Kleine server voor de proefpagina op deze computer:  node server.js [poort]
 // Zet de twee koppen die de browser nodig heeft om met meerdere draden te rekenen.
 const http = require('http'), fs = require('fs'), path = require('path');

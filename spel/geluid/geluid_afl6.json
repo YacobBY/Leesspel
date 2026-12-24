@@ -24,11 +24,51 @@
    "ding",
    1
   ],
+  "vliegers_klapperen": [
+   "natuur",
+   1
+  ],
+  "lijn_glijdt": [
+   "grap",
+   1
+  ],
+  "paal_draait": [
+   "ding",
+   1
+  ],
+  "steen_nat": [
+   "stap",
+   2
+  ],
+  "plons_groot": [
+   "grap",
+   1
+  ],
+  "blub": [
+   "grap",
+   1
+  ],
   "lichtjes": [
    "grap",
    1
   ],
   "zwerm": [
+   "natuur",
+   1
+  ],
+  "zak_bolt": [
+   "ding",
+   1
+  ],
+  "lijn_zoemt": [
+   "ding",
+   1
+  ],
+  "steen_klikt": [
+   "ding",
+   1
+  ],
+  "koren_ruist": [
    "natuur",
    1
   ],
@@ -38,10 +78,107 @@
   ]
  },
  "sfeer": {
-  "hol": 17.0
+  "hol": 17.0,
+  "hoog": 17.0
  },
  "muziek": {},
  "plekken": {
+  "vliegers": {
+   "grond": "hout",
+   "sfeer": "hoog",
+   "los": [
+    "vogel",
+    "vlag",
+    "vogel",
+    "tjilp"
+   ]
+  },
+  "markt_wit": {
+   "grond": "steen",
+   "sfeer": "weide",
+   "los": [
+    "ritsel",
+    "vogel",
+    "ritsel"
+   ],
+   "als": [
+    "woorden_thuis",
+    {
+     "sfeer": "markt",
+     "los": [
+      "vogel",
+      "vogel",
+      "vleugels"
+     ]
+    }
+   ]
+  },
+  "viersprong": {
+   "grond": "zand",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "krekel",
+    "vogel",
+    "krak"
+   ]
+  },
+  "beek": {
+   "grond": "gras",
+   "sfeer": "beek",
+   "los": [
+    "vogel",
+    "kwaak",
+    "plonsje",
+    "koekoek"
+   ]
+  },
+  "station_tijd": {
+   "grond": "steen",
+   "sfeer": "klok",
+   "los": [
+    "vogel",
+    "stoom",
+    "vogel"
+   ],
+   "als": [
+    "dal_las",
+    {
+     "sfeer": "trein",
+     "los": [
+      "vogel",
+      "stoom"
+     ]
+    }
+   ]
+  },
+  "molen_feest": {
+   "grond": "gras",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "wieken",
+    "krekel"
+   ],
+   "als": [
+    [
+     "en",
+     "feest_klaar",
+     [
+      "niet",
+      "ochtend"
+     ]
+    ],
+    {
+     "sfeer": "nacht",
+     "los": [
+      "krekel",
+      "uil",
+      "krekel"
+     ]
+    }
+   ]
+  },
   "hol": {
    "grond": "zand",
    "sfeer": "hol",
@@ -88,9 +225,21 @@
   "helm_tik_2.ogg",
   "kap_valt.ogg",
   "sleutel_past.ogg",
+  "vliegers_klapperen.ogg",
+  "lijn_glijdt.ogg",
+  "paal_draait.ogg",
+  "steen_nat_1.ogg",
+  "steen_nat_2.ogg",
+  "plons_groot.ogg",
+  "blub.ogg",
   "lichtjes.ogg",
   "zwerm.ogg",
+  "zak_bolt.ogg",
+  "lijn_zoemt.ogg",
+  "steen_klikt.ogg",
+  "koren_ruist.ogg",
   "wind_ligt.ogg",
-  "sfeer/hol.ogg"
+  "sfeer/hol.ogg",
+  "sfeer/hoog.ogg"
  ]
 }

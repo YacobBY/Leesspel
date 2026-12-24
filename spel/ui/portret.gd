@@ -95,6 +95,9 @@ func maat(pixel: float) -> void:
 	size = Vector2(BREED, HOOG) * pixel
 	_teken()
 
+## Zoveel steekt zijn hoed boven het portret uit, met wat ruimte voor ademen en opkijken.
+func hoed_boven() -> float: return maxf(0.0, _plaat.position.y - _hoed.position.y + 5.0 * _pixel) if _hoed.visible else 0.0
+
 func hop(hoog := 6.0) -> void:
 	if Hoofd.rust or not is_inside_tree(): return
 	var t := create_tween()

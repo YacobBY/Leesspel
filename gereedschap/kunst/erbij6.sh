@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Bakt wat er in aflevering 6 bij bestaande plekken bij komt (erbij6/<plek>.gd) naar twee atlassen in spel/beeld: afl6 (alleen nu, zomer) en dal6 (blijft, vier jaargetijden).
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Bakt wat er in aflevering 6 op een plek bij komt (erbij6/<plek>.gd: de tunnel, het hol, jouw wagon, de vracht op de viersprong en bij de beek, en wat er op de markt blijft) naar twee atlassen in spel/beeld: afl6 (alleen nu, zomer) en dal6 (blijft, vier jaargetijden).
 #   erbij6.sh <plek ...|alles>   bakt die plekken, maakt de atlassen, keurt, en maakt tmp/keur/aflevering6/<plek>.png
 #   erbij6.sh vel <plek> [stand] alleen het kijkvel
 #   erbij6.sh pak                alleen de atlassen en erbij6/erbij.json opnieuw
@@ -7,7 +8,7 @@
 # Bouwt voort op erbij/ (aflevering 2); de kijkvellen en de keuring nemen mee wat uit aflevering 2 tot 5 blijft staan.
 set -euo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; WORTEL="$(cd "$HIER/../.." && pwd)"
-[ $# -ge 1 ] || { sed -n '2,7p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '3,8p' "$0"; exit 2; }
 SPEL="$WORTEL/spel"; KLAD="$WORTEL/tmp/kunst/erbij6"; VEL="$WORTEL/tmp/keur/aflevering6"; mkdir -p "$KLAD/los" "$KLAD/uit" "$VEL" "$WORTEL/spel/beeld"
 export HIER WORTEL SPEL KLAD VEL
 draai() {   # draai <script> <argumenten ...>
@@ -18,7 +19,8 @@ draai() {   # draai <script> <argumenten ...>
 	rm -rf "$w"
 }
 export -f draai
-alle() { find "$HIER/erbij6" -name '[!_]*.gd' -printf '%f\n' | sed 's/\.gd$//' | grep -vxE 'bak|vel' | sort; }
+PLEKKEN="tunnel hol wagon markt viersprong beek"      # markt: alleen wat na het verhaal blijft; viersprong en beek: de vracht van wie daar staat; de rest van het verhaal speelt op eigen platen
+alle() { for p in $PLEKKEN; do [ ! -f "$HIER/plekken/$p/plek.gd" ] || echo "$p"; done; }
 pak() {
 	exec 9>"$KLAD/slot"; flock 9
 	draai bak pak "$KLAD/los" "$KLAD/uit"

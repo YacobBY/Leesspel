@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Herkomst: autoload/art.gd van het rekenspel (Dierenhotel Kwispelsteeg, zelfde eigenaar), ingekort tot de pixelstijl.
 # Hier onder GPL-3.0-or-later, zie LICENSE in de projectwortel.
 extends RefCounted

@@ -10,6 +10,7 @@ var _blad: Bladzij
 var _onder := VBoxContainer.new()
 var _regel := Control.new()
 var _kop := Label.new()
+var _streep := ColorRect.new()
 var _lintjes := 0
 var _val := _Val.new()
 
@@ -36,13 +37,12 @@ func begin(g: Dictionary) -> void:
 	add_child(_blad)
 	var naar := Vector2.ZERO
 	var onder := _blad.onder_foto()
-	var lijst := ColorRect.new()
-	lijst.color = Stijl.RAND
-	lijst.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lijst.position = Vector2(0.0, onder)
-	lijst.size = Vector2(size.x, 2.0 * PixelVak.PX)
-	lijst.visible = not _blad.los
-	add_child(lijst)
+	_streep.color = Stijl.RAND
+	_streep.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_streep.position = Vector2(0.0, onder)
+	_streep.size = Vector2(size.x, 2.0 * PixelVak.PX)
+	_streep.visible = not _blad.los
+	add_child(_streep)
 	_val.zet(Vector2(size.x, onder), _blad._pixel)
 	add_child(_val)
 	kop.position = Vector2(16.0, onder + 8.0)
@@ -127,6 +127,7 @@ func _sla_om() -> void:
 	_val.hide()
 	_regel.hide()
 	_kop.hide()
+	_streep.hide()
 	_blad.zinnen = s.zinnen                                 # `Lees voor` leest nu dit blad
 	var k: Button = find_child("omslaan", true, false)
 	k.name = "volgende"

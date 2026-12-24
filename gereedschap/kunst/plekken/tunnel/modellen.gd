@@ -493,14 +493,29 @@ static func lamp(p := {}) -> Art.Plaat:
 static func fonkel(p := {}) -> Art.Plaat:
 	return Teken.vel([["..w..", "..w..", "wwwww", "..w..", "..w.."], [".....", "..w..", ".www.", "..w..", "....."], [".....", ".....", "..w..", ".....", "....."], [".....", ".....", ".....", ".....", "....."]][int(p.get("beeld", 0)) % 4], {}, -2, -2)
 
+## Hoe dicht het donkere vel is. De boog achter je blijft helder, en vandaar loopt een baan licht over de vloer naar waar jij en Komma staan: zo zie je ze ook met het scherm op halve helderheid.
+## [van, naar, straal aan het begin, straal aan het eind, licht aan het begin, licht aan het eind], in pixels van het beeld.
+const BANEN := [[Vector2(60, 126), Vector2(60, 126), 40.0, 40.0, 1.0, 1.0], [Vector2(66, 146), Vector2(130, 246), 20.0, 46.0, 0.84, 0.72], [Vector2(130, 246), Vector2(136, 306), 46.0, 40.0, 0.72, 0.62]]
+const DICHT := [0.87, 0.80, 0.71, 0.60, 0.46, 0.30, 0.10]      ## treden, met losse pixels ertussen
+static func _duister(x: int, y: int) -> float:
+	var licht := 0.0
+	for b: Array in BANEN:
+		var q := Vector2(x, y)
+		var ab: Vector2 = b[1] - b[0]
+		var t := clampf((q - b[0]).dot(ab) / maxf(ab.length_squared(), 1.0), 0.0, 1.0)
+		var d: float = q.distance_to(b[0] + ab * t) / lerpf(b[2], b[3], t)
+		licht = maxf(licht, lerpf(b[4], b[5], t) * clampf((1.0 - d) * 1.9, 0.0, 1.0))
+	var trede := licht * (DICHT.size() - 1)
+	return DICHT[mini(int(trede) + (1 if fmod(trede, 1.0) > [0.2, 0.7, 0.9, 0.45][(x & 1) + (y & 1) * 2] else 0), DICHT.size() - 1)]
+
 ## Alle lampen uit. 0 niets, 1 donker, 2 ogen overal, 3 ze kijken naar jou, 4 een knippert niet mee. Bedekt het hele beeld; `voet` = de pixel van het ding.
-const OGEN := [[72, 118, 3, 0], [214, 116, 3, 1], [206, 34, 2, 0], [22, 190, 2, 2], [232, 214, 4, 1], [166, 98, 2, 2], [228, 300, 3, 0], [120, 210, 2, 1], [52, 262, 4, 3], [140, 330, 6, 1], [20, 318, 2, 0], [100, 60, 2, 1]]
+const OGEN := [[106, 122, 3, 0], [214, 116, 3, 1], [206, 34, 2, 0], [22, 190, 2, 2], [232, 214, 4, 1], [166, 98, 2, 2], [228, 300, 3, 0], [82, 222, 2, 1], [52, 262, 4, 3], [140, 330, 6, 1], [20, 318, 2, 0], [100, 60, 2, 1]]
 static func donker(p := {}) -> Art.Plaat:
 	var k := int(p.get("beeld", 0))
 	if k == 0: return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
 	var voet: Vector2i = p["voet"]
 	var img := Image.create_empty(270, 360, false, Image.FORMAT_RGBA8)
-	img.fill(Color("#2B2242", 0.87))
+	for y in 360: for x in 270: img.set_pixel(x, y, Color("#2B2242", _duister(x, y)))
 	if k > 1:
 		for i in OGEN.size():
 			var o: Array = OGEN[i]

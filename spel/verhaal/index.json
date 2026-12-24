@@ -42,8 +42,10 @@
   {
    "id": "aflevering6",
    "nummer": 6,
+   "jaar": "nazomer",
    "titel": "De woorden zijn weg",
-   "motor": 2
+   "motor": 2,
+   "af": true
   },
   {
    "id": "proef2",

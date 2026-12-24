@@ -84,8 +84,9 @@ func bouw() -> void:
 		var q: Array = Mijn.HAKEN[i]
 		op_("haak_%d" % (i + 1), "haak", 172 + q[0], 191 + q[1], 1, {"als": "haak_leeg", "vlak": [172 + q[0] - 16, 191 + q[1] - 6, 33, 33]})
 	for h: String in Mijn.HOEDEN: beeldje("haak_" + h, "haak", {"hoed": h})
-	op_("blikje", "blikje", 218, 108, 1)
+	op_("blikje", "blikje", 214, 108, 1)
 	op_("putwand", "putwand", 270, 238, 6, {"lus": false})
+	op_("gaatje", "gaatje", Mijn.GAATJE.x, Mijn.GAATJE.y, 1, {"vlak": [Mijn.GAATJE.x - 15, Mijn.GAATJE.y - 15, 30, 30]})
 	op_("gat_dak", "gat_dak", int(GAT.x), int(GAT.y), 7, {"lus": false})
 	dingen[-1]["avond"] = "gat_dak#0"                         # buiten is het gewoon dag
 	# --- op de vloer

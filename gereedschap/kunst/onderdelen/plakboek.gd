@@ -120,11 +120,11 @@ static func vak() -> Image:
 	for y in range(6, 18, 5): t.stip([[2, y], [2, y + 1], [2, y + 2], [57, y], [57, y + 1], [57, y + 2]], POT)
 	return t.klaar(false)
 
-## De letters die van de borden verdwenen, elk in de verf van zijn bord. Een blokje hout van 28 x 32.
+## De letters die van de borden verdwenen, elk in het hout van zijn bord (tas/afl6.gd, bordstuk). Een blokje hout van 28 x 32.
 const LETTERS := {
 	"S": [[[19.4, 10.4], [14, 8], [9.4, 10.6], [11.4, 14.6], [17.4, 17], [19, 21], [14.4, 24], [8.6, 21.6]]], "r": [[[10.6, 13], [10.6, 24]], [[10.8, 16.4], [14, 13.4], [18.4, 13.8]]],
 	"t": [[[13, 8], [13, 21], [15.4, 24], [18.6, 23]], [[8.6, 13.4], [18.4, 13.4]]], "e": [[[9.4, 18.4], [18.4, 17.6], [16.6, 13.6], [12.2, 13], [9.2, 16.4], [9.8, 21.6], [14, 24], [18.2, 22.4]]]}
-const VERF := {"S": Palet.BLAUW, "r": Palet.ROOD, "t": Palet.LILA, "o": Palet.MINT, "e": Palet.HERFST, "": Palet.STEEN}
+const Zes := preload("res://tas/afl6.gd")
 static func letter(l: String) -> Image:
 	var t := Penseel.new(28, 32)
 	if l == "":
@@ -132,13 +132,10 @@ static func letter(l: String) -> Image:
 		for i in range(6, 22, 5): t.stip([[i, 3], [i + 1, 3], [i, 27], [i + 1, 27]], POT)
 		for i in range(6, 25, 5): t.stip([[3, i], [3, i + 1], [24, i], [24, i + 1]], POT)
 		return t.klaar(false)
-	t.bk(1.6, 3, 26.4, 31, Palet.HOUT, {"rond": 3, "toon": 4})
-	t.bk(1.6, 1.4, 26.4, 28, Palet.HOUT, {"rond": 3, "toon": 1})
-	t.verf(Rect2i(2, 2, 24, 26), func(x: int, y: int, k: Color): return Palet.HOUT[2] if k == Palet.HOUT[1] and Ruis.vlek(x * 6.0, y, 16.0, l.unicode_at(0)) > 0.70 else k)
-	if l == "o": t.ring(14, 18.4, 6.4, 6.6, 3.0, [VERF[l][4]], {"lijn": false})
-	else: for s in LETTERS[l]: t.slinger(s, 3.6, [VERF[l][4]], {"lijn": false})
-	if l == "o": t.ring(14, 17.8, 5.6, 5.8, 1.6, [VERF[l][2]], {"lijn": false, "van": 180.0, "tot": 360.0})
-	else: for s in LETTERS[l]: t.slinger(s.map(func(q): return [q[0], q[1] - 0.6]), 2.0, [VERF[l][2]], {"lijn": false})
+	Zes.bordstuk(t, l, 1.6, 1.4, 26.4, 28)
+	var k := Color(Zes.BORDJE[l][2])
+	if l == "o": t.ring(14, 17.2, 6.0, 6.2, 3.2, [k], {"lijn": false})
+	else: for s in LETTERS[l]: t.slinger(s.map(func(q): return [14 + (q[0] - 14) * 0.94, 16 + (q[1] - 16) * 0.94 - 0.4]), 3.2, [k], {"lijn": false})
 	return t.klaar()
 
 static func beestje(leven: Dictionary, lijst_: Array, plek: String) -> Image:

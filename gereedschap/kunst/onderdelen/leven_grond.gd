@@ -25,7 +25,7 @@ const SOORT := {
 const EIGEN := {"wolk/gras": "g", "weide": "g", "plaggen": "g", "lavendel": "b", "bloemzee": "b", "klaproos": "b", "meer": "w", "thee": "w", "zand": "z", "sneeuw": "s", "sneeuwtop/pad": "s", "pad": "p",
 	"ijs": "i", "dek": "h", "kade": "h", "ringen": "h", "loper": "k", "plein": "t", "kermis/plein": "p", "stoep": "t", "zaal": "t", "perron": "t", "terras": "t", "spoor": "r",
 	"hutvloer": "h", "haven_kade/nat": "h", "plas": "w", "keien": "t", "markt_tafel/nat": "t", "blad": "g", "buiten": "t",
-	"vloer": "h", "bakkerij/vloer": "t", "post/vloer": "t", "grot/vloer": "t", "putbodem/bodem": "w", "kas_oerwoud/vloer": "g", "kas_oerwoud/land": "m", "tunnel/vloer": "m", "leem": "m", "kleed": "k"}
+	"vloer": "h", "bakkerij/vloer": "t", "post/vloer": "t", "grot/vloer": "t", "putbodem/bodem": "w", "kas_oerwoud/vloer": "g", "kas_oerwoud/land": "m", "tunnel/vloer": "m", "leem": "m", "kleed": "k", "molen_feest/stoppel": "g", "molen_feest/graan": "."}
 
 static func bak(uit: String) -> void:
 	var alles := {}
