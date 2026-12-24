@@ -75,8 +75,36 @@ body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; ove
 #wachtzin { max-width: none; }
 .balk { position: relative; width: calc(127px * var(--a)); height: calc(16px * var(--a)); }
 .balk s { width: 15px; height: 16px; left: calc(var(--n) * 16px * var(--a)); transform: scale(var(--a)); transform-origin: 0 0; background-position: -216px -106px; }
-#balk { position: absolute; left: 0; top: 0; bottom: 0; width: 4%; overflow: hidden; transition: width .4s; }
+/* Twee vakken die tegen elkaar in schuiven: zo loopt de balk door, ook als de pagina zelf even bezet is (Godot start). --p van 0 tot 1, --zo = hoe vlug (leesSchil.laad). */
+#balk, #balk b { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition: transform var(--zo, .2s) var(--hoe, linear); will-change: transform; }
+#balk { overflow: hidden; transform: translateX(calc((var(--p, 0) - 1) * 100%)); }
+#balk b { transform: translateX(calc((1 - var(--p, 0)) * 100%)); }
 #balk s { background-position-x: -232px; }
+/* Letters in de wind (letterwind.js). De letters schuiven met de grafische kaart: dat blijft lopen als de pagina zelf bezig is. */
+.lw-lucht { position: fixed; overflow: hidden; pointer-events: none; z-index: 1; }
+.lw-letter { position: absolute; left: -58px; width: 58px; height: 58px; padding: 0; margin: 0; border: 0; background: none; pointer-events: auto; touch-action: none; cursor: pointer; animation: lwwaai var(--duur) linear forwards; }
+.lw-letter b { animation: lwdein 2s var(--dein) ease-in-out infinite alternate; }
+.lw-letter b, .lw-vlieg { display: block; width: 46px; height: 46px; margin: 6px; box-sizing: border-box; border: 3px solid #6b5876; border-radius: 6px; box-shadow: inset 0 -5px #6b587633, inset 0 3px #ffffff88;
+  font: 32px/36px Leesletter, system-ui, sans-serif; text-align: center; color: #4b3f52; }
+.lw-vlieg { position: fixed; z-index: 3; pointer-events: none; margin: 0; }
+@keyframes lwwaai { to { transform: translateX(var(--weg)); } }
+@keyframes lwdein { from { transform: translateY(-5px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+/* Over het spel heen: dan heeft het zijn eigen bord, boven aan de plaat. */
+.lw-los { position: fixed; z-index: 2; padding: 8px 8px 10px; box-sizing: border-box; border: 3px solid #6b5876; border-radius: 6px; background: #fffaf0; box-shadow: inset 0 -5px #e4d8cc; }
+.lw-los .lw-bord { gap: 6px; }
+.lw-bord { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 9px; color: #4b3f52; }
+.lw-bord p { margin: 0; font: 20px/1.2 Leesletter, system-ui, sans-serif; }
+.lw-rij { display: flex; gap: 4px; }
+.lw-vak { width: min(38px, calc((100vw - 90px) / var(--n) - 4px)); height: 44px; box-sizing: border-box; border: 3px solid #d9c9b8; border-radius: 6px; background: #fff7ec; font: normal 28px/36px Leesletter, system-ui, sans-serif;
+  text-align: center; color: #c9bba9; }
+.boek .lw-vak { width: min(38px, calc((var(--rb) * .84 - 26px) / var(--n) - 4px)); }
+.lw-los .lw-vak { width: min(38px, calc((var(--ruim, 280px) - 26px) / var(--n) - 4px)); }
+.lw-vak.nu { border-color: #6b5876; background: #ffe9a8; color: #8b7a63; }
+.lw-vak.vol { border-color: #6b5876; background: #fffaf0; color: #1d5fae; }
+.lw-slinger { min-height: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lw-slinger b { font: 15px/20px Leesletter, system-ui, sans-serif; padding: 1px 8px 3px; border: 2px solid #6b5876; border-radius: 5px; }
+#door { display: none; font-size: 22px; min-height: 52px; padding: 8px 26px; }
+.rond #door { display: block; }
 @media (prefers-reduced-motion: reduce) { #wacht, #wacht * { animation: none !important; transition: none !important; } .vlieger { transform: translateY(100px); } }
 /* Een liggende telefoon met Komma erin; hij draait zichzelf overeind en laat zo zien wat de bedoeling is. */
 #draai { display: none; font-size: 24px; gap: 10px; }
@@ -108,7 +136,7 @@ $GODOT_HEAD_INCLUDE
 <div class="mist" style="top:318px;opacity:.7;animation-duration:110s"><s></s><s></s></div><s class="molen"></s><div class="wieken"><s></s></div>
 <div class="mist" style="top:366px"><s></s><s></s></div><div class="vlieger"><div><i></i><s></s></div></div><div class="mist" style="top:428px;height:100px;animation-duration:45s"><s></s><s></s></div>
 <s class="heuvel"></s></div>
-<div class="bord"><p id="wachtzin">Het verhaal komt eraan.</p><div class="balk"><s style="--n:0"></s><s style="--n:1"></s><s style="--n:2"></s><s style="--n:3"></s><s style="--n:4"></s><s style="--n:5"></s><s style="--n:6"></s><s style="--n:7"></s><i id="balk"><s style="--n:0"></s><s style="--n:1"></s><s style="--n:2"></s><s style="--n:3"></s><s style="--n:4"></s><s style="--n:5"></s><s style="--n:6"></s><s style="--n:7"></s></i></div></div></div></div>
+<div class="bord"><p id="wachtzin">Het verhaal komt eraan.</p><div class="balk"><s style="--n:0"></s><s style="--n:1"></s><s style="--n:2"></s><s style="--n:3"></s><s style="--n:4"></s><s style="--n:5"></s><s style="--n:6"></s><s style="--n:7"></s><i id="balk"><b><s style="--n:0"></s><s style="--n:1"></s><s style="--n:2"></s><s style="--n:3"></s><s style="--n:4"></s><s style="--n:5"></s><s style="--n:6"></s><s style="--n:7"></s></b></i></div><button type="button" id="door">Verder</button></div></div></div>
 <div class="vel" id="melding" role="alert" hidden><img src="icoon-128.png" alt=""><p id="meldzin"></p><button type="button" onclick="location.reload()">Nog een keer</button><small id="meldklein"></small></div>
 <div class="vel" id="draai"><div><img src="icoon-komma.png" alt=""></div><p>Draai je telefoon.</p></div>
 <noscript><div class="vel"><p>Vraag een groot mens om JavaScript aan te zetten.</p></div></noscript>
@@ -120,6 +148,41 @@ window.leesSchil = { audio: [], tijden: {}, fout: function (zin, klein) {
   document.getElementById('melding').hidden = false;
   console.log('[proef] melding=' + zin + ' ' + (klein || ''));
 } };
+// Hoe ver het laden is. Elke stap (een nieuwe versie, de grote bestanden, het starten) zegt tot waar de balk mag lopen, hoe lang dat ongeveer duurt, en meldt wat er echt
+// binnen is. De balk loopt daar rustig naartoe, kruipt door als er even niets te melden valt, en gaat nooit terug, ook niet als de pagina zichzelf herlaadt.
+(function () {
+  var was = null; try { was = JSON.parse(sessionStorage.getItem('laad')); sessionStorage.removeItem('laad'); } catch (e) { /* geen opslag */ }
+  var nul = was && Date.now() - was.t < 60000 ? was.p : 0, van = nul, tot = nul, doel = nul, toon = nul, echt = 0, kort = 1, meet = false, t0 = 0, vorig = 0, stil = false;
+  var zet = function (x, zo) {
+    var b = document.getElementById('balk'), w = document.getElementById('wacht'); if (!b) return;
+    b.style.setProperty('--zo', zo || '.2s'); b.style.setProperty('--p', x.toFixed(4)); w.style.setProperty('--v', x.toFixed(4));
+  };
+  var beeld = function () {
+    var nu = performance.now(), dt = Math.min(0.1, (nu - vorig) / 1000), k = 0.85 * (1 - Math.exp(-(nu - t0) / 1000 / kort));      // vorig = het beeld hiervoor
+    vorig = nu;
+    if (stil) return;
+    doel = Math.max(doel, van + (tot - van) * Math.max(echt, meet ? Math.min(k, echt + 0.05) : k));
+    toon += Math.min((doel - toon) * (1 - Math.exp(-dt * 6)), dt * 0.7);
+    zet(toon); requestAnimationFrame(beeld);
+  };
+  leesSchil.laad = {
+    /** Een volgende stap, tot `x` (0 tot 1) van de hele balk, in ongeveer `s` tellen; `meetbaar`: deel() zegt hoe ver hij is, dan loopt de balk daar niet ver op vooruit. */
+    stap: function (x, s, meetbaar) { van = doel; tot = Math.max(van, nul + (1 - nul) * x); echt = 0; kort = s; meet = !!meetbaar; t0 = performance.now(); },
+    deel: function (d) { echt = Math.max(echt, Math.min(1, d)); },
+    /** Alles is binnen en Godot gaat starten: dan staat de pagina soms even stil, dus de rest loopt hij in een keer. */
+    laatste: function (s) { if (stil) return; stil = true; document.getElementById('balk').style.setProperty('--hoe', 'cubic-bezier(.3, .6, .4, 1)'); zet(0.985, s + 's'); },
+    /** Klaar. Startte Godot vlug, dan is er nog een heel stuk te gaan: dat loopt hij in een halve tel. */
+    af: function () {
+      var b = document.getElementById('balk'), rest = 0; stil = true;
+      try { rest = Math.min(1, -new DOMMatrix(getComputedStyle(b).transform).m41 / b.offsetWidth); } catch (e) { /* dan gewoon kort */ }
+      var s = 0.2 + 0.8 * rest; b.style.setProperty('--hoe', 'linear'); zet(1, s.toFixed(2) + 's');
+      return new Promise(function (ok) { setTimeout(ok, s * 1000); });
+    },
+    ver: function () { return doel; },
+    bewaar: function () { try { sessionStorage.setItem('laad', JSON.stringify({ p: Math.round(doel * 1000) / 1000, t: Date.now() })); } catch (e) { /* dan begint hij opnieuw */ } }
+  };
+  leesSchil.laad.stap(0.04, 1.5); zet(toon, '0s'); vorig = performance.now(); requestAnimationFrame(beeld);      // meteen waar hij was, voor het eerste beeld
+}());
 // Geheugen op of lang weg: Godot toont zelf een Engelse alert() en blijft zwart. Het verhaal staat na elke stap in de opslag.
 window.addEventListener('webglcontextlost', function (e) {
   e.stopImmediatePropagation();
@@ -249,12 +312,14 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 import { waker, grootUitKas } from './waker.js';
 import './brug.js';                        // zet window.LeesBrug neer; moet er zijn voor Godot start
 import './toestel.js';
+import * as letters from './letterwind.js';
 
-const schil = window.leesSchil, wachtvel = document.getElementById('wacht'), balk = document.getElementById('balk');
+const schil = window.leesSchil, wachtvel = document.getElementById('wacht'), laad = schil.laad;
 const CONFIG = $GODOT_CONFIG;
 CONFIG.canvasResizePolicy = 0;             // leesSchil.leg() bepaalt de maat
 const klaar = (naam) => { schil.tijden[naam.split(' ')[0]] = Math.round(performance.now()); console.log(`[proef] ${naam} ms=${Math.round(performance.now())}`); };
 const GEEN_NET = 'Het spel komt niet binnen. Is er internet?';
+schil.lang = () => letters.opWachtvel();     // de grote bestanden komen van het net: dan is er een spelletje (waker.js)
 await waker();                             // kan de pagina een keer herladen (koppen, nieuwe versie)
 klaar('waker geisoleerd=' + self.crossOriginIsolated);
 grootUitKas();
@@ -264,12 +329,25 @@ else {
   let laatst = performance.now();
   const hond = setInterval(() => { if (performance.now() - laatst > 60000) { clearInterval(hond); schil.fout(GEEN_NET, 'een minuut niets binnen'); } }, 5000);
   try {
-    await new Engine(CONFIG).startGame({ onProgress(nu, totaal) {
+    const motor = new Engine(CONFIG), begin = motor.start;
+    motor.start = async (...wat) => {                    // alles is binnen. Tijdens het starten tekent de pagina een paar tellen niets nieuws: eerst krijgt de browser dus het laatste stuk van de balk
+      laad.laatste(4);
+      await Promise.race([new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0)))), new Promise((ok) => setTimeout(ok, 250))]);
+      return begin.apply(motor, wat);
+    };
+    await motor.startGame({ onProgress(nu, totaal) {
       laatst = performance.now();
-      if (totaal > 0) { balk.style.width = Math.max(4, 100 * nu / totaal) + '%'; wachtvel.style.setProperty('--v', nu / totaal); }
+      if (totaal > 0) laad.deel(nu / totaal);
     } });
     klaar('godot gestart');
     await Promise.race([window.LeesBrug.staat, new Promise((ok) => setTimeout(ok, 8000))]);     // tot de titel er echt staat
+    await laad.af();
+    if (letters.bezig()) {                                // het kind is letters aan het vangen: zijn woord mag af, of het tikt op Verder
+      document.getElementById('wachtzin').textContent = 'Het verhaal is er!';
+      wachtvel.classList.add('rond');
+      document.getElementById('door').addEventListener('click', () => letters.stop());
+    }
+    await letters.rond();
     wachtvel.classList.add('weg');                       // de titel schijnt erdoorheen; de molen staat al op zijn plek
     setTimeout(() => { wachtvel.hidden = true; wachtvel.replaceChildren(); }, 320);      // weg is weg: ook uit het geheugen
     klaar('begonnen');

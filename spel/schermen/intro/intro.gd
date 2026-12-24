@@ -272,6 +272,7 @@ func _verder() -> void:
 		_plekje = Plekje.new()
 		add_child(_plekje)
 		_plekje.klaar.connect(_af)
+		_plekje.speelt.connect(func() -> void: create_tween().tween_property(_naam, "modulate:a", 0.0, 0.3))      # daar hangt nu het bord met het woord
 		_plekje.begin(film, _hoog)
 		_plekje.leg(size, veilig())
 	else: _af(not _wacht or Oor.nu != "geen")

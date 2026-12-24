@@ -495,6 +495,27 @@ beginscherm:
   "Speel nog eens".
 - Een verhaal dat af is komt er vanzelf bij; zes passen er op het kleinste scherm.
 
+## Wachten: een eerlijke laadbalk en letters in de wind (eigenaar, 24 december 2026)
+
+"De laad balk staat heel lang op 1% en gaat daarna direct naar vol het voelt niet heel
+goed op large snelheid. En voeg een minigame bij het laadscherm toe."
+
+- **De balk stond stil bij elke nieuwe uitgave.** De pagina haalde die eerst ongemerkt op,
+  en pas daarna begon de balk. Nu vertelt elke stap wat er binnen is: een nieuwe versie, de
+  grote bestanden, en het starten zelf. De balk gaat nooit terug, ook niet als de pagina
+  zichzelf herlaadt. Schiet een nieuwe versie op een trage lijn niet op, dan begint de oude
+  meteen en komt de nieuwe onder het spelen binnen.
+- **Komma's oren net zo.** Het spraakmodel is 40 MB. De klavertjes lopen nu vloeiend vol, ook
+  als het model al op het toestel ligt.
+- **Intussen vang je letters.** Letters waaien voorbij, en met een tik vang je ze op volgorde
+  tot het woord er staat. Een andere letter wiebelt en waait door: er is geen fout en geen
+  klok. De woorden komen uit Klaverdal en worden langzaam langer.
+- **Je woord mag altijd af.** Is alles binnen terwijl het kind bezig is, dan wacht het verhaal
+  op dat ene woord, of op de knop Verder. Speelt er niemand, dan wacht er ook niets.
+- Het spelletje zit in de pagina en niet in Godot (`spel/web/letterwind.js`, 8 kB): het
+  eerste wachten is juist voordat Godot er is. Op een vlugge lijn komt het niet, want dan
+  is het laden zo voorbij.
+
 ## Liggend: een opengeslagen boek (24 december 2026)
 
 Een tablet op zijn kant en een laptop lieten eerst een smalle staande kolom zien, met

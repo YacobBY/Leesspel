@@ -35,6 +35,7 @@ if [ -s "$SJABLONEN/$ZIP" ] && [ "$(cat "$SJABLONEN/versie.txt" 2>/dev/null)" = 
   SJABLOON=(env "XDG_DATA_HOME=$WERK/data"); echo "sjabloon: eigen Godot ($SJABLONEN)"
   if grep -rnwFf "$WORTEL/gereedschap/godot/weg.txt" "$PROJ" --include=*.gd --include=*.tscn --include=*.tres --exclude-dir=tests --exclude-dir=.godot | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' | sed 's/#.*//' | grep -wFf "$WORTEL/gereedschap/godot/weg.txt"; then
     echo "EXPORT FOUT: deze klassen zitten niet in onze eigen Godot; zie gereedschap/godot/LEESMIJ.md"; exit 1; fi
+  if grep -rnE '\bImage\.create\(' "$PROJ" --include=*.gd --exclude-dir=tests --exclude-dir=.godot; then echo "EXPORT FOUT: Image.create zit niet in onze eigen Godot; neem Image.create_empty"; exit 1; fi
 else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
 rm -rf "$PROJ/.godot/exported"                            # een scherm waarvan het script een vorige keer niet compileerde blijft daar zonder script liggen, ook als het nu goed is
 timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
@@ -56,7 +57,7 @@ rm -f "$UIT"/index.{png,apple-touch-icon.png,icon.png}
 # hoeveel verhalen er op het beginscherm staan: dan ligt de heuvel van het wachtvel waar die van het spel komt
 sed -i "s#/\*VERHALEN\*/[0-9]*#$(grep -c '"af": true' "$PROJ/verhaal/index.json")#" "$UIT/index.html"
 # wat naast Godot staat
-cp "$PROJ"/web/{waker,brug,bewaar,toestel,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"/web/icoon-*.png "$UIT/"
+cp "$PROJ"/web/{waker,brug,bewaar,toestel,letterwind,nep-oor}.js "$PROJ/web/manifest.json" "$PROJ"/web/icoon-*.png "$UIT/"
 cp "$PROJ/icoon.svg" "$UIT/icoon.svg"
 cp "$PROJ/letters/Leesletter-Regular.ttf" "$UIT/Leesletter.ttf"; cp "$PROJ/letters/Nunito-Bold.ttf" "$UIT/Knopletter.ttf"
 mkdir -p "$UIT/licenties"; cp "$PROJ"/letters/OFL-*.txt "$UIT/licenties/"; cp "$WORTEL/LICENSE" "$UIT/licenties/GPL-3.0.txt"
@@ -79,7 +80,8 @@ for map_, _, namen in os.walk(uit):
         if p not in groot and p not in los and os.path.getsize(os.path.join(uit, p)) < 400000: klein[p] = h(p)
 klein = dict(sorted(klein.items()))
 bron = open(sw).read()
-for naam, lijst in (('KLEIN', klein), ('GROOT', groot), ('LOS', los)):
+alles = {n: os.path.getsize(os.path.join(uit, n)) for n in [*klein, *groot, *los]}      # voor de laadbalk bij een nieuwe versie
+for naam, lijst in (('KLEIN', klein), ('GROOT', groot), ('LOS', los), ('MATEN', alles)):
     assert bron.count('/*%s*/{}' % naam) == 1
     bron = bron.replace('/*%s*/{}' % naam, json.dumps(lijst, indent=1))
 open(os.path.join(uit, 'sw.js'), 'w').write(bron)

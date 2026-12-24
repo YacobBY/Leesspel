@@ -50,6 +50,7 @@ puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBoo
     node gereedschap/spel/speler.js ... --oor echt --stemmen MAP     # het echte oor, met opnames van de kindzinnen in de microfoon; --ballonnen MAP: leest ook de ballonnen hardop
     node gereedschap/spel/bezoek.js --map tmp/x/web --mbit 10 --cpu 4 --stemmen MAP     # een eerste bezoek: hoe lang tot het spel er staat, en wordt de eerste zin voorgelezen?
     node gereedschap/spel/meet.js --map tmp/x/web                    # laadtijd, plekwissels, beeldtijd en geheugen naast de grenzen; `--verhaal aflevering2` = haar plekken. Een gewone export meet alleen het laden
+    node gereedschap/spel/laadproef.js --map tmp/x/web               # loopt de laadbalk door, ook bij een nieuwe versie, en zijn er intussen letters te vangen (web/letterwind.js)?
     node gereedschap/spel/versie.js --map tmp/x/web                  # een nieuwe versie, met een lijn die wegvalt, en zonder internet; ook met een gewone export
     node gereedschap/spel/overstap.js --oud tmp/x/gh/spel --map tmp/x/web [--verhaal aflevering2]      # een half verhaal uit de uitgave die nu online staat, uitgespeeld in deze
     node gereedschap/spel/bewaarproef.js --map tmp/x/web             # meer spellen, kopieren, weggooien, vol toestel, twee ramen, bestand heen en terug, twee verhalen in een spel; ook --browser firefox|webkit

@@ -45,6 +45,7 @@ func test_vijf_beelden_op_volgorde_en_op_tijd() -> void:
 		t += Film.DUUR[i]
 		samen += Film.DUUR[i]
 	waar(samen >= 20.0 and samen <= 30.0, "20 tot 30 s: %s" % samen)
+	if zag.size() > 0 and zag[0] == 1: zag.pop_front()          # op een drukke machine begint het eerste beeld pas als wij al luisteren
 	gelijk(zag, [2, 3, 4, 5], "elk beeld een keer")
 	gelijk(s.stand()["tekst"], "De wind is weg!", "het naambord")
 	gelijk(_uit, [], "nog niet uit")

@@ -14,7 +14,9 @@ gewone sjablonen, en dan werkt alles ook. `LEES_SJABLOON=gewoon gereedschap/spel
 
 Dan gebruikt het spel iets nieuws. Haal de klasse uit `WEG` in `klassen.py`, of zet het onderdeel (`MODULES`, `WEG`) in `bouw.sh` weer aan, draai de drie
 regels hierboven, en speel alle runs (`speler.js --runs alles`) op een **debug**-export: alleen die meldt fouten in GDScript. Een functie of eigenschap die
-weg is ziet de export niet; daarvoor is `vergelijk.js`. Zo viel `SubViewport.disable_3d` op (`titel/naambord.gd` gebruikt nu `set()`).
+weg is ziet de export niet; daarvoor is `vergelijk.js`. Zo viel `SubViewport.disable_3d` op (`titel/naambord.gd` gebruikt nu `set()`). De proeven zien het ook
+niet, want die draaien op de gewone Godot: met `Image.create` (verouderd, het heet nu `Image.create_empty`) waren ze goed en startte het spel niet. Dat ene houdt
+`export.sh` nu tegen.
 
 ## Wat eruit is
 

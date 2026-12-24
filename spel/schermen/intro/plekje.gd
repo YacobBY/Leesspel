@@ -2,11 +2,13 @@
 extends Control
 ## Het speelplekje na de film, zolang het oor nog laadt: Komma klimt langzaam uit de tas. Aan hem zie je hoe ver het is: eerst de puntjes
 ## van zijn oren, dan zijn dichte ogen, dan zijn hele kopje, en aan het eind zit hij op de rand. In zijn ballon lopen acht klavertjes vol.
+## Duurt het even, dan waaien er letters over de plaat om te vangen (kern/letterwind.gd); een woord dat af is laat je dier juichen.
 ## Intussen kan het kind alles in de film aantikken, ook een woord in de ballon: dat wordt gespeld. Lukt het niet, dan komt er een knop om door te gaan; duurt het
 ## alleen lang, dan is die er alleen als er getikt mag worden (Oor.tikken_mag). Weglopen kan altijd, met het pijltje (knop `weg`).
 ##   klaar(geduld)     true = het oor is er; false = het kind begint vast
 
 signal klaar(geduld: bool)
+signal speelt()                        ## het spelletje met de letters begint: het bord daarvan hangt boven aan de plaat
 
 const LANG := 30.0                     ## s: dan mag het kind ook vast beginnen
 const NA_KLAAR := 5.5                  ## s: even juichen, tijd om te lezen dat zijn oren wakker zijn, en dan door; de knop gaat meteen door
@@ -29,6 +31,7 @@ var _af := -1.0
 var _uit := false
 var _pop := 0.0
 var _wenk := 1.5
+var _wind := Letterwind.new()
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,6 +74,10 @@ func begin(film: Node2D, waar: Control) -> void:
 	rij.add_child(_knop)
 	Oor.toestand.connect(_op_oor)
 	_film.tas.wakker = 0.0
+	_wind.ver = func() -> float: return Oor.voortgang if Oor.nu in ["uit", "laadt"] else 1.0
+	_wind.begint.connect(speelt.emit)
+	_wind.woord.connect(_op_woord)
+	add_child(_wind)
 	_zeg("wacht")
 	if Oor.nu not in ["uit", "laadt"]: _op_oor(Oor.nu)
 
@@ -98,6 +105,11 @@ func leg(maat: Vector2, veilig: Rect2) -> void:
 func tekst() -> String:
 	return str(ZIN.get(_nu, ""))
 
+func _op_woord(_hoeveel: int) -> void:
+	Geluid.speel("goed", -8.0)
+	_film.held.doe("blij", 900)
+	_film.dal.strooi("ster", _film.held.position + Vector2(0, -34), 6, 16.0)
+
 func _traag() -> String: return "lang" if Oor.tikken_mag else "nog"
 
 func _zeg(wat: String) -> void:
@@ -124,6 +136,7 @@ func _op_oor(naam: String) -> void:
 		_film.tas.wakker = 1.0
 		_film.tas.juich()
 		_meter.vol = KLAVERS
+		_wind.rond()                        # het woord waar het kind aan bezig is mag af
 		_zeg("klaar")
 		Geluid.speel("goed", -4.0)
 		_film.dal.strooi("ster", _film.tas.kop() + Vector2(0, 8), 7, 16.0)
@@ -141,7 +154,7 @@ func _process(delta: float) -> void:
 	leg(size if size.x > 0.0 else get_parent_control().size, get_parent().veilig())
 	if _af >= 0.0:
 		_af += delta
-		if (_af > NA_KLAAR or Hoofd.rust) and not _zinnen.any(func(z: LeesZin) -> bool: return z.wordt_gespeld()): _einde(true)
+		if (_af > NA_KLAAR or Hoofd.rust) and not _wind.loopt and not _zinnen.any(func(z: LeesZin) -> bool: return z.wordt_gespeld()): _einde(true)
 		return
 	_wenk -= delta
 	if _wenk < 0.0:                          # af en toe glinstert er iets waar je op kunt tikken, of springt er een schaap
@@ -150,7 +163,7 @@ func _process(delta: float) -> void:
 		else: _film.glinster()
 	if Oor.nu == "laadt" or Oor.nu == "uit":
 		_film.tas.wakker = Oor.voortgang * 0.9
-		_meter.vol = mini(KLAVERS - 1, int(Oor.voortgang * KLAVERS))
+		_meter.vol = minf(KLAVERS - 0.35, Oor.voortgang * KLAVERS)
 	if _s > LANG and _nu == "wacht": _zeg(_traag())
 
 func _einde(geduld: bool) -> void:
@@ -160,6 +173,7 @@ func _einde(geduld: bool) -> void:
 
 func weg() -> void:
 	_uit = true
+	_wind.stop()
 	_ballon.hide()
 	_weg.hide()
 	_film.zak(0.0)
@@ -179,13 +193,13 @@ func tik(p: Vector2) -> String:
 	if _film.tas.wakker < 0.35: _film.tas.duik()
 	return "komma"
 
-## Acht klavertjes die vol worden; het eerste lege wiebelt.
+## Acht klavertjes die vol worden, van links naar rechts; dat waar het gebeurt wiebelt.
 class _Meter extends Control:
 	const PLATEN := "res://schermen/intro/beeld/film"
 	const STAP := 16.0
-	var vol := 0:
+	var vol := 0.0:
 		set(w):
-			if w > vol: _nieuw = 0.35
+			if int(w) > int(vol): _nieuw = 0.35
 			vol = w
 	var _nieuw := 0.0
 	var _t := 0.0
@@ -201,6 +215,9 @@ class _Meter extends Control:
 	func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * PixelVak.PX)
 		for i in KLAVERS:
-			var q := Platen._plaat(PLATEN, "klaver#%d" % int(i < vol))
-			var hup := roundf(sin(_nieuw / 0.35 * PI) * 4.0) if i == vol - 1 else roundf(maxf(0.0, sin(_t * 5.0)) * 1.0) if i == vol else 0.0
+			var q := Platen._plaat(PLATEN, "klaver#%d" % int(i + 1 <= vol))
+			var hup := roundf(sin(_nieuw / 0.35 * PI) * 4.0) if i == int(vol) - 1 else roundf(maxf(0.0, sin(_t * 5.0)) * 1.0) if i == int(vol) else 0.0
 			if q != null: draw_texture(q.tex, Vector2(STAP * i + 8.0, 17.0 - hup) + q.schuif)
+			var d := roundf((vol - i) * 14.0)                                 # het klavertje dat nu vol loopt: een stukje ervan is al groen
+			var g := Platen._plaat(PLATEN, "klaver#1") if d >= 1.0 and i + 1 > vol else null
+			if g != null: draw_texture_rect_region(g.tex, Rect2(Vector2(STAP * i + 8.0, 17.0 - hup) + g.schuif, Vector2(minf(d, g.maat().x), g.maat().y)), Rect2(Vector2.ZERO, Vector2(minf(d, g.maat().x), g.maat().y)))

@@ -114,14 +114,15 @@ async function klopt(bytes, sha) {
 // Het model is 40 MB, ingepakt ook. Zulke stukken gaan niet via een Blob of een tweede kopie, en zijn weg zodra ze niet meer nodig zijn:
 // de browser ruimt ze anders pas minuten later op, en dan zit er op een telefoon ruim 100 MB te veel in het geheugen.
 const laatLos = (bytes) => { try { bytes.buffer.transfer?.(0); } catch { /* dan ruimt de browser hem later op */ } };
-/** Een stroom gzip -> de bytes van het uitgepakte bestand `uit`. Is hij korter, langer of kapot, dan is het een fout. */
-async function pakUit(stroom, uit) {
+/** Een stroom gzip -> de bytes van het uitgepakte bestand `uit`. Is hij korter, langer of kapot, dan is het een fout. `deel(0..1)` hoort hoe ver het is. */
+async function pakUit(stroom, uit, deel) {
   const vol = new Uint8Array(uit.bytes), lezer = stroom.pipeThrough(new DecompressionStream('gzip')).getReader();
   let n = 0;
   for (;;) {
     const { done, value } = await lezer.read();
     if (done) break;
     vol.set(value, n); n += value.length;
+    deel?.(n / uit.bytes);
   }
   if (n !== uit.bytes) throw new Error(`uitgepakt ${n} van ${uit.bytes} bytes`);
   return vol;
@@ -131,7 +132,13 @@ function alsStroom(bytes) {
   return new ReadableStream({ pull(s) { if (n >= bytes.length) s.close(); else { s.enqueue(bytes.slice(n, n + 262144)); n += 262144; } } });
 }
 
-let teGaan = 0, binnen = 0, uitOpslag = true;
+// Hoe ver het laden is: bytes die binnenkwamen, van het net of uit de opslag van dit toestel. laad() zet vooraf klaar hoeveel het er samen zijn: anders is het eerste kleine bestand alles.
+let teGaan = 0, binnen = 0, uitOpslag = true, gemeld = 0;
+function meldVer() {
+  if (Date.now() - gemeld < 80 && binnen < teGaan) return;
+  gemeld = Date.now();
+  postMessage({ soort: 'voortgang', binnen: Math.min(binnen, teGaan), totaal: teGaan });
+}
 /** Haalt een bestand van het net. Valt de lijn weg, dan gaat hij verder waar hij was. */
 async function download(url, bytes, ruimte, vers) {
   const uit = new Uint8Array(ruimte);
@@ -152,7 +159,7 @@ async function download(url, bytes, ruimte, vers) {
         wekker = setTimeout(() => af.abort(), 30000);        // een halve minuut niets: opnieuw proberen
         if (n + value.length > ruimte) { af.abort(); return uit.subarray(0, n); }      // een ander bestand; dat ziet de controle van haal()
         uit.set(value, n); n += value.length; binnen += value.length;
-        postMessage({ soort: 'voortgang', binnen: Math.min(binnen, teGaan), totaal: teGaan });
+        meldVer();
       }
       if (n < bytes) throw new Error(`${url.split('/').pop()}: ${n} van ${bytes} bytes`);
       return uit.subarray(0, n);
@@ -167,14 +174,15 @@ async function haal(map, b) {
   const sleutel = new URL(`/leesspel-oor/${b.naam}?${b.sha}`, location.origin).href;
   const ligt = await kas?.match(sleutel).catch(() => null);
   if (ligt && b.uit) {
-    const bytes = await pakUit(ligt.body, b.uit).catch(() => null);       // beschadigd: opnieuw ophalen
+    let was = 0;
+    const bytes = await pakUit(ligt.body, b.uit, (d) => { binnen += d * b.bytes - was; was = d * b.bytes; meldVer(); }).catch(() => null);       // beschadigd: opnieuw ophalen
     if (bytes) return bytes;
+    binnen -= was;
   } else if (ligt) {
     const bytes = new Uint8Array(await ligt.arrayBuffer());
-    if (bytes.length === b.bytes) return bytes;
+    if (bytes.length === b.bytes) { binnen += b.bytes; meldVer(); return bytes; }
   }
   uitOpslag = false;
-  teGaan += b.bytes;
   for (const vers of [false, true]) {
     const bytes = await download(`${map}${b.naam}?${b.sha.slice(0, 12)}`, Math.min(b.bytes, b.uit?.bytes ?? Infinity), Math.max(b.bytes, b.uit?.bytes ?? 0), vers);
     if (await klopt(bytes, b.sha)) {
@@ -204,9 +212,10 @@ async function laad(m) {
   const staart = kanRelaxed() ? '-relaxed.wasm' : '.wasm';
   const deelt = self.crossOriginIsolated && typeof SharedArrayBuffer === 'function';
   const draden = deelt ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-  const wasm = (naam) => haal(m.lib, m.bestanden[naam + staart]);
+  const wasm = (naam) => haal(m.lib, m.bestanden[naam + staart]), eerst = draden > 1 ? 'tinyasr-mt' : 'tinyasr';
+  binnen = 0; teGaan = [m.bestanden[eerst + staart], m.bestanden.vad, m.bestanden.model].reduce((som, b) => som + b.bytes, 0);
   const [code, vad, model] = await Promise.all([
-    wasm(draden > 1 ? 'tinyasr-mt' : 'tinyasr'), haal(m.modellen, m.bestanden.vad), haal(m.modellen, m.bestanden.model),
+    wasm(eerst), haal(m.modellen, m.bestanden.vad), haal(m.modellen, m.bestanden.model),
   ]);
   x = (draden > 1 && await metDraden(code, draden)) || await metEenDraad(draden > 1 ? await wasm('tinyasr') : code);
   const a = put(model);

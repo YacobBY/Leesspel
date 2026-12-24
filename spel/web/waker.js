@@ -3,8 +3,11 @@
 import { GROOT, LOS, MATEN } from './bestanden.js';     // door gereedschap/spel/export.sh gemaakt: { 'index.wasm': '<hash>', ... }
 
 const KAS = 'leesspel-bestanden';
-/** Zo lang wacht het begin hoogstens op een nieuwe versie. Is die dan nog niet binnen, dan start de oude; de rest komt onder het spelen. */
-const NIEUW_MS = 6000;
+/** Zo lang wacht het begin hoogstens op een nieuwe versie. Is die dan nog niet binnen, dan start de oude; de rest komt onder het spelen. Schiet het niet op (dan duurt
+ *  het nog langer dan TRAAG_MS), dan wacht niemand voor niets en start de oude meteen. */
+const NIEUW_MS = 9000, TRAAG_MS = 6000;
+/** De laadbalk (web/shell.html): elke stap zegt tot waar hij loopt, hoe lang hij ongeveer duurt en hoe ver hij echt is. */
+const balk = window.leesSchil?.laad;
 const na = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const eens = (doel, wat) => new Promise((ok) => doel.addEventListener(wat, ok, { once: true }));
 
@@ -13,6 +16,7 @@ async function herlaad(reden) {
   if (Date.now() - (+sessionStorage.getItem('herladen-' + reden) || 0) < 60000) return;
   sessionStorage.setItem('herladen-' + reden, Date.now());
   console.log(`[proef] herlaad reden=${reden}`);
+  balk?.bewaar();                            // na het herladen gaat hij verder waar hij was
   location.reload();
   await new Promise(() => {});               // hierna start er niets meer
 }
@@ -26,8 +30,12 @@ async function herlaad(reden) {
 export async function waker() {
   const sw = navigator.serviceWorker;
   if (!sw) return;
+  let deel = 0;
+  sw.addEventListener('message', (e) => { if (e.data?.soort === 'versie' && e.data.totaal > 0) balk?.deel(deel = Math.min(1, e.data.binnen / e.data.totaal)); });
+  sw.startMessages?.();
   try {
     const had = !!sw.controller;
+    balk?.stap(had ? 0.14 : 0.07, had ? 1.5 : 2.5);
     const reg = await sw.register('sw.js', { updateViaCache: 'none' });
     if (!had) {
       // geen baas maar wel een werkende: een harde verversing (shift+herladen) slaat hem over
@@ -39,8 +47,17 @@ export async function waker() {
     }
     await Promise.race([reg.update().catch(() => {}), na(2500)]);   // zonder net meteen klaar
     const nieuw = reg.installing;
-    if (nieuw) console.log('[proef] nieuwe versie komt binnen');
-    if (nieuw) await Promise.race([new Promise((ok) => { nieuw.onstatechange = () => { if (nieuw.state !== 'installing') ok(); }; }), na(NIEUW_MS)]);
+    if (nieuw) {
+      console.log('[proef] nieuwe versie komt binnen');
+      balk?.stap(0.66, 5, true);
+      let af = false;
+      nieuw.onstatechange = () => { af ||= nieuw.state !== 'installing'; };
+      for (const t0 = performance.now(); !af && nieuw.state === 'installing';) {
+        const t = performance.now() - t0;
+        if (t > NIEUW_MS || t > 2000 && t * (1 - deel) / Math.max(deel, 0.001) > TRAAG_MS) break;
+        await na(60);
+      }
+    }
     if (reg.waiting) {
       const wissel = eens(sw, 'controllerchange');
       reg.waiting.postMessage('wissel');
@@ -67,6 +84,7 @@ async function bewaar(kas, url, antwoord, hash) {
  */
 export function grootUitKas() {
   const echt = window.fetch.bind(window);
+  let eerste = true;
   window.fetch = async (bron, opties) => {
     const naam = String(bron?.url || bron).split(/[?#]/)[0].split('/').pop();
     if (naam in LOS) return pakket(echt, naam);
@@ -75,6 +93,9 @@ export function grootUitKas() {
     const kas = await caches.open(KAS).catch(() => null);
     const ligt = await kas?.match(url);
     console.log(`[proef] groot ${naam} ${ligt ? 'uit de kas' : 'van het net'}`);
+    if (eerste) balk?.stap(ligt ? 0.5 : 0.86, ligt ? 1 : 20, true);
+    if (eerste && !ligt) window.leesSchil?.lang?.();            // dit gaat even duren: iets te doen (letterwind.js)
+    eerste = false;
     if (ligt) return ligt;
     const antwoord = await echt(url, { ...opties, cache: kas ? 'no-store' : 'default' });
     if (antwoord.ok) bewaar(kas, url, antwoord.clone(), GROOT[naam]);

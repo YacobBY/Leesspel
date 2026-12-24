@@ -132,7 +132,8 @@ class Meter extends Control:
 			var tot := int(vol * n)
 			for i in n:
 				var op := i == tot and fmod(_tijd, 1.0) < 0.5
-				draw_rect(Rect2(x + i * 8 * p, size.y * 0.5 - 6 * p, 5 * p, 12 * p), Stijl.GELEZEN if i < tot or op else Color(Stijl.RAND, 0.22))
+				draw_rect(Rect2(x + i * 8 * p, size.y * 0.5 - 6 * p, 5 * p, 12 * p), Stijl.GELEZEN if i < tot else Color(Stijl.GELEZEN, 0.4) if op else Color(Stijl.RAND, 0.22))
+				if i == tot: draw_rect(Rect2(x + i * 8 * p, size.y * 0.5 - 6 * p, 5 * p * fmod(vol * n, 1.0), 12 * p), Stijl.GELEZEN)
 			return
 		for i in n:
 			var midden := 1.0 - absf(i - (n - 1) * 0.5) / n * 1.4

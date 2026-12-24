@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
-## Het verhaal komt van internet: Komma pakt intussen de tas in, en de blokjes lopen vol. Duurt het lang, dan komt `terug` erbij; lukt het niet, dan staan er twee knoppen.
+## Het verhaal komt van internet: Komma pakt intussen de tas in, de blokjes lopen vol, en er waaien letters voorbij om te vangen (kern/letterwind.gd). Duurt het lang, dan komt `terug` erbij; lukt het niet, dan staan er twee knoppen.
 ##   begin({"pakketten": ["p-dal", ...]})   klaar({"goed": bool})        "mis": wat Komma zegt als het niet lukt; met "vol": true alleen de zin dat het toestel vol is
 ## Ligt alles al op het toestel, dan is het klaar voor er iets te zien is. Knoppen: nogeens, terug.
 
 const Dier := preload("res://schermen/wereld/dier.gd")
 const BEZIG := "Ik pak de tas in."
+const ER := "Het verhaal is er!"
 const MIS := "Ik kan het verhaal nu niet halen."
 const VOL := "Er past niets meer bij. Vraag een groot mens."
 const SPULLEN := ["koek", "bril", "touw", "kompas", "sjaal", "appel", "kaars", "vergrootglas"]
@@ -31,6 +32,7 @@ var _haalt_s := 0.0
 var _nr := -1
 var _bezig := false
 var _mis_zin := MIS
+var _wind: Letterwind
 
 func begin(g: Dictionary) -> void:
 	_namen = g.get("pakketten", [])
@@ -79,6 +81,7 @@ func begin(g: Dictionary) -> void:
 	_knop("nogeens", "Nog een keer", "", func() -> void:
 		if Pakket.verouderd: Brug.stuur("herlaad")          # op de server staat een nieuwer spel: dat komt binnen bij het herladen
 		else: _haal())
+	_knop("verder", "Verder", "", func() -> void: _wind.stop())
 	_knop("terug", "Terug", "Zacht", func() -> void: klaar.emit({"goed": false}))
 	_leg()
 	resized.connect(_leg)
@@ -115,7 +118,19 @@ func _haal() -> void:
 	_knoppen.hide()
 	_balk.show()
 	_ballon.zeg(BEZIG)
+	if is_instance_valid(_wind): _wind.queue_free()
+	_wind = Letterwind.new()
+	_wind.ver = func() -> float: return _balk.deel
+	_wind.onder = func() -> float: return _ballon.position.y - 6.0
+	add_child(_wind)
 	var goed := await Pakket.zorg(_namen, _balk.zet)
+	if not is_inside_tree() or not _bezig: return
+	if goed:
+		if _wind.bezig():                                    # het woord waar het kind aan bezig is mag af, of het tikt op Verder
+			_ballon.zeg(ER)
+			_toon_knoppen(false, true)
+		await _wind.rond()
+	else: _wind.stop()
 	if not is_inside_tree() or not _bezig: return
 	_bezig = false
 	if goed: klaar.emit({"goed": true})
@@ -128,8 +143,10 @@ func _mis(zin: String) -> void:
 	_ding.hide()
 	_toon_knoppen(not _namen.is_empty())
 
-func _toon_knoppen(nogeens: bool) -> void:
+func _toon_knoppen(nogeens: bool, verder := false) -> void:
 	_knoppen.get_node("nogeens").visible = nogeens
+	_knoppen.get_node("verder").visible = verder
+	_knoppen.get_node("terug").visible = not verder
 	_knoppen.position.y = _balk.position.y + (_Balk.BLOK + 20.0 if _balk.visible else 0.0)
 	_knoppen.show()
 
@@ -142,7 +159,7 @@ func _process(delta: float) -> void:
 	_ballon.position = Vector2(roundf((size.x - _ballon.size.x) * 0.5), size.y * 0.56 - 128.0 - _ballon.size.y).round()
 	if not _bezig: return
 	_haalt_s += delta
-	if _haalt_s > TERUG_NA and not _knoppen.visible: _toon_knoppen(false)
+	if _haalt_s > TERUG_NA and not _knoppen.visible and _balk.vol < BLOKJES: _toon_knoppen(false)
 	if Hoofd.rust: return
 	# Om de zoveel tellen een ding met een boog in de tas.
 	var nr := int(_s / 1.3)
@@ -160,24 +177,29 @@ func _process(delta: float) -> void:
 ## Terug tijdens het halen: het gaat gewoon door op de achtergrond, dan is het er de volgende keer.
 func terug() -> bool:
 	_bezig = false
+	if is_instance_valid(_wind): _wind.stop()
 	klaar.emit({"goed": false})
 	return true
 
 func stand() -> Dictionary:
 	return {"tekst": _ballon.tekst() if _toneel.visible else "", "haalt": _bezig, "blokjes": _balk.vol}
 
-## Acht blokjes die vol lopen.
+## Acht blokjes die vol lopen, van links naar rechts.
 class _Balk extends Control:
 	const BLOK := 24.0
 	const BREED := BLOKJES * (BLOK + 8.0) - 8.0
 	var vol := 0
+	var deel := 0.0
 	func _init() -> void:
 		size = Vector2(BREED, BLOK)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-	func zet(deel: float) -> void:
-		var n := clampi(floori(deel * BLOKJES + 0.001), 0, BLOKJES)
-		if n <= vol: return
-		vol = n
+	func zet(nu: float) -> void:
+		if nu <= deel: return
+		deel = minf(nu, 1.0)
+		vol = maxi(vol, clampi(floori(deel * BLOKJES + 0.001), 0, BLOKJES))
 		queue_redraw()
 	func _draw() -> void:
 		for i in BLOKJES: PixelVak.maak(Stijl.GEEL if i < vol else Stijl.PAPIER, Stijl.RAND, Vector2.ZERO, 2, 2)._draw(get_canvas_item(), Rect2(i * (BLOK + 8.0), 0.0, BLOK, BLOK))
+		var rest := deel * BLOKJES - vol                            # van het blokje dat nu volloopt is een stukje al geel
+		var r := Rect2(vol * (BLOK + 8.0), 0.0, BLOK, BLOK - 2.0 * PixelVak.PX).grow(-2.0 * PixelVak.PX)
+		if vol < BLOKJES and rest > 0.04: draw_rect(Rect2(r.position, Vector2(r.size.x * minf(rest, 1.0), r.size.y)), Stijl.GEEL)

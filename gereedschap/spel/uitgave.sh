@@ -27,6 +27,8 @@ DOE[bewaren]="node $HIER/bewaarproef.js --map $MAP"
 DOE[geluid]="node $HIER/geluidproef.js --map $MAP"
 DOE[versie]="node $HIER/versie.js --map $MAP"
 DOE[bezoek]="node $HIER/bezoek.js --map $MAP --mbit 10 --cpu 4"
+DOE[laden-balk]="node $HIER/laadproef.js --map $MAP --alleen eerste,niemand,terug,update"      # de laadbalk loopt door, ook bij een nieuwe versie
+DOE[laden-letters]="node $HIER/laadproef.js --map $MAP --alleen oren,ophalen"      # en intussen vang je letters
 # Draait een controle tot hoogstens de grens, en zegt hoe het ging.
 een() {
   local n=$1 bij=${2:-} van=$SECONDS log="$WERK/$1.log" code=0

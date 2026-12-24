@@ -4,6 +4,7 @@
 //   ?oor=nep   het nep-oor (nep-oor.js), voor speel.js        ?oor=geen   doen alsof er geen oor is
 
 import { bewaar } from './bewaar.js';        // voor Godot start: de opslag, en spellen naar een bestand en terug
+import * as letters from './letterwind.js';
 
 /** Zo lang na de vraag is het spel stil (Geluid.STIL_MS in spel/kern/geluid.gd): pas daarna telt wat de microfoon hoort. */
 const STIL_MS = 450;
@@ -18,6 +19,7 @@ async function haalOor() {
   return haalt;
 }
 
+let bordje = null, vlak = [0, 0, 0, 0, 0];
 let naarGodot = null, geefStand = null, standTekst = '{}', beurt = 0, zachtBezig = false, ooitOpen = false, gaatOpen = 0;      // gaatOpen: de beurt waarvoor de microfoon nu opengaat
 const wachtrij = [];
 function meld(soort, gegevens = {}) {
@@ -114,6 +116,23 @@ const doe = {
   wakker(b) { window.leesToestel?.wakker(b.aan); },
   scherm(b) { document.documentElement.dataset.scherm = b.naam; },
   tafel(b) { document.documentElement.style.setProperty('--tafel', b.kleur); },      // de tafel om het boek wordt mee donker (spel/ui/boek.gd)
+  /** Letters in de wind over het canvas heen, zolang het oor of een verhaal binnenkomt (spel/kern/letterwind.gd). */
+  letters(b) {
+    if (b.vlak) vlak = b.vlak;
+    if (b.aan === false) { letters.stop(); bordje?.remove(); bordje = null; return; }
+    if (b.aan) {
+      bordje?.remove(); bordje = Object.assign(document.createElement('div'), { className: 'lw-los' }); document.body.append(bordje);
+      let was = false; const kijk = setInterval(() => { if (!bordje) { clearInterval(kijk); return; } if (letters.bezig() !== was) meld('letters', { bezig: was = !was }); }, 150);
+      const x = () => window.leesSchil.kolom.x + vlak[0];
+      const leg = () => {                                       // in het midden van de plaat, of links als daar de knop om weg te gaan in de weg zit
+        const b = Math.min(vlak[4], 340), midden = (vlak[2] - b) / 2;
+        Object.assign(bordje.style, { left: x() + (midden + b <= vlak[4] + 12 ? midden : 12) + 'px', top: vlak[1] + 'px', width: b + 'px' }); bordje.style.setProperty('--ruim', b + 'px');
+      };
+      leg();
+      letters.begin({ bord: bordje, lucht: () => { leg(); const y = bordje.getBoundingClientRect().bottom + 6; return [x(), y, vlak[2], Math.max(118, vlak[3] - y)]; }, opWoord: (woord, hoeveel) => meld('letters', { woord, hoeveel }) });
+    } else if (b.rond) letters.rond(12000).then(() => meld('letters', { af: true }));
+    else dispatchEvent(new Event('resize'));                  // alleen een andere plaats
+  },
   pong(b) { window.LeesBrug.pong?.(b.nr); },
   ...bewaar(meld),
   /** Welke pakketten liggen er op dit toestel, en is er internet? */
