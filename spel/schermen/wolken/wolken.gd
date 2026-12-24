@@ -3,7 +3,7 @@ extends Speelvorm
 ## De wolken van Soes. Drie wolken drijven binnen, elk met een woord; Soes wenst iets. Het kind kiest er een, schrijft het woord letter voor letter op de
 ## wolk en leest de toverzin, en dan is de wolk het. Past het niet bij de wens, dan is dat een grap van Soes, en even mooi. Het woord onthoudt het kind zelf; het komt
 ## er klein onder te staan als er een letter wegwaait, bij een hint, en als het lang stil is.
-##   "in": {"stof": "wolk" (avond) | "papier" (dag), "kies": 3, "opgaven" of "woorden": [["zwemt", ["vis", "sok", "pan"]], ...], "zaad", "ging": [woorden],
+##   "in": {"stof": "wolk" (avond) | "papier" (dag), "kies": 3, "opgaven" of "woorden": [["zwemt", ["vis", "sok", "pan"]], ...] (met een Z als derde: zo vraagt Soes het in dit verhaal), "zaad", "ging": [woorden],
 ##          "keer": 0, "begin", "weer", "slot": Z[]}      alles mag weg      uitkomst: "goed"
 ## regels.gd = woorden, wensen en zinnen, zonder beeld; lucht.gd = alles wat er te zien is.
 
@@ -112,6 +112,7 @@ func speel() -> void:
 	if oud.is_empty(): await strook.zeg(_zinnen("begin" if int(invoer.get("keer", 0)) == 0 else "weer"))
 	while _nr < _opgaven.size(): await _wolk()
 	await _slot()
+	if lucht.stof == "papier" and Verhaal.nu != null: Verhaal.nu._onthoud("wolken", "+".join(_hangt.slice(-3)))      # die blijven boven de wolk hangen (wereld/woordwolkjes.gd)
 	af("goed")
 
 func _wolk() -> void:
@@ -149,7 +150,7 @@ func _kies(o: Array) -> void:
 	_begin_deel("kies")
 	bezig = true
 	await lucht.schuif(lucht.heel)
-	var wens := Regels.wens(o[0])
+	var wens := Regels.vraag(o)
 	ballon.zeg(wens[3])
 	_zet_ballon()
 	ballon.show()
@@ -284,7 +285,7 @@ func _gui_input(e: InputEvent) -> void:
 		_druk = {}
 		if i >= 0 and _vak(i).has_point(e.position): _gekozen.emit(i)
 		elif in_ballon and zin != null: LeesRonde.zeg_woord(self, zin, nr)
-		elif in_ballon: ballon.spreek(ballon.tekst(), Regels.wens(_opgaven[_nr][0])[0])
+		elif in_ballon: ballon.spreek(ballon.tekst(), Regels.vraag(_opgaven[_nr])[0])
 		elif i < 0: lucht.tik(e.position / lucht.maat)
 
 func _process(delta: float) -> void:

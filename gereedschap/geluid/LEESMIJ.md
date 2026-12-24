@@ -25,7 +25,7 @@ met libvorbis.
 | `afl2.py` | aflevering 2: de praatlijn, de grote hoorn, de laag `herfst` en de `stoomwals` |
 | `afl3.py` | aflevering 3: de slee, de brul, het ijs, `sleebellen` en sneeuw in huis |
 | `afl4.py` | aflevering 4: de slapers, de kijker, de zon, het voetlicht, en hoe een plek klinkt als iedereen slaapt (`nacht` bij een plek: zo klinkt hij in het donker, wat voor weer het ook is) |
-| `afl5.py` | aflevering 5: de drie noten van het kikkerkoor, de muziek `koor`, en de geluidjes van post en regen |
+| `afl5.py` | aflevering 5: de drie noten van het kikkerkoor, de muziek `koor`, de geluidjes van post en regen, de zee die terugkomt, de wolk die loskomt, en de lagen `kas`, `papier_wind` en `dakregen`. `als=[V, {...}]` bij een plek: zo klinkt hij zolang dat waar is, ook als hij luw is (de regen op het dak) |
 | `afl6.py` | aflevering 6: de woordstenen, de tunnel, het hol, de zwerm en de wind |
 | `spelletjes.py` | de losse spelletjes: `hinnik` en `juich` van de race |
 | `knip.py` | haalt dieropnames op, knipt er roepjes uit en schrijft op van wie ze zijn: `opname/`, met `opname/HERKOMST.md` |
@@ -98,7 +98,7 @@ aflevering kan niet bij wat in het pakket van een andere zit. `keur.py` let daar
 | Boem | `dal` | een Thaise pad met een ribbel erin |
 | Rem | `afl2` | een malamute die moppert, trager afgespeeld, met een uitgerekend pufje stoom. Een echte das met een vrije licentie is niet gevonden, en een grommende hond klonk voor CLAP als een varken |
 | Hik, Piep | `afl5` | een boomkikker een octaaf lager (`octaaf`) met een eind dat omhoog schiet (`schiet`); een fluitkikkertje |
-| de imker | `afl5` | dezelfde poes als Soes, lager, boven een spinnende kat, met een vliegende bij na elke zin (`zoem`) |
+| de imker | `afl6` | dezelfde poes als Soes, lager, boven een spinnende kat, met een vliegende bij na elke zin (`zoem`) |
 | Stoer | `afl6` | het kleintje, maar wakker: vlotter. `mol@lamp` is hem nog eens, gedempt en lager |
 | Haast, Vlug, Draf | `spelletjes` | Haast is een muis die er heel lang over doet, Vlug een loom poesje, een stuk lager, Draf een vos die trilt als een hinnik, met het pufje van Rem als snuif. Een vrije opname van een paard is niet gezocht |
 

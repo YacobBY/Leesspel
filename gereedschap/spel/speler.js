@@ -307,6 +307,14 @@ class Speler {
   async uitTas(voorwerp) {
     const s = await this.spel.stand();
     if (!s.knoppen['tas_' + voorwerp]) throw new Vast(`"${voorwerp}" zit in de tas, maar er is geen knop tas_${voorwerp}; wel: ${Object.keys(s.knoppen).filter((k) => !k.includes(':')).join(' ')}`);
+    for (let i = 0; i < 4 && !this.spel.droog; i++) {                // ligt het vakje buiten beeld (een volle tas op een smalle telefoon), dan eerst op het pijltje, zoals een kind
+      const { knoppen: k } = await this.spel.stand(), vak = k['tas_' + voorwerp], ernaast = k.molentje || k.kijk;
+      if (!vak || !ernaast || Math.abs(vak[1] - ernaast[1]) > 30) break;
+      const rechts = vak[0] + vak[2] > ernaast[0], links = vak[0] < 0;
+      if (!rechts && !links) break;
+      await this.spel.tikOp(rechts ? ernaast[0] - 4 : 6, vak[1] + vak[3] / 2);
+      await wacht(400);
+    }
     for (let i = 0; i < 2; i++) {                                    // had hij het al in de hand, dan legde deze tik het weg: nog eens
       await this.tik('tas_' + voorwerp);
       await wacht(this.spel.droog ? 0 : 150);
@@ -739,7 +747,7 @@ class Speler {
     const sp = s.spel, praat = sp.zet.tik === 'verder';
     let z = sp.zet;
     if (!praat && (this.run.omweg || 0) > (this.omwegen?.[sp.id] || 0) && sp.omweg && Object.keys(sp.omweg).length) { z = sp.omweg; (this.omwegen ||= {})[sp.id] = (this.omwegen[sp.id] || 0) + 1; }
-    const nu = JSON.stringify([sp, s.tekst, s.zinnen, s.raak, s.pogingen]);
+    const nu = JSON.stringify([sp, s.tekst, s.zinnen, s.raak, s.pogingen, (z.sleep || []).map((n) => s.knoppen[n])]);      // waar de pen heen moet hoort erbij: een heel woord schrijven is meer dan twaalf halen
     this.zelfdeSpel = nu === this.vorigSpel ? (this.zelfdeSpel || 0) + 1 : 0; this.vorigSpel = nu;
     if (this.zelfdeSpel >= 12) throw new Vast(`de speelvorm ${sp.vorm} (${sp.id}) blijft hangen op ${JSON.stringify(z)} in "${sp.deel}"`);
     await this.noteer('speelt', `${sp.vorm} ${sp.deel}: ${JSON.stringify(z)}${s.tekst ? '  ' + kort(s.tekst, 50) : ''}`, s, `spel-${sp.id}-${sp.deel}-${praat ? kort(s.tekst, 20) : JSON.stringify(z)}`);
@@ -762,7 +770,7 @@ class Speler {
       const grens = Date.now() + (this.run.minuten || 25) * 60000;
       let begonnen = false;
       for (;;) {
-        const s = await this.wachtBeurt(30000);
+        const s = await this.wachtBeurt(vlag('echt') ? 60000 : 30000);          // op gewone snelheid duurt een groot moment met een klikzin erin wel eens een halve minuut
         const b = this.beurt(s);
         if (b === 'einde' && this.run.opnieuw && !this.tweede) {        // het hele verhaal nog een keer, met andere keuzes
           this.tweede = true; begonnen = this.begonnen = false; this.eersteDal = s.verhaal?.dal;
@@ -829,8 +837,9 @@ class Speler {
 
 const metStap = (pad, staten) => Object.assign(pad, { staten, stap: { vlaggen: [...staten[0].v], tas: [...staten[0].t], gesprek: staten[0].c ? staten[0].c.join('.') : '' } });
 /** De kortste weg met de regels van toets_puzzels.mjs, zonder afbreken en zonder de rest door te rekenen: lijst van zetten, met `stap` = hoe
-    het er na de eerste zet bij staat. null = er is geen weg. */
-function kortsteWeg(P, afl, lot) {
+    het er na de eerste zet bij staat. null = er is geen weg. Zolang er een kaartje ligt dat verder helpt loopt hij niet weg uit een gesprek (zo ziet hij het hele slot, en niet
+    de kortste weg eromheen); alleen als dat nergens heen gaat mag het wel. */
+function kortsteWeg(P, afl, lot, blijf = true) {
   const spel = P.maakSpel(afl, lot), s0 = [spel.start()].flat()[0], k0 = spel.sleutel(s0), van = new Map([[k0, null]]), toestand = new Map([[k0, s0]]);
   for (let rij = [k0]; rij.length;) {
     const volgende = [];
@@ -841,15 +850,16 @@ function kortsteWeg(P, afl, lot) {
         for (let q = k; van.get(q); q = van.get(q)[0]) { pad.unshift(van.get(q)[1]); staten.unshift(toestand.get(q)); }
         return pad.length ? metStap(pad, staten) : pad;
       }
-      for (const [naam, n] of spel.zetten(s)) {
+      const zetten = spel.zetten(s), kan = blijf && zetten.some(([naam]) => naam.startsWith('kies ') && !naam.endsWith('[afgebroken]'));
+      for (const [naam, n] of zetten) {
         const kn = spel.sleutel(n);
-        if (naam.endsWith('[afgebroken]') || van.has(kn)) continue;
+        if (naam.endsWith('[afgebroken]') || van.has(kn) || (kan && naam.startsWith('weg '))) continue;
         van.set(kn, [k, naam]); toestand.set(kn, n); volgende.push(kn);
       }
     }
     rij = volgende;
   }
-  return null;
+  return blijf ? kortsteWeg(P, afl, lot, false) : null;
 }
 /** toets_puzzels.mjs met zijn spelregels erbij; die geeft hij zelf niet naar buiten. */
 async function puzzels() {
@@ -885,7 +895,7 @@ function maakRuns(lotingen, afl = {}) {
   if (Object.values(afl.spelen || {}).some((s) => LOS.includes(s.vorm))) alleen2.push({ naam: 'spelletjes', lot: zes[3 % zes.length], spelletjes: true });
   while (zes.length < 6) zes.push(zes[zes.length % r.length]);
   return [...r, ...alleen2, { naam: 'tikken', lot: zes[1], tikken: true }, { naam: 'geenmic', lot: zes[4], geenmic: true }, { naam: 'doof', lot: zes[2], doof: true },
-    { naam: 'storen', lot: zes[3], storen: 'herlaad@wereld:4,weg@lezen:3,terug@lezen:5,herlaad@lezen:8,weg@wereld:9,terug@verder:20' },
+    { naam: 'storen', lot: zes[3], storen: 'herlaad@verder:2,herlaad@wereld:4,weg@lezen:3,terug@lezen:5,herlaad@lezen:8,weg@wereld:9,terug@verder:20' },
     { naam: 'breek', lot: zes[1], storen: breek },
     { naam: 'smal', lot: zes[4], toestel: 'smal' }, { naam: 'tablet', lot: zes[5], toestel: 'tablet' }, { naam: 'ipad', lot: zes[2], toestel: '768x1024' }, { naam: 'zwerf', lot: zes[2], zwerf: 60, zaad: 7 }];
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bakt wat er in aflevering 5 bij de plekken komt (erbij5/<plek>.gd) naar spel/beeld/{afl5,dal5*}.png + .json en erbij5/erbij5.json. Uitleg staat boven in erbij5/_bouw.gd.
+# Bakt wat er in aflevering 5 bij bestaande plekken komt (het moeras en jouw wagon; op de markt en de moestuin alleen wat blijft: het verhaal speelt verder op eigen plekken) (erbij5/<plek>.gd) naar spel/beeld/{afl5,dal5*}.png + .json en erbij5/erbij5.json. Uitleg staat boven in erbij5/_bouw.gd.
 #   erbij5.sh <plek ...|alles>       bakt, maakt de vellen, keurt, en maakt tmp/keur/aflevering5/<plek>.png
 #   erbij5.sh vel <plek> [stand]     alleen het kijkvel
 #   erbij5.sh pak                    alleen de vellen en erbij5.json opnieuw
@@ -20,7 +20,8 @@ draai() {   # draai <script> <argumenten ...>
 }
 zet() { cmp -s "$1" "$2" || { mkdir -p "$(dirname "$2")"; cp "$1" "$2.$$.nieuw"; mv "$2.$$.nieuw" "$2"; }; }
 export -f draai zet
-alle() { find "$HIER/erbij5" -maxdepth 1 -name '[!_]*.gd' -printf '%f\n' | sed 's/\.gd$//' | grep -vxE 'bak|vel' | sort; }
+PLEKKEN="markt moestuin moeras wagon"          # markt en moestuin: alleen wat na het verhaal blijft; het verhaal zelf speelt op eigen platen
+alle() { printf "%s\n" $PLEKKEN; }
 pak() {
 	exec 9>"$KLAD/slot"; flock 9
 	draai bak pak5 "$KLAD/los" "$KLAD/uit"

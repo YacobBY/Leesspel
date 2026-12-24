@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## De woorden, de wensen en de zinnen van De wolken van Soes, zonder beeld. Een opgave is [wens, [woord, woord, woord]]: precies een woord past bij de wens.
+## Een verhaal mag er een eigen vraag bij geven: [wens, [woord x 3], [id, wie, gevoel, tekst]]. Dan vraagt Soes dat; wat past blijft van de wens.
 
 const PER := 3
 const FIGUUR := "dommel"
@@ -106,7 +107,8 @@ static func keur(in_: Dictionary) -> Array[String]:
 	var uit: Array[String] = []
 	if not in_.get("stof", "wolk") in ["wolk", "papier"]: uit.append("stof: wolk of papier")
 	for o: Variant in opgaven(in_):
-		if not (o is Array and o.size() == 2 and WENSEN.has(o[0]) and o[1] is Array and o[1].size() == PER): uit.append("%s: geen [wens, [drie woorden]]" % [o])
+		if not (o is Array and o.size() in [2, 3] and WENSEN.has(o[0]) and o[1] is Array and o[1].size() == PER): uit.append("%s: geen [wens, [drie woorden]]" % [o])
+		elif o.size() == 3 and not (o[2] is Array and o[2].size() == 4): uit.append("%s: een eigen vraag is [id, wie, gevoel, tekst]" % [o])
 		elif not o[1].all(func(w: String) -> bool: return WOORDEN.has(w)): uit.append("%s: een woord zonder plaat" % [o])
 		elif not mag(o[0], o[1]): uit.append("%s: er moet precies een woord passen" % [o])
 	return uit
@@ -116,13 +118,15 @@ static func na(wens: String, woord: String) -> Array:
 	var z: Array = WOORDEN[woord][1]
 	return ([] if past(wens, woord) else [["sp_wolken_n_" + wens, FIGUUR, "neutraal", WENSEN[wens][3]]]) + [["sp_wolken_z_" + woord, z[0], z[1], z[2]]]
 
-static func wens(w: String) -> Array: return ["sp_wolken_w_" + w, FIGUUR, "neutraal", WENSEN[w][0]]
+## Wat Soes vraagt: van het verhaal, of gewoon bij de wens.
+static func vraag(o: Array) -> Array: return o[2] if o.size() > 2 else ["sp_wolken_w_" + o[0], FIGUUR, "neutraal", WENSEN[o[0]][0]]
 
 static func teksten(in_: Dictionary) -> Array:
 	var dier := []
 	for k: String in ZINNEN: dier.append_array(in_.get(k, []) if in_.get(k, []) else ZINNEN[k])
 	for k: String in HINTS: dier.append_array(HINTS[k])
 	dier.append_array(DENKT)
+	for o: Array in in_.get("opgaven", []): if o.size() > 2: dier.append(o[2])
 	var uit := [["kind", WELTERUSTEN[1]]]
 	for w: String in WENSEN: uit.append_array([["dier", WENSEN[w][0]], ["dier", WENSEN[w][3]]])
 	for w: String in WOORDEN: uit.append_array([["kind", WOORDEN[w][0]], ["dier", WOORDEN[w][1][2]]])

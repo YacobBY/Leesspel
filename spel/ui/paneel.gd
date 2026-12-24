@@ -296,7 +296,7 @@ func _zeg_vrij() -> void:
 ## Naast het maatje. Ligt de tas over het toneel heen, dan hangt de naam van de plek (of van een ding) boven in beeld, tussen de knoppen: daar staat niets.
 func _zeg_plek() -> void:
 	if _balk and _zeg_boven: _zeg.zet_plek(_lampje.position.x + 40.0, _boven[1].position.x - _lampje.position.x - 48.0, _boven[0].position.y, true)
-	else: _zeg.zet_plek(_zeg_x, minf(size.x - MARGE - _zeg_x, 380.0), _rand_y - 8.0)
+	else: _zeg.zet_plek(_zeg_x, minf(size.x - MARGE - _zeg_x, 460.0), _rand_y - 8.0)
 
 # ------------------------------------------------------------------ de tas
 

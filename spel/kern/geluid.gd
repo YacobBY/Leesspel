@@ -16,6 +16,7 @@ extends Node
 ##   Geluid.eigen("lhmhl", "put")     # het wijsje van het kind (aflevering 5)
 ##   Geluid.erbij("p-afl2")           # een pakket is open: zijn geluid doet mee
 ##   Geluid.zwijg()                   # de stem houdt op
+##   Geluid.galm = true               # onder in een put: alles klinkt nog een keer of twee na, zachter (plek.json "galm"). Een stem van heel diep galmt altijd
 ##   Geluid.zet_aan("achtergrond", false)      Geluid.staat_aan("muziek")      # de schakelaars: "geluid" (alles), "dierengeluiden",
 ##                                    # "achtergrond" (de laag en de losse geluidjes) en "muziek"; ze staan aan tot iemand ze uitzet
 ##
@@ -67,6 +68,7 @@ const KLANK := {"put": ["tinkel", 1.0, -6.0], "trein": ["toeter", 1.0, -6.0], "k
 ## Dierentaal: tot zoveel woorden is een zin kort, of middel; en welk gevoel een dier leent als het dat zelf niet heeft.
 const KORT := 3
 const MIDDEL := 7
+const DIEP := "res://geluid/gat_echo.ogg"      ## de stem van een figuur met `ver`
 const LEEN := {"slaap": "sip", "boos": "sip", "lacht": "blij", "schrik": "blij", "denkt": "vraag", "vraag": "neutraal", "sip": "neutraal", "blij": "neutraal"}
 ## Zijn alle zinnetjes van een soort geweest, dan komen ze terug in een iets andere toon.
 const TOON: Array[float] = [1.0, 1.045, 0.96]
@@ -192,6 +194,10 @@ var _keus := "vanzelf"
 var _plek_sfeer := ""
 var _weer := ""
 var _sfeer_beeld := -1
+var galm := false                  ## op deze plek galmt het
+var _na: Array[AudioStreamPlayer] = []      ## die spelen de naklank; en wat er nog moet klinken: [wanneer (ms), stream, toonhoogte, dB, is het een stem]
+var _na_rij: Array[Array] = []
+var _na_beurt := 0
 var _hoofd := 1.0                  ## de hoofdkraan: 1 = open, 0 = dicht (het oor luistert)
 var _kas := {}
 var _spelers: Array[AudioStreamPlayer] = []
@@ -230,6 +236,7 @@ func _ready() -> void:
 	add_child(_muziek)
 	add_child(_sfeer)
 	for i in 8: _spelers.append(_speler())
+	for i in 4: _na.append(_speler())
 	_stem = _speler()
 	_stem.finished.connect(_stem_af)
 	aan = staat_aan("geluid")
@@ -292,6 +299,30 @@ func _klink(s: AudioStream, db: float, hoogte: float) -> void:
 	p.volume_db = db
 	p.pitch_scale = hoogte
 	p.play()
+	if galm and s.get_length() < 3.0: _galm_na(s, hoogte, db, NA_KLEIN, false)
+
+## De naklank van een put: hetzelfde nog eens, later en zachter. Geen effect van de motor: dat doet een browser niet.
+const NA_KLEIN := [[170, -11.0], [370, -19.0]]
+const NA_DIEP := [[290, -7.0], [610, -14.0], [960, -21.0]]
+func _galm_na(s: AudioStream, hoogte: float, db: float, hoe: Array, stem_: bool) -> void:
+	var t := Time.get_ticks_msec()
+	for q: Array in hoe: _na_rij.append([t + int(q[0]), s, hoogte, db + float(q[1]), stem_])
+
+func _speel_na(ms: int) -> void:
+	for q: Array in _na_rij.filter(func(r: Array) -> bool: return ms >= r[0]):
+		_na_rij.erase(q)
+		if ms - int(q[0]) > 250: continue
+		var p := _na[_na_beurt]
+		_na_beurt = (_na_beurt + 1) % _na.size()
+		p.stream = q[1]
+		p.pitch_scale = q[2]
+		p.volume_db = q[3]
+		p.set_meta("stem", q[4])
+		p.play()
+
+func _geen_na(alles := true) -> void:
+	_na_rij = _na_rij.filter(func(q: Array) -> bool: return not alles and not q[4])
+	for p in _na: if alles or p.get_meta("stem", false): p.stop()
 
 ## Het molentje: hoogstens vier zachte klokjes, hoe lang de zin ook was. Het laatste is de grondtoon.
 func wijsje(noten: int, gebied := "") -> void:
@@ -387,6 +418,7 @@ func weer(nu: String, _in_s := 0.0) -> void:
 	_weer = nu
 
 func _bij_weer(p: Dictionary) -> Dictionary:
+	if p.has("als") and Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.klopt(p["als"][0]): return p["als"][1]      # [V, {"sfeer", "los"}]: zolang dat klopt klinkt deze plek zo, welk weer het ook is (regen op het dak van de kas)
 	if p.has("nacht"): return p["nacht"] if _donker(p) else {}      # deze plek zegt zelf hoe hij in het donker klinkt (de markt vol snurkers), en overdag telt het weer niet
 	if p.get("luw", false) and _weer != "binnensneeuw": return {}
 	var w: Dictionary = _lijst.get("weer", {})
@@ -425,6 +457,7 @@ func _stap(dt: float) -> void:
 		_zet_hoofd(move_toward(_hoofd, 0.0, dt / ZAKT))
 		if _hoofd <= 0.0: _alles_stil()
 	_speel_rij(ms)
+	if not _na_rij.is_empty(): _speel_na(ms)
 	var wens := _bij_plek()
 	_sfeer.wil = wens[0]
 	_muziek.wil = wens[1]
@@ -509,6 +542,10 @@ func opname(id: String, pad: String) -> bool:
 func _dier(id: String, wie: String, gevoel: String, woorden: int, nr: int) -> bool:
 	zwijg()
 	if _gedempt or not staat_aan("dierengeluiden"): return false
+	if PratendPortret.ver(wie) != "" and ResourceLoader.exists(DIEP):      # wie daar zit weet nog niemand: iets heel diep zegt een woord na
+		Band.vul(_stem_vast, DIEP)
+		_praat(id, TOON[absi(nr) % TOON.size()])
+		return true
 	if wie == "speler": wie = "speler_" + str(Staat.verhaal.get("speler", ""))
 	var kan: Dictionary = _taal["stem"].get(wie, _taal["stem"].get(_taal["dier"].get(wie, ""), {}))
 	while not kan.has(gevoel) and LEEN.has(gevoel): gevoel = LEEN[gevoel]
@@ -542,6 +579,10 @@ func _praat(id: String, hoogte: float) -> void:
 	_stem_id = id
 	_stem.stream = _stem_vast
 	_stem.pitch_scale = hoogte
+	var z := _zin(id) if id != "dier" else []
+	var diep: bool = not z.is_empty() and PratendPortret.ver(str(z[0])) != ""
+	if diep: _stem.volume_db = -6.0
+	if not id.contains("/") and (diep and _stem_vast.get_meta("pad", "") != DIEP or galm): _galm_na(_stem_vast, hoogte, _stem.volume_db, NA_DIEP if diep else NA_KLEIN, true)      # een los woord dat voorgezegd wordt galmt nooit
 	_stem_tot = Time.get_ticks_msec() + int((_stem_vast.get_length() / hoogte + 0.7) * 1000.0)
 	_stem.play()
 
@@ -583,6 +624,7 @@ func _onthoud(id: String, wie: String, gevoel: String, tekst: String, geteld: Di
 ## De stem houdt op. Wie op stem_klaar wacht, mag door.
 func zwijg() -> void:
 	_rij.clear()
+	_geen_na(false)
 	if _stem_id == "": return
 	_stem_zakt = true                        # niet midden in een klank afknippen
 	_stem_af()
@@ -620,12 +662,13 @@ func demp(ja: bool) -> void:
 	if _straks[0] != "" and Time.get_ticks_msec() - int(_straks[1]) < 600: speel(_straks[0])
 
 func _alles_stil() -> void:
+	_geen_na()
 	for p in _spelers: p.stop()
 	_stop_stem()
 
 ## Klinkt er nu iets? Voor proeven.
 func stil() -> bool:
-	return not _spelers.any(func(p: AudioStreamPlayer) -> bool: return p.playing) and not _stem.playing and not _muziek._loopt and not _sfeer._loopt
+	return not _spelers.any(func(p: AudioStreamPlayer) -> bool: return p.playing) and not _na.any(func(p: AudioStreamPlayer) -> bool: return p.playing) and not _stem.playing and not _muziek._loopt and not _sfeer._loopt
 
 ## Wat er nu op staat, voor proeven en gereedschap.
 func stand() -> Dictionary:

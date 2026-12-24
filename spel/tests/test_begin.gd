@@ -109,6 +109,8 @@ func _bloot(v: Dictionary, id: String) -> Vector2:
 func test_op_het_dal_tikken() -> void:
 	var h := await hoofd()
 	await beelden(4)
+	var eend: Dictionary = h.scherm.get("_dal")._dingen["eend2"]      # hij zwemt heen en weer, soms half achter Komma: nu ligt hij in het midden
+	eend["s"].position.x = eend["px"].x
 	var v := h.scherm.vlakken()
 	for id: String in ["molen", "schaap1", "schaap3", "toren", "held", "komma", "vlieger", "boot1", "eend2"]:
 		waar(v.has(id), id + " is er")

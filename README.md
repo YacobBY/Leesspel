@@ -5,19 +5,19 @@ het spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-24: aflevering 1 tot en met 4 zijn af en te spelen op
+**Stand 2026-12-24: aflevering 1 tot en met 5 zijn af en te spelen op
 https://yacobby.github.io/Leesspel/spel/ .** "De wind is weg" (zomer), "Wat zei je?"
-(herfst), "Het sneeuwt binnen" (winter) en "De zon komt later" (de langste nacht).
-Een kind doet rechtdoor 23 tot 30 minuten over een verhaal, en het dubbele als het
-alles leest. Aflevering 5 (lente) en 6 (nazomer) zijn gebouwd en volgen zodra hun
-opnamen er zijn. Zes kleine spelletjes (schrijven, tafels, de
+(herfst), "Het sneeuwt binnen" (winter), "De zon komt later" (de langste nacht) en
+"Het regent post" (lente). Een kind doet rechtdoor 23 tot 30 minuten over een verhaal,
+en het dubbele als het alles leest. Aflevering 6 (nazomer) is gebouwd en volgt zodra
+haar opnamen er zijn. Zes kleine spelletjes (schrijven, tafels, de
 getallenlijn, klokkijken en juichen) zitten in de verhalen en achter de knop
 "Spelletjes".
 
 **De verhalen worden langzaam moeilijker** (eigenaar, 23 december 2026: "Kan je deel 4
 5 en 6 op groep 5 niveau doen? Begin midden en eind groep 5"). Aflevering 1 tot en met
-3 zijn voor eind groep 4 (AVI E4), aflevering 4 is voor begin groep 5; 5 wordt midden
-en 6 eind groep 5. Hoe je dat schrijft staat in `gereedschap/spel/SCHRIJVEN.md` ("Groep 5").
+3 zijn voor eind groep 4 (AVI E4), aflevering 4 is voor begin groep 5 en 5 voor midden
+groep 5; 6 wordt eind groep 5. Hoe je dat schrijft staat in `gereedschap/spel/SCHRIJVEN.md` ("Groep 5").
 
 **Het kind leest vanaf de eerste zin zelf voor.** De eerste keer vraagt Komma na
 "Speel" of hij mag luisteren; dat is een tik. Terwijl het oor laadt kiest het kind

@@ -9,6 +9,7 @@ extends Control
 
 const PX := PixelVak.PX
 const FOTO := Vector2i(200, 150)          ## kunstpixels
+const SNIJ := {"aflevering5": 1.0}        ## op een telefoon gaat er opzij iets van de foto af: links en rechts evenveel (0,5), of alles links (1): het koor zit hier tegen de rechterrand van het dal
 const MASKER := 1 << 19                   ## een laag die de camera van Komma niet ziet: panelen, naamkaartjes, pijlen
 const MAAT := 20
 const KIER := 3.0                         ## zoveel kunstpixels mogen er boven van een brede foto af: daar hangt een sterrenbeeld of een hoed
@@ -124,7 +125,7 @@ func _draw() -> void:
 	_teken_zinnen(f.end.y + 14.0)
 
 func _teken_foto(f: Rect2) -> void:
-	var weg := Vector2(floorf((FOTO.x - _zien) * 0.5), FOTO.y - _hoogte if _hoogte > 0.0 else 0.0)
+	var weg := Vector2(floorf((FOTO.x - _zien) * (SNIJ.get(afl, 0.5) if echt else 0.5)), FOTO.y - _hoogte if _hoogte > 0.0 else 0.0)
 	if _foto != null: draw_texture_rect_region(_foto, f, Rect2(weg, Vector2(_zien, FOTO.y - weg.y)))
 	else: draw_rect(f, Stijl.LUCHT)
 	if not echt:                                                        # jullie staan er wel op
@@ -205,29 +206,37 @@ static func neem(wereld: Scherm, wat := "") -> Image:
 		for id in ids.slice(1):
 			var q: Rect2 = wereld.call("_vlak_ding", id)
 			if q.has_area(): r = r.merge(q) if r.has_area() else q
+		var gast := []
 		if r.has_area():                                  # jullie ernaast, met je voeten nog net op de foto
 			var links := clampf(r.get_center().x - FOTO.x * 0.70, 0.0, maxf(0.0, wereld.get("plek")["maat"][0] - FOTO.x))
 			var top := maxf(0.0, r.position.y - 8.0) if ids.size() < 2 else clampf(r.end.y + 6.0 - FOTO.y, 0.0, wereld.get("plek")["maat"][1] - FOTO.y)
 			midden = Vector2(links + FOTO.x * 0.5, top + FOTO.y * 0.72)
 			var jij := Rect2(links + 66.0, top + FOTO.y - 55.0, 52.0, 48.0)
 			var vol: bool = wereld.call("dieren").keys().any(func(k: String) -> bool: return not k in ["speler", "maatje"] and wereld.call("dier", k).vlak().grow(-6.0).intersects(jij))
-			var x := [49.0, 20.0] if vol else [92.0, 52.0]      # staat daar al een ander, dan staan jullie links van hem
-			voor = [["speler", Vector2(links + x[0], top + FOTO.y - 9.0)], ["maatje", Vector2(links + x[1], top + FOTO.y - 7.0)]]
+			var x := [92.0, 52.0, 7.0]
+			# Staat daar al een ander, dan sta jij links van hem en het maatje vooraan tussen jullie in: op een telefoon gaat er links en rechts een reep van de foto af.
+			if vol: x = [68.0, 104.0, 5.0] if ids.size() > 1 else [49.0, 20.0, 7.0]
+			if vol and ids.size() > 1:                     # het hele koor moet erop, en dat zit rechts: de gast staat dan achter jullie, op de steiger
+				for k: String in wereld.call("dieren").keys(): if not k in ["speler", "maatje"]: gast = [k, Vector2(links + 90.0, top + FOTO.y - 47.0), -1, 3990]
+			voor = ([gast] if not gast.is_empty() else []) + [["speler", Vector2(links + x[0], top + FOTO.y - 9.0)], ["maatje", Vector2(links + x[1], top + FOTO.y - x[2])]]
 	for wie: Array in voor:
 		var n: Node2D = wereld.call("dier", wie[0])
 		if n == null: continue
 		terug[n] = [n.position, n.z_index, n.process_mode, n.get("kijkt")]
-		if wie.size() > 2: n.call("draai", wie[2])
+		if wie.size() > 2 and wie[2] >= 0: n.call("draai", wie[2])
 		elif int(n.get("kijkt")) in [1, 2]: n.call("draai", 0)       # niemand staat met zijn rug op de foto
 		n.process_mode = Node.PROCESS_MODE_DISABLED
 		n.position = wie[1]
-		n.z_index = 4000
+		n.z_index = 4000 if wie.size() < 4 else wie[3]
 	var sterren: Node = (wereld.get("_toneel") as Node).get_node_or_null("sterren") if lucht else null
 	if sterren != null and sterren.has_method("helder"): sterren.call("helder", true)
 	var niet := []                                       # wie er verder staat, ligt of droomt hoort niet op een foto van de lucht
 	if lucht:
 		for n: Node2D in (wereld.get("_dieren") as Dictionary).values(): if not terug.has(n): niet.append_array([n] + n.get_meta("slaapspul", []))
 		niet.append((wereld.call("ding", "gloed") as Dictionary).get("s"))      # de warme streep van de ochtend: op de foto is het nacht
+	else:                                                # een dwaallichtje vlak achter iemand is op de foto een staart in brand: dat zweeft dan even ergens anders
+		for id: String in (wereld.get("_dingen") as Dictionary if wereld.get("_dingen") is Dictionary else {}).keys():
+			if id.begins_with("licht") and terug.keys().any(func(n: Node2D) -> bool: return (n.call("vlak") as Rect2).grow(6.0).intersects(wereld.call("_vlak_ding", id))): niet.append((wereld.call("ding", id) as Dictionary).get("s"))
 	if wereld.has_method("_zet_lampjes"): wereld.call("_zet_lampjes")      # hun lampjes staan waar zij nu staan
 	var img := await _neem_wereld(wereld, midden, niet)
 	if sterren != null and is_instance_valid(sterren) and sterren.has_method("helder"): sterren.call("helder", false)

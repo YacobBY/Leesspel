@@ -61,6 +61,10 @@ var _plek := {}
 var _lijf := Sprite2D.new()
 var _schaduw := Sprite2D.new()
 var _wolk: Sprite2D
+var zonder_wolk := false:          ## een groot moment: zijn tekstwolkje is zolang weg
+	set(w):
+		zonder_wolk = w
+		if _wolk != null: _wolk.visible = not w
 var _dracht: Array[Dracht] = []
 var _druk := false                 ## hij voert een opdracht uit
 var _pose := false                 ## en een ander zegt hoe hij daarbij staat (toon): dan telt `houding` even niet
@@ -270,6 +274,7 @@ func zet_wolk(ja: bool) -> void:
 	elif _wolk == null:
 		_wolk = Sprite2D.new()
 		_wolk.texture = _maak_wolk()
+		_wolk.visible = not zonder_wolk
 		_wolk.z_as_relative = false
 		_wolk.z_index = VOOR + 5
 		_wolk.position = Vector2(0.0, vlak().position.y - position.y - 5.0)
@@ -305,7 +310,7 @@ func opdracht(naam: String, klein := false) -> void:
 		await rol(klein)
 		return
 	if not OPDRACHT.has(naam):
-		push_warning("wereld: opdracht '%s' ken ik niet; wel %s en om" % [naam, OPDRACHT.keys()])
+		push_warning("wereld: opdracht '%s' ken ik niet; wel %s en om" % [naam, OPDRACHT.keys() + ["rol", "tol", "plons"]])
 		return
 	if Hoofd.rust or _druk: return
 	if _loopt: halt()
@@ -351,6 +356,32 @@ func rol(klein := false) -> void:
 	_lijf.rotation = 0.0
 	_lijf.position = Vector2.ZERO
 	_druk = false
+	_toon_houding()
+
+## Hij draait rond als een tol, steeds trager, en staat dan nog even te wiebelen.
+func tol(klein := false) -> void:
+	if Hoofd.rust or _druk: return
+	if _loopt: halt()
+	_druk = true
+	_rij.clear()
+	var was := kijkt
+	_beeld("juichA" if heeft("juichA") and not klein else _stil())
+	var keer := 9 if klein else 17                          # het laatste kwart is weer zijn eigen kant
+	for i in keer:
+		draai((was + i) % 4)
+		_lijf.position = Vector2(0.0, -2.0 if i % 2 else 0.0)
+		var t := create_tween()
+		t.tween_interval(0.055 + 0.10 * pow(i / float(keer), 2.0))
+		await t.finished
+	draai(was)
+	_beeld("sip" if heeft("sip") else _stil())
+	for x: float in [3.0, -3.0, 2.0, -2.0, 1.0, 0.0]:       # alles draait nog
+		_lijf.position = Vector2(x, 0.0)
+		var t := create_tween()
+		t.tween_interval(0.13)
+		await t.finished
+	_druk = false
+	_lijf.position = Vector2.ZERO
 	_toon_houding()
 
 ## Hij slaapt: een muts over zijn ogen, belletjes, en een wolkje met waar hij van droomt (een plaat droom_* uit beeld/slaap); "" = wakker. Zonder eigen

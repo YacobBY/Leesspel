@@ -11,6 +11,7 @@ const PX := PixelVak.PX
 const KRABBEL := "Hier waren wij nog niet."
 
 static var _laatst := ""              ## waar het boek de vorige keer openlag
+static var _bij := ""                 ## en in welk verhaal dat was
 var _bladen: Array[Dictionary] = []   ## {"soort": "blad" | "regels" | "stenen" | "letters" | "slee" | "beestjes" | "laatste", "afl"?}
 var _nr := 0
 var _inhoud := Control.new()
@@ -25,9 +26,13 @@ func _ready() -> void:
 	add_child(_inhoud)
 	_inhoud.size = size
 	_bladen = bladen()
+	var hier := str(Staat.verhaal.get("aflevering", ""))
+	if hier != _bij: _laatst = ""
+	_bij = hier
 	for i in _bladen.size(): if str(_bladen[i]) == _laatst: _nr = i
-	if _laatst == "":                 # de eerste keer: de laatste bladzij die er is
+	if _laatst == "":                 # de eerste keer in dit verhaal: zijn eigen bladzij, of de laatste die er is
 		for i in _bladen.size(): if _bladen[i].get("klaar", false): _nr = i
+		for i in _bladen.size(): if _bladen[i].get("klaar", false) and _bladen[i]["afl"] == hier: _nr = i
 	for q: Array in [["blad_terug", -1], ["blad_verder", 1]]:
 		var k := Button.new()
 		k.name = q[0]
@@ -121,8 +126,8 @@ func _verhaal(b: Dictionary) -> void:
 	k.name = "lees_blad"
 	k.text = "Lees voor"
 	k.theme_type_variation = "Zacht"
-	k.position = Vector2(size.x * 0.5 - 70.0, minf(y + _bladzij.size.y + 8.0, size.y - 46.0))
-	k.size = Vector2(140, 46)
+	k.position = Vector2(112.0 if _bladen.size() > 1 else size.x * 0.5 - 66.0, size.y + 4.0)      # in de rij van de pijlen: onder een lange bladzij is geen plaats
+	k.size = Vector2(132, 48)
 	k.pressed.connect(func() -> void: voorlezen.emit(_bladzij.zinnen))
 	_inhoud.add_child(k)
 

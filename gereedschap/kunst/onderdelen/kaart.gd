@@ -50,6 +50,7 @@ static var plekken: Dictionary = PLEKKEN      ## {plek: [x, y]}
 static var wegen: Array = WEGEN
 static var stippel: Array = []                ## ["van-naar", ...]: die weg is alleen een rij stippen (hij gaat pas later open)
 static var los := false
+static var ruim := false                      ## ook de kruin van een boom blijft van de paden af
 static var thuis := ""                        ## die plek heet op de kaart "Thuis", met een bordje eronder
 static var onder := {}                        ## {plek: plaatje uit tas/plekjes.gd}: wat er op het blad te zien is als die plek er niet meer staat
 
@@ -322,7 +323,7 @@ static func _stempels(img: Image, land: Image) -> void:
 		var te := false
 		for s: Vector2 in staan:
 			if absf(s.x - p.x) < (9.0 if in_bos else 15.0) and absf(s.y - p.y) < (7.0 if in_bos else 13.0): te = true
-		if te or not vrij.call(p, 6.0): continue
+		if te or not vrij.call(p, 6.0) or ruim and not (vrij.call(p - Vector2(0, 7), 6.0) and vrij.call(p - Vector2(0, 14), 6.0)): continue
 		staan.append(p)
 		lijst.append([p.y, boompje(i, 2 if hoog else (1 if in_bos and Ruis.punt(i, 4, 40) > 0.55 else 0)), p.x - 8, p.y - 18, false])
 	# bloemenvelden, schapen, hooi, een bootje en een walvis

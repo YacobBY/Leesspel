@@ -113,17 +113,70 @@ def _(r):
     for i in range(4): leg(uit, ruis(0.05, r, 350, 3000, -2) * bol(0.05, 0.35, 0.5), 0.66 + 0.07 * i, 0.8)
     leg(uit, ruis(0.1, r, 300, 2600, -2) * omhul(0.1, 0.003, 0.11), 0.97, 0.9); leg(uit, toon(glij(0.07, 230, 150)) * omhul(0.07, 0.003), 0.97, 0.3); return uit
 
+# ================================================================== het begin in de bus, de wolk, de zee
+def blik_(hz_, d=0.12): return staven(d, [(hz_, 1, d), (hz_ * 2.31, 0.5, d * 0.5), (hz_ * 3.6, 0.2, d * 0.3)])
+@klank("klep_piept", "ding", "de gleuf van de brievenbus gaat een stukje open: blik piept, en op 0,55 s tikt het tegen de rand; er komt lucht binnen")
+def _(r):
+    uit = np.zeros(n_(1.3)); d = 0.5; h = glij(d, (0, 620), (0.35, 790), (0.7, 700), (1, 880)) * (1 + 0.02 * np.sin(2 * np.pi * 31 * np.arange(n_(d)) / HZ))
+    leg(uit, filter_(toon(h, (1, 0.35, 0.3, 0.12)), 'low', 2400) * bol(d, 0.35, 0.3), 0, 0.42); leg(uit, ruisglij(d, r, glij(d, 700, 1500), 0.4) * bol(d, 0.4, 0.4), 0, 0.25)
+    leg(uit, blik_(410, 0.18), 0.55, 0.8); leg(uit, blik_(395, 0.1), 0.67, 0.35); leg(uit, ruisglij(0.7, r, glij(0.7, 500, 1100, 600), 0.6) * bol(0.7, 0.35, 0.6), 0.45, 0.4); return galm(uit, 0.25, 0.5, 2200)
+@klank("wolk_los", "natuur", "een wolk van duizend brieven komt los: hij zucht, alles ritselt, en hij stijgt; duurt 3 s")
+def _(r):
+    d = 3.0; uit = np.zeros(n_(3.3)); leg(uit, ruisglij(d, r, glij(d, (0, 260), (0.3, 520), (0.7, 900), (1, 1500)), 0.8) * lijn(d, (0, 0), (0.12, 0.5), (0.35, 1), (0.7, 0.6), (1, 0)), 0, 1.0)
+    t = 0.2
+    while t < 2.7: u = t / 2.7; leg(uit, ruis(0.05, r, 500 + 500 * u, 3000 + 1200 * u, -2) * bol(0.05, 0.3, 0.5), t, r.uniform(0.1, 0.5) * np.sin(np.pi * u) ** 0.7); t += r.exponential(0.028)
+    for i, h in enumerate((392, 494, 587, 784, 988)): leg(uit, bel_(h, 1.1), 1.0 + 0.36 * i, 0.12)          # g b d g b: hoger en hoger
+    leg(uit, toon(glij(0.5, 150, 95), (1, 0.3)) * bol(0.5, 0.15, 0.7), 0.05, 0.5); return galm(uit, 0.3, 1.0, 3000)
+@klank("zee", "natuur", "de zee komt terug: een gerommel ver weg, en dan vier golven, elke dichterbij; de laatste, op 2,9 s, rolt tot aan je poten")
+def _(r):
+    d = 4.8; uit = np.zeros(n_(d)); leg(uit, ruisglij(d, r, glij(d, (0, 180), (0.6, 330), (1, 260)), 0.9) * lijn(d, (0, 0), (0.15, 0.6), (0.65, 1), (1, 0)), 0, 0.55)
+    for i, (t, s) in enumerate(((0.4, 0.35), (1.2, 0.55), (2.05, 0.8), (2.9, 1.15))):
+        g = 1.7 + 0.15 * i; leg(uit, ruisglij(g, r, glij(g, (0, 380), (0.35, 1000 + 150 * i), (0.5, 1300 + 200 * i), (1, 600)), 0.95) * lijn(g, (0, 0), (0.38, 1), (0.5, 0.7), (1, 0)), t, s)
+        for _ in range(4 + 3 * i): leg(uit, druppel_(r.uniform(350, 1000), r.uniform(0.04, 0.08), 1.6), t + 0.6 + r.uniform(0, 0.7), 0.28 * s)
+    return galm(uit, 0.16, 0.8, 3000)
+@klank("koer", "dier", "de postduif: roekoe, roekoe, en ze is moe van het kijken")
+def _(r):
+    uit = np.zeros(n_(1.7))
+    for t, d, h, h2, s in ((0, 0.2, 330, 390, 0.7), (0.24, 0.42, 400, 340, 1.0), (0.72, 0.13, 340, 360, 0.6), (0.92, 0.2, 330, 385, 0.7), (1.14, 0.44, 395, 325, 0.95)):
+        leg(uit, stem(glij(d, h, h2), [(0, U_), (0.5, (360, 720, 2200)), (1, U_)], val=-12) * (0.7 + 0.3 * np.sin(2 * np.pi * 24 * np.arange(n_(d)) / HZ)) * bol(d, 0.25, 0.4), t, s)
+    return galm(filter_(uit, 'low', 1500, 1), 0.15, 0.4)
+
+# ================================================================== de lagen
+@laag("kas", "een kas vol groen: het drupt op blad, er zoemt een bij, en ver weg klatert er iets", 8.2, 3.0)
+def _(r, D):
+    uit = 0.2 * ruis(D, r, 260, 1500, -4) * S.traag(r, D, 0.6, 1, 2); S.strooi(uit, r, 2.2, lambda: druppel_(r.uniform(420, 900), r.uniform(0.06, 0.1), 1.35), 0.04, 0.2)
+    def zoem_():
+        d = r.uniform(1.2, 2.6); h = r.uniform(180, 225); t = np.arange(n_(d)) / HZ; f = h * (1 + 0.02 * np.sin(2 * np.pi * 0.7 * t + r.uniform(0, 6))) * (1 + 0.012 * np.sin(2 * np.pi * 9 * t))
+        return filter_(toon(f, [1 / k for k in range(1, 10)]), 'band', [250, 1100], 1) * bol(d, 0.45, 0.5)
+    return S.strooi(uit, r, 0.3, zoem_, 0.03, 0.12)
+@laag("papier_wind", "een plein vol brieven: een zuchtje wind, en overal ritselt er een", 8.2, 1.0)
+def _(r, D):
+    vlaag = S.traag(r, D, 0.0, 1, 1.7) ** 2; uit = 0.5 * ruisglij(D, r, np.exp(S.traag(r, D, np.log(320), np.log(600), 2.2)), 0.6) * S.traag(r, D, 0.4, 1, 2); t = 0.0
+    while t < D - 0.2: d = r.uniform(0.03, 0.1); leg(uit, ruis(d, r, r.uniform(500, 1200), r.uniform(1900, 3400), -2) * bol(d, 0.35, 0.5), t, (0.08 + 0.5 * vlaag[n_(t)]) * r.uniform(0.2, 1)); t += r.exponential(0.05)
+    return filter_(uit, "low", 3300, 6)          # doffer = kleiner, en een plein vol papier hoeft niet te sissen
+@laag("dakregen", "regen op een dak van blik of glas: duizend kleine tikken, en jij zit droog", 8.2, 1.0)
+def _(r, D):
+    uit = 0.22 * ruis(D, r, 300, 2000, -4) * S.traag(r, D, 0.8, 1); tk = lambda: staven(0.05, [(h_, 1, 0.03), (h_ * 2.3, 0.3, 0.015)]) if (h_ := r.uniform(520, 1500)) else 0
+    return filter_(S.strooi(S.strooi(uit, r, 60, tk, 0.01, 0.06), r, 40, lambda: tikje(r, 0.006, 700, 2800), 0.05, 0.22), "low", 3300, 6)
+
 # ================================================================== de muziek: na het laatste woord van het rijm, onder het wijsje van het kind
 M.BEGELEIDING['drup'] = [(0, 'bas', 4.5, .8), (1, 1, 1, .4), (2, 2, 1, .5), (4, 0, 1, .4), (5, 2, 1, .32)]
 def drup(h, d, v, r): return rij(0.7, (M.pizz(h, d, v, r), 0), (staven(0.7, [(h, 1, 0.6), (h * 4, 0.1, 0.12)], 0.004), 0, 0.35 * v))
 stuk('koor', 'onder het wijsje van het kind, na het rijm: getokkelde druppels en een zachte lage toon', 6, 112, drup, 'drup', M.pizz, {
     'a': ('G | G | Em | Em | G | Em | G | G', 'r.3 d5.1 r.2 | b4.1 r.2 g4.1 r.2 | r.3 e5.1 r.2 | b4.1 r.2 g4.1 r.2 | r.3 d5.1 e5.1 r.1 | g5.1 r.2 e5.1 r.2 | d5.1 r.1 b4.1 a4.1 r.2 | g4.1 r.5'),
-    'b': ('Em | Em | G | G | Em | Em | G | G', 'r.3 g5.1 r.2 | e5.1 r.2 b4.1 r.2 | r.3 d5.1 r.2 | b4.1 r.2 d5.1 r.2 | r.3 e5.1 g5.1 r.1 | b5.1 r.2 g5.1 r.2 | a5.1 r.1 g5.1 d5.1 r.2 | b4.1 r.5'),
-    'c': ('G | G | Em | Em | Em | G | G | G', 'r.3 d5.1 r.2 | r.6 | r.3 b4.1 r.2 | r.6 | r.3 e5.1 r.2 | r.6 | r.3 d5.1 r.2 | g4.1 r.5')},
+    'b': ('Em | Em | G | G | Em | Em | G | G', 'r.3 g5.1 r.2 | e5.1 r.2 b4.1 r.2 | r.3 d5.1 r.2 | b4.1 r.2 d5.1 r.2 | r.3 e5.1 g5.1 r.1 | b5.1 r.2 g5.1 r.2 | a5.1 r.1 g5.1 d5.1 r.2 | b4.1 r.5')},
     deken_=0.20, rond=55)
 
 # ================================================================== wat je waar hoort
+# `als` = zolang dit waar is klinkt de plek zo, wat voor weer het ook is, en ook als hij luw is (geluid.gd, _bij_weer): in de bus en in de kas hoor je de regen op het dak.
+NAT_ = ['en', 'rijm_goed', ['niet', 'dag_klaar']]
 PLEKKEN = {'wagon': p("gras", "weide", ["vogel", "vogel", "blaadjes", "vleugels"]),
+    'busbuik': p('blad', 'binnen', ['papier', 'krak', 'papier'], luw=True, eigen='brief_land', als=[NAT_, {'sfeer': 'dakregen', 'los': ['druppel', 'papier']}]),
+    'markt_papier': p('steen', 'papier_wind', ['brief_land', 'papier', 'vogel', 'koer'], als=[['of', 'dag_klaar'], {'sfeer': 'markt', 'los': ['vogel', 'druppel', 'vogel', 'koer']}]),
+    'putbodem': p('water', 'grot', ['druppel', 'druppel', 'plonsje'], luw=True),
+    'kas_oerwoud': p('steen', 'kas', ['druppel', 'bij', 'druppel', 'vogel'], luw=True, als=[NAT_, {'sfeer': 'dakregen', 'los': ['druppel', 'druppel', 'plonsje']}]),
+    'haven_leeg': p('zand', 'wind', ['meeuw', 'meeuw', 'touw'], als=[['of', 'kade_klaar', 'dag_klaar'], {'sfeer': 'zee', 'los': ['meeuw', 'golf', 'plonsje']}]),
+    'wolk': p('sneeuw', 'wind', ['papier', 'vogel', 'papier'], als=[['en', 'wolk_klaar', ['niet', 'dag_klaar']], {'sfeer': 'regen', 'los': ['druppel', 'papier']}]),
     'moeras': p("water", "moeras", ["plonsje", "bubbel", "druppel"])}          # zonder `kikkerpraat`: het koor is zoek, en is het er weer, dan zingt het zelf
 # Het weer `post`: de plek houdt haar eigen laag, maar er landen brieven. (De regen zit bij aflevering 2 en komt mee met het pakket van het dal.)
 WEER = {'post': {'los': ['brief_land', 'papier', 'vogel']}}

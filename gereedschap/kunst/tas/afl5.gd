@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
 ## Klein beeld van aflevering 5 in de atlas `gemeen`; tas/tas.gd, voorwerpen/vondst.gd en onderdelen/gemeen.gd roepen dit aan.
-##   steen_bericht  steen_bericht_thee     het stuk van de slaapsteen met de blauwe windkrul: schoon, en nog bruin van de thee
-##   emmer_boem  emmer_hik  emmer_koor     de emmer met wie erin zit        brief_s   de natte brief: een S en een vlek        draad   geel, wit en roze
+##   steen_bericht  steen_bericht_thee     het stuk van de slaapsteen met de blauwe windkrul: schoon, en nog bruin van de thee (dan is het woord niet te lezen)
+##   emmer_boem  emmer_hik  emmer_koor     de emmer met wie erin zit        brief_s   de natte brief: een S en een vlek        draad   de wol van de muts: geel, wit en roze
+##   peper                                 een potje rode peper van Knol, met een wolkje erboven      brieven3 brieven2   de bundel brieven zonder adres (een = brief)      tulp
 ##   staart/drup                           de druppel van glas aan de vliegerstaart, 21 x 18, op hetzelfde punt als strik/0..5
 ## Elke vondst: een functie met haar naam (het tasplaatje van 32 x 32), en <naam>_v of plaat(<naam>) voor hoe ze in de wereld ligt.
 const Penseel := preload("res://tas/penseel.gd")
@@ -10,7 +11,7 @@ const Palet := preload("res://kern/palet.gd")
 const Vorm := preload("res://kern/vorm.gd")
 const Art := preload("res://kern/art.gd")
 const KOOR: Dictionary = preload("res://kern/kikker_kleur.gd").KOOR
-const VONDSTEN := ["steen_bericht", "steen_bericht_thee", "emmer_boem", "emmer_hik", "emmer_koor", "brief_s", "draad"]
+const VONDSTEN := ["steen_bericht", "steen_bericht_thee", "emmer_boem", "emmer_hik", "emmer_koor", "brief_s", "draad", "peper", "tulp", "brieven3", "brieven2"]
 
 const LICHT := [Color("#FBF8F4"), Color("#EFEAE7"), Color("#DCD6D8"), Color("#C2BBC4"), Color("#A39CAC"), Color("#857E94")]
 const THEE := [Color("#EBD6AE"), Color("#D9BD8E"), Color("#C2A073"), Color("#A5825D"), Color("#87684E"), Color("#6B5243")]
@@ -22,51 +23,66 @@ static func alle() -> Dictionary: return {"staart/drup": Art.Plaat.new(drup(), -
 
 ## Wat in de wereld een kant en klare plaat is (de rest is een model: *_v).
 static func plaat(naam: String) -> Art.Plaat:
+	if naam == "steen_bericht": return _steenplaat()
 	return _emmerplaat({"emmer_boem": ["boem"], "emmer_hik": ["hik"], "emmer_koor": ["hik", "boem"]}[naam]) if naam.begins_with("emmer_") else null
 
 # ------------------------------------------------------------------ het stuk van de slaapsteen
 
 static func steen_bericht(t: Penseel) -> void: _brok(t, LICHT, Palet.BLAUW[3], Palet.BLAUW[1], Color("#5C5570"))
 static func steen_bericht_thee(t: Penseel) -> void:
-	_brok(t, THEE, Color("#6F7F8C"), THEE[1], Color("#574438"))
+	_brok(t, THEE, Color("#6F7F8C"), THEE[1], Color("#574438"), false)
 	t.vh([[2, 22], [9, 24.6], [17, 23.4], [25, 25.4], [31, 23], [31, 31], [2, 31]], [THEE[4]], {"op": true, "lijn": false})        # tot hier stond hij in de thee
 	for q in [[27, 27, 2.0, 2.6], [8.4, 28.0, 1.5, 2.0]]: t.ov(q[0], q[1], q[2], q[3], [Color("#B08A52"), Color("#97713F"), Color("#7D5A36")], {"toon": 1})
 
-## Groter en hoekiger dan de andere woordstenen: een afgebroken hoek. De krul begint links en houdt rechts op bij de breuk.
-static func _brok(t: Penseel, r: Array, krul: Color, glans: Color, kras: Color) -> void:
-	t.vh([[1.6, 10], [6.4, 4.6], [16, 2.8], [28.4, 3.4], [30.6, 9], [28.8, 13.4], [31, 18.6], [29.2, 24], [30, 28], [20, 30.6], [8, 29.8], [1.4, 24.6]], r, {"toon": 4})
-	t.vh([[1.6, 9], [6.4, 3.6], [16, 1.6], [28.4, 2.2], [30.6, 7.6], [28.8, 12], [31, 16.8], [29.2, 21.6], [29.8, 25], [20, 27.4], [8, 26.8], [1.6, 21.6]], r, {"toon": 2})
-	t.vh([[3.8, 9.8], [7.6, 5.4], [16, 3.6], [26.6, 4.2], [28.2, 8], [26.8, 12.2], [28.6, 17], [27, 21.4], [27.4, 23.4], [19.6, 25], [8.8, 24.6], [3.8, 20.6]], [r[1]], {"lijn": false})
-	for q in [[[27.4, 6], [25.6, 8.4], [26.4, 9.6]], [[27.6, 18.6], [25.6, 19.6]]]: t.st(q, 1.0, [r[3]], {"lijn": false, "op": true})
-	t.stip([[9, 23], [10, 23], [21, 23], [5, 18], [23, 24]], r[2])
-	# de windkrul: een slag om, dan met een zwaai naar rechts tot over de breukrand
-	var p := [[11.4, 9.4], [9.6, 9.6], [9.2, 7.6], [11.4, 6.2], [13.8, 7.6], [13.6, 10.4], [10.8, 11.8], [7.6, 10.8]]
-	t.slinger(p, 1.7, [krul], {"lijn": false, "op": true})
-	t.slinger([[5.4, 13.0], [12, 13.2], [17.4, 11.2], [22, 7.6], [31, 6.4]], 1.9, [krul], {"lijn": false, "op": true})
-	t.slinger([[17.4, 6.6], [21.4, 5.4], [25.4, 5.2]], 1.0, [glans], {"lijn": false, "op": true})
+## Groter en hoekiger dan de andere woordstenen: een afgebroken hoek. Links is de breuk: daar komt de krul van het blad van Komma (erbij5/wagon.gd tekening_vlak) binnen, en rechts rolt hij zich op.
+## woord = false: er staat iets, maar onder de thee lees je het niet.
+static func _brok(t: Penseel, r: Array, krul: Color, glans: Color, kras: Color, woord := true) -> void:
+	var om := func(p: Array) -> Array: return p.map(func(q: Array) -> Array: return [32.6 - q[0], q[1]])
+	t.vh(om.call([[1.6, 10], [6.4, 4.6], [16, 2.8], [28.4, 3.4], [30.6, 9], [28.8, 13.4], [31, 18.6], [29.2, 24], [30, 28], [20, 30.6], [8, 29.8], [1.4, 24.6]]), r, {"toon": 4})
+	t.vh(om.call([[1.6, 9], [6.4, 3.6], [16, 1.6], [28.4, 2.2], [30.6, 7.6], [28.8, 12], [31, 16.8], [29.2, 21.6], [29.8, 25], [20, 27.4], [8, 26.8], [1.6, 21.6]]), r, {"toon": 2})
+	t.vh(om.call([[3.8, 9.8], [7.6, 5.4], [16, 3.6], [26.6, 4.2], [28.2, 8], [26.8, 12.2], [28.6, 17], [27, 21.4], [27.4, 23.4], [19.6, 25], [8.8, 24.6], [3.8, 20.6]]), [r[1]], {"lijn": false})
+	for q in [[[27.4, 6], [25.6, 8.4], [26.4, 9.6]], [[27.6, 18.6], [25.6, 19.6]]]: t.st(om.call(q), 1.0, [r[3]], {"lijn": false, "op": true})
+	t.stip([[23, 23], [22, 23], [11, 23], [27, 18], [9, 24]], r[2])
+	# de windkrul: over de breuk naar binnen, een zwaai omhoog, en dan een slag om
+	t.slinger([[1.4, 11.6], [6, 13.0], [12, 12.8], [18, 11.8], [23.4, 11.8], [26.6, 9.6], [26.0, 6.4], [22.4, 5.2], [19.4, 6.8], [20.2, 9.2], [22.8, 9.0]], 1.9, [krul], {"lijn": false, "op": true})
+	t.slinger([[5.4, 7.2], [9.6, 8.4], [14.4, 7.8]], 1.0, [glans], {"lijn": false, "op": true})
+	if not woord:
+		for q in [[6, 17, 4], [12, 16, 3], [17, 18, 5], [24, 17, 3], [8, 20, 5], [16, 21, 3], [22, 20, 4]]: for i in q[2]: t.stip([[q[0] + i, q[1]]], r[3])
+		return
 	var K: Dictionary = load("res://tas/tas.gd").KRAS
-	var x := 4
+	var x := 5
 	for c in "bericht":
-		t.zet(x, 15, K[c], {"x": kras})
+		t.zet(x, 16, K[c], {"x": kras})
 		for j in 5:
 			for i in (K[c][j] as String).length():
-				if K[c][j][i] == "x" and (j == 4 or K[c][j + 1][i] != "x"): t.stip([[x + i, 16 + j]], r[0])
+				if K[c][j][i] == "x" and (j == 4 or K[c][j + 1][i] != "x"): t.stip([[x + i, 17 + j]], r[0])
 		x += (K[c][0] as String).length() + 1
+
+## De steen zoals hij in de wereld en groot in een ballon ligt, met het woord er leesbaar in: elke letter staat recht, en het woord loopt mee met de voorkant.
+static func _steenplaat() -> Art.Plaat:
+	var pl := Art.bak(steen_v())
+	var K: Dictionary = load("res://tas/tas.gd").KRAS
+	var o := Vector2i(-pl.dx, -pl.dy) + Vector2i(-20, -11)
+	var x := 0
+	for c in "bericht":
+		var breed: int = (K[c][0] as String).length()
+		var zak := roundi((x + breed / 2.0) * 0.5)
+		for j in 5: for i in breed: if K[c][j][i] == "x": pl.img.set_pixel(o.x + x + i, o.y + zak + j, Color("#5C5570"))
+		x += breed + 1
+	return pl
 
 static func steen_v(thee := false) -> Array:
 	var v: Array = []
 	var r: Array = THEE if thee else LICHT
 	var omtrek := PackedVector2Array([Vector2(-8.5, -3), Vector2(-5, -6.6), Vector2(3, -6.4), Vector2(8.4, -5), Vector2(7.2, -1), Vector2(8.6, 2.6), Vector2(6.6, 6.4), Vector2(-2, 7.2), Vector2(-8, 4.6)])
+	for i in omtrek.size(): omtrek[i].x = -omtrek[i].x                      # de breuk is links, net als op het tasplaatje
 	for y in 4:
 		for x in range(-9, 10):
 			for z in range(-8, 9):
 				if not Geometry2D.is_point_in_polygon(Vector2(x, z) * (1.06 if y in [0, 3] else 1.0), omtrek): continue
 				v.append({"x": x, "y": y, "z": z, "k": r[1] if y == 3 else r[2 if y == 2 else 3]})
 	var krul: Color = Color("#6F7F8C") if thee else Palet.BLAUW[3]
-	for q in [[-4, -3], [-3, -3], [-3, -4], [-4, -5], [-5, -5], [-3, -5], [-6, -4], [-6, -5], [-6, -3], [-6, -2], [-5, -1], [-6, -1], [-4, -1], [-3, -1], [-2, -1], [-1, -1], [0, -1], [0, -2], [1, -2], [2, -2], [2, -3], [3, -3], [4, -3], [5, -3], [5, -4], [6, -4], [7, -4], [8, -4]]: Vorm.verf(v, q[0], q[0], 3, 3, q[1], q[1], krul)
-	for l in [[-6, -5], [-3, -3], [-1, 0], [2, 3], [5, 5]]:
-		Vorm.verf(v, l[0], l[1], 3, 3, 4, 4, r[5])
-		Vorm.verf(v, l[0], l[0], 3, 3, 2, 4, r[5])
+	for q in [[-4, -3], [-3, -3], [-3, -4], [-4, -5], [-5, -5], [-3, -5], [-6, -4], [-6, -5], [-6, -3], [-6, -2], [-5, -1], [-6, -1], [-4, -1], [-3, -1], [-2, -1], [-1, -1], [0, -1], [0, -2], [1, -2], [2, -2], [2, -3], [3, -3], [4, -3], [5, -3], [5, -4], [6, -4], [7, -4], [8, -4]]: Vorm.verf(v, -q[0], -q[0], 3, 3, q[1], q[1], krul)
 	return v
 
 # ------------------------------------------------------------------ de emmer met een kikker
@@ -194,3 +210,72 @@ static func drup() -> Image:
 	t.stip([[13, 8], [13, 9], [12, 8]], Color.WHITE)
 	t.stip([[8, 13], [9, 14], [10, 15]], GLAS[1])
 	return t.klaar()
+
+# ------------------------------------------------------------------ peper, een tulp en de bundel brieven
+
+## Een potje met gaatjes in de dop, een rode peper erop, en een wolkje dat kriebelt.
+static func peper(t: Penseel) -> void:
+	t.bk(8, 13, 24, 30, GLAS, {"rond": 3, "toon": 1})
+	t.bk(9.6, 18, 22.4, 28.6, Palet.ROOD, {"rond": 2, "toon": 2, "lijn": false})
+	for q in [[11, 20], [15, 19], [19, 21], [13, 24], [18, 25], [21, 23], [11, 27], [16, 27]]: t.stip([q, [q[0] + 1, q[1]]], Palet.ROOD[4] if q[0] % 2 else Palet.ROOD[0])
+	t.st([[10.4, 15.4], [10.4, 26]], 1.2, [Color.WHITE], {"lijn": false, "op": true})
+	t.bk(7, 8.6, 25, 14, Palet.STEEN, {"rond": 2, "toon": 1})
+	for q in [[11, 10], [15, 11], [19, 10], [22, 11]]: t.stip([q, [q[0] + 1, q[1]]], Palet.STEEN[5])
+	t.slinger([[12.6, 22.4], [15.4, 24.8], [20.6, 24.6], [23.6, 21.2]], 4.2, [Palet.ROOD[1], Palet.ROOD[2], Palet.ROOD[3], Palet.ROOD[4]], {"toon": 1})      # de peper op het etiket
+	t.st([[12.4, 22.2], [10.2, 19.6]], 1.8, Palet.LOOF, {"toon": 3})
+	for q in [[4, 6, 1.6], [28, 5, 1.8], [16, 4, 2.4], [21.6, 2.4, 1.4], [9.6, 2.8, 1.3]]: t.ov(q[0], q[1], q[2], q[2], [Color("#F3B9A0"), Color("#E98F78"), Color("#CF6A5C")], {"toon": 1})
+
+static func peper_v() -> Array:
+	var v: Array = []
+	Vorm.cil(v, 0, 0, 0, 4.4, 8, Palet.ROOD[2])
+	for q in v: if posmod(int(q["x"]) * 3 + int(q["y"]) * 5 + int(q["z"]), 7) == 0: q["k"] = Palet.ROOD[4]
+	Vorm.cil(v, 0, 8, 0, 4.4, 2, GLAS[0])
+	Vorm.cil(v, 0, 10, 0, 5.0, 3, Palet.STEEN[1])
+	for q in [[-2, 0], [1, 2], [2, -2], [0, -1], [-1, 3]]: Vorm.verf(v, q[0], q[0], 12, 12, q[1], q[1], Palet.STEEN[5])
+	return v
+
+static func tulp(t: Penseel) -> void:
+	t.slinger([[16, 14], [15.4, 22], [16.6, 31]], 2.6, Palet.LOOF, {"toon": 3})
+	t.vh([[15.6, 29.6], [8.6, 24.6], [5.0, 15.6], [10.4, 19.6], [15.8, 26]], Palet.LOOF, {"toon": 2})
+	t.vh([[16.6, 30], [22.4, 26], [26.6, 18.4], [21.0, 21.4], [16.8, 27]], Palet.LOOF, {"toon": 3})
+	t.vh([[8.6, 4], [12.4, 7], [16, 1.6], [19.8, 7], [23.6, 4], [24.2, 11.4], [20.6, 16.6], [16, 17.8], [11.4, 16.6], [8.0, 11.4]], Palet.ROOD, {"toon": 2})
+	t.vh([[16, 2.6], [19.8, 8.4], [19.4, 14.4], [16, 16.8], [12.6, 14.4], [12.4, 8.4]], Palet.ROOD, {"toon": 1})
+	t.st([[14.6, 7], [14.2, 12]], 1.2, [Palet.ROOD[0]], {"lijn": false, "op": true})
+
+static func tulp_v() -> Array:
+	var v: Array = []
+	Vorm.bx(v, 0, 0, 0, 1, 9, 1, Palet.LOOF[3])
+	Vorm.tak(v, Vector3(0, 1, 0), Vector3(-3, 6, 2), 0.5, Palet.LOOF[2])
+	Vorm.tak(v, Vector3(0, 1, 0), Vector3(3, 5, -2), 0.5, Palet.LOOF[3])
+	Vorm.ell(v, 0.5, 11, 0.5, 2.6, 3.0, 2.6, Palet.ROOD[2])
+	for q in [[-2, 0], [2, 0], [0, -2], [0, 2]]: Vorm.bx(v, q[0], 13, q[1], 1, 2, 1, Palet.ROOD[1])
+	return v
+
+static func brieven3(t: Penseel) -> void: _bundel(t, 3)
+static func brieven2(t: Penseel) -> void: _bundel(t, 2)
+
+## Een waaier van brieven met een touwtje erom.
+static func _bundel(t: Penseel, n: int) -> void:
+	for i in n:
+		var hoek: float = ([-0.34, 0.0, 0.34] if n == 3 else [-0.24, 0.24])[i]
+		var om := func(p: Array) -> Array: return p.map(func(q: Array) -> Array:
+			var w := Vector2(q[0], q[1]).rotated(hoek) + Vector2(16, 27)
+			return [w.x, w.y])
+		var rij: Array = [Palet.BLAUW, Palet.ROZE, PAPIER][i + 3 - n]
+		var toon: int = 1 if rij == PAPIER else 0
+		t.vh(om.call([[-8.6, -23.6], [8.6, -23.6], [8.6, 0.6], [-8.6, 0.6]]), rij, {"toon": toon})
+		t.st(om.call([[-8, -23], [0, -14.6]]), 1.2, [rij[toon + 2]], {"lijn": false, "op": true})
+		t.st(om.call([[8, -23], [0, -14.6]]), 1.2, [rij[toon + 2]], {"lijn": false, "op": true})
+	var z := Vector2(0, -14).rotated(0.34 if n == 3 else 0.24) + Vector2(16, 27)
+	t.ov(z.x, z.y, 2.8, 2.8, Palet.ROOD, {"toon": 2, "bol": true})
+	t.st([[3.4, 23.4], [16, 24.8], [28.6, 23.4]], 1.8, Palet.HOUT, {"toon": 2, "op": true})
+	t.ov(12.8, 26.6, 2.8, 1.9, [Palet.HOUT[2]], {}); t.ov(19.2, 26.6, 2.8, 1.9, [Palet.HOUT[2]], {})
+
+static func brieven_v(n: int) -> Array:
+	var v: Array = []
+	for i in n:
+		for x in range(-6, 7):
+			for z in range(-4, 5): v.append({"x": x + i - 1, "y": i, "z": z + (i % 2) * 2 - 1, "k": [Palet.BLAUW[1], Palet.ROZE[1], PAPIER[0]][i + 3 - n]})
+	for x in range(-7, 9): Vorm.bx(v, x, n, 0, 1, 1, 1, Palet.HOUT[2])
+	Vorm.bx(v, 2, n, 2, 3, 1, 2, Palet.ROOD[2])
+	return v

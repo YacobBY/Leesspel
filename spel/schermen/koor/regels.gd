@@ -8,6 +8,7 @@ extends RefCounted
 ##        deel "rijm":   {"leesding", "wijsje": "dal.wijsje", "zangers": {"l": "boem", ...}, "per_regel": [G[], ...], "gast": {figuur: {"doet": uit GAST, "zin"}}, "wip": {"mits": V} = Boem springt}
 ##        deel "proef":  {"wijsje", "zangers", "keer": 2, "kaartjes": [{"id", "zin", "doet": uit OEFEN, "na": Z[]}], "begin", "tussen", "slot": Z[]} = het hele koor oefent op het wijsje, zo als
 ##                        het kind zegt; `keer` keer, elk kaartje eens. Een uitkomst: "goed"
+##        deel "regel" ook: "echo": {plek: {"ding", "wie"}} = daar komt van de gezongen zin het laatste woord terug, uit dat ding, met de stem van die figuur
 ##        overal: "mee": {plek: [ding, ...]} = wat er op de maat meewipt; "plek" = waar het speelt, als dat niet de plekken uit `mee` zijn
 
 const NOTEN := "lmh"
@@ -89,6 +90,10 @@ static func los_op(in_: Dictionary) -> Array:
 static func tekst(z: Variant) -> String:
 	return str(z.get("tekst", "")) if z is Dictionary else str(z[-1]) if z is Array and not z.is_empty() else ""
 
+## "Jam met heel veel brood." -> "Brood."
+static func eind(zin: String) -> String:
+	return zin.split(" ", false)[-1].rstrip(".!?,").capitalize() + "."
+
 static func keur(in_: Dictionary) -> Array[String]:
 	var uit: Array[String] = []
 	var wat := deel(in_)
@@ -145,6 +150,7 @@ static func teksten(in_: Dictionary) -> Array:
 	for k: Dictionary in in_.get("kaartjes", []):
 		erbij.call("kind", [k["zin"]])
 		erbij.call("dier", k.get("na", []))
+		if in_.has("echo"): uit.append(["dier", eind(tekst(k["zin"]))])
 	for soort: String in ["vol", "krap", "alleen", "geland", "tussen", "slot"]: erbij.call("dier", in_.get(soort, []))
 	erbij.call("kind", in_.get("regels", []))
 	for wie: String in _gasten(in_): if in_["gast"][wie].has("zin"): erbij.call("dier", [in_["gast"][wie]["zin"]])

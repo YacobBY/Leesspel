@@ -1,0 +1,50 @@
+{
+ "wolk": "grapjes die boven de tien komen: zet ze in wereld.erbij.wolk.grapjes van het script",
+ "grapjes": [
+  {
+   "id": "raket_af",
+   "ding": "raket",
+   "vlak": [
+    196,
+    236,
+    60,
+    34
+   ],
+   "als": "maan_klaar",
+   "geluid": "stoom",
+   "zin": "Pff. Hier stond ik. Het gras is nog warm.",
+   "doet": [
+    {
+     "deeltjes": "stof"
+    },
+    {
+     "wacht": 500
+    },
+    {
+     "deeltjes": "stof"
+    }
+   ]
+  },
+  {
+   "id": "knop_af",
+   "ding": "knop",
+   "als": "maan_klaar",
+   "geluid": "plop",
+   "zin": "Pff. Weg is hij. Nu ben ik een kruk voor een muis.",
+   "doet": [
+    {
+     "zit": "maatje",
+     "x": 203,
+     "y": 261,
+     "houding": "zit",
+     "kijkt": 3,
+     "wacht": 2200
+    },
+    {
+     "zit": "maatje",
+     "wacht": 60
+    }
+   ]
+  }
+ ]
+}

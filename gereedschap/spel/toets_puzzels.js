@@ -88,8 +88,20 @@ export function ontleed(afl) {
   if (twee) (function zoek(x) { if (Array.isArray(x)) { if (x[0] === 'als' && Array.isArray(x[2])) alsen.push(x); x.forEach(zoek); } else if (x && typeof x === 'object') Object.values(x).forEach(zoek); })(afl);
   const keuzeDoet = (c) => doet(c.dan) || (c.naar && c.naar !== 'einde');
   // Een tik die alleen een praatje begint dat zelf niets doet (je bezoek dat slaapt, het bord met een letter te weinig) is geen zet, net als een dier dat alleen vertelt. Een kring van gesprekken houdt hier op.
-  const bezig = new Set(), praatDoet = (id) => { if (bezig.has(id)) return false; bezig.add(id); const r = gesprekDoet(afl.gesprekken[id]); bezig.delete(id); return r; };
+  const bezig = new Set(), praatDoet = (id) => { if (bezig.has(id)) return false; bezig.add(id); const g = afl.gesprekken[id], r = gesprekDoet(g) || (twee && brengt(g)); bezig.delete(id); return r; };
+  // Brengt een gesprek je ergens waar bij het binnenkomen iets gebeurt dat telt (de rij plekken na de regen), dan doet het zelf ook iets.
+  const brengt = (g) => (afl.aankomst || []).some((r) => doet((r.dan || []).filter((q) => q[0] !== 'gesprek' || praatDoet(q[1]))) && [r.plek ?? []].flat().some((plek) => JSON.stringify(g).includes(`["ga","${plek}"`)));
+  const echt = (l) => (twee ? doet((l || []).filter((g) => g[0] !== 'gesprek' || praatDoet(g[1]))) : doet(l));       // ook een aankomst die alleen een praatje begint (Boem die optreedt) is geen zet
   const dingDoet = (d) => (d.doe || []).some((r) => (twee ? doet((r.dan || []).filter((g) => g[0] !== 'gesprek' || praatDoet(g[1]))) : doet(r.dan)));
+  // Een voorwerp aan een dier geven telt alleen mee als het gesprek vanaf die knoop ergens iets doet: een brief bij de goede of bij de verkeerde buur is allebei alleen een praatje.
+  const vanafDoet = (g, naar, gehad = new Set()) => {
+    const k = g.knopen[naar];
+    if (!k || gehad.has(naar)) return false;
+    gehad.add(naar);
+    return doet(k.dan) || (k.kies || []).some((c) => doet(c.dan) || vanafDoet(g, c.naar, gehad)) || vanafDoet(g, k.naar, gehad);
+  };
+  // Wat pas na het einde klopt kan niets meer blokkeren.
+  const naEinde = (v) => typeof afl.einde.als === 'string' && (v === afl.einde.als || (Array.isArray(v) && v[0] === 'en' && v.slice(1).some(naEinde)));
   neem(afl.einde.als);
   for (const l of afl.liggen) neem(l.als);
   if (!twee) for (const w of afl.wonen) if (w.gesprek) neem(w.als);
@@ -105,16 +117,16 @@ export function ontleed(afl) {
   const praters = () => new Set(afl.wonen.filter((w) => w.gesprek && gesprekDoet(afl.gesprekken[w.gesprek])).map((w) => w.figuur));
   while (groei) {
     groei = false;
-    if (twee) { for (const r of afl.aankomst || []) if (doet(r.dan)) neem(r.als); const p = praters(); for (const w of afl.wonen) if (p.has(w.figuur)) neem(w.als); for (const g of alsen) if (doet([g])) neem(g[1]); }
+    if (twee) { for (const r of afl.aankomst || []) if (echt(r.dan)) neem(r.als); const p = praters(); for (const w of afl.wonen) if (p.has(w.figuur) && !naEinde(w.als)) neem(w.als); for (const g of alsen) if (doet([g])) neem(g[1]); }
     for (const d of Object.values(afl.dingen)) if (dingDoet(d)) for (const r of d.doe) neem(r.als);   // een eerdere regel kan een latere afdekken
     for (const g of Object.values(afl.gesprekken)) {
       if (!gesprekDoet(g)) continue;
       for (const s of g.start) if (!s.eens) neem(s.als);
-      for (const r of g.geef || []) neem(r.als);
+      for (const v of new Set((g.geef || []).map((x) => x.met))) { const rij = g.geef.filter((x) => x.met === v); if (rij.some((x) => vanafDoet(g, x.naar))) for (const x of rij) neem(x.als); }
       for (const k of Object.values(g.knopen)) for (const c of k.kies || []) if (keuzeDoet(c)) neem(c.als);
     }
   }
-  return { belang, lotnamen, doet, keuzeDoet, dingDoet, gesprekDoet, dalnamen: twee ? [...dalnamen] : [], praters: twee ? praters() : null };
+  return { belang, lotnamen, doet, echt, vanafDoet, naEinde, keuzeDoet, dingDoet, gesprekDoet, dalnamen: twee ? [...dalnamen] : [], praters: twee ? praters() : null };
 }
 
 const TOESTAND = new Set(['zet', 'wis', 'geef', 'neem', 'dal', 'kleed', 'staart']);      // TOESTAND in kern/aflevering.gd; de laatste drie zijn geen puzzel
@@ -122,7 +134,9 @@ const BREEKT = new Set(['lees', 'gesprek', 'speel', 'rust']);                   
 const AF = ' [afgebroken]', GROET = ' [begroeting]';
 
 function maakSpel(afl, lot) {
-  const { belang, doet, keuzeDoet, dingDoet, gesprekDoet, praters } = ontleed(afl);
+  const { belang, doet, keuzeDoet, gesprekDoet, naEinde, praters, ...rest } = ontleed(afl);
+  const eens = (f) => { const wist = new Map(); return (x) => { if (!wist.has(x)) wist.set(x, f(x)); return wist.get(x); }; };      // deze antwoorden hangen niet van de stand af: een keer uitrekenen
+  const echt = eens(rest.echt), dingDoet = eens(rest.dingDoet), helpt = eens((g) => new Set((g.geef || []).filter((x) => rest.vanafDoet(g, x.naar)).map((x) => x.met)));
   const open = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
   const sleutel = (s) => [...s.v].sort().join(',') + '|' + [...s.t].sort().join(',') + '|' + (s.c ? s.c.join('.') : '');
   const kopie = (s) => ({ v: new Set(s.v), t: new Set(s.t), c: s.c ? [...s.c] : null, lot });
@@ -170,7 +184,7 @@ function maakSpel(afl, lot) {
       else if (g[0] === 'speel') { af.push(dicht_(s)); if (voerUit(Object.values(afl.spelen[g[1]].uit || {})[0], s, af)) return true; }
       else if (g[0] === 'gesprek') { begin(g[1], g[2], s, af); return true; }
       else if (g[0] === 'ga' && afl.formaat === 2) {                              // wat daar bij het binnenkomen gebeurt, gebeurt nu meteen
-        const nu = (afl.aankomst || []).map((r, i) => [r, 'gekomen_' + i]).filter(([r, vlag]) => ['*', g[1]].some((p) => [r.plek ?? '*'].flat().includes(p)) && doet(r.dan) && !s.v.has(vlag) && waar(r.als, s));
+        const nu = (afl.aankomst || []).map((r, i) => [r, 'gekomen_' + i]).filter(([r, vlag]) => ['*', g[1]].some((p) => [r.plek ?? '*'].flat().includes(p)) && echt(r.dan) && !s.v.has(vlag) && waar(r.als, s));
         for (const [r, vlag] of nu) { af.push(dicht_(s)); if (r.eens) s.v.add(vlag); if (voerUit(r.dan, s, af) && s.c) return true; }
       }
       // zeg, kijk, hint, geluid, grapje, wacht, waai, beeld: geen logica
@@ -241,7 +255,7 @@ function maakSpel(afl, lot) {
     }
     const gezien = new Set();
     for (const w of afl.wonen) {
-      if (gezien.has(w.figuur) || (praters && !praters.has(w.figuur)) || !waar(w.als, s)) continue;
+      if (gezien.has(w.figuur) || (praters && !praters.has(w.figuur)) || naEinde(w.als) || !waar(w.als, s)) continue;
       gezien.add(w.figuur);
       if (!w.gesprek || !plekken.has(w.plek) || !gesprekDoet(afl.gesprekken[w.gesprek])) continue;
       doe(`praat ${w.figuur}@${w.plek}`, (n, af) => begin(w.gesprek, null, n, af));
@@ -249,7 +263,8 @@ function maakSpel(afl, lot) {
       // (staat er een gewone regel voor die al klopt, dan wint die: wie het gevraagde bij zich heeft wordt meteen begrepen)
       for (const r of afl.gesprekken[w.gesprek].start) { if (!waar(r.als, s)) continue; if (!r.eens) break; doe(`praat ${w.figuur}@${w.plek}${GROET}`, (n, af) => ga(w.gesprek, r.naar, n, af, 0)); }
       for (const v of s.t) {
-        const r = (afl.gesprekken[w.gesprek].geef || []).find((x) => x.met === v && waar(x.als, s));
+        if (!helpt(afl.gesprekken[w.gesprek]).has(v)) continue;
+        const r = afl.gesprekken[w.gesprek].geef.find((x) => x.met === v && waar(x.als, s));
         if (r) doe(`geef ${v} aan ${w.figuur}@${w.plek}`, (n, af) => ga(w.gesprek, r.naar, n, af, 0));
       }
     }
@@ -258,7 +273,7 @@ function maakSpel(afl, lot) {
     }
     (afl.aankomst || []).forEach((r, i) => {
       const plek = [r.plek ?? '*'].flat().find((p) => p === '*' || plekken.has(p)), vlag = 'gekomen_' + i;
-      if (!plek || !doet(r.dan) || s.v.has(vlag) || !waar(r.als, s)) return;
+      if (!plek || !echt(r.dan) || s.v.has(vlag) || !waar(r.als, s)) return;
       doe(`kom ${plek === '*' ? afl.wereld.start.plek : plek}`, (n, af) => { if (r.eens) n.v.add(vlag); voerUit(r.dan, n, af); });
     });
     for (const v of s.t) if (afl.voorwerpen[v].doe) doe(`bekijk ${v}`, (n, af) => voerUit(afl.voorwerpen[v].doe, n, af));

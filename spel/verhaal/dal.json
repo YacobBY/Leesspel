@@ -103,18 +103,18 @@
     {
       "afl": "aflevering5",
       "zinnen": [
-        ["b5_1", "Het koor zingt nu mijn eigen lied."],
+        ["b5_1", "Het kikkerkoor zingt voortaan mijn eigen lied."],
         {
           "per": "dal.maan",
-          "licht": [["b5_licht_1", "Ik bedankte de maan voor het licht."]],
-          "touw": [["b5_touw_1", "Ik vroeg de maan naar zijn touw."]],
-          "kaas": [["b5_kaas_1", "Ik vroeg of de maan van kaas is."]]
+          "licht": [["b5_licht_1", "Ik stuurde de maan een bedankje voor al het licht."]],
+          "touw": [["b5_touw_1", "Ik vroeg de maan of hij aan een touw hangt."]],
+          "kaas": [["b5_kaas_1", "Ik vroeg de maan of hij echt van kaas is."]]
         },
         {
           "per": "dal.hoopje",
-          "koek": [["b5_koek_1", "Bij de brief voor S lag een koek."]],
-          "lint": [["b5_lint_1", "Bij de brief voor S lag een lint."]],
-          "tekening": [["b5_tekening_1", "Bij de brief voor S lag een tekening."]]
+          "koek": [["b5_koek_1", "Bij de brief voor S legden wij een koek."]],
+          "lint": [["b5_lint_1", "Bij de brief voor S legden wij een lint."]],
+          "tekening": [["b5_tekening_1", "Bij de brief voor S legden wij een tekening."]]
         }
       ]
     },
@@ -296,13 +296,36 @@
     "wagon": {
       "dingen": [
         {"id": "blikje_plank", "van": 3, "x": 34, "z": 55, "y": 27, "d": 3, "beeld": ["blikje_plank"]},
-        {"id": "speelkist", "van": 3, "atlas": "spelletjes", "x": 67, "z": 118, "beeld": ["speelkist#0", "speelkist#1", "speelkist#2", "speelkist#3"], "ms": 340, "lus": true, "vlak": [10, 242, 46, 53], "blok": [61, 115, 74, 123]},
+        {
+          "id": "speelkist",
+          "van": 3,
+          "atlas": "spelletjes",
+          "x": 67,
+          "z": 118,
+          "beeld": ["speelkist#0", "speelkist#1", "speelkist#2", "speelkist#3"],
+          "ms": 340,
+          "lus": true,
+          "vlak": [10, 242, 46, 53],
+          "blok": [61, 115, 74, 123]
+        },
         {"id": "klusser", "van": 3, "tot": 5, "als": ["niet", ["grapje", "wagon/klusser"]], "x": 120, "z": 60, "y": 33, "d": 2, "beeld": ["klusser#0"]},
         {"id": "uithang", "van": 3, "atlas": "dal", "x": 101, "z": 60, "y": 27, "d": 40, "beeld": ["uithang_slak#0"], "ms": 520, "vlak": [209, 203, 17, 15]},
         {"id": "bladkring", "van": 3, "als": ["dal", "bord2", "blad"], "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true},
         {"id": "bord_b", "van": 4, "atlas": "dal3", "x": 130, "z": 99, "beeld": ["bord_b#0", "bord_b#1", "bord_b#2"], "ms": 520, "lus": true, "vlak": [180, 287, 28, 44]},
         {"id": "scherf", "van": 4, "atlas": "dal3", "x": 35, "z": 65, "y": 27, "d": 3, "beeld": ["plank_scherf"], "vlak": [68, 130, 14, 17]},
-        {"id": "bed_uit", "van": 4, "als": ["dal", "bord3", "bed"], "atlas": "dal4", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit_kras"], "avond": "bed_uit_kras@avond", "vlak": [36, 148, 104, 81]},
+        {
+          "id": "bed_uit",
+          "van": 4,
+          "als": ["dal", "bord3", "bed"],
+          "atlas": "dal4",
+          "x": 42,
+          "z": 56,
+          "y": 8,
+          "d": 14,
+          "beeld": ["bed_uit_kras"],
+          "avond": "bed_uit_kras@avond",
+          "vlak": [36, 148, 104, 81]
+        },
         {"id": "bed", "van": 5, "atlas": "dal4", "x": 42, "z": 56, "y": 8, "d": 8, "beeld": ["bed_kras#0"], "avond": "bed_kras#0@avond"},
         {
           "id": "theepot",
@@ -344,7 +367,7 @@
           "vlak": [171, 259, 49, 35],
           "tot": 5
         },
-        {"id": "tekening_steen", "van": 6, "atlas": "dal5", "x": 32, "z": 58, "y": 26, "d": 2, "beeld": ["tekening_heel"], "vlak": [66, 106, 34, 34]},
+        {"id": "tekening_steen", "van": 6, "atlas": "dal5", "x": 32, "z": 58, "y": 26, "d": 2, "beeld": ["tekening_steen"], "vlak": [66, 106, 34, 34]},
         {"id": "lelieblad", "van": 6, "atlas": "dal5", "x": 34, "z": 55.5, "y": 27, "d": 9, "beeld": ["lelieblad"], "vlak": [87, 122, 11, 11]},
         {"id": "bord_d", "van": 6, "atlas": "dal5", "x": 144, "z": 85, "beeld": ["bord_d#0", "bord_d#1", "bord_d#2"], "ms": 900, "lus": true, "vlak": [236, 287, 28, 44]},
         {"id": "waskom", "van": 6, "als": ["dal", "bord5", "bad"], "atlas": "dal5", "x": 61, "z": 61, "y": 8, "d": 5, "beeld": ["waskom#0"], "vlak": [120, 175, 30, 35]},
@@ -354,7 +377,21 @@
         {"id": "pan", "van": 6, "als": ["dal", "bord2", "soep"], "atlas": "dal4", "x": 66, "z": 82, "beeld": ["pan#0", "pan#1", "pan#2"], "ms": 380, "lus": true, "vlak": [86, 216, 34, 38]}
       ],
       "grapjes": [
-        {"id": "bed", "van": 5, "ding": "bed", "geluid": "boing", "zin": "Boing! Ik ben een bed, geen trein.", "doet": [{"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 140}, {"geluid": "boing"}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#0", "ms": 100}], "derde": [{"beeld": "bed_kras#1", "ms": 300}, {"geluid": "boing"}, {"beeld": "bed_kras#3", "ms": 700}, {"schud": 3}, {"beeld": "bed_kras#3", "ms": 1200}, {"geluid": "schuiffluit_neer"}, {"beeld": "bed_kras#1", "ms": 200}, {"beeld": "bed_kras#0", "ms": 100}]},
+        {
+          "id": "bed",
+          "van": 5,
+          "ding": "bed",
+          "geluid": "boing",
+          "zin": "Boing! Ik ben een bed, geen trein.",
+          "doet": [
+            {"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 140}, {"geluid": "boing"}, {"beeld": "bed_kras#2", "ms": 160},
+            {"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#0", "ms": 100}
+          ],
+          "derde": [
+            {"beeld": "bed_kras#1", "ms": 300}, {"geluid": "boing"}, {"beeld": "bed_kras#3", "ms": 700}, {"schud": 3}, {"beeld": "bed_kras#3", "ms": 1200}, {"geluid": "schuiffluit_neer"},
+            {"beeld": "bed_kras#1", "ms": 200}, {"beeld": "bed_kras#0", "ms": 100}
+          ]
+        },
         {
           "id": "klusser",
           "van": 3,

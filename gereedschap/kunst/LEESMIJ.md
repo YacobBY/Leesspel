@@ -142,6 +142,7 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
 | `gemeen` | `molentje#0..3`, `kop/komma#0..3`, `vraagteken`, `bewijs/<spoor>_<dader>`, `einde/vlieger`, `strik/0..5`, `lint` | `tas/verhaal.gd` |
 | `kaart` | `dal` (het blad, 270 x 465), `wolk/0..2`, `wolk/weg#0..2`, `hier#0..1`, `gloed`, `plek/<id>` (46 x 46); in `plekken` per id het midden, het tikvlak en het wolkje | `onderdelen/kaart.gd`, `tas/plekjes.gd` |
 | `kaart_afl<nr>` | hetzelfde voor een verhaal met eigen plekken; op `dal` staat dan geen plek, `_<jaar>` is een ander jaargetijde en `.blad` waar blad zit | `onderdelen/kaarten.gd` |
+| `wolkrand` | `rand` (270 x 300, de rug rond rij 26) en `pluim#0..1`: de wolk van brieven waar Soes op zit als haar spelletje in papier speelt; geschilderd met `plekken/wolk/papier.gd` | `onderdelen/wolkrand.gd` |
 | `boekje` | `blad` (270 x 465), `tab/<naam>#0` dicht en `#1` open, `foto`, `foto_leeg`, `strik_leeg`, `streepjes`, `kopje/<naam>`; in `vlak` waar alles komt | `onderdelen/boekje.gd` |
 | `leven` | klein leven en weer: beestjes als `mus/pik/0` (0 = rechts, 3 = links), dingen als `hoed#0`, `plas#0..2`, `regenboog`, witte `spoor/<soort>/<r>`; regels in `spel/leven/LEESMIJ.md`. `leven_grond.json` (`bak.sh leven_grond`, een minuut): per plek waarop je kijkt en hoe ver de lucht loopt | `onderdelen/leven.gd`, `kern/klein/leven.gd`, `kern/klein/leven_plat.gd`, `onderdelen/leven_grond.gd` |
 | `leesding` | `<soort>#<n>`, n = 1, 2 of 3 regels, 252 breed; in `vlak` het lichte stuk voor de tekst. Soorten: bord brief koek steen vlag lied korf hoorn rijm4 pot brief_nat steenrij donker rug zak maan. `rijm4` is voor een rijm van vier regels (tekstvlak 126, 194 of 262 hoog); op `donker` zijn de letters licht; bij `steenrij` staat in `stenen` waar elk woord komt en ligt `steen_licht#0..2` over een gelezen woord. `woordsteen#0..4` een losse steen achter het laatste woord, `woordijs#0..4` ijs eroverheen | `onderdelen/leesding.gd`, `leesding5/`, `leesding6/` |
@@ -159,6 +160,7 @@ hieronder zijn kunstpixels (1 kunstpixel = 4/3 css-px). `vlak`, `plekken` en `ma
   1. In `wereld` van het script staan `plekken`, `wegen`, `dicht` en eventueel `thuis` (`gereedschap/spel/SCHRIJVEN.md`, "De kaart"). Draai `schrijf.mjs`: het bakken leest `aflevering.json`.
   2. Een plaatje van 46 x 46 per nieuwe plek: een functie in `tas/plekjes.gd` die heet als de plek. Een `thuis` die eerst dicht is heeft ook `<plek>_vol`.
   3. In `KAARTEN` (speelt het in de nacht: `nacht` en `licht` geven er een nachtvel bij, `beeld/kaart_afl<nr>_nacht.png`; een weg die pas laat opengaat: `stippel`): `jaren`, en `plek` = {plek: [x, y]} in honderdsten van het blad; wat op de gewone kaart staat ligt al ergens. Loopt een weg niet recht: `via`. Verder `later`, `onder` en `blad`, uitleg bovenin.
+     Verandert een plaatje in het verhaal (de haven loopt vol, de raket is weg)? `wissel`: {plek: [[als, functie], ...]}. Een ander plaatje dan de naam van de plek: `plaatje`.
   4. `bak.sh kaarten && gereedschap/spel/kaartblad.py`, en `"beeld/kaart_afl<nr>*"` in het pakket van die aflevering (`spel/pakketten.json`). Elk plaatje is los, zodat een plek ook van de kaart kan verdwijnen.
   Verandert er later een plek of een weg in het script, bak dan opnieuw: `test_kaart.gd` ziet het als je het vergeet.
 - **Een plek die maar in een jaargetijde bestaat** (`plekken/heg`, `loc`, `tent`, `markt_tafel`, `boomhut_lijn`, `haven_kade`): `plek.gd` zet dat jaargetijde zelf aan (`if Jaar.nu == "": Jaar.zet(...)`) en `jaargetijden.gd` zegt
@@ -237,7 +239,8 @@ Zo ook `erbij3.sh` tot `erbij6.sh`, elk met een eigen map, een vel dat blijft (`
 zegt wat er anders is. De uitkomst staat in `erbij3/erbij3.json`, `erbij4/erbij.json`, `erbij5/erbij5.json` en `erbij6/erbij.json`. Een kijkvel toont ook wat uit eerdere afleveringen blijft staan, en
 aflevering 6 krast in borden van aflevering 2 tot 5: verander je iets in een, draai dan ook de latere (`alles` duurt een paar minuten per aflevering). `erbij3.sh sneeuw alles` bakt de sneeuw binnen,
 `erbij5.sh bloesem alles` waar bloesem zit. **Aflevering 4** speelt op eigen plekken: `erbij4/` doet alleen nog de sterrenwacht en de wagon, en wat er na dat verhaal blijft (het bord in de haven, het kopje op de markt,
-het lege bed van de draak). In `erbij4/markt.gd` en `ruine.gd` staan verder modellen die `markt_zaal` en `ruine_toneel` gebruiken.
+het lege bed van de draak). In `erbij4/markt.gd` en `ruine.gd` staan verder modellen die `markt_zaal` en `ruine_toneel` gebruiken. **Aflevering 5** net zo: `erbij5/` doet het moeras (de krul onder de muts, de muts op de wilg,
+het blad van Komma) en de wagon (`bedzegel`: je bed met de postzegel, ook in `busbuik`), en wat er op de markt en in de moestuin blijft; `prent/blad`, `prent/stuk` en `prent/heel` in `afl5` zijn de tekening en de steen groot in beeld.
 
 ## Een dier maken
 

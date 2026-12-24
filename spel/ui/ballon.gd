@@ -21,6 +21,15 @@ var slaapt := false:
 	set(w):
 		slaapt = w
 		queue_redraw()
+## Een stem van heel diep onder de grond: een klein grijs ballonnetje.
+const GRIJS := [Color("77727f"), Color("dcdadf")]
+var grijs := false:
+	set(w):
+		if grijs == w: return
+		grijs = w
+		if w: add_theme_stylebox_override("panel", PixelVak.maak(GRIJS[1], GRIJS[0], Vector2(12, 5), 0, 4))
+		else: remove_theme_stylebox_override("panel")
+		queue_redraw()
 var _tekst: Label
 var woorden: LeesZin                ## in plaats van _tekst: een ballon waarvan elk woord aan te tikken is
 
@@ -67,17 +76,18 @@ func _teken_belletjes(p: float) -> void:
 
 func _draw() -> void:
 	var p := PixelVak.PX
+	var k: Array = GRIJS if grijs else [Stijl.RAND, Stijl.PAPIER]
 	if slaapt: _teken_belletjes(p)
 	if links:
 		var y := roundf(size.y * punt / p) * p
 		for i in 8:
 			var half := (8 - i) * p
-			draw_rect(Rect2((1 - i) * p, y - half, p, 2.0 * half), Stijl.RAND)
-			if half > 2.0 * p: draw_rect(Rect2((1 - i) * p, y - half + 2.0 * p, p, 2.0 * half - 4.0 * p), Stijl.PAPIER)
+			draw_rect(Rect2((1 - i) * p, y - half, p, 2.0 * half), k[0])
+			if half > 2.0 * p: draw_rect(Rect2((1 - i) * p, y - half + 2.0 * p, p, 2.0 * half - 4.0 * p), k[1])
 		return
 	var x := roundf(size.x * punt / p) * p
 	for i in 8:                                       # rij voor rij, van de ballon naar de punt; de eerste twee dekken de rand af
 		var half := (8 - i) * p
 		var y := (1 - i) * p if boven else size.y + (i - 2) * p
-		draw_rect(Rect2(x - half, y, 2.0 * half, p), Stijl.RAND)
-		if half > 2.0 * p: draw_rect(Rect2(x - half + 2.0 * p, y, 2.0 * half - 4.0 * p, p), Stijl.PAPIER)
+		draw_rect(Rect2(x - half, y, 2.0 * half, p), k[0])
+		if half > 2.0 * p: draw_rect(Rect2(x - half + 2.0 * p, y, 2.0 * half - 4.0 * p, p), k[1])

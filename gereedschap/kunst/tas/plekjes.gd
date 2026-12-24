@@ -9,11 +9,19 @@ const WIT: Array = Palet.WITHOUT
 const HOUT: Array = Palet.HOUT
 const DONKER := Color("#5F473D")
 
+const Jaar := preload("res://kern/jaargetijde.gd")
+const GROEN := ["kas_oerwoud"]                          ## dit blad bloeit niet mee in de lente: het is sla en tomaat
+
 static func teken(id: String) -> Image:
 	var t := Penseel.new(46, 46)
 	var ik = load("res://tas/plekjes.gd")
 	ik.call(id, t)
-	return t.klaar()
+	if not id in GROEN: return t.klaar()
+	var was: String = Jaar.nu
+	Jaar.nu = ""
+	var uit := t.klaar()
+	Jaar.nu = was
+	return uit
 
 # ------------------------------------------------------------------ hulpjes
 
@@ -740,3 +748,153 @@ static func zonhalte(t: Penseel) -> void:
 	t.ov(17.6, 32, 4.6, 4.6, [Palet.GEEL[1]], {"lijn": false})
 	t.bk(2.4, 31.4, 33, 34.8, HOUT, {"toon": 1, "rond": 1})
 	for x in [5.0, 28.0]: t.bk(x, 34.6, x + 2.4, 40, HOUT, {"toon": 4})
+
+# ------------------------------------------------------------------ aflevering 5: het regent post
+
+const BRIEF := [Color("#FFFDF6"), Color("#F6F1EA"), Color("#E3DDE2"), Color("#C4BCC9"), Color("#9A90A6")]
+
+static func _envelop(t: Penseel, x: float, y: float, b: float, h: float, hoek := 0.0, zegel := true) -> void:
+	var om := func(p: Array) -> Array: return p.map(func(q: Array) -> Array:
+		var w := Vector2(q[0], q[1]).rotated(hoek) + Vector2(x, y)
+		return [w.x, w.y])
+	if b < 5.0:                                                                  # klein: een licht randje in plaats van een donker, anders loopt het dicht
+		t.vh(om.call([[-b - 0.9, -h - 0.9], [b + 0.9, -h - 0.9], [b + 0.9, h + 0.9], [-b - 0.9, h + 0.9]]), [BRIEF[3]], {"lijn": false})
+		t.vh(om.call([[-b, -h], [b, -h], [b, h], [-b, h]]), [Color.WHITE], {"lijn": false})
+		t.st(om.call([[-b, -h], [0, h * 0.2], [b, -h]]), 0.9, [BRIEF[3]], {"lijn": false, "op": true})
+		if zegel: t.stip([[int(x), int(y + 0.6)], [int(x) + 1, int(y + 0.6)], [int(x), int(y + 0.6) + 1], [int(x) + 1, int(y + 0.6) + 1]], Palet.ROOD[2])
+		return
+	t.vh(om.call([[-b, -h], [b, -h], [b, h], [-b, h]]), BRIEF, {"toon": 0, "glad": true})
+	t.st(om.call([[-b + 0.6, -h + 0.6], [0, h * 0.3], [b - 0.6, -h + 0.6]]), 1.0, [BRIEF[3]], {"lijn": false, "op": true})
+	if zegel: t.ov(x, y + 0.6, 1.5, 1.5, [Palet.ROOD[2]], {"lijn": false})
+
+## De brievenbus met een ruitje in zijn buik: daar staat jouw bed.
+static func busbuik(t: Penseel) -> void:
+	var r: Array = Palet.ROOD
+	t.ov(23, 42, 12, 2.6, Palet.GRAS, {"toon": 3})
+	t.bk(19, 34, 27, 42, Palet.STEEN, {"toon": 4})
+	_envelop(t, 13, 7.6, 6.4, 4.2, -0.35)
+	t.bk(3.6, 8, 42.4, 38, r, {"toon": 2, "rond": 8})
+	t.bk(3.6, 8, 42.4, 15, r, {"toon": 1, "rond": 6, "lijn": false})
+	t.bk(10, 10.6, 36, 13.8, [Palet.HOUT[6]], {"rond": 1.4})                       # de gleuf
+	_envelop(t, 28.6, 8.0, 6.0, 4.0, 0.22, false)
+	t.ov(23, 26.4, 13.6, 10.4, Palet.GEEL, {"toon": 3})
+	t.ov(23, 26.4, 11.8, 8.8, [Palet.LICHT])
+	for q in [[15, 22], [21, 20], [28, 20.6], [32, 24]]: t.bk(q[0], q[1], q[0] + 3.6, q[1] + 2.4, [Color.WHITE], {"lijn": false, "op": true})
+	t.bk(14, 28, 33, 32, WIT, {"toon": 1, "rond": 1})                             # het bed
+	t.bk(14.4, 25.4, 19, 28.6, WIT, {"toon": 0, "rond": 1.4})
+	for i in 5: t.bk(20 + i * 2.6, 26.6, 22.6 + i * 2.6, 31, [[Palet.ROOD[2], WIT[0], Palet.MINT[2], Palet.GEEL[2], Palet.BLAUW[2]][i]], {"lijn": false})
+
+## De put met een duin van brieven ertegen en een wolkje van papier aan zijn dak.
+static func markt_papier(t: Penseel) -> void:
+	t.ov(23, 41.4, 21.6, 3.4, Palet.ZAND, {"toon": 2})
+	t.bk(9, 27, 11.4, 34, HOUT, {"toon": 3})
+	t.bk(24.6, 27, 27, 34, HOUT, {"toon": 3})
+	t.ov(18, 38, 11, 4.4, Palet.STEEN, {"toon": 3})
+	t.bk(7, 32, 29, 38.4, Palet.STEEN, {"toon": 2, "lijn": false})
+	t.ov(18, 32.4, 11, 3.0, Palet.STEEN, {"toon": 1})
+	t.ov(18, 32.8, 8, 1.8, [Palet.WATER[4]])
+	for q in [[10, 35.4], [16, 37.4], [22, 36]]: t.st([[q[0], q[1]], [q[0] + 3, q[1]]], 1.0, [Palet.STEEN[4]], {"op": true})
+	t.vh([[18, 12], [31, 26], [5, 26]], Palet.DAKPAN, {"toon": 2})
+	for q in [[10, 23], [15, 24], [20, 23], [25, 24], [14, 20], [19, 19]]: t.st([[q[0], q[1]], [q[0] + 2, q[1]]], 1.0, [Palet.DAKPAN[3]], {"op": true})
+	for q in [[10, 9.6, 6.4, 4.4], [18, 6.6, 7.6, 5.2], [26, 9.0, 6.8, 4.6]]: t.ov(q[0], q[1], q[2], q[3], BRIEF, {"toon": 0, "bol": true})
+	for q in [[11.4, 8.6, 0.2], [24, 7.6, -0.15]]: _envelop(t, q[0], q[1], 4.2, 2.8, q[2])
+	for q in [[33, 38.4, 9.8, 5.0], [38, 33, 6.4, 6.0], [33, 31, 5.0, 4.0]]: t.ov(q[0], q[1], q[2], q[3], BRIEF, {"toon": 1, "bol": true})
+	for q in [[36.6, 31.6, -0.2], [30, 39.0, -0.15], [39.4, 38.4, 0.2]]: _envelop(t, q[0], q[1], 4.2, 2.8, q[2])
+
+## Onder in de put: een ronde schacht, een cirkel licht en de grote emmer aan zijn touw.
+static func putbodem(t: Penseel) -> void:
+	t.ov(23, 23, 20, 20, Palet.STEEN, {"toon": 3})
+	for i in 14:                                                                 # de stenen rand
+		var a := TAU * i / 14.0
+		t.st([[23 + cos(a) * 15.6, 23 + sin(a) * 15.6], [23 + cos(a) * 19.6, 23 + sin(a) * 19.6]], 1.0, [Palet.STEEN[5]], {"op": true, "lijn": false})
+	t.ov(23, 23, 15.8, 15.8, [Color("#6E8B84")])
+	for q in [[10, 20], [14, 26], [31, 25], [34, 19], [12, 14], [32, 13]]: t.bk(q[0], q[1], q[0] + 4, q[1] + 2.4, [Color("#5C7A76")], {"op": true, "lijn": false, "rond": 1})
+	t.ov(23, 13, 8.4, 4.6, [Palet.LICHT])
+	t.ov(23, 13, 6.4, 3.2, [Color.WHITE], {"lijn": false})
+	t.verf(Rect2i(6, 31, 34, 10), func(x: int, y: int, k: Color): return (Palet.WATER[3] if (x + y * 3) % 9 else Palet.WATER[1]) if k == Color("#6E8B84") or k == Color("#5C7A76") else k)
+	t.st([[23, 12], [23, 24]], 1.4, [HOUT[1]])
+	t.ring(23, 25, 6.4, 5.4, 1.2, [HOUT[5]], {"van": 180, "tot": 360})
+	t.vh([[15.6, 25], [30.4, 25], [28.6, 35], [17.4, 35]], HOUT, {"toon": 2})
+	t.ov(23, 25, 7.4, 1.9, [HOUT[5]])
+	for y in [28.0, 32.4]: t.st([[16.4, y], [29.6, y]], 1.2, [Palet.STEEN[2]], {"op": true, "lijn": false})
+	for q in [[10.6, 25, 0], [35.4, 24, 1]]: t.ov(q[0], q[1], 1.5, 1.5, [Palet.LICHT_D], {"lijn": false})
+
+## Het glazen huisje, en het groen groeit door het dak.
+static func kas_oerwoud(t: Penseel) -> void:
+	var g: Array = Palet.LOOF
+	t.ov(23, 41, 21, 3.4, Palet.GRAS, {"toon": 3})
+	for q in [[[23, 22], [20, 12], [11, 7], [3.6, 10.6]], [[24, 22], [27, 11], [36, 5.6], [43, 9]], [[23, 20], [23.6, 9], [21, 1.8]]]: t.slinger(q, 5.0, g, {"toon": 3})
+	t.vh([[4, 41], [4, 25], [23, 13], [42, 25], [42, 41]], Palet.MINT, {"toon": 2})
+	t.vh([[6.6, 39], [6.6, 26.4], [23, 16.2], [39.4, 26.4], [39.4, 39]], [Palet.WATER[0]], {"lijn": false})
+	for q in [[10, 36, 5.6, 5], [16, 30, 6, 6], [30, 30, 6.4, 6.6], [36, 36, 5, 5], [23, 24, 6, 5]]: t.ov(q[0], q[1], q[2], q[3], g, {"toon": 2, "bol": true, "op": true})
+	for x in [14.6, 31.4]: t.st([[x, 40], [x, 21.6]], 1.6, Palet.MINT, {"toon": 1, "lijn": false})
+	t.st([[5, 26.4], [41, 26.4]], 1.6, Palet.MINT, {"toon": 1, "lijn": false})
+	for q in [[13, 15.4, 5.6, 4.0], [33, 14.6, 6.0, 4.2], [23, 11.4, 6.2, 5.0]]: t.ov(q[0], q[1], q[2], q[3], g, {"toon": 1, "bol": true})
+	for q in [[9.6, 11.6], [37.4, 12], [27.8, 16.4], [17.6, 9.4]]: t.ov(q[0], q[1], 2.5, 2.5, Palet.ROOD, {"toon": 2, "bol": true})
+	t.bk(19, 29, 27, 41, Palet.MINT, {"toon": 3, "rond": 1.4})
+	t.bk(20.8, 31, 25.2, 39, [g[0]], {"lijn": false})
+
+## De boot op het droge: scheef op het zand, zonder een druppel water.
+static func haven_leeg(t: Penseel) -> void:
+	t.ov(23, 38, 22, 6.4, Palet.ZAND, {"toon": 1})
+	for q in [[4, 38, 11], [15, 42, 24], [32, 41, 41]]: t.slinger([[q[0], q[1]], [(q[0] + q[2]) / 2.0, q[1] - 1.2], [q[2], q[1]]], 1.0, [Palet.ZAND[3]], {"op": true, "lijn": false})
+	var om := func(p: Array) -> Array: return p.map(func(q: Array) -> Array:
+		var w := (Vector2(q[0], q[1]) - Vector2(22, 36)).rotated(0.24) + Vector2(21, 35.4)
+		return [w.x, w.y])
+	t.st(om.call([[21, 34], [21, 5]]), 2.2, HOUT, {"toon": 3})
+	t.vh(om.call([[23, 7], [38.6, 26.6], [23, 26.6]]), Palet.DAKPAN, {"toon": 2})
+	t.vh(om.call([[27, 16], [31.4, 16.6], [31, 21], [27, 20.4]]), [Palet.GEEL[1]], {"op": true})
+	t.vh(om.call([[19, 11], [19, 26], [8.4, 26]]), WIT, {"toon": 0})
+	t.vh(om.call([[2.6, 28.4], [41.4, 27], [36, 38], [9, 38]]), Palet.BLAUW, {"toon": 3})
+	t.vh(om.call([[2.6, 28.4], [41.4, 27], [40.4, 30.4], [4, 31.4]]), [WIT[0]], {"lijn": false})
+	for x in [13.0, 20.0, 27.0]: t.ov(om.call([[x, 34.4]])[0][0], om.call([[x, 34.4]])[0][1], 1.5, 1.5, [Palet.GEEL[1]], {"lijn": false})
+	t.zet(4, 38, ["..r..", ".rrr.", "rrrrr", ".rrr.", ".r.r."], {"r": Palet.HERFST[2]})                    # een zeester
+	t.ov(38, 40.4, 4.6, 1.9, Palet.WATER, {"toon": 2})                             # het laatste plasje
+
+## De theepot met de reuzenmuts, en een kikker op zijn blad.
+static func moeras_pot(t: Penseel) -> void:
+	t.ov(23, 36, 21.6, 7.4, Palet.MOERAS, {"toon": 3})
+	t.ov(23, 35.4, 19, 5.6, [Palet.WATER[3]], {"lijn": false})
+	for q in [[2.6, 34, 3.4, 20], [43, 35, 42.4, 22]]:
+		t.st([[q[0], q[1]], [q[2], q[3]]], 1.4, [Palet.MOERAS[4]])
+		t.st([[q[2], q[3]], [q[2], q[3] + 4]], 2.6, HOUT, {"toon": 5})
+	t.ring(36.4, 24, 6.4, 7, 2.6, Palet.BLAUW, {"toon": 2})
+	t.vh([[14, 31], [2.6, 19], [7.6, 16.4], [17, 23]], Palet.BLAUW, {"toon": 2})
+	t.ov(4.8, 17.6, 3.0, 1.9, Palet.HERFST, {"toon": 2})
+	t.ov(24, 27, 13.4, 9.0, Palet.BLAUW, {"toon": 1, "bol": true})
+	t.vh([[9.6, 25.6], [11.4, 14], [17.4, 6.4], [24, 4.4], [31, 6.8], [36.6, 14], [38.4, 25.6]], Palet.GEEL, {"toon": 2})
+	t.vh([[10.2, 19.6], [37.8, 19.6], [37, 14.4], [11.2, 14.4]], [Palet.ROZE[2]], {"op": true})
+	for y in [14.0, 20.0]: t.st([[9, y], [39, y]], 1.4, [WIT[0]], {"op": true, "lijn": false})
+	t.bk(8.8, 24, 39.2, 27.6, WIT, {"toon": 0, "rond": 1.4})
+	t.ov(24, 4.6, 4.6, 4.0, WIT, {"toon": 0, "bol": true})
+	t.bk(18.6, 27.6, 25, 35, Palet.MINT, {"toon": 4, "rond": 2.4})
+	t.ov(22, 31, 1.4, 1.4, [Palet.GEEL[2]], {"lijn": false})
+	t.ov(34.6, 39.6, 7.4, 2.4, Palet.LOOF, {"toon": 2})
+	t.ov(34.6, 36.6, 4.6, 3.2, Palet.GRAS, {"toon": 3, "bol": true})
+	for x in [32.0, 37.2]:
+		t.ov(x, 33.4, 2.1, 2.1, [Color.WHITE])
+		t.ov(x, 33.6, 0.9, 0.9, [DONKER], {"lijn": false})
+
+static func _wolkje(t: Penseel, y: float, raket: bool) -> void:
+	t.ov(20, 41, 19.6, 7.4 if y > 24.0 else 5.6, Palet.GRAS, {"toon": 4})
+	t.verf(Rect2i(0, 44, 46, 2), func(_x: int, _y: int, _k: Color): return null)
+	for q in [[8, 39], [15, 41], [25, 40.6]]: _bloem(t, q[0], q[1], Palet.ROOD[2])
+	if raket:
+		for q in [[35.4, 36, 32.6, 42.4], [41.6, 36, 44.2, 42.4]]: t.st([[q[0], q[1]], [q[2], q[3]]], 2.2, Palet.ROOD, {"toon": 3})
+		t.vh([[38.5, 17], [43.0, 24.6], [43.0, 37.6], [34.0, 37.6], [34.0, 24.6]], WIT, {"toon": 0})
+		t.vh([[38.5, 17], [42.8, 24.8], [34.2, 24.8]], Palet.ROOD, {"toon": 2})
+		t.ov(38.5, 29.2, 2.3, 2.3, Palet.WATER, {"toon": 2})
+		t.bk(34.2, 34.4, 42.8, 37, Palet.ROOD, {"toon": 2, "lijn": false})
+	var d := 0.0 if raket else 3.0
+	for q in [[8, 2, 7.0, 6.0], [27, 2, 7.0, 5.6], [13, -4, 7.6, 7.0], [22, -5, 7.4, 7.0], [17.4, 3, 12, 6.0]]: t.ov(q[0] + d, y + q[1], q[2], q[3], BRIEF, {"toon": 0, "bol": true, "lijn": q[0] == 8})
+	for q in [[10, 2.2, -0.2], [24.6, 2.4, 0.2]]: _envelop(t, q[0] + d, y + q[1], 4.6, 3.0, q[2])
+	# Soes, languit boven op de wolk
+	t.ov(20 + d, y - 10.4, 7.4, 3.2, Palet.STEEN, {"toon": 1, "bol": true})
+	for x in [10.0, 14.6]: t.vh([[x + d - 1.4, y - 12.4], [x + d, y - 16.8], [x + d + 1.8, y - 12.8]], Palet.STEEN, {"toon": 2})
+	t.ov(12.4 + d, y - 10.8, 4.2, 3.4, Palet.STEEN, {"toon": 1, "bol": true})
+	t.stip([[int(10 + d), int(y - 11)], [int(11 + d), int(y - 10)], [int(14 + d), int(y - 11)], [int(13 + d), int(y - 10)]], DONKER)
+
+## De wolk van brieven op zijn heuvel, met Soes erop en de raket ernaast; na de regen hangt hij los, en de ochtend erna is de raket weg.
+static func wolk(t: Penseel) -> void: _wolkje(t, 32, true)
+static func wolk_hoog(t: Penseel) -> void: _wolkje(t, 22, true)
+static func wolk_leeg(t: Penseel) -> void: _wolkje(t, 22, false)

@@ -17,7 +17,7 @@ const WOL := [Color("#FBD673"), Color("#FFFDF6"), Color("#F3A9BA")]
 const WOL_D := [Color("#D0964A"), Color("#CBC2C2"), Color("#C06A86")]
 
 static func tabel() -> Dictionary:
-	return M.tabel().merged({"brievenhoop": brievenhoop, "brievenpap": brievenpap, "plat": plat, "briefje": briefje, "hoop_dicht": hoop_dicht, "kruk": kruk, "pan": pan})
+	return M.tabel().merged({"brievenhoop": brievenhoop, "brievenpap": brievenpap, "plat": plat, "briefje": briefje, "brief_stoep": brief_stoep, "hoop_dicht": hoop_dicht, "kruk": kruk, "pan": pan})
 
 # ------------------------------------------------------------------ brieven
 
@@ -62,6 +62,18 @@ static func brief(img: Image, cx: float, cy: float, hoek: float, soort := "wit",
 					if absf(r.x) > b or absf(r.y) > h: rand.append(Vector2i(x, y) + s)
 	for q: Vector2i in rand: if q.x >= 0 and q.y >= 0 and q.x < w and q.y < hg: img.set_pixelv(q, LIJN)
 	if soort == "rood" and not open: zegel(img, roundi(cx), roundi(cy))
+
+## Een losse brief op de grond, dicht of open; kant 1 is het spiegelbeeld, met een natte hoek.
+static func brief_stoep(p := {}) -> Art.Plaat:
+	var img := Image.create_empty(44, 30, false, Image.FORMAT_RGBA8)
+	for y in range(8, 26): for x in range(4, 38): if Vector2((x - 20) / 16.0, (y - 18) / 6.0).length() < 1.0: img.set_pixel(x, y, Color(0.07, 0.07, 0.47, 0.20))
+	var een: bool = p.get("kant", 0) == 1
+	brief(img, 22, 15, 0.25 if een else 2.85, "rood" if een else "room", 9.6 if p.get("open", false) else 10.4, p.get("open", false), 2)
+	for y in 30:                                                          # de natte hoek
+		for x in 44:
+			var d := Vector2((x - (34 if een else 12)) / 7.0, (y - 18) / 4.0).length() + (Ruis.punt(x >> 1, y, 4) - 0.5) * 0.4
+			if d < 1.0 and img.get_pixel(x, y).a > 0.9: img.set_pixel(x, y, img.get_pixel(x, y).lerp(Palet.BLAUW[3], 0.38))
+	return Art.Plaat.new(img, -22, -16)
 
 static func zegel(img: Image, x: int, y: int) -> void:
 	for q in [[0, -1, 2], [1, -1, 2], [-1, 0, 2], [0, 0, 1], [1, 0, 2], [2, 0, 3], [-1, 1, 3], [0, 1, 3], [1, 1, 3], [2, 1, 4]]: _zet(img, x + q[0], y + q[1], Palet.ROOD[q[2]])

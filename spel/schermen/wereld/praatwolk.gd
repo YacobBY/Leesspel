@@ -55,7 +55,7 @@ func _wissel() -> void:
 	if r.vlak().position.x - l.vlak().end.x > 8.0:          # ze staan ver uit elkaar: dan hangt hij niet los in de lucht, maar boven de eerste van de twee
 		bij = _a.vlak().get_center().x
 		y = _a.vlak().position.y
-		if not _a is Ding and _a.get("_wolk") != null: y -= 11.0      # die heeft zelf ook een wolkje
+		if not _a is Ding and _a.get("_wolk") != null: bij = _a.position.x + (25.0 if _b.voet().x >= _a.voet().x else -25.0)      # die heeft zelf ook een wolkje: ernaast, aan de kant van de ander
 	position = Vector2(bij - m.x * 0.5, y - m.y + 2.0).round()
 	for v in mijd: if minf(v.size.x, v.size.y) > 14.0 and v.grow(-6.0).intersects(Rect2(position, m)): position.y = v.position.y - m.y - 1.0      # erboven
 	position.y = maxf(position.y, 4.0)

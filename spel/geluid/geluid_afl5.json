@@ -55,16 +55,35 @@
   "brief_land": [
    "natuur",
    2
+  ],
+  "klep_piept": [
+   "ding",
+   1
+  ],
+  "wolk_los": [
+   "natuur",
+   1
+  ],
+  "zee": [
+   "natuur",
+   1
+  ],
+  "koer": [
+   "dier",
+   1
   ]
  },
- "sfeer": {},
+ "sfeer": {
+  "kas": 8.2,
+  "papier_wind": 8.2,
+  "dakregen": 8.2
+ },
  "muziek": {
   "koor": {
    "duur": 12.86,
    "delen": [
     "a",
-    "b",
-    "c"
+    "b"
    ]
   }
  },
@@ -77,6 +96,148 @@
     "vogel",
     "blaadjes",
     "vleugels"
+   ]
+  },
+  "busbuik": {
+   "grond": "blad",
+   "sfeer": "binnen",
+   "los": [
+    "papier",
+    "krak",
+    "papier"
+   ],
+   "luw": true,
+   "eigen": "brief_land",
+   "als": [
+    [
+     "en",
+     "rijm_goed",
+     [
+      "niet",
+      "dag_klaar"
+     ]
+    ],
+    {
+     "sfeer": "dakregen",
+     "los": [
+      "druppel",
+      "papier"
+     ]
+    }
+   ]
+  },
+  "markt_papier": {
+   "grond": "steen",
+   "sfeer": "papier_wind",
+   "los": [
+    "brief_land",
+    "papier",
+    "vogel",
+    "koer"
+   ],
+   "als": [
+    [
+     "of",
+     "dag_klaar"
+    ],
+    {
+     "sfeer": "markt",
+     "los": [
+      "vogel",
+      "druppel",
+      "vogel",
+      "koer"
+     ]
+    }
+   ]
+  },
+  "putbodem": {
+   "grond": "water",
+   "sfeer": "grot",
+   "los": [
+    "druppel",
+    "druppel",
+    "plonsje"
+   ],
+   "luw": true
+  },
+  "kas_oerwoud": {
+   "grond": "steen",
+   "sfeer": "kas",
+   "los": [
+    "druppel",
+    "bij",
+    "druppel",
+    "vogel"
+   ],
+   "luw": true,
+   "als": [
+    [
+     "en",
+     "rijm_goed",
+     [
+      "niet",
+      "dag_klaar"
+     ]
+    ],
+    {
+     "sfeer": "dakregen",
+     "los": [
+      "druppel",
+      "druppel",
+      "plonsje"
+     ]
+    }
+   ]
+  },
+  "haven_leeg": {
+   "grond": "zand",
+   "sfeer": "wind",
+   "los": [
+    "meeuw",
+    "meeuw",
+    "touw"
+   ],
+   "als": [
+    [
+     "of",
+     "kade_klaar",
+     "dag_klaar"
+    ],
+    {
+     "sfeer": "zee",
+     "los": [
+      "meeuw",
+      "golf",
+      "plonsje"
+     ]
+    }
+   ]
+  },
+  "wolk": {
+   "grond": "sneeuw",
+   "sfeer": "wind",
+   "los": [
+    "papier",
+    "vogel",
+    "papier"
+   ],
+   "als": [
+    [
+     "en",
+     "wolk_klaar",
+     [
+      "niet",
+      "dag_klaar"
+     ]
+    ],
+    {
+     "sfeer": "regen",
+     "los": [
+      "druppel",
+      "papier"
+     ]
+    }
    ]
   },
   "moeras": {
@@ -116,8 +277,14 @@
   "sop_bruist.ogg",
   "brief_land_1.ogg",
   "brief_land_2.ogg",
+  "klep_piept.ogg",
+  "wolk_los.ogg",
+  "zee.ogg",
+  "koer.ogg",
+  "sfeer/kas.ogg",
+  "sfeer/papier_wind.ogg",
+  "sfeer/dakregen.ogg",
   "muziek/koor_a.ogg",
-  "muziek/koor_b.ogg",
-  "muziek/koor_c.ogg"
+  "muziek/koor_b.ogg"
  ]
 }

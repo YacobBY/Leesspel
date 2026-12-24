@@ -120,7 +120,7 @@ if __name__ == "__main__":
     i, n = map(int, optie("--deel", "0/1").split("/")); T = json.load(open(WERK + "/te_doen.json"))
     def klaar(r):
         p = f"{UIT}/{r['bron']}.json"; return os.path.exists(p) and json.load(open(p))["k"] == r["k"]
-    T = [r for r in T if (0 if r["soort"] == "letter" else int(r["k"], 16) % n) == i and not klaar(r)]; print(f"deel {i}/{n}: nog {len(T)} regels", flush=True)      # de letters bij elkaar: ze worden op elkaar afgestemd
+    T = [r for r in T if not klaar(r)]; T = [r for r in T if r["soort"] == "letter" and i == 0] + [r for r in T if r["soort"] != "letter"][i::n]; print(f"deel {i}/{n}: nog {len(T)} regels", flush=True)      # de letters bij elkaar: ze worden op elkaar afgestemd
     N = [r for r in T if r["soort"] == "letter"]; T = [r for r in T if r["soort"] != "letter"]; T = T[:int(optie("--stuk", len(T)))]
     if T or N:
         S, M = Spreker(), Meter(); ank = {}; t0 = time.time(); os.makedirs(WERK + "/ankerwav", exist_ok=True)

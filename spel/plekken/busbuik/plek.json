@@ -1,0 +1,56 @@
+{
+ "id":"busbuik",
+ "naam":"De brievenbus",
+ "gebied":"dorp",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,150],
+ "geluid":"binnen",
+ "vloer":[[15.0,57.5],[17.5,39.0],[31.0,23.5],[44.5,14.0],[61.5,11.0],[78.0,16.5],[96.0,32.5],[105.0,59.5],[100.0,78.5],[79.5,99.0],[60.0,104.5],[38.5,98.0],[19.5,79.0]],
+ "staan":{"speler":[81.5,68.0,0],"maatje":[75.5,87.0,0],"bed":[36.5,46.0,0,5,6],"kussen":[24.5,45.0,0,8,19]},
+ "uitgangen":[
+  {"id":"klep","naar":"markt_papier","vlak":[198,146,54,70],"loop":[62.0,24.5],"richting":"deur"}
+ ],
+ "blok":[[18,74,39,91],[38.5,16.0,52.5,30.0],[23,40,46,55]],
+ "dingen":[
+  {"id":"gleuflucht","plaat":"gleuflucht","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["gleuflucht"],"ms":0,"lus":false,"als":["en","rijm_goed",["niet","dag_klaar"]]},
+  {"id":"flapgleuf","plaat":"flapgleuf#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["flapgleuf#0","flapgleuf#0","flapgleuf#0","flapgleuf#0","flapgleuf#1","flapgleuf#0","flapgleuf#0","flapgleuf#2","flapgleuf#2","flapgleuf#2","flapgleuf#0","flapgleuf#1"],"ms":380,"lus":true,"als":["niet","begin_klaar"]},
+  {"id":"tekening","plaat":"tekening#0","x":-1.75,"z":26.75,"y":0,"d":0,"ver":true,"beeld":["tekening#0"],"ms":120,"lus":false},
+  {"id":"kaart_giraf","plaat":"kaart_giraf#0","x":-8.25,"z":42.25,"y":0,"d":0,"ver":true,"beeld":["kaart_giraf#0"],"ms":120,"lus":false},
+  {"id":"sok","plaat":"sok#0","x":-3.25,"z":-28.75,"y":0,"d":0,"ver":true,"beeld":["sok#0","sok#1","sok#0","sok#3"],"ms":620,"lus":true},
+  {"id":"wand","plaat":"wand#0","x":5.25,"z":-27.25,"y":0,"d":0,"ver":true,"beeld":["wand#0"],"ms":120,"lus":false},
+  {"id":"pakje","plaat":"pakje#0","x":28.5,"z":82.0,"y":5,"d":2,"ver":false,"beeld":["pakje#0","pakje#0","pakje#0","pakje#0","pakje#0","pakje#1","pakje#0","pakje#2","pakje#2","pakje#0","pakje#1"],"ms":420,"lus":true},
+  {"id":"postzak","plaat":"postzak#0","x":45.5,"z":23.0,"y":0,"d":0,"ver":false,"beeld":["postzak#0","postzak#1","postzak#2","postzak#3"],"ms":520,"lus":true},
+  {"id":"plasje","plaat":"plasje#0","x":48.0,"z":83.5,"y":0,"d":0,"ver":true,"beeld":["plasje#0","plasje#1","plasje#2","plasje#3"],"ms":520,"lus":true},
+  {"id":"brief_s","plaat":"brief_s#0","x":48.0,"z":83.5,"y":0,"d":-4,"ver":false,"beeld":["brief_s#0"],"ms":120,"lus":false},
+  {"id":"bed","plaat":"bed#0","x":34.5,"z":45.0,"y":0,"d":4,"ver":false,"beeld":["bed#0"],"ms":120,"lus":false,"als":["niet","dag_klaar"]},
+  {"id":"bed_voor","plaat":"bed_voor#0","x":34.5,"z":45.0,"y":0,"d":11,"ver":false,"beeld":["bed_voor#0"],"ms":120,"lus":false,"als":["niet","dag_klaar"]},
+  {"id":"bedschaduw","plaat":"bedschaduw#0","x":34.5,"z":45.0,"y":0,"d":0,"ver":true,"beeld":["bedschaduw#0"],"ms":120,"lus":false,"als":["niet","dag_klaar"]},
+  {"id":"bedplek","plaat":"bedplek#0","x":34.5,"z":45.0,"y":0,"d":0,"ver":true,"beeld":["bedplek#0"],"ms":120,"lus":false,"als":"dag_klaar"},
+  {"id":"brief_boem","plaat":"brief_boem#0","x":34.5,"z":45.0,"y":0,"d":14,"ver":false,"beeld":["brief_boem#0"],"ms":120,"lus":false,"als":["niet","dag_klaar"]},
+  {"id":"brief_hik","plaat":"brief_hik#0","x":34.5,"z":45.0,"y":0,"d":14,"ver":false,"beeld":["brief_hik#0"],"ms":120,"lus":false,"als":["niet","dag_klaar"]},
+  {"id":"kaasbrief","plaat":"kaasbrief#0","x":102.0,"z":55.5,"y":0,"d":0,"ver":false,"beeld":["kaasbrief#0"],"ms":120,"lus":false},
+  {"id":"stempel","plaat":"stempel#0","x":0.0,"z":0.0,"y":0,"d":260,"ver":false,"beeld":["stempel#0","stempel#1"],"ms":900,"lus":true},
+  {"id":"gleuf","plaat":"gleuf#0","x":0.0,"z":0.0,"y":0,"d":262,"ver":false,"beeld":["gleuf#0"],"ms":120,"lus":false,"als":"begin_klaar"},
+  {"id":"gleuflicht","plaat":"gleuflicht","x":0,"z":0,"y":0,"d":30,"ver":false,"beeld":["gleuflicht"],"ms":0,"lus":false,"als":["of",["niet","rijm_goed"],"dag_klaar"]},
+  {"id":"gleuflicht_regen","plaat":"gleuflicht_regen","x":0,"z":0,"y":0,"d":30,"ver":false,"beeld":["gleuflicht_regen"],"ms":0,"lus":false,"als":["en","rijm_goed",["niet","dag_klaar"]]},
+  {"id":"stofjes","plaat":"stofjes#0","x":0.0,"z":0.0,"y":0,"d":204,"ver":false,"beeld":["stofjes#0","stofjes#1","stofjes#2","stofjes#3"],"ms":460,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"gleuf","ding":"gleuf","vlak":[90,60,120,42],"geluid":"papier","zin":"Plof! Weer een brief. Ik zit al vol.","doet":[{"beeld":"gleuf#1","ms":260},{"beeld":"gleuf#2","ms":320},{"geluid":"zoef"},{"beeld":"gleuf#3","ms":130},{"beeld":"gleuf#4","ms":130},{"beeld":"gleuf#5","ms":130},{"beeld":"gleuf#6","ms":170},{"beeld":"gleuf#7","ms":130},{"beeld":"gleuf#8","ms":130},{"geluid":"plof"},{"beeld":"gleuf#9","ms":1500},{"beeld":"gleuf#0","ms":100}],"derde_zin":"Plof! Die viel op de muis. Post voor jou, muis!","derde":[{"beeld":"kaart_valt","ms":60},{"wacht":2200,"dwarrel":1},{"geluid":"plof"},{"wacht":1600},{"beeld":"gleuf#0","ms":100}]},
+  {"id":"sok","ding":"sok","geluid":"ritsel","zin":"Ik ben geen brief. Ik ben wel gepost.","doet":[{"beeld":"sok#4","ms":220},{"beeld":"sok#5","ms":220},{"beeld":"sok#4","ms":220},{"beeld":"sok#5","ms":260},{"beeld":"sok#1","ms":200},{"beeld":"sok#0","ms":100}],"derde_zin":"Aan wie? Aan een voet. Meer weet ik niet.","derde":[{"beeld":"sok#4","ms":200},{"beeld":"sok#6","ms":1900},{"beeld":"sok#5","ms":200},{"beeld":"sok#0","ms":100}]},
+  {"id":"pakje","ding":"pakje","geluid":"klop","zin":"Mag ik er al uit? Nee? Regent het al?","doet":[{"schud":1},{"beeld":"pakje#3","ms":700},{"geluid":"piep"},{"beeld":"pakje#4","ms":1300},{"beeld":"pakje#3","ms":300},{"beeld":"pakje#5","ms":500},{"beeld":"pakje#0","ms":100}],"derde_zin":"Sst. Ik ben een verrassing. Ook voor mij.","derde":[{"beeld":"pakje#2","ms":500},{"beeld":"pakje#5","ms":400},{"schud":1},{"beeld":"pakje#3","ms":1200},{"beeld":"pakje#5","ms":300},{"geluid":"giechel"},{"schud":1},{"beeld":"pakje#0","ms":100}]},
+  {"id":"stempel","ding":"stempel","geluid":"boing","zin":"Pats! Nu ben jij van vandaag.","doet":[{"beeld":"stempel#2","ms":420},{"geluid":"stempel"},{"beeld":"stempel#3","ms":380,"naar":"speler","vanaf":[162,299]},{"beeld":"stempel#4","ms":1700,"naar":"speler","vanaf":[162,299]},{"beeld":"stempel#2","ms":220,"naar":""},{"beeld":"stempel#0","ms":100}],"derde_zin":"Pats! Mis. Nu is de deken van vandaag.","derde":[{"beeld":"stempel#2","ms":300},{"beeld":"stempel#5","ms":300},{"geluid":"stempel"},{"beeld":"stempel#6","ms":300},{"beeld":"stempel#7","ms":1700},{"beeld":"stempel#0","ms":100}]},
+  {"id":"wand","ding":"wand","vlak":[200,110,68,34],"geluid":"papier","zin":"Lieve oma, het gaat goed. De rest is nat.","doet":[{"beeld":"wand#1","ms":180},{"beeld":"wand#2","ms":1900},{"beeld":"wand#1","ms":180},{"beeld":"wand#0","ms":100}],"derde_zin":"Slik. Zo. Nu hangt alles een plekje verder.","derde":[{"geluid":"slurp"},{"beeld":"wand#3","ms":160},{"beeld":"wand#4","ms":160},{"beeld":"wand#5","ms":160},{"beeld":"wand#6","ms":1700},{"beeld":"wand#0","ms":100}]},
+  {"id":"postzak","ding":"postzak","geluid":"zucht","zin":"Jullie sliepen op mij. Ik zei niets.","doet":[{"beeld":"postzak#4","ms":700},{"beeld":"postzak#5","ms":700},{"beeld":"postzak#4","ms":500},{"beeld":"postzak#0","ms":100}],"derde_zin":"Jouw muis snurkt. Dat mag je best weten.","derde":[{"beeld":"postzak#5","ms":500},{"geluid":"snurk"},{"beeld":"postzak#6","ms":380},{"beeld":"postzak#7","ms":520},{"beeld":"postzak#8","ms":420},{"beeld":"postzak#6","ms":380},{"beeld":"postzak#7","ms":520},{"beeld":"postzak#4","ms":700},{"beeld":"postzak#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_bed","x":33.0,"z":29.5,"y":0,"achter":"bed"},
+  {"id":"bij_postzak","x":53.5,"z":31.0,"y":0,"achter":""},
+  {"id":"onder_gleuf","x":19.0,"z":55.5,"y":0,"achter":""},
+  {"id":"bij_klep","x":71.5,"z":17.0,"y":0,"achter":""},
+  {"id":"bij_pakje","x":47.0,"z":97.5,"y":0,"achter":""},
+  {"id":"tussen_brieven","x":101.5,"z":75.0,"y":0,"achter":""}
+ ],
+ "eigen_zit":["bed","kussen"]
+}

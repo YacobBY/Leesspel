@@ -111,6 +111,10 @@ func test_keur_en_beeld() -> void:
 	gelijk(Regels.keur({"opgaven": [["zwemt", ["vis", "gans", "sok"]]]}).size(), 1, "twee die passen mag niet")
 	gelijk(Regels.keur({"opgaven": [["eten", ["kaas", "muis", "sok"]]]}).size(), 1, "een muis naast eten ook niet")
 	gelijk(Regels.keur({"stof": "x", "opgaven": [["vliegt", ["vis"]], ["zwemt", ["vis", "boom", "sok"]]]}).size(), 3, "onzin")
+	var eigen := ["kruipt", ["hoed", "kaas", "slak"], ["x_huis", "dommel", "denkt", "Ik wil iets zien dat zijn huis nooit kwijtraakt."]]      # een vraag van het verhaal
+	gelijk([Regels.keur({"opgaven": [eigen]}), Regels.vraag(eigen)[0], Regels.goed(eigen), Regels.vraag(["zwemt", []])[0]], [[], "x_huis", "slak", "sp_wolken_w_zwemt"], "een eigen vraag bij een gewone wens")
+	waar(["dier", eigen[2][3]] in Regels.teksten({"opgaven": [eigen]}), "en die wordt ook gekeurd")
+	gelijk(Regels.keur({"opgaven": [["kruipt", ["hoed", "kaas", "slak"], "slak"]]}).size(), 1, "een eigen vraag heeft een id en een stem")
 	for w: String in Regels.WOORDEN:
 		for l in w: waar(l in "abcdefghijklmnoprstuvwz" and l != "c", w)
 		for stof in ["wolk", "papier"]: for naam in ["%s/%s#0", "%s/%s#1", "%s/%s#2", "%s/klein/%s"]: waar(Platen.heeft("wolken", naam % [stof, w]), naam % [stof, w])

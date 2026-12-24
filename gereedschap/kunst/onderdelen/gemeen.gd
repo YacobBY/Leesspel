@@ -31,7 +31,7 @@ static func platen() -> Dictionary:
 	for n: String in Tas.VONDSTEN:
 		if n == "lint": uit[n] = Art.Plaat.new(Tas.strikje(Palet.ROZE), -10, -17)
 		elif n == "vos": uit[n] = _afl(4).plaat(n)
-		elif n in ["emmer_boem", "emmer_hik", "emmer_koor"]: uit[n] = _afl(5).plaat(n)
+		elif n in ["emmer_boem", "emmer_hik", "emmer_koor", "steen_bericht"]: uit[n] = _afl(5).plaat(n)
 		else: uit[n] = Art.bak(Art.model(Tas.MODEL.get(n, n)))
 		uit["tas/" + n] = Art.Plaat.new(Tas.beeld(n), -16, -16)
 	for n: String in LOS:

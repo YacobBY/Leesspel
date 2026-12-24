@@ -42,6 +42,16 @@ var _pixel := 2.0                ## eenheden per kunstpixel
 static func naam_van(id: String) -> String:
 	return Dal.vul(str(figuren.get(id, {}).get("naam", "")))
 
+## Zit deze figuur ergens heel diep (`ver`: de dingen waar zijn stem uit kan komen), dan heeft hij geen portret en maar een klein grijs ballonnetje. Geeft het
+## ding dat hier staat, of "" als het een gewone figuur is.
+static func ver(id: String) -> String:
+	var w: Scherm = Hoofd.nu.scherm if Hoofd.nu != null else null
+	for d: String in figuren.get(id, {}).get("ver", []):
+		if w == null or not w.has_method("ding"): return d
+		var q: Dictionary = w.call("ding", d)
+		if not q.is_empty() and not q.get("weg", false): return d
+	return ""
+
 ## Naam in de atlas, of "" als er niets van is.
 static func plaat_van(id: String) -> String:
 	var f: Dictionary = figuren.get(id, {})

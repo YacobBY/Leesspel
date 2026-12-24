@@ -36,7 +36,8 @@
    "nummer": 5,
    "jaar": "lente",
    "titel": "Het regent post",
-   "motor": 2
+   "motor": 2,
+   "af": true
   },
   {
    "id": "aflevering6",

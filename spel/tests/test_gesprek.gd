@@ -237,3 +237,17 @@ func test_op_het_feest_is_het_licht() -> void:
 	var b := _open(h, {"zin": "Hoera!", "wie": "dons", "licht": true})
 	waar(not b._sluier.visible, "geen schaduw over het strand")
 	ruim_op()
+
+## Komen de kaartjes erbij, dan schuift het naambordje in hetzelfde beeld mee: het ligt nooit over een zin.
+func test_het_naambordje_schuift_meteen_mee() -> void:
+	var h := await hoofd()
+	var b := _open(h, {"zeg": [["a", "dons", "blij", "Dag kuiken!"], ["b", "dons", "neutraal", "Wat leggen we erbij?"]], "kies": [{"id": "x", "zin": ["k1", LANG[0]]}, {"id": "y", "zin": ["k2", LANG[1]]}, {"id": "z", "zin": ["k3", LANG[2]]}]})
+	await beelden(4)
+	b.call("_verder")
+	var ergst := 0.0
+	for i in 30:
+		await beelden(1)
+		if b._naam.visible: ergst = maxf(ergst, absf(b._naam.global_position.y + b._naam.size.y - 6.0 - b._ballonrand.global_position.y))
+	waar(b._in_ronde, "de kaartjes liggen er")
+	waar(ergst < 1.5, "elk beeld op zijn ballon (%s eenheden ernaast)" % ergst)
+	ruim_op()

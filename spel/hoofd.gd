@@ -119,7 +119,8 @@ func ga(naam_: String, gegevens := {}) -> Scherm:
 	var nieuw := _maak(naam_)
 	if nieuw == null: return null
 	_wisselt = true
-	if scherm != null: await _trek(0.0, 1.0)
+	var foto := await _foto_van_nu() if bool(gegevens.get("vloeit", false)) and scherm != null and not rust else null
+	if scherm != null and foto == null: await _trek(0.0, 1.0)
 	for b in _boven.get_children(): _weg(b)
 	if scherm != null: _weg(scherm)
 	scherm = nieuw
@@ -129,7 +130,8 @@ func ga(naam_: String, gegevens := {}) -> Scherm:
 	_meld_scherm()
 	nieuw.begin(gegevens)
 	opgebouwd.emit(nieuw)
-	await _trek(1.0, 0.0)
+	if foto == null: await _trek(1.0, 0.0)
+	else: await _vloei_uit(foto)
 	_wisselt = false
 	gewisseld.emit(naam_)
 	return nieuw
@@ -186,6 +188,31 @@ func _weg(s: Node) -> void:
 	s.process_mode = Node.PROCESS_MODE_DISABLED
 	if s is Control: (s as Control).hide()
 	s.queue_free()
+
+## `vloeit`: geen wit tussen twee schermen. Wat er nu te zien is ligt als plaatje over het nieuwe heen, en dat verdwijnt.
+func _foto_van_nu() -> CanvasLayer:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	if img == null or img.is_empty(): return null
+	var l := CanvasLayer.new()
+	l.layer = 19
+	var t := TextureRect.new()
+	t.texture = ImageTexture.create_from_image(img)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.mouse_filter = Control.MOUSE_FILTER_STOP
+	l.add_child(t)
+	add_child(l)
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return l
+
+const VLOEIT_S := 0.9
+func _vloei_uit(l: CanvasLayer) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame                            # het nieuwe scherm is dan een keer getekend: het uitpakken van zijn platen hapert niet in de overgang
+	var t := l.create_tween()
+	t.tween_property(l.get_child(0), "modulate:a", 0.0, VLOEIT_S)
+	await t.finished
+	l.queue_free()
 
 func _trek(van: float, naar: float) -> void:
 	_doek.visible = true

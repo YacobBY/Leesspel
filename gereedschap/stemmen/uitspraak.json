@@ -2,6 +2,6 @@
  "_uitleg": "Links wat er in het spel staat (heel woord, hoofdletters tellen niet), rechts wat het spraakmodel te lezen krijgt. Alleen de klank verandert, nooit de tekst in beeld.",
  "woorden": {"hihi": "hie hie", "pst": "psst", "hm": "hmm"},
  "los": {"je": "juh", "de": "duh", "een": "un", "we": "wuh", "ze": "zuh", "me": "muh", "ligt": "licht", "lag": "lach", "tjilp": "tsjilp", "thee": "tee", "woonde": "woon-de", "hut": "hutt", "per": "pèr", "r": "er"},
- "gelijk": [["o", "oh"], ["hm", "hmm", "mm", "mmm", "hum"], ["pst", "psst", "ssst", "sst", "psstt"], ["hè", "he", "hé", "heh"], ["hihi", "hie hie", "hi hi", "hehe", "he he"],
+ "gelijk": [["o", "oh"], ["ee met een streepje", "e met een streepje"], ["hm", "hmm", "mm", "mmm", "hum"], ["pst", "psst", "ssst", "sst", "psstt"], ["hè", "he", "hé", "heh"], ["hihi", "hie hie", "hi hi", "hehe", "he he"],
   ["ahoi", "ahoy", "ahoj"], ["ach en wee", "ach en we"], ["ja ja", "jaja"], ["nee nee", "neenee"], ["oei", "oeh", "oeij"], ["zoemen", "zoomen"], ["zoemt", "zoomt"], ["stro", "stroh"], ["meel", "mail"], ["deed", "date"], ["ligt", "licht"], ["lag", "lach"], ["de", "duh", "the"], ["ze", "zuh", "se"], ["tinus", "tienus", "tienes", "tines"], ["oli", "olie"], ["tjilp", "chilp", "tsjilp", "tjielp"], ["schildje", "schiltje"], ["koel", "cool"], ["zo een", "zo'n", "zo n"], ["wolle", "wollen", "wolla"], ["je", "ye", "juh"], ["thee", "tee", "t"], ["woonde", "woonden"], ["zoem", "zoom"], ["stootte", "stoten", "stootten"], ["lette", "letten"], ["hards", "harts", "hart s"], ["vries", "fries"], ["hik", "hick"]]
 }

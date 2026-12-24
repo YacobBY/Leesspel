@@ -109,7 +109,7 @@ func _zet_zanger(wie: String) -> void:
 		z.position = d["px"] + d["schuif"]
 		z.z_index = d["s"].z_index
 		var b := str(d.get("naam", ""))
-		z.rand = b.contains("kop")
+		z.rand = b.contains("kop") or str(d["g"].get("atlas", "")) != "kikkers"      # een kikkerkop die in de plaat zelf getekend is (in de put): hij zit tot zijn kin in het water
 		if b.contains("kop_sop"): z.kop = "kop_sop"
 		z.rechts = b.contains("@r")
 	if wie != "blad": for id: String in [wie, ding]: _verberg(id)
@@ -153,7 +153,14 @@ func _leg() -> void:
 ## De voet van wie het verst naar voren staat; zonder strook die van wie er zingt.
 func laagst() -> float:
 	var y := 0.0
-	if _strook == null: for g: Zanger in _zangers.values(): y = maxf(y, g.get_meta("thuis").y + (12.0 if g.rand else 6.0))
+	if _strook == null:
+		var hoogst := INF
+		for g: Zanger in _zangers.values():
+			y = maxf(y, g.get_meta("thuis").y + (12.0 if g.rand else 6.0))
+			hoogst = minf(hoogst, g.get_meta("thuis").y + g.vlak().position.y - g.position.y)
+		var jij := y                                       # op een tablet ligt het vel over de plek: dan schuift hij verder op, zodat je jezelf en het maatje ook ziet
+		for id_: String in ["speler", "maatje"]: if wereld.dier(id_) != null: jij = maxf(jij, wereld.dier(id_).voet().y + 5.0)
+		y = maxf(y, minf(jij, hoogst - 12.0 + bovenkant() / maxf(0.01, wereld.maat())))      # maar wie zingt blijft er altijd helemaal op
 	elif _vooraan: for n: Node2D in wereld.dieren().values(): y = maxf(y, n.position.y + 4.0)
 	return y
 
@@ -284,6 +291,7 @@ func _kies(wie: String) -> void:
 	var doet := str(k.get("doet", ""))
 	await _zing(wie, tekst, _noten(), {"doet": doet})
 	await _erna(wie, doet)
+	await _echo(tekst)
 	bezig = false
 	if vrij:
 		_laat_regenen(str(invoer.get("regent", {}).get(k["id"], "")))
@@ -323,6 +331,16 @@ func _lees_wijsje(w: Variant) -> String:
 	var uit := str(w)
 	if uit.begins_with("dal."): uit = Dal.waarde(uit.trim_prefix("dal."))
 	return uit if Regels.is_wijsje(uit) else Regels.GEWOON
+
+## Onder in de put komt van alles wat er klinkt het eind terug, uit het gaatje met de draad. Niemand zegt er iets van.
+func _echo(tekst: String) -> void:
+	var e: Dictionary = invoer.get("echo", {}).get(str(wereld.plek["id"]), {})
+	if e.is_empty() or Hoofd.rust or wereld.ding(str(e["ding"])).is_empty() or Staat.heeft("rijm_goed"): return
+	await wacht(900)
+	wereld.pufje(str(e["ding"]))
+	wereld.zeg(Regels.eind(tekst), wereld.mond_van(str(e["ding"])), "", true)
+	Geluid.dier(str(e["wie"]), "neutraal", 1)
+	await wacht(1900)
 
 ## Elk woord dat het kind leest is een hapje: het vliegt van het kaartje naar zijn bek, en hij slikt het door.
 func _hap(wie: String, n: int) -> void:
@@ -525,6 +543,7 @@ func _maat(i: int, wie: Zanger = null) -> void:
 		match id:
 			"pad": if not str(d.get("naam", "")).contains("x"): _stam(d, i)
 			"reiger": _knikt(d)
+			"sla": _om_en_om(d, "sla_wip#%d" % (i % 2))
 			"kopje": _wip(d, 1.0, 3.0 if i % 2 else -3.0, 380.0)
 			"harnas", "haan": _wip(d, 4.0, 0.0, 200.0)
 			_: _wip(d, 3.0, 1.0 if i % 2 else -1.0, 220.0)
@@ -540,6 +559,12 @@ func _stam(d: Dictionary, i: int) -> void:
 	wereld.laat_zien(d, "pad#%d" % (i % 8 + 1))
 	await wacht(190)
 	if is_inside_tree() and not d["bezig"] and str(d.get("naam", "")) == "pad#%d" % (i % 8 + 1): wereld.laat_zien(d)
+
+## De ene helft van de rij omhoog, en bij de volgende tel de andere.
+func _om_en_om(d: Dictionary, beeld: String) -> void:
+	wereld.laat_zien(d, beeld)
+	await wacht(240)
+	if is_inside_tree() and not d["bezig"] and str(d.get("naam", "")) == beeld: wereld.laat_zien(d)
 
 func _knikt(d: Dictionary) -> void: wereld.laat_zien(d, "reiger#%d" % (2 if str(d.get("naam", "")) != "reiger#2" else 0))
 

@@ -1,0 +1,57 @@
+{
+ "id":"kas_oerwoud",
+ "naam":"De kas",
+ "gebied":"heuvels",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,160],
+ "geluid":"kas",
+ "vloer":[[1,59],[-1,47],[18,44],[34,42],[49,27],[43,9],[38,-6],[48,-10],[56,-4],[65,25],[88,52],[107,77],[81,107],[61,83],[27,75],[10,70]],
+ "staan":{"speler":[65,77,0],"maatje":[86,72,3],"gast":[37,72,0],"gast2":[29,44,0],"kikker":[52,50,0]},
+ "uitgangen":[
+  {"id":"markt","naar":"markt_papier","vlak":[0,140,34,92],"loop":[7,57],"richting":"links"},
+  {"id":"moeras","naar":"moeras","vlak":[214,122,44,84],"loop":[45,-1],"richting":"rechts"}
+ ],
+ "blok":[[-7,34,8,49],[32,14,48,30],[71,25,100,55]],
+ "dingen":[
+  {"id":"druppels","plaat":"druppels#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["druppels#0","druppels#1","druppels#2","druppels#3"],"ms":420,"lus":true},
+  {"id":"regen_buiten","plaat":"regen_buiten#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["regen_buiten#0","regen_buiten#1","regen_buiten#2","regen_buiten#3"],"ms":110,"lus":true,"als":["en","rijm_goed",["niet","dag_klaar"]]},
+  {"id":"stroman","plaat":"stroman#0","x":-10.75,"z":2.75,"y":0,"d":0,"ver":true,"beeld":["stroman#0","stroman#1"],"ms":1900,"lus":true},
+  {"id":"dak","plaat":"dak#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["dak#0"],"ms":120,"lus":false},
+  {"id":"gieter","plaat":"gieter#0","x":-37.25,"z":-4.75,"y":0,"d":0,"ver":true,"beeld":["gieter#0"],"ms":120,"lus":false},
+  {"id":"tomaten","plaat":"tomaten#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["tomaten#0"],"ms":120,"lus":false,"avond":"tomaten_aan"},
+  {"id":"ton","plaat":"ton#0","x":0.0,"z":41.0,"y":0,"d":0,"ver":false,"beeld":["ton#0","ton#1"],"ms":700,"lus":true},
+  {"id":"sla","plaat":"sla_leest#0","x":42.0,"z":24.0,"y":0,"d":0,"ver":false,"beeld":["sla_leest#0","sla_leest#1"],"ms":1700,"lus":true},
+  {"id":"pepers","plaat":"pepers#0","x":37.0,"z":-1.0,"y":0,"d":0,"ver":false,"beeld":["pepers#0","pepers#1"],"ms":420,"lus":true},
+  {"id":"tent","plaat":"tent#0","x":84.0,"z":36.0,"y":0,"d":0,"ver":false,"beeld":["tent#0"],"ms":120,"lus":false},
+  {"id":"kookvuur","plaat":"kookvuur#0","x":38.0,"z":91.0,"y":0,"d":0,"ver":false,"beeld":["kookvuur#0","kookvuur#1","kookvuur#2"],"ms":240,"lus":true},
+  {"id":"sop","plaat":"sop#0","x":38.0,"z":91.0,"y":0,"d":2,"ver":false,"beeld":["sop#0","sop#1","sop#2"],"ms":320,"lus":true,"als":["en","sop_gelezen",["niet","dag_klaar"]]},
+  {"id":"soepbord","plaat":"soepbord#0","x":65.0,"z":101.0,"y":0,"d":0,"ver":false,"beeld":["soepbord#0"],"ms":120,"lus":false},
+  {"id":"tuinbord","plaat":"tuinbord#0","x":111.0,"z":67.0,"y":0,"d":0,"ver":false,"beeld":["tuinbord#0"],"ms":120,"lus":false},
+  {"id":"woldraad","plaat":"woldraad#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["woldraad#0"],"ms":120,"lus":false,"als":["en",["lot","muts","draad"],"flap_rent"]},
+  {"id":"plas","plaat":"plas#0","x":53.0,"z":51.0,"y":0,"d":0,"ver":true,"beeld":["plas#0","plas#1","plas#2"],"ms":260,"lus":true,"als":["en","rijm_goed",["niet","dag_klaar"]],"avond":"plas#0"},
+  {"id":"regen_binnen","plaat":"regen_binnen#0","x":51.0,"z":51.0,"y":0,"d":0,"ver":false,"beeld":["regen_binnen#0","regen_binnen#1","regen_binnen#2","regen_binnen#3"],"ms":90,"lus":true,"als":["en","rijm_goed",["niet","dag_klaar"]]},
+  {"id":"glim","plaat":"glim#0","x":0.0,"z":0.0,"y":0,"d":400,"ver":false,"beeld":["glim#0","glim#1","glim#2","glim#3"],"ms":380,"lus":true,"als":"dag_klaar"}
+ ],
+ "grapjes":[
+  {"id":"sla","ding":"sla","als":["niet","rijm_goed"],"geluid":"papier","zin":"Sst! Wij lezen. Het wordt net spannend.","doet":[{"beeld":"sla_leest#1","ms":500},{"beeld":"sla_leest#0","ms":300},{"beeld":"sla_leest#1","ms":900},{"beeld":"sla_leest#0","ms":100}],"derde_zin":"Lees jij voor? Dan rust mijn blad.","derde":[{"beeld":"sla_slaat#0","ms":260},{"geluid":"papier"},{"beeld":"sla_slaat#1","ms":260},{"beeld":"sla_leest#1","ms":1200},{"beeld":"sla_leest#0","ms":100}]},
+  {"id":"ton","ding":"ton","geluid":"bubbel","zin":"Ik zit vol. Smeltwater. Van de sneeuw.","doet":[{"beeld":"ton#1","ms":260},{"deeltjes":"druppel"},{"beeld":"ton#0","ms":260},{"beeld":"ton#1","ms":260},{"beeld":"ton#0","ms":700}],"derde_zin":"De vis is wakker. Hij wil zijn ijs terug.","derde":[{"beeld":"ton#1","ms":200},{"geluid":"plons"},{"beeld":"ton#2","ms":900},{"beeld":"ton#3","ms":180},{"beeld":"ton#2","ms":1300},{"beeld":"ton#0","ms":100}]},
+  {"id":"tomaten","ding":"tomaten","geluid":"ritsel","zin":"Wij zijn overdag tomaten. Straks zijn wij lampen.","doet":[{"beeld":"tomaten#1","ms":260},{"beeld":"tomaten#0","ms":260},{"beeld":"tomaten#1","ms":260},{"beeld":"tomaten#0","ms":700}],"derde_zin":"Boing. Ik ben nog niet rijp. Ik stuiter.","derde":[{"beeld":"tomaten#1","ms":160},{"beeld":"tomaten#2","ms":130},{"beeld":"tomaten#3","ms":110},{"geluid":"boing"},{"beeld":"tomaten#4","ms":110},{"beeld":"tomaten#5","ms":220},{"geluid":"boing"},{"beeld":"tomaten#6","ms":110},{"beeld":"tomaten#7","ms":180},{"beeld":"tomaten#8","ms":2400},{"beeld":"tomaten#0","ms":100}]},
+  {"id":"dak","ding":"dak","geluid":"glas","zin":"De sla tilde mij op. Zo hoog was ik nooit.","doet":[{"beeld":"dak#1","ms":220},{"beeld":"dak#0","ms":220},{"beeld":"dak#1","ms":220},{"beeld":"dak#0","ms":700}],"derde_zin":"Zet mij maar terug. Na de zomer.","derde":[{"beeld":"dak#1","ms":160},{"beeld":"dak#2","ms":260},{"geluid":"rinkel"},{"beeld":"dak#1","ms":160},{"beeld":"dak#2","ms":260},{"beeld":"dak#0","ms":800}]},
+  {"id":"tent","ding":"tent","geluid":"ritsel","zin":"Rits! Ik hang. Knol slaapt nu met een ladder.","doet":[{"beeld":"tent#1","ms":160},{"beeld":"tent#0","ms":160},{"beeld":"tent#1","ms":160},{"beeld":"tent#0","ms":300},{"schud":1},{"beeld":"tent#0","ms":500}],"derde_zin":"Sst! Ik pas weer op de tent.","derde":[{"schud":1},{"geluid":"plop"},{"beeld":"tent#2","ms":900},{"beeld":"tent#3","ms":1500},{"beeld":"tent#2","ms":600},{"beeld":"tent#0","ms":100}]},
+  {"id":"stroman","ding":"stroman","geluid":"ritsel","zin":"Ik sta buiten. De sla duwt tegen het glas.","doet":[{"beeld":"stroman#2","ms":300},{"beeld":"stroman#0","ms":300},{"beeld":"stroman#2","ms":300},{"beeld":"stroman#1","ms":900},{"beeld":"stroman#0","ms":100}],"derde_zin":"Boe! O. Het is maar een brief.","derde":[{"geluid":"wind"},{"beeld":"stroman#1","ms":400},{"geluid":"papier"},{"beeld":"stroman#3","ms":1200},{"beeld":"stroman#4","ms":1300},{"beeld":"stroman#0","ms":100}]},
+  {"id":"pepers","ding":"pepers","geluid":"ritsel","zin":"Niet aan ons ruiken. Echt niet.","doet":[{"beeld":"pepers#2","ms":160},{"beeld":"pepers#0","ms":160},{"beeld":"pepers#2","ms":160},{"beeld":"pepers#0","ms":700}],"derde_zin":"Ha… ha… tsjoe! Dat was de bij.","derde":[{"beeld":"pepers#3","ms":700},{"beeld":"pepers#4","ms":900},{"geluid":"nies"},{"beeld":"pepers#5","ms":700},{"beeld":"pepers#1","ms":500},{"beeld":"pepers#0","ms":100}]},
+  {"id":"gieter","ding":"gieter","geluid":"piep","zin":"Ik heb vakantie. In dit oerwoud giet alles zichzelf.","doet":[{"beeld":"gieter#1","ms":220},{"beeld":"gieter#2","ms":260},{"beeld":"gieter#1","ms":260},{"beeld":"gieter#2","ms":260},{"beeld":"gieter#0","ms":500}],"derde_zin":"Buiten is het droog. Daar durf ik niet.","derde":[{"beeld":"gieter#1","ms":90},{"beeld":"gieter#2","ms":90},{"beeld":"gieter#1","ms":90},{"beeld":"gieter#2","ms":90},{"beeld":"gieter#1","ms":90},{"beeld":"gieter#0","ms":700}]},
+  {"id":"plas","ding":"plas","als":["en","rijm_goed",["niet","dag_klaar"]],"geluid":"plons","doet":[{"schud":2},{"deeltjes":"druppel","aantal":14},{"geluid":"spetter"},{"schud":1},{"deeltjes":"druppel"}]}
+ ],
+ "verstop":[
+  {"id":"achter_tent","x":66,"z":36,"y":0,"achter":"tent"},
+  {"id":"bij_ton","x":15,"z":39,"y":0,"achter":""},
+  {"id":"tussen_sla","x":32,"z":38,"y":0,"achter":""},
+  {"id":"bij_achterdeur","x":53,"z":-3,"y":0,"achter":""},
+  {"id":"bij_gieter","x":5,"z":49,"y":0,"achter":""},
+  {"id":"onder_pepers","x":40,"z":12,"y":0,"achter":""}
+ ],
+ "eigen_zit":["kikker"],
+ "avond":{"tint":[0.74,0.8,0.92],"lichtjes":[[187,137,40],[159,119,40],[180,100,40],[137,88,40],[156,62,34],[124,68,34],[158,34,34],[136,262,70],[160,206,62],[70,250,52],[120,312,58],[214,232,50],[29,275,60,"#ffae54"]]}
+}

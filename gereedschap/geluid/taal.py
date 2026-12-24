@@ -54,7 +54,7 @@ FIGUUR = {
     # aflevering 5: Hik, kort en omhoog, als een hik; Piep, hoog en helder; en de imker: zacht gespin met een bij erdoor
     'hik':       dict(groep='hik', hz=720, k=0.16, l=0.34, tempo=1.25, wijd=1.0, onder=300, dof=4200, octaaf=2, schiet=5, stotter=0.3, pak='afl5'),
     'piep':      dict(groep='piep', hz=2370, k=0.16, l=0.34, tempo=1.05, wijd=0.36, onder=800, dof=4500, pak='afl5'),
-    'poes@imker': dict(groep='poes', hz=430, k=0.24, l=0.62, tempo=0.72, wijd=0.8, onder=150, dof=2600, brom=0.1, weinig=True, eigen=6, spin=0.33, slot='zoem', ruim=1.2, pak='afl5'),
+    'poes@imker': dict(groep='poes', hz=430, k=0.24, l=0.62, tempo=0.72, wijd=0.8, onder=150, dof=2600, brom=0.1, weinig=True, eigen=6, spin=0.33, slot='zoem', ruim=1.2, pak='afl6'),
     # aflevering 6: Stoer wakker, dezelfde stem als het slapende kleintje maar vlot en stellig; en Stoer onder de lampenkap: gedempt en lager
     'mol@wakker': dict(groep='mol', hz=585, k=0.09, l=0.33, tempo=1.1, wijd=1.25, onder=280, dof=4200, eigen=10, slot='helm', ruim=1.2, pak='afl6'),
     'mol@lamp':  dict(groep='mol', hz=465, k=0.08, l=0.33, tempo=0.95, wijd=0.8, onder=260, dof=1300, eigen=5, slot='helm', ruim=1.2, pak='afl6'),
@@ -90,7 +90,7 @@ AANTAL['haast'] = {'neutraal': (1, 2, 3), 'blij': (1, 1, 3)}
 AANTAL['vlug'] = {'neutraal': (1, 1, 2), 'blij': (0, 1, 2)}
 AANTAL['draf'] = {'neutraal': (1, 2, 3), 'blij': (1, 2, 3)}
 # andere namen voor dezelfde figuur, in `dier` van het pakket
-OOK = {'dal': {'kluit': 'konijn@schatzoeker', 'schaap@dot': 'dot', 'molenaar': 'poes@molenaar', 'uil': 'uil@sterrenkijker', 'tuur': 'uil@sterrenkijker', 'kleintje': 'mol', 'kikker': 'boem'}, 'afl2': {'rem': 'das'}, 'afl5': {'imker': 'poes@imker'},
+OOK = {'dal': {'kluit': 'konijn@schatzoeker', 'schaap@dot': 'dot', 'molenaar': 'poes@molenaar', 'uil': 'uil@sterrenkijker', 'tuur': 'uil@sterrenkijker', 'kleintje': 'mol', 'kikker': 'boem'}, 'afl2': {'rem': 'das'}, 'afl6': {'imker': 'poes@imker'},
        'spelletjes': {'das': 'beer', 'buur': 'knol', 'mier': 'schildpad', 'beestje': 'speler_poes', 'slaper': 'dommel', 'strandgast': 'roest'}}      # Rem heeft zijn eigen stem zodra aflevering 2 open is
 HEET = {'mol@wakker': 'mol'}          # onder die naam zoekt het spel hem in zijn pakket; dat gaat voor op de slapende mol van `dal`
 for f in FIGUUR:

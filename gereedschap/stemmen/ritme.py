@@ -122,9 +122,9 @@ def strak(w, sr, q, doel=DOEL, voor=.03, na=.12, uitloop=True):
         x, y = int((plek + .03) / .005), int((plek + duur - .03) / .005); m = int(te / .005); y = min(y, k)
         if y - x <= m: continue
         som = np.convolve(10 ** (d[x:y] / 10), np.ones(m), "valid"); r = som <= som.min() * 1.3 + 1e-9; i = x + int(np.flatnonzero(r)[len(np.flatnonzero(r)) // 2]); uit.append(w[p:i * n]); p = (i + m) * n; weg += m * .005
-    uit.append(w[p:b]); f = int(.006 * sr)
+    uit.append(w[p:b]); uit = [x for x in uit if len(x)] or [w[a:b]]                                # liggen twee knippen vlak na elkaar, dan blijft er niets tussen over
     for i, x in enumerate(uit):
-        x = uit[i] = np.array(x)
+        x = uit[i] = np.array(x); f = min(int(.006 * sr), len(x))
         if i: x[:f] *= np.linspace(0, 1, f)
         if i < len(uit) - 1: x[-f:] *= np.linspace(1, 0, f)
     uit = np.concatenate(uit); f = int(.01 * sr); uit[:f] *= np.linspace(0, 1, f); uit[-3 * f:] *= np.linspace(1, 0, 3 * f)

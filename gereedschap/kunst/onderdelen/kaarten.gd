@@ -13,9 +13,12 @@ extends RefCounted
 ##   later   plekken die er pas op staan als er een open weg heen is (al het andere hangt er eerst onder een wolkje)
 ##   onder   {plek: plaatje}: wat er op het blad te zien is als die plek er niet meer is (`"weg": true` in `dicht`)
 ##   stippel ["van-naar", ...]: een weg die pas laat in het verhaal opengaat, als een rij stippen
+##   ruim    true: ook de kruin van een boom blijft van de paden af, niet alleen zijn voet
 ##   nacht   true: ook hetzelfde vel in de nacht, beeld/kaart_afl<nr>_nacht.png. Het spel pakt dat zolang het licht in het dal (`wereld.tijd` zonder plek) nacht of avond is
 ##   licht   {plek: straal}: in de nacht ligt er op het blad een rondje lamplicht om die plek
 ##   blad    plekken met blad in hun plaatje: een boom kleurt mee
+##   plaatje {plek: functie}: een ander plaatje dan dat met de naam van de plek (in dit verhaal staat de theepot in het moeras)
+##   wissel  {plek: [[als, functie], ...]}: het plaatje dat er staat zodra `als` klopt; de eerste die klopt telt. Het spel kijkt ernaar bij het openen van de kaart
 ## Het plaatje van een plek is de functie met dezelfde naam in tas/plekjes.gd; van een "Thuis" die eerst dicht is ook nog <plek>_vol.
 const Kaart := preload("res://onderdelen/kaart.gd")
 const Plekjes := preload("res://tas/plekjes.gd")
@@ -42,6 +45,14 @@ const KAARTEN := {
 			"ruine_toneel-sterrenwacht": [[92, 92]], "sterrenwacht-zonhalte": [[126, 86], [168, 84], [192, 64]], "markt_zaal-wagon": [[52, 336]]},
 		"stippel": ["sterrenwacht-zonhalte"],
 	},
+	"aflevering5": {
+		"jaren": ["lente"], "ruim": true,
+		"plek": {"markt_papier": [27, 60], "putbodem": [10, 57], "busbuik": [37, 75], "kas_oerwoud": [45, 43], "haven_leeg": [80, 59], "wolk": [62, 73], "wagon": [10, 80]},
+		"via": {"busbuik-markt_papier": [[86, 330]], "markt_papier-putbodem": [[50, 296]], "markt_papier-kas_oerwoud": [[94, 262], [108, 232]], "markt_papier-haven_leeg": [[104, 294], [150, 288], [190, 290]],
+			"markt_papier-wolk": [[104, 302], [130, 320]], "kas_oerwoud-moeras": [[156, 196], [174, 162], [168, 116]], "haven_leeg-wolk": [[198, 292], [174, 290], [160, 302], [160, 326]], "markt_papier-wagon": [[62, 330], [44, 364]]},
+		"plaatje": {"moeras": "moeras_pot"},
+		"wissel": {"haven_leeg": [[["of", "kade_klaar", "dag_klaar"], "haven"]], "wolk": [["maan_klaar", "wolk_leeg"], [["of", "wolk_klaar", "dag_klaar"], "wolk_hoog"]]},
+	},
 }
 
 static func bak(uit: String) -> void:
@@ -54,6 +65,7 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 	Kaart.onder = k.get("onder", {})
 	Kaart.los = true
 	Kaart.stippel = k.get("stippel", [])
+	Kaart.ruim = k.get("ruim", false)
 	Kaart.plekken = {}
 	for id: String in w["plekken"] + w["uitstapjes"]: Kaart.plekken[id] = k.get("plek", {}).get(id, Kaart.PLEKKEN.get(id, Kaart.LATER.get(id)))
 	for id: String in Kaart.plekken: if Kaart.plekken[id] == null: push_error("kaarten: waar staat %s op de kaart van %s? Zet hem in `plek`" % [id, verhaal])
@@ -63,10 +75,13 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 	for id: String in Kaart.plekken:
 		plek[id] = Kaart.gegevens(id, plek.size(), vlakken[id])
 		for wat: String in ["later", "blad"]: if id in k.get(wat, []): plek[id][wat] = true
+		if k.get("wissel", {}).has(id): plek[id]["wissel"] = k["wissel"][id].map(func(q: Array) -> Array: return [q[0], "plek/%s_%s" % [id, q[1]]])
 	for i: int in range(k["jaren"].size() - 1, -1, -1):                # het eerste jaargetijde als laatste: daar hoort het json-bestand bij
 		Jaar.zet(k["jaren"][i], "", false)
 		var platen := Kaart.vel()
-		for id: String in Kaart.plekken: platen["plek/" + id] = Kaart.met_schaduw(Plekjes.teken(id))
+		for id: String in Kaart.plekken:
+			platen["plek/" + id] = Kaart.met_schaduw(Plekjes.teken(k.get("plaatje", {}).get(id, id)))
+			for q: Array in k.get("wissel", {}).get(id, []): platen["plek/%s_%s" % [id, q[1]]] = Kaart.met_schaduw(Plekjes.teken(q[1]))
 		if vol: platen["plek/%s_vol" % Kaart.thuis] = Kaart.met_schaduw(Plekjes.teken(Kaart.thuis + "_vol"))
 		var pad := "%s/kaart_afl%s" % [uit, verhaal.trim_prefix("aflevering")]
 		if i == 0: Kaart.bewaar(pad, platen, plek, {"jaren": k["jaren"]})
@@ -75,6 +90,7 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 			for n: String in platen: platen[n] = _nacht(platen[n], n, k.get("licht", {}))
 			Kaart.Teken.bewaar(Kaart.Teken.atlas(platen, 512)[0], pad + "_nacht.png")
 	Kaart.stippel = []
+	Kaart.ruim = false
 
 ## Hetzelfde plaatje in de nacht. Het land wordt nachtblauw, de paden blijven licht en rond elke plek brandt een lampje; de plaatjes zelf blijven bijna zoals ze zijn, zodat een kind ze op een telefoon in de zon ook ziet.
 static func _nacht(pl: Kaart.Art.Plaat, naam: String, licht: Dictionary) -> Kaart.Art.Plaat:

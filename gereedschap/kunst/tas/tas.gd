@@ -38,7 +38,8 @@ const VONDSTEN := {
 	"vos": "de knuffel Vos", "glas": "het glas van de kijker", "steen_later": "de steen met later", "kussen_ster": "het kussen van Tuur",
 	# aflevering 5 (tas/afl5.gd)
 	"steen_bericht": "de steen met bericht", "steen_bericht_thee": "de steen met bericht", "emmer_boem": "de emmer met Boem",
-	"emmer_hik": "de emmer met Hik", "emmer_koor": "de emmer met twee kikkers", "brief_s": "de brief voor S", "draad": "de draad",
+	"emmer_hik": "de emmer met Hik", "emmer_koor": "de emmer met twee kikkers", "brief_s": "de brief voor S", "draad": "de wol",
+	"peper": "een snuf peper", "tulp": "de tulp", "brieven3": "drie brieven", "brieven2": "twee brieven",
 	# aflevering 6 (tas/afl6.gd)
 	"groetstenen": "de drie stenen", "lade": "de la", "postbrief": "de brief van Stoer",
 }

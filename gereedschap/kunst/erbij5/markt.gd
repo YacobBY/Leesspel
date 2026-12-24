@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De markt in aflevering 5: de brievenbus heeft te veel gegeten, in het hoopje naast de put past een brief, en van je sneeuwdier bleef de hoed over, met iets eronder dat groeit.
+## De markt na aflevering 5: van je sneeuwdier bleef de hoed over, met iets eronder dat groeit. Het verhaal zelf speelt op de plek `markt_papier`; de andere modellen hieronder (de dikke bus, het hoopje met
+## een brief, de put met acht brieven, het antwoord) horen bij die plek.
 const M := preload("res://erbij5/_modellen.gd")
 const Twee := preload("res://erbij/_modellen.gd")
 const Markt := preload("res://plekken/markt/modellen.gd")
@@ -19,64 +20,21 @@ static func tabel() -> Dictionary:
 	return M.tabel().merged({"bus5": bus5, "hoopje5": hoopje5, "dierhoed": dierhoed, "uit_buik": uit_buik, "put5": put5, "kopje5": kopje5, "antwoord": antwoord})
 
 static func bouw(e) -> void:
-	e.los("brievenbus", [["bus_dik", "bus5", {"beeld": 0}], ["bus_dik#1", "bus5", {"beeld": 1}], ["bus_dik#2", "bus5", {"beeld": 2}], ["bus_dik#3", "bus5", {"beeld": 3}]])
-	var l: Array = []
-	for w: String in ["koek", "lint", "tekening"]: for k in 4: l.append(["hoopje_%s%s" % [w, "" if k == 0 else "_puf#%d" % (k - 1)], "hoopje5", {"wat": w, "beeld": k}])
-	e.los("hoopje", l)
-	e.los("put", [["put_brieven#0", "put5", {"beeld": 4}], ["put_brieven#1", "put5", {"beeld": 5}], ["put_brieven#2", "put5", {"beeld": 3}]])
 	# --- van je sneeuwdier
 	var q: Vector2 = e.v(252, 271)
 	e.ding("dierhoed", ["muts", "hoog", "pan"].map(func(s): return ["dierhoed_" + s, "dierhoed", {"soort": s}]), q.x, q.y, {"atlas": "dal5", "vul": "dierhoed_{dier.3#}"})
 	q = e.v(236, 280)
 	e.ding("uit_buik", ["zaadje", "zaadje#1", "bel", "bel#1", "koek", "koek#1"].map(func(s): return ["uit_" + s, "uit_buik", {"soort": s.get_slice("#", 0), "beeld": 1 if "#" in s else 0}]), q.x, q.y, {"atlas": "dal5", "vul": "uit_{buik#}", "d": 2, "schaduw": ["plat", {"r": 4}], "vlak": [219, 252, 34, 34]})
-	# --- klein spul
-	e.los_op(54, 60, 15, [["kopje_leeg", "kopje5"]], {})
-	e.ding("antwoord", [["antwoord", "antwoord"]], 88, 140, {"d": 8, "schaduw": false, "vlak": [36, 288, 34, 34], "als": ["dal", "bril", "bil"]})
-	q = e.v(130, 260)
-	e.van("kikkers", "bloempot", ["bloempot#0"], q.x, q.y, {"y": 0, "vlak": [113, 226, 34, 38], "als": ["en", "maan_klaar", ["niet", "pot_gepakt"]]})
-	e.van("kikkers", "boem", ["boem/kop#0"], 59.6, 65.6, {"y": 15, "d": 0, "vlak": [118, 180, 40, 34], "als": ["en", ["lot", "water", "markt"], ["niet", "boem_mee"]]})
-	# --- post, wol en regen
-	q = e.v(122, 344)
-	e.ding("brievenhoop", M.hoop(), q.x, q.y, {"schaduw": false, "als": ["niet", "dag_klaar"]})
-	e.los_op(q.x, q.y, 0, [["brievenpap", "brievenpap"]])
-	var img: Image = e.vel()
-	M.wol(img, [[207, 142], [196, 166], [188, 196], [194, 226], [190, 250], [208, 284], [236, 288], [272, 272]], 2.2, 3)
-	e.teken("woldraad", [["woldraad_markt", img]], {"als": "flap_rent"})
-	M.plas(e, 158, 330)
 
 static func gegevens() -> Dictionary:
-	return {
-		"niet_samen": ["bloempot", "boem", "plas"], "blok": [[102, 51, 108, 57]], "staan": {"hoed": [99, 66, 3]}, "eigen_zit": ["hoed"],
-		"toestanden": {
-			"brievenbus": [{"als": ["niet", "bus_leeg"], "beeld": "bus_dik"}],
-			"hoopje": [{"als": ["en", "brief_bezorgd", ["niet", "dag_klaar"]], "beeld": "hoopje_{hoopje#}"}],
-			"bloempot": [{"als": ["grapje", "markt/bloempot"], "beeld": "pot_leeg"}, {"beeld": "bloempot#0"}],
-			"brievenhoop": [{"als": "rijm_goed", "beeld": "brievenpap"}, {"beeld": "brievenhoop"}]},
-		"grapjes": [
-			M.hoopgrap(), M.plasgrap(),
-			# te veel gegeten: hij blaast zich op en houdt het nog net binnen (de brief spuugt hij in het verhaal uit: bus_dik#1 #2 #3)
-			{"id": "brievenbus", "ding": "brievenbus", "als": ["niet", "bus_leeg"], "geluid": "bus_boert", "zin": "Burp. Pardon.",
-				"doet": [{"schud": 2}, {"beeld": "bus_dik#1", "ms": 500}, {"beeld": "bus_dik#2", "ms": 260}, {"beeld": "bus_dik#3", "ms": 900}, {"beeld": "brievenbus#0", "ms": 100}]},
-			{"id": "put", "ding": "put", "als": ["niet", ["en", ["lot", "water", "markt"], ["niet", "boem_mee"]]], "geluid": "plons", "zin": "Post! Acht brieven. Ik lees met elke arm.",
-				"doet": [{"beeld": "put#1", "ms": 260}, {"beeld": "put#2", "ms": 300}, {"beeld": "put_brieven#2", "ms": 420}, {"beeld": "put_brieven#0", "ms": 420}, {"geluid": "papier"}, {"beeld": "put_brieven#1", "ms": 420}, {"beeld": "put_brieven#0", "ms": 420}, {"beeld": "put_brieven#1", "ms": 900}, {"beeld": "put_brieven#2", "ms": 300}, {"beeld": "put#1", "ms": 260}, {"beeld": "put#0", "ms": 100}]},
-			{"id": "bus_lucht", "ding": "brievenbus", "als": "bus_leeg", "geluid": "bus_boert", "zin": "Burp. Pardon. Dat lucht op.", "doet": [{"beeld": "brievenbus#1", "ms": 300}, {"beeld": "brievenbus#5", "ms": 700}, {"beeld": "bus_dik#3", "ms": 1100}, {"beeld": "brievenbus#0", "ms": 100}]},
-			{"id": "bus_ijzer", "ding": "brievenbus", "geluid": "klik", "zin": "Ik eet geen ijzer.", "doet": [{"beeld": "brievenbus#1", "ms": 500}, {"schud": 2}, {"beeld": "brievenbus#1", "ms": 900}, {"beeld": "brievenbus#0", "ms": 100}]},
-			_uit("zaadje", "Ik was een zaadje. In een buik van sneeuw.", "tinkel"), _uit("bel", "Ting! Wij leren luiden. Het gaat al.", "bel"), _uit("koek", "Er lag koek. Toen zijn we gebleven.", "tjilp"),
-			{"id": "bloempot", "ding": "bloempot", "geluid": "ritsel", "zin": "Ik ben een plant.", "doet": [{"beeld": "bloempot#1", "ms": 900}, {"beeld": "bloempot#0", "ms": 1200}, {"beeld": "bloempot#2", "ms": 500}, {"beeld": "bloempot#3", "ms": 200}]}]}
+	return {"blok_ook": ["dierhoed"], "grapjes": [
+		_uit("zaadje", "Ik was een zaadje. In een buik van sneeuw.", "tinkel"), _uit("bel", "Ting! Wij leren luiden. Het gaat al.", "bel"), _uit("koek", "Er lag koek. Toen zijn we gebleven.", "tjilp")]}
 
 static func _uit(soort: String, zin: String, geluid: String) -> Dictionary:
 	var a := "uit_%s" % soort
 	return {"id": a, "ding": "uit_buik", "als": ["dal", "buik", soort], "geluid": geluid, "zin": zin, "doet": [{"schud": 1}, {"beeld": a + "#1", "ms": 260}, {"beeld": a, "ms": 220}, {"beeld": a + "#1", "ms": 260}, {"beeld": a, "ms": 220}, {"beeld": a + "#1", "ms": 700}, {"beeld": a, "ms": 100}]}
 
-const STANDEN := [
-	{"naam": "droog, er dwarrelt post", "met": ["brievenhoop", "antwoord", "dierhoed", "uit_buik", "kopje"], "beeld": {"brievenbus": "bus_dik", "vlag": "vlag_wappert"},
-		"dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]},
-	{"naam": "Boem in de put, brief in het gat", "kleur": "roze", "met": ["brievenhoop", "dierhoed", "uit_buik", "boem", "woldraad"], "beeld": {"hoopje": "hoopje_koek", "dierhoed": "dierhoed_hoog", "uit_buik": "uit_bel", "vlag": "vlag_wappert"},
-		"dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]},
-	{"naam": "avond, regen", "avond": true, "nat": true, "met": ["brievenhoop", "plas", "dierhoed", "uit_buik"], "beeld": {"hoopje": "hoopje_lint", "dierhoed": "dierhoed_pan", "uit_buik": "uit_koek", "brievenhoop": "brievenpap", "vlag": "vlag_wappert"},
-		"dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "blijA"], ["hond@postbode", "hoed", "juichA"]]},
-	{"naam": "de ochtend erna", "met": ["plas", "dierhoed", "uit_buik", "bloempot"], "beeld": {"vlag": "vlag_wappert"},
-		"dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"], ["hond@postbode", "hoed"]]}]
+const STANDEN := [{"naam": "na het slot", "met": ["dierhoed", "uit_buik"], "beeld": {"vlag": "vlag_wappert"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast"]]}]
 
 # ------------------------------------------------------------------ modellen
 

@@ -66,6 +66,7 @@ func begin(g: Dictionary) -> void:
 		return
 	_plekken = d["plekken"]
 	if afl != null: for id: String in _plekken.keys(): if afl.verdwenen(id): _plekken.erase(id)
+	if afl != null: for id: String in _plekken: for w: Array in _plekken[id].get("wissel", []): if not _plekken[id].has("nu") and afl.klopt(w[0]): _plekken[id]["nu"] = w[1]
 	var maat := Vector2(d["maat"][0], d["maat"][1]) * PX
 	var er_zijn := Platen.plekken()
 	var bekend: Array = afl.gegevens["wereld"].get("bekend", []) if afl != null else []      # daar was je in een eerder verhaal al
@@ -337,8 +338,8 @@ func _plak(naam: String, px: Vector2, kleur := Color.WHITE) -> void:
 	var q := Platen.plaat(_vel_naam, naam)
 	if q != null: _vel.draw_texture_rect_region(_beeld, Rect2((px + q.schuif) * PX, q.maat() * PX), q.tex.region, kleur)
 
-## Het plaatje van een plek zoals het er nu uitziet: thuis kan vol liggen met sneeuw.
-func _plaat(id: String) -> String: return "plek/" + id + ("_vol" if id == _thuis and _thuis_vol else "")
+## Het plaatje van een plek zoals het er nu uitziet: thuis kan vol liggen met sneeuw, en een haven kan leeglopen (`wissel` in kaarten.gd).
+func _plaat(id: String) -> String: return str(_plekken[id].get("nu", "plek/" + id + ("_vol" if id == _thuis and _thuis_vol else "")))
 
 func _teken() -> void:
 	var dal := Platen.plaat(_vel_naam, "dal")
@@ -371,7 +372,7 @@ func _teken() -> void:
 			_plak(_plaat(id), p + Vector2(roundf(sin(float(_schud.get(id, 0.0)) * 32.0) * 4.0), 0))
 			if id == _ingedrukt or id == _op_weg: _plak("gloed", p)
 			continue
-		if _los or _plekken[id].get("later", false) and id in _open and not (id in _nieuw and na < 0.2): _plak("plek/" + id, p)
+		if _los or _plekken[id].get("later", false) and id in _open and not (id in _nieuw and na < 0.2): _plak(_plaat(id), p)
 		if id in _nieuw and na < WAAI_S + 0.2:
 			var k := int((na - 0.2) / WAAI_S * 3.0)
 			_plak(_plekken[id]["wolk"] if na < 0.2 else "wolk/weg#%d" % clampi(k, 0, 2), p)

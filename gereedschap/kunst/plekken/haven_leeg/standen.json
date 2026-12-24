@@ -1,0 +1,165 @@
+{
+ "uitleg": "Voor het script van aflevering 5. Zonder toestand is de plaat stand A (leeg). haven_vol = kade_klaar of dag_klaar. Alles wat wisselt is een los ding, dus het kan ook midden in een scene.",
+ "toestand": [
+  "toestand haven_leeg/boot boot | als haven_vol",
+  "toestand haven_leeg/was was_vol | lus; als haven_vol",
+  "toestand haven_leeg/botbord bootbord_vol | als haven_vol en dal boot boot",
+  "toestand haven_leeg/botbord botbord_vol | als haven_vol",
+  "toestand haven_leeg/botbord bootbord | als dal boot boot",
+  "toestand haven_leeg/zee zee#3 | als haven_vol",
+  "toestand haven_leeg/golven golven | lus; als haven_vol",
+  "toestand haven_leeg/eiland eiland | lus; als haven_vol",
+  "toestand haven_leeg/vuurlicht vuurlicht | lus; als klik_klaar en niet dag_klaar",
+  "toestand haven_leeg/hoopjes \"\" | als haven_vol",
+  "toestand haven_leeg/flessen \"\" | als haven_vol",
+  "toestand haven_leeg/fles_1 \"\" | als haven_vol",
+  "toestand haven_leeg/fles_3 \"\" | als haven_vol",
+  "toestand haven_leeg/stop \"\" | als haven_vol",
+  "toestand haven_leeg/stopketting \"\" | als haven_vol",
+  "toestand haven_leeg/zeester \"\" | als haven_vol",
+  "toestand haven_leeg/eilandbrief \"\" | als haven_vol",
+  "toestand haven_leeg/poelglans \"\" | als haven_vol",
+  "toestand haven_leeg/brief_0 \"\" | als rijm_goed",
+  "toestand haven_leeg/brief_1 \"\" | als rijm_goed",
+  "toestand haven_leeg/brief_2 \"\" | als rijm_goed"
+ ],
+ "vloed": "In het slotbeeld, voor kade_klaar: toon haven_leeg/zee: beeld zee#0 420, beeld zee#1 420, beeld zee#2 420, beeld zee#3. Bij zee#1 de dingen achterin weg (eilandbrief), bij zee#2 de rest, en boot, was en botbord naar hun beeld voor B; dan kade_klaar.",
+ "grapjes_B": {
+  "boot": [
+   {
+    "beeld": "bootogen_vol#1",
+    "ms": 260
+   },
+   {
+    "beeld": "bootogen_vol#3",
+    "ms": 700
+   },
+   {
+    "beeld": "bootogen_vol#1",
+    "ms": 130
+   },
+   {
+    "beeld": "bootogen_vol#4",
+    "ms": 900
+   },
+   {
+    "beeld": "bootogen_vol#0",
+    "ms": 60
+   }
+  ],
+  "was": [
+   {
+    "beeld": "was_vol_dans#0",
+    "ms": 220
+   },
+   {
+    "beeld": "was_vol_dans#1",
+    "ms": 220
+   },
+   {
+    "beeld": "was_vol_dans#0",
+    "ms": 220
+   },
+   {
+    "beeld": "was_vol#0",
+    "ms": 100
+   }
+  ],
+  "poel": "zelfde beeldjes; zin: Nu is alles poel. Dus alles is van mij."
+ },
+ "erbij_grapjes": [
+  {
+   "id": "botbord",
+   "ding": "botbord",
+   "geluid": "tinkel",
+   "doet": [
+    {
+     "schud": 1
+    },
+    {
+     "beeld": "botbord#1",
+     "ms": 260
+    },
+    {
+     "beeld": "botbord#2",
+     "ms": 260
+    },
+    {
+     "beeld": "botbord",
+     "ms": 100
+    }
+   ]
+  },
+  {
+   "id": "wolpak",
+   "ding": "wolpak",
+   "geluid": "piep",
+   "zin": "Hier! Hier ben ik! In de wol!",
+   "doet": [
+    {
+     "schud": 2
+    },
+    {
+     "hop": 2
+    },
+    {
+     "schud": 2
+    }
+   ]
+  },
+  {
+   "id": "flessen",
+   "ding": "flessen",
+   "geluid": "tinkel",
+   "doet": [
+    {
+     "schud": 2
+    }
+   ]
+  },
+  {
+   "id": "eilandbrief",
+   "ding": "eilandbrief",
+   "geluid": "papier",
+   "doet": [
+    {
+     "beeld": "eilandbrief#1",
+     "ms": 200
+    },
+    {
+     "beeld": "eilandbrief#0",
+     "ms": 200
+    },
+    {
+     "beeld": "eilandbrief#1",
+     "ms": 300
+    },
+    {
+     "beeld": "eilandbrief#0",
+     "ms": 100
+    }
+   ]
+  }
+ ],
+ "erbij_dingen": [
+  {
+   "id": "hik",
+   "als": "hik_poel en niet hik_mee",
+   "atlas": "kikkers",
+   "x": 104.75,
+   "z": 46.25,
+   "y": 0,
+   "d": 8,
+   "beeld": [
+    "hik/kop#0"
+   ],
+   "vlak": [
+    232,
+    226,
+    38,
+    34
+   ]
+  }
+ ],
+ "flap": "wolpak (bol), wolpak#1 (neus en poten vrij), wolpak#2 (bijna los) liggen over Flap op staplek gast2, met de lussen om het anker. flaprol#0, #1, #2 = Flap als bol wol die rolt (kop boven, op zijn zij, op zijn kop): een los beeldje op hetzelfde voetpunt als het dier; zet het dier zolang uit."
+}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Alle controles voor een uitgave, naast elkaar, met een regel per controle; binnen tien minuten klaar.
+# Alle controles voor een uitgave, naast elkaar (hoogstens UITGAVE_TEGELIJK, gewoonlijk de helft van de kernen), met een regel per controle; binnen tien minuten klaar.
 #   gereedschap/spel/export.sh tmp/x/web && gereedschap/spel/uitgave.sh tmp/x/web [controle ...]        laatste regel: UITGAVE GOED of UITGAVE FOUT
 # Controles (zonder namen: allemaal): proeven, speler (elk verhaal dat af is: een run met voorlezen, en een waarin de microfoon eerst niet mag: dan wacht het), overstap (van wat nu online staat naar deze), bewaren, geluid,
 # versie, bezoek. Het echte werk doen de scripts zelf; hun uitvoer staat in tmp/spel/uitgave/<controle>.log. Wat niet lukt wordt aan het eind een keer alleen overgedaan: op een
@@ -33,7 +33,8 @@ een() {
 fout() { for n in "${NAMEN[@]}"; do [ "$(cat "$WERK/$n.code" 2>/dev/null)" = 0 ] || echo "$n"; done; }
 NAMEN=(); for n in $(printf '%s\n' "${!DOE[@]}" | sort); do [ $# = 0 ] && NAMEN+=("$n"); for w in "$@"; do case "$n" in "$w"|"$w"-*) NAMEN+=("$n");; esac; done; done
 [ ${#NAMEN[@]} -gt 0 ] || { echo "welke controle is dat? $*" >&2; exit 2; }
-for n in "${NAMEN[@]}"; do een "$n" & done; wait
+TEGELIJK=${UITGAVE_TEGELIJK:-$(($(nproc) / 2))}; [ "$TEGELIJK" -ge 4 ] || TEGELIJK=4      # met zes verhalen zijn het er achttien: allemaal tegelijk verdringen ze elkaar
+for n in "${NAMEN[@]}"; do while [ "$(jobs -rp | wc -l)" -ge "$TEGELIJK" ]; do wait -n; done; een "$n" & done; wait
 for n in $(fout); do [ $((SECONDS - T0)) -gt $((GRENS - 60)) ] || { cp "$WERK/$n.log" "$WERK/$n-eerst.log"; een "$n" '   (tweede keer, alleen)'; }; done
 MIS=$(fout)
 echo "in $((SECONDS - T0)) s"; [ -z "$MIS" ] && echo "UITGAVE GOED" || { echo "UITGAVE FOUT:" $MIS "(zie $WERK)"; exit 1; }

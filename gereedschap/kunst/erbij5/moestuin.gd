@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De moestuin in aflevering 5: Knol schreef een bord bij de pan, en er is een letter weg. De sla leest de post mee.
+## De moestuin na aflevering 5: het bord van Knol, waar een letter weg is. Het verhaal zelf speelt op de plek `kas_oerwoud`; de andere modellen hieronder (vuur, sop, sla die leest) horen bij die plek.
 const M := preload("res://erbij5/_modellen.gd")
 const Tuin := preload("res://plekken/moestuin/modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
@@ -21,33 +21,10 @@ static func tabel() -> Dictionary:
 static func bouw(e) -> void:
 	var q: Vector2 = e.v(112, 254)
 	e.ding("soepbord", [["soepbord", "soepbord", {}], ["soepbord_hoed", "soepbord", {"hoed": true}], ["soepbord#1", "soepbord", {"glans": 1}], ["soepbord#2", "soepbord", {"glans": 2}]], q.x, q.y, {"atlas": "dal5", "schaduw": ["bordvorm"]})
-	e.ding("kookvuur", [["kookvuur#0", "kookvuur", {"beeld": 0}], ["kookvuur#1", "kookvuur", {"beeld": 1}], ["kookvuur#2", "kookvuur", {"beeld": 2}]], VUUR[0], VUUR[1], {"lus": 3, "ms": 240, "gloed": true, "schaduw": ["vuurvorm"], "als": ["niet", ["dal", "dader", "knol"]]})
-	e.ding("sop", [["sop#0", "sop", {"beeld": 0}], ["sop#1", "sop", {"beeld": 1}], ["sop#2", "sop", {"beeld": 2}]], VUUR[0], VUUR[1], {"lus": 3, "ms": 320, "d": 2, "schaduw": false, "als": ["en", "sop_gelezen", ["niet", "dag_klaar"]]})
-	e.los("sla", [["sla_leest", "sla5", {}], ["sla_leest#1", "sla5", {"beeld": 1}], ["sla_leest#2", "sla5", {"beeld": 2}], ["sla_schuilt", "sla5", {"dak": true}], ["sla_schuilt#1", "sla5", {"dak": true, "beeld": 1}]])
-	e.van("kikkers", "boem", ["boem/kop#0"], 72.4, 62.4, {"y": 18, "d": 2, "vlak": [135, 168, 40, 34], "als": ["en", ["lot", "water", "moestuin"], ["niet", "boem_mee"]]})
-	q = e.v(226, 283)
-	e.ding("brievenhoop", M.hoop(), q.x, q.y, {"schaduw": false, "als": ["niet", "dag_klaar"]})
-	e.los_op(q.x, q.y, 0, [["brievenpap", "brievenpap"]])
-	M.plas(e, 172, 279)
 
-static func gegevens() -> Dictionary:
-	return {
-		"blok_ook": ["soepbord", "kookvuur"], "staan": {"gast2": [120, 124, 3]}, "niet_samen": ["plas", "sop", "boem", "muurtje"], "verstop_weg": ["bij_muur"],
-		"toestanden": {
-			"soepbord": [{"als": ["niet", "hoed_gekregen"], "beeld": "soepbord_hoed"}, {"beeld": "soepbord"}],
-			"sla": [{"als": ["niet", "rijm_goed"], "beeld": "sla_leest"}, {"als": ["niet", "dag_klaar"], "beeld": "sla_schuilt"}],
-			"brievenhoop": [{"als": "rijm_goed", "beeld": "brievenpap"}, {"beeld": "brievenhoop"}]},
-		"grapjes": [
-			M.hoopgrap(), M.plasgrap(),
-			# drie kroppen met een brief: ze slaan samen een blad om
-			{"id": "sla", "ding": "sla", "als": ["niet", "rijm_goed"], "geluid": "papier", "zin": "Sst! Wij lezen. Het wordt net spannend.",
-				"doet": [{"beeld": "sla_leest#1", "ms": 500}, {"geluid": "papier"}, {"beeld": "sla_leest#2", "ms": 700}, {"beeld": "sla_leest#1", "ms": 400}, {"beeld": "sla_leest", "ms": 100}]}]}
+static func gegevens() -> Dictionary: return {"blok_ook": ["soepbord"]}
 
-const STANDEN := [
-	{"naam": "Knol telt brieven", "met": ["kookvuur", "brievenhoop"], "beeld": {"sla": "sla_leest", "soepbord": "soepbord_hoed"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["konijn@knol", "gast"]]},
-	{"naam": "sop, en Krul komt", "met": ["muurtje", "sop", "brievenhoop", "boem"], "beeld": {"sla": "sla_leest"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["konijn@knol", "gast"], ["leeuw", "gast2"]]},
-	{"naam": "avond, dans in de regen", "avond": true, "nat": true, "met": ["kookvuur", "sop", "brievenhoop", "plas"], "beeld": {"sla": "sla_schuilt", "brievenhoop": "brievenpap"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["konijn@knol", "gast", "juichA"], ["beer", "gast2", "blijA"]]},
-	{"naam": "winter (later)", "jaar": "winter", "weg": ["brievenhoop"], "met": [], "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["konijn@knol", "gast"]]}]
+const STANDEN := [{"naam": "na het slot", "met": ["soepbord"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["konijn@knol", "gast"]]}]
 
 # ------------------------------------------------------------------ modellen
 

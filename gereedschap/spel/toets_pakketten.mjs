@@ -61,7 +61,7 @@ function gezegd(afl) {
   for (const [g, q] of Object.entries(gesprekken)) loop(q, eerst.has(g) ? 'begin' : waar(g));
   for (const [d, q] of Object.entries(dingen)) loop(q, d.includes('/') ? d.split('/')[0] : 'onderweg');
   for (const q of Object.values(spelen)) loop(q, [q.in?.plek, q.in?.achter].find((p) => is(`plekken/${p}/plek.json`)) || 'onderweg');
-  loop(vast, 'begin'); loop(rest, 'onderweg');
+  loop(vast, 'begin'); loop(rest, 'onderweg'); loop(wereld, 'onderweg');      // in `wereld` staat wat er bij een dichte weg gezegd wordt
   const nu = (x) => !(x.van > afl.nummer) && !(x.tot < afl.nummer);
   for (const p of new Set([start, ...wereld.plekken, ...(wereld.uitstapjes || []), ...(wereld.bekend || [])])) {
     const plek = is(`plekken/${p}/plek.json`) ? lees(`plekken/${p}/plek.json`) : {}, g = [...(plek.grapjes || []), ...[dal.erbij, wereld.erbij].flatMap((e) => (e?.[p]?.grapjes || []).filter(nu))];
@@ -73,14 +73,19 @@ function gezegd(afl) {
   return uit;
 }
 for (const id of new Set(alles.map((f) => f.match(STEM)?.[1]).filter(Boolean))) {
-  const zinnen = gezegd(lees(`verhaal/${id}/aflevering.json`)), kaart = fileURLToPath(new URL(`../stemmen/gemaakt/${id}.json`, import.meta.url)), gemaakt = fs.existsSync(kaart) ? JSON.parse(fs.readFileSync(kaart, 'utf8')) : {}, niet = [];
+  const afl = lees(`verhaal/${id}/aflevering.json`), overal = JSON.stringify(afl), zinnen = gezegd(afl), kaart = fileURLToPath(new URL(`../stemmen/gemaakt/${id}.json`, import.meta.url)), gemaakt = fs.existsSync(kaart) ? JSON.parse(fs.readFileSync(kaart, 'utf8')) : {}, niet = [];
   for (const f of alles) {
     const m = f.match(STEM); if (m?.[1] !== id) continue;
     const z = zinnen.get(m[2].split('.')[0]), t = z?.tekst.size === 1 ? [...z.tekst][0] : null;
     const past = t !== null && t.includes('{') === m[2].includes('.') && new RegExp('^' + t.split(/\{[^}]*\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+') + '$').test(gemaakt[m[2]]?.tekst ?? '');
     if (past) (inhoud[`stem-${id}-${z.plek.size === 1 ? [...z.plek][0] : z.plek.has('begin') ? 'begin' : 'onderweg'}`] ||= []).push(f); else niet.push(m[2]);
+    if (!z && gemaakt[m[2]] && overal.includes(JSON.stringify(m[2])) && overal.includes(JSON.stringify(gemaakt[m[2]].tekst))) fout(`${id}: ${m[2]} staat in het verhaal en is ingesproken, maar gezegd() vindt hem niet: dan klinkt hij nooit`);
   }
   if (niet.length) console.error(`LET OP  ${id}: ${niet.length} opnames gaan niet mee (de zin is er niet meer, zegt iets anders, of zegt niet altijd hetzelfde): ${niet.slice(0, 8).join(' ')}${niet.length > 8 ? ' ...' : ''}`);
+}
+for (const id of fs.readdirSync(path.join(SPEL, 'verhaal')).filter((v) => v !== 'aflevering1' && is(`verhaal/${v}/stemmen/woord`))) {      // de woorden van aflevering 1 zijn er altijd: die haalt gereedschap/stemmen/pak.py bij een later verhaal weg
+  const dubbel = fs.readdirSync(path.join(SPEL, `verhaal/${id}/stemmen/woord`)).filter((f) => f.endsWith('.ogg') && is(`verhaal/aflevering1/stemmen/woord/${f}`));
+  if (dubbel.length) letOp.push(`${id}: ${dubbel.length} losse woorden zitten ook al in aflevering 1 (${(dubbel.reduce((a, f) => a + fs.statSync(path.join(SPEL, `verhaal/${id}/stemmen/woord/${f}`)).size, 0) / 1e6).toFixed(2)} MB te veel); pak.py ruimt ze op`);
 }
 const HALLO = 'verhaal/aflevering1/stemmen/a1_begin_a_2.ogg'; if (is(HALLO)) inhoud['stem-hallo'] = [HALLO];
 

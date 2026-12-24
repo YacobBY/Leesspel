@@ -27,7 +27,7 @@ const lees = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } cat
 // Velden: w woord, n getal, b ja of nee, t tekst (`naam: ...`), l lijstje, V voorwaarde, Z dierzinnen, G gevolgen; `w@gesprek` = een naam die moet bestaan.
 // bak = sleutel in de json; map = {id: ...}, anders een lijst; pos = wat er op de kopregel achter elkaar staat; z en g = waar losse dierzinnen en gevolgen heen gaan.
 const KOP = {
-  figuur: { bak: 'figuren', map: 1, tekst: 'naam', v: { dier: 'w', vacht: 'w', pak: 'w', acc: 'w', plaat: 'w', portret: 'w', stem: 'w', toon: 'n', volgt: 'b', gesprek: 'w@gesprek', aard: 't' } },
+  figuur: { bak: 'figuren', map: 1, tekst: 'naam', v: { dier: 'w', vacht: 'w', pak: 'w', acc: 'w', plaat: 'w', portret: 'w', stem: 'w', toon: 'n', volgt: 'b', ver: 'l', gesprek: 'w@gesprek', aard: 't' } },
   speler: { bak: 'spelers', pos: ['id'], tekst: 'naam', v: { dier: 'w', vacht: 'w', pak: 'w', acc: 'w', plaat: 'w' } },
   loting: { bak: 'lotingen', pos: ['id'], tekst: 'uit', lijst: 1, v: { als: 'V' } },
   voorwerp: { bak: 'voorwerpen', map: 1, tekst: 'naam', z: 'kijk', g: 'doe', v: { plaat: 'w', pak: 'Z', rammelt: 'V', zolang: 'V' } },
@@ -65,7 +65,8 @@ const GEVOLG = {
   loop: ['wie', 'wj', 'w?'], opdracht: ['ieder', 'w'], draag: ['wie', 'dracht', 'vlag?'], weer: ['w', 'n?'], licht: ['w'], muziek: ['w'], wijsje: ['w'], foto: ['n', 'w?'], rust: [],
 };
 const BLOKKEN = ['zeg', 'kijk', 'als', 'anders'];                       // gevolgen met regels eronder
-const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], zit: ['zit'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], dwarrel: ['dwarrel'], mee: ['mee'], lampje: ['lampje'], dichtbij: ['dichtbij', 'wacht'] };
+const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], zit: ['zit'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], dwarrel: ['dwarrel'], mee: ['mee'], lampje: ['lampje'], dichtbij: ['dichtbij', 'wacht'],
+  vloei: ['vloei', 'ms'], onthul: ['onthul', 'ms'], val: ['val', 'ms'], emmer: ['emmer'], krijgt: ['krijgt', 'ms'], slikt: ['slikt', 'ms'], stijgt: ['stijgt'], noot: ['noot', 'ms'] };
 // Voorwaarden met een woord ervoor.
 const WOORD = { heeft: ['voorwerp'], lot: ['lot', 'lotwaarde'], was: ['plek'], dal: ['dal', 'waarde?'], klaar: ['w'], draagt: ['w', 'stuk'], kleed: ['stuk'], grapjes: ['n'], grapje: ['w'], lintjes: ['n'], hier: ['plek'] };
 
@@ -171,7 +172,11 @@ function leesStap(t) {
   const [k, ...r] = knip(t, ' '), v = STAP[k] || mis(`stap "${k}" ken ik niet${lijkt(k, Object.keys(STAP))}; wel: ${Object.keys(STAP).join(', ')}`);
   if (['weg', 'terug', 'mee', 'dwarrel'].includes(k)) return r.length ? mis(`achter "${k}" hoort niets`) : { [k]: true };
   if (k === 'zit') return r.length === 1 ? { zit: woordUit(r[0]) } : r.length === 5 ? { zit: woordUit(r[0]), x: getal(r[1]), y: getal(r[2]), houding: woordUit(r[3]), kijkt: getal(r[4]) } : mis('achter "zit" hoort: speler of maatje, x, y, houding, kant (0 tot 3); of alleen de naam: hij stapt eraf');
-  const uit = { [k]: k === 'schuif' ? [getal(r.shift() ?? ''), getal(r.shift() ?? '')] : ['beeld', 'geluid', 'deeltjes', 'zonder', 'met'].includes(k) ? woordUit(r.shift() ?? mis(`achter "${k}" mist een naam`)) : getal(r.shift() ?? '') };
+  if (k === 'stijgt') return r.length === 3 || r.length === 4 ? { stijgt: woordUit(r[0]), hoog: getal(r[1]), ms: getal(r[2]), ...(r[3] ? { wie: woordUit(r[3]) } : {}) } : mis('achter "stijgt" hoort: het beeld dat boven hangt, hoeveel kunstpixels hoger, ms, en wie erop ligt (mag weg)');
+  if (k === 'onthul' && !['links', 'rechts'].includes(r[0])) mis('achter "onthul" hoort links of rechts: daar begint het');
+  if (k === 'noot' && !['l', 'm', 'h', 'plop'].includes(r[0])) mis('achter "noot" hoort l, m, h of plop');
+  if (k === 'emmer' && !/^(in|uit)(\+(boem|hik))?$/.test(r[0] || '')) mis('achter "emmer" hoort in of uit, en wie er ook in zit: in+hik');
+  const uit = { [k]: k === 'schuif' ? [getal(r.shift() ?? ''), getal(r.shift() ?? '')] : ['beeld', 'geluid', 'deeltjes', 'zonder', 'met', 'vloei', 'onthul', 'emmer', 'krijgt', 'slikt', 'noot'].includes(k) ? woordUit(r.shift() ?? mis(`achter "${k}" mist een naam`)) : getal(r.shift() ?? '') };
   if (r.length && v[1]) uit[v[1]] = getal(r.shift());
   return r.length ? mis(`te veel achter stap "${k}"`) : uit;
 }

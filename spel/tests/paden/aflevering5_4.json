@@ -1,17 +1,16 @@
 {
  "aflevering": "aflevering5",
  "lot": {
-  "water": "markt",
-  "water_hik": "strand",
+  "water": "put",
+  "water_hik": "over",
   "muts": "draad",
   "brieven": "flap",
   "gast": "olifant"
  },
  "zetten": [
   {
-   "zet": "tik markt/brievenbus",
+   "zet": "tik busbuik/brief_s",
    "vlaggen": [
-    "begin_klaar",
     "bus_leeg"
    ],
    "tas": [
@@ -22,9 +21,8 @@
    "gesprek": ""
   },
   {
-   "zet": "tik markt/hoopje",
+   "zet": "tik markt_papier/hoopje",
    "vlaggen": [
-    "begin_klaar",
     "bus_leeg"
    ],
    "tas": [
@@ -37,7 +35,6 @@
   {
    "zet": "kies gat.leg.koek",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg"
    ],
@@ -50,7 +47,6 @@
   {
    "zet": "kies gat.roep_koek.hallo",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg"
    ],
@@ -61,9 +57,8 @@
    "gesprek": "gat.nog_koek"
   },
   {
-   "zet": "kies gat.nog_koek.koek",
+   "zet": "kies gat.nog_koek.feest",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "eind_gehoord"
@@ -77,7 +72,6 @@
   {
    "zet": "tik moeras/draadje",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -91,9 +85,8 @@
    "gesprek": ""
   },
   {
-   "zet": "geef draad aan flap@post",
+   "zet": "geef draad aan flap@markt_papier",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -107,9 +100,8 @@
    "gesprek": ""
   },
   {
-   "zet": "tik openplek/wolpak",
+   "zet": "tik haven_leeg/wolpak",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -125,7 +117,6 @@
   {
    "zet": "kies knoop.eerst.om",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -141,7 +132,6 @@
   {
    "zet": "kies knoop.half.rol",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -157,7 +147,6 @@
   {
    "zet": "kies knoop.vrij.ren",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -174,9 +163,8 @@
    "gesprek": ""
   },
   {
-   "zet": "praat dons@markt",
+   "zet": "praat dons@markt_papier",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -195,7 +183,6 @@
   {
    "zet": "kies dons.hub.emmer",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -216,7 +203,6 @@
   {
    "zet": "weg dons",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -235,9 +221,8 @@
    "gesprek": ""
   },
   {
-   "zet": "tik markt/put",
+   "zet": "tik putbodem/boem",
    "vlaggen": [
-    "begin_klaar",
     "brief_bezorgd",
     "bus_leeg",
     "draad_gepakt",
@@ -258,7 +243,6 @@
   {
    "zet": "kies boem.hub.regel",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "brief_bezorgd",
@@ -279,9 +263,8 @@
    "gesprek": ""
   },
   {
-   "zet": "tik strand/hik",
+   "zet": "tik kas_oerwoud/hik",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "brief_bezorgd",
@@ -304,7 +287,6 @@
   {
    "zet": "kies hik.hub.regel",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "brief_bezorgd",
@@ -329,7 +311,32 @@
   {
    "zet": "tik moeras/bladen",
    "vlaggen": [
-    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "muts_af"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_later"
+   ],
+   "gesprek": "koor.twee"
+  },
+  {
+   "zet": "kies koor.twee.omlaag",
+   "vlaggen": [
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -358,7 +365,6 @@
   {
    "zet": "kies koor.lied.ja",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -388,7 +394,6 @@
   {
    "zet": "tik moeras/piep_zit",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -419,7 +424,38 @@
   {
    "zet": "gebruik steen_later op moeras/potbuik",
    "vlaggen": [
-    "begin_klaar",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "brief_bezorgd",
+    "bus_leeg",
+    "draad_gepakt",
+    "eind_gehoord",
+    "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "muts_af",
+    "piep_geland",
+    "proef_klaar",
+    "rijm_goed",
+    "steen_erin",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_bericht"
+   ],
+   "gesprek": "regen.blad"
+  },
+  {
+   "zet": "kies regen.blad.past",
+   "vlaggen": [
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -453,7 +489,6 @@
   {
    "zet": "weg feest",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -485,9 +520,8 @@
    "gesprek": ""
   },
   {
-   "zet": "praat flap@markt",
+   "zet": "praat flap@markt_papier",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -515,14 +549,14 @@
    ],
    "tas": [
     "emmer",
-    "sleuteltje"
+    "sleuteltje",
+    "steen_bericht"
    ],
    "gesprek": "ochtend.regel"
   },
   {
    "zet": "kies ochtend.regel.bad",
    "vlaggen": [
-    "begin_klaar",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -550,14 +584,15 @@
    ],
    "tas": [
     "emmer",
-    "sleuteltje"
+    "sleuteltje",
+    "steen_bericht"
    ],
    "gesprek": "ochtend.zo"
   },
   {
    "zet": "kies ochtend.zo.ja",
    "vlaggen": [
-    "begin_klaar",
+    "bij_raket",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -586,14 +621,53 @@
    ],
    "tas": [
     "emmer",
-    "sleuteltje"
+    "sleuteltje",
+    "steen_bericht"
    ],
-   "gesprek": "ochtend.maan"
+   "gesprek": "ochtend.erbij"
   },
   {
-   "zet": "kies ochtend.maan.touw",
+   "zet": "kies ochtend.erbij.touw",
    "vlaggen": [
-    "begin_klaar",
+    "bij_raket",
+    "boem_mee",
+    "boem_regel",
+    "boem_thuis",
+    "bord_klaar",
+    "brief_bezorgd",
+    "bus_leeg",
+    "dag_klaar",
+    "draad_gepakt",
+    "eind_gehoord",
+    "emmer_gehad",
+    "flap_er",
+    "flap_klaar",
+    "flap_rent",
+    "hik_mee",
+    "hik_regel",
+    "hik_thuis",
+    "klik_klaar",
+    "maan_gekozen",
+    "muts_af",
+    "piep_geland",
+    "proef_klaar",
+    "rijm_goed",
+    "steen_erin",
+    "steen_gezet",
+    "vraag_klaar",
+    "wijsje_klaar"
+   ],
+   "tas": [
+    "emmer",
+    "sleuteltje",
+    "steen_bericht"
+   ],
+   "gesprek": ""
+  },
+  {
+   "zet": "tik wolk/knop",
+   "vlaggen": [
+    "bij_raket",
     "boem_mee",
     "boem_regel",
     "boem_thuis",
@@ -625,7 +699,8 @@
    ],
    "tas": [
     "emmer",
-    "sleuteltje"
+    "sleuteltje",
+    "steen_bericht"
    ],
    "gesprek": ""
   }

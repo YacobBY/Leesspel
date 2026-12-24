@@ -18,15 +18,16 @@ const LEVEND := ["potbuik", "pompon", "reiger5", "draadje5"]
 const REGELS := {"alle": {"bomen": []}}
 
 static func tabel() -> Dictionary:
-	return M.tabel().merged({"hut5": hut5, "bladen": bladen, "lelies": lelies, "pompon": pompon, "potbuik": potbuik, "reiger5": reiger5, "kopje5": kopje5, "natte_poten": natte_poten})
+	return M.tabel().merged({"hut5": hut5, "bladen": bladen, "lelies": lelies, "pompon": pompon, "potbuik": potbuik, "reiger5": reiger5, "kopje5": kopje5, "natte_poten": natte_poten, "blad_komma": func(p := {}): return load("res://erbij5/wagon.gd").blad_komma(p)})
 
 const HUT := [207, 198]
+const BLAD := [119, 286]                      ## hier houdt Komma zijn blad open: vlak naast hem
 static func bouw(e) -> void:
 	var h: Vector2 = e.v(HUT[0], HUT[1])
 	# --- de theepot
 	var vormen: Array = [["hut_laag", "hut5", {"stand": "laag"}]]
 	for k in range(1, 5): vormen.append(["hut_laag#%d" % k, "hut5", {"stand": "laag", "beeld": k}])
-	for k in 3: vormen.append(["hut_rafel#%d" % k, "hut5", {"stand": "rafel", "beeld": k}])
+	for k in 5: vormen.append(["hut_rafel#%d" % k, "hut5", {"stand": "rafel", "beeld": k}])
 	for k in 3: vormen.append(["hut_niest#%d" % k, "hut5", {"stand": "niest", "beeld": k}])
 	for k in 6: vormen.append(["hut_kaal" + ("" if k == 0 else "#%d" % k), "hut5", {"stand": "kaal", "beeld": k}])
 	e.los("hut", vormen.filter(func(q): return not q[0].begins_with("hut_kaal")))        # die zie je alleen overdag
@@ -40,15 +41,23 @@ static func bouw(e) -> void:
 	e.ding("bladen", [["bladen", "bladen"]], b.x, b.y, {"y": -3, "d": -8, "schaduw": false, "vlak": [194, 228, 76, 48]})
 	var l: Vector2 = e.v(243, 287)
 	e.ding("lelies", [["lelies", "lelies"]], l.x, l.y, {"atlas": "dal5", "y": -3, "d": -6, "schaduw": false, "vlak": [208, 276, 62, 33]})
+	var m: Vector2 = e.v(BLAD[0], BLAD[1])                                       # Komma houdt zijn blad naast de steen (gewoon is het er niet)
+	e.ding("blad_komma", range(5).map(func(n): return ["blad_komma#%d" % n, "blad_komma", {"beeld": n}]), m.x, m.y, {"schaduw": false, "d": 60, "vlak": [BLAD[0] - 22, BLAD[1] - 48, 44, 48], "als": ["later"]})
+	for n in 5: if e.platen.afl5.has("blad_komma#%d" % n): e.platen.afl5["blad_komma#%d@avond" % n] = _schemer(e.platen.afl5["blad_komma#%d" % n], Vector3(0.96, 0.92, 0.98))
+	if e.dingen[-1].id == "blad_komma": e.dingen[-1]["avond"] = "blad_komma#0@avond"
+	if e.jaar == "lente": for n: String in ["blad", "stuk", "heel"]: e.platen.afl5["prent/" + n] = load("res://erbij5/wagon.gd").prent(n)          # hetzelfde groot in beeld
 	# --- los spul
-	var q: Vector2 = e.v(234, 182)
+	var q: Vector2 = e.v(244, 182)
 	e.ding("brievenhoop", M.hoop(), q.x + 12, q.y + 12, {"y": 12, "d": 24, "schaduw": false, "als": ["niet", "dag_klaar"]})
 	e.los_op(q.x + 12, q.y + 12, 12, [["brievenpap", "brievenpap"]])
 	q = e.v(112, 266)
 	e.teken("draadje", [["draadje#0", _draadje(e, 0)], ["draadje#1", _draadje(e, 1)]], {"x": h.x, "z": h.y, "d": 6, "lus": 2, "ms": 420, "vlak": [134, 178, 34, 44], "als": ["en", ["lot", "muts", "draad"], ["niet", "draad_gepakt"], ["niet", "muts_af"]]})
+	e.teken("krul", [["krul#0", _krul(e, 0)], ["krul#1", _krul(e, 1)]], {"x": h.x, "z": h.y, "d": 30, "lus": 2, "ms": 900, "vlak": [196, 172, 34, 34], "als": ["niet", "muts_af"]})
 	e.teken("veer", [["veer", _veer(e, 113, 263)]], {"x": q.x, "z": q.y, "vlak": [96, 246, 34, 34], "als": "veer_ligt"})
 	e.teken("woldraad", [["woldraad_moeras", _woldraad(e)]], {"als": ["en", "muts_af", ["lot", "muts", "draad"]]})
-	e.teken("muts_wilg", [["muts_wilg", _hangmat(e)]], {"x": e.v(238, 60).x, "z": e.v(238, 60).y, "d": 420, "als": ["en", "muts_af", ["lot", "muts", "kriebel"]]})
+	e.teken("muts_wilg", [["muts_wilg", _muts_wilg(e, 0)], ["muts_wilg#1", _muts_wilg(e, 1)]], {"x": e.v(41, 130).x, "z": e.v(41, 130).y, "d": 60, "vlak": [10, 52, 74, 76], "als": ["en", "muts_af", ["lot", "muts", "kriebel"]]})
+	for n in ["muts_wilg", "muts_wilg#1"]: if e.platen.afl5.has(n): e.platen.afl5[n + "@avond"] = _schemer(e.platen.afl5[n])
+	if e.dingen[-1].id == "muts_wilg": e.dingen[-1]["avond"] = "muts_wilg@avond"
 	e.teken("natte_rand", [["natte_rand", _modder(e)]], {"als": ["niet", "rijm_goed"]})
 	e.los("kopje", [["kopje_brief", "kopje5"]])
 	e.los("reiger", [["reiger_sok#0", "reiger5", {"beeld": 0}], ["reiger_sok#1", "reiger5", {"beeld": 1}], ["reiger_veer#0", "reiger5", {"beeld": 2}], ["reiger_veer#1", "reiger5", {"beeld": 3}]])
@@ -58,6 +67,7 @@ static func bouw(e) -> void:
 	e.teken("", [["koord_strak", _koord_strak(e)], ["koordbord", _koordbord(e, 0)], ["koordbord#1", _koordbord(e, 1)], ["koordbord#2", _koordbord(e, 2)]], {"x": e.v(139, 200).x, "z": e.v(139, 200).y, "atlas": "dal5"})
 	# --- het koor zelf (platen van FIGUREN)
 	e.van("kikkers", "boem", ["boem/zit#0"], b.x, b.y, {"y": -2, "d": 0, "vlak": [224, 204, 42, 40], "als": "boem_thuis"})
+	e.los_op(b.x + 14, b.y + 1, -2, [["brief_stoep", "brief_stoep"]])
 	e.van("afl5", "fanbrief", ["brief_stoep"], b.x + 14, b.y + 1, {"y": -2, "d": 6, "vlak": [246, 236, 24, 30], "als": ["en", "wijsje_klaar", ["niet", "proef_klaar"]]})      # post voor het koor zelf
 	q = e.v(212, 258)
 	e.van("kikkers", "hik", ["hik/zit#0"], q.x, q.y, {"y": -2, "d": 0, "vlak": [194, 228, 36, 34], "als": "hik_thuis"})
@@ -74,6 +84,7 @@ static func gegevens() -> Dictionary:
 			"potbuik": [{"als": "steen_erin", "beeld": "potbuik_gloeit", "lus": true}, {"beeld": "potbuik"}],
 			"brievenhoop": [{"als": "rijm_goed", "beeld": "brievenpap"}, {"beeld": "brievenhoop"}],
 			"koord": [{"als": "slot_klaar", "beeld": "koordbord"}, {"als": ["en", "piep_geland", ["niet", "klik_klaar"]], "beeld": "koord_strak"}],
+			"blad_komma": [{"beeld": ""}],
 			"kopje": [{"als": ["niet", "rijm_goed"], "beeld": "kopje_brief"}]},
 		"grapjes": [
 			# de pad heeft zijn huis dichtgetrokken; de derde keer wil hij de muts weer omhoog, en die wil niet
@@ -96,17 +107,17 @@ static func gegevens() -> Dictionary:
 			{"id": "hut_durft", "ding": "hut", "geluid": "deur", "zin": "Hij durft niet. Hij is bang voor zijn deksel.", "doet": [{"beeld": "hut_laag#1", "ms": 500}, {"beeld": "hut_laag#2", "ms": 2100}, {"beeld": "hut_laag#1", "ms": 260}, {"geluid": "deur_dicht"}, {"beeld": "hut_laag", "ms": 100}]},
 			{"id": "reiger_dank", "ding": "reiger", "geluid": "zwiep", "zin": "Mooi. Nog iets zachter, dan is het stil.", "doet": [{"beeld": "reiger#1", "ms": 700}, {"beeld": "reiger_sok#1", "ms": 1500}, {"geluid": "zwiep"}, {"beeld": "reiger#1", "ms": 400}, {"beeld": "reiger#0", "ms": 100}]},
 			{"id": "hut_huis", "ding": "hut", "geluid": "deur", "zin": "Gezondheid. O, dat was mijn huis.", "doet": PAD_KIJKT},
-			{"id": "hut_draad", "ding": "hut", "geluid": "deur", "zin": "Mijn huis is nu een draad. De pompon bleef over.", "doet": PAD_KIJKT},
+			{"id": "hut_draad", "ding": "hut", "geluid": "deur", "zin": "Mijn huis is nu een bol wol. De pompon bleef over.", "doet": PAD_KIJKT},
 			{"id": "hut_dak", "ding": "hut", "geluid": "druppel", "zin": "Die is nu mijn dak. Het lekt wel.", "doet": [{"beeld": "hut_kaal#3", "ms": 700}, {"deeltjes": "druppel"}, {"beeld": "hut_kaal#5", "ms": 1500}, {"beeld": "hut_kaal#1", "ms": 250}, {"beeld": "hut_kaal", "ms": 100}]}]}
 
 const PAD_KIJKT := [{"beeld": "hut_kaal#1", "ms": 500}, {"beeld": "hut_kaal#2", "ms": 1900}, {"beeld": "hut_kaal#1", "ms": 300}, {"geluid": "deur_dicht"}, {"beeld": "hut_kaal", "ms": 100}]
 
 const STANDEN := [
-	{"naam": "droog, Piep hangt", "beeld": {"hut": "hut_laag", "kopje": "kopje_brief"}, "met": ["natte_poten", "natte_rand", "brievenhoop", "draadje"],
+	{"naam": "droog, Piep hangt", "beeld": {"hut": "hut_laag", "kopje": "kopje_brief"}, "met": ["natte_poten", "natte_rand", "brievenhoop", "draadje", "krul"],
 		"dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]},
 	{"naam": "het koor is thuis", "beeld": {"hut": "hut_kaal", "kopje": "kopje_brief", "koord": "koord_strak"}, "weg": ["piep"], "met": ["natte_poten", "natte_rand", "brievenhoop", "boem", "hik", "piep_zit", "potbuik", "pompon", "woldraad"],
 		"dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"]]},
-	{"naam": "regen, met de gast", "avond": true, "nat": true, "beeld": {"hut": "hut_kaal", "koord": "koord_strak", "potbuik": "potbuik_gloeit#1", "brievenhoop": "brievenpap"}, "weg": ["piep"], "met": ["boem", "hik", "piep_zit", "potbuik", "brievenhoop", "muts_wilg"],
+	{"naam": "regen, met de gast", "avond": true, "nat": true, "beeld": {"hut": "hut_kaal", "koord": "koord_strak", "potbuik": "potbuik_gloeit#1", "brievenhoop": "brievenpap", "blad_komma": "blad_komma#4"}, "weg": ["piep"], "met": ["blad_komma", "boem", "hik", "piep_zit", "potbuik", "brievenhoop", "muts_wilg"],
 		"dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["kangoeroe@bakker", "gast", "juichA"]]},
 	{"naam": "de ochtend erna", "beeld": {"hut": "hut_kaal", "koord": "koordbord", "piep_zit": "piep/zit#0"}, "weg": ["piep"], "met": ["boem", "hik", "piep_zit", "potbuik", "muts_wilg"],
 		"dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]}]
@@ -129,7 +140,7 @@ static func _hel(x: int, h: int, z: int, hel: float) -> Vector3i:
 	var b := z + roundi(hel * s.y * h)
 	return Vector3i(a, h - roundi(hel * 0.6 * (a * s.x + b * s.y)) + Moeras.DEK + 1, b)
 
-## stand: laag (0 dicht, 1 de deur op een kier, 2 de pad, 3 en 4 hij sjort aan de muts), rafel (0 tot 2: de muts loopt van onder af leeg), niest (0 hap adem, 1 hatsjoe, 2 daar gaat de muts),
+## stand: laag (0 dicht, 1 de deur op een kier, 2 de pad, 3 en 4 hij sjort aan de muts), rafel (0 tot 4: de muts loopt van onder af leeg), niest (0 hap adem, 1 hatsjoe, 2 daar gaat de muts),
 ## kaal (zonder muts; 0 dicht, 1 kier, 2 tot 5 de pad met zijn kopje).
 static func hut5(p := {}):
 	var stand: String = p.stand
@@ -142,10 +153,10 @@ static func hut5(p := {}):
 	var hel: float = [0.02, 0.24, 0.16][k] if stand == "niest" else HEL
 	match stand:
 		"laag": _muts5(pot, {"op": 3 if k == 4 else 0, "bol": 0.7 if k == 3 else 0.0})
-		"rafel": _muts5(pot, {"van": 13 + k * 12, "op": -3 * k})
+		"rafel": _muts5(pot, {"van": 13 + k * 6, "op": -roundi(1.5 * k)})
 		"niest": if k < 2: _muts5(pot, {"op": 9 * k, "bol": 1.6 - 1.6 * k})
 	# wat onder de muts zit teken je niet: de pot helt net iets anders en zou er dan doorheen steken
-	var tot: int = {"laag": 22, "rafel": [22, 24, 33][mini(k, 2)], "niest": 22 if k < 2 else 99}.get(stand, 99)
+	var tot: int = {"laag": 22, "rafel": [22, 22, 24, 28, 33][mini(k, 4)], "niest": 22 if k < 2 else 99}.get(stand, 99)
 	pot = pot.filter(func(q): return q["y"] < tot or q.has("muts") or Vector2(q["x"], q["z"]).length() > 16.2)
 	for q in pot:
 		var w := _hel(q["x"], q["y"], q["z"], hel)
@@ -222,7 +233,8 @@ static func _pot5(v: Array, k: int) -> void:
 
 ## De reuzenmuts, van de plank tot over het deksel. van: wat onder die hoogte zat is al uitgetrokken; op: zoveel omhoog; bol: opgeblazen.
 static func _muts5(v: Array, o: Dictionary) -> void:
-	const H := 49
+	var H: int = o.get("hoog", 49)
+	var m0: float = 49.0 / H                                                      # de banen blijven op hun plaats in een lagere muts
 	var s := Vector2(cos(Moeras.TUIT), sin(Moeras.TUIT))
 	var van: int = o.get("van", 0)
 	var op: int = o.get("op", 0)
@@ -239,18 +251,19 @@ static func _muts5(v: Array, o: Dictionary) -> void:
 				if d > r + 0.2 or d < r - (3.4 if h < H - 6 else 9.0): continue
 				var a := atan2(z - m.y, x - m.x)
 				var boog := 99.0                                                # om de deur is hij opgetild, met de boord mee
-				if h < 26: boog = Vector2(Moeras._hoekverschil(a, Moeras.DEUR) * 15.0, maxf(0.0, h + op - 10.0)).length() if van == 0 else 99.0
+				if h < 26 and not o.has("kaal"): boog = Vector2(Moeras._hoekverschil(a, Moeras.DEUR) * 15.0, maxf(0.0, h + op - 10.0)).length() if van == 0 else 99.0
 				if boog < 7.6: continue
 				var kol := floori((a + PI) / TAU * 34.0)
 				var rib := kol % 2
 				var c: Color = Moeras.MUTS[1 if rib else 0]
 				if h < 4 or boog < 10.2 or van > 0 and h < van + 1: c = WIT[2 if rib else 0]
 				elif h == 4: c = Moeras.MUTS[2]
-				elif h in [13, 14, 24, 33]: c = WIT[0]
-				elif h in range(25, 33): c = Palet.ROZE[2].lerp(Palet.ROZE[3], 0.35 if rib else 0.0)
+				elif roundi(h * m0) in [13, 14, 24, 33]: c = WIT[0]
+				elif roundi(h * m0) in range(25, 33): c = Palet.ROZE[2].lerp(Palet.ROZE[3], 0.35 if rib else 0.0)
 				if not (h < 4 or boog < 10.2) and sin(h * 0.95) < -0.75: c = c.darkened(0.07)
 				v.append({"x": x, "y": h + op, "z": z, "k": c, "muts": 1})
 		top = Vector3(m.x, h + op, m.y)
+	if o.has("kaal"): return
 	var n := v.size()
 	Vorm.loof(v, top.x + s.x * 1.5, top.y + 2.5, top.z + s.y * 1.5, 4.4, 4.2, 4.4, [WIT[0], WIT[0], WIT[1], WIT[2]], {"zaad": 3, "ruw": 0.7})
 	for i in range(n, v.size()): v[i]["muts"] = 1
@@ -270,7 +283,7 @@ static func _op_pot(a: float, h: float, uit := 0.4) -> Vector2i:
 static func potbuik(p := {}) -> Art.Plaat:
 	var stand: String = p.stand
 	var k: int = p.get("beeld", 0)
-	var img := Image.create_empty(80, 60, false, Image.FORMAT_RGBA8)
+	var img := Image.create_empty(80, 98, false, Image.FORMAT_RGBA8)
 	var o := Vector2i(40, 96)
 	var gloeit := stand == "gloeit"
 	for r: Array in [[33.0, [[1.50, 0.34], [1.06, 0.50], [0.46, 0.30]]], [26.6, [[1.50, 0.52], [0.88, 0.22]]]]:
@@ -286,6 +299,9 @@ static func potbuik(p := {}) -> Art.Plaat:
 					var c: Color = WIT[0] if dy < 3 else WIT[2]
 					if gloeit: c = Palet.LICHT if licht else (WIT[0] if dy < 3 else Palet.LICHT_D)
 					_zet(img, q.x, q.y + dy, Palet.BLAUW[4] if dy == 3 and not gloeit else c)
+	# de windkrul: geschilderd op de voet van de pot (het begin stak onder de muts uit), achter het raam langs omhoog naar het vakje
+	var kr: Color = Palet.LICHT_D if gloeit else Palet.BLAUW[4]
+	_lijn(img, KRUL.map(func(w): return [w[0] - HUT[0] + o.x, w[1] - HUT[1] + o.y - 6]), 2, kr)
 	# de losse steen in zijn vakje
 	var st := _op_pot(0.36, 26.6) + o
 	for y in range(-6, 8):
@@ -299,6 +315,7 @@ static func potbuik(p := {}) -> Art.Plaat:
 				if y < -3: c = Palet.STEEN[0]
 				elif y > 3 or x > 6: c = Palet.STEEN[2]
 				if y in [0, 1] and absi(x) < 5 and x != 1: c = Palet.STEEN[5]
+				if not gloeit and [x, y] in [[-6, -2], [-5, -2], [-4, -3], [-3, -3], [-2, -3], [-1, -2], [0, -2], [1, -3], [2, -4], [3, -4], [4, -3], [3, -2]]: c = Palet.BLAUW[3]
 				if gloeit: c = [Color("#FFFDEB"), Palet.LICHT, Palet.LICHT_D][clampi(absi(y) / 3 + (1 if k == 0 else 0), 0, 2)] if not (y in [0, 1] and absi(x) < 5 and x != 1) else Palet.HERFST[4]
 			elif gloeit: c = Palet.VUUR
 			_zet(img, st.x + x, st.y + y + h, c)
@@ -316,8 +333,8 @@ static func pompon(_p := {}) -> Array:
 ## De draad die uit de muts loopt terwijl Flap rent.
 static func _loper(pl: Art.Plaat, k: int) -> Art.Plaat:
 	pl = Moeras._ruimte(pl, 70, 0, 4, 20)
-	var q := _op_pot(1.9, [14.0, 24.0, 33.0][k], 3.5)
-	M.wol(pl.img, [[q.x - pl.dx, q.y - pl.dy], [q.x - pl.dx - 14, q.y - pl.dy + 26 + k * 4], [-52 - pl.dx, 22 - pl.dy], [-100 - pl.dx, 46 - pl.dy]], 1.2 + k * 0.4)
+	var q := _op_pot(1.9, [14.0, 19.0, 24.0, 28.5, 33.0][k], 3.5)
+	M.wol(pl.img, [[q.x - pl.dx, q.y - pl.dy], [q.x - pl.dx - 14, q.y - pl.dy + 26 + k * 2], [-52 - pl.dx, 22 - pl.dy], [-100 - pl.dx, 46 - pl.dy]], 1.2 + k * 0.2)
 	return pl
 
 ## HATSJOE: een wolk uit de tuit, met druppels.
@@ -480,30 +497,48 @@ static func _woldraad(e) -> Image:
 	M.wol(img, [[158, 176], [152, 206], [136, 238], [112, 256], [92, 262], [66, 276], [42, 296], [24, 322], [16, 362]], 2.4, 3)
 	return img
 
-## De muts als hangmat in de slierten van de wilg rechtsboven, zonder pompon; er ligt een merel in.
-static func _hangmat(e) -> Image:
+## De krul die onder de boord van de muts uit steekt, op de plank rechts van de deur: het begin van de windkrul die ook op de steen en op het blad van Komma staat. 1: hij glimt.
+const KRUL := [[204, 187], [206, 191], [210, 194], [215, 194], [219, 191], [219, 187], [215, 185], [212, 187], [213, 190]]
+static func _krul(e, k: int) -> Image:
 	var img: Image = e.vel()
-	for x in range(206, 270):
-		var t := (x - 206) / 66.0
-		var boven := 26.0 - t * 14.0 + sin(PI * t) * 13.0
-		var onder := 26.0 - t * 14.0 + pow(sin(PI * clampf(t, 0.0, 1.0)), 0.8) * 34.0
-		for y in range(roundi(boven), roundi(onder) + 1):
-			var u := (y - boven) / maxf(1.0, onder - boven)
-			var laag := t * 7.0 + 0.4
-			var rib := (x + int(u * 6.0)) % 4 < 2
-			var c: Color = Moeras.MUTS[0 if rib else 1]
-			if t < 0.10: c = WIT[0 if rib else 2]
-			elif fposmod(laag, 1.75) < 0.34: c = WIT[0]
-			elif t > 0.48 and t < 0.70: c = Palet.ROZE[2].lerp(Palet.ROZE[3], 0.0 if rib else 0.4)
-			if u > 0.72: c = c.darkened(0.12)
-			if u < 0.16 and onder - boven > 8: c = c.darkened(0.22)              # de binnenkant
-			img.set_pixel(x, y, c)
-	var merel := Teken.vel(["..........", "...ddd....", "..dkddo...", "..dddd....", ".ddddddd..", "dddddddddd"], {"d": Palet.HOUT[6], "k": WIT[0], "o": Palet.GEEL[3]}, 0, 0)
-	img.blend_rect(merel.img, Rect2i(Vector2i.ZERO, merel.img.get_size()), Vector2i(236, 27))
-	Moeras._rand(img, Color("#A9764E"))
-	for q in [[206, 0, 27], [208, 0, 26], [262, 0, 15]]:                    # drie slierten houden hem vast
-		for y in range(q[1], q[2]): for dx in 2: img.set_pixel(q[0] + dx, y, Palet.WILG[(1 if y % 5 else 3) + dx])
+	_lijn(img, KRUL.map(func(q): return [q[0], q[1] + 1]), 3, Color("#3E4C7E"))          # een donker randje eronder: het ligt ergens op
+	_lijn(img, KRUL, 2, Palet.BLAUW[3])
+	for i in range(1, 6): _zet(img, KRUL[i][0], KRUL[i][1], Color.WHITE if k == 1 and i in [2, 3] else Palet.BLAUW[1])
 	return img
+
+## Een vloeiende lijn van dik x dik pixels door de punten.
+static func _lijn(img: Image, punten: Array, dik: int, k: Color) -> void:
+	for i in punten.size() - 1:
+		var p := func(n: int) -> Vector2: return Vector2(punten[clampi(n, 0, punten.size() - 1)][0], punten[clampi(n, 0, punten.size() - 1)][1])
+		var a: Vector2 = p.call(i)
+		var b: Vector2 = p.call(i + 1)
+		for j in 17:
+			var q := a.cubic_interpolate(b, p.call(i - 1), p.call(i + 2), j / 16.0)
+			for dx in dik: for dy in dik: _zet(img, roundi(q.x) + dx, roundi(q.y) + dy, k)
+
+## De reuzenmuts op de grote wilg links, als een hoed: scheef, met zijn boord, zijn roze band en een merel die eronderuit kijkt. Zonder pompon: die heeft het kind. 1: de merel kijkt weg.
+static func _muts_wilg(e, k: int) -> Image:
+	var img: Image = e.vel()
+	var v: Array = []
+	_muts5(v, {"hoog": 28, "kaal": true})
+	for q in v:                                                                # een beetje naar rechts gezakt
+		var y: int = q["y"]
+		q["x"] += roundi(y * 0.10)
+		q["z"] -= roundi(y * 0.10)
+		q["y"] = y - roundi((q["x"] - q["z"]) * 0.10)
+	var pl := Art.bak(v)
+	img.blend_rect(pl.img, Rect2i(Vector2i.ZERO, pl.img.get_size()), Vector2i(47 + pl.dx, 112 + pl.dy))
+	var merel := Teken.vel(["...ddd....", "..dkddo...", "..dddd....", ".ddddddd..", "dddddddddd", ".dddddddd."] if k == 0 else ["....ddd...", "...ddkd...", "...dddd...", ".ddddddd..", "dddddddddd", ".dddddddd."], {"d": Palet.HOUT[6], "k": WIT[0], "o": Palet.GEEL[3]}, 0, 0)
+	img.blend_rect(merel.img, Rect2i(Vector2i.ZERO, merel.img.get_size()), Vector2i(44, 122))
+	return img
+
+## In de regenavond iets donkerder en blauwer, maar nog goed te zien.
+static func _schemer(pl: Art.Plaat, m := Vector3(0.80, 0.76, 0.96)) -> Art.Plaat:
+	var img: Image = pl.img.duplicate()
+	for y in img.get_height(): for x in img.get_width():
+		var c := img.get_pixel(x, y)
+		if c.a > 0.0: img.set_pixel(x, y, Color(c.r * m.x, c.g * m.y, c.b * m.z, c.a))
+	return Art.Plaat.new(img, pl.dx, pl.dy)
 
 const POOT := [238, 286]                      ## waar Piep het knopje vasthoudt als ze op de middelste lelie zit
 static func _koord_strak(e) -> Image:

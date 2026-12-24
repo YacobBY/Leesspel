@@ -43,7 +43,7 @@ if (afl.niveau !== undefined && !twee) fout('niveau is van formaat 2');
 let keurOp = niveau;
 const alle = new Set(afl.wereld.wegen.flat()), mee = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
 
-const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'zit', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'dwarrel', 'mee', 'lampje', 'dichtbij'], getoond = [];
+const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'zit', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'dwarrel', 'mee', 'lampje', 'dichtbij', 'vloei', 'stijgt', 'onthul', 'val', 'emmer', 'krijgt', 'slikt', 'noot'], getoond = [];
 
 function id(i, tekst) { if (ids.has(i) && ids.get(i) !== tekst) fout(`dubbel zin-id ${i}`); ids.set(i, tekst); if (!/^[a-z0-9_]+$/.test(i)) fout(`zin-id met vreemde tekens: ${i}`); }
 /** Elke vorm van een zin: met alle waarden van de namen erin. */
@@ -121,10 +121,10 @@ const gevolgen = (l, waar, mag = null) => {
     if (g[0] === 'muziek' && g[1] && g[1] !== 'vanzelf' && !KLANK.muziek[g[1]]) fout(`${waar}: muziek ${g[1]} bestaat niet`);
     if (g[0] === 'toon' && Array.isArray(g[2])) for (const s of g[2]) if (s.geluid) klinkt(s.geluid, waar);
     if (g[0] === 'draag') draagbaar(g[2], waar);
-    if (g[0] === 'opdracht' && !['spring', 'buk', 'om', 'buig', 'zit', 'val', 'rol'].includes(g[2])) fout(`${waar}: opdracht ${g[2]}`);
+    if (g[0] === 'opdracht' && !['spring', 'buk', 'om', 'buig', 'zit', 'val', 'rol', 'tol', 'plons', 'plons_samen'].includes(g[2])) fout(`${waar}: opdracht ${g[2]}`);
     if (g[0] === 'weer' && !WEER.includes(g[1])) fout(`${waar}: weer ${g[1]}`);
     if (g[0] === 'licht' && !LICHT.includes(g[1])) fout(`${waar}: licht ${g[1]}`);
-    if (g[0] === 'doek' && !['wit', 'nacht', 'donker', 'open', 'bios', 'tas'].includes(g[1])) fout(`${waar}: doek ${g[1]}; wel: wit, nacht, donker, open, bios, tas`);
+    if (g[0] === 'doek' && !['wit', 'nacht', 'donker', 'dicht', 'gleuf', 'open', 'bios', 'tas'].includes(g[1])) fout(`${waar}: doek ${g[1]}; wel: wit, nacht, donker, dicht, gleuf, open, bios, tas`);
     if (g[0] === 'blad' && !['kleerkast', 'plakboek', 'spelletjes'].includes(g[1])) fout(`${waar}: blad ${g[1]}`);
     if (g[0] === 'foto' && g[2] && g[2] !== 'lucht') { if (String(g[2]).includes('/')) { const [plek, dingen] = String(g[2]).split('/'); for (const d of dingen.split('+')) getoond.push([`${plek}/${d}`, waar, []]); } else fout(`${waar}: ["foto", nr, "lucht"], of plek/ding in plaats van lucht`); }
     if (g[0] === 'wijsje' && !['put', 'trein', 'kikker', 'blad'].includes(g[1])) fout(`${waar}: wijsje ${g[1]}`);
@@ -164,7 +164,7 @@ for (const [gid, g] of Object.entries(afl.gesprekken)) {
       gevolgen(c.dan, waar);
       vw(c.als, waar);
       if (c.echo) {                                       // hij hoort alleen het eind: zijn ballon is het laatste woord van de kindzin
-        const laatste = kaal(c.zin[1].split(' ').at(-1)), zegt = (c.zeg || []).filter((z) => Array.isArray(z) && z[1] === g.met).map((z) => z[3]);
+        const laatste = kaal(c.zin[1].split(' ').at(-1)), zegt = [...(c.zeg || []), ...(c.dan || []).filter((d) => d[0] === 'zeg').flatMap((d) => d.slice(1))].filter((z) => Array.isArray(z) && z[1] === g.met).map((z) => z[3]);
         if (!zegt.some((t) => kaal(t) === laatste)) fout(`${waar}.${c.id}: echo: ${g.met} hoort hier "${laatste}." te zeggen`);
       }
       if (c.naar && c.naar !== 'einde' && !g.knopen[c.naar]) fout(`${waar}.${c.id}: naar ${c.naar} bestaat niet`);
@@ -327,14 +327,14 @@ if (plekmap) {
   }
 }
 if (plekmap && beeldmap) {
-  for (const [t, waar, stappen] of getoond) if (!t.includes('/')) for (const s of stappen) for (const b of s.beeld ? vormen(waar, s.beeld) : []) if (![...mee].some((p) => { const j = plekMet(p); return (j?.dingen || []).some((d) => d.id === t && heeftBeeld(j, p, d, b)); })) fout(`${waar}: toon ${t}: de plaat ${b} is er nergens`);
+  for (const [t, waar, stappen] of getoond) if (!t.includes('/')) for (const s of stappen) for (const b of s.beeld || s.vloei || s.stijgt ? vormen(waar, s.beeld || s.vloei || s.stijgt) : []) if (![...mee].some((p) => { const j = plekMet(p); return (j?.dingen || []).some((d) => d.id === t && heeftBeeld(j, p, d, b)); })) fout(`${waar}: toon ${t}: de plaat ${b} is er nergens`);
   // elke plaat van wat er bij komt, en van elke toestand; "" = het is er dan niet
   for (const p of mee) {
     const j = plekMet(p); if (!j) continue;
     const mist = (d, beeld, waar) => { for (const v of beeld.includes('{') ? vormen(`${p}/${d.id}`, beeld) : [beeld]) if (v && !heeftBeeld(j, p, d, v)) fout(`plek ${p}: ding ${d.id} mist de plaat ${v}${waar}`); };
     for (const d of j.dingen || []) { if (d.atlas) for (const b of [...d.beeld, d.avond]) if (b) mist(d, b, ` (${d.atlas})`); }
     for (const g of j.grapjes || []) { for (const s of [g, ...(g.doet || []), ...(g.derde || [])]) if (s.geluid) klinkt(s.geluid, `plek ${p}: grapje ${g.id}`); const d = j.dingen.filter((x) => x.id === g.ding); if (g.ding && !d.length) fout(`plek ${p}: grapje ${g.id}: ding ${g.ding} is er niet`); else if (g.ding) for (const st of [...(g.doet || []), ...(g.derde || [])]) if (st.beeld && !d.some((x) => heeftBeeld(j, p, x, vul(st.beeld, dal)))) fout(`plek ${p}: grapje ${g.id} mist de plaat ${st.beeld}`); }
-    for (const [t, waar, stappen] of getoond) if (t.startsWith(p + '/')) for (const s of stappen) for (const b of s.beeld ? vormen(waar, s.beeld) : []) if (!j.dingen.some((d) => d.id === t.split('/')[1] && heeftBeeld(j, p, d, b))) fout(`${waar}: toon ${t}: de plaat ${b} is er niet`);
+    for (const [t, waar, stappen] of getoond) if (t.startsWith(p + '/')) for (const s of stappen) for (const b of s.beeld || s.vloei || s.stijgt ? vormen(waar, s.beeld || s.vloei || s.stijgt) : []) if (!j.dingen.some((d) => d.id === t.split('/')[1] && heeftBeeld(j, p, d, b))) fout(`${waar}: toon ${t}: de plaat ${b} is er niet`);
     for (const t of [...afl.toestanden, ...dalNu(dal.toestanden)]) if (t.ding.startsWith(p + '/')) for (const d of (j.dingen || []).filter((x) => x.id === t.ding.split('/')[1])) mist(d, t.beeld, ' (toestand)');
   }
 }

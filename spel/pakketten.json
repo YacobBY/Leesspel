@@ -34,7 +34,7 @@
   "p-afl2": ["verhaal/aflevering2/*", "beeld/afl2.*", "beeld/kaart_afl2*", "beeld/lijn*", "plekken/{heg,loc,markt_tafel,boomhut_lijn,haven_kade,tent}/*", "lijst:geluid/geluid_afl2.json", "geluid/taal_afl2.*"],
   "p-afl3": ["verhaal/aflevering3/*", "plekken/{kas,drakentoren,markt_kamer,bakkerij_winter,zolder_helling,vlokken}/*", "beeld/afl3*", "beeld/kaart_afl3*", "beeld/slee*", "lijst:geluid/geluid_afl3.json", "geluid/taal_afl3.*"],
   "p-afl4": ["verhaal/aflevering4/*", "plekken/{kristalgang,sporenveld,markt_zaal,molen_deken,ruine_toneel,koepel,zonhalte}/*", "beeld/{afl4,kijkrond}.*", "beeld/kaart_afl4*", "beeld/{dieren,portretten}/{beer@wiel,mol@slaap}.*", "lijst:geluid/geluid_afl4.json", "geluid/taal_afl4.*"],
-  "p-afl5": ["verhaal/aflevering5/*", "beeld/{afl5,koor,kikkers}.*", "beeld/portretten/{hik,piep}.*", "lijst:geluid/geluid_afl5.json", "geluid/taal_afl5.*"],
+  "p-afl5": ["verhaal/aflevering5/*", "plekken/{busbuik,markt_papier,putbodem,kas_oerwoud,haven_leeg,wolk}/*", "beeld/{afl5,koor,kikkers,wolkrand}.*", "beeld/kaart_afl5*", "beeld/portretten/{hik,piep}.*", "lijst:geluid/geluid_afl5.json", "geluid/taal_afl5.*"],
   "p-afl6": ["verhaal/aflevering6/*", "beeld/{afl6,stenen}.*", "beeld/dieren/mol.*", "beeld/{dieren,portretten}/{mol@lamp,gans@dons_bril}.*", "plekken/hol/*", "lijst:geluid/geluid_afl6.json", "geluid/taal_afl6.*"],
   "p-proef2": ["verhaal/proef2/*"],
   "kaal": ["beeld/{dieren,portretten}/{hond,poes,konijn,vos,gans,kangoeroe,muis}.png"]

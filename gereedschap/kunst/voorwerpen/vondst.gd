@@ -35,6 +35,8 @@ static func tabel() -> Dictionary:
 		"glas": func(_p := {}): return load("res://tas/afl4.gd").glas_v(), "kussen_ster": func(_p := {}): return load("res://tas/afl4.gd").kussen_ster_v(), "steen_later": func(_p := {}): return woordsteen([[-4, -3], [-1, 0], [2, 4]]),
 		"steen_bericht": func(_p := {}): return load("res://tas/afl5.gd").steen_v(), "steen_bericht_thee": func(_p := {}): return load("res://tas/afl5.gd").steen_v(true),
 		"brief_s": func(_p := {}): return load("res://tas/afl5.gd").brief_s_v(), "draad": func(_p := {}): return load("res://tas/afl5.gd").draad_v(),
+		"peper": func(_p := {}): return load("res://tas/afl5.gd").peper_v(), "tulp": func(_p := {}): return load("res://tas/afl5.gd").tulp_v(),
+		"brieven3": func(_p := {}): return load("res://tas/afl5.gd").brieven_v(3), "brieven2": func(_p := {}): return load("res://tas/afl5.gd").brieven_v(2),
 		"groetstenen": func(p := {}): return Afl6.groetstenen_v(p), "lade": func(p := {}): return Afl6.lade_v(p), "postbrief": func(p := {}): return Afl6.postbrief_v(p)}
 
 ## Een tekening van letters (Palet.LETTERS) als voxels. as "x": staat rechtop en kijkt naar rechts; "z": naar links; "y": ligt plat.

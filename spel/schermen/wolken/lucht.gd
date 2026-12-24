@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Node2D
-## De lucht boven het strand, met Soes en Komma op het duin. Alles in kunstpixels: 270 breed, de knoop zelf is `maat` keer vergroot. Hier staat wat er te zien
+## De lucht boven het strand, met Soes en Komma op het duin; of (stof papier) de lucht boven de wolk van brieven, met Soes en Komma erop. Alles in kunstpixels: 270 breed, de knoop zelf is `maat` keer vergroot. Hier staat wat er te zien
 ## is en hoe het beweegt; wanneer, dat zegt wolken.gd. `diep` = zoveel kunstpixels zijn er te zien; het duin ligt op de onderrand daarvan.
 
 const BREED := 270.0
@@ -27,6 +27,7 @@ var groot: Groot = null
 var poes: Sprite2D = null
 
 var _t := 0.0
+var op_wolk := false                   ## stof papier: zij zitten boven op de wolk van brieven, niet op een duin (beeld/wolkrand)
 var _slot := false                     ## de dingen hangen om de maan
 var _boven := ColorRect.new()
 var _achter := Sprite2D.new()
@@ -214,17 +215,38 @@ func bouw(stof_: String, speler_maatje: String) -> void:
 		var lot := RandomNumberGenerator.new()
 		lot.seed = 11
 		for i in 34: _sterren.vast.append(Vector2(lot.randi_range(4, 266), lot.randi_range(4, 330)))
+	op_wolk = dag and Platen.heeft("wolkrand", "rand")
 	soes.set_meta("vel", "poes@dommel")
 	komma.set_meta("vel", speler_maatje)
 	for n: Node in [_boven, _achter, _sterren, maan, _dal, _hang, _duin, _vonken]: add_child(n)
 	_duin.add_child(_zand)
-	_duin.add_child(Vel.sprite("duin"))
+	if op_wolk:
+		_zand.hide()
+		var diep_ := ColorRect.new()                       # onder de laatste brieven is het gewoon wit
+		diep_.color = Color("e2ebf9")
+		diep_.position = Vector2(0, 280)
+		diep_.size = Vector2(BREED, 700)
+		diep_.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_duin.add_child(diep_)
+		_duin.add_child(_uit("rand"))
+	else: _duin.add_child(Vel.sprite("duin"))
 	for s: Sprite2D in [soes, komma]:
 		s.centered = false
 		_duin.add_child(s)
 	soes.position = Vector2(46, STAAT + 28.0)
 	komma.position = Vector2(230, STAAT + 28.0)
+	if op_wolk: for q: Array in [["pluim#0", soes.position], ["pluim#1", komma.position]]:      # je zakt er een stukje in: twee bollen liggen voor hun poten
+		var p := _uit(q[0])
+		p.position = q[1] + Vector2(2, 3)
+		_duin.add_child(p)
 	_zand.position = Vector2(0, 73)
+
+## Een plaat uit beeld/wolkrand: de wolk van papier.
+func _uit(naam: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	Vel.zet(s, Platen.plaat("wolkrand", naam))
+	return s
 
 ## Als er geen vel ligt zie je het strand voor het duin: ribbels, schelpen, en de pootjes van Soes en Komma die er langs liepen.
 func _teken_zand() -> void:
