@@ -14,7 +14,7 @@ else "$WORTEL/gereedschap/spel/verhaal.sh" || verhaal=1; fi
 # De import (nieuwe platen, nieuwe class_name) mag maar een keer tegelijk; de proeven zelf wel.
 exec 9>"$KLAD/slot"
 flock 9
-XDG_DATA_HOME="$WERK/data" XDG_CONFIG_HOME="$WERK/config" timeout --foreground 300 "$GODOT" --headless --import --path "$PROJ" > "$WERK/import.log" 2>&1
+for keer in 1 2 3; do XDG_DATA_HOME="$WERK/data" XDG_CONFIG_HOME="$WERK/config" timeout --foreground 300 "$GODOT" --headless --import --path "$PROJ" > "$WERK/import.log" 2>&1 && break; done      # Godot valt hier soms om, en dan rekenen de proeven met oude platen
 flock -s 9
 # Elk bestand met proeven in een eigen Godot met een eigen user:// (anders delen ze een opslag), een paar naast elkaar.
 # Een bestand dat alle verhalen langsgaat (`_verhalen()`) gaat per verhaal: <bestand>:<verhaal>.
