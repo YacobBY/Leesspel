@@ -7,24 +7,32 @@ var _rijen: Array[String] = []
 var _open := 0.0
 var _aan := false
 var _maat := 28
+var _tekst := ""
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 1
 
-func leg(r: Rect2) -> void:
+## `opnieuw`: de bladzij is anders, dus de zin breekt misschien ook anders af.
+func leg(r: Rect2, opnieuw := false) -> void:
 	position = r.position
 	size = r.size
+	if opnieuw and _aan: _verdeel()
 	queue_redraw()
 
 func toon(tekst: String) -> void:
+	_tekst = tekst
+	_verdeel()
+	_aan = true
+	_open = 1.0 if Hoofd.rust else 0.0
+	queue_redraw()
+
+func _verdeel() -> void:
+	var tekst := _tekst
 	var ruim := size.x - 2.0 * RAND.x - 8.0
 	_maat = Stijl.maat_kind() + (6 if size.y > 130.0 else 0)
 	while _maat > Stijl.maat_kind() and _breek(tekst, _maat, ruim).size() > _breek(tekst, Stijl.maat_kind(), ruim).size(): _maat -= 1      # zo groot als past
 	_rijen = _breek(tekst, _maat, ruim)
-	_aan = true
-	_open = 1.0 if Hoofd.rust else 0.0
-	queue_redraw()
 
 func weg() -> void:
 	_aan = false

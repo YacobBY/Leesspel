@@ -23,6 +23,7 @@ const DUUR: Array[float] = [5.5, 5.5, 7.8, 6.8, 4.4]
 const ONDER := 82.0                    ## zoveel rijen heuvel staan er boven de strook met de zin
 const STROOK := 72.0                   ## hoogte van die strook
 const SLOT := 176.0                    ## de rij die in het slotbeeld bovenaan staat: dal, heuvel en jij passen dan in 4/3 van de breedte
+const SLOT_BOEK := 200.0               ## in het boek ligt er niets over de plaat: dan zijn jij, je tas en de vliegers in het gras er helemaal op
 const DICHTBIJ := 2.0                  ## van dichtbij is alles precies twee keer zo groot
 const MOLEN := 345.0                   ## de rij die daarbij midden in beeld komt
 const BIJ_JOU := 108.0                 ## de kolom links als we bij jou en je tas kijken
@@ -129,6 +130,7 @@ func leg(hoog: float) -> void:
 
 ## De bovenste rij van het slotbeeld. Op een heel hoog scherm liever meer lucht dan nog een stuk heuvel.
 func slot() -> float:
+	if Hoofd.boek: return SLOT_BOEK
 	if dal._breed >= Scherm.TABLET:                          # het blad is hier hoger dan wat er onder 4/3 van de breedte over is: jij en je tas staan er net boven, als de molen dan ook nog past
 		var rij: float = HELD.y + 8.0 - (_hoog - 180.0 / dal.schaal)
 		if rij > SLOT and rij < 205.0: return rij
@@ -141,13 +143,16 @@ func zak(rijen: float) -> void:
 
 ## Van dichtbij kijken: de bovenste rij, zo dat de molen in het midden staat, en zo dat jij onder de helft staat met het dorp achter je.
 func _bij_molen() -> float:
-	return MOLEN - (_hoog - STROOK) / DICHTBIJ * 0.5
+	return MOLEN - (_hoog - _strook()) / DICHTBIJ * 0.5
 
 func _bij_jou() -> float:
-	return HELD.y - (_hoog - STROOK) / DICHTBIJ * 0.70
+	return HELD.y - (_hoog - _strook()) / DICHTBIJ * 0.70
 
 func _basis() -> float:
-	return minf(494.0 + ONDER + STROOK - _hoog, WIEK)
+	return minf(494.0 + ONDER + _strook() - _hoog, WIEK)
+
+## De strook met de zin staat in het boek op de andere bladzij.
+func _strook() -> float: return 0.0 if Hoofd.boek else STROOK
 
 func _lucht(deel: float) -> float:
 	return lerpf(_basis(), dal.EINDER, deel)

@@ -12,11 +12,11 @@
 //   --lot dader:knol,meel:ruil   een loting (wat je weglaat kiest hij zelf). Zonder --lot en --runs: de eerste
 //   --runs zes | alles | a,b     zes = lotingen die samen elke dader en elke variant raken; alles = die zes en de bijzondere runs hieronder;
 //                                of namen: loting1..6, geenmic (de microfoon mag niet: het verhaal moet blijven wachten tot hij wel mag, ook midden in het verhaal), doof (het oor verstaat eerst 30 %), storen (herladen, app weg,
-//                                terugknop), spelletjes (speelt onderweg elk los spelletje dat er in dit verhaal ligt; de andere runs lopen eraan voorbij, behalve --grondig), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, ipad (768 x 1024: laag en breed), zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze.
+//                                terugknop), draaien (het toestel gaat op zijn kant en weer terug: bij het rondlopen, bij een ballon, bij het voorlezen en in een spelletje), liggend (een iPad op zijn kant), laptop (met een muis), spelletjes (speelt onderweg elk los spelletje dat er in dit verhaal ligt; de andere runs lopen eraan voorbij, behalve --grondig), breek (stopt waar het het meest kwaad kan), smal (360 x 640), tablet, ipad (768 x 1024: laag en breed), zwerf (tikt eerst een tijd zomaar wat). `--runs lijst` toont ze.
 //                                tikken (niet in `alles`, alleen met een debug-export): met de schakelaar Oor.tikken_mag aan, en een groot mens zette tikken aan
 //   --grondig                    ook alle andere kaartjes, borden, grapjes, plekken, lintjes, de hints en het boekje
 //   --storen "herlaad@lezen:3,weg@lezen:5,terug@lezen=bol.koek,stop@verder=roest.hub"   wat@wanneer: wat = herlaad, weg (de app), terug, stop (de knop
-//                                weg); wanneer = lezen, verder of wereld, de zoveelste keer, of als deze knoop of tekst er staat
+//                                weg), draai (het toestel een kwartslag, en na zes beurten weer terug); wanneer = lezen, verder, wereld of speel (in een spelletje), de zoveelste keer, of als deze knoop of tekst er staat
 //      --zwerf 40 (zoveel willekeurige tikken) --zaad 5
 //   --oor echt --stemmen MAP     het echte oor, met opnames <zin-id>.wav van de kindzinnen in de microfoon; telt hoe vaak de goede zin gekozen wordt
 //                                (een zin met een zelfgekozen naam, of uit een speelvorm: de tekst zelf, de_stille_sok_rijdt_voorop.wav)
@@ -572,11 +572,26 @@ class Speler {
     await this.tik('dicht');
   }
 
+  /** Het toestel een kwartslag. Er mag niets door weggaan of veranderen, behalve waar het ligt; en alles wat te tikken was is dat weer, binnen het scherm. */
+  async draai(b, s) {
+    await this.noteer('STOORT', `draai tijdens ${b}`, s);
+    if (this.spel.droog) return;
+    await this.spel.draai();
+    this.maat = [this.spel.page.viewportSize().width, this.spel.page.viewportSize().height]; this.gekeurd.clear();
+    const t = await this.wachtBeurt(20000, `na het draaien (tijdens ${b}) is het kind weer aan de beurt`), wat = (q) => JSON.stringify([q.scherm, q.blad, q.plek, q.tekst, q.zinnen, q.fase === 'tikken', q.verhaal?.vlaggen, q.verhaal?.tas, q.verhaal?.gesprek, q.spel?.deel]);
+    await this.noteer('gedraaid', `${this.maat.join(' x ')} tijdens ${b}`, t, `rond-gedraaid-${b}-${this.maat[0] > this.maat[1]}-${t.spel?.vorm || t.blad}`);
+    if (wat(t) !== wat(s)) await this.meld('fout', `na het draaien tijdens ${b} is er iets anders: ${kort(wat(s), 200)} werd ${kort(wat(t), 200)}`, t);
+    const echte = (q) => Object.keys(q.knoppen).filter((n) => !/^(woord|schuif|uitgang:|pen_|kras_)/.test(n)), kwijt = echte(s).filter((n) => !t.knoppen[n]);
+    if (kwijt.length && b !== 'speel') await this.meld(kwijt.some((n) => !n.includes(':')) ? 'fout' : 'let op', `na het draaien tijdens ${b} (${s.blad || s.plek}) is niet meer te tikken: ${kwijt}`, t);
+    if (await this.spel.leeg()) await this.meld('fout', `na het draaien tijdens ${b} is het scherm een egaal vlak`, t);
+  }
   async stoor(b, s) {
     this.tel[b] = (this.tel[b] || 0) + 1;
-    const hier = `${s.verhaal?.gesprek || ''} ${s.tekst || ''} ${(s.zinnen || []).join(' ')}`, i = this.storingen.findIndex((x) => x.bij === b && (x.waar ? hier.includes(x.waar) : x.n <= this.tel[b]));
+    const hier = `${s.verhaal?.gesprek || ''} ${s.tekst || ''} ${(s.zinnen || []).join(' ')}`, i = this.storingen.findIndex((x) => x.bij === b && (x.waar ? hier.includes(x.waar) : x.n <= this.tel[b]) && !(x.wat === 'draai' && this.gedraaid));
+    if (this.gedraaid && --this.gedraaid === 0) { await this.draai(b, s); return true; }
     if (i < 0) return false;
     const { wat } = this.storingen.splice(i, 1)[0];
+    if (wat === 'draai') { this.gedraaid = 6; await this.draai(b, s); return true; }
     await this.noteer('STOORT', `${wat} tijdens ${b}`, s);
     this.vorige = null;
     const v = s.verhaal;
@@ -898,6 +913,7 @@ function maakRuns(lotingen, afl = {}) {
   return [...r, ...alleen2, { naam: 'tikken', lot: zes[1], tikken: true }, { naam: 'geenmic', lot: zes[4], geenmic: true }, { naam: 'doof', lot: zes[2], doof: true },
     { naam: 'storen', lot: zes[3], storen: 'herlaad@verder:2,herlaad@wereld:4,weg@lezen:3,terug@lezen:5,herlaad@lezen:8,weg@wereld:9,terug@verder:20' },
     { naam: 'breek', lot: zes[1], storen: breek },
+    { naam: 'draaien', lot: zes[3], storen: 'draai@wereld:3,draai@verder:6,draai@lezen:6,draai@speel:3', toestel: 'ipadliggend' }, { naam: 'liggend', lot: zes[0], toestel: 'ipadliggend' }, { naam: 'laptop', lot: zes[5], toestel: 'laptop' },
     { naam: 'smal', lot: zes[4], toestel: 'smal' }, { naam: 'tablet', lot: zes[5], toestel: 'tablet' }, { naam: 'ipad', lot: zes[2], toestel: '768x1024' }, { naam: 'zwerf', lot: zes[2], zwerf: 60, zaad: 7 }];
 }
 

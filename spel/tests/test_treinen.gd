@@ -291,3 +291,55 @@ func test_weg_en_terug() -> void:
 		b = await open({"zaad": 4}, {"stand": kapot})
 		waar(await speel(b), "een kapotte stand speelt uit: %s" % [kapot])
 		net()
+
+# ------------------------------------------------------------------ liggend: het opengeslagen boek
+
+const LIGGEND := [Vector2i(852, 640), Vector2i(1280, 720)]
+
+func test_liggend() -> void:
+	for maat: Vector2i in LIGGEND:
+		var b := await open({"opgaven": VAST}, {}, maat)
+		var wat := "treinen op %s" % maat
+		var kijk := func() -> bool:
+			if not is_instance_valid(b) or h.blad() != b: return true
+			var hangt: Array = b.get("_planken").keys().filter(func(n: String) -> bool: return b.get("_planken")[n].hangt)
+			op_zijn_bladzij(h, ["haak"] + hangt, wat)
+			var t: Node2D = b.get("toneel")
+			gelijk(roundf(t.position.y + 330.0 * t.scale.y), float(maat.y), wat + ": het perron staat op de onderrand")
+			for n: String in ["deel_half", "uur1"]: waar(b.get("_planken")[n].size.y >= 56.0, "%s: %s is groot" % [wat, n])
+			return false
+		waar(await speel(b, 1, kijk), wat)
+		gelijk(uit.size() and uit[0]["uit"] == "goed", true, wat)
+		net()
+
+## Een plankje over de vouw naar het bord, en weer terug; en midden in het leggen draaien.
+func test_liggend_slepen_en_draaien() -> void:
+	var b := await open({"opgaven": VAST}, {}, LIGGEND[0])
+	await speel(b, 0, leggen)
+	var sleep := func(van: Vector2, naar: Vector2) -> void:
+		vinger(van, true)
+		for i in range(1, 9):
+			var e := InputEventMouseMotion.new()
+			e.button_mask = MOUSE_BUTTON_MASK_LEFT
+			e.position = van.lerp(naar, i / 8.0)
+			e.global_position = e.position
+			_vp.push_input(e, true)
+			await beelden(1)
+		vinger(naar, false)
+		await beelden(2)
+	await sleep.call(midden("deel_half"), midden("haak_a"))
+	gelijk(spel_ligt(b), ["half", 0], "van rechts naar links over de vouw")
+	await sleep.call(midden("deel_over"), Hoofd.rechts.get_center() + Vector2(0, -200))
+	gelijk(spel_ligt(b), ["half", 0], "wie op zijn eigen bladzij blijft hangt niet")
+	for maat: Vector2i in [Vector2i(480, 640), LIGGEND[1], Vector2i(360, 640), LIGGEND[0]]:
+		await draai(maat)
+		past(h, "gedraaid naar %s" % maat)
+		gelijk(spel_ligt(b), ["half", 0], "het plankje hangt er nog")
+		var k := midden("deel_half")
+		waar(b.call("_haken")[0].has_point(k - (b as Control).global_position), "%s: en wel aan het bord" % maat)
+	await sleep.call(midden("deel_half"), midden("uur1"))
+	gelijk(spel_ligt(b), ["", 0], "en terug naar de werkbank")
+	waar(await speel(b), "en dan rijdt de laatste trein")
+	net()
+
+func spel_ligt(b: Node) -> Array: return [b.get("ligt")["deel"], b.get("ligt")["uur"]]

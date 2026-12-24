@@ -42,6 +42,7 @@ func begin(g: Dictionary) -> void:
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Boek.fond(self, _sluier)
 	_sluier.gui_input.connect(func(e: InputEvent) -> void:            # bij het loslaten: gaat het blad al bij het neerkomen weg, dan raakt dezelfde vinger de knop die eronder ligt
 		if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
 	add_child(_boek)
@@ -96,6 +97,10 @@ static func _welke() -> Array:
 		if afl.gegevens.get("sporen", []).is_empty(): uit.erase("sporen")
 	if afl != null and afl.formaat() > 1 or not (Staat.boek.get("klaar", {}) as Dictionary).is_empty(): uit.append("jaar")
 	return uit
+
+## In het boek: een tik op de plaat ernaast doet het ook dicht.
+func naast(e: InputEvent) -> void:
+	if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug()
 
 func terug() -> bool:
 	if is_queued_for_deletion(): return true

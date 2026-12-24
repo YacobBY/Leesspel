@@ -148,7 +148,7 @@ func knop_plek() -> Rect2:
 func leg() -> void:
 	_tel_rijen()
 	var hoog := (size.y - bodem) / p - PLANK - 7.0
-	var stap := clampf(hoog / _rijen, _stap_min(), 46.0)
+	var stap := clampf(hoog / _rijen, _stap_min(), 46.0 if not Hoofd.boek else 64.0)
 	var y0 := PLANK + 6.0 + maxf(0.0, (hoog - stap * _rijen) * 0.4) + stap * 0.5
 	var m := _midden()
 	for wie: bool in [true, false]:
@@ -347,7 +347,13 @@ func _draw() -> void:
 	var maat := la.maat()
 	var x := floorf((maat.x - b) * 0.5)
 	draw_texture_rect_region(la.tex, Rect2(0, 0, b, minf(h, maat.y)), Rect2(x, 0, b, minf(h, maat.y)))
-	if h > maat.y: draw_texture_rect_region(la.tex, Rect2(0, maat.y, b, h - maat.y), Rect2(x, maat.y - (h - maat.y), b, h - maat.y))
+	if Hoofd.boek:                                           # veel meer fluweel: het ruitje komt om de 30 terug
+		for i in ceili(maxf(0.0, h - maat.y) / 150.0): draw_texture_rect_region(la.tex, Rect2(0, maat.y + i * 150.0, b, minf(150.0, h - maat.y - i * 150.0)), Rect2(x, maat.y - 150.0, b, minf(150.0, h - maat.y - i * 150.0)))
+	elif h > maat.y: draw_texture_rect_region(la.tex, Rect2(0, maat.y, b, h - maat.y), Rect2(x, maat.y - (h - maat.y), b, h - maat.y))
+	if Hoofd.boek:                                           # de vouw van het boek (ui/boek.gd) loopt eroverheen
+		draw_rect(Rect2(0, 0, 2.0 * PixelVak.PX / p, h), Stijl.RAND)
+		for i in Boek.VOUW: draw_rect(Rect2((2 + i) * PixelVak.PX / p, 0, PixelVak.PX / p, h), Color(Stijl.RAND, 0.20 * pow(1.0 - i / float(Boek.VOUW), 1.6)))
+		draw_rect(Rect2(0, 0, b, 2.0 * PixelVak.PX / p), Stijl.RAND)
 	if _aantal_letters > 0: _teken_letters()
 	else:
 		for soort: String in vak:
@@ -408,7 +414,7 @@ func _teken_letters() -> void:
 		draw_texture(v.tex, (letter_punt(i) - v.maat() * 0.5).round())
 	if brief:
 		var b := _plaat("brief_klein")
-		draw_texture(b.tex, brief_punt().round())
+		draw_texture_rect(b.tex, Rect2(brief_punt().round(), b.maat() * _brief_maat()), false)
 	for s in letters:
 		if s.nu == Vector2.ZERO: continue
 		var maat := s.maat()
@@ -418,9 +424,11 @@ func _teken_letters() -> void:
 		draw_texture_rect(s.plaat.tex, r, false)
 		if not s.blind: _tekst(s.tekst, r.get_center() - Vector2(0, 3.0), 34, Stijl.GELEZEN if s.gelezen > 0.0 else Stijl.INKT)
 
-func brief_punt() -> Vector2: return Vector2(_midden() - 56.0, PLANK + 12.0)
+## In het boek is er onder de vakjes zoveel plaats dat de brief er groot kan liggen.
+func _brief_maat() -> float: return 2.0 if Hoofd.boek else 1.0
+func brief_punt() -> Vector2: return Vector2(_midden() - 56.0 * _brief_maat(), PLANK + 12.0 * pow(_brief_maat(), 2.0))
 ## Waar krul `i` op de brief staat.
-func krul_punt(i: int) -> Vector2: return brief_punt() + Vector2([22, 42, 58, 73, 90][mini(i, 4)], 38)
+func krul_punt(i: int) -> Vector2: return brief_punt() + Vector2([22, 42, 58, 73, 90][mini(i, 4)], 38) * _brief_maat()
 
 func _teken_poot() -> void:
 	var q := _plaat("poot#%d" % int(poot.get("plaat", 0)))

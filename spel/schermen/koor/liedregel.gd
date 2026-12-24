@@ -5,6 +5,7 @@ extends Control
 const KLEUR := {"l": Color("5e9e52"), "m": Color("d9803f"), "h": Color("4f86c6")}
 
 var _woorden: Array[Dictionary] = []      ## {t, r, n: noot of "", hop: ms}
+var _tekst := ""
 var _maat := 28
 var _nu := -1
 
@@ -13,6 +14,7 @@ func _init() -> void:
 	hide()
 
 func zet(tekst: String, vak: Rect2) -> void:
+	_tekst = tekst
 	position = vak.position
 	size = vak.size
 	_nu = -1
@@ -22,6 +24,14 @@ func zet(tekst: String, vak: Rect2) -> void:
 		if _leg(tekst) <= vak.size.y: break
 	show()
 	queue_redraw()
+
+## Dezelfde woorden in een ander vak (het toestel is gedraaid); wat al klonk blijft gekleurd.
+func leg(vak: Rect2) -> void:
+	var noten := _woorden.map(func(w: Dictionary) -> String: return w["n"])
+	var nu := _nu
+	zet(_tekst, vak)
+	for i in noten.size(): _woorden[i]["n"] = noten[i]
+	_nu = nu
 
 func _leg(tekst: String) -> float:
 	_woorden.clear()

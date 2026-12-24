@@ -7,6 +7,7 @@ extends Scherm
 ##   `uitkomst` is hetzelfde, voor wie pas later kijkt.
 ## Aantikken doet onderweg iets leuks; alleen de strook met de zin (knop `door`) gaat verder. Er is geen stem: het kind leest zelf. Een tik op een woord van de zin spelt
 ## het; de film wacht dan even, en gaat daarna door.
+## Ligt het spel als een boek open, dan is de film de linkerbladzij, en staan de zinnen rechts onder elkaar: wat je las blijft staan.
 ## Knoppen: overslaan, door, begin. Vlakken: molen, vlieger1..3, schaap1..3, boot1, boot2, was, slinger, ster, tas, komma, bloem1..3, held ...
 ## De terugknop: naar de titel (Hoofd); daar staat dan "Verder spelen".
 
@@ -31,6 +32,9 @@ var uitkomst := {}
 var waait: bool:                       ## voor Geluid: in de eerste twee beelden waait het, ook al is de wind in het verhaal nog weg
 	get: return _dal.wind > 0.3
 
+var _beeld := Control.new()            ## de film; in het boek de linkerbladzij, en daar steekt niets uit
+var _lucht := Control.new()            ## dezelfde plek, voor de naam
+var _gehad: Array[LeesZin] = []        ## in het boek: de zinnen van de vorige beelden
 var _dal: DalBeeld = DalBeeld.new()
 var _naam: Naambord = Naambord.new()
 var _hoog := Control.new()
@@ -47,15 +51,21 @@ var _t := 0.0                          ## s dat de zin er staat
 var _naam_s := -1.0                    ## s dat het naambord er hangt; onder nul: nog niet
 var _klaar := false                    ## de film is om; we wachten alleen nog op de laatste letter
 
+func bladzij() -> String: return "heel"
+
 func begin(g: Dictionary) -> void:
 	_titel = str(g.get("titel", "De wind is weg!"))
 	_wacht = bool(g.get("wacht_op_oor", false))
 	Brug.stuur("wakker", {"aan": true})          # wie een halve minuut kijkt raakt het scherm niet aan: het mag niet uitgaan
 	_gezien = bool(g.get("gezien", false))
 	var speler := str(g.get("speler", ""))
-	add_child(_dal)
+	add_child(_beeld)
+	_beeld.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lucht.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_beeld.add_child(_dal)
+	_leg_beeld()
 	_dal.begin(true, -1)
-	_dal.leg(size.x, size.y, size.y * 0.7)
+	_dal.leg(_beeld.size.x, _beeld.size.y, _beeld.size.y * 0.7)
 	film.begin(_dal, speler if speler in SPELERS else SPELERS[0])
 	film.wissel.connect(_op_beeld)
 	film.klaar.connect(_na_film)
@@ -65,10 +75,12 @@ func begin(g: Dictionary) -> void:
 	add_child(_hoog)
 	_naam.visible = false
 	_naam.wind = 0.0
-	_hoog.add_child(_naam)
+	_hoog.add_child(_lucht)
+	_lucht.add_child(_naam)
 	_maak_strook()
 	_maak_over()
 	resized.connect(_leg)
+	Hoofd.nu.gedraaid.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	_leg()
 	if Hoofd.rust: _meteen()
@@ -117,14 +129,66 @@ func _maak_over() -> void:
 		_over.add_child(p)
 	_hoog.add_child(_over)
 
+func _leg_beeld() -> void:
+	var r := Hoofd.links if Hoofd.boek else Rect2(Vector2.ZERO, size)
+	for c: Control in [_beeld, _lucht]:
+		c.position = r.position
+		c.size = r.size
+		c.clip_contents = Hoofd.boek
+
+## Links de film, met de naam in de lucht.
+func _leg_boek() -> void:
+	var m := Hoofd.links.size
+	_dal.leg(m.x, m.y, m.y * 0.7)
+	film.leg(m.y / _dal.schaal)
+	var top := Hoofd.randen[1] + 12.0
+	_naam.toon(_titel, m.x - 40.0, clampf((WIEK - film.slot()) * _dal.schaal - top + 10.0, 84.0, 150.0))
+	_naam.position = Vector2(20.0, top)
+	_leg_zinnen()
+
+## Rechts de zinnen onder elkaar: wat je al las blijft staan, en de strook met de zin van nu staat eronder.
+func _leg_zinnen() -> void:
+	var r := Hoofd.rechts
+	var breed := r.size.x - 36.0
+	var hoogtes: Array[float] = []
+	var alles := 28.0
+	for z in ZINNEN:
+		if z == "": continue
+		hoogtes.append(LeesZin.hoogte(z, Stijl.maat_kind(), _verdeel(z, breed - 74.0)))
+		alles += hoogtes[-1] + 18.0
+	var y := Hoofd.randen[1] + maxf(66.0, (r.size.y - Hoofd.randen[1] - Hoofd.randen[3] - alles) * 0.36)
+	var nr := clampi(film.beeld - 1, 0, hoogtes.size())          # zoveel zinnen zijn er geweest
+	while _gehad.size() < nr:
+		var z := LeesZin.maak(ZINNEN[_gehad.size()])
+		z.tikbaar = true
+		_gehad.append(z)
+		_hoog.add_child(z)
+	for i in _gehad.size():
+		_gehad[i].visible = i < nr
+		if i >= nr: continue
+		_gehad[i].size = Vector2(_verdeel(ZINNEN[i], breed - 74.0), hoogtes[i])
+		_gehad[i].position = Vector2(r.position.x + 20.0 + 18.0, y)
+		y += hoogtes[i] + 18.0
+	_strook.size = Vector2(breed, maxf(64.0, 28.0 + hoogtes[mini(nr, hoogtes.size() - 1)]))
+	_strook.position = Vector2(r.position.x + 20.0, y - 4.0 if nr > 0 else y - 14.0)
+	_leg_zin()
+	_leg_zin.call_deferred()                                     # een zin die korter is dan de vorige is pas een tel later ook lager
+	_over.position = Vector2(r.end.x - _over.size.x - 12.0, Hoofd.randen[1] + 12.0)
+
 func _leg() -> void:
+	_leg_beeld()
+	_pijl.size = Vector2(24, 24) * PixelVak.PX
+	for z in _gehad: z.visible = false
+	if Hoofd.boek:
+		_leg_boek()
+		if _plekje != null: _plekje.leg(size, veilig())
+		return
 	var v := veilig()
 	var breed := size.x - 24.0 if not ruim() else vel()
 	var hoog := maxf(64.0, 28.0 + _hoogte_zin(breed - 74.0))
 	_strook.size = Vector2(breed, hoog)
 	_strook.position = Vector2(roundf((size.x - breed) * 0.5), v.end.y - hoog - 14.0)
 	_leg_zin()
-	_pijl.size = Vector2(24, 24) * PixelVak.PX
 	_over.position = Vector2(v.end.x - _over.size.x - 12.0, v.position.y + 12.0)
 	_dal.leg(size.x, size.y, size.y * 0.7)
 	film.leg(size.y / _dal.schaal)
@@ -168,6 +232,7 @@ func _op_beeld(nr: int) -> void:
 	else:
 		_strook.hide()
 		_toon_naam()
+	if Hoofd.boek: _leg_zinnen()
 
 ## Het naambord zakt letter voor letter in beeld, en hangt dan slap: geen wind.
 func _toon_naam() -> void:
@@ -219,7 +284,7 @@ func _af(geduld: bool) -> void:
 	klaar.emit(uitkomst)
 
 func _process(delta: float) -> void:
-	var spelt := _zin.wordt_gespeld()
+	var spelt := _zin.wordt_gespeld() or _gehad.any(func(z: LeesZin) -> bool: return z.visible and z.wordt_gespeld())
 	if film.wacht and not spelt: film.blijf(NOG_LEZEN)
 	film.wacht = spelt
 	if not spelt: _t += delta
@@ -239,6 +304,8 @@ func _gui_input(e: InputEvent) -> void:
 	tik(e.position)
 
 func tik(p: Vector2) -> String:
+	p -= _beeld.position
+	if Hoofd.boek and not Rect2(Vector2.ZERO, _beeld.size).has_point(p): return ""
 	if _plekje != null and fase == "plekje":
 		var id := _plekje.tik(p)
 		if id != "": return id
@@ -258,4 +325,9 @@ func vlakken() -> Dictionary:
 		uit.erase(id)
 		uit[id] = Rect2(v[id].position * _dal.schaal + _dal.position, v[id].size * _dal.schaal)
 	if _plekje != null and fase == "plekje": uit.merge(_plekje.vlakken(), true)
+	if not Hoofd.boek: return uit
+	for id: String in uit.keys():                                # wat buiten de plaat valt is niet te zien
+		var q := Rect2(uit[id].position + _beeld.position, uit[id].size).intersection(Hoofd.links)
+		if q.has_area(): uit[id] = q
+		else: uit.erase(id)
 	return uit

@@ -10,6 +10,7 @@ func begin(_g: Dictionary) -> void:
 	s.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(s)
 	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Boek.fond(self, s)
 	var p := PanelContainer.new()
 	add_child(p)
 	var k := VBoxContainer.new()
@@ -27,7 +28,7 @@ func begin(_g: Dictionary) -> void:
 	var l := Label.new()
 	l.text = "Wat hebben we al veel gelezen! Zullen we even rusten?"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = vel(268.0)
+	Boek.houd_breed(self, l, 268.0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	k.add_child(l)
 	for q: Array in [["verder_lezen", "Nog even door", ""], ["stoppen", "Tot straks", "Zacht"]]:

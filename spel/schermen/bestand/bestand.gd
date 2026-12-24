@@ -20,6 +20,7 @@ func begin(g: Dictionary) -> void:
 	fond.color = Stijl.ROOM
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fond)
+	Boek.fond(self, fond)
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var heen := str(g.get("wat", "heen")) == "heen"
 	var v := veilig()

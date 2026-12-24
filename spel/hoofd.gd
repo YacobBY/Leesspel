@@ -11,6 +11,8 @@ signal gewisseld(naam: String)
 ## Een nieuw scherm hangt er en heeft zijn begin() gehad, maar het doek is nog dicht: het moment om er iets op te hangen.
 signal opgebouwd(scherm: Scherm)
 signal randen_veranderd()
+## Het scherm is gedraaid of een ander formaat: `boek`, `links` en `rechts` kloppen al, en elk scherm heeft zijn nieuwe plek.
+signal gedraaid()
 
 const OVERGANG := 0.11          ## s dicht en s open; laden kost er 0,03 tot 0,05 bij
 const STAPPEN := 4              ## in vier treden, dat past bij de pixels
@@ -21,6 +23,15 @@ const PROEFVERHAAL := "res://verhaal/proef/proef.gd"
 static var nu: Hoofd
 ## Links, boven, rechts, onder: cameragat en veegbalk, in eenheden.
 static var randen: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Liggend (een tablet op zijn kant, een laptop) is het spel een opengeslagen boek: `links` ligt de plaat, 3 bij 4 en zo hoog als het scherm, `rechts` de
+## bladzij waar het kind leest, zo breed als een telefoon. Elk scherm en elk blad krijgt een bladzijde als zijn hele scherm (Scherm.bladzij) en merkt er
+## verder niets van: het rekent met zijn eigen `size`. Staat het toestel rechtop, dan is `boek` false, zijn de twee leeg en is alles het hele scherm.
+static var boek := false
+static var links := Rect2()
+static var rechts := Rect2()
+const LIGT := 1.25              ## zoveel breder dan hoog: dan ligt het (web/shell.html rekent met hetzelfde getal)
+const SMALST := 352.0           ## en smaller ook niet: dan passen de zinnen er niet op
+const BLADZIJ := 456.0          ## breder wordt de rechterbladzij niet; dat blijft onder Scherm.TABLET, dus een blad legt zich daar als op een telefoon
 ## Zoveel eenheden is een css-pixel van de pagina (haar knop "volledig scherm" is in css-pixels).
 static var css := 1.0
 ## Zonder overgangen en wachttijden: voor tests en voor ?rust=1.
@@ -43,6 +54,13 @@ var _boven := Control.new()
 var _doek := ColorRect.new()
 var _wisselt := false
 var _beelden: Array[float] = []
+var _tafel := Boek.new()        ## het boek zelf, onder het scherm; staat het toestel rechtop, dan is het er niet
+var _papier := Boek.new()       ## de bladzijde onder een blad: wat eronder ligt (de tas) schijnt er niet doorheen
+var _naast := Control.new()     ## vangt een tik naast het blad
+var _ruw: Array[float] = [0.0, 0.0, 0.0, 0.0]      ## de randen zoals de pagina ze meldt
+
+func _init() -> void:
+	item_rect_changed.connect(_leg_boek)      # als eerste: de schermen eronder rekenen met `boek`, `links` en `rechts`
 
 func _ready() -> void:
 	nu = self
@@ -50,6 +68,7 @@ func _ready() -> void:
 	theme = Stijl.thema()
 	_doek.color = Stijl.ROOM
 	_doek.visible = false
+	add_child(_tafel)
 	# Bladen en doek in een eigen laag: de dingen in de wereld hebben een hoge z_index en zouden er anders voor staan.
 	var lagen := {_onder: 0, _boven: 5, _doek: 10}
 	for c: Control in lagen:
@@ -60,8 +79,11 @@ func _ready() -> void:
 			var l := CanvasLayer.new()
 			l.layer = lagen[c]
 			add_child(l)
+			if c == _boven: for b: Control in [_naast, _papier]: l.add_child(b)
 			l.add_child(c)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_naast.gui_input.connect(func(e: InputEvent) -> void: if blad() != null: blad().naast(e))
+	_leg_boek()
 	add_child(Potlood.new())            # "bewaard": het schrijft even, boven de wereld en onder elk blad
 	Brug.stand_van = stand
 	Brug.bericht.connect(_op_bericht)
@@ -69,6 +91,9 @@ func _ready() -> void:
 	proef = proef or Brug.uit_adres("proef") == "1"
 	if Brug.uit_adres("stil") == "1": Geluid.aan = false
 	if proef: _lees_adres()
+	if OS.is_debug_build() and Brug.uit_adres("bevroren") != "":      # voor gelijk.py: alles wat dobbelt gooit steeds hetzelfde, en met "1" beweegt er niets vanzelf; met rust=1 erbij werkt het spel dan gewoon
+		seed(5)
+		if Brug.uit_adres("bevroren") == "1": Engine.time_scale = 0.0
 	var opslag := Brug.uit_adres("opslag").replace("-", "+").replace("_", "/") if OS.is_debug_build() else ""
 	if opslag != "" and not Staat.uit_tekst(Marshalls.base64_to_utf8(opslag + "=".repeat(posmod(-opslag.length(), 4)))):
 		push_error("Hoofd: ?opslag= is onleesbaar")
@@ -182,12 +207,79 @@ func blad() -> Scherm:
 
 ## Wat er nu staat, voor de pagina: op een telefoon is er alleen bij de titel plaats voor haar knop "volledig scherm".
 func _meld_scherm() -> void:
+	_leg_papier()
 	Brug.stuur("scherm", {"naam": naam if blad() == null else "blad"})
 
 func _hang(onder: Control, s: Scherm) -> void:
 	s.mouse_filter = Control.MOUSE_FILTER_STOP
 	onder.add_child(s)
-	s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_leg(s)
+	_leg_papier()
+
+# ------------------------------------------------------------------ het opengeslagen boek
+
+func _leg_boek() -> void:
+	var m := size
+	boek = m.x >= m.y * LIGT - 4.0 and m.y > 0.0 and m.x - roundf(m.y * 0.75) >= SMALST
+	links = Rect2()
+	rechts = Rect2()
+	if boek:
+		var plaat := roundf(m.y * 0.75)
+		var breed := minf(m.x - plaat, BLADZIJ)
+		links = Rect2(roundf((m.x - plaat - breed) * 0.5), 0.0, plaat, m.y)
+		rechts = Rect2(links.end.x, 0.0, breed, m.y)
+	_zet_randen()
+	for b: Control in [_tafel, _papier, _naast]:
+		b.position = Vector2.ZERO
+		b.size = m
+	var open := links.merge(rechts) if boek else Rect2(Vector2.ZERO, m)      # bij een ander scherm worden de bladzijden wit, en de tafel blijft liggen
+	_doek.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_doek.position = open.position
+	_doek.size = open.size
+	for s: Node in _onder.get_children() + _boven.get_children(): if s is Scherm: s.set_anchors_preset(Control.PRESET_TOP_LEFT)      # zo gaat elk scherm in een keer naar zijn nieuwe maat
+	for c: Control in [_onder, _boven]:
+		c.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		c.position = Vector2.ZERO
+		c.size = m
+	for s: Node in _onder.get_children() + _boven.get_children(): if s is Scherm: _leg(s)
+	_leg_papier()
+	gedraaid.emit()
+
+## Een tablet op zijn kant heeft hoogstens boven en onder iets in de weg; opzij ligt tafel.
+func _zet_randen() -> void:
+	for i in 4: randen[i] = 0.0 if boek and i % 2 == 0 else _ruw[i]
+
+func _leg(s: Scherm) -> void:
+	var r := vlak_van(waar(s))
+	if not r.has_area():
+		s.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
+	s.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	s.position = r.position
+	s.size = r.size
+
+## "links", "rechts", "midden" (een staande bladzij in het midden: wie nog niets van het boek weet) of "heel". Rechtop altijd "heel".
+func waar(s: Scherm) -> String:
+	if not boek: return "heel"
+	if s.bladzij() != "": return s.bladzij()
+	if s.get_parent() == _onder or scherm == null: return "midden"
+	return "rechts" if waar(scherm) in ["links", "heel"] else "midden"
+
+static func vlak_van(waar_: String) -> Rect2:
+	match waar_:
+		"links": return links
+		"rechts": return rechts
+		"midden": return Rect2(roundf((nu.size.x - links.size.x) * 0.5), 0.0, links.size.x, links.size.y)
+	return Rect2()
+
+## Wat er onder het bovenste blad en onder het scherm te zien is van het boek.
+func _leg_papier() -> void:
+	var b := blad()
+	var onder_ := waar(scherm) if scherm != null and boek else ""
+	_tafel.zet(onder_ != "midden", onder_ != "midden")
+	var hier := waar(b) if b != null and boek else ""
+	_papier.zet(hier == "links" and bool(b.get("dekt")), hier in ["links", "rechts"], false)
+	_naast.visible = hier in ["links", "rechts", "midden"]
 
 func _weg(s: Node) -> void:
 	s.process_mode = Node.PROCESS_MODE_DISABLED
@@ -333,7 +425,8 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 		"randen":                # css-pixels -> eenheden
 			_zet_breed(int(b.get("maat", 0)))
 			var f := get_viewport_rect().size.x / maxf(1.0, float(b.get("breed", size.x)))
-			for i in 4: randen[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
+			for i in 4: _ruw[i] = float(b.get("vier", [0, 0, 0, 0])[i]) * f
+			_zet_randen()
 			css = f
 			randen_veranderd.emit()
 		"ga", "open":
@@ -384,7 +477,7 @@ func stand() -> Dictionary:
 	var top: Scherm = blad() if blad() != null else scherm
 	var ms := _beelden.duplicate()
 	ms.sort()
-	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt,
+	var uit := {"scherm": naam, "blad": blad().get_meta("naam") if blad() != null else "", "wisselt": _wisselt, "boek": boek,
 		"oor": {"nu": Oor.nu, "draden": Oor.draden, "voortgang": Oor.voortgang, "reden": Oor.reden, "nr": Oor.beurt_nr()}, "knoppen": {}, "woorden": {},
 		"beeld_ms": {"midden": ms[ms.size() / 2], "p95": ms[int(ms.size() * 0.95)]} if not ms.is_empty() else {}}
 	if proef and verhaal != null and verhaal.has_method("stand"): uit["verhaal"] = verhaal.call("stand")

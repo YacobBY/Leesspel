@@ -155,3 +155,34 @@ func test_zwijgen_is_geen_fout() -> void:
 	waar(b.strook.leest() and uit.is_empty(), "de race wacht rustig")
 	gelijk(b.nr, 0, "en er is niets verloren")
 	ruim_op()
+
+# ------------------------------------------------------------------ liggend: het opengeslagen boek
+
+func test_liggend() -> void:
+	for maat: Vector2i in [Vector2i(852, 640), Vector2i(1280, 720)]:
+		for loop: String in LOOPS:
+			var b := await open({"loop": loop, "zaad": 5}, {}, maat)
+			var wat := "%s op %s" % [loop, maat]
+			var hoog: Array = []
+			await speel(b, func(_v: Speelvorm, z: Dictionary) -> Dictionary:
+				await beelden(4)
+				op_zijn_bladzij(h, [], wat)
+				hoog.append(b.baan.voet)
+				return z)
+			gelijk(uit.size() and uit[0]["uit"] == "goed", true, wat)
+			waar(hoog.size() >= 8 and hoog.min() == hoog.max(), "%s: de baan blijft waar ze is: %s" % [wat, hoog])
+			ruim_op()
+
+func test_liggend_draaien() -> void:
+	var b := await open({"loop": "slak", "hindernissen": ["hek", "tak", "plas"], "zaad": 2}, {}, Vector2i(480, 640))
+	await speel(b, Callable(), func() -> bool: return b.deel == "kiest" and b.strook.leest())
+	var kaart := b.strook.kaart(0)
+	for maat: Vector2i in [Vector2i(852, 640), Vector2i(1280, 720)]:
+		await draai(maat)
+		op_zijn_bladzij(h, [], "gedraaid naar %s" % maat)
+		waar(b.strook.kaart(0).position.x > b.size.x, "de kaartjes liggen nu rechts")
+	await draai(Vector2i(480, 640))
+	gelijk(b.strook.kaart(0), kaart, "en staand precies waar ze lagen")
+	await speel(b)
+	gelijk(uit.size() and uit[0]["uit"] == "goed", true, "en de race loopt af")
+	ruim_op()

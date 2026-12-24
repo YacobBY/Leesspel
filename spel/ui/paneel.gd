@@ -36,6 +36,12 @@ const STAP_VOL := 64.0             ## bij meer: dan steekt het zesde vakje er ha
 const HOOG_GENOEG := 232.0         ## is er onder het toneel zoveel ruimte, dan staan `kijk` en het molentje op een eigen rij
 const LAAG := 150.0                ## minder ruimte dan dit neemt het paneel niet
 const BALK := 88.0                 ## maar op een staande tablet vult het toneel het scherm: dan is de tas een lage balk van rand tot rand over de onderkant
+## Ligt het spel als een boek open, dan ligt de tas onder aan de rechterbladzij, open, met twee rijen vakjes: er hoeft niets te schuiven. Het maatje is twee keer zo groot
+## en zegt wat hij zegt in een ballon boven zijn kop, en boven aan de bladzij staat waar je bent, als het kopje van een hoofdstuk.
+const RIJ := 5                     ## vakjes op een rij van de open tas
+const VAK_RUIM := 72.0             ## en zo groot is een vakje daar als de bladzij er breed genoeg voor is
+const KOP_KEER := 2.0
+const SLEEP := 12.0                ## zover moet je een voorwerp verschuiven; in het boek mag dat elke kant op, want de plaat ligt ernaast
 const TEKST_S := 60.0              ## zo lang blijft een zin van het maatje hoogstens staan
 const KAST_S := 8.0                ## zo lang blijft de knop van de kast staan
 const RAMMEL_S := 2.6              ## s tussen twee keer rammelen
@@ -69,6 +75,9 @@ var _blijft := false               ## de naam van wat je vasthoudt blijft staan
 
 var _tas := Control.new()
 var _kop := Kop.new()
+var _hoofdstuk := Hoofdstuk.new()  ## alleen in het boek
+var _rijen := 1                    ## rijen vakjes, en hoe groot een vakje is en hoe ver ze uit elkaar liggen
+var _vak := Vector2(VAK, STAP)
 var _voorkant := Control.new()
 var _strook := Control.new()
 var _doel := Control.new()
@@ -169,9 +178,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for c: Control in [_tas, _kop, _voorkant, _strook, _molen, _zeg, _kijk, _lampje, _doel, _zweef]: add_child(c)
-	for c: Control in [_voorkant, _zeg, _doel, _zweef]: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leg_neer()
+	for c: Control in [_hoofdstuk, _tas, _kop, _voorkant, _strook, _molen, _zeg, _kijk, _lampje, _doel, _zweef]: add_child(c)
+	for c: Control in [_hoofdstuk, _voorkant, _zeg, _doel, _zweef]: c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tas.draw.connect(_teken_tas)
 	_tas.gui_input.connect(_op_tas)
 	_voorkant.draw.connect(_teken_voorkant)
@@ -224,6 +233,7 @@ func _ready() -> void:
 	add_child(_kast)
 	Staat.tas_veranderd.connect(_ververs)
 	Hoofd.nu.randen_veranderd.connect(_leg)
+	Hoofd.nu.gedraaid.connect(_op_draaien)
 	resized.connect(_leg)
 	var w := _wereld()
 	if w != null and w.has_signal("gebruikt"): w.connect("gebruikt", func(_v: String, _d: String) -> void: laat_los())
@@ -237,6 +247,22 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if nu == self: nu = null
 	if Hoofd.nu != null and Hoofd.nu.randen_veranderd.is_connected(_leg): Hoofd.nu.randen_veranderd.disconnect(_leg)
+	if Hoofd.nu != null and Hoofd.nu.gedraaid.is_connected(_op_draaien): Hoofd.nu.gedraaid.disconnect(_op_draaien)
+
+## Over het hele scherm; ligt het spel als een boek open, dan is dit de rechterbladzij, naast het toneel.
+func leg_neer() -> void:
+	if not Hoofd.boek:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if _boven.size() == 3: _leg()
+		return
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2(Hoofd.links.size.x, 0.0)
+	size = Hoofd.rechts.size
+	if _boven.size() == 3: _leg()
+
+func _op_draaien() -> void:
+	leg_neer()
+	if _blijft: _rust_tekst()                               # waar je bent staat rechtop op een kaartje, en in het boek boven aan de bladzij
 
 ## Het scherm waar dit paneel op hangt.
 func _wereld() -> Scherm:
@@ -252,6 +278,13 @@ func _leg() -> void:
 	_balk = size.x >= Scherm.TABLET and size.x < size.y and eind - top < LAAG
 	top = minf(top, eind - (BALK if _balk else LAAG))
 	_ruim = not _balk and eind - top >= HOOG_GENOEG
+	_hoofdstuk.visible = Hoofd.boek
+	_kop.keer = 1.0
+	_rijen = 1
+	_vak = Vector2(VAK, STAP)
+	if Hoofd.boek:
+		_leg_boek(eind)
+		return
 	_rand_y = roundf((top + (0.0 if _balk else 86.0 if _ruim else 72.0)) / PX) * PX
 	var tas_y := _rand_y + (20.0 if _ruim else 13.0 if not _balk else maxf(18.0, 8.0 + (eind - _rand_y - VAK) * 0.5))
 	var midden := Vector2(size.x * 0.5, 0.0)
@@ -288,26 +321,71 @@ func _leg() -> void:
 	_bouw_rij()
 	_zeg_vrij()
 
+## De open tas op de rechterbladzij, van onder naar boven: het molentje en het oog, twee rijen vakjes (drie als er meer dan tien dingen in zitten), het maatje, zijn ballon.
+func _leg_boek(eind: float) -> void:
+	_ruim = true
+	_rijen = clampi(ceili(_namen.size() / float(RIJ)), 2, 3)
+	var vak := VAK_RUIM if size.x >= RIJ * (VAK_RUIM + 10.0) + 14.0 and _rijen < 3 else VAK
+	var breed := RIJ * vak + (RIJ - 1) * (12.0 if vak > VAK else 9.0)
+	_vak = Vector2(vak, vak + (12.0 if vak > VAK else 9.0))
+	var links := roundf((size.x - breed) * 0.5)
+	var hoog := _rijen * _vak.y - (_vak.y - vak)
+	_rand_y = roundf((eind - 10.0 - 56.0 - 8.0 - hoog - 22.0) / PX) * PX
+	_tas_y = _rand_y + 22.0
+	_tas.position = Vector2(0.0, _rand_y)
+	_tas.size = Vector2(size.x, size.y - _rand_y)
+	_voorkant.position = _tas.position
+	_voorkant.size = _tas.size
+	_kop.keer = KOP_KEER
+	_kop.size = Vector2(72, 80) * KOP_KEER
+	_kop.position = Vector2(roundf((size.x - _kop.size.x) * 0.5), _rand_y - _kop.size.y + 12.0)
+	_strook.position = Vector2(links, _tas_y - STEEK)
+	_strook.size = Vector2(breed, hoog + STEEK)
+	_molen.position = Vector2(links, _tas_y + hoog + 6.0)
+	_molen.size = Vector2(56, 56)
+	_kijk.text = _kijk.text if plaat("knop/oog") == null else ""
+	_kijk.size = Vector2(56, 56)
+	_kijk.position = Vector2(links + breed - 56.0, _tas_y + hoog + 8.0)
+	_lampje.position = Vector2(66.0, 10.0)
+	_lampje.size = Vector2(44, 44)
+	_boven[0].position = Vector2(16.0, 8.0)                          # links ligt de vouw
+	_boven[1].position = Vector2(size.x - 112.0, 8.0)
+	_boven[2].position = Vector2(size.x - 56.0, 8.0)
+	_kast.position = Vector2(size.x - 64.0, 64.0)
+	_hoofdstuk.position = Vector2(12.0, 16.0)
+	_hoofdstuk.size = Vector2(size.x - 24.0, 104.0)
+	_hoofdstuk.tussen = Vector2(_lampje.position.x + 38.0, _boven[1].position.x - 4.0) - Vector2(12.0, 12.0)
+	_hoofdstuk.queue_redraw()
+	_tas.queue_redraw()
+	_kop.queue_redraw()
+	_zeg_plek()
+	_bouw_rij()
+	_zeg_vrij()
+
 ## De wereld wil weten tot waar het toneel vrij is.
 func _zeg_vrij() -> void:
 	var w := _wereld()
-	if w != null and w.has_method("zet_vrij"): w.call("zet_vrij", _rand_y if _balk else INF, _rand_y - 10.0 - _zeg.size.y if _zeg.visible and not _zeg_boven else INF)      # op een laag scherm ligt zijn ballon ook zonder balk over de plaat: de pijlen gaan dan omhoog
+	if Hoofd.boek:                                             # er ligt niets over het toneel
+		if w != null and w.has_method("zet_vrij"): w.call("zet_vrij", INF)
+		_hoofdstuk.visible = not _zeg.visible or _zeg.position.y > _hoofdstuk.position.y + _hoofdstuk.size.y - 8.0      # een heel lange ballon komt tot boven aan de bladzij
+	elif w != null and w.has_method("zet_vrij"): w.call("zet_vrij", _rand_y if _balk else INF, _rand_y - 10.0 - _zeg.size.y if _zeg.visible and not _zeg_boven else INF)      # op een laag scherm ligt zijn ballon ook zonder balk over de plaat: de pijlen gaan dan omhoog
 
 ## Naast het maatje. Ligt de tas over het toneel heen, dan hangt de naam van de plek (of van een ding) boven in beeld, tussen de knoppen: daar staat niets.
 func _zeg_plek() -> void:
-	if _balk and _zeg_boven: _zeg.zet_plek(_lampje.position.x + 40.0, _boven[1].position.x - _lampje.position.x - 48.0, _boven[0].position.y, true)
+	if Hoofd.boek: _zeg.zet_plek(MARGE + 8.0, size.x - 2.0 * MARGE - 8.0, _kop.position.y + 38.0, false, true)
+	elif _balk and _zeg_boven: _zeg.zet_plek(_lampje.position.x + 40.0, _boven[1].position.x - _lampje.position.x - 48.0, _boven[0].position.y, true)
 	else: _zeg.zet_plek(_zeg_x, minf(size.x - MARGE - _zeg_x, 460.0), _rand_y - 8.0)
 
 # ------------------------------------------------------------------ de tas
 
 func _vol() -> bool:
-	return _namen.size() * STAP - 9.0 > _strook.size.x + 1.0
+	return not Hoofd.boek and _namen.size() * STAP - 9.0 > _strook.size.x + 1.0
 
 func _stap() -> float:
-	return STAP_VOL if _vol() else STAP
+	return _vak.y if Hoofd.boek else STAP_VOL if _vol() else STAP
 
 func _max_schuif() -> float:
-	return maxf(0.0, _namen.size() * _stap() - (_stap() - VAK) - _strook.size.x)
+	return 0.0 if Hoofd.boek else maxf(0.0, _namen.size() * _stap() - (_stap() - VAK) - _strook.size.x)
 
 func _ververs() -> void:
 	var nieuw := ""
@@ -317,7 +395,8 @@ func _ververs() -> void:
 	if hand != "" and not _namen.has(hand): laat_los()
 	if _druk.get("wat", "") == "sleep" and not _namen.has(_druk["id"]): _einde_sleep(false)
 	if nieuw != "": _schuif = _max_schuif()
-	_bouw_rij()
+	if Hoofd.boek and _rijen != clampi(ceili(_namen.size() / float(RIJ)), 2, 3): _leg()
+	else: _bouw_rij()
 	if nieuw != "" and not Hoofd.rust: _vakje(nieuw).plof()
 
 func _bouw_rij() -> void:
@@ -325,7 +404,7 @@ func _bouw_rij() -> void:
 	var oud := {}
 	for v: Vakje in _strook.get_children(): oud[v.id if v.id != "" else "leeg%d" % v.nr] = v
 	_schuif = clampf(_schuif, 0.0, _max_schuif())
-	var n := maxi(_namen.size(), int((_strook.size.x + 9.0) / STAP))
+	var n := maxi(_namen.size(), int((_strook.size.x + 9.0) / STAP)) if not Hoofd.boek else _rijen * RIJ
 	for i in n:
 		var id := _namen[i] if i < _namen.size() else ""
 		var sleutel := id if id != "" else "leeg%d" % i
@@ -339,17 +418,22 @@ func _bouw_rij() -> void:
 			if id != "": v.pressed.connect(_op_vakje.bind(id))
 		v.nr = i
 		v.aan = id != "" and id == hand
-		v.size = Vector2(VAK, VAK)
-		v.position = Vector2(roundf((i * _stap() - _schuif) / PX) * PX, STEEK)
+		v.size = Vector2(_vak.x, _vak.x)
+		v.position = _waar(i)
 	for k in oud:
 		_strook.remove_child(oud[k])
 		oud[k].queue_free()
 	_kijk.visible = hand != ""
 	_molen.visible = _ruim or hand == ""
 	var vrij := clampf(_namen.size() * _stap() - _schuif, 0.0, _strook.size.x - VAK)
-	_doel.position = Vector2(_strook.position.x + vrij, _tas_y)
-	_doel.size = Vector2(VAK, VAK)
+	_doel.position = Vector2(_strook.position.x + vrij, _tas_y) if not Hoofd.boek else _strook.position + _waar(mini(_namen.size(), n - 1))
+	_doel.size = Vector2(_vak.x, _vak.x)
 	_voorkant.queue_redraw()
+
+## Waar vakje nummer i ligt, in de strook.
+func _waar(i: int) -> Vector2:
+	if Hoofd.boek: return Vector2(roundf((i % RIJ) * _vak.y / PX) * PX, STEEK + roundf((i / RIJ) * _vak.y / PX) * PX)
+	return Vector2(roundf((i * _stap() - _schuif) / PX) * PX, STEEK)
 
 func _vakje(id: String) -> Vakje:
 	for v: Vakje in _strook.get_children(): if v.id == id: return v
@@ -401,7 +485,8 @@ func _op_vinger(e: InputEvent, id: String) -> void:
 	elif e is InputEventMouseMotion and not _druk.is_empty():
 		var d: Vector2 = e.global_position - _druk["p"]
 		if _druk["wat"] == "":
-			if id != "" and d.y < -14.0 and -d.y > absf(d.x) * 0.8: _begin_sleep(id)
+			if Hoofd.boek and id != "" and d.length() > SLEEP: _begin_sleep(id)
+			elif id != "" and d.y < -14.0 and -d.y > absf(d.x) * 0.8: _begin_sleep(id)
 			elif absf(d.x) > 10.0 and _max_schuif() > 0.0: _druk["wat"] = "rij"
 		if _druk["wat"] == "rij":
 			_schuif = _druk["schuif"] - d.x
@@ -429,6 +514,7 @@ func _einde_sleep(mag: bool, p := Vector2.ZERO) -> void:
 	var id: String = _druk["id"]
 	var w := _wereld()
 	if mag and w != null and w.has_method("tik"):
+		p += global_position - w.global_position
 		for q: Vector2 in [p, p - Vector2(0.0, 26.0)]:
 			var v := w.vlakken()
 			for naam: String in v:
@@ -445,7 +531,7 @@ func _einde_sleep(mag: bool, p := Vector2.ZERO) -> void:
 	if Hoofd.rust or vak == null: af.call()
 	else:
 		var t := create_tween()
-		t.tween_property(_zweef, "position", _strook.position + vak.position + (Vector2(VAK, VAK) - _zweef.size) * 0.5, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(_zweef, "position", _strook.position + vak.position + (vak.size - _zweef.size) * 0.5, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		t.tween_callback(af)
 	laat_los()
 
@@ -488,6 +574,7 @@ func tekst() -> String:
 func _zet(tekst_: String, wie: String, plaatje := "") -> void:
 	_zeg_boven = wie == "" and hand == ""
 	_zeg_plek()
+	_zeg.stil = Hoofd.boek and _blijft and wie == "" and hand == ""      # waar je bent staat al boven aan de bladzij
 	_zeg.zet(tekst_, wie != "", plaatje)
 	_zeg_vrij()
 	_tekst_tot = INF if _blijft else _tijd + TEKST_S
@@ -498,7 +585,10 @@ func _zet(tekst_: String, wie: String, plaatje := "") -> void:
 func _rust_tekst() -> void:
 	_blijft = true
 	if hand != "": _zet(str(_voorwerp(hand).get("naam", hand)), "")
-	else: _zet(str(Platen.plek(Staat.plek).get("naam", "")) if Staat.plek != "" else "", "")
+	else:
+		var hier := str(Platen.plek(Staat.plek).get("naam", "")) if Staat.plek != "" else ""
+		_hoofdstuk.naam = Dal.vul(hier)
+		_zet(hier, "")
 
 ## Het kind las hardop voor: het molentje aan de tas draait, met een noot per woord.
 func draai_molentje(noten: int) -> void:
@@ -576,6 +666,8 @@ func _process(delta: float) -> void:
 	if Voorzeg.nu != null and Voorzeg.nu.zin == _zeg.zin:
 		_tekst_tot += delta
 		_tekst_uit += delta
+	var schemer := Color.WHITE if not Hoofd.boek else (Boek.licht[0] as Color).lerp(Color.WHITE, 0.15)      # de tas ligt bij hetzelfde licht als de bladzij
+	if _tas.modulate != schemer: for c: Control in [_tas, _voorkant, _strook, _molen]: c.modulate = schemer
 	_tijd += delta
 	_knik = maxf(0.0, _knik - delta)
 	if _tijd > _tekst_tot and not Hoofd.rust: _rust_tekst()
@@ -607,7 +699,7 @@ func _teken_tas() -> void:
 		rij += 1
 	if not _ruim: return
 	# onder de vakjes: een naad, en in het midden een klaverblad
-	var ny := roundf((_tas_y - _rand_y + VAK + 9.0) / PX) * PX
+	var ny := roundf((_tas_y - _rand_y + VAK + 9.0 if not Hoofd.boek else _strook.position.y + _strook.size.y - _rand_y + 5.0) / PX) * PX
 	if h - ny < 60.0: return
 	var m := Vector2(roundf(b * 0.5 / PX), roundf((ny + 28.0) / PX) + s) * PX
 	# een geborduurd klaverblad in de kleur van de stof: het hoort bij de tas en lijkt niet op een knop
@@ -734,6 +826,10 @@ class Vakje extends Button:
 ## Het maatje kijkt over de rand van de tas; hij is de knop voor een hint.
 class Kop extends Button:
 	var wie := "komma"
+	var keer := 1.0:                    ## zoveel keer zo groot
+		set(w):
+			keer = w
+			queue_redraw()
 	var _beeld := 0
 	var _y := 0.0
 	var _wipt := false
@@ -756,15 +852,38 @@ class Kop extends Button:
 		queue_redraw()
 
 	func _draw() -> void:
-		var voet := Vector2(size.x * 0.5, size.y - (0.0 if button_pressed else 1.0) - _y * PX)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(keer, keer))
+		var maat := size / keer
+		var voet := Vector2(maat.x * 0.5, maat.y - (0.0 if button_pressed else 1.0) - _y * PX)
 		var q := Paneel.plaat("kop/%s#%d" % [wie, _beeld])
 		if q == null:                            # nog geen kop: het portret, tot aan zijn kin
 			var p := Platen.portret("muis", "blij" if _wipt else "neutraal", 0, wie)
 			if p == null: return
-			draw_texture_rect_region(p.tex.atlas, Rect2(0, size.y - 78.0 - _y * PX, 72, 79.0), p.tex.region)
+			draw_texture_rect_region(p.tex.atlas, Rect2(0, maat.y - 78.0 - _y * PX, 72, 79.0), p.tex.region)
 		else: draw_texture_rect(q.tex, Rect2(((voet - Vector2(q.maat().x * 0.5, q.maat().y) * PX) / PX).round() * PX, q.maat() * PX), false)
-		if _wipt and not Paneel.teken(self, "vraagteken", Vector2(size.x - 8.0, 6.0 - _y * PX)):
-			draw_string(Stijl.KNOP, Vector2(size.x - 18.0, 20.0 - _y * PX), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Stijl.INKT)
+		if _wipt and not Paneel.teken(self, "vraagteken", Vector2(maat.x - 8.0, 6.0 - _y * PX)):
+			draw_string(Stijl.KNOP, Vector2(maat.x - 18.0, 20.0 - _y * PX), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Stijl.INKT)
+
+## Boven aan de rechterbladzij van het boek: een plaatje van het jaargetijde tussen de knoppen, en daaronder waar je bent. Zo begint een hoofdstuk.
+class Hoofdstuk extends Control:
+	var tussen := Vector2(100.0, 250.0)  ## van waar tot waar er naast de knoppen plaats is voor het plaatje
+	var naam := "":
+		set(w):
+			if naam != w: queue_redraw()
+			naam = w
+	var _licht: Array = []
+
+	func _process(_delta: float) -> void:
+		if _licht == [Boek.licht, Platen.jaar]: return
+		_licht = [Boek.licht, Platen.jaar]
+		queue_redraw()
+
+	func _draw() -> void:
+		if naam == "": return
+		Boek.ornament(self, Vector2(size.x * 0.5, 16.0), mini(22, int((minf(size.x * 0.5 - tussen.x, tussen.y - size.x * 0.5) - 18.0 * PX) / PX)))
+		var maat := 28
+		while maat > 20 and Stijl.KNOP.get_string_size(naam, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x > size.x - 16.0: maat -= 1
+		draw_string(Stijl.KNOP, Vector2(0.0, 78.0), naam, HORIZONTAL_ALIGNMENT_CENTER, size.x, maat, Stijl.INKT)
 
 ## Het tekstvak naast het maatje: zijn ballon, of een kaartje aan een touwtje met een naam erop. Groeit omhoog.
 class Zegvak extends Control:
@@ -777,6 +896,8 @@ class Zegvak extends Control:
 	var _onder := 0.0
 	var _h := 0.0
 	var _hangt := false                  ## `onder` is de bovenkant, en het staat in het midden van `breed`
+	var _erboven := false                ## het hangt boven de kop van het maatje, in het midden, en de punt wijst omlaag
+	var stil := false                    ## het staat er wel, maar is niet te zien
 	var zin := LeesZin.new()             ## wat het maatje zegt; de naam op een kaartje tekenen we zelf
 
 	func _init() -> void:
@@ -787,8 +908,9 @@ class Zegvak extends Control:
 	func woord_op(punt: Vector2) -> int:
 		return zin.woord_op(punt - zin.global_position) if zin.is_visible_in_tree() and get_global_rect().has_point(punt) else -1
 
-	func zet_plek(x: float, breed: float, onder: float, hangt := false) -> void:
+	func zet_plek(x: float, breed: float, onder: float, hangt := false, erboven := false) -> void:
 		_hangt = hangt
+		_erboven = erboven
 		_x = x
 		_breed = breed
 		_onder = onder
@@ -809,7 +931,7 @@ class Zegvak extends Control:
 			t.tween_property(self, "position:y", y, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	func _leg() -> void:
-		visible = tekst != ""
+		visible = tekst != "" and not stil
 		if tekst == "": return
 		var maat := Stijl.maat_dier()
 		_in = Vector2(16.0, 7.0) if _ballon else Vector2(28.0, 6.0)
@@ -821,7 +943,7 @@ class Zegvak extends Control:
 			var hoog := LeesZin.hoogte(tekst, maat, vol - _in.x - 12.0 - naast)
 			_h = maxf(44.0 if naast == 0.0 else 56.0, hoog + _in.y * 2.0)
 			size = Vector2(vol, _h)
-			position = Vector2(_x, _onder - _h)
+			position = Vector2(_x, _onder - _h) if not _erboven else Vector2(roundf(_x + (_breed - vol) * 0.5), _onder - _h - 8.0 * PX)
 			zin.position = Vector2(_in.x, roundf((_h - hoog) * 0.5) - 1.0)
 			zin.size = Vector2(vol - _in.x - 12.0 - naast, hoog)
 			queue_redraw()
@@ -829,7 +951,7 @@ class Zegvak extends Control:
 		var b := minf(_breed, ceilf(Stijl.LEES.get_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x) + _in.x + 15.0 + naast)
 		_h = maxf(44.0 if naast == 0.0 else 56.0, ceilf(Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, b - _in.x - 12.0 - naast, maat).y) + _in.y * 2.0)
 		size = Vector2(b, _h)
-		position = Vector2(_x, _onder - _h - (0.0 if _ballon else 6.0)) if not _hangt else Vector2(roundf(_x + (_breed - b) * 0.5), _onder)
+		position = Vector2(_x, _onder - _h - (0.0 if _ballon else 6.0)) if not _hangt and not _erboven else Vector2(roundf(_x + (_breed - b) * 0.5), _onder - (_h if _erboven else 0.0))
 		queue_redraw()
 
 	## Zo breed is het plaatje.
@@ -842,7 +964,11 @@ class Zegvak extends Control:
 		PixelVak._vorm(ci, r, Stijl.RAND, 4)
 		PixelVak._vorm(ci, r.grow(-2.0 * PX), Stijl.PAPIER, 3)
 		if plaatje != "": Paneel.teken(self, plaatje, Vector2(size.x - _naast() * 0.5 - 8.0, size.y * 0.5))
-		if _ballon:                              # de punt wijst naar het maatje, links onder
+		if _ballon and _erboven:                 # de punt wijst omlaag, naar zijn kop
+			var m := roundf((_x + _breed * 0.5 - position.x) / PX) * PX
+			for i in 8: draw_rect(Rect2(m - (8 - i) * PX, size.y + (i - 2) * PX, (16 - 2 * i) * PX, PX), Stijl.RAND)
+			for i in 7: draw_rect(Rect2(m - (6 - i) * PX, size.y + (i - 2) * PX, (12 - 2 * i) * PX, PX), Stijl.PAPIER)
+		elif _ballon:                            # de punt wijst naar het maatje, links onder
 			for i in 7:
 				var x := (1.0 - i) * PX
 				draw_rect(Rect2(x, size.y - 27.0 - (7 - i) * PX, PX, (14 - 2 * i) * PX), Stijl.RAND)

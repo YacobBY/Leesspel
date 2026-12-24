@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Alle controles voor een uitgave, naast elkaar (hoogstens UITGAVE_TEGELIJK, gewoonlijk de helft van de kernen), met een regel per controle; binnen tien minuten klaar.
 #   gereedschap/spel/export.sh tmp/x/web && gereedschap/spel/uitgave.sh tmp/x/web [controle ...]        laatste regel: UITGAVE GOED of UITGAVE FOUT
-# Controles (zonder namen: allemaal): proeven, speler (elk verhaal dat af is: een run met voorlezen, een waarin de microfoon eerst niet mag: dan wacht het, en een met herladen, app weg en terug: dan gaat het verder en blijft het scherm niet leeg), overstap (van wat nu online staat naar deze, elk verhaal dat daar staat), bewaren, geluid,
+# Controles (zonder namen: allemaal): proeven, speler (elk verhaal dat af is: een run met voorlezen, een waarin de microfoon eerst niet mag: dan wacht het, en een met herladen, app weg en terug: dan gaat het verder en blijft het scherm niet leeg, en een op een tablet op zijn kant die onderweg vier keer rechtop en weer terug gaat), overstap (van wat nu online staat naar deze, elk verhaal dat daar staat), bewaren, geluid,
 # versie, bezoek. Het echte werk doen de scripts zelf; hun uitvoer staat in tmp/spel/uitgave/<controle>.log. Wat niet lukt wordt aan het eind een keer alleen overgedaan: op een
 # drukke machine is een proef op tijd soms te laat. Dat staat er dan bij. Daarna: zet-online.sh.
 set -uo pipefail
@@ -16,6 +16,7 @@ for v in $(af "$MAP"); do
   DOE[speler-$v]="node $HIER/speler.js --map $MAP --verhaal $v --runs loting2 --weinig --stil --uit $WERK/speler-$v"
   DOE[speler-$v-geenmic]="node $HIER/speler.js --map $MAP --verhaal $v --runs geenmic --weinig --stil --uit $WERK/speler-$v-geenmic"
   DOE[speler-$v-storen]="node $HIER/speler.js --map $MAP --verhaal $v --runs storen --weinig --stil --uit $WERK/speler-$v-storen"
+  DOE[speler-$v-liggend]="node $HIER/speler.js --map $MAP --verhaal $v --runs draaien --weinig --stil --uit $WERK/speler-$v-liggend"      # liggend, met vier keer draaien
 done
 DOE[proeven]="env VER_TIJD=$GRENS LEES_TEST_TIJD=$GRENS $HIER/test.sh"
 case " $* " in *" overstap"*|"  ")                                       # van elk verhaal dat nu online staat: halverwege in die uitgave, en uitgespeeld in deze

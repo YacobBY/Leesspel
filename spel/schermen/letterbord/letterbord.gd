@@ -14,6 +14,7 @@ const Pop := Toneel.Pop
 const WERK := 345.0                    ## eenheden onder het toneel: het tekenvlak
 const DICHTBIJ := 1.25                 ## zoveel groter is het toneel als er iets gebeurt; dan is het vel weg en zakt het tot HOOGST ...
 const HOOGST := 352.0                  ## ... kunstpixels van de plek
+const HINT := 104.0                    ## in het boek: zoveel is er tussen het bord en het tekenvlak, voor een hint van twee regels
 const LINKS := 18.0                    ## en daar begint het beeld dan
 const HOUDING := {"blij": "juich", "lacht": "juich", "schrik": "schrik", "sip": "sip", "denkt": "kijk", "slaap": "slaapt"}
 
@@ -22,6 +23,7 @@ var nr := 0
 var stap := "lees"
 var geschreven := ""                   ## de letters van deze ronde
 
+var _raam: Control                     ## het toneel blijft hierbinnen
 var _toneel := Toneel.new()
 var _bord := Bord.new()
 var _komma: Pop
@@ -45,10 +47,12 @@ func bouw() -> void:
 	for e in Regels.keur(invoer): push_error("letterbord: " + e)
 	borden = Regels.opgaven(invoer)
 	_uit_stand()
-	clip_contents = true
+	_raam = maak_raam(false)
+	vang_rechts()
 	_tafel.add_theme_stylebox_override("panel", SpelStrook.Gesprek.Vel.new())
 	for c: Control in [_bord, _tafel]: c.mouse_filter = MOUSE_FILTER_IGNORE
-	for n: Node in [_toneel, _bord, _tafel, _vlak, _sterren]: add_child(n)
+	_raam.add_child(_toneel)
+	for n: Node in [_bord, _tafel, _vlak, _sterren]: add_child(n)
 	for n: CanvasItem in [_bord, _tafel, _vlak, _sterren, strook]: n.z_index = 10      # op het toneel liggen dingen over elkaar
 	hint_los = true
 	_vlak.hide()
@@ -81,9 +85,16 @@ func toestand() -> Dictionary: return {"borden": borden, "nr": nr, "stap": stap,
 func vondsten() -> Array: return _vondsten
 func _q(i := nr) -> Dictionary: return Regels.BORDEN[borden[i]["id"]]
 
-func _hoog() -> float: return size.y - Hoofd.randen[3] - WERK
+## Zo hoog is het toneel. Ligt het spel als een boek open, dan is dat de hele linkerbladzij; het bord en het tekenvlak hangen dan op de rechter.
+func _hoog() -> float: return size.y if Hoofd.boek else size.y - Hoofd.randen[3] - WERK
+
+func gedraaid() -> void: _leg()
 
 func _leg() -> void:
+	_tafel.visible = not Hoofd.boek
+	if Hoofd.boek:
+		_leg_boek()
+		return
 	var p := size.x / 270.0
 	var hoog := _hoog()
 	_leg_toneel()
@@ -97,19 +108,37 @@ func _leg() -> void:
 	_komma.position = Vector2(_bord.size.x * 0.5, 2.0 * p)
 	_komma.scale = Vector2(p, p)
 
+## Op de rechterbladzij: bovenaan het bord met Komma erop, tussen de knoppen, en onderin het tekenvlak. Ertussen past een hint.
+func _leg_boek() -> void:
+	var r := bladzij_rechts()
+	var p := r.size.x / 270.0
+	_leg_toneel()
+	_bord.maat = 32 if r.size.x > 420.0 else 28
+	_bord.leg(r.size.x - 24.0)
+	_bord.position = Vector2(roundf(r.get_center().x - _bord.size.x * 0.5), Hoofd.randen[1] + 78.0)
+	_komma.position = Vector2(_bord.size.x * 0.5, 2.0 * p)
+	_komma.scale = Vector2(p, p)
+	var onder := r.end.y - Hoofd.randen[3] - 14.0
+	_vlak.size = Vector2(minf(r.size.x - 24.0, 440.0), minf(onder - _bord.position.y - _bord.size.y - HINT, 440.0))
+	_vlak.position = Vector2(roundf(r.get_center().x - _vlak.size.x * 0.5), _vlak_y())
+
+func _vlak_y() -> float: return size.y - Hoofd.randen[3] - 14.0 - _vlak.size.y if Hoofd.boek else _hoog() + 13.0
+
 func _leg_toneel() -> void:
 	var p := size.x / 270.0
-	var t := smoothstep(0.0, 1.0, _zoom)
+	var t := smoothstep(0.0, 1.0, _zoom) if not Hoofd.boek else 1.0      # op zijn eigen bladzij is het toneel altijd dichtbij
 	var groot := p * lerpf(1.0, DICHTBIJ, t)
 	var hoog := lerpf(_hoog(), minf(size.y, HOOGST * p * DICHTBIJ), t)
 	_toneel.scale = Vector2(groot, groot)
 	_toneel.position.x = -LINKS * groot * t
-	_toneel.leg(hoog / groot)
+	if Hoofd.boek: _toneel.leg(hoog / groot, LINKS, size.x / groot)
+	else: _toneel.leg(hoog / groot)
 	_tafel.position = Vector2(0.0, hoog)
 	_tafel.size = Vector2(size.x, maxf(0.0, size.y - hoog))
 
 func _wijs_naar(figuur: String) -> float:
 	var n := _toneel.wie(figuur)
+	if Hoofd.boek and n != null and n == _komma: return n.global_position.x - global_position.x      # hij zit op het bord, op de rechterbladzij
 	return clampf(n.global_position.x - global_position.x if n != null else size.x * 0.5, 30.0, size.x - 30.0)
 
 # ------------------------------------------------------------------ het verloop
@@ -196,14 +225,14 @@ func _schrijf(letter: String) -> void:
 	_bord.begin_lezen()
 	Geluid.speel("krak")
 	await _toneel.gaat(_bord, {"kier": 1.0}, 0.45, Tween.TRANS_BACK)
-	var y := _hoog() + 13.0
-	_vlak.position.y = y + 340.0
+	var y := _vlak_y()
+	_vlak.position.y = y + 340.0 if not Hoofd.boek else size.y + 20.0
 	_vlak.vraag(letter, "hoofd")                             # de letter maken duurt op een oude tablet even: dan beweegt er nog niets
 	_vlak.show()
 	await get_tree().process_frame
 	Geluid.speel("schuif")
 	await _toneel.gaat(_vlak, {"position:y": y}, 0.35, Tween.TRANS_BACK)
-	_vlak.position.y = _hoog() + 13.0
+	_vlak.position.y = _vlak_y()
 	bezig = false
 	await _vlak.klaar
 	bezig = true
@@ -249,9 +278,10 @@ func _zeg_op_het_toneel(z: Array) -> void: zeg_los({"id": z[0], "wie": z[1], "ge
 
 ## Onder het bord waar Komma op zit: dan blijft het tekenvlak vrij.
 func leg_los(b: SpreekBallon) -> void:
-	var breed := minf(size.x - 32.0, 400.0)
+	var breed := minf((size.x if not Hoofd.boek else bladzij_rechts().size.x) - 32.0, 400.0)
 	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
 	b.position = Vector2((size.x - breed) * 0.5, _bord.position.y + _bord.size.y + 12.0)
+	if Hoofd.boek: b.position.x = _bord.position.x + (_bord.size.x - breed) * 0.5
 	b.punt = 0.5
 
 ## De eerste hint laat het lege plekje gloeien, de tweede laat de letter zien, en bij de derde schrijft het potlood hem voor.
@@ -287,6 +317,7 @@ func _gui_input(e: InputEvent) -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_sterren.stap(delta)
+	_raam.clip_contents = _komma.get_parent() == _bord       # springt hij van het bord op het toneel, dan mag hij over de vouw
 	var zoom := float(_dichtbij) if Hoofd.rust else move_toward(_zoom, float(_dichtbij), delta * 2.4)
 	if zoom != _zoom:
 		_zoom = zoom

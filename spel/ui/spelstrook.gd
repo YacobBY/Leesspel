@@ -28,6 +28,10 @@ var vel := false:                      ## ook een vel als er niemand praat
 	set(w):
 		vel = w
 		_grond.visible = w
+var boek_top := 0.0:                   ## in het boek: hier begint het vel op de rechterbladzij, in eenheden; 0 = waar het in een gesprek ook begint
+	set(w):
+		boek_top = w
+		if is_inside_tree(): _leg()
 var wijs := Callable()
 var groot := false                     ## zonder `wijs`: het portret zo groot als in een gewoon gesprek
 var ronde: LeesRonde:                  ## zolang het kind leest
@@ -43,7 +47,7 @@ var _knik := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	leg_neer()
 	_grond.add_theme_stylebox_override("panel", Gesprek.Vel.new())
 	_grond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hintvak.add_theme_stylebox_override("panel", PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2.ZERO, 0))
@@ -64,10 +68,21 @@ func _ready() -> void:
 	for c: Control in [_grond, _hintvak, _weg, _hint]: add_child(c)
 	resized.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
+	Hoofd.nu.gedraaid.connect(leg_neer)
 	_leg()
 
 func _exit_tree() -> void:
 	if Hoofd.nu != null and Hoofd.nu.randen_veranderd.is_connected(_leg): Hoofd.nu.randen_veranderd.disconnect(_leg)
+	if Hoofd.nu != null and Hoofd.nu.gedraaid.is_connected(leg_neer): Hoofd.nu.gedraaid.disconnect(leg_neer)
+
+## Over de hele vorm; ligt het spel als een boek open, dan op de rechterbladzij, naast het toneel.
+func leg_neer() -> void:
+	if not Hoofd.boek:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
+	set_anchors_preset(Control.PRESET_TOP_LEFT)
+	position = Vector2(Hoofd.links.size.x, 0.0)
+	size = Hoofd.rechts.size
 
 func _leg() -> void:
 	var r := Hoofd.randen
@@ -82,12 +97,13 @@ func _leg() -> void:
 
 ## De bovenrand van het vel als er niemand praat: de knoppen van een vorm mogen daaronder staan zolang bezig() niet waar is.
 func top() -> float:
+	if Hoofd.boek: return boek_top if boek_top > 0.0 else roundf(size.y * (1.0 - Gesprek.VEL_BOEK))
 	return minf(toneel * size.x / 270.0, size.y - Hoofd.randen[3] - 150.0)
 
-## Het vrije deel van het vel.
+## Het vrije deel van het vel, in de maat van de vorm.
 func ruimte() -> Rect2:
 	var zij := maxf(12.0, roundf((size.x - Gesprek.BREEDST) * 0.5))
-	return Rect2(zij, top() + 12.0, size.x - 2.0 * zij, size.y - Hoofd.randen[3] - top() - 24.0)
+	return Rect2(position.x + zij, top() + 12.0, size.x - 2.0 * zij, size.y - Hoofd.randen[3] - top() - 24.0)
 
 func zet_hint(ja: bool) -> void:
 	_hint.visible = ja
@@ -110,7 +126,7 @@ func praat() -> bool: return _blad != null and _blad._ballon.bezig()
 func wie() -> String: return _blad._spreker if _blad != null and _blad._ballonrand.visible else ""
 ## Met welk gevoel hij het zegt; en waar zijn ballon nu staat (leeg = er is er geen).
 func gevoel() -> String: return str(_blad._regels[_blad._i]["gevoel"]) if zegt() and _blad._i < _blad._regels.size() else ""
-func ballon() -> Rect2: return Rect2(_blad._ballon.global_position - global_position, _blad._ballon.size) if zegt() and _blad._ballon.is_visible_in_tree() else Rect2()
+func ballon() -> Rect2: return Rect2(_blad._ballon.global_position - global_position + position, _blad._ballon.size) if zegt() and _blad._ballon.is_visible_in_tree() else Rect2()
 ## De knop `verder` staat er: een ballon die net opengaat heeft hem een beeld later.
 func mag_verder() -> bool:
 	var k := _blad.find_child("verder", true, false) as Control if zegt() else null
@@ -125,12 +141,12 @@ func eerste_regel() -> int:
 ## Kaartje i (vanaf 0) waar het kind nu uit kiest, en woord n daarop; leeg als het niet leest.
 func kaart(i: int) -> Rect2:
 	var k := ronde.kaart(i) if ronde != null else null
-	return Rect2(k.global_position - global_position, k.size) if k != null and k.is_visible_in_tree() else Rect2()
+	return Rect2(k.global_position - global_position + position, k.size) if k != null and k.is_visible_in_tree() else Rect2()
 func woord_vlak(i: int, n: int) -> Rect2:
 	var k := ronde.kaart(i) if ronde != null else null
 	if k == null: return Rect2()
 	var r := k.zin.woord_vlak(n)
-	return Rect2(r.position - global_position, r.size)
+	return Rect2(r.position - global_position + position, r.size)
 
 ## Een tik op het toneel terwijl er iemand praat: verder.
 func tik() -> void:
@@ -138,6 +154,7 @@ func tik() -> void:
 
 ## Hier begint het vel nu; zonder vel de onderrand.
 func bovenkant() -> float:
+	if Hoofd.boek: return size.y                             # het ligt ernaast
 	return _blad._vel.global_position.y - global_position.y if _blad != null else top() if vel else size.y
 
 func zeg(zinnen: Array) -> void:
@@ -201,7 +218,9 @@ func stand() -> Dictionary:
 	return _blad.stand() if _blad != null else {}
 
 func vlakken(_van: Control = null) -> Dictionary:
-	return _blad.vlakken() if _blad != null else {}
+	var uit := _blad.vlakken() if _blad != null else {}
+	if position != Vector2.ZERO: for id: String in uit: uit[id] = Rect2(uit[id].position + position, uit[id].size)      # in de maat van de vorm
+	return uit
 
 ## Een gesprek dat alleen het vel gebruikt: geen schaduw, een klein portret, en de knoppen van de strook zelf.
 class Blad extends "res://schermen/gesprek/gesprek.gd":
@@ -243,8 +262,13 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 
 	func _plaats(deel_: float) -> void:
 		if strook.wijs.is_valid() and _spreker != "":
-			_ballon.punt = clampf((float(strook.wijs.call(_spreker)) - _zij()) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
+			_ballon.punt = clampf((float(strook.wijs.call(_spreker)) - strook.position.x - _zij()) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
 		super(deel_)
+		if _spreker == "" or _ver != "" or not _portretten.is_empty(): return
+		_ballon.links = Hoofd.boek and strook.wijs.is_valid() and float(strook.wijs.call(_spreker)) <= strook.position.x      # het toneel ligt links: daar wijst hij heen (en naar wie op de rechterbladzij zit gewoon omhoog)
+		if not _ballon.links: return
+		_ballon.punt = 0.5
+		_naam.position.x = _zij() + 14.0
 
 	func _op_maat() -> void:
 		super()

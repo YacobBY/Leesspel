@@ -32,7 +32,6 @@ static func teksten(in_: Dictionary) -> Array: return Regels.teksten(in_)
 static func los_op(in_: Dictionary) -> Array: return Regels.los_op(in_)
 
 func bouw() -> void:
-	clip_contents = true
 	for e in Regels.keur(invoer): push_error("mutsen: " + e)
 	opgaven = Regels.opgaven(invoer)
 	var was: Variant = oud.get("opgaven")
@@ -48,7 +47,7 @@ func bouw() -> void:
 	tuin.begin(opgaven, nr)
 	tuin.bord = getal
 	tuin.hulp = hint_nr
-	add_child(tuin)
+	maak_raam(false).add_child(tuin)
 	hint_los = true
 	vlak.stijl = "nacht"
 	vlak.nog_niet.connect(func(_soort: String) -> void: if vlak.hulp < 2: _zeg_op_het_toneel(Regels.NOG[vlak.hulp]))
@@ -61,8 +60,17 @@ func bouw() -> void:
 
 func _exit_tree() -> void: Hoofd.nu.randen_veranderd.disconnect(_leg)
 
+func gedraaid() -> void: _leg()
+
 func _leg() -> void:
 	var p := size.x / 270.0
+	if Hoofd.boek:                         # de tuin is de linkerbladzij, het schrijfvlak ligt onder op de rechter; erboven past een hint
+		var r := bladzij_rechts()
+		tuin.scale = Vector2(p, p)
+		_zak()
+		vlak.size = Vector2(minf(r.size.x - 24.0, 440.0), minf(r.size.y * 0.65, 460.0))
+		vlak.position = Vector2(roundf(r.get_center().x - vlak.size.x * 0.5), r.end.y - Hoofd.randen[3] - 14.0 - vlak.size.y)
+		return
 	var hoog := size.y - Hoofd.randen[3] - WERK
 	strook.toneel = hoog / p
 	tuin.scale = Vector2(p, p)
@@ -71,8 +79,8 @@ func _leg() -> void:
 	vlak.position = Vector2((size.x - breed) * 0.5, hoog + 12.0)
 	vlak.size = Vector2(breed, 320.0)
 
-## Het toneel ligt boven het schrijfvlak; vliegen er mutsen, dan zakt het en zie je de hele lucht.
-func _zak() -> void: tuin.position.y = roundf(size.y - Hoofd.randen[3] - WERK * (1.0 - tuin.zakt(size.y - Hoofd.randen[3] - WERK, WERK) * smoothstep(0.0, 1.0, tuin.zak)))
+## Het toneel ligt boven het schrijfvlak; vliegen er mutsen, dan zakt het en zie je de hele lucht. In het boek is die er altijd.
+func _zak() -> void: tuin.position.y = size.y if Hoofd.boek else roundf(size.y - Hoofd.randen[3] - WERK * (1.0 - tuin.zakt(size.y - Hoofd.randen[3] - WERK, WERK) * smoothstep(0.0, 1.0, tuin.zak)))
 
 func _process(delta: float) -> void:
 	super(delta)

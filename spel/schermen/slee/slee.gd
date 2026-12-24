@@ -20,6 +20,7 @@ const PLAAT := {"dot": "schaap@dot", "schaap": "schaap", "dons": "gans@dons", "l
 
 signal _verder()                          ## een tik op het toneel, een geluid, of drie tellen
 
+var _raam: Control
 var berg: Berg
 var einde: Einde
 var weg: Array = []                       ## de borden van deze rit
@@ -61,11 +62,11 @@ static func los_op(in_: Dictionary) -> Array: return Regels.los_op(in_)
 
 func bouw() -> void:
 	for e in Regels.keur(invoer): push_error("slee: " + e)
-	clip_contents = true
+	_raam = maak_raam()
 	var grond := ColorRect.new()
 	grond.color = Color("e8e5e3")
 	grond.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(grond)
+	_raam.add_child(grond)
 	grond.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	berg = Berg.new()
 	berg.wagen.zet(speler, maatje, invoer.get("lang", []).map(func(f: String) -> Array: return [f, plaat_van(f)]))
@@ -76,14 +77,13 @@ func bouw() -> void:
 	for k: Array in berg.kijkers: Platen.dier(str(k[1]).get_slice("@", 0), "wuifA", 0, str(k[1]).get_slice("@", 1) if "@" in k[1] else "")      # nu inlezen, niet onder het rijden
 	berg.riep.connect(_op_roep)
 	berg.geland.connect(_op_geland)
-	add_child(berg)
+	_raam.add_child(berg)
 	_wit.color = Color("fffdf8", 0.0)
 	_wit.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_wit)
 	_wit.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_hop.name = "hop"
 	_hop.text = "Hop!"
-	_hop.add_theme_font_size_override("font_size", 28)
 	_hop.pressed.connect(func() -> void: _op_hop(-1.0))
 	_hop.hide()
 	add_child(_hop)
@@ -112,7 +112,24 @@ func _leg() -> void:
 	_hop.position = Vector2((size.x - _hop.size.x) * 0.5, onder - 92.0)
 	_klaar.size = Vector2(92, 46)
 	_klaar.position = Vector2(Hoofd.randen[0] + 88.0, Hoofd.randen[1] + 10.0)      # naast het maatje, niet eroverheen
-	if _brief != null: _brief.call("leg", size)
+	if Hoofd.boek:                                             # de knoppen liggen op de rechterbladzij, op hun vaste plaats
+		var r := bladzij_rechts()
+		var vel_ := bladzij_rechts(true)
+		_hop.size = Vector2(220, 92)
+		_hop.pivot_offset = _hop.size * 0.5
+		_hop.position = (vel_.get_center() - _hop.size * 0.5).round()
+		_klaar.position = r.position + Vector2(90.0, Hoofd.randen[1] + 12.0)
+	_hop.add_theme_font_size_override("font_size", 28 if not Hoofd.boek else 34)
+	_leg_briefje()
+
+func _leg_briefje() -> void:
+	if _brief == null: return
+	_brief.position = bladzij_rechts().position
+	_brief.call("leg", size if not Hoofd.boek else bladzij_rechts().size)
+
+func gedraaid() -> void:
+	_leg()
+	if _riep != null and is_instance_valid(_riep): _riep.queue_free()      # een kreet over de verkeerde bladzij
 
 ## Welke lucht hoort hierbij? Het verhaal weet het; los gespeeld zeggen de gegevens het (`licht`).
 func _licht() -> String:
@@ -384,8 +401,8 @@ func _einde(id_: String) -> String:
 	einde = Einde.new()
 	einde.scale = berg.scale
 	einde.vorm = self
-	add_child(einde)
-	move_child(einde, berg.get_index() + 1)
+	_raam.add_child(einde)
+	_raam.move_child(einde, berg.get_index() + 1)
 	einde.bouw(id_, e, berg.wagen, tijd_van(str(e["plek"])))
 	berg.hide()
 	berg.set_process(false)
@@ -433,8 +450,9 @@ func _roep_los(rij: Variant) -> void:
 	_riep_wie = str(z.get("wie", "")) if berg.wagen.rijder(str(z.get("wie", ""))) != null else "speler"
 	if _riep_wie != "speler": Geluid.stem(str(z.get("id", "")))
 	if _riep != null and is_instance_valid(_riep): _riep.queue_free()
-	var onder := _riep_wie != "speler"                         # wie op de lange slee roept heeft zijn ballon onder de baan: daar zit niemand
+	var onder := _riep_wie != "speler" and not Hoofd.boek      # wie op de lange slee roept heeft zijn ballon onder de baan: daar zit niemand
 	_riep = Ballon.maak(_over_regels(str(z["tekst"]), minf(250.0, size.x - 80.0)), 0.25, onder)
+	_riep.links = Hoofd.boek
 	_riep.mouse_filter = MOUSE_FILTER_IGNORE
 	(_riep.get_child(0) as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
 	add_child(_riep)
@@ -538,6 +556,7 @@ func _leg_bordknoppen() -> void:
 		k.visible = _vraagt and strook.leest() and berg.borden.size() > i and berg.borden[i].has("vlak")
 		if not k.visible: continue
 		var r: Rect2 = berg.borden[i]["vlak"]
+		if Hoofd.boek: r = r.intersection(Rect2(0, 0, 270, 360))      # nooit over de kaartjes op de andere bladzij
 		k.position = r.position * _p
 		k.size = r.size * _p
 		k.visible = k.position.y + 44.0 < strook.bovenkant()
@@ -561,7 +580,7 @@ func _maak_briefje() -> void:
 	add_child(_brief)
 	_brief.z_index = 4070
 	_brief_knop = _brief.get("knop")
-	_brief.call("leg", size)
+	_leg_briefje()
 
 # ------------------------------------------------------------------ hulp
 
@@ -660,7 +679,12 @@ func _process(delta: float) -> void:
 		_riep.visible = berg.visible and not strook.bezig()
 		var r := berg.wagen.rijder(_riep_wie)
 		var boven := (berg.plek(berg.s) + Vector2(-44, -88)) * _p
-		if r != berg.wagen.speler:
+		if Hoofd.boek:                                           # op de rechterbladzij, boven het vel, net zo hoog als wie het roept
+			var y := (berg.plek(berg.s + (r.a * 2.0 if r != null else 0.0)).y - 40.0) * _p
+			var top := Hoofd.randen[1] + 84.0
+			_riep.position = Vector2(bladzij_rechts().position.x + 14.0, clampf(y - _riep.size.y * 0.5, top, maxf(top, bladzij_rechts(true).position.y - _riep.size.y - 14.0))).round()
+			_riep.punt = clampf((y - _riep.position.y) / maxf(1.0, _riep.size.y), 0.3, 0.7)
+		elif r != berg.wagen.speler:
 			var bij := berg.plek(berg.s + r.a * 2.0, 26.0) * _p           # net onder de slee, met de punt naar wie het roept
 			_riep.position = Vector2(clampf(bij.x - 0.25 * _riep.size.x, 16.0, maxf(16.0, size.x - _riep.size.x - 16.0)), bij.y + 14.0)
 			_riep.punt = clampf((bij.x - _riep.position.x) / maxf(1.0, _riep.size.x), 0.08, 0.92)

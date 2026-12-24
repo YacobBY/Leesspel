@@ -58,6 +58,7 @@ var _knoppen := {}                     ## "klaar" en "opnieuw", alleen bij een g
 var _leest := false                    ## Klaar is getikt
 var _wil := -1
 var _schaal := 1.0
+var _maat_was := Vector2.ZERO          ## zo groot was het vlak toen de letter erop kwam
 var _nul := Vector2.ZERO
 var _punt := PackedVector2Array()      ## de letter, op het vlak: elk punt van elke streek
 var _streek := PackedInt32Array()      ## bij welke streek
@@ -132,7 +133,7 @@ func _init() -> void:
 		k.pressed.connect(q[3])
 		add_child(k)
 		_knoppen[q[0]] = k
-	resized.connect(func() -> void: if _fase == "schrijft": _leg())
+	resized.connect(func() -> void: if _fase == "schrijft": _op_maat())
 
 func _enter_tree() -> void:
 	_los_oud = Input.use_accumulated_input
@@ -202,12 +203,13 @@ func _veeg() -> void:
 ## Het vak waar geschreven wordt, zonder de rand.
 func _binnen() -> Rect2: return Rect2(Vector2.ZERO, size).grow(-MARGE)
 
-func hokje(i: int) -> Rect2:
-	var h := minf(size.y - KOP - KNOP, 230.0)
-	var w := minf((_binnen().size.x - 12.0 * (_hokjes - 1)) / _hokjes, h * 0.8)
-	return Rect2(size.x * 0.5 + (w + 12.0) * (i - _hokjes * 0.5) + 6.0, KOP + (size.y - KOP - KNOP - h) * 0.5, w, h)
+func hokje(i: int, maat := size) -> Rect2:
+	var h := minf(maat.y - KOP - KNOP, 230.0)
+	var w := minf((maat.x - 2.0 * MARGE - 12.0 * (_hokjes - 1)) / _hokjes, h * 0.8)
+	return Rect2(maat.x * 0.5 + (w + 12.0) * (i - _hokjes * 0.5) + 6.0, KOP + (maat.y - KOP - KNOP - h) * 0.5, w, h)
 
 func _leg() -> void:
+	_maat_was = size
 	_veeg()
 	_sterren.weg()
 	_begin_punten()
@@ -232,6 +234,28 @@ func _leg() -> void:
 		_knoppen[q[0]].pivot_offset = _knoppen[q[0]].size * 0.5
 	queue_redraw()
 	_wijzer.queue_redraw()
+
+## Het toestel is gedraaid terwijl het kind schreef: het vlak krijgt zijn nieuwe maat, en wat er al stond blijft staan.
+func _op_maat() -> void:
+	if size == _maat_was: return
+	var was := _lijnen.duplicate()
+	var vakken := range(maxi(1, _hokjes)).map(func(i: int) -> Rect2: return hokje(i, _maat_was) if _hokjes > 0 else Rect2(_nul, Vector2.ONE * _schaal))
+	var gloeit := _vanaf
+	_leg()
+	if not was.is_empty(): _maak_nog()                       # de gleuf loopt hieronder meteen weer vol goud
+	for l: PackedVector2Array in was:
+		var i := 0
+		for k in _hokjes: if absf(vakken[k].get_center().x - l[l.size() / 2].x) < absf(vakken[i].get_center().x - l[l.size() / 2].x): i = k
+		var oud: Rect2 = vakken[i]
+		var nieuw := hokje(i) if _hokjes > 0 else Rect2(_nul, Vector2.ONE * _schaal)
+		var maat := minf(nieuw.size.x / oud.size.x, nieuw.size.y / oud.size.y)
+		var van := oud.get_center() if _hokjes > 0 else oud.position
+		var naar := nieuw.get_center() if _hokjes > 0 else nieuw.position
+		_lijnen.append(PackedVector2Array(Array(l).map(func(p: Vector2) -> Vector2: return (naar + (p - van) * maat).clamp(Vector2.ZERO, size))))
+		for k in range(1, l.size()): _raken(_lijnen[-1][k - 1], _lijnen[-1][k])
+	_vanaf = gloeit
+	if not was.is_empty(): _teken_inkt(_lijnen)
+	_bij_knoppen()
 
 func _begin_punten() -> void:
 	_nog = []

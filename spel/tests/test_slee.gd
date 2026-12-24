@@ -305,3 +305,37 @@ func test_de_lange_slee_roept_onderweg() -> void:
 		gelijk(b.get("_riep_wie"), z[1], "hij hoort bij wie het roept")
 	Hoofd.rust = true
 	ruim_op()
+
+# ------------------------------------------------------------------ liggend: het opengeslagen boek
+
+func test_liggend() -> void:
+	for maat: Vector2i in [Vector2i(852, 640), Vector2i(1280, 720)]:
+		for id: String in ["slee_beer", "lang_schaap", "slee_vrij"]:
+			var b := await open(id, {}, maat)
+			var wat := "%s op %s" % [id, maat]
+			await speel(b, Callable(), func() -> bool:
+				if not is_instance_valid(b) or h.blad() != b: return true
+				op_zijn_bladzij(h, ["bord"], wat)
+				if b.get("einde") != null and b.visible: gelijk(b.get("einde").position.y, 0.0, wat + ": de plaat van het einde schuift niet op")
+				return false)
+			gelijk(uit.size() and uit[0]["uit"] != "", true, wat)
+			ruim_op()
+
+func test_liggend_draaien() -> void:
+	var b := await open("slee_beer", {}, Vector2i(480, 640))
+	await speel(b, Callable(), func() -> bool: return st()["spel"]["deel"] == "kiest" and b.get("strook").leest())
+	for maat: Vector2i in [Vector2i(852, 640), Vector2i(1280, 720)]:
+		await draai(maat)
+		op_zijn_bladzij(h, ["bord"], "gedraaid naar %s" % maat)
+		tik("briefje")
+		await beelden(2)
+		var papier: Control = b.get("_brief").get("_vel")
+		waar(papier.visible and Hoofd.rechts.encloses(papier.get_global_rect()), "het briefje ligt open op de rechterbladzij: %s" % papier.get_global_rect())
+		waar(papier.get_global_rect().end.y < (b.get("strook").kaart(0) as Rect2).position.y, "en niet over de kaartjes")
+		tik("briefje")
+		await beelden(2)
+	await draai(Vector2i(360, 780))
+	waar(b.get("strook").leest() and b.get("strook").position == Vector2.ZERO, "en weer staand")
+	await speel(b)
+	gelijk(uit.size() and uit[0]["uit"] != "", true, "en de slee komt aan")
+	ruim_op()

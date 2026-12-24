@@ -227,3 +227,12 @@ func _vrij() -> void:
 	Platen.leg_erbij()
 	_vp.free()
 	Hoofd.rust = false
+
+func test_liggend() -> void:
+	for q: Array in [["stenen_markt", LEREN], ["stenen_kar", KAR], ["stenen_hol", HOL], ["stenen_naam", NAAM], ["stenen_vrij", {}]]: for maat in BOEK:
+		if maat == BOEK[1] and q[0] in ["stenen_hol", "stenen_naam"]: continue
+		var b := await open(q[0], {"maat": maat, "in": q[1], "vlaggen": STENEN})
+		gelijk(b.bovenkant(), b.size.y, "er ligt niets over de plek")
+		if not b.toneel.klein: gelijk(b.til(), 0.0, "en ze wordt niet opgetild")
+		waar(await speel_liggend(b, [], "%s op %s" % [q[0], maat], 1, true), "%s speelt uit op %s" % [q[0], maat])
+		ruim_op()

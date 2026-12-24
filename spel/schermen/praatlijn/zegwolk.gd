@@ -34,6 +34,7 @@ class Woorden extends LeesZin:
 const RAND := 28.0                      ## links en rechts samen, binnen de ballon
 var zin := Woorden.new()
 var valt := ""                          ## wat dit dier vergat
+var _breed := 0.0
 
 static func maak_wolk(tekst_: String, anders: Array[bool], weg: String, breed: float) -> Ballon:
 	var b := (load("res://schermen/praatlijn/zegwolk.gd") as GDScript).new() as Ballon
@@ -43,13 +44,19 @@ static func maak_wolk(tekst_: String, anders: Array[bool], weg: String, breed: f
 	b.zin.zet(tekst_, Stijl.maat_dier())
 	b.zin.anders = anders
 	b.zin.tikbaar = true
-	var lang := 0.0
-	for w in tekst_.split(" "): lang += ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.maat_dier()).x) + LeesZin.tussen(Stijl.maat_dier())
-	var ruim := minf(breed, lang + RAND + 2.0)
-	b.custom_minimum_size.x = ruim
-	b.size = Vector2(ruim, LeesZin.hoogte(tekst_, Stijl.maat_dier(), ruim - RAND) + 21.4)
 	b.valt = weg
+	b.pas(breed)
 	return b
+
+## Zo breed als de zin is, en hoogstens `breed`.
+func pas(breed: float) -> void:
+	if breed == _breed: return
+	_breed = breed
+	var lang := 0.0
+	for w in zin.zin.split(" "): lang += ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.maat_dier()).x) + LeesZin.tussen(Stijl.maat_dier())
+	var ruim := minf(breed, lang + RAND + 2.0)
+	custom_minimum_size.x = ruim
+	size = Vector2(ruim, LeesZin.hoogte(zin.zin, Stijl.maat_dier(), ruim - RAND) + 21.4)
 
 func tekst() -> String:
 	return zin.zin
@@ -57,7 +64,7 @@ func tekst() -> String:
 ## Springt open vanuit zijn punt.
 func open() -> void:
 	if Hoofd.rust: return
-	pivot_offset = Vector2(size.x * punt, size.y + 10.0)
+	pivot_offset = Vector2(size.x * punt, size.y + 10.0) if not links else Vector2(-10.0, size.y * punt)
 	scale = Vector2(0.2, 0.2)
 	var t := create_tween()
 	t.tween_property(self, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -68,7 +75,7 @@ func dicht() -> void:
 	if Hoofd.rust:
 		queue_free()
 		return
-	pivot_offset = Vector2(size.x * punt, size.y + 10.0)
+	pivot_offset = Vector2(size.x * punt, size.y + 10.0) if not links else Vector2(-10.0, size.y * punt)
 	var t := create_tween()
 	t.tween_property(self, "scale", Vector2(0.05, 0.05), 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	t.tween_callback(queue_free)
@@ -91,7 +98,8 @@ func _laat_vallen() -> void:
 	l.reset_size()
 	var p := laatste.global_position - op_.global_position
 	var op := p + Vector2(laatste.size.x + 5.0, -2.0)
-	if op.x + l.size.x > op_.size.x - 8.0: op = Vector2(minf(p.x, op_.size.x - 8.0 - l.size.x), position.y + size.y - 8.0)
+	var rand := op_.size.x + (Hoofd.rechts.size.x if Hoofd.boek else 0.0) - 8.0
+	if op.x + l.size.x > rand: op = Vector2(minf(p.x, rand - l.size.x), position.y + size.y - 8.0)
 	l.position = op
 	l.pivot_offset = Vector2(0, l.size.y * 0.5)
 	Geluid.speel("blad")

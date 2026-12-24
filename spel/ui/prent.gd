@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 func _ruimte() -> Rect2:
 	var b := Hoofd.nu.blad() if Hoofd.nu != null else null
 	var tot := minf(size.y, size.x * 4.0 / 3.0)
-	if b != null and b.has_method("vel_boven"): tot = minf(size.y - 60.0, float(b.call("vel_boven")) - 20.0)
+	if b != null and not Hoofd.boek and b.has_method("vel_boven"): tot = minf(size.y - 60.0, float(b.call("vel_boven")) - 20.0)
 	var van: float = Hoofd.randen[1] + 14.0
 	return Rect2(12.0, van, size.x - 24.0, maxf(80.0, tot - van))
 
@@ -107,7 +107,11 @@ func _draw() -> void:
 	var m := blad.maat()
 	var k := maxf(1.0, floorf(minf(r.size.x * 0.86 / (m.x + 10.0), r.size.y * 0.96 / m.y) * s)) / s
 	var hoog := m.y * clampf(_open, 0.02, 1.2)
-	var links := ((r.get_center() - Vector2(m.x, hoog) * 0.5 * k) / k).round() * k
+	var naast := 0.0                                       # in het boek past ook de steen die er nog naast hangt op de plaat
+	if Hoofd.boek and _q.has("stuk"):
+		naast = maxf(0.0, _q["stuk"].schuif.x - blad.schuif.x + _q["stuk"].maat().x + LOS.x + 4.0 - m.x)
+		k = maxf(1.0, floorf(minf(r.size.x / (m.x + naast), r.size.y * 0.96 / m.y) * s)) / s
+	var links := ((r.get_center() - Vector2(m.x + naast * (1.0 - _past), hoog) * 0.5 * k) / k).round() * k
 	draw_texture_rect(blad.tex, Rect2(links, Vector2(m.x, hoog) * k), false)
 	if _q.has("stuk") and not _heel and not _zonder:
 		var stuk: Platen.Plaat = _q["stuk"]

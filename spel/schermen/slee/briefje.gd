@@ -45,13 +45,13 @@ func _ready() -> void:
 func leg(maat: Vector2) -> void:
 	size = maat
 	knop.size = Vector2(56, 52)
-	knop.position = Vector2(Hoofd.randen[0] + 14.0, Hoofd.randen[1] + 78.0)
+	knop.position = Vector2(Hoofd.randen[0] + 14.0, Hoofd.randen[1] + 78.0) if not Hoofd.boek else Vector2(90.0, Hoofd.randen[1] + 12.0)      # in het boek naast het maatje
 	# zo groot als het past: elke regel blijft een regel, en onder het papier zie je de twee borden op de kaartjes
 	var letters := 24
 	while letters > 16 and regels.any(func(r: String) -> bool: return Stijl.LEES_VET.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x > maat.x - 56.0): letters -= 1
 	for l in _tekst: l.add_theme_font_size_override("font_size", letters)
 	_vel.size = Vector2(maat.x - 24.0, 0.0)
-	_vel.position = Vector2(12.0, knop.position.y + 58.0)
+	_vel.position = Vector2(12.0, knop.position.y + (58.0 if not Hoofd.boek else 70.0))
 
 func open(regel: int) -> void:
 	ligt = true

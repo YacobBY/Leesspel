@@ -30,23 +30,25 @@ const BOVEN_VEL := 25.0            ## ruimte boven de ballon in het vel: daar ko
 const TUSSEN := 6.0
 const PLAAT := 3.0                 ## eenheden per kunstpixel van zo'n plaatje, ongeveer
 const DIEP_STIL := 1.1             ## s: roept het kind in een gat, dan is het eerst zo lang stil
+const VEL_BOEK := 0.52             ## ligt het spel als een boek open, dan is het vel minstens dit deel van de bladzij; erboven staat het dier
 const SLUIT_AAN_MS := 120          ## een gesprek dat meteen op een ander volgt begint zonder overgang
 
 class Vel extends StyleBox:
 	const KLAVER := Color("f8ecdc")
+	func _init() -> void: Boek.vellen.append(weakref(self))      # in het boek kleurt het mee als het avond wordt
 	## Het vel onderin waar het kind leest en tikt. Het loopt links, rechts en onder uit beeld.
 	func _draw(doek: RID, vlak: Rect2) -> void:
 		var r := vlak.grow_individual(4, 0, 4, 12)
 		PixelVak._vorm(doek, r, Stijl.RAND, 5)
-		PixelVak._vorm(doek, r.grow(-2.0 * PixelVak.PX), Stijl.ROOM, 4)
+		PixelVak._vorm(doek, r.grow(-2.0 * PixelVak.PX), Boek.papier(), 4)
 		var p := PixelVak.PX                 # hier en daar een heel licht klavertje, zodat een leeg vel niet kaal is
 		for rij in int(vlak.size.y / 44.0):
 			for i in int(vlak.size.x / 64.0) + 1:
 				var m := (Vector2(24 + i * 64 + (32 if rij % 2 == 1 else 0), 26 + rij * 44) / p).round() * p + vlak.position
 				if m.x > vlak.end.x - 12.0: continue
 				for b: Vector2 in [Vector2(-3, -3), Vector2(1, -3), Vector2(-3, 1), Vector2(1, 1)]:
-					RenderingServer.canvas_item_add_rect(doek, Rect2(m + b * p, Vector2(3, 3) * p), KLAVER)
-				RenderingServer.canvas_item_add_rect(doek, Rect2(m + Vector2(-0.0, 4) * p, Vector2(1, 3) * p), KLAVER)
+					RenderingServer.canvas_item_add_rect(doek, Rect2(m + b * p, Vector2(3, 3) * p), Boek.papier(KLAVER))
+				RenderingServer.canvas_item_add_rect(doek, Rect2(m + Vector2(-0.0, 4) * p, Vector2(1, 3) * p), Boek.papier(KLAVER))
 
 ## Een ding van de wereld dat boven de schaduw uit komt: hetzelfde plaatje op dezelfde plaats, nog een keer.
 class Helder extends Control:
@@ -65,7 +67,7 @@ class Helder extends Control:
 		return uit
 	func _op(d: Dictionary) -> Rect2:
 		var s: Sprite2D = d["s"]
-		return Rect2(Hoofd.nu.scherm.call("op_scherm", s.position + s.offset), s.texture.get_size() * float(Hoofd.nu.scherm.call("maat")))
+		return Rect2((Hoofd.nu.scherm.call("in_beeld", s.position + s.offset) as Vector2) - global_position, s.texture.get_size() * float(Hoofd.nu.scherm.call("maat")))
 	func _process(_delta: float) -> void: queue_redraw()
 	func _draw() -> void: for d: Dictionary in _dingen(): draw_texture_rect(d["s"].texture, _op(d), false)
 
@@ -114,6 +116,7 @@ var _knop := Button.new()
 var _weg := Button.new()
 var _spreker := ""
 var _vooraan := ""                 ## tegen wie het kind praat, als dat niet de laatste spreker is
+var _gat := ""                     ## het gat waar in dit gesprek een stem uit komt, ook als er nu een ander praat
 var _ver := ""                     ## het ding waar de stem van nu uit komt, zie `ver`
 var _stil := -1.0                  ## s tot dat ballonnetje komt; onder nul: er wordt niet gewacht
 var _kant := 0.0                   ## waar het portret dan staat (deel van de breedte): aan de andere kant dan het gat. 0 = gewoon
@@ -180,14 +183,17 @@ func _bouw() -> void:
 	if Time.get_ticks_msec() - _vorig_eind < SLUIT_AAN_MS: _alles.top_level = true
 	add_child(_alles)
 	_alles.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if Hoofd.boek and _alles.top_level:                     # los van dit blad: dan rekent het met het hele scherm, en niet met de bladzij
+		_alles.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_alles.size = size
 	_sluier.color = Color(Stijl.INKT, 0.32)
 	_sluier.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sluier.visible = not _licht
+	_sluier.visible = _donker()
 	_alles.add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _helder != null:
 		_alles.add_child(_helder)
-		_helder.visible = not _licht                            # er ligt geen schaduw: dan hoeft er niets bovenuit te komen (de stenen in de beek), en lopen jullie er gewoon overheen
+		_helder.visible = not _licht and not Hoofd.boek                            # er ligt geen schaduw: dan hoeft er niets bovenuit te komen (de stenen in de beek), en lopen jullie er gewoon overheen
 		_helder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _bord != null: _alles.add_child(_bord)
 	if _met != "": _portret(_met, _gewoon(_met))
@@ -264,9 +270,24 @@ func _bouw() -> void:
 	resized.connect(func() -> void:
 		_op_maat()
 		_plaats(1.0))
+	if Hoofd.nu != null: Hoofd.nu.gedraaid.connect(func() -> void: _na_draaien.call_deferred())
 	_anker().item_rect_changed.connect(_op_ballon)
 	if _anker() != _kolom: _kolom.item_rect_changed.connect(_op_ballon)      # soms groeit het vel eerst en schuift de kolom daarna pas omhoog: dan lag het naambordje een beeld lang over een kaartje
 	_plaats.call_deferred(1.0)
+
+## Een smallere bladzij: de kolom houdt anders soms de breedte van wat er een tel geleden nog in stond.
+func _na_draaien() -> void:
+	if not is_inside_tree(): return
+	_op_maat()                           # nu pas weet het beeld hoeveel pixels een eenheid is
+	_kolom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_kolom.offset_top = 0.0                                  # hij is weer zo hoog als wat erin staat, ook als dat zo nog lager wordt
+	_plaats(1.0)
+
+## Ligt dit blad over de wereld heen, dan is die zolang wat donkerder. In het boek ligt het ernaast.
+func _donker() -> bool: return not _licht and not Hoofd.boek
+
+## In het boek: een tik op de plaat is ook verder, en een tik op een woord in het grijze ballonnetje daar spelt het.
+func naast(e: InputEvent) -> void: _op_tik(e)
 
 ## Waar het dier achter staat: het vel, of bij een bord de ballon.
 func _anker() -> Control:
@@ -298,7 +319,8 @@ func _portret(wie: String, gevoel: String) -> void:
 	var gat := PratendPortret.ver(wie)
 	if gat != "":
 		_sluier.color.a = 0.10                             # het gaat om dat gat: de plek blijft licht
-		_kant = 0.79 if _vlak_van(gat).get_center().x < size.x * 0.5 else 0.21
+		_gat = gat
+		_kies_kant()
 		return
 	var p := PratendPortret.new()
 	p.zet(wie, gevoel)
@@ -308,6 +330,13 @@ func _portret(wie: String, gevoel: String) -> void:
 	_portretten[wie] = p
 	_alles.add_child(p)
 	if _kolom.get_parent() == _alles: _alles.move_child(p, _kolom.get_index())
+
+## Hangt er een ballonnetje bij een gat in de plek, dan staat het dier aan de andere kant. In het boek ligt de plek ernaast: daar staat het gewoon in het midden.
+func _kies_kant() -> void:
+	_kant = 0.0 if Hoofd.boek else 0.79 if _vlak_van(_gat).get_center().x < size.x * 0.5 else 0.21
+
+## Staat er in dit gesprek nooit een groot dier? In het boek is er altijd plaats voor.
+func _geen_dier() -> bool: return Prent.ligt() and not Hoofd.boek
 
 # ------------------------------------------------------------------ opmaak
 
@@ -320,6 +349,8 @@ func _hoogste_ballon() -> float:
 	for r in _regels:
 		laatste = SpreekBallon.hoogte(r["tekst"], breed, _letters.y)
 		hoogst = maxf(hoogst, laatste)
+	if _regels.is_empty() and Hoofd.boek: hoogst = SpreekBallon.hoogte("Lees de zin nog een keer, want ik hoorde nog niet alles.", breed, _letters.y)      # het maatje zegt misschien nog iets
+	if Hoofd.boek: hoogst = maxf(hoogst, _ballon.custom_minimum_size.y)      # een kortere zin laat de ballon zo hoog als hij was
 	var onder := 2.0 * MARGE + size.y - veilig().end.y
 	if _bord != null: return onder + LeesRonde.KNOP_HOOG + hoogst + 10.0
 	var h := onder + in_vel + LeesRonde.KNOP_HOOG + hoogst
@@ -331,8 +362,11 @@ func _hoogste_ballon() -> float:
 
 ## Het vel gaat van rand tot rand; wat erop staat is hoogstens BREEDST breed, dan is een regel een letter of 40 lang.
 const BREEDST := 528.0
-## Op een tablet is een bord zo breed dat het onder de knoppen rechtsboven moet hangen.
-func _onder_knoppen() -> float: return 28.0 if _bord != null and ruim() else 0.0
+## Op een tablet is een bord zo breed dat het onder de knoppen rechtsboven moet hangen. In het boek ook, als er dan genoeg over is voor het dier.
+func _onder_knoppen() -> float:
+	if _bord == null or not ruim() and not Hoofd.boek: return 0.0
+	return 28.0 if ruim() or size.y - _hoogste_ballon() - veilig().position.y - 14.0 - _bord_hoog() >= 28.0 + 1.4 * PratendPortret.GEZICHT else 0.0
+func _bord_hoog() -> float: return (_bord as LeesBord).hoogte(_kolombreed())
 func _zij() -> float: return maxf(MARGE, roundf((size.x - BREEDST) * 0.5))
 func _kolombreed() -> float: return size.x - 2.0 * _zij()
 
@@ -353,8 +387,10 @@ func _op_maat() -> void:
 	for kant: int in [SIDE_LEFT, SIDE_RIGHT]:
 		for v: StyleBox in [_vel.get_theme_stylebox("panel"), _grond.get_theme_stylebox("panel")]: if v is Vel or v is StyleBoxEmpty: v.set_content_margin(kant, _zij())
 	for kant: String in ["margin_left", "margin_right"]: _ballonrand.add_theme_constant_override(kant, int(_zij()) if _bord != null else 0)
-	_vel.custom_minimum_size.y = maxf(0.0, size.y - size.x * 4.0 / 3.0) if _bord == null else 0.0
+	_vel.custom_minimum_size.y = (maxf(0.0, size.y - size.x * 4.0 / 3.0) if not Hoofd.boek else roundf(size.y * VEL_BOEK)) if _bord == null else 0.0
 	if _kant > 0.0: _vel.custom_minimum_size.y = maxf(_vel.custom_minimum_size.y, BOVEN_VEL + SpreekBallon.hoogte("Nat.", _kolombreed()) + LeesRonde.KNOP_HOOG + 2.0 * MARGE + size.y - veilig().end.y)      # hangt de ballon los bij het gat, dan zakt het vel niet weg, en het portret blijft heel
+	if _gat != "" and (_kant > 0.0) == Hoofd.boek: _kies_kant()             # er is gedraaid
+	if _helder != null: _helder.visible = not _licht and not Hoofd.boek
 	_pas_letters()
 	_kies_pixel()
 
@@ -375,14 +411,14 @@ func _kies_pixel() -> void:
 	var ruimte := size.y - _hoogste_ballon() - _boven()
 	_pixel = 0.0
 	for n in range(1, 40):
-		if n / _s <= (2.7 if not ruim() else 3.4) and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
+		if n / _s <= (2.7 if not ruim() and not (Hoofd.boek and _portretten.size() < 2) else 3.4) and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
 
 ## Waar een ding van de wereld nu op het scherm is.
 func _vlak_van(ding: String) -> Rect2:
 	var w: Scherm = Hoofd.nu.scherm if Hoofd.nu != null else null
 	if w == null or not w.has_method("mond_van"): return Rect2()
 	var r: Rect2 = w.call("mond_van", ding)
-	return Rect2(w.call("op_scherm", r.position) as Vector2, r.size * float(w.call("maat")))
+	return Rect2((w.call("in_beeld", r.position) as Vector2) - global_position, r.size * float(w.call("maat")))
 
 ## Het grijze ballonnetje hangt los bij het gat; wat een ander zegt staat gewoon in het vel.
 func _leg_ballon() -> void:
@@ -399,18 +435,19 @@ func _leg_ballon() -> void:
 	if los: _hang_ballon()
 
 func _hang_ballon() -> void:
+	var hier := Rect2(Vector2.ZERO, size) if not Hoofd.boek else Rect2(Hoofd.links.position - global_position, Hoofd.links.size)      # de bladzij waar het gat is
 	var r := _vlak_van(_ver)
 	var tekst := _ballon.tekst()
-	var breed := minf(size.x - 40.0, LeesZin.breedte(tekst, Stijl.MAAT_DIER) + 30.0)
+	var breed := minf(hier.size.x - 40.0 if not Hoofd.boek else 300.0, LeesZin.breedte(tekst, Stijl.MAAT_DIER) + 30.0)
 	_ballon.size = Vector2(breed, LeesZin.hoogte(tekst, Stijl.MAAT_DIER, breed - 24.0) + 13.0)
 	var m := r.get_center()
 	var boven_ := veilig().position.y + 58.0
-	if r.position.y - _ballon.size.y - 14.0 >= boven_ and m.x > breed * 0.5 + 12.0 and m.x < size.x - breed * 0.5 - 12.0:      # erboven
+	if r.position.y - _ballon.size.y - 14.0 >= boven_ and m.x > hier.position.x + breed * 0.5 + 12.0 and m.x < hier.end.x - breed * 0.5 - 12.0:      # erboven
 		_ballon.links = false
 		_ballon.boven = false
 		_ballon.punt = 0.5
 		_ballon.position = Vector2(m.x - breed * 0.5, r.position.y - _ballon.size.y - 12.0).round()
-	elif m.x < size.x * 0.5:                             # het gat zit links: dan ernaast
+	elif m.x < hier.get_center().x:                             # het gat zit links: dan ernaast
 		_ballon.links = true
 		_ballon.punt = 0.5
 		_ballon.position = Vector2(r.end.x + 14.0, m.y - _ballon.size.y * 0.5).round()
@@ -419,6 +456,9 @@ func _hang_ballon() -> void:
 		_ballon.boven = false
 		_ballon.punt = 0.85
 		_ballon.position = Vector2(m.x - breed * 0.85, maxf(boven_, r.position.y - _ballon.size.y - 12.0)).round()
+	if not Hoofd.boek: return
+	_ballon.position.x = clampf(_ballon.position.x, hier.position.x + 12.0, hier.end.x - breed - 12.0)      # nooit half van de plaat af
+	if not _ballon.links: _ballon.punt = clampf((m.x - _ballon.position.x) / breed, 0.1, 0.9)
 
 ## Staan er twee, wie staat er dan klein links? Het maatje, ook bij een bord; is dat er niet, dan wie erbij kwam. "" = er is er maar een.
 func _links() -> String:
@@ -428,7 +468,8 @@ func _links() -> String:
 	return wie[0] if wie[1] == _met else wie[1]
 
 func _plaats(deel: float) -> void:
-	_alles.size = size
+	if _alles.size != size: _alles.size = size
+	if _alles.top_level: _alles.position.x = global_position.x      # in het boek begint dit blad pas bij de rechterbladzij
 	_weg.position = Vector2(veilig().end.x - _weg.size.x - 6.0, veilig().position.y + 6.0)
 	var top := _anker().global_position.y - (global_position.y if not _alles.top_level else 0.0)
 	var vooraan := _vooraan if _vooraan != "" else _spreker
@@ -441,7 +482,7 @@ func _plaats(deel: float) -> void:
 		_grond.size = Vector2(size.x, size.y - _grond.position.y)
 		_bord.size = Vector2(_bord.custom_minimum_size.x, 0)      # zo breed als zijn plaat: dan staan de letters erop
 		var hoog := _bord.get_combined_minimum_size().y
-		var vrij := size.y - _hoogste_ballon() - boven - hoog - PratendPortret.GEZICHT * _pixel - 8.0       # vast, ook als de ballon verandert
+		var vrij := size.y - _hoogste_ballon() - boven - hoog - (PratendPortret.GEZICHT * _pixel if not Hoofd.boek or not _portretten.is_empty() else 0.0) - 8.0       # vast, ook als de ballon verandert
 		_bord.position = Vector2(roundf((size.x - _bord.size.x) * 0.5), boven + maxf(0.0, vrij * 0.5))
 		boven += hoog + 8.0
 	var twee := _portretten.size() > 1
@@ -450,19 +491,19 @@ func _plaats(deel: float) -> void:
 		var p: PratendPortret = _portretten[wie]
 		var maatje := wie == links
 		var px := maxf(1.0 / _s, roundf(_pixel * 0.72 * _s) / _s) if maatje or _kant > 0.0 else _pixel
-		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0) and _plaat == "" and not Prent.ligt()
+		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0) and _plaat == "" and not _geen_dier()
 		p.maat(px)
 		var x := size.x * 0.5
 		if twee: x = size.x * 0.21 if maatje else size.x * 0.62
 		if _kant > 0.0 and not twee: x = size.x * _kant
-		if _opzij: x = size.x * (0.27 if not twee else 0.14 if maatje else 0.40)
+		if _opzij and not Hoofd.boek: x = size.x * (0.27 if not twee else 0.14 if maatje else 0.40)
 		var hoogte := PratendPortret.HOOG * px
 		var y := maxf(top - hoogte + 8.0 * px, minf(boven, top - PratendPortret.GEZICHT * px))
 		y = maxf(y, minf(p.hoed_boven(), y + 10.0 * px))                # een hoge punthoed blijft in beeld: de kop zakt dan iets
 		if twee and wie != vooraan: y += 9.0 * px                      # wie luistert zakt een stukje achter de ballon
 		var doel := Vector2(x - PratendPortret.BREED * px * 0.5, y)
 		p.position = ((doel if deel >= 1.0 else p.position.lerp(doel, deel)) * _s).round() / _s
-		if _helder != null and p.visible and Rect2(doel, Vector2(PratendPortret.BREED * px, top - doel.y)).grow(-6.0 * px).intersects(_helder.vlak()): p.visible = false
+		if _helder != null and not Hoofd.boek and p.visible and Rect2(doel, Vector2(PratendPortret.BREED * px, top - doel.y)).grow(-6.0 * px).intersects(_helder.vlak()): p.visible = false
 		p.modulate = p.modulate.lerp(Color.WHITE if not twee or wie == vooraan or vooraan == "" else Color(0.86, 0.83, 0.9), deel)
 	if _plaat != "":
 		_kaartje.position = Vector2((size.x - _kaartje.size.x) * 0.5, maxf(boven, top - _kaartje.size.y - 40.0)).round()
@@ -491,7 +532,7 @@ func _toon_plaat(naam: String) -> void:
 		create_tween().tween_property(_kaartje, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _plaatpixel() -> float:
-	return maxf(1.0, roundf(PLAAT * _s)) / _s
+	return maxf(1.0, roundf((PLAAT if not Hoofd.boek else 4.0) * _s)) / _s
 
 func _teken_kaartje() -> void:
 	if _plaat == "": return
@@ -506,7 +547,7 @@ func _teken_kaartje() -> void:
 
 func _process(delta: float) -> void:
 	_plaats(1.0 if Hoofd.rust else 1.0 - exp(-delta * 14.0))
-	if not _licht: _sluier.visible = not Prent.ligt()      # die heeft zijn eigen schaduw, en moet zelf licht blijven
+	if not _licht: _sluier.visible = _donker() and not Prent.ligt()      # die heeft zijn eigen schaduw, en moet zelf licht blijven
 	if _stil >= 0.0:
 		_stil -= delta
 		if _stil < 0.0: _zeg_regel(_i)

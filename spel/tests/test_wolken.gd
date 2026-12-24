@@ -237,3 +237,36 @@ func test_een_woord_van_de_wens_spellen() -> void:
 	gelijk([Voorzeg.nu.woord if Voorzeg.nu != null else "", b.deel], [Voorzeg.kaal(str(b.ballon.tekst()).split(" ")[1]), "kies"], "gespeld, en er is niets gekozen")
 	Voorzeg.stop_nu()
 	ruim_op()
+
+# ------------------------------------------------------------------ liggend: het opengeslagen boek
+
+const LIGGEND: Array[Vector2i] = [Vector2i(852, 640), Vector2i(1280, 720)]
+
+func _links() -> Array: return ["woord1", "woord2", "woord3"] if b.deel == "kies" and not b.strook.bezig() else []
+
+func test_liggend() -> void:
+	for maat in LIGGEND:
+		await open(VAST.merged({"stof": "papier" if maat.y == 720 else "wolk"}), {}, maat)
+		var wat := "wolken op %s" % maat
+		await speel_tot(func() -> bool:
+			if not is_instance_valid(b) or h.blad() != b: return true
+			op_zijn_bladzij(h, _links(), wat)
+			waar(absf(b.lucht.diep - b.lucht.heel) < 0.1, "%s: het duin blijft onderaan" % wat)
+			if b.ballon.visible: waar(Hoofd.rechts.encloses(b.ballon.get_global_rect()) and b.ballon.links, wat + ": de wens staat rechts en wijst naar Soes")
+			if b.vlak.visible: waar(Hoofd.rechts.encloses(b.vlak.get_global_rect()) and minf(b.vlak.size.x, b.vlak.size.y) >= 300.0, "%s: het tekenvlak ligt rechts: %s" % [wat, b.vlak.get_global_rect()])
+			return false, 1)
+		gelijk(uit.size() and uit[0]["uit"] == "goed", true, wat)
+		dicht()
+
+func test_liggend_draaien() -> void:
+	await open(VAST, {}, LIGGEND[0])
+	await speel_tot(func() -> bool: return b.deel == "schrijf" and b.vlak.visible and b._af == 1)
+	for maat: Vector2i in [Vector2i(480, 640), LIGGEND[1], Vector2i(360, 780)]:
+		await draai(maat)
+		past(h, "gedraaid naar %s" % maat)
+		var wolk: Rect2 = b.lucht.groot.get_global_transform() * Rect2(-113, -54, 226, 108)
+		if Hoofd.boek: op_zijn_bladzij(h, [], "gedraaid naar %s" % maat)
+		else: waar(wolk.end.y < b.vlak.position.y and b.lucht.diep < b.lucht.heel - 50.0, "%s: het duin ligt weer boven het tekenvlak: %s" % [maat, wolk])
+	await speel_tot()
+	gelijk(uit.size() and uit[0]["uit"] == "goed", true, "en de letter die er stond telt gewoon mee")
+	dicht()

@@ -94,6 +94,9 @@ func begin(g: Dictionary) -> void:
 	_sluier.color = Color(Stijl.INKT, 0.55)
 	add_child(_sluier)
 	_sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Boek.fond(self, _sluier)
+	Hoofd.nu.gedraaid.connect(_knip)
+	_knip()
 	_sluier.gui_input.connect(func(e: InputEvent) -> void:            # bij het loslaten: gaat het blad al bij het neerkomen weg, dan raakt dezelfde vinger de knop die eronder ligt
 		if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug())
 	var t := Label.new()
@@ -162,8 +165,15 @@ func _zet_thuis() -> void:
 	_thuis_l.position = Vector2(clampf(p.x - m.x * 0.5, 8.0, _vel.size.x - m.x - 8.0), p.y + 34.0).round()
 	_thuis_l.modulate.a = 1.0 if Hoofd.rust else 0.0
 
+## Een wolkje op de rand van de kaart steekt er iets overheen; in het boek houdt het op bij de vouw, zoals op een telefoon bij de rand van het scherm.
+func _knip() -> void: clip_contents = Hoofd.boek
+
 func _is_er_een_weg(afl: Aflevering, id: String) -> bool:
 	return afl != null and afl.gegevens["wereld"]["wegen"].any(func(w: Array) -> bool: return id in w and afl.uitgang(w[1] if w[0] == id else w[0], id)["open"])
+
+## In het boek: een tik op de plaat ernaast doet het ook dicht.
+func naast(e: InputEvent) -> void:
+	if e is InputEventMouseButton and not e.pressed and e.button_index == MOUSE_BUTTON_LEFT: terug()
 
 func terug() -> bool:
 	if _op_weg == "": klaar.emit({})

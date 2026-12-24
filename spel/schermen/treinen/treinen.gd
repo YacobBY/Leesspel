@@ -30,6 +30,7 @@ var _hoog := 295.0
 var _deel := Vector2.ZERO                 ## zo groot is een plankje met een deel, en een met een uur
 var _uur := Vector2.ZERO
 var _maat := 0.0                          ## tot de volgende zachte noot
+var _werk := Rect2()                      ## de werkbank op de rechterbladzij; leeg als hij onder het toneel ligt
 var _zakt := false                        ## er valt niets te leggen: de werkbank schuift weg en je ziet het hele perron
 var _zak := 0.0                           ## 0 tot 1
 var _gewoon: Array = []                   ## de hints uit los.json
@@ -41,7 +42,6 @@ static func los_op(in_: Dictionary) -> Array: return Regels.los_op(in_)
 # ------------------------------------------------------------------ opbouw
 
 func bouw() -> void:
-	clip_contents = true
 	lijst = oud.get("opgaven", [])
 	if lijst.is_empty() or not Regels.keur({"opgaven": lijst}).is_empty(): lijst = Regels.opgaven(invoer)
 	nr = clampi(int(oud.get("nr", 0)), 0, lijst.size())
@@ -51,9 +51,10 @@ func bouw() -> void:
 	_lucht.color = Color("8cc6ee")
 	_lucht.draw.connect(_teken_lucht)
 	_lucht.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(_lucht)
+	var raam := maak_raam()
+	raam.add_child(_lucht)
 	toneel.stof = str(invoer.get("perron", ""))
-	add_child(toneel)
+	raam.add_child(toneel)
 	toneel.zet_orkest(nr)
 	toneel.bord_schuift.connect(_schik_bord)
 	_bank.mouse_filter = MOUSE_FILTER_IGNORE
@@ -79,11 +80,16 @@ func _maak(naam: String, woord: String) -> void:
 	p.name = naam
 	p.woord = woord
 	p.getikt.connect(func() -> void: _hang(naam, not p.hangt))
-	p.gesleept.connect(func(naar: Vector2) -> void: _hang(naam, naar.y < _hoog + 6.0))
+	p.gesleept.connect(func(naar: Vector2) -> void: _hang(naam, naar.y < _hoog + 6.0 if not Hoofd.boek else naar.x < size.x))
 	_planken[naam] = p
 	_bank.add_child(p)
 
 func _leg() -> void:
+	if Hoofd.boek:
+		_leg_boek()
+		return
+	_werk = Rect2()
+	_bank.modulate.a = 1.0
 	var p := size.x / 270.0
 	var onder := size.y - Hoofd.randen[3]
 	var werk := clampf(onder - RIJ * p, 250.0, WERK)
@@ -110,6 +116,37 @@ func _leg() -> void:
 	_roep.pivot_offset = _roep.size * 0.5
 	_roep.position = Vector2((size.x - 176.0) * 0.5, onder - (72.0 if werk > 300.0 else 66.0))
 	_schik(0.0)
+
+## In het boek is het perron de hele linkerbladzij, en ligt de werkbank op de rechter. Het bord hangt op het perron: de plankjes gaan de vouw over.
+func _leg_boek() -> void:
+	var p := size.x / 270.0
+	_werk = bladzij_rechts(true)
+	_hoog = size.y
+	var onder := _werk.end.y - Hoofd.randen[3]
+	var breed := minf(_werk.size.x - 24.0, 420.0)
+	_deel = Vector2(minf(170.0, floorf((breed - 12.0) / 2.0)), 56)
+	_uur = Vector2(minf(98.0, floorf((breed - 18.0) / 4.0)), 56)
+	_lucht.size = size
+	toneel.leg(p, size.y, Vector2(_deel.x + _uur.x + 24.0, _deel.y + 12.0))
+	_bank.size = size
+	_bank.modulate.a = 1.0 - _zak                              # bij het lied valt er niets te leggen: dan is er alleen papier
+	var stap := (onder - _werk.position.y - 24.0 - 64.0) / 3.0
+	var m := _werk.get_center().x
+	for i in 4:
+		for q: Array in [["deel_" + Regels.DELEN[i], _deel, (i % 2 - 0.5) * (_deel.x + 12.0), i / 2], ["uur%d" % (i + 1), _uur, (i - 1.5) * (_uur.x + 6.0), 2]]:
+			var k: Plank = _planken[q[0]]
+			k.size = q[1]
+			k.letter = 24
+			k.thuis = Vector2(m + q[2] - q[1].x * 0.5, _werk.position.y + 16.0 + q[3] * stap).round()
+			k.modulate.a = 1.0
+			k.queue_redraw()
+	_roep.modulate.a = 1.0
+	_roep.size = Vector2(220, 64)
+	_roep.pivot_offset = _roep.size * 0.5
+	_roep.position = Vector2(roundf(m - 110.0), onder - 12.0 - 64.0)
+	_schik(0.0)
+
+func gedraaid() -> void: _leg()
 
 ## Elk plankje naar zijn plaats. Op het bord klikken ze vanzelf in de goede volgorde: "half zes", maar "zes uur".
 func _schik(s := 0.16) -> void:
@@ -149,11 +186,12 @@ func _haken() -> Array:
 	return [Rect2(Vector2(x if deel_eerst else x + _uur.x + 6.0, y), _deel), Rect2(Vector2(x + _deel.x + 6.0 if deel_eerst else x, y), _uur)]
 
 func _teken_bank() -> void:
-	_bank.draw_rect(Rect2(0, _hoog, size.x, size.y - _hoog), Color("c8a27c"))
-	for y in range(int(_hoog) + 68, int(size.y), 68): _bank.draw_rect(Rect2(0, y, size.x, PixelVak.PX), Color("b38b69"))
-	_bank.draw_rect(Rect2(0, _hoog, size.x, PixelVak.PX * 4), Color("9a7450"))
-	_bank.draw_rect(Rect2(0, _hoog, size.x, PixelVak.PX), Color("e2c094"))
-	for naam: String in _planken: if _planken[naam].hangt: _bank.draw_rect(Rect2(_planken[naam].thuis, _planken[naam].size), Color(Color("b38b69"), 1.0 - _zak))
+	var w := _werk if _werk.has_area() else Rect2(0, _hoog, size.x, size.y - _hoog)
+	_bank.draw_rect(w, Color("c8a27c"))
+	for y in range(int(w.position.y) + 68, int(w.end.y), 68): _bank.draw_rect(Rect2(w.position.x, y, w.size.x, PixelVak.PX), Color("b38b69"))
+	_bank.draw_rect(Rect2(w.position, Vector2(w.size.x, PixelVak.PX * 4)), Color("9a7450"))
+	_bank.draw_rect(Rect2(w.position, Vector2(w.size.x, PixelVak.PX)), Color("e2c094"))
+	for naam: String in _planken: if _planken[naam].hangt: _bank.draw_rect(Rect2(_planken[naam].thuis, _planken[naam].size), Color(Color("b38b69"), 1.0 - _zak if not Hoofd.boek else 1.0))
 	var haken := _haken()
 	for i in 2:
 		if not [ligt["deel"] == "", ligt["uur"] == 0][i]: continue

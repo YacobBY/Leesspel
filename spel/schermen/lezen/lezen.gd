@@ -26,7 +26,10 @@ func _lees_in(g: Dictionary) -> void:
 	_vanzelf = bool(g.get("vanzelf", true))
 	_geduld = bool(g.get("geduld", true))
 	_kop = str(g.get("kop", ""))
-	super._lees_in({"zeg": zeg, "kies": kies, "met": g.get("wie", ""), "figuren": g.get("figuren", {})})
+	super._lees_in({"zeg": zeg, "kies": kies, "met": g.get("wie", "") if _kop == "" else "komma", "figuren": g.get("figuren", {})})
+
+## Bij de naam van het verhaal kijkt het maatje mee, maar alleen in het boek: rechtop zijn daar de film en het naambord.
+func _geen_dier() -> bool: return super() or _kop != "" and not Hoofd.boek
 
 func _bouw() -> void:
 	super()

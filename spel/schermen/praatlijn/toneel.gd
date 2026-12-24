@@ -8,6 +8,9 @@ extends Node2D
 
 signal geland(paal: int)
 
+## Hier hangt wat over de vouw van het boek vliegt: het ligt even groot over het toneel heen, maar buiten zijn raam. Rechtop vliegt alles op het toneel zelf.
+var vlucht := Node2D.new()
+
 const Pop := preload("res://schermen/praatlijn/pop.gd")
 const Avondlicht := preload("res://schermen/wereld/avondlicht.gd")
 const KERN := Vector2(67, 110)
@@ -71,6 +74,7 @@ var _schud := 0.0
 var _thuis := Vector2.ZERO
 var _vlak_maat := Vector2(360, 440)
 var _fijn := 1.0
+var _vloer := VLOER
 var _dicht := 0.0                       ## 0 = het hele toneel, 1 = zo dichtbij als _mik zegt
 var _mik: Array = [Vector2.ZERO, 1.0]
 var _zoem: Tween
@@ -83,6 +87,8 @@ var _wit := ColorRect.new()
 func bouw(g: Dictionary) -> void:
 	donker = bool(g.get("donker", false))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	vlucht.texture_filter = texture_filter
+	vlucht.z_index = 1                                       # over de kaartjes en de koppen heen
 	var kleur := str(g.get("kleur", ""))
 	_verf = _in_kleur("res://beeld/lijn", kleur)
 	aantal = int(g["palen"])
@@ -173,8 +179,9 @@ static func wissel(s: Sprite2D, naam: String) -> void:
 	s.texture = q.tex
 	s.offset = q.schuif
 
-## Zet het toneel zo neer dat het midden in beeld is en VLOER op `onder` ligt; `s` = echte pixels per eenheid.
-func leg(breed: float, onder: float, s: float) -> void:
+## Zet het toneel zo neer dat het midden in beeld is en `vloer` op `onder` ligt; `s` = echte pixels per eenheid.
+func leg(breed: float, onder: float, s: float, vloer := VLOER) -> void:
+	_vloer = vloer
 	p = maxf(1.0, roundf(minf(breed / 270.0, onder / 322.0) * s)) / s
 	_vlak_maat = Vector2(breed, onder)
 	_fijn = s
@@ -195,7 +202,7 @@ func kijk(waar := Vector2.ZERO, keer := 1.0, s := 0.45) -> void:
 	_zoem.tween_property(self, "_dicht", 1.0 if keer > 1.0 else 0.0, s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _cam() -> void:
-	var ver := (Vector2(_vlak_maat.x * 0.5 - MAAT.x * 0.5 * p, _vlak_maat.y - VLOER * p) * _fijn).round() / _fijn
+	var ver := (Vector2(_vlak_maat.x * 0.5 - MAAT.x * 0.5 * p, _vlak_maat.y - _vloer * p) * _fijn).round() / _fijn
 	if _dicht <= 0.0:
 		scale = Vector2.ONE * p
 		_thuis = ver - Vector2(0.0, roundf(op * _fijn) / _fijn)
@@ -203,7 +210,7 @@ func _cam() -> void:
 	var q := maxf(roundf(p * _fijn * _mik[1]) / _fijn, p)
 	var bij: Vector2 = _vlak_maat * 0.5 - _mik[0] * q
 	bij.x = clampf(bij.x, _vlak_maat.x - MAAT.x * q, 0.0) if MAAT.x * q > _vlak_maat.x else (_vlak_maat.x - MAAT.x * q) * 0.5
-	bij.y = clampf(bij.y, _vlak_maat.y - VLOER * q, 0.0)
+	bij.y = clampf(bij.y, _vlak_maat.y - _vloer * q, 0.0)
 	scale = Vector2.ONE * lerpf(p, q, _dicht)
 	_thuis = ver.lerp((bij * _fijn).round() / _fijn, _dicht) - Vector2(0.0, roundf(op * _fijn) / _fijn)
 
@@ -264,7 +271,11 @@ func klim(i: int, dier: String, plaat: String, van: Vector2) -> void:
 	d.doe("juich")
 	d.position = van
 	Geluid.speel("zwiep")
+	if Hoofd.boek: zweeft(d)
 	await d.sprong(voet(i) + Vector2(0, -PLANK), 46.0, 0.42)
+	if d.get_parent() == vlucht:
+		d.reparent(self, false)
+		move_child(d, palen[i].get_index() + 1)
 	if bezet[i] != d: return
 	d.kijkt = 0
 	d.doe(ZIT.get(dier, "zit"))
@@ -300,8 +311,15 @@ func stap_af(i: int, naar: Vector2) -> void:
 	d.kijkt = 0
 	d.doe("juich")
 	Geluid.speel("zoef")
+	if Hoofd.boek: zweeft(d)
 	await d.sprong(naar, 30.0, 0.34)
 	d.queue_free()
+
+## Wat van de ene bladzij naar de andere gaat.
+func zweeft(d: Node2D) -> void:
+	var op_ := vlucht if Hoofd.boek else self
+	if d.get_parent() == null: op_.add_child(d)
+	else: d.reparent(op_, false)
 
 func dier_op(i: int) -> String:
 	return str(bezet[i].get_meta("dier")) if bezet[i] != null else ""
@@ -313,7 +331,7 @@ func woord_erin(van: Vector2) -> void:
 	if Hoofd.rust: return
 	var s := beeldje("bobbel/0", van)
 	s.scale = Vector2(0.6, 0.6)
-	add_child(s)
+	zweeft(s)
 	var naar := blik.position + Vector2(0, -27)
 	var t := s.create_tween()
 	t.tween_method(func(d: float) -> void: s.position = van.lerp(naar, d) - Vector2(0, sin(d * PI) * 34.0), 0.0, 1.0, 0.34)
@@ -499,3 +517,5 @@ func _process(delta: float) -> void:
 	_schud = maxf(0.0, _schud - delta * 14.0)
 	_cam()
 	position = _thuis + (Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _schud * p if _schud > 0.1 else Vector2.ZERO)
+	vlucht.position = position
+	vlucht.scale = scale

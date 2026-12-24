@@ -21,6 +21,7 @@ func begin(g: Dictionary) -> void:
 	sluier.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sluier)
 	sluier.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Boek.fond(self, sluier)
 	var midden := CenterContainer.new()
 	midden.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(midden)
@@ -43,8 +44,8 @@ func begin(g: Dictionary) -> void:
 	l.text = _tekst
 	l.theme_type_variation = "Dier"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = vel(284.0)
 	kolom.add_child(l)
+	Boek.houd_breed(self, l, 284.0)
 	var toneel := HBoxContainer.new()
 	toneel.alignment = BoxContainer.ALIGNMENT_CENTER
 	toneel.add_theme_constant_override("separation", 10)

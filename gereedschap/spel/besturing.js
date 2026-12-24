@@ -10,9 +10,12 @@ const { spawnSync } = require('child_process'), { createHash } = require('crypto
 const { serveer } = require('./serveer.js'), { PLAYWRIGHT } = require('../instellingen.js');
 
 // breed, hoog, dpr. telefoon = het doel (360x780, dpr 3 zoals de S23); tabblad = dezelfde met de adresbalk van Chrome erbij; smal = het kleinste
-// waar alles op moet passen; krap = kleiner dan we beloven
+// waar alles op moet passen; krap = kleiner dan we beloven. Liggend is het spel een opengeslagen boek: ipadliggend, ipadair, androidliggend, chromebook (met een vinger), laptop en pc
+// (met een muis, zonder aanraakscherm). liggend = een telefoon op zijn kant: de kaart "Draai je telefoon"
 const TOESTELLEN = { telefoon: [360, 780, 3], tabblad: [360, 660, 3], smal: [360, 640, 3], midden: [390, 844, 3], iphone: [390, 844, 3], krap: [320, 640, 2], pixel7: [412, 915, 2.625], tablet: [800, 1280, 1.5], ipad: [768, 1024, 2],
-  liggend: [780, 360, 3], tabletstaand: [768, 1024, 1], laptop: [1366, 768, 1] };
+  liggend: [780, 360, 3], tabletstaand: [768, 1024, 1],
+  ipadliggend: [1024, 768, 2], ipadair: [1180, 820, 2], androidliggend: [1280, 800, 1.5], chromebook: [1366, 768, 1], laptop: [1366, 768, 1], pc: [1920, 950, 1] };
+const MUIS = ['laptop', 'pc'];
 /** Een toestel uit de lijst, of een maat: 768x1024 of 768x1024@2 (dpr; anders 2 voor een tablet en 3 voor een telefoon). */
 function toestelmaat(naam) {
   const m = /^(\d+)x(\d+)(?:@([\d.]+))?$/.exec(naam);
@@ -60,9 +63,9 @@ async function start(o = {}) {
   if (chroom && o.mond) args.push('--autoplay-policy=no-user-gesture-required');
   // %noloop: anders begint de opname telkens opnieuw en wordt het nooit stil
   if (o.wav) args.push('--use-file-for-fake-audio-capture=' + path.resolve(o.wav) + '%noloop');
-  const [b, h, dpr] = toestelmaat(o.toestel || 'telefoon'), laptop = o.toestel === 'laptop';
-  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: true, ...(o.browser === 'firefox' ? {} : { isMobile: !laptop }),
-    ...(laptop || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
+  const [b, h, dpr] = toestelmaat(o.toestel || 'telefoon'), muis = o.muis ?? MUIS.includes(o.toestel);
+  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: !muis, ...(o.browser === 'firefox' ? {} : { isMobile: !muis }),
+    ...(muis || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
     permissions: o.mic === false || o.vraagt || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
   let browser = null, ctx;
   if (o.profiel) ctx = await soort.launchPersistentContext(o.profiel, { headless: !(o.zichtbaar || process.env.SPEEL_ZICHTBAAR), args, ...opties });
@@ -122,7 +125,7 @@ async function start(o = {}) {
         if (String(vlakVan(t, id).map(Math.round)) === oud) break;
       }
       const [x, y] = raakpunt(s, id);
-      await page.touchscreen.tap(x, y);
+      await spel.tikOp(x, y);
     },
     /** Tik, en wacht tot `test(stand)` waar is; gebeurt er vier tellen niets en staat de knop er nog, dan tikt een kind nog eens (op een drukke machine gaat er wel eens een tik verloren). */
     async tikTot(id, test, ms = 20000, wat = String(test)) {
@@ -133,17 +136,18 @@ async function start(o = {}) {
         if (Date.now() > eind || !(await spel.stand())?.knoppen?.[id]) return spel.tot(test, Math.max(1, eind - Date.now()), wat);
       }
     },
-    tikOp: (x, y) => page.touchscreen.tap(x, y),
+    tikOp: (x, y) => (muis ? page.mouse.click(x, y) : page.touchscreen.tap(x, y)),
     /** Een vinger die blijft liggen: op een woord geeft dat hulp. */
     async houd(id, ms = 900) {
       const s = await spel.tot((t) => vlakVan(t, id), 5000, `"${id}" is er`), [x, y] = raakpunt(s, id);
+      if (muis) { await page.mouse.move(x, y); await page.mouse.down(); await wacht(ms); return page.mouse.up(); }
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await wacht(ms);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     },
     /** Een vinger die schuift, van [x, y] naar [x, y], in css-pixels. */
     async veeg([x0, y0], [x1, y1], stappen = 8) {
       const punt = (d) => [{ x: x0 + (x1 - x0) * d, y: y0 + (y1 - y0) * d }];
-      if (!cdp) {                                                 // Firefox en WebKit: met de muis, een vinger laten schuiven kan Playwright daar niet
+      if (!cdp || muis) {                                         // een laptop; en Firefox en WebKit: een vinger laten schuiven kan Playwright daar niet
         await page.mouse.move(x0, y0); await page.mouse.down();
         for (let i = 1; i <= stappen; i++) { const [q] = punt(i / stappen); await page.mouse.move(q.x, q.y); await wacht(16); }
         return page.mouse.up();
@@ -160,6 +164,13 @@ async function start(o = {}) {
       const zet = (v) => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); };
       zet('hidden'); await new Promise((ok) => setTimeout(ok, duur)); zet('visible');
     }, ms),
+    /** Het toestel een kwartslag draaien, midden in wat er ook gebeurt; nog een keer draait het terug. Of naar een maat: draai([1366, 768]). Klaar als het spel anders ligt. */
+    async draai(naar = null) {
+      const { width: b, height: h } = page.viewportSize(), [nb, nh] = naar || [h, b];
+      await page.setViewportSize({ width: nb, height: nh });
+      await wacht(450);                                             // de pagina legt het spel meteen, en na 0,3 s nog eens (iOS weet de maat pas later)
+      return spel.tot((s) => s.boek === undefined || s.boek === (nb >= nh * 1.25), 8000, `het spel ligt ${nb} x ${nh}`);
+    },
     foto: (bestand) => page.screenshot({ path: bestand, ...(bestand.endsWith('.jpg') ? { type: 'jpeg', quality: 78 } : {}) }),
     /** Is het beeld een egaal vlak: een doek dat dicht bleef, een plek die niet tekent? De stand van het spel weet dat niet; daar gaat alles gewoon door. */
     leeg: async () => spreiding(await page.screenshot()) < 3,
@@ -249,7 +260,7 @@ function ballonnen(woorden) {
 function raakpunt(s, id) {
   const { knoppen, woorden = {} } = s; let [x, y, b, h] = vlakVan(s, id); const punten = [];
   if (woorden[id]) return [x + b / 2, y + h / 2];
-  if (id.startsWith('uitgang:') && knoppen.molentje) { const g = knoppen.molentje[1] - 0.55 * knoppen.molentje[2]; if (y + h > g) h = Math.max(6, g - y); }                       // een uitgang naar voren loopt half onder de tas door: niet daar tikken
+  if (id.startsWith('uitgang:') && knoppen.molentje && !s.boek) { const g = knoppen.molentje[1] - 0.55 * knoppen.molentje[2]; if (y + h > g) h = Math.max(6, g - y); }                       // een uitgang naar voren loopt half onder de tas door: niet daar tikken (in het boek ligt de tas ernaast)
   if (/^zin\d$/.test(id)) return [x + b / 2, y + h - Math.min(6, h / 4)];          // op de rand: midden op een zin ligt een woord, en dat kan hulp geven
   const erover = [...(id.includes(':') ? Object.entries(knoppen).filter(([n]) => !n.includes(':')).map(([, r]) => r) : []), ...ballonnen(woorden)];
   for (const dy of [0, -0.25, 0.25, -0.4, 0.4]) for (const dx of [0, -0.25, 0.25, -0.4, 0.4]) punten.push([x + b * (0.5 + dx), y + h * (0.5 + dy)]);

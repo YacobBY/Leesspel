@@ -54,7 +54,8 @@ func bouw() -> void:
 		_opgaven = Regels.opgaven(invoer)
 	lucht.bouw(str(invoer.get("stof", "wolk")), maatje)
 	lucht.hing_al(_hangt)
-	add_child(lucht)
+	maak_raam().add_child(lucht)
+	vang_rechts()
 	vlak.stijl = "nacht" if lucht.stof == "wolk" else "hout"
 	vlak.hide()
 	vlak.nog_niet.connect(func(soort: String) -> void:
@@ -76,7 +77,12 @@ func bouw() -> void:
 	lucht.diep = _toneel()
 	_schik()
 
-func _toneel() -> float: return (size.y - Hoofd.randen[3] - WERK) / lucht.maat
+## Zover is de lucht te zien als er geschreven of gepraat wordt. In het boek ligt dat ernaast en blijft het duin onderaan; een haartje hoger, zodat _schik na het
+## draaien nog weet hoe het hoort.
+func _toneel() -> float: return (size.y - Hoofd.randen[3] - WERK) / lucht.maat if not Hoofd.boek else size.y * 270.0 / size.x - 0.01
+
+func gedraaid() -> void:
+	_schik()
 
 func _schik() -> void:
 	var hoog := lucht.diep < lucht.heel
@@ -85,9 +91,21 @@ func _schik() -> void:
 	lucht.diep = _toneel() if hoog else lucht.heel
 	vlak.size = Vector2(minf(size.x - 30.0, 440.0), 320.0)
 	vlak.position = Vector2((size.x - vlak.size.x) * 0.5, _toneel() * lucht.maat + 10.0)
+	if Hoofd.boek:
+		var r := bladzij_rechts(true)
+		vlak.size = Vector2(r.size.x - 24.0, r.size.y - Hoofd.randen[3] - 12.0)
+		vlak.position = r.position + Vector2(12.0, 0.0)
 	if ballon.visible: _zet_ballon()
 
 func _zet_ballon() -> void:
+	ballon.links = Hoofd.boek
+	if Hoofd.boek:                                             # op het vel, waar anders zijn ballon staat als hij praat
+		var r := bladzij_rechts(true)
+		ballon.size = Vector2(r.size.x - 24.0, SpreekBallon.hoogte(ballon.tekst(), r.size.x - 24.0))
+		ballon.position = r.position + Vector2(12.0, 25.0)
+		ballon.punt = 0.5
+		lucht.ballon = 0.0
+		return
 	var breed := vel()
 	ballon.size = Vector2(breed, SpreekBallon.hoogte(ballon.tekst(), breed))
 	ballon.position = Vector2((size.x - breed) * 0.5, (lucht.heel - 78.0) * lucht.maat - ballon.size.y)
@@ -231,7 +249,7 @@ func doe_voor() -> void:
 ## Bij het kiezen naast de knop, en dan zakken de wolken eronder; bij het schrijven onder de grote wolk.
 func leg_los(b: SpreekBallon) -> void:
 	super(b)
-	if deel != "schrijf": return
+	if deel != "schrijf" or Hoofd.boek: return
 	var breed := vel()
 	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
 	b.position = Vector2((size.x - breed) * 0.5, vlak.position.y - b.size.y - 8.0)
@@ -302,6 +320,6 @@ func _process(delta: float) -> void:
 	_zei = wat
 	var praat := wie_praat()
 	lucht.zegt(praat if praat != "" else "dommel" if ballon.visible and ballon.praat() else "")
-	lucht.boven = (_losse.position.y + _losse.size.y) / lucht.maat if _losse.visible and deel == "kies" else 0.0
+	lucht.boven = (_losse.position.y + _losse.size.y) / lucht.maat if _losse.visible and deel == "kies" and not Hoofd.boek else 0.0
 	if deel == "schrijf" and vlak.visible and vlak.stil() > SPIEK_NA: lucht.spiek()
 	if doet != "": lucht.doe(wie, doet, 1200)

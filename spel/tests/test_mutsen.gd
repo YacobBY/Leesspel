@@ -194,3 +194,24 @@ func test_tellen_met_je_vinger() -> void:
 		vinger(p, false)
 	gelijk(b.tuin._geteld.size(), 5, "vijf kroppen op de voorste rij")
 	ruim_op()
+
+func test_liggend() -> void:
+	for maat in BOEK: for toneel: String in ["tuin", "kas"]:
+		var b := await leg(BEDJE.merged({"toneel": toneel}), {}, maat)
+		waar(await speel_liggend(b, [], "%s op %s" % [toneel, maat], 1, toneel == "kas"), "%s speelt uit op %s" % [toneel, maat])
+		ruim_op()
+
+## Draait het toestel midden in het schrijven, dan staat wat er al stond er nog.
+func test_draaien_onder_het_schrijven() -> void:
+	var b := await leg({"opgaven": [[4, 7]]}, {}, BOEK[0])
+	await speel_uit(b, 0, 0, func() -> bool: return b.deel == "schrijven" and b.vlak._lijnen.size() == 3)
+	var n: int = b.vlak._lijnen.size()
+	waar(n > 0, "er staat iets")
+	for maat in [Vector2i(480, 640), Vector2i(360, 640), BOEK[1], BOEK[0]]:
+		await draai(maat)
+		gelijk(b.vlak._lijnen.size(), n, "de lijnen staan er nog op %s" % maat)
+		for l: PackedVector2Array in b.vlak._lijnen: for p in l: waar(b.vlak.hokje(0).merge(b.vlak.hokje(1)).grow(2.0).has_point(p), "in een hokje op %s: %s" % [maat, p])
+	await speel_uit(b, 0, 0, func() -> bool: return b.getal >= 0)
+	gelijk(b.getal, 28, "en het getal is goed te lezen")
+	waar(await speel_uit(b), "speelt uit")
+	ruim_op()

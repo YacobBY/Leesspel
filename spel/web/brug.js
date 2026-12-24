@@ -113,6 +113,7 @@ const doe = {
   zeg(b) { zegVoor(b.tekst); },
   wakker(b) { window.leesToestel?.wakker(b.aan); },
   scherm(b) { document.documentElement.dataset.scherm = b.naam; },
+  tafel(b) { document.documentElement.style.setProperty('--tafel', b.kleur); },      // de tafel om het boek wordt mee donker (spel/ui/boek.gd)
   pong(b) { window.LeesBrug.pong?.(b.nr); },
   ...bewaar(meld),
   /** Welke pakketten liggen er op dit toestel, en is er internet? */

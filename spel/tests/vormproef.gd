@@ -156,3 +156,20 @@ func speel_uit(b, omwegen := 0, kaart := 0, tot := Callable()) -> bool:
 		await stap(z)
 	fout("na 900 zetten nog niet uit: %s" % [st().get("spel")])
 	return false
+
+const BOEK: Array[Vector2i] = [Vector2i(852, 640), Vector2i(1280, 720)]      ## liggend: een tablet op zijn kant, en een laptop
+## Speelt een vorm liggend uit, en kijkt bij elke stap of alles op zijn bladzij ligt (Proef.op_zijn_bladzij). `draait`: halverwege gaat het toestel rechtop en weer terug.
+func speel_liggend(b, links: Array, wat: String, omwegen := 0, draait := false) -> bool:
+	var n := [0]
+	var wie := [b]                                         # als het spel uit is, is de vorm er niet meer
+	var maat: Vector2i = _vp.size
+	var kijk := func() -> bool:
+		if is_instance_valid(wie[0]) and uit.is_empty(): op_zijn_bladzij(h, links, wat)
+		n[0] += 1
+		return draait and n[0] == 7
+	if draait:
+		if await speel_uit(b, omwegen, 0, kijk) and uit.is_empty():
+			await draai(Vector2i(480, 640))
+			past(h, wat + ", rechtop")
+			await draai(maat)
+	return await speel_uit(b, omwegen, 0, kijk)

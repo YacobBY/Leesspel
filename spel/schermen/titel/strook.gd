@@ -8,6 +8,7 @@ extends Control
 ##   s.kies(2)      s.wip(0)                         een ander tabblad; een kaartje wipt even
 ##   s.kom_op()     s.los()                           alle kaartjes zakken achter de knop; na los() komen ze een voor een omhoog
 ## `soort` van een kaartje: "" nieuw, "bezig" (je dier kijkt over de rand), "uit" (een strik), "wolk" (moet nog opgehaald worden), "geen" (en er is geen internet).
+## Ligt het spel als een boek open, dan staan de verhalen onder elkaar op de rechterbladzij: inhoud.gd.
 ## Knoppen: afl_<id>, foto (het gekozen kaartje), de grote knop (knop.naam), opnieuw.
 
 signal tikt(naam: String, nr: int)       ## "kaart" met het nummer van links af, "foto", "knop" of "opnieuw"
@@ -348,7 +349,11 @@ func _teken_knop(d: Control) -> void:
 	var x := roundf(_nu(gekozen) - b * 0.5)
 	if _top - tab_hoog() + _zak(gekozen) < _top - 4: d.draw_rect(_r(x + 2, _top, b - 4, 5), kleur)      # het tabblad loopt zonder rand door in de knop
 	for q: Array in [[x, float(_links)], [x + b - 2, float(_links + _breed - 2)]]: if q[0] == q[1]: d.draw_rect(_r(q[0], _top, 2, HOEK + 1), Stijl.RAND)      # en gelijk met de zijkant blijft die rand recht
-	var zak := 2.0 if in_ else 0.0
+	_op_de_knop(d)
+
+## Wat er op de grote knop staat, en opnieuw ernaast.
+func _op_de_knop(d: Control) -> void:
+	var zak := 2.0 if _in() else 0.0
 	var ruimte := _breed
 	if knop.get("opnieuw", false):
 		var r := Vector2(_links + _breed - 42, _top + roundf((_hoog - 3 - 36) * 0.5))

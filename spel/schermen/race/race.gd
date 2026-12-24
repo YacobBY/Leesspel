@@ -41,11 +41,10 @@ static func los_op(in_: Dictionary) -> Array: return Regels.los_op(in_)
 
 func bouw() -> void:
 	for e in Regels.keur(invoer): push_error("race: " + e)
-	clip_contents = true
 	loop = Regels.loop(invoer) if not Regels.zinnen(Regels.loop(invoer)).is_empty() else "slak"
 	_per = PER[loop]
 	baan.begin(loop == "slak")
-	add_child(baan)
+	maak_raam().add_child(baan)
 	grap = Grappen.new(self, baan, loop)
 	var verder := Regels.heel(invoer, oud.get("stappen"))
 	stappen = oud["stappen"] if verder else Regels.opgaven(invoer)
@@ -65,8 +64,16 @@ func _leg() -> void:
 	baan.boven = Hoofd.randen[1] / _p
 	_hoog()
 
-## De baan blijft altijd boven het vel; komen er zo kaartjes, dan gaat ze vast omhoog.
+func gedraaid() -> void:
+	_leg()
+	baan.voet = baan.voet_doel
+
+## De baan blijft altijd boven het vel; komen er zo kaartjes, dan gaat ze vast omhoog. In het boek ligt het vel ernaast, en blijft ze waar ze is.
 func _hoog() -> void:
+	baan.naast = Hoofd.boek
+	if Hoofd.boek:
+		baan.voet_doel = (size.y - Hoofd.randen[3]) * RUST / _p
+		return
 	baan.voet_doel = minf((size.y - Hoofd.randen[3]) * (RUST if deel != "kijkt" else 0.52), strook.bovenkant() - 30.0 if strook.is_inside_tree() else INF) / _p
 
 # ------------------------------------------------------------------ het verloop

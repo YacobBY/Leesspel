@@ -35,15 +35,16 @@ static func ander() -> bool:
 	return true
 
 func begin(g: Dictionary) -> void:
-	var dal: Node2D = DalBeeld.new()
-	add_child(dal)
-	dal.begin(true)
-	dal.leg(size.x, size.y, size.y * 0.55)
-	var waas := ColorRect.new()                  # het dal wat lichter, dan vallen de vier dieren op
-	waas.color = Color(Stijl.ROOM, 0.42)
-	waas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	waas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(waas)
+	if not Hoofd.boek:                           # in het boek ligt dit blad op de rechterbladzij, en is het dal links al te zien
+		var dal: Node2D = DalBeeld.new()
+		add_child(dal)
+		dal.begin(true)
+		dal.leg(size.x, size.y, size.y * 0.55)
+		var waas := ColorRect.new()                  # het dal wat lichter, dan vallen de vier dieren op
+		waas.color = Color(Stijl.ROOM, 0.42)
+		waas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		waas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(waas)
 	var hoog := Control.new()
 	hoog.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 20
 	hoog.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,6 +55,9 @@ func begin(g: Dictionary) -> void:
 	var v := veilig()
 	if ruim():
 		_groei = heel(minf(vel() / SMAL, (v.size.y - 100.0) / (rijen * (VAK.y + TUSSEN))), PixelVak.PX * GROOT)
+		_vak = (VAK * _groei).round()
+	elif Hoofd.boek:                             # zo groot als de bladzij breed is, en Komma past er nog onder
+		_groei = heel(minf((size.x - 40.0) / (2.0 * VAK.x + TUSSEN), (v.size.y - 200.0) / (rijen * (VAK.y + TUSSEN))), PixelVak.PX * GROOT)
 		_vak = (VAK * _groei).round()
 	var alles := 64.0 + rijen * _vak.y + (rijen - 1) * TUSSEN
 	var top := v.position.y + maxf(16.0, (v.size.y - alles) * 0.3)

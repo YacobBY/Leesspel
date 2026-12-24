@@ -58,7 +58,66 @@ var _losse_woord := -1                 ## de vinger ligt op dit woord van _losse
 var _losse := SpreekBallon.nieuw()
 var _losse_wie := ""
 var _losse_s := 0.0                     ## zo lang staat hij er nog
+var _vanger: Control                    ## zie vang_rechts()
+var _onder_vel: Panel                   ## zie maak_raam()
 var _praat: Node2D                    ## wie er in de wereld nu iets zegt
+
+## Ligt het spel als een boek open, dan is het toneel de linkerbladzij en ligt de strook op de rechter: er ligt dan niets over het toneel heen
+## (strook.bovenkant() is de onderrand), en strook.ruimte() is daar.
+func bladzij() -> String: return "links"
+
+## De rechterbladzij in de maat van de vorm: x begint waar het toneel ophoudt. Leeg als het toestel rechtop staat. `half` = het vel onderin, waar de strook praat.
+func bladzij_rechts(half := false) -> Rect2:
+	if not Hoofd.boek: return Rect2()
+	var top := roundf(Hoofd.rechts.size.y * (1.0 - SpelStrook.Gesprek.VEL_BOEK)) if half else 0.0
+	return Rect2(Hoofd.links.size.x, top, Hoofd.rechts.size.x, Hoofd.rechts.size.y - top)
+
+## Het raam van het toneel: wat hierin hangt komt nooit over de rechterbladzij, en wat er los in de vorm hangt mag de vouw wel over. Zet dus geen
+## clip_contents op de vorm zelf: daar valt de strook van het boek buiten. Op de rechterbladzij ligt dan ook altijd een vel, of er nu iemand praat of niet:
+## wat je daarna in de vorm hangt ligt erop. `vel` = false: dat vel niet, voor wie daar zelf iets neerlegt dat hoger is.
+func maak_raam(vel := true) -> Control:
+	var r := Control.new()
+	r.clip_contents = true
+	r.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(r)
+	r.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	if not vel: return r
+	_onder_vel = Panel.new()
+	_onder_vel.add_theme_stylebox_override("panel", SpelStrook.Gesprek.Vel.new())
+	_onder_vel.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_onder_vel)
+	_leg_rechts()
+	return r
+
+## Het toestel is gedraaid: leg alles opnieuw neer. (`resized` komt niet altijd: staand en liggend kan het toneel even groot zijn.)
+func gedraaid() -> void: pass
+
+## Voor een vorm die op de rechterbladzij iets te tikken of te slepen heeft dat hij in _gui_input zelf uitzoekt: vangt daar de vinger, in de maat van de vorm.
+## Roep hem in bouw(), voor de dingen die er zelf een knop op hebben.
+func vang_rechts() -> void:
+	_vanger = Control.new()
+	_vanger.gui_input.connect(func(e: InputEvent) -> void:
+		var q := e.duplicate() as InputEvent
+		if q is InputEventMouse: q.position += _vanger.position
+		call("_gui_input", q))
+	add_child(_vanger)
+	_leg_rechts()
+
+func _leg_rechts() -> void:
+	for q: Array in [[_vanger, bladzij_rechts()], [_onder_vel, bladzij_rechts(true)]]:
+		if q[0] == null: continue
+		q[0].visible = Hoofd.boek
+		q[0].position = q[1].position
+		q[0].size = q[1].size
+
+func _op_gedraaid() -> void:
+	_leg_rechts()
+	gedraaid()
+	if _losse.visible: leg_los(_losse)
+
+## Een tik naast het toneel terwijl er iemand praat: verder, net als op het toneel.
+func naast(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed: strook.tik()
 
 ## g: {"id", "in", "stand", "speler", "maatje", "vrij", "wereld", "hint": 0..3, "hints": zinnen}
 func begin(g: Dictionary) -> void:
@@ -83,6 +142,7 @@ func begin(g: Dictionary) -> void:
 		strook.wijs = wijs
 	bouw()
 	add_child(strook)
+	Hoofd.nu.gedraaid.connect(_op_gedraaid)
 	_losse.mouse_filter = MOUSE_FILTER_IGNORE
 	_losse.z_index = 11
 	_losse.hide()
@@ -185,7 +245,8 @@ func zwijg_los() -> void:
 func leg_los(b: SpreekBallon) -> void:
 	var r := Hoofd.randen
 	var breed := size.x - r[0] - r[2] - 158.0 if not ruim() else 300.0
-	b.position = Vector2(r[0] + 92.0, r[1] + 8.0)
+	if Hoofd.boek: breed = minf(300.0, strook.size.x - 158.0)
+	b.position = strook.position + Vector2(r[0] + 92.0, r[1] + 8.0)
 	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
 	b.links = true
 	b.punt = 28.0 / b.size.y
@@ -212,7 +273,7 @@ func doe_stap(z: Dictionary) -> void:
 			await wacht(40)
 			var e := InputEventMouseMotion.new()
 			e.button_mask = MOUSE_BUTTON_MASK_LEFT
-			e.position = van.lerp(naar, i / 8.0)
+			e.position = global_position + van.lerp(naar, i / 8.0)
 			e.global_position = e.position
 			get_viewport().push_input(e, true)
 	_vinger(naar, false)
@@ -251,6 +312,7 @@ func laagst() -> float: return 0.0
 
 ## Zoveel eenheden schuift de wereld daarvoor omhoog.
 func til() -> float:
+	if Hoofd.boek and bovenkant() >= size.y: return 0.0      # in het boek ligt er niets over de plek
 	return clampf(laagst() * wereld.maat() + 8.0 - bovenkant(), 0.0, wereld.HOOG * wereld.maat() * 0.55)
 
 ## Hier wijst de punt van een ballon heen: naar wie het zegt.
@@ -300,6 +362,7 @@ func _process(delta: float) -> void:
 	if wereld != null and not dekt: _laat_praten()
 	if not Hoofd.rust and Voorzeg.nu == null: _losse_s -= delta
 	if _losse.visible and (_losse_s <= 0.0 or strook.bezig()): zwijg_los()
+	if Hoofd.boek and _losse.visible and _losse.size.y > SpreekBallon.hoogte(_losse.tekst(), _losse.size.x) + 0.5: leg_los(_losse)      # had de vorige zin meer regels, dan houdt hij die hoogte een beeld lang vast
 	if strook.zegt() or bezig: return
 	_stil += delta
 	if _stil >= WIP_NA:

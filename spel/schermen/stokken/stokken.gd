@@ -51,7 +51,19 @@ func _haal_terug() -> void:
 		for k: String in Regels.STAP: heel[k] = int(l[k])
 		if Regels.aantal(heel) <= Regels.ZES: plank.zet_ligt(heel)
 
+func gedraaid() -> void: _leg()
+
 func _leg() -> void:
+	if Hoofd.boek:                        # het toneel is de linkerbladzij, de werkplank ligt op de rechter
+		var r := bladzij_rechts()
+		var top := Hoofd.randen[1] + 116.0
+		toneel.size = size
+		plank.position = Vector2(r.position.x + 10.0, top)
+		plank.size = Vector2(r.size.x - 20.0, size.y - Hoofd.randen[3] - 10.0 - top)
+		plank.half = strook.top() - top
+		plank.leg()
+		toneel.queue_redraw()
+		return
 	var hoog := size.y - Hoofd.randen[3] - WERK
 	toneel.size = Vector2(size.x, hoog)
 	plank.position = Vector2(0.0, hoog)
@@ -121,6 +133,7 @@ func _ga(van: int, naar: int) -> bool:
 	var snel := minf(1.0, LANGST / duur)
 	for w: Array in weg:
 		var uit: Vector2 = plank.laat_los(w[0])
+		if Hoofd.boek: uit += plank.position - Vector2(0.0, toneel.size.y)      # vanaf de andere bladzij, over de vouw
 		await toneel.ren(w[0], w[1], uit, (0.95 if w[0][0] == "g" else 0.65) * snel)
 		await wacht(250.0 * snel)            # even kijken waar hij nu is
 	var eind: int = weg[-1][1]
@@ -169,6 +182,12 @@ func _process(delta: float) -> void:
 func leg_los(b: SpreekBallon) -> void:
 	super(b)
 	if _losse_wie != "flap": return
+	if Hoofd.boek:                        # over de stapels: daar ligt nu niets meer
+		var r := bladzij_rechts()
+		b.size = Vector2(r.size.x - 48.0, SpreekBallon.hoogte(b.tekst(), r.size.x - 48.0))
+		b.position = Vector2(r.position.x + 24.0, plank.position.y + plank.stapels().get_center().y - b.size.y * 0.5)
+		b.punt = 0.5
+		return
 	var breed := vel(324.0)
 	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
 	b.position = Vector2((size.x - breed) * 0.5, maxf(72.0, toneel.size.y - 150.0 * toneel.size.x / 270.0 - b.size.y))

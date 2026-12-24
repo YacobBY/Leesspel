@@ -27,6 +27,7 @@ func begin(_gegevens: Dictionary) -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(fond)
+	Boek.fond(self, fond)
 	var v := veilig()
 	var kop := Label.new()
 	kop.text = "Voor grote mensen"

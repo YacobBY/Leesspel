@@ -4,6 +4,7 @@ extends Scherm
 ## vak trekt het aan, nog een tik weer uit. Wat je nog niet hebt is een schaduw, met een zin over hoe je eraan komt. Heeft wat je draagt meer kleuren, dan
 ## liggen onder in de kast knopen in die kleuren; de kast onthoudt welke je koos.
 ##   begin({"drager": "speler" | "komma", "soort": "hoofd" | "gezicht" | "hals" | "rug", "speler": "hond"})   klaar({})     alles mag weg
+## In het boek is het hele boek van de kast: links de kamer met jullie twee, zo groot als kan, en rechts de kast met meer planken en wat er gezegd wordt.
 ## Knoppen: soort_<soort>, vak_<id>, kleur_<kleur>, wissel (de ander), draai, meer (volgende plank), dicht.
 
 const PX := PixelVak.PX
@@ -13,8 +14,10 @@ const TUSSEN := 5.0
 const TOP := 66.0                       ## de tabs, tot de eerste plank
 const LADE := 58.0                      ## onderaan: de knopen en "Meer"
 const BALK := 54.0                      ## de naam en een zin
+const BALK_BOEK := 68.0                 ## in het boek staan ze boven de kast, naast het kruisje
 const TONEEL := 290.0                   ## zo hoog blijft het toneel als er plaats is voor een plank meer
 const MATEN := [4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0]      ## zo groot kan een kunstpixel van een dier zijn; de grootste die past, met zijn hoed en al
+const GROOT := [6.0, 5.5, 5.0]          ## op een hele bladzij mag het nog groter
 const KRUK := 26.0
 const DRAAI_S := 2.2
 const ZEG := {"kies": "Tik op een vak.", "leeg": "Die is nog ergens in het dal.", "grap": "Die ligt op een gekke plek.", "kleur": "Kies een kleur.", "uit": "Weer in de kast.", "komma": "Nu is Komma aan de beurt.", "speler": "Nu ben jij aan de beurt."}
@@ -30,6 +33,7 @@ var _tekst := ["", ZEG["kies"]]         ## de naam, en een zin eronder
 var _rijen := 3
 var _staat := false                     ## staan de dieren al? Dan schuiven ze naar hun nieuwe plek
 var _achter := _Kamer.new()
+var _kast := _Kamer.new()               ## in het boek: de kast op de rechterbladzij
 var _pop := {}                          ## drager -> _Pop
 var _tabs := {}
 var _vakken: Array[Button] = []
@@ -43,13 +47,17 @@ var _dicht := Button.new()
 var _t := 0.0
 var _stil := 0.0                        ## zo lang draait het dier even niet
 
+func bladzij() -> String: return "heel"
+
 func begin(g: Dictionary) -> void:
 	drager = "komma" if g.get("drager") == "komma" else "speler"
 	soort = str(g.get("soort", "hoofd")) if g.get("soort", "") in TABS else "hoofd"
 	_dier = str(g.get("speler", Staat.verhaal.get("speler", "hond"))).get_slice("@", 0)
 	if Platen.dier(_dier, "rust", 0, "speler") == null or not _dier in ["hond", "poes", "konijn", "vos"]: _dier = "hond"
-	add_child(_achter)
-	_achter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c: Control in [_kast, _achter]:
+		add_child(c)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kast.modus = "kast"
 	for w: String in ["speler", "komma"]:
 		var p := _Pop.new()
 		p.drager = w
@@ -96,6 +104,7 @@ func begin(g: Dictionary) -> void:
 	Paneel.pictogram(_dicht, "sluit", "x")
 	Kleren.nu.veranderd.connect(_op_kleren)
 	resized.connect(_leg)
+	Hoofd.nu.gedraaid.connect(_leg)
 	_tekst = _draagt_nu()
 	_vul()
 	Geluid.speel("deur")
@@ -231,16 +240,27 @@ func _schrijf() -> void:
 func _leg_tekst() -> void:
 	var een: bool = _tekst[0] == "" or _tekst[1] == ""
 	var y := _achter.vloer + 3.0
+	if Hoofd.boek:
+		y = 8.0 if een else 6.0
+		for q: Array in [[_regel, 0.0, 28.0], [_zin, 28.0, 26.0]]:
+			q[0].visible = q[0].text != ""
+			q[0].size = Vector2(Hoofd.rechts.size.x - 84.0, BALK_BOEK - 16.0 if een else q[2])
+			q[0].position = Hoofd.rechts.position + Vector2(18.0, y if een else y + q[1])
+		return
 	for q: Array in [[_regel, 0.0, 28.0], [_zin, 26.0, 24.0]]:
 		q[0].visible = q[0].text != ""
 		q[0].size = Vector2(size.x - 16.0, BALK - 4.0 if een else q[2])
 		q[0].position = Vector2(8, y if een else y + q[1])
 
 func _vak() -> Vector2:
-	var b := clampf(floorf((size.x - 24.0 - (KOLOM - 1) * TUSSEN) / KOLOM), 56.0, 84.0)
-	return Vector2(b, clampf(b - 4.0, 56.0, 72.0))
+	var b := clampf(floorf(((size.x if not Hoofd.boek else Hoofd.rechts.size.x) - 24.0 - (KOLOM - 1) * TUSSEN) / KOLOM), 56.0, 84.0)
+	var h := clampf(b - 4.0, 56.0, 72.0)
+	if not Hoofd.boek: return Vector2(b, h)
+	var ruimte := size.y - BALK_BOEK - TOP - LADE - 6.0        # een hele bladzij hoog: de planken verdelen wat er is
+	return Vector2(b, floorf(ruimte / clampi(int(ruimte / (h + TUSSEN)), 3, 6)) - TUSSEN)
 
 func _hoeveel_rijen() -> int:
+	if Hoofd.boek: return clampi(int((size.y - BALK_BOEK - TOP - LADE - 6.0) / (_vak().y + TUSSEN)), 3, 6)
 	for n: int in [5, 4]: if veilig().size.y - TOP - LADE - BALK - n * (_vak().y + TUSSEN) >= TONEEL: return n
 	return 3
 
@@ -254,6 +274,11 @@ func _leg() -> void:
 	var links := roundf((size.x - breed) * 0.5)
 	var rij := vak.y + TUSSEN
 	var y := v.position.y + maxf(200.0, v.size.y - TOP - _rijen * rij - LADE - BALK)
+	_kast.visible = Hoofd.boek
+	_achter.modus = "kamer" if Hoofd.boek else "alles"
+	if Hoofd.boek:
+		_leg_boek(vak, breed, rij)
+		return
 	_achter.position = Vector2.ZERO
 	_achter.size = size
 	_achter.vloer = y
@@ -266,7 +291,29 @@ func _leg() -> void:
 	_leg_tekst()
 	_zet_dieren(v, y)
 	_dicht.position = Vector2(v.end.x - 56.0, v.position.y + 8.0)
-	y += BALK + 6.0
+	_leg_kast(links, y + BALK, vak, breed, rij)
+
+func _leg_boek(vak: Vector2, breed: float, rij: float) -> void:
+	var l := Hoofd.links
+	var r := Hoofd.rechts
+	_achter.position = l.position
+	_achter.size = l.size
+	_achter.boven = 0.0
+	_achter.vloer = l.size.y - 26.0
+	_kast.position = r.position
+	_kast.size = r.size
+	_kast.kast = Rect2(roundf((r.size.x - breed) * 0.5) - 10.0, BALK_BOEK, breed + 20.0, r.size.y - BALK_BOEK)
+	_kast.planken = _rijen
+	_kast.rij = rij
+	_kast.top = TOP
+	_leg_tekst()
+	_zet_dieren(l, _achter.vloer)
+	_dicht.position = Vector2(r.end.x - 56.0, 8.0)
+	_leg_kast(r.position.x + roundf((r.size.x - breed) * 0.5), BALK_BOEK, vak, breed, rij)
+
+## De tabs, de planken en wat er onder in de kast ligt; `y` = de bovenkant van de kast.
+func _leg_kast(links: float, y: float, vak: Vector2, breed: float, rij: float) -> void:
+	y += 6.0
 	var b := (breed - 3.0 * TUSSEN) / 4.0
 	var i := 0
 	for s: String in _tabs:
@@ -283,12 +330,13 @@ func _leg() -> void:
 	for j in _knopen.size():
 		_knopen[j].size = Vector2(44, 46)
 		_knopen[j].position = Vector2(links + j * 45.0, y + _rijen * rij + 1.0) if onderin else Vector2(links + 4.0 + j * 50.0, y + vol * rij + rij - TUSSEN - 47.0)
-	_achter.leeg = vol if onderin else vol + 1
+	(_achter if not Hoofd.boek else _kast).leeg = vol if onderin else vol + 1
 	y += _rijen * rij + 1.0
 	var over := _knopen.size() * 45.0 + (6.0 if onderin and not _knopen.is_empty() else 0.0)
 	_meer.size = Vector2(breed - over, 48)
 	_meer.position = Vector2(links + over, y)
 	_achter.queue_redraw()
+	_kast.queue_redraw()
 
 ## Je dier links op het kleed, de ander rechts op zijn kruk: zo groot als kan zonder elkaar te raken, ook met een hoge hoed op en in een sprongetje.
 func _zet_dieren(v: Rect2, y: float) -> void:
@@ -298,10 +346,12 @@ func _zet_dieren(v: Rect2, y: float) -> void:
 	var mg := g.maten()
 	var mk := k.maten([["rust", 3]])
 	var kruk := y - 22.0 - KRUK
-	var ruim := size.x - 22.0
+	var vel_ := size.x if not Hoofd.boek else v.size.x
+	var van := 0.0 if not Hoofd.boek else v.position.x
+	var ruim := vel_ - 22.0
 	var s := 1.0
 	var t := 1.0
-	for q: float in MATEN:
+	for q: float in (MATEN if not Hoofd.boek else GROOT + MATEN):
 		if s > 1.0 and q < s - 0.6: break                 # voor een grotere wachter levert je dier hoogstens een maatje in
 		if (mg["top"] + mg["onder"]) * q * PixelVak.PX > y - 10.0 - v.position.y: continue
 		for w: float in [2.0, 1.5, 1.25, 1.0]:
@@ -313,21 +363,21 @@ func _zet_dieren(v: Rect2, y: float) -> void:
 		if t >= 1.5: break
 	s *= PixelVak.PX
 	t *= PixelVak.PX
-	var over := maxf(0.0, size.x - 16.0 - mg["b"] * s - mk["b"] * t)
+	var over := maxf(0.0, vel_ - 16.0 - mg["b"] * s - mk["b"] * t)
 	var voet: float = y - 6.0 - mg["onder"] * s
-	var waar := Vector2(maxf(8.0 + over * 0.35 + mg["l"] * s, 2.0 + mg["spring"] * s), voet)
-	var wacht := Vector2(size.x - 8.0 - over * 0.25 - mk["r"] * t, kruk)
+	var waar := Vector2(van + maxf(8.0 + over * 0.35 + mg["l"] * s, 2.0 + mg["spring"] * s), voet)
+	var wacht := Vector2(van + vel_ - 8.0 - over * 0.25 - mk["r"] * t, kruk)
 	g.zet(waar, s, _staat)
 	k.zet(wacht, t, _staat)
-	move_child(g, 2)
-	move_child(k, 1)
+	move_child(g, 3)
+	move_child(k, 2)
 	_staat = true
-	_achter.kleed = waar.x + (mg["r"] - mg["l"]) * s * 0.5
-	_achter.kruk = Vector2(wacht.x, kruk)
-	_draai.position = Vector2(8.0, maxf(v.position.y, voet - mg["hoog"] * s))
+	_achter.kleed = waar.x - van + (mg["r"] - mg["l"]) * s * 0.5
+	_achter.kruk = Vector2(wacht.x - van, kruk)
+	_draai.position = Vector2(van + 8.0, maxf(v.position.y, voet - mg["hoog"] * s))
 	_draai.size = Vector2(maxf(60.0, mg["b"] * s + over * 0.3), y - _draai.position.y)
 	_wissel.size = Vector2(maxf(60.0, mk["b"] * t), maxf(60.0, mk["hoog"] * t + KRUK))
-	_wissel.position = Vector2(minf(size.x - _wissel.size.x, wacht.x - mk["l"] * t), y - 12.0 - _wissel.size.y)
+	_wissel.position = Vector2(minf(van + vel_ - _wissel.size.x, wacht.x - mk["l"] * t), y - 12.0 - _wissel.size.y)
 
 func _process(delta: float) -> void:
 	if Hoofd.rust: return
@@ -470,29 +520,43 @@ class _Kamer extends Control:
 	var kruk := Vector2(290, 200)
 	var kast := Rect2()
 	var planken := 3
+	var modus := "alles"                ## of "kamer" (zonder kast) of "kast" (die alleen, op haar eigen bladzij)
 	func _vlak(r: Rect2, k: Color) -> void:
 		var p := PixelVak.PX
 		draw_rect(Rect2((r.position / p).round() * p, (r.size / p).round() * p), k)
 	func _draw() -> void:
 		var p := PixelVak.PX
+		if modus == "kast":
+			Boek.teken_bladzij(self, Rect2(Vector2.ZERO, size))
+			_teken_kast()
+			Boek.vouw(self, Rect2(Vector2.ZERO, size))
+			return
 		_vlak(Rect2(Vector2.ZERO, size), Color("dcecf0"))
 		for i in ceili(size.x / 32.0): _vlak(Rect2(i * 32.0, 0, 16, vloer), Color("d0e4ea"))
 		for i in ceili(size.x / 32.0):
 			for j in ceili(vloer / 48.0): _vlak(Rect2(i * 32.0 + 22.0, j * 48.0 + (12.0 if i % 2 == 0 else 36.0), 4, 4), Color("f3f8f6"))
-		var plint := vloer - 74.0
+		var ruim := modus == "kamer"
+		var plint := vloer - (74.0 if not ruim else 150.0)
 		_vlak(Rect2(0, plint, size.x, 12), Color("f7f1e4"))
 		_vlak(Rect2(0, plint + 9.0, size.x, 3), Color("d8c8b4"))
 		_vlak(Rect2(0, plint + 12.0, size.x, size.y), Color("e6c69a"))
-		for i in 5: _vlak(Rect2(0, plint + 24.0 + i * 16.0, size.x, p), Color("d3ae80"))
-		if vloer - boven > 320.0: _raam(Vector2(26.0, boven + 26.0))
+		for i in (5 if not ruim else 11): _vlak(Rect2(0, plint + 24.0 + i * 16.0, size.x, p), Color("d3ae80"))
+		if vloer - boven > 320.0: _raam(Vector2(26.0, boven + 26.0) if not ruim else Vector2(size.x - 140.0, 48.0))
 		var m := Vector2(kleed, vloer - 27.0)
 		for y in range(-12, 12):
 			var b := roundf(56.0 * sqrt(maxf(0.0, 1.0 - pow(y / 12.6, 2.0))))
+			if ruim:                                         # een groter kleed, onder een groter dier
+				_vlak(Rect2(m.x - b * 2.6, m.y - 6.0 + y * 2.8, b * 5.2, 2.8 + p), Color("e59cae"))
+				if absi(y) < 9: _vlak(Rect2(m.x - (b - 8.0) * 2.6, m.y - 6.0 + y * 2.8, (b - 8.0) * 5.2, 2.8 + p), Color("f8d3da"))
+				continue
 			_vlak(Rect2(m.x - b * 2.0, m.y + y * 2.0, b * 4.0, 2.0 + p), Color("e59cae"))
 			if absi(y) < 9: _vlak(Rect2(m.x - (b - 9.0) * 2.0, m.y + y * 2.0, (b - 9.0) * 4.0, 2.0 + p), Color("f8d3da"))
 		_kruk(kruk)
+		if ruim: return
 		_vlak(Rect2(0, vloer, size.x, balk), Color("fff7ec"))
 		_vlak(Rect2(0, vloer, size.x, p), Color("6b5876"))
+		_teken_kast()
+	func _teken_kast() -> void:
 		# de kast: een houten rand, een donkere binnenkant en de planken
 		_vlak(Rect2(0, kast.position.y, size.x, size.y - kast.position.y), Color("b98a5e"))
 		_vlak(Rect2(0, kast.position.y, size.x, 3), Color("6b5876"))

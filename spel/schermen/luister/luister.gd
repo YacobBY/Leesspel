@@ -79,6 +79,8 @@ class _Rond extends Control:
 		draw_texture_rect(t, Rect2(((size - m) * 0.5).round(), m), false)
 
 var _over_iets := false                 ## het ligt over een gesprek of de wereld heen
+var _achter := Control.new()             ## het dal, of het vel; in het boek is er al een bladzij, en staat het dal links
+var _dal: Node2D
 var _komma := PratendPortret.new()
 var _ballon := SpreekBallon.nieuw()
 var _knop := Knop.new()
@@ -92,13 +94,13 @@ var _open_ms := Time.get_ticks_msec()
 
 func begin(g: Dictionary) -> void:
 	_over_iets = bool(g.get("nee", false))
-	if _over_iets: _vol(Panel.new()).add_theme_stylebox_override("panel", Gesprek.Vel.new())
+	_vol(_achter)
+	if _over_iets: _vol(Panel.new(), _achter).add_theme_stylebox_override("panel", Gesprek.Vel.new())
 	else:
-		var dal: Node2D = DalBeeld.new()
-		add_child(dal)
-		dal.begin(true)
-		dal.leg(size.x, size.y, size.y * 0.55)
-		_vol(ColorRect.new()).color = Color(Stijl.ROOM, 0.42)
+		_dal = DalBeeld.new()
+		_achter.add_child(_dal)
+		_dal.begin(true)
+		_vol(ColorRect.new(), _achter).color = Color(Stijl.ROOM, 0.42)
 	var hoog := _vol(Control.new())
 	hoog.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 20
 	hoog.add_child(_komma)
@@ -152,16 +154,18 @@ func begin(g: Dictionary) -> void:
 	t.tween_property(_knop, "modulate:a", 1.0, 0.06)
 	t.parallel().tween_property(_knop, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _vol(c: Control) -> Control:
+func _vol(c: Control, onder: Control = self) -> Control:
 	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(c)
+	onder.add_child(c)
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return c
 
 ## Van boven naar beneden: Komma, de ballon waar hij overheen kijkt, de knop, en `verder`.
 func _leg() -> void:
 	var v := veilig()
-	var breed := vel(BREED)                         # op een tablet groeit het mee
+	var breed := vel(BREED) if not Hoofd.boek else minf(size.x - 40.0, 400.0)      # op een tablet groeit het mee
+	_achter.visible = not Hoofd.boek
+	if _dal != null and not Hoofd.boek: _dal.leg(size.x, size.y, size.y * 0.55)
 	var links := roundf((size.x - breed) * 0.5)
 	var hoogst := 0.0                               # de hoogste ballon: dan verspringt er niets
 	for t: String in TEKST.values(): hoogst = maxf(hoogst, SpreekBallon.hoogte(t, breed))

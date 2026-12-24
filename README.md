@@ -461,7 +461,7 @@ herfst, de naam van zijn wagon, zijn dier van sneeuw.
   tip voorleest. Alles op het niveau van eind groep 4; een spelletje is nooit nodig om
   verder te komen, en een fout antwoord is een grap.
 - **Eerst de staande telefoon en de staande tablet.** Een staande tablet wordt van
-  rand tot rand gevuld; liggend en breed komen later.
+  rand tot rand gevuld. Liggend kwam daarna; zie "Liggend: een opengeslagen boek".
 
 ## Het beginscherm: alle verhalen in beeld (eigenaar, 23 december 2026)
 
@@ -494,6 +494,35 @@ beginscherm:
   bewaard moet worden. "Nog even rondlopen" en het eerste feest zitten achter
   "Speel nog eens".
 - Een verhaal dat af is komt er vanzelf bij; zes passen er op het kleinste scherm.
+
+## Liggend: een opengeslagen boek (24 december 2026)
+
+Een tablet op zijn kant en een laptop lieten eerst een smalle staande kolom zien, met
+aan weerskanten twee derde van het scherm leeg. Nu is het spel daar een opengeslagen
+boek: links ligt de plaat, zo hoog als het scherm, en rechts de bladzij waar het kind
+leest, zo breed als een telefoon. Is het scherm breder, dan ligt het boek op een
+houten tafel.
+
+- **Wat er gebeurt zie je links, wat je leest en doet staat rechts.** Er ligt niets
+  over de plaat. Terwijl het kind leest ziet het dus het hele plaatje, en de letters
+  zijn even groot als op een telefoon. De tas, de kaart en het plakboek liggen ook
+  rechts; een spelletje speelt links, met zijn uitleg rechts.
+- **Rechtop is er niets veranderd.** Dat blijft het belangrijkste formaat: alles wat
+  liggend anders is geldt alleen als het boek open ligt, en de foto's van voor en na
+  de verbouwing zijn punt voor punt vergeleken.
+- **Draaien mag altijd**, midden in een zin of een spelletje. Er gaat niets verloren.
+- **Een muis kan alles wat een vinger kan.**
+- Een liggende telefoon is te laag voor een boek en vraagt om hem te draaien. Een
+  scherm dat bijna vierkant is houdt de staande kolom.
+
+| scherm | plaat | bladzij | tafel aan elke kant |
+|---|---|---|---|
+| iPad, 1024 x 768 | 480 x 640 | 372 | 0 |
+| iPad Air, 1180 x 820 | 480 x 640 | 440 | 0 |
+| Android-tablet, 1280 x 800 | 480 x 640 | 456 | 44 |
+| Chromebook of laptop, 1366 x 768 | 540 x 720 | 456 | 142 |
+
+De maten zijn eenheden van het spel: op een telefoon is het scherm er 360 breed.
 
 ## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
 

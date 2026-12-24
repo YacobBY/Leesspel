@@ -288,7 +288,7 @@ func _op_opgebouwd(s: Scherm) -> void:
 	if nu != self or not s.has_signal("dier_getikt"): return      # een vorig verhaal dat nog niet weg is hangt er geen tweede paneel op
 	paneel = Paneel.new()
 	s.call("hang_op", paneel)
-	paneel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	paneel.leg_neer()
 	paneel.voorwerp.connect(func(id: String) -> void: s.call("kies_voorwerp", id))
 	paneel.kijk.connect(_op_kijk)
 	paneel.hint.connect(_op_hint)
@@ -585,7 +585,7 @@ func _speel(id: String) -> bool:
 func _foto(nr: int, wat: String) -> void:
 	if _wereld() == null: return
 	_let_op("")
-	var flits := _vlak(Color.WHITE if not Hoofd.rust else Color.TRANSPARENT)
+	var flits := _vlak(Color.WHITE if not Hoofd.rust else Color.TRANSPARENT, false)
 	var w := _wereld()
 	var gloed: bool = wat == "lucht" and str(w.get("licht")).begins_with("gloed")
 	if gloed: w.call("zet_tijd", _tijd.merged({"licht": "avond"}, true))
@@ -601,15 +601,41 @@ func _foto(nr: int, wat: String) -> void:
 	_maatje_doet("juich", 700)
 	await _wacht(500)
 
-## Een vlak over alles heen, in een eigen laag.
-func _vlak(kleur: Color) -> ColorRect:
+## Een vlak over alles heen, in een eigen laag. Ligt het spel als een boek open, dan gaat het over de plaat; met `leeg` is de andere bladzij zolang leeg papier.
+class Vlak extends ColorRect:
+	var _blad := Boek.new()
+	var _leeg := true
+	func _init(kleur: Color, leeg: bool) -> void:
+		color = kleur
+		_leeg = leeg
+		_blad.mouse_filter = Control.MOUSE_FILTER_STOP             # zolang het er hangt is er niets te tikken, ook niet op de andere bladzij
+		add_child(_blad)
+	func _ready() -> void:
+		Hoofd.nu.gedraaid.connect(leg)
+		leg()
+	func leg() -> void:
+		_blad.visible = Hoofd.boek
+		if not Hoofd.boek:
+			set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			return
+		set_anchors_preset(Control.PRESET_TOP_LEFT)
+		position = Hoofd.links.position
+		size = Hoofd.links.size
+		_blad.position = -position
+		_blad.size = Hoofd.nu.size
+		_blad.zet(false, true, false)
+		queue_redraw()
+	func _process(_delta: float) -> void:
+		_blad.modulate.a = color.a if _leeg else 0.0
+		if _leeg: Boek.doek = Boek.NACHT if color.a > 0.5 and color.get_luminance() < 0.4 else []
+	func _exit_tree() -> void: if _leeg: Boek.doek = []
+
+func _vlak(kleur: Color, leeg := true) -> ColorRect:
 	var l := CanvasLayer.new()
 	l.layer = 20
-	var r := ColorRect.new()
-	r.color = kleur
+	var r := Vlak.new(kleur, leeg)
 	Hoofd.nu.add_child(l)
 	l.add_child(r)
-	r.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	return r
 
 var _doek: ColorRect
@@ -642,8 +668,21 @@ func _donker(naar: float, hoe := "nacht") -> void:
 ## In het donker komt er een streep licht door de gleuf, en die valt op je bed.
 func _kier() -> void:
 	_doek.set_meta("hoe", "gleuf")
+	var m := ShaderMaterial.new()
+	m.shader = KIER
+	m.set_shader_parameter("op", 1.0 if Hoofd.rust else 0.0)
+	if not _leg_kier(m): return
+	_doek.material = m
+	Hoofd.nu.gedraaid.connect(func() -> void: if is_instance_valid(_doek) and _doek.material == m: _leg_kier(m))
+	if Hoofd.rust: return
+	var t := _doek.create_tween()
+	t.tween_method(func(q: float) -> void: m.set_shader_parameter("op", q), 0.0, 1.0, 1.3).set_trans(Tween.TRANS_SINE)
+	await t.finished
+
+## Waar de gleuf is en waar je ligt, nu.
+func _leg_kier(m: ShaderMaterial) -> bool:
 	var w := _wereld()
-	if w == null: return
+	if w == null: return false
 	var g := Rect2(115.0, 40.0, 40.0, 8.0)
 	for id: String in KIER_BIJ:
 		var q: Dictionary = w.call("ding", id)
@@ -653,22 +692,15 @@ func _kier() -> void:
 		break
 	var l: Node2D = w.call("dier", "speler")
 	var op: Vector2 = l.voet() if l != null else Vector2(135.0, 250.0)
-	var a: Vector2 = w.call("op_scherm", g.position + Vector2(0.0, g.size.y * 0.3))
-	var b: Vector2 = w.call("op_scherm", g.end)
-	var c: Vector2 = w.call("op_scherm", op + Vector2(-52.0, 0.0))
-	var d: Vector2 = w.call("op_scherm", op + Vector2(44.0, 26.0))
-	var m := ShaderMaterial.new()
-	m.shader = KIER
+	var a: Vector2 = w.call("in_beeld", g.position + Vector2(0.0, g.size.y * 0.3)) - _doek.position
+	var b: Vector2 = w.call("in_beeld", g.end) - _doek.position
+	var c: Vector2 = w.call("in_beeld", op + Vector2(-52.0, 0.0)) - _doek.position
+	var d: Vector2 = w.call("in_beeld", op + Vector2(44.0, 26.0)) - _doek.position
 	m.set_shader_parameter("maat", _doek.size)
 	m.set_shader_parameter("px", maxf(1.0, float(w.call("maat"))))
 	m.set_shader_parameter("gleuf", Vector4(a.x, a.y, b.x, b.y))
 	m.set_shader_parameter("voet", Vector4(c.x, d.y, d.x, d.y))
-	m.set_shader_parameter("op", 1.0 if Hoofd.rust else 0.0)
-	_doek.material = m
-	if Hoofd.rust: return
-	var t := _doek.create_tween()
-	t.tween_method(func(q: float) -> void: m.set_shader_parameter("op", q), 0.0, 1.0, 1.3).set_trans(Tween.TRANS_SINE)
-	await t.finished
+	return true
 
 ## In het donker: van slapen (de maan en de sterren) naar wakker (alleen drie lichtjes), en terug.
 func _doek_wordt(hoe: String) -> void:
@@ -694,7 +726,7 @@ func _lichtjes(doek: ColorRect) -> Array:
 	var d: Dictionary = w.call("ding", "glimworm") if w != null else {}
 	if d.is_empty(): return [Vector2(0.36, 0.24), Vector2(0.44, 0.20), Vector2(0.53, 0.25)].map(func(q: Vector2) -> Vector2: return q * doek.size)
 	var r: Rect2 = w.call("vlak_van", "glimworm")
-	return [Vector2(0.12, 0.5), Vector2(0.5, 0.25), Vector2(0.88, 0.6)].map(func(q: Vector2) -> Vector2: return w.call("op_scherm", r.position + r.size * q))
+	return [Vector2(0.12, 0.5), Vector2(0.5, 0.25), Vector2(0.88, 0.6)].map(func(q: Vector2) -> Vector2: return w.call("in_beeld", r.position + r.size * q) - doek.position)
 
 ## Een maan, een paar sterren en een wolk voor de nacht die voorbijgaat. De sterren doen niets: niets knippert.
 func _teken_nacht(doek: ColorRect) -> void:

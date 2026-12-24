@@ -19,6 +19,7 @@ static func maak(breed: float) -> Slotblad:
 	var b := Slotblad.new()
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.zinnen = Dal.laatste()
+	if Hoofd.boek: b._maat = 21                      # een hele bladzij: daar mogen de letters groter, als ze passen
 	while b._maat > 13 and b.zinnen.any(func(z: Dictionary) -> bool: return Stijl.LEES_VET.get_string_size(z["tekst"], HORIZONTAL_ALIGNMENT_LEFT, -1, b._maat).x > breed - 2.0 * RAND): b._maat -= 1
 	b.size = Vector2(breed, 54.0 + b._hoog() * (b.zinnen.size() + 1.0) + ONDER)
 	var ik := str(Staat.verhaal.get("speler", Staat.boek.get("speler", "hond"))).get_slice("@", 0)

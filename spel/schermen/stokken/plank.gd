@@ -18,6 +18,7 @@ var aan := "heen"
 var open := false
 var hand := false                          ## een hand doet voor hoe het moet, tot het kind zelf iets doet
 var klaar := Button.new()
+var half := 0.0                            ## in het boek: hier begint het vel van de strook, in eigen maat
 var uit := 0                               ## zoveel stokken zijn er al weggevlogen
 
 var _sleep := {}                           ## {"s", "uit": vak of "", "nr", "van", "nu"}
@@ -33,7 +34,12 @@ func _ready() -> void:
 	add_child(klaar)
 	resized.connect(leg)
 
+## In het boek staat de plank op zijn eigen bladzij en is er veel meer hoogte. De stapels liggen dan boven de vakken: zolang Flap praat ligt het vel over de
+## vakken, en zie je het getal en de stokken waar hij het over heeft.
 func leg() -> void:
+	if Hoofd.boek:
+		_leg_boek()
+		return
 	var b := minf(size.x - 24.0, 516.0)
 	var x := (size.x - b) * 0.5
 	var half := (b - 10.0) * 0.5
@@ -46,6 +52,27 @@ func leg() -> void:
 		_r[["terug", "heen"][i]] = Rect2(x + i * (half + 10.0), 72.0 + ruim * 1.5, half, 150.0)
 		_r[["groot", "klein"][i]] = Rect2(x + i * (half + 10.0), 230.0 + ruim * 2.5, half, 86.0)
 	queue_redraw()
+
+func _leg_boek() -> void:
+	var b := size.x - 16.0
+	var h := (b - 10.0) * 0.5
+	_r["brief"] = Rect2(8.0, 10.0, 112.0, 58.0)
+	klaar.size = Vector2(118.0, 58.0)
+	klaar.position = Vector2(8.0 + b - 118.0, 10.0)
+	_r["riem"] = Rect2(126.0, 24.0, b - 242.0, 30.0)
+	for i in 2:
+		_r[["groot", "klein"][i]] = Rect2(8.0 + i * (h + 10.0), 78.0, h, half - 88.0)
+		_r[["terug", "heen"][i]] = Rect2(8.0 + i * (h + 10.0), half + 4.0, h, size.y - half - 12.0)
+	queue_redraw()
+
+func stapels() -> Rect2: return (_r["groot"] as Rect2).merge(_r["klein"])
+
+## Zo groot is een stok getekend; in een vak liggen er zoveel naast elkaar.
+func _maat() -> float:
+	if not Hoofd.boek: return PX
+	var s := maxf(0.01, get_viewport().get_screen_transform().get_scale().x)
+	return roundf(PX * 1.35 * s) / s
+func _naast() -> int: return 2 if Hoofd.boek else 3
 
 func ligt() -> Dictionary:
 	return {"gh": vak["heen"].count("g"), "gt": vak["terug"].count("g"), "kh": vak["heen"].count("k"), "kt": vak["terug"].count("k")}
@@ -71,11 +98,13 @@ func vol() -> bool: return vak["heen"].size() + vak["terug"].size() >= Regels.ZE
 ## Waar stok i in een vak ligt: het vlak om te tikken, en het midden van de tekening (een grote steekt anders over de rand).
 func _cel(v: String, i: int) -> Rect2:
 	var r: Rect2 = _r[v]
-	var m := Vector2((r.size.x - 8.0) / 3.0, 58.0)
-	return Rect2(r.position + Vector2(4.0 + (i % 3) * m.x, 30.0 + (i / 3) * m.y), m)
+	var n := _naast()
+	var m := Vector2((r.size.x - 8.0) / n, 58.0 if n == 3 else (r.size.y - 38.0) / 3.0)
+	return Rect2(r.position + Vector2(4.0 + (i % n) * m.x, 30.0 + (i / n) * m.y), m)
 
 func _ligt_op(v: String, i: int) -> Vector2:
 	var r: Rect2 = _r[v]
+	if Hoofd.boek: return Vector2(r.position.x + r.size.x * (0.27 + 0.46 * (i % 2)), _cel(v, i).get_center().y)
 	return Vector2(r.position.x + 35.0 + (i % 3) * (r.size.x - 70.0) * 0.5, _cel(v, i).get_center().y)
 
 func vlakken() -> Dictionary:
@@ -169,9 +198,9 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ tekenen
 
 ## Een plaat van de stokken in de pixels van de knoppen.
-func _pl(naam: String, midden: Vector2) -> void:
+func _pl(naam: String, midden: Vector2, px := _maat()) -> void:
 	var q := Platen.plaat("stokken", naam)
-	if q != null: draw_texture_rect_region(q.tex.atlas, Rect2(midden + q.schuif * PX, q.tex.region.size * PX), q.tex.region)
+	if q != null: draw_texture_rect_region(q.tex.atlas, Rect2(midden + q.schuif * px, q.tex.region.size * px), q.tex.region)
 
 func _stok(s: String, v: String, midden: Vector2) -> void:
 	_pl("%s/%d" % ["groot" if s == "g" else "klein", 3 if v == "heen" else 1], midden)
@@ -180,9 +209,11 @@ func _tekst(t: String, r: Rect2, maat: int, y: float) -> void:
 	draw_string(Stijl.LEES, Vector2(r.position.x, r.position.y + y), t, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, maat, Stijl.INKT)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), HOUT)
-	for y in range(40, int(size.y), 76): draw_rect(Rect2(0.0, y, size.x, PX), NERF)
-	draw_rect(Rect2(0.0, 0.0, size.x, PX * 2.0), Stijl.RAND)
+	if Hoofd.boek: PixelVak.maak(HOUT, Stijl.RAND, Vector2.ZERO, 2, 4).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))      # een plank op het papier
+	else: draw_rect(Rect2(Vector2.ZERO, size), HOUT)
+	var in_ := 2.0 * PX if Hoofd.boek else 0.0
+	for y in range(40, int(size.y), 76): draw_rect(Rect2(in_, y, size.x - 2.0 * in_, PX), NERF)
+	if not Hoofd.boek: draw_rect(Rect2(0.0, 0.0, size.x, PX * 2.0), Stijl.RAND)
 	if brief > 0:
 		var r: Rect2 = _r["brief"]
 		PixelVak.maak(Stijl.PAPIER, Stijl.RAND, Vector2.ZERO, 2, 3).draw(get_canvas_item(), r)
@@ -229,6 +260,6 @@ func _vak(v: String) -> void:
 func _stapel(s: String) -> void:
 	var r: Rect2 = _r[s]
 	PixelVak.maak(NERF if not vol() else HOUT, Stijl.RAND.lerp(HOUT, 0.3), Vector2.ZERO, 0, 3).draw(get_canvas_item(), r)
-	var m := Vector2(r.get_center().x, r.position.y + 42.0)
-	if not vol(): for q: Array in ([[0, 0], [-7, -10], [8, -20]] if s == "groot" else [[-19, 0], [16, 0], [-2, -11], [22, -13], [-24, -13]]): _pl(s + "/0", m + Vector2(q[0], q[1]))
+	var m := Vector2(r.get_center().x, r.position.y + (42.0 if not Hoofd.boek else roundf(r.size.y * 0.5) - 1.0))
+	if not vol(): for q: Array in ([[0, 0], [-7, -10], [8, -20]] if s == "groot" else [[-19, 0], [16, 0], [-2, -11], [22, -13], [-24, -13]]): _pl(s + "/0", m + Vector2(q[0], q[1]) * _maat() / PX)
 	_tekst(["1 deur", "10 deuren"][int(s == "groot")], r, 22, r.size.y - 9.0)                   # hoe ver hij gaat staat er altijd

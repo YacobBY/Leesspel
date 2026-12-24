@@ -14,6 +14,11 @@ const STIL_S := 0.4                     ## zo lang mag het zonder beeld
 const TERUG_NA := 4.0                   ## s: een lijn die niets doorgeeft kan minuten duren, en een iPhone heeft geen terugknop
 
 var _toneel := Control.new()
+var _fond := ColorRect.new()
+var _gras := ColorRect.new()
+var _kleed := Control.new()
+var _voeten := Node2D.new()
+var _tas := TextureRect.new()
 var _ballon: Ballon
 var _balk := _Balk.new()
 var _knoppen := VBoxContainer.new()
@@ -34,42 +39,40 @@ func begin(g: Dictionary) -> void:
 	_toneel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toneel.hide()
 	add_child(_toneel)
-	var fond := ColorRect.new()
+	var fond := _fond
 	fond.color = Stijl.LUCHT
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_toneel.add_child(fond)
-	var gras := ColorRect.new()
-	gras.color = Stijl.GROEN
-	gras.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gras.position = Vector2(0.0, roundf(size.y * 0.56))
-	gras.size = Vector2(size.x, size.y - gras.position.y)
-	_toneel.add_child(gras)
-	var voet := gras.position.y + 34.0
-	var n := Node2D.new()
+	_gras.color = Stijl.GROEN
+	_gras.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toneel.add_child(_gras)
+	_kleed.draw.connect(func() -> void:                       # in het boek geen lucht en gras, maar een kleedje op het papier
+		for y in range(-13, 14):
+			var b := roundf(108.0 * sqrt(1.0 - pow(y / 13.6, 2.0))) * PixelVak.PX
+			_kleed.draw_rect(Rect2(-b, y * PixelVak.PX, 2.0 * b, PixelVak.PX), Stijl.GROEN.lerp(Stijl.RAND, 0.12) if y > 11 else Stijl.GROEN))
+	_kleed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toneel.add_child(_kleed)
+	var n := _voeten
 	n.scale = Vector2.ONE * PixelVak.PX * 2.0
 	n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	n.position = Vector2(size.x * 0.5 - 74.0, voet)
 	_toneel.add_child(n)
 	_komma = Dier.maak({"oorsprong": [0, 0]}, "komma", "muis@komma", Vector2.ZERO, 0)
 	n.add_child(_komma)
 	_ding.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_ding.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toneel.add_child(_ding)
-	var tas := TextureRect.new()
+	var tas := _tas
 	var q := Platen.plaat("gemeen", "knop/tas")
 	tas.texture = q.tex
 	tas.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tas.size = q.maat() * PixelVak.PX * 3.0
-	tas.position = Vector2(size.x * 0.5 + 24.0, voet - tas.size.y + 8.0)
 	tas.name = "tas"
 	_toneel.add_child(tas)
 	_ballon = Ballon.maak(BEZIG, 0.3, false)
 	_ballon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toneel.add_child(_ballon)
-	_balk.position = Vector2(roundf((size.x - _Balk.BREED) * 0.5), voet + 44.0)
 	_toneel.add_child(_balk)
-	_knoppen.position.x = roundf((size.x - 300.0) * 0.5)
 	_knoppen.custom_minimum_size.x = 300.0
 	_knoppen.add_theme_constant_override("separation", 14)
 	_toneel.add_child(_knoppen)
@@ -77,8 +80,23 @@ func begin(g: Dictionary) -> void:
 		if Pakket.verouderd: Brug.stuur("herlaad")          # op de server staat een nieuwer spel: dat komt binnen bij het herladen
 		else: _haal())
 	_knop("terug", "Terug", "Zacht", func() -> void: klaar.emit({"goed": false}))
+	_leg()
+	resized.connect(_leg)
 	if g.get("vol", false): _mis(VOL)
 	else: _haal()
+
+func _leg() -> void:
+	_fond.visible = not Hoofd.boek
+	_gras.visible = not Hoofd.boek
+	_kleed.visible = Hoofd.boek
+	_gras.position = Vector2(0.0, roundf(size.y * 0.56))
+	_gras.size = Vector2(size.x, size.y - _gras.position.y)
+	var voet := _gras.position.y + 34.0
+	_kleed.position = Vector2(roundf(size.x * 0.5), voet - 4.0)
+	_voeten.position = Vector2(size.x * 0.5 - 74.0, voet)
+	_tas.position = Vector2(size.x * 0.5 + 24.0, voet - _tas.size.y + 8.0)
+	_balk.position = Vector2(roundf((size.x - _Balk.BREED) * 0.5), voet + 44.0)
+	_knoppen.position = Vector2(roundf((size.x - 300.0) * 0.5), _balk.position.y + (_Balk.BLOK + 20.0 if _balk.visible else 0.0))
 
 func _knop(id: String, tekst: String, soort: String, doe: Callable) -> void:
 	var k := Button.new()

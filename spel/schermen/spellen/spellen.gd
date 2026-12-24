@@ -41,11 +41,12 @@ static func maak_nieuw() -> String:
 var _breed := 324.0
 
 func begin(g: Dictionary) -> void:
-	_breed = vel(324.0)
+	_breed = Boek.breed(self, 324.0)
 	var vel := Panel.new()
 	vel.add_theme_stylebox_override("panel", Gesprek.Vel.new())
 	vel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(vel)
+	Boek.fond(self, vel)
 	vel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_kop.theme_type_variation = "Kop"
 	add_child(_kop)
@@ -82,7 +83,7 @@ func begin(g: Dictionary) -> void:
 	_toon_lijst(str(g.get("zeg", "")))
 
 func _leg() -> void:
-	_breed = vel(324.0)
+	_breed = Boek.breed(self, 324.0)
 	var v := veilig()
 	var links := roundf((size.x - _breed) * 0.5)
 	_kop.position = Vector2(links, v.position.y + 12.0)

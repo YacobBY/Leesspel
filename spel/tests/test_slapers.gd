@@ -185,5 +185,14 @@ func test_maten() -> void:
 			past(h, "%s op %s" % [id, maat])
 			var k: Dictionary = st()["knoppen"]
 			for n: String in k: waar(minf(k[n][2], k[n][3]) >= 43.9 or n.begins_with("woord"), "%s op %s: %s is %s" % [id, maat, n, k[n]])
-			for s: Variant in b._s: waar(b.wereld.op_scherm(s.voet()).y <= b.strook.top() + 1.0, "%s op %s: %s staat achter het vel" % [id, maat, s.figuur])
+			for s: Variant in b._s: waar(b.wereld.op_scherm(s.voet()).y <= (b.strook.top() if not Hoofd.boek else b.bovenkant()) + 1.0, "%s op %s: %s staat achter het vel" % [id, maat, s.figuur])
 			ruim_op()
+
+func test_liggend() -> void:
+	for id: String in ["kring_flap_bank", "nacht_vrij", "stuk_leeuw", "droom_bol"]: for maat in BOEK:
+		if maat == BOEK[1] and id != "kring_flap_bank": continue
+		var b := await open(id, {"maat": maat})
+		await speel_uit(b, 0, 0, func() -> bool: return b.strook.leest())
+		gelijk(b.til(), 0.0, id + ": de plek vult haar bladzij en wordt niet opgetild")
+		waar(await speel_liggend(b, ["slaper:"], "%s op %s" % [id, maat], 2, id == "kring_flap_bank"), "%s speelt uit op %s" % [id, maat])
+		ruim_op()

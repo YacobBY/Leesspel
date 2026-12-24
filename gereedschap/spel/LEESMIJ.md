@@ -17,6 +17,8 @@ Speel na elke wijziging zelf en **bekijk de foto's** (`tmp/spel/fotos/`; `vel.py
 dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. Handig:
 
     --doe 'open lezen {"zinnen":["Ik zie een vis."]}'    een scherm of blad los bekijken, zonder verhaal
+    --toestel ipadliggend                                een tablet op zijn kant: het boek. Ook ipadair, androidliggend, chromebook, en laptop en pc (met een echte muis, zonder aanraakscherm)
+    --doe 'draai; wacht 400; foto anders; draai'         het toestel een kwartslag draaien, en weer terug; `vrij` = alles uitpraten tot je kunt lopen
     --toestel tabblad                                    dezelfde telefoon met de adresbalk erbij (360 x 660); een maat mag ook: 768x1024 of 412x732@2.625
     --oor echt --wav opname.wav   --oor geen   --geenmic   --rem 1100000   --opslag stand.json
     --doe 'begin hond'                                   van de titel tot de eerste zin op de markt: de film overslaan, de naam lezen
@@ -30,14 +32,18 @@ dat een kind erdoorheen komt. Alle stappen en opties staan boven in `speel.js`. 
 Op de pagina zelf (ook voor een kind of een telefoon): `?meet=1` toont laadtijden, beeldtijd, rekentijd van het oor en geheugen in een
 hoek, `?scherp=2` tekent met minder pixels, `?oor=geen` doet alsof er geen oor is: dan wacht het verhaal. In een debug-export zet `?tikken=1` spelen door te tikken weer aan (`Oor.tikken_mag`); `--oor geen` doet dat erbij.
 
-**Elk scherm op elke maat**, ook de speelvormen: `maten.js --map tmp/x/web --uit tmp/x/maten --maten telefoons,tablets` (of `390x844,768x1024`, en `--alleen wereld,gesprek`). Heeft deze pc het druk, dan laat de grafische
+**Elk scherm op elke maat**, ook de speelvormen: `maten.js --map tmp/x/web --uit tmp/x/maten --maten telefoons,tablets` (of `liggend`, of `390x844,768x1024`, en `--alleen wereld,gesprek`). Heeft deze pc het druk, dan laat de grafische
 kaart los en meldt hij dat; op de andere machine: `ver.sh doe bash -c 'gereedschap/spel/export.sh debug tmp/x/web && node gereedschap/spel/maten.js --map tmp/x/web --uit tmp/terug/maten'`.
+
+**Is er rechtop echt niets veranderd?** `maten.js --vraag 'bevroren=1&rust=1'` (niets beweegt vanzelf, en wie dobbelt gooit steeds hetzelfde) twee keer met de export van eerst en een keer met die van nu, en dan `gelijk.py eerst eerst2 nu --vel tmp/x/anders`: hij vergelijkt punt voor punt, en slaat over wat ook tussen de twee van eerst al anders is
+(wolken, een staart). Elke foto met een verschil krijgt een regel en een plaatje.
 
 **De automatische speler** speelt een hele aflevering uit; hij tikt in de wereld en leest de zinnen voor met het nep-oor, en vergelijkt na elke zet de vlaggen en de tas met het
 puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBook (echte grafische kaart), `--gl gpu` op de kaart van deze pc.
 
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # elke dader, geenmic (het verhaal moet blijven wachten), doof, storen (herladen, app weg, terug: het gaat verder en het scherm blijft niet leeg) ... Met de schakelaar aan: `--runs tikken`, alleen met een debug-export
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/ronde --echt --mooi               # een ronde op gewone snelheid, met nette foto's
+    node gereedschap/spel/speler.js ... --runs liggend,laptop,draaien --weinig                    # een iPad op zijn kant, een laptop met een muis, en vier keer draaien midden in het spel (rondlopen, ballon, voorlezen, spelletje)
     node gereedschap/spel/speler.js ... --verhaal proef2 --runs alles --weinig                   # een latere aflevering: 19 runs, met omweg, speelweg, leeg, vol en opnieuw erbij
     node gereedschap/spel/speler.js ... --seizoen aflevering1,proef2 --weinig                    # achter elkaar in een browser; kijkt of het dal alles onthoudt
     node gereedschap/spel/speler.js --url https://... --verhaal aflevering2 --runs loting1        # op de echte site; het verhaal haalt hij daar ook op (--map hoeft niet)
@@ -80,7 +86,7 @@ Verwijst een stuk uitleg naar `tmp/plan/...`, `PLAN.md`, `MOTOR.md` of `STAAND.m
 | `spel/schermen/titel/` | het beginscherm: `titel.gd` (welk verhaal, wat een tik doet, de vakjes), `strook.gd` (tekent de kaartjes, het tabblad en de grote knop), `naambord.gd` (de naam in de lucht), `dal.gd` (Klaverdal). Zie "Het beginscherm" |
 | `spel/schermen/ophalen/` | Komma die de tas inpakt zolang een verhaal binnenkomt (na 4 s met de knop `terug`). `Hoofd.start(id, "nieuw" of "verder")` haalt, zet het lopende verhaal aan de kant en begint |
 | `spel/schermen/titel/beeld`, `intro/beeld`, `einde/beeld`, en het plaatje in `spel/web/shell.html` | eigen beeld van titel, film, slotfeest en wachtvel, alles van `gereedschap/kunst/titel/bak.sh` (5 s) |
-| `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, en een staande kolom op een liggend scherm), `waker.js` en `sw.js` (koppen, offline, versie) |
+| `spel/web/` | de pagina: `shell.html`, `brug.js`, `bewaar.js` (de opslag van de browser, twee ramen, bestanden), `toestel.js` (terugknop, scherm aan, de draaikaart, het boek op een liggend scherm), `waker.js` en `sw.js` (koppen, offline, versie) |
 | `spel/letters/` | Leesletter (Andika, ingekort met `letters.py`) en Nunito, met hun licenties |
 
 - **Aflevering 2 en verder** hebben `formaat` 2 (`tmp/plan/seizoen/MOTOR.md` 3); schrijf ze in de verhaaltaal (`SCHRIJVEN.md`). `verhaal/proef2/` gebruikt elke mogelijkheid een keer en is te
@@ -138,7 +144,16 @@ Verwijst een stuk uitleg naar `tmp/plan/...`, `PLAN.md`, `MOTOR.md` of `STAAND.m
   Een telefoon is 360 eenheden breed (376 als de balken van de browser erbij staan), een staande tablet 480, 540 of 600, en altijd minstens 640 hoog (`leesSchil.leg` in `web/shell.html`, met een tabel in
   `tmp/plan/STAAND.md`). Zet dus nooit een vaste 360 neer. In elk scherm: `ruim()` = een tablet, `vel(312.0)` = zo breed wordt iets dat op een telefoon 312 is, `heel(1.5)` = de grootste vergroting waarbij
   kunstpixels hele schermpixels blijven. Op een tablet vult het toneel van de wereld het scherm en ligt de tas over de onderrand; `op_scherm()`, `zicht()` en `til()` rekenen daar al mee, dus een speelvorm hoeft niets te doen.
-  Bekijk elk nieuw scherm met `maten.js`, op een telefoon en op een tablet.
+  Bekijk elk nieuw scherm met `maten.js`, op een telefoon en op een tablet, rechtop en liggend.
+- **Liggend is het spel een opengeslagen boek** (`Hoofd.boek`): 640 of 720 eenheden hoog, `Hoofd.links` = de plaat (3 bij 4, 480 of 540 breed), `Hoofd.rechts` = de bladzij waar het kind leest (356 tot 456 breed, dus nooit
+  `ruim()`), en wat over is, is tafel (`ui/boek.gd` tekent die, de kaft en het papier). `leesSchil.boek` in `web/shell.html` en `Hoofd._leg_boek()` rekenen met dezelfde grens: 1,25 keer zo breed als hoog. Rechtop is `boek` false en zijn de twee leeg.
+  Een scherm kiest zijn bladzij met `func bladzij() -> String`: `links` (de wereld en elke speelvorm: wat er gebeurt), `rechts` (wat het kind leest en doet), `midden`, of `heel` (dan legt het zich zelf op de twee, zoals de titel). Zonder antwoord ligt een
+  blad rechts als het scherm eronder links of heel is, en staat al het andere als een losse bladzij in het midden. Het krijgt die bladzij als zijn hele `size`: wie met `size` rekent en niet met 360 hoeft verder niets te doen.
+  Moet er iets anders dan rechtop, zet dat dan achter `if Hoofd.boek`: rechtop verandert er geen pixel (`gelijk.py`). Wie op de andere bladzij iets tekent of zoekt rekent met `wereld.in_beeld()` en trekt zijn eigen `global_position` eraf
+  (`gesprek._hang_ballon`: een stem uit een gat hangt links bij dat gat; `leesding._plaats`: bij `rug` ligt links hoe jullie daar zitten). Een tik naast een blad komt binnen in `naast(e)`; bij een gesprek is dat verder.
+  Draaien kan op elk moment: `resized` komt dan vanzelf, en anders het sein `Hoofd.nu.gedraaid` (1024 x 768 en 768 x 1024 geven links precies dezelfde maat, dus dan komt `resized` niet). Een speelvorm: `gedraaid()`, `maak_raam()` en `bladzij_rechts()` in
+  `kern/speelvorm.gd`; `SpelStrook.leg_neer()` en `Paneel.leg_neer()` leggen de strook en de tas rechts.
+  `tests/test_liggend.gd` gaat elk scherm langs; in een proef draait `await draai(Vector2i(852, 640))` het toestel. In de browser: de stap `draai` van `speel.js`, `maten.js --maten liggend`, en `speler.js --runs draaien`.
 - **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()` of zet je in de groep `tikbaar`, eigen toestand in `stand()`.
 - **De weg van een nieuw verhaal** staat in `Verhaal.speel()`: het blad `luister` (alleen als de microfoon nog niet mocht), `kiesdier`, het scherm `intro` (de film), het blad `lezen` met de naam van het
   verhaal, en dan de markt. `Staat.verhaal["intro"]` is pas waar als die naam gelezen is; wie eerder weggaat ziet de film nog eens.

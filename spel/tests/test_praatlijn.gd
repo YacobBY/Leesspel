@@ -336,3 +336,51 @@ func test_maten() -> void:
 			for n: String in k: waar(minf(k[n][2], k[n][3]) >= 43.9, "%s op %s: %s is %s" % [id, maat, n, k[n]])
 			for i in 3: if k.has("paal%d" % i) and k.has("stuur"): waar(not Rect2(k["stuur"][0], k["stuur"][1], k["stuur"][2], k["stuur"][3]).intersects(Rect2(k["paal%d" % i][0], k["paal%d" % i][1], k["paal%d" % i][2], k["paal%d" % i][3])), "%s: paal %d en het blikje overlappen" % [maat, i])
 			ruim_op()
+
+# ------------------------------------------------------------------ liggend: het opengeslagen boek
+
+const LIGGEND := [Vector2i(852, 640), Vector2i(1280, 720)]
+const LINKS := ["stuur", "paal"]
+
+## Het toneel is de hele linkerbladzij, de koppen en de ballonnen liggen rechts, en de oplossing komt tot het eind.
+func test_liggend() -> void:
+	for maat: Vector2i in LIGGEND:
+		for id: String in ["lijn_boomhut", "lijn_terug", "lijn_vrij"]:
+			var b := await _open(id, maat)
+			var naam := "%s op %s" % [id, maat]
+			var t: Node2D = b.get("toneel")
+			var beeld := Rect2(t.position, Vector2(405, 452) * t.scale)
+			waar(beeld.grow(0.6).encloses(Rect2(Vector2.ZERO, b.size)), "%s: het toneel vult de linkerbladzij: %s van %s" % [naam, beeld, b.size])
+			for i in 160:
+				if not _uit.is_empty() or not is_instance_valid(b): break
+				op_zijn_bladzij(Hoofd.nu, LINKS, naam)
+				var w: Variant = b.get("_wolk")
+				if w != null and is_instance_valid(w): waar(Hoofd.rechts.encloses((w as Control).get_global_rect()) and w.links, "%s: de ballon van een dier staat rechts en wijst naar links" % naam)
+				var stap: Dictionary = b.call("zet")
+				if stap.is_empty(): await beelden(1)
+				elif not await _doe(stap): break
+			gelijk(_uit.get("uit"), "goed", naam)
+			ruim_op()
+
+## Slepen over de vouw, en midden in het spel draaien.
+func test_liggend_slepen_en_draaien() -> void:
+	var b := await _open("lijn_terug", LIGGEND[0])
+	for i in 2: await _tik("verder")
+	await _doe({"lees": 1})
+	for q: Array in [["kop_dons", "paal2", ["", "dons"]], ["kop_flap", "paal1", ["flap", "dons"]], ["paal1", "paal2", ["dons", "flap"]], ["paal1", "kop_flap", ["", "flap"]]]:
+		await _sleep(q[0], q[1])
+		gelijk(b.stand()["spel"]["palen"], q[2], "van %s naar %s" % [q[0], q[1]])
+	gelijk((b.get("toneel").get("vlucht") as Node2D).get_child_count(), 0, "er blijft niets boven de vouw hangen")
+	for maat: Vector2i in [Vector2i(480, 640), LIGGEND[1], Vector2i(360, 780), LIGGEND[0]]:
+		await draai(maat)
+		past(Hoofd.nu, "gedraaid naar %s" % maat)
+		gelijk(b.stand()["spel"]["palen"], ["", "flap"], "en alles staat er nog")
+		if Hoofd.boek: op_zijn_bladzij(Hoofd.nu, LINKS, "gedraaid naar %s" % maat)
+	for t: String in ["paal2", "kop_olifant", "kop_dommel", "stuur"]: await _tik(t)
+	await draai(Vector2i(480, 640))
+	past(Hoofd.nu, "gedraaid met een ballon")
+	waar(not (b.get("_wolk") as Ballon).links, "staand wijst de ballon weer omlaag")
+	for i in 3: await _tik("verder")
+	await beelden(3)
+	gelijk(_uit, {"uit": "goed"}, "en het komt goed")
+	ruim_op()

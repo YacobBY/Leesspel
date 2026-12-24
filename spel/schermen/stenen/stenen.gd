@@ -76,9 +76,28 @@ func _exit_tree() -> void:
 	for d: Dictionary in _opgeraapt: if is_instance_valid(d["s"]): d["s"].visible = not d.get("weg", false)
 	if Hoofd.nu != null and Hoofd.nu.randen_veranderd.is_connected(_leg_uit): Hoofd.nu.randen_veranderd.disconnect(_leg_uit)
 
+func gedraaid() -> void: _leg_uit()
+
+## In het boek ligt de la op de rechterbladzij, onder de knoppen, en is er ruimte voor veel lucht om de stenen. Het vel begint onder de vakjes, net als rechtop.
+func _leg_boek() -> void:
+	var r := bladzij_rechts()
+	la.p = (r.size.x - 16.0) / 270.0                       # vier stenen naast elkaar raken de vouw net niet
+	_la_y = Hoofd.randen[1] + 76.0
+	la.position = Vector2(r.position.x, _la_y)
+	la.size = Vector2(r.size.x, size.y - _la_y)
+	la.leg()
+	strook.boek_top = _la_y + la.plank_onder()
+	var k := la.knop_plek()
+	_knop.position = la.position + k.position
+	_knop.size = k.size
+	if toneel.klein: wereld.van_dichtbij(2.0, toneel.plaats_los()[0].x)
+
 func _leg_uit() -> void:
 	if size.x < 1.0: return
 	la.bodem = Hoofd.randen[3]
+	if Hoofd.boek:
+		_leg_boek()
+		return
 	la.p = clampf(size.x / 270.0, 0.5, size.y * 0.5 / 200.0)
 	if ruim(): la.p = PixelVak.PX * heel(size.x / 270.0 * 0.8 / PixelVak.PX)      # op een tablet zijn de stenen groot genoeg: dan blijft er meer wereld te zien
 	var hoog := la.hoogte()
@@ -95,11 +114,12 @@ func _leg_uit() -> void:
 	_knop.size = k.size
 	if toneel.klein: wereld.van_dichtbij(2.0, toneel.plaats_los()[0].x)
 
-func bovenkant() -> float: return la.position.y
+func bovenkant() -> float: return la.position.y if not Hoofd.boek else size.y
 
 ## Zegt iemand iets van drie regels, dan is het vel hoger dan er plaats is: de plank schuift zolang mee omhoog (en de wereld daarboven ook), zodat je blijft zien wat er ligt.
 func _process(delta: float) -> void:
 	super(delta)
+	la.clip_contents = Hoofd.boek and not la.poot.is_empty()      # zijn arm houdt op bij de rand van de bladzij
 	var wil := _la_y
 	if strook.bezig() and strook.bovenkant() > size.y * 0.3: wil = minf(wil, strook.bovenkant() - la.plank_onder() + 2.0)
 	if absf(la.position.y - wil) < 0.5: return
@@ -258,7 +278,7 @@ func _doe_hij(naam: String, ms: int) -> void:
 
 ## Zijn poot komt van rechts, voelt aan twee stenen, neemt er een mee en legt hem neer. Pas als hij loslaat zie je wat erop staat.
 func _poot_legt(z: Array) -> void:
-	var rust_plek := Vector2(size.x / la.p + 40.0, 150.0)
+	var rust_plek := Vector2(la.size.x / la.p + 40.0, 150.0)
 	la.poot = {"plaat": 0, "waar": rust_plek}
 	for id: String in z:
 		var wie := Regels.is_wie(id)
@@ -313,15 +333,15 @@ func _geeft_alles() -> void:
 	_zin = []
 	if Hoofd.rust: return
 	await wacht(300)
-	la.poot = {"plaat": 0, "waar": Vector2(size.x / la.p + 40.0, 120.0)}
-	await _poot_naar(Vector2(size.x / la.p * 0.62, 110.0), 0.4)
+	la.poot = {"plaat": 0, "waar": Vector2(la.size.x / la.p + 40.0, 120.0)}
+	await _poot_naar(Vector2(la.size.x / la.p * 0.62, 110.0), 0.4)
 	Geluid.speel("rommel", -4.0)
 	for i in la.stenen.size():
 		var s: La.Steen = la.stenen[i]
 		s.blind = true
 		s.ga(s.thuis + Vector2(-34.0 + sin(i * 2.7) * 16.0, 10.0 + cos(i * 1.9) * 7.0), 0.45 + 0.03 * i, 5.0)
-	await _poot_naar(Vector2(size.x / la.p * 0.34, 118.0), 0.5)
-	await _poot_naar(Vector2(size.x / la.p + 40.0, 130.0), 0.45)
+	await _poot_naar(Vector2(la.size.x / la.p * 0.34, 118.0), 0.5)
+	await _poot_naar(Vector2(la.size.x / la.p + 40.0, 130.0), 0.45)
 	la.poot = {}
 
 # ------------------------------------------------------------------ zijn naam
@@ -331,7 +351,7 @@ func _naam() -> void:
 	_fase("poot")
 	bezig = true
 	_haast = false
-	var ver := Vector2(size.x / la.p + 40.0, 110.0)
+	var ver := Vector2(la.size.x / la.p + 40.0, 110.0)
 	la.poot = {"plaat": 2, "waar": ver}
 	for i in la.letters.size():
 		var s: La.Steen = la.letters[i]
@@ -374,7 +394,7 @@ func doe_voor() -> void:
 		var s := la.steen(str(z["tik"]).trim_prefix("steen_"))
 		if s == null: break
 		bezig = true
-		var van := la.wijs if la.wijs != Vector2.INF else Vector2(size.x / la.p * 0.8, size.y)
+		var van := la.wijs if la.wijs != Vector2.INF else Vector2(la.size.x / la.p * 0.8, size.y)
 		var t := 0.0
 		while t < 1.0 and not Hoofd.rust:
 			t = minf(1.0, t + get_process_delta_time() / 0.5)

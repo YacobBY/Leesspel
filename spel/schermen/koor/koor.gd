@@ -25,6 +25,7 @@ const NOOT_VAN := {"boem": "l", "hik": "m", "piep": "h"}
 const PLEKJE := {"boem": [244, 244, "zit"], "hik": [212, 262, "zit"], "piep": [139, 94, "hangt"], "piep_zit": [243, 291, "knop"], "blad": [135, 150, "zit"]}
 const KOORD := 139.0                     ## waar het koord uit de lucht komt
 const STROOK := 96.0                     ## zoveel kunstpixels van de strook zijn er minstens te zien
+const IN_BOEK := 108.0                   ## en zoveel in het boek: daar is de rest van de linkerbladzij voor de plek
 const LOKT_NA := 7.0                     ## s niets getikt: de lelies wiebelen even
 
 var _voor := Node2D.new()                ## hangt voor alles: de strook dichtbij
@@ -40,6 +41,8 @@ var _knop := Button.new()                ## zing, nog een lied
 var _klaar := Button.new()
 var _na := 0                             ## het nummer van het liedje dat nu loopt: een ander nummer, en het houdt op
 var _hard := 1.0
+var _volgt := false                      ## na het draaien van het toestel schuift de plek nog op: Piep, aan haar koord, gaat dan mee
+var _kaart := 0                          ## het kaartje dat het kind leest
 
 # lelies
 var _strook: Dichtbij
@@ -66,8 +69,7 @@ func _init() -> void:
 
 func bouw() -> void:
 	for e in Regels.keur(invoer): push_error("koor: " + e)
-	clip_contents = true
-	add_child(_voor)
+	maak_raam().add_child(_voor)
 	_voor.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_spul = Spul.new()
 	_spul.z_index = 3900
@@ -132,6 +134,16 @@ func _exit_tree() -> void:
 func _strook_op_scherm(p: Vector2) -> Vector2:
 	return _voor.position + (_strook.position + p) * wereld.maat()
 
+## Het vrije deel van het vel, voor wat in de strook zelf hangt.
+func _vrij() -> Rect2:
+	var r := strook.ruimte()
+	return Rect2(r.position - strook.position, r.size)
+
+func gedraaid() -> void:
+	_leg()
+	_volgt = true
+	if _band.visible: _band.leg(_vrij() if deel != "nog" else _boven_de_knoppen())
+
 func _leg() -> void:
 	if size.x <= 0.0: return
 	var f: float = wereld.maat()
@@ -144,10 +156,13 @@ func _leg() -> void:
 		var y := minf(350.0, top / f - STROOK)
 		_strook.position.y = roundf(y)
 		_strook.lelie_y = 54.0 + clampf((top / f - y - STROOK) * 0.3, 0.0, 18.0)
+		if Hoofd.boek:                                       # de lelies onder op de linkerbladzij, de noten en de knop op de rechter
+			_strook.position.y = roundf(size.y / f - IN_BOEK)
+			_strook.lelie_y = 58.0
 		_vooraan = true
 		for wie: String in _zit: _zangers[wie].position = _zitplek(wie)
 		_leg_knoppen()
-	elif _band.visible: _band.position = strook.ruimte().position
+	elif _band.visible: _band.position = _vrij().position
 	if vrij: _leg_knoppen()
 
 ## De voet van wie het verst naar voren staat; zonder strook die van wie er zingt.
@@ -167,8 +182,13 @@ func laagst() -> float:
 func bovenkant() -> float: return _strook_op_scherm(Vector2.ZERO).y if _strook != null else super()
 
 func _leg_knoppen() -> void:
-	var r := strook.ruimte()
-	if _strook != null:
+	var r := _vrij()
+	if _strook != null and Hoofd.boek:
+		_knop.size = Vector2(minf(r.size.x, 280.0), 72)
+		_knop.position = Vector2(r.get_center().x - _knop.size.x * 0.5, r.end.y - 76.0).round()
+		var stap := minf(r.size.x / 5.0, 72.0)
+		_rij.leg(Rect2(r.position + Vector2(0, 14), Vector2(r.size.x, r.size.y - 122.0)), range(5).map(func(i: int) -> float: return r.get_center().x + (i - 2) * stap), heel(3.0, 1.0))
+	elif _strook != null:
 		_rij.leg(Rect2(r.position + Vector2(0, -4), Vector2(r.size.x, 46)), range(5).map(func(i: int) -> float: return _strook_op_scherm(_strook.plek(i)).x), maxf(1.0, roundf(wereld.maat())) if wereld.maat() > 2.0 else wereld.maat())
 		_knop.size = Vector2(minf(r.size.x, 220.0), 62)
 		_knop.position = Vector2(r.get_center().x - _knop.size.x * 0.5, minf(r.position.y + 52.0, r.end.y - 62.0))
@@ -263,7 +283,9 @@ func _speel_regel() -> void:
 		_maak_knop(_klaar, "klaar", "Klaar", "vink", func() -> void:
 			Geluid.speel("tik")
 			af("goed"))
-	strook.woord.connect(func(_z: int, n: int, _ja: bool) -> void: _hap(wie, n))
+	strook.woord.connect(func(k: int, n: int, _ja: bool) -> void:
+		_kaart = k
+		_hap(wie, n))
 	wereld.kijk_op(z(wie).position.x)                        # op een brede plek: de zanger in beeld
 	if invoer.get("begin", []).size() > 0: await strook.zeg(invoer["begin"])
 	var v: Dictionary = invoer.get("vraag", {})
@@ -299,8 +321,7 @@ func _kies(wie: String) -> void:
 		_beurt += 1
 		strook.vel = true
 		_leg_knoppen()
-		var r := strook.ruimte()
-		_band.zet(tekst, Rect2(r.position, Vector2(r.size.x, r.size.y - 74.0)))
+		_band.zet(tekst, _boven_de_knoppen())
 		_knop.show()
 		_klaar.show()
 		_nog_eens(wie, tekst, _noten(), doet)
@@ -314,6 +335,10 @@ func _kies(wie: String) -> void:
 	strook.vel = false
 	poging(true)
 	af(str(k["id"]))
+
+func _boven_de_knoppen() -> Rect2:
+	var r := _vrij()
+	return Rect2(r.position, Vector2(r.size.x, r.size.y - 74.0))
 
 func _op_nog() -> void:
 	if deel != "nog" or bezig: return
@@ -346,7 +371,9 @@ func _echo(tekst: String) -> void:
 func _hap(wie: String, n: int) -> void:
 	if Hoofd.rust or deel != "kiezen" or wie == "blad": return
 	var g := z(wie)
-	var van: Vector2 = wereld.van_scherm(Vector2(size.x * (0.2 + 0.1 * (n % 7)), strook.bovenkant() + 60.0))
+	var kaartje := Vector2(size.x * (0.2 + 0.1 * (n % 7)), strook.bovenkant() + 60.0)
+	if Hoofd.boek: kaartje = Vector2(size.x + 12.0, strook.kaart(_kaart).get_center().y if strook.kaart(_kaart).has_area() else size.y * 0.8)      # van de andere bladzij: het komt over de vouw
+	var van: Vector2 = wereld.van_scherm(kaartje)
 	_spul.hap(van, g.mond(), 230.0)
 	await wacht(210)
 	if is_instance_valid(g) and not g.springt():
@@ -366,7 +393,7 @@ func _zing(wie: String, tekst: String, noten: String, o := {}) -> void:
 	if not zacht:
 		_spul.plop()
 		strook.vel = true
-		_band.zet(tekst, strook.ruimte())
+		_band.zet(tekst, _vrij())
 		await wacht(420.0 if doet != "haast" else 120.0)
 	var nr := _na
 	var rij := _bellenrij(g, woorden.size())
@@ -486,8 +513,8 @@ func _krekel(keer: int) -> void:
 	if Hoofd.rust: return
 	var k := Krekel.new()
 	k.scale = _voor.scale
-	k.position = Vector2(size.x + 20.0, strook.top() + 2.0)
-	k.naar = size.x * 0.62
+	k.position = Vector2(_buiten(), strook.top() + 2.0)
+	k.naar = strook.size.x * 0.62
 	strook.add_child(k)
 	await wacht(620)
 	for i in keer:
@@ -495,7 +522,10 @@ func _krekel(keer: int) -> void:
 		k.tsjirpt = 0.7
 		Geluid.speel("krekel")
 		await wacht(900)
-	if is_instance_valid(k): k.naar = -40.0 if keer > 1 else size.x + 40.0
+	if is_instance_valid(k): k.naar = -40.0 if keer > 1 and not Hoofd.boek else _buiten() + 20.0      # in het boek ligt links de plaat: daar loopt hij niet overheen
+
+## Net voorbij de rechterrand van het beeld, in de maat van de strook.
+func _buiten() -> float: return get_viewport_rect().size.x - strook.global_position.x + 20.0
 
 class Krekel extends Node2D:
 	var naar := 0.0
@@ -914,7 +944,7 @@ func _speel_rijm() -> void:
 	deel = "slot"
 	bezig = true
 	strook.vel = true
-	_band.zet("\n".join(regels.map(func(r: Dictionary) -> String: return r["tekst"])), strook.ruimte())
+	_band.zet("\n".join(regels.map(func(r: Dictionary) -> String: return r["tekst"])), _vrij())
 	while _zingt_rij or not _wacht_rij.is_empty(): await wacht(60)
 	await wacht(500)
 	Geluid.muziek("koor")
@@ -957,7 +987,7 @@ func _speel_proef() -> void:
 		deel = "zingt"
 		bezig = true
 		strook.vel = true
-		_band.zet(Regels.tekst(k["zin"]), strook.ruimte())
+		_band.zet(Regels.tekst(k["zin"]), _vrij())
 		await wacht(420)
 		match str(k["doet"]):
 			"zacht": await _oefen_zacht()
@@ -1125,7 +1155,7 @@ func _input(e: InputEvent) -> void:
 	super(e)
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and strook.leest():      # het blad met kaartjes ligt eroverheen
 		var p: Vector2 = e.position - global_position
-		if p.y < strook.bovenkant(): _voor_de_lol(p)
+		if p.y < strook.bovenkant() and (not Hoofd.boek or Rect2(Vector2.ZERO, size).has_point(p)): _voor_de_lol(p)
 
 ## Een tik op iets waar nu niets van hoeft: een kikker kwaakt, het water spettert, en de rest glinstert.
 func _voor_de_lol(p: Vector2) -> void:
@@ -1168,6 +1198,7 @@ func _process(delta: float) -> void:
 		if deel == "lelies" and not strook.bezig():
 			_stil_s += delta
 			if _stil_s > LOKT_NA and not Hoofd.rust: _strook.lok(fmod(_stil_s, LOKT_NA) < 3.8)
+		if _volgt and deel == "lelies" and z("piep").get_parent() == _voor and not z("piep").springt(): z("piep").position = _piep_hangt()
 		if _koord.get_parent() == null:
 			_voor.add_child(_koord)
 			_koord.draw.connect(_teken_koord)

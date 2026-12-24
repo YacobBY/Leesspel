@@ -19,8 +19,10 @@
 //   vorm 2 foto              speel de speelvorm die er ligt uit, met zijn eigen zet(); eerst 2 omwegen; `foto` = bij elke zet een plaatje; `tot deel=lelies` stopt daar
 //   veeg 300 200 60 200      een vinger schuift van x y naar x y (css-pixels)
 //   wacht 500 | terug (terugknop van de telefoon) | appweg (de app even weg en terug; `weg` ook, als er geen knop `weg` staat) | herlaad | netweg (geen internet meer) | foto naam
+//   draai                    het toestel een kwartslag draaien (nog een keer: terug), of `draai 1366 768`: naar die maat
+//   vrij                     praat en leest alles uit wat er bij het binnenkomen gebeurt, tot je in de wereld kunt lopen
 //   js <code>                voer JavaScript uit in de pagina
-// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|ipad|laptop|liggend    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen (geen: alles met tikken, alleen in een debug-export)    --wav BESTAND (bij --oor echt)
+// Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|ipad|ipadliggend|ipadair|androidliggend|chromebook|laptop|pc (met een muis)|liggend (een telefoon) of 1024x768@1.5    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen (geen: alles met tikken, alleen in een debug-export)    --wav BESTAND (bij --oor echt)
 //          --map EXPORTMAP   --url URL   --uit FOTOMAP   --vraag "rust=1&stil=1"   --opslag BESTAND.json (begin midden in het verhaal)
 //          --cpu 4 (trager)  --rem 1100000 (een lijn van 9 Mbit/s)  --geenmic (de browser weigert de microfoon)   --alleen-eind (een foto)   --praat (alle consoleregels)
 // Laatste regel: SPEEL GOED of SPEEL FOUT: <reden>. Ook een fout in de console is fout.
@@ -78,6 +80,14 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
     await spel.tik('verder');
     await spel.tot((s) => s.scherm === 'wereld' && !s.wisselt, 30000, 'de wereld');
   };
+  /** Iemand die bij het binnenkomen iets zegt laten uitpraten. */
+  const vrij = async () => {
+    for (let i = 0; i < 60; i++) {
+      const s = await spel.tot((q) => q.knoppen?.verder || leest(q) || (!q.blad && q.verhaal && !q.verhaal.bezig && !q.wisselt), 20000, 'het verhaal heeft niets te doen');
+      if (!s.blad) break;
+      await spel.tik(s.knoppen.verder ? 'verder' : 'zin1').catch(() => {}); if (!s.knoppen.verder && s.fase === 'luistert') await spel.lees(1); await wacht(300);
+    }
+  };
   const vorm = async (omwegen, meer) => {
     const tot = meer.includes('tot') ? meer[meer.indexOf('tot') + 1].split('=') : null, id = (await spel.tot((s) => s.spel, 15000, 'er ligt een speelvorm')).spel.id;
     for (let i = 0, stil = 0; i < 400 && stil < 200; i++) {
@@ -106,6 +116,8 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
       const [wat, a, ...meer] = stap.split(/\s+/), rest = meer.join(' ');
       if (wat === 'wacht') await wacht(+a);
       else if (wat === 'beurt') await beurt();
+      else if (wat === 'vrij') await vrij();
+      else if (wat === 'draai') await spel.draai(a ? [+a, +meer[0]] : null);
       else if (wat === 'begin') await begin(a || 'hond', meer[0]);
       else if (wat === 'lees' && oor === 'nep') { await luister(); await spel.lees(+(a || 1), +(meer[0] || 1)); }
       else if (wat === 'mee') { await luister(); await spel.mee(+(a || 1)); }
@@ -114,11 +126,7 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
       else if (wat === 'tot') { const [pad, w = ''] = a.split('='); await spel.tot((s) => String(pak(s, pad) ?? '') === w, 60000, stap); }
       else if (wat === 'ga' || wat === 'open') { await spel.meld(wat, { naam: a, gegevens: rest ? JSON.parse(rest) : {} }); await spel.tot((s) => (wat === 'ga' ? s.scherm : s.blad) === a, 5000, stap); }
       else if (wat === 'doe') {
-        for (let i = 0; i < 60; i++) {                              // iemand die bij het binnenkomen iets zegt, laten we eerst uitpraten
-          const s = await spel.tot((q) => q.knoppen?.verder || leest(q) || (!q.blad && q.verhaal && !q.verhaal.bezig && !q.wisselt), 20000, 'het verhaal heeft niets te doen');
-          if (!s.blad) break;
-          await spel.tik(s.knoppen.verder ? 'verder' : 'zin1').catch(() => {}); if (!s.knoppen.verder && s.fase === 'luistert') await spel.lees(1); await wacht(300);
-        }
+        await vrij();
         await spel.meld('doe', { gevolgen: JSON.parse(stap.slice(4)) });
       }
       else if (wat === 'aflevering') await aflevering(a, meer[0] || 'hond', JSON.parse(meer.slice(1).join(' ') || '[]'));

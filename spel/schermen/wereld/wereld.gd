@@ -104,6 +104,7 @@ var gloed := 0.0                   ## 0 tot 1: zo ver is de zon al op (weer.gd k
 var gegevens := {}
 
 var _raam := Control.new()         ## snijdt af wat buiten de plaat steekt
+var _kader := Control.new()        ## en in het boek ook wat van dichtbij buiten de linkerbladzij steekt
 var _toneel := Node2D.new()
 var _over := Control.new()         ## ballonnen en vliegende spullen
 var _fond := ColorRect.new()       ## papier; onder het toneel komt ui/paneel.gd eroverheen
@@ -173,6 +174,8 @@ var _leven: Leven                  ## kleine beestjes en het weer (leven.gd); nu
 
 # ------------------------------------------------------------------ opbouwen
 
+func bladzij() -> String: return "links"
+
 func begin(g: Dictionary) -> void:
 	gegevens = g
 	var id := str(g.get("plek", Staat.plek))
@@ -186,9 +189,12 @@ func begin(g: Dictionary) -> void:
 	Staat.plek = id
 	_vloer = Vloer.new(plek)
 	_stof.color = Paneel.DOEK
-	for c: Control in [_fond, _stof, _raam, _lijst, _over]:
+	for c: Control in [_fond, _stof, _kader, _lijst, _over]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
+	_raam.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kader.add_child(_raam)
+	_kader.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fond.color = Stijl.PAPIER
@@ -214,6 +220,8 @@ func begin(g: Dictionary) -> void:
 	for v: Dictionary in g.get("voorwerpen", []): leg_neer(v)
 	for gr: Dictionary in plek.get("grapjes", []): _lok(gr)
 	resized.connect(_leg)
+	_kader.clip_contents = Hoofd.boek
+	Hoofd.nu.gedraaid.connect(_op_draaien)
 	_leg()                                               # eerst de maat, dan pas kan de camera iemand opzoeken
 	_kom_binnen(str(g.get("van", "")), str(g.get("staplek", "speler")))
 	if g.get("straks", false): for id_: String in ["speler", "maatje"]: if _dieren.has(id_): _dieren[id_].visible = false      # ze komen zo pas aan, op de slee (stap `zit`)
@@ -385,6 +393,21 @@ func _zet_lampjes() -> void:
 		m.set_shader_parameter("lampen", n)
 		m.set_shader_parameter("lampjes", waar)
 
+## Een staande tablet en de linkerbladzij van het boek kunnen even groot zijn: dan komt er geen `resized`.
+func _op_draaien() -> void:
+	_kader.clip_contents = Hoofd.boek
+	_leg()
+
+## Hoe licht het boek om de plaat heen is (Boek): mee avond en nacht, donkerder in een groot moment, en warm als de zon opkomt.
+func boeklicht() -> Array:
+	var uit: Array = Boek.DAG
+	if avond:
+		uit = Boek.NACHT if donkerte() == "nacht" else Boek.AVOND
+		var op := maxf(gloed * 0.8, _rolt if _rol != null else 0.0)
+		uit = [uit[0].lerp(Color.WHITE, op), uit[1].lerp(Color.WHITE, op)]
+	if _bios.x > 0.0: uit = [uit[0].lerp(Boek.GROOT[0], _bios.x) if uit[0].r > Boek.GROOT[0].r else uit[0], uit[1].lerp(Boek.GROOT[1], _bios.x) if uit[1].r > Boek.GROOT[1].r else uit[1]]
+	return uit
+
 func _leg() -> void:
 	if plek.is_empty(): return
 	_f = size.x / BREED
@@ -454,6 +477,7 @@ func zet_vrij(y: float, ballon := INF) -> void:
 ## Hoeveel het toneel omhoog moet als het hoger is dan de vrije ruimte: zo weinig dat het hoogste dat te tikken is in beeld blijft, en zo veel dat je
 ## ziet waar je kunt staan. Je eigen dier gaat voor.
 func _zak_doel() -> float:
+	if Hoofd.boek: return 0.0
 	if _bios.y > 0.0: return maxf(0.0, HOOG * _f - size.y)      # een groot moment: er ligt geen tas, dus de lucht hoeft er niet voor weg
 	var vrij := minf(size.y, _vrij_tot) / _f
 	if minf(vrij, _ballon_tot / _f) >= HOOG or size.x > size.y * 0.9: return 0.0
@@ -491,7 +515,8 @@ func _zoek_rand() -> Vector3:
 func _kijk_camera(px: float) -> void:
 	_cam_doel = _klem(px - _zicht() * 0.5)
 
-## De vrije ruimte onder het toneel, tot aan de veegbalk.
+## De vrije ruimte onder het toneel, tot aan de veegbalk. Ligt het spel als een boek open, dan vult het toneel zijn hele bladzij en is die ruimte er niet:
+## wat eronder hoort (de tas) ligt dan op de bladzij ernaast (Paneel).
 func onder() -> Rect2:
 	var y := HOOG * _f
 	return Rect2(0.0, y, size.x, maxf(0.0, veilig().end.y - y))
@@ -541,6 +566,7 @@ func _laat_zien(b: Object) -> Rect2:
 
 func _til_doel() -> float:
 	if _vorm != null: return _vorm.til()
+	if Hoofd.boek: return 0.0                               # elk blad ligt op de andere bladzij
 	var b := Hoofd.nu.blad() if Hoofd.nu != null else null
 	var laat := _laat_zien(b)
 	if laat.has_area(): return clampf(laat.end.y * _f + 4.0 - float(b.call("vel_boven")), 0.0, maxf(0.0, laat.position.y * _f - 64.0))
@@ -819,7 +845,7 @@ func _process(delta: float) -> void:
 			_wind_over = randf_range(0.03, 0.10)
 			_deel.waai(Vector2(_cam - 8.0, randf_range(HOOG * 0.12, HOOG * 0.9)), _wind)
 	var hup := roundf(sin(_tijd / 1000.0 * TAU / 1.1) * 1.6)
-	var laat := _laat_zien(Hoofd.nu.blad() if Hoofd.nu != null else null).has_area()
+	var laat := _laat_zien(Hoofd.nu.blad() if Hoofd.nu != null else null).has_area() or _ligt_ernaast()
 	var dicht_: Array = gegevens.get("dicht", [])                # een deur kan opengaan terwijl je ernaast staat
 	var geen: Array = gegevens.get("geen_pijl", [])
 	for id: String in _pijlen:
@@ -2266,7 +2292,7 @@ func zeg(tekst: String, bij: Rect2, stem := "", grijs := false) -> void:
 		if i > 0 and b.size.y <= hoogst: break
 	var v := veilig()
 	var top := r.position.y - b.size.y - 12.0
-	var knoppen: bool = top < v.position.y + KNOPPEN and (b.position.x < v.position.x + 96.0 or b.position.x + breed > v.end.x - 120.0)      # huis en lampje links, boekje en kaart rechts
+	var knoppen: bool = not Hoofd.boek and top < v.position.y + KNOPPEN and (b.position.x < v.position.x + 96.0 or b.position.x + breed > v.end.x - 120.0)      # huis en lampje links, boekje en kaart rechts
 	if knoppen and v.position.y + KNOPPEN + b.size.y - r.position.y < r.size.y * 0.35:      # iets groots: dan ligt de ballon er liever een stukje overheen
 		top = v.position.y + KNOPPEN
 		knoppen = false
@@ -2398,11 +2424,14 @@ func bios(ja: bool, meteen := false) -> void:
 
 ## In een groot moment, en zolang er een speelvorm loopt, is er niemand aan te tikken: dan hangt er ook geen wolkje boven wie iets te zeggen heeft.
 func _zet_wolkjes() -> void:
-	var stil := _bios.y > 0.0 or _vorm != null
+	var stil := _bios.y > 0.0 or _vorm != null or _ligt_ernaast()
 	for n: Node2D in _dieren.values():
 		var w: Variant = n.get("_wolk")
 		if w != null and is_instance_valid(w): (w as Node2D).visible = not stil
 	if _praatwolk != null and is_instance_valid(_praatwolk): _praatwolk.visible = not stil
+
+## Ligt er in het boek een blad op de andere bladzij, dan is een tik op de plaat "verder" of "dicht": er staan dan geen pijlen en wolkjes die iets anders beloven.
+func _ligt_ernaast() -> bool: return Hoofd.boek and Hoofd.nu != null and Hoofd.nu.blad() != null
 
 ## De grond gaat door onder de plaat: in een groot moment tot onder in het scherm, en op een tablet in de strook tussen het opgeschoven toneel en de tas.
 func _teken_bios() -> void:
@@ -2740,6 +2769,8 @@ func deeltjes() -> Deeltjes: return _deel
 func maat() -> float: return _f * _zoom.z
 func op_scherm(px: Vector2) -> Vector2: return _raam.get_transform() * _toneel.transform * px
 func van_scherm(p: Vector2) -> Vector2: return _naar_px(p)
+## Hetzelfde, maar in het hele beeld: voor een blad of een doek dat niet precies over de wereld ligt (het opengeslagen boek).
+func in_beeld(px: Vector2) -> Vector2: return global_position + op_scherm(px)
 ## Wat er van de plek in beeld is als de camera stilstaat; kijk_op(x) zet hem met x in het midden.
 func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f, _zicht(), minf(HOOG - _zak / _f, size.y / _f))
 func kijk_op(x: float) -> void: _kijk_camera(x)
@@ -2961,7 +2992,7 @@ func _naamkaart(tekst: String, bij: Rect2) -> void:
 	b.reset_size()
 	var r := _naar_scherm(bij)
 	b.position.x = clampf(r.get_center().x - b.size.x * 0.5, 8.0, size.x - 8.0 - b.size.x)
-	b.position.y = maxf(veilig().position.y + 62.0, r.position.y - b.size.y - 6.0)
+	b.position.y = maxf(veilig().position.y + (62.0 if not Hoofd.boek else 8.0), r.position.y - b.size.y - 6.0)
 	var w := create_tween()
 	w.tween_property(b, "position:y", b.position.y - 6.0, 0.12)
 	w.tween_interval(1.4)
@@ -2970,6 +3001,7 @@ func _naamkaart(tekst: String, bij: Rect2) -> void:
 
 ## Het naambord bij het binnenkomen.
 func _naambord() -> void:
+	if Hoofd.boek: return                                  # daar staat de naam boven aan de bladzij ernaast (Paneel)
 	var b := PanelContainer.new()
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t := Label.new()

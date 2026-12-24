@@ -43,17 +43,17 @@ func bouw() -> void:
 	lucht.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(lucht)
 	lucht.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	clip_contents = true
 	toneel = (load(TONELEN[invoer["achter"]]) as GDScript).new()
-	add_child(toneel)
+	maak_raam().add_child(toneel)
+	add_child(toneel.vlucht)
 	toneel.bouw({"palen": invoer["palen"], "achter": invoer["achter"], "speler": speler, "maatje": maatje,
 		"kleur": str(wereld.get("gegevens").get("tijd", {}).get("kleur", "")) if wereld != null else "",
 		"donker": invoer["doet"].any(func(r: Dictionary) -> bool: return r.get("toon") == "lamp_1")})
 	if invoer.has("kies"): toneel.call("zonder_bal")
 	bank = Bank.new()
 	bank.vrij = vrij
+	vang_rechts()
 	add_child(bank)
-	bank.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bank.zet(invoer["dieren"])
 	bank.toon("")
 	bank.verder.connect(_op_verder)
@@ -70,9 +70,23 @@ func _exit_tree() -> void:
 	Platen.vergeet_vel("lijn")                              # vijf vellen, samen 5 MB: buiten de lijn kijkt er niemand naar
 
 func _leg() -> void:
+	var s := maxf(0.01, get_viewport().get_final_transform().get_scale().x)
+	if Hoofd.boek:                                             # het toneel is de hele linkerbladzij, de koppen liggen op de rechter
+		bank.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		bank.position = bladzij_rechts().position
+		bank.size = bladzij_rechts().size
+		bank.leg()
+		toneel.leg(size.x, size.y, s, Toneel.MAAT.y)
+		return
+	bank.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bank.leg()
 	strook.toneel = bank.bovenkant() * 270.0 / size.x          # de twee vellen beginnen op dezelfde hoogte
-	toneel.leg(size.x, bank.bovenkant() + 4.0, maxf(0.01, get_viewport().get_final_transform().get_scale().x))
+	toneel.leg(size.x, bank.bovenkant() + 4.0, s)
+
+func gedraaid() -> void: _leg()
+
+## Waar een kop ligt, in de maat van de vorm.
+func _kop(dier: String) -> Vector2: return bank.position + bank.midden(dier)
 
 func _is_maatje(wie: String) -> bool:
 	return wie == "komma" or bool(PratendPortret.figuren.get(wie, {}).get("volgt", false))
@@ -268,7 +282,7 @@ func _klaar(uitkomst: String) -> void:
 ## Hangt een ballon boven een punt op het toneel en wacht op `verder`: de knop, of een tik naast de woorden. Een tik op een woord, ook van de zin onderin, spelt het.
 func _wolk_op(tekst: String, anders: Array, weg: String, waar: Callable, wie: String, gevoel: String) -> void:
 	_fase("wolk")
-	_wolk = Zegwolk.maak_wolk(tekst, Array(anders, TYPE_BOOL, "", null), weg, size.x - 20.0)
+	_wolk = Zegwolk.maak_wolk(tekst, Array(anders, TYPE_BOOL, "", null), weg, _wolk_breed())
 	_wolk_bij = waar
 	add_child(_wolk)
 	move_child(_wolk, strook.get_index())
@@ -287,8 +301,17 @@ func _wolk_op(tekst: String, anders: Array, weg: String, waar: Callable, wie: St
 	_wolk = null
 	await w.dicht()
 
+func _wolk_breed() -> float: return size.x - 20.0 if not Hoofd.boek else bank.size.x - 24.0
+
 func _hang_wolk() -> void:
 	var bij := _op_scherm(_wolk_bij.call())
+	_wolk.pas(_wolk_breed())
+	_wolk.links = Hoofd.boek
+	if Hoofd.boek:                                             # boven het vel, naast wie het zegt: daar leest het kind hem, met de zin van daarnet eronder
+		var top := veilig().position.y + 74.0
+		_wolk.position = Vector2(bank.position.x + 12.0, clampf(bij.y - _wolk.size.y * 0.5, top, maxf(top, bank.bovenkant() - 14.0 - _wolk.size.y))).round()
+		_wolk.punt = clampf((bij.y - _wolk.position.y) / _wolk.size.y, minf(0.5, 18.0 / _wolk.size.y), maxf(0.5, 1.0 - 18.0 / _wolk.size.y))
+		return
 	var y := maxf(veilig().position.y + 4.0, bij.y - _wolk.size.y - 12.0)
 	var rechts := 10.0 if y > veilig().position.y + 54.0 else 60.0          # bovenin staat de knop om weg te gaan
 	var x := clampf(bij.x - _wolk.size.x * 0.4, 10.0, maxf(10.0, size.x - rechts - _wolk.size.x))
@@ -326,7 +349,7 @@ func _tik_kop(dier: String) -> void:
 			d.hup(3.0)
 		strook.zeg(invoer.get("vol", {}).get("zeg", []))      # en het maatje zegt hoe je wisselt
 		return
-	_zet_op(i, dier, _op_toneel(bank.midden(dier)))
+	_zet_op(i, dier, _op_toneel(_kop(dier)))
 
 func _zet_op(i: int, dier: String, van: Vector2) -> void:
 	bank.zet_weg(dier, true)
@@ -337,7 +360,7 @@ func _zet_op(i: int, dier: String, van: Vector2) -> void:
 func _haal_af(i: int) -> void:
 	var dier := toneel.dier_op(i)
 	if dier == "": return
-	toneel.stap_af(i, _op_toneel(bank.midden(dier)))
+	toneel.stap_af(i, _op_toneel(_kop(dier)))
 	bank.zet_weg(dier, false)
 	bank.wip(dier)
 	_kijk_vol()
@@ -390,7 +413,7 @@ func _gui_input(e: InputEvent) -> void:
 	elif e is InputEventMouseMotion and not _druk.is_empty(): _sleep(e.position)
 
 func _wat_op(q: Vector2) -> String:
-	var kop := bank.kop_op(q)
+	var kop := bank.kop_op(q - bank.position)
 	if kop != "": return "kop_" + kop
 	var v := _raakvlakken()
 	for n: String in v: if (v[n] as Rect2).has_point(q): return n
@@ -422,7 +445,7 @@ func _sleep(q: Vector2) -> void:
 		var z := Toneel.Pop.new()
 		z.zet(_plaat_van(dier), "schrik", 0)
 		z.z_index = 5
-		toneel.add_child(z)
+		toneel.zweeft(z)
 		_druk["zweef"] = z
 		bank.zet_weg(dier, true)
 		Geluid.speel("zoef")
@@ -504,7 +527,8 @@ func _raakvlakken() -> Dictionary:
 func vlakken() -> Dictionary:
 	var uit: Dictionary = super()
 	if strook.bezig(): return uit
-	uit.merge(bank.vlakken())
+	var v_ := bank.vlakken()
+	for n: String in v_: uit[n] = Rect2(v_[n].position + bank.position, v_[n].size)
 	if deel == "zet":
 		var v := _raakvlakken()
 		for n: String in ["stuur", "paal1", "paal2"]: if v.has(n): uit[n] = v[n]
@@ -512,7 +536,7 @@ func vlakken() -> Dictionary:
 
 ## Drie zinnen om uit te kiezen maken het vel hoog: dan schuift het toneel mee omhoog, tot wie er luistert bijna de bovenrand raakt.
 func _til() -> float:
-	if not strook.leest(): return 0.0
+	if not strook.leest() or Hoofd.boek: return 0.0
 	var ruim := (toneel.luisteraar().position.y - 52.0) * toneel.p - (Toneel.VLOER * toneel.p - bank.bovenkant() - 4.0) - veilig().position.y
 	return clampf(bank.bovenkant() - strook.bovenkant(), 0.0, maxf(0.0, ruim))
 

@@ -22,6 +22,7 @@ var echt := false                         ## is het een eigen foto?
 var _foto: Texture2D
 var _pixel := PX
 var _zien := float(FOTO.x)                ## zoveel van de breedte van de foto is te zien
+var _kaal := false                        ## alleen_foto()
 var _toon := -1
 var _hoogte := 0.0                        ## > 0: schermbreed, en zoveel kunstpixels hoog (van boven gaat er hoogstens KIER af)
 var los := false                          ## schermbreed, maar de foto past er niet heel in: dan een slag kleiner, met een wit randje, in het midden
@@ -70,6 +71,17 @@ static func schermbreed(afl_: String, breed: float, hoog: float, kop: float) -> 
 	b.custom_minimum_size = b.size
 	return b
 
+## Alleen de foto, met plakband en zonder de zinnen, zo groot als hij past: links in het boek (schermen/vorige).
+static func alleen_foto(afl_: String, breed: float) -> Bladzij:
+	var b := maak(afl_, breed)
+	var s := maxf(1.0, Hoofd.nu.get_viewport().get_final_transform().get_scale().x) if Hoofd.nu != null else 3.0
+	b._kaal = true
+	b._zien = FOTO.x
+	b._pixel = maxf(1.0, floorf((breed - 28.0) / FOTO.x * s + 0.01)) / s
+	b.size = Vector2(breed, FOTO.y * b._pixel + 34.0)
+	b.custom_minimum_size = b.size
+	return b
+
 func onder_foto() -> float: return _hoogte * _pixel + (_boven() + 9.0 if los else 0.0)
 
 ## Zoveel ruimte boven een losse foto: onder de klok van de telefoon.
@@ -111,18 +123,20 @@ func _draw() -> void:
 		_teken_zinnen(onder_foto() + _kop)
 		return
 	var ci := get_canvas_item()
-	PixelVak._vorm(ci, Rect2(3, 5, size.x - 2.0, size.y - 4.0), Color(Stijl.RAND, 0.2), 1)
-	PixelVak._vorm(ci, Rect2(0, 0, size.x - 2.0, size.y - 3.0), Stijl.RAND, 1)
-	PixelVak._vorm(ci, Rect2(PX, PX, size.x - 2.0 - 2.0 * PX, size.y - 3.0 - 2.0 * PX), Color("fff8e8"), 0)
 	var m := Vector2(_zien, FOTO.y) * _pixel
 	var f := Rect2(Vector2(roundf((size.x - m.x) * 0.5), 16.0), m)
+	if _kaal: PixelVak._vorm(ci, Rect2(f.position - Vector2(2, 0), f.size + Vector2(12, 12)), Color(Stijl.RAND, 0.2), 1)
+	else:
+		PixelVak._vorm(ci, Rect2(3, 5, size.x - 2.0, size.y - 4.0), Color(Stijl.RAND, 0.2), 1)
+		PixelVak._vorm(ci, Rect2(0, 0, size.x - 2.0, size.y - 3.0), Stijl.RAND, 1)
+		PixelVak._vorm(ci, Rect2(PX, PX, size.x - 2.0 - 2.0 * PX, size.y - 3.0 - 2.0 * PX), Color("fff8e8"), 0)
 	PixelVak._vorm(ci, f.grow(5.0), Stijl.RAND, 0)
 	draw_rect(f.grow(5.0 - PX), Color.WHITE)
 	_teken_foto(f)
 	for x: float in [f.position.x - 10.0, f.end.x - 28.0]:             # twee stukjes plakband
 		draw_rect(Rect2(x, 4.0, 38.0, 13.0), Color(Stijl.GEEL, 0.9))
 		draw_rect(Rect2(x, 4.0, 38.0, PX), Color(1, 1, 1, 0.7))
-	_teken_zinnen(f.end.y + 14.0)
+	if not _kaal: _teken_zinnen(f.end.y + 14.0)
 
 func _teken_foto(f: Rect2) -> void:
 	var weg := Vector2(floorf((FOTO.x - _zien) * (SNIJ.get(afl, 0.5) if echt else 0.5)), FOTO.y - _hoogte if _hoogte > 0.0 else 0.0)
@@ -266,6 +280,8 @@ static func neem_van(wereld: Scherm, toneel: Node2D, midden: Vector2, maat_: Arr
 	niet = niet.filter(func(n: Variant) -> bool: return n != null and is_instance_valid(n))
 	for n: CanvasItem in niet: n.visibility_layer = MASKER
 	wereld.add_child(v)
+	var kader: Variant = wereld.get("_kader")              # in het boek knipt dat van dichtbij de plaat af op de bladzij; de foto wil alles
+	if kader is Control: kader.clip_contents = false
 	var richt := func() -> void: if is_instance_valid(v) and is_instance_valid(toneel): v.canvas_transform = (toneel.get_global_transform() * Transform2D(0.0, hoek)).affine_inverse()
 	richt.call()                                         # pas als hij in de boom hangt
 	RenderingServer.frame_pre_draw.connect(richt, CONNECT_ONE_SHOT)      # en vlak voor het tekenen nog eens: op een lage tablet zakt de wereld net terug als het gesprek dichtgaat
@@ -274,6 +290,7 @@ static func neem_van(wereld: Scherm, toneel: Node2D, midden: Vector2, maat_: Arr
 	var img := v.get_texture().get_image() if is_instance_valid(v) else null
 	for n in niet: if is_instance_valid(n): n.visibility_layer = 1
 	if is_instance_valid(v): v.queue_free()
+	if kader is Control and is_instance_valid(kader): kader.clip_contents = Hoofd.boek
 	if img == null or img.is_empty(): return null
 	img.convert(Image.FORMAT_RGB8)
 	return img

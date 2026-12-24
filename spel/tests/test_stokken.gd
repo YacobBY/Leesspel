@@ -163,3 +163,20 @@ func test_het_past() -> void:
 		waar(Stijl.LEES.get_string_size(t[0], HORIZONTAL_ALIGNMENT_LEFT, -1, t[1]).x < t[2], t[0])
 	waar(Stijl.LEES.get_string_size("88", HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x < 222.0 / 4.0 * 4.0 / 3.0 - 12.0, "vijf cijfers naast elkaar")
 	for z: Array in Regels.teksten(los()["in"]): waar(z[1].length() < 80, z[1])
+
+func test_liggend() -> void:
+	for maat in BOEK:
+		var b := await leg({"zaad": 5}, {}, {}, maat)
+		await tot_leggen(b)
+		var v: Dictionary = b.vlakken()
+		for n: String in ["groot", "klein", "heen", "terug"]: waar(b.bladzij_rechts().encloses(v[n]), "%s op %s: %s" % [n, maat, v[n]])
+		waar(v["groot"].end.y <= b.strook.top() and v["heen"].position.y >= b.strook.top(), "het vel dekt de vakken af, en niet de stapels")
+		waar(await speel_liggend(b, [], "stokken op %s" % maat, 4, true), "speelt uit op %s" % maat)
+		ruim_op()
+	var b := await leg({"opgaven": [[27, 56]], "keer": 1}, {}, {}, BOEK[0])
+	await tot_leggen(b)
+	for i in 6: await tik("klein")
+	for i in 6: waar(b.bladzij_rechts().encloses(b.vlakken()["stok%d" % (i + 1)]) and minf(b.vlakken()["stok%d" % (i + 1)].size.x, b.vlakken()["stok%d" % (i + 1)].size.y) >= 44.0, "stok %d" % (i + 1))
+	await tik("klein")
+	waar(b.bladzij_rechts().encloses(Rect2(b._losse.position, b._losse.size)) and b._losse.links, "Flap zegt dat het vol is, met de punt naar het toneel")
+	ruim_op()

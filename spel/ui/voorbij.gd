@@ -46,7 +46,18 @@ func _begin(duur: float) -> void:
 	_doek.gui_input.connect(func(e: InputEvent) -> void: if e is InputEventMouseButton and e.pressed: _vlug = 3.0)
 	add_child(_doek)
 	_doek.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Hoofd.nu.gedraaid.connect(_leg)
+	_leg()
 	Hoofd.nu.add_child(self)
+
+## In het boek waait het over de twee bladzijden, niet over de tafel.
+func _leg() -> void:
+	_doek.clip_contents = Hoofd.boek
+	if not Hoofd.boek: _doek.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	else:
+		_doek.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_doek.position = Hoofd.links.position
+		_doek.size = Hoofd.links.merge(Hoofd.rechts).size
 
 func _process(delta: float) -> void:
 	_t += delta * _vlug

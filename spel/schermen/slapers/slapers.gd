@@ -265,6 +265,9 @@ func _leg() -> void:
 	_vonken.px = wereld.maat()
 	_klaar.size = Vector2(104, 48)
 	_klaar.position = Vector2(Hoofd.randen[0] + 8.0, Hoofd.randen[1] + 6.0)
+	if Hoofd.boek:                    # tussen de twee knoppen op de rechterbladzij
+		var r := bladzij_rechts()
+		_klaar.position.x = r.position.x + roundf((r.size.x + 24.0 - _klaar.size.x) * 0.5)
 
 ## Alle rondes die nog kunnen komen, als tekst: het hoogste vel telt.
 func _rondes() -> Array:
@@ -279,7 +282,11 @@ func laagst() -> float: return _laag
 func til() -> float:
 	var op := super()
 	return op if _hoogst < 0.0 else minf(op, maxf(0.0, _hoogst * wereld.maat() - veilig().position.y - 6.0))
-func bovenkant() -> float: return minf(strook.top(), strook.bovenkant())
+func bovenkant() -> float: return minf(strook.top(), strook.bovenkant()) if not Hoofd.boek else size.y
+
+func gedraaid() -> void:
+	_leg()
+	_bord.leg(strook.ruimte(), true)
 
 func wijs(wie: String) -> float:
 	for s in _s: if s.figuur == wie and not s.n.visible: return size.x * 0.5

@@ -153,7 +153,12 @@ func _volg() -> void:
 	var m := size
 	var y := _vlak.position.y - m.y - 8.0
 	if y < 6.0: y = _vlak.end.y + 8.0 if _vlak.end.y + 8.0 + m.y <= ouder.size.y - 6.0 else 6.0
-	position = Vector2(clampf(_vlak.get_center().x - m.x * 0.5, 6.0, maxf(6.0, ouder.size.x - m.x - 6.0)), y).round()
+	var van := 6.0
+	var tot := ouder.size.x - 6.0
+	if Hoofd.boek and _vlak.end.x < 0.0:                         # een woord op de andere bladzij: een stem uit een gat in de plaat
+		van = Hoofd.links.position.x - ouder.global_position.x + 6.0
+		tot = -6.0
+	position = Vector2(clampf(_vlak.get_center().x - m.x * 0.5, van, maxf(van, tot - m.x)), y).round()
 
 func _volgende() -> void:
 	bij_letter += 1

@@ -27,6 +27,7 @@ func begin(g: Dictionary) -> void:
 	vel.add_theme_stylebox_override("panel", Gesprek.Vel.new())
 	vel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(vel)
+	Boek.fond(self, vel)
 	vel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_komma)
 	_komma.zet("muis@komma", "blij")
@@ -88,7 +89,7 @@ func begin(g: Dictionary) -> void:
 
 func _leg() -> void:
 	var v := veilig()
-	var breed := vel(324.0)
+	var breed := Boek.breed(self, 324.0)
 	var links := roundf((size.x - breed) * 0.5)
 	var hoog := clampf((v.size.y - 560.0) / 220.0, 0.0, 1.0)             # 0 op 360 x 640 met een adresbalk, 1 op een lange telefoon
 	var toets := Vector2((breed - (KOLOM - 1) * TUSSEN) / KOLOM, roundf(lerpf(45.0, 56.0 if not ruim() else 64.0, hoog)))

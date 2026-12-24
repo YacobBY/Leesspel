@@ -8,6 +8,7 @@ extends Scherm
 ##   begin({"lintjes": int, "tekst": [[zin-id, tekst] of tekst, ...]})
 ## Mag erbij: "speler" (id), "dader", "nogeens": true (van de titel, nog eens kijken: dan telt het niet mee).
 ## Wat er niet bij staat komt uit Staat. Het lopende verhaal wordt hier afgerond (Staat.rond_af).
+## In het boek is links het feest en rechts wat er staat: de regels van het slot, en zodra Komma zijn foto heeft de bladzij van het plakboek.
 ## Knoppen: volgende (naar de titel, waar het volgende verhaal klaarstaat; alleen als er meer verhalen zijn), nogeens (een nieuw verhaal), rond (terug naar het dal, nu met wind), titel. Vlakken: vlieger, lucht, taart, en elk dier op zijn naam ("dons", "held", "komma").
 
 const Dier := preload("res://schermen/wereld/dier.gd")
@@ -32,6 +33,10 @@ const TEL := 0.5                        ## s: zo snel wisselt het dansen
 var _afl := {}                         ## de gegevens van de aflevering
 var _plek := {}
 var _toneel := Node2D.new()
+var _kader := Control.new()              ## in het boek: de linkerbladzij; daarbuiten is er niets van het feest
+var _ruimte := Control.new()             ## in het boek: het midden van de rechterbladzij, voor de bladzij van het plakboek
+var _plak: Bladzij
+var _mag_plak := false                   ## de foto is er
 var _dingen: Array[Dictionary] = []     ## wat vanzelf beweegt
 var _dieren := {}
 var _materiaal := ShaderMaterial.new()
@@ -56,6 +61,10 @@ var _taart: Sprite2D
 var _hapjes := 0
 var _lonkt := 5.0                       ## s tot de taart weer glinstert
 
+func bladzij() -> String: return "heel"
+
+func boeklicht() -> Array: return Boek.AVOND
+
 func begin(g: Dictionary) -> void:
 	var nogeens: bool = g.get("nogeens", false)
 	_lintjes = int(g.get("lintjes", Staat.aantal_lintjes()))
@@ -69,16 +78,41 @@ func begin(g: Dictionary) -> void:
 	_maak_paneel(nogeens)
 	resized.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
+	Hoofd.nu.gedraaid.connect(_leg)
 	_leg()
 	Geluid.muziek("feest")
 	Geluid.sfeer("zee")
 	_speel_op()
 	if not nogeens: _foto()
+	else: _plak_in.call_deferred(false)
 
 ## Voor het plakboek: het feest, als iedereen staat te dansen.
 func _foto() -> void:
 	await _tel_af(2.4)
 	if is_inside_tree(): Bladzij.bewaar(await Bladzij.neem_van(self, _toneel, _dieren["held"].position, _plek["maat"], []), str(Staat.verhaal.get("aflevering", "aflevering1")))
+	if is_inside_tree(): _plak_in(true)
+
+## De bladzij van het plakboek op de rechterbladzij, met de foto die er net bij kwam. Rechtop is daar geen plaats voor.
+func _plak_in(zacht: bool) -> void:
+	_mag_plak = true
+	if _plak != null: _plak.queue_free()
+	_plak = null
+	if not Hoofd.boek: return
+	var breed := minf(_ruimte.size.x - 4.0, 380.0)
+	var id: String = _afl.get("id", "aflevering1")
+	while breed > 220.0 and Bladzij.hoogte(id, breed) > _ruimte.size.y - 8.0: breed -= 12.0
+	if Bladzij.hoogte(id, breed) > _ruimte.size.y: return
+	_plak = Bladzij.maak(id, breed)
+	_ruimte.add_child(_plak)
+	_plak.position = ((_ruimte.size - _plak.size) * Vector2(0.5, 0.45)).round()
+	if not zacht or Hoofd.rust: return
+	Geluid.speel("papier")
+	var naar := _plak.position
+	_plak.modulate.a = 0.0
+	_plak.position.y -= 18.0
+	var t := _plak.create_tween().set_parallel()
+	t.tween_property(_plak, "modulate:a", 1.0, 0.2)
+	t.tween_property(_plak, "position", naar, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _exit_tree() -> void:
 	Geluid.muziek("vanzelf")
@@ -90,7 +124,9 @@ func _exit_tree() -> void:
 func _bouw() -> void:
 	_plek = Platen.plek(PLEK)
 	_toneel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(_toneel)
+	_kader.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_kader)
+	_kader.add_child(_toneel)
 	_sprite(_hemel(int(BREED if not ruim() else HEEL) + 2)).position = Vector2(LINKS - 1.0 if not ruim() else -1.0, -HEMEL_HOOG)
 	_sprite(Platen.beeld(PLEK, "avond"))
 	var t: Array = _plek.get("avond", {}).get("tint", [0.5, 0.59, 0.86])
@@ -237,6 +273,9 @@ func _maak_paneel(kijkt_terug: bool) -> void:
 		l.custom_minimum_size.x = 300.0
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		kolom.add_child(l)
+	_ruimte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ruimte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	kolom.add_child(_ruimte)
 	var knoppen: Array = [[["nogeens", "Nog een keer", ""]], [["rond", "Nog even rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]
 	if Hoofd.verhalen().size() > 1: knoppen = [[["volgende", "Andere verhalen", ""]], [["nogeens", "Nog een keer", "Zacht"], ["rond", "Rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]      # zoals bij het slot van de andere (schermen/uit)
 	if kijkt_terug: knoppen = [[["titel", "Klaar", ""]]]                   # van de titel: er kan een ander verhaal lopen
@@ -260,6 +299,14 @@ func _maak_paneel(kijkt_terug: bool) -> void:
 
 func _leg() -> void:
 	_f = size.x / BREED
+	_kader.clip_contents = Hoofd.boek
+	_ruimte.visible = Hoofd.boek
+	for q: Control in [_vel, _streep]: q.visible = not Hoofd.boek
+	if Hoofd.boek:
+		_leg_boek()
+		return
+	_kader.position = Vector2.ZERO
+	_kader.size = size
 	var v := veilig()
 	var hoog := _paneel.get_combined_minimum_size().y
 	var breed := size.x - 32.0 if not ruim() else vel()
@@ -277,6 +324,19 @@ func _leg() -> void:
 	_streep.position = _vel.position
 	_streep.size = Vector2(size.x, 2.0 * _f)
 	if _vlieger.is_inside_tree() and not _stuurt: _vlieger.doel = _thuis()
+
+func _leg_boek() -> void:
+	var l := Hoofd.links
+	var r := Hoofd.rechts
+	_kader.position = l.position
+	_kader.size = l.size
+	_f = l.size.x / BREED
+	_toneel.scale = Vector2.ONE * _f
+	_toneel.position = Vector2(-LINKS * _f, 0.0)
+	_paneel.position = r.position + Vector2(18.0, 26.0)
+	_paneel.size = Vector2(r.size.x - 34.0, r.size.y - 40.0)
+	if _vlieger.is_inside_tree() and not _stuurt: _vlieger.doel = _thuis()
+	if _mag_plak: _plak_in.call_deferred(false)
 
 func _weg(naar: String) -> void:
 	Geluid.speel("tik")
@@ -370,7 +430,7 @@ func _beeld(d: Dictionary) -> void:
 # ------------------------------------------------------------------ vinger
 
 func _naar_toneel(p: Vector2) -> Vector2:
-	return (p - _toneel.position) / _f
+	return (p - _kader.position - _toneel.position) / _f
 
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
@@ -386,6 +446,7 @@ func _druk(p: Vector2) -> void:
 	if _vlak_taart().grow(5.0).has_point(q) and not v["vlieger"].has_point(p):
 		_snijd()
 		return
+	if Hoofd.boek and not Hoofd.links.has_point(p): return
 	if raak != "" and not v["vlieger"].has_point(p):
 		_dieren[raak].doe("juich", 1000)
 		_deel.strooi(["hart", "noot", "ster"].pick_random(), _dieren[raak].position + Vector2(0, -42), 4, 10.0)
@@ -412,11 +473,11 @@ func stand() -> Dictionary:
 	return {"tekst": " ".join(_tekst), "lintjes": _lintjes, "dader": _dader, "hapjes": _hapjes}
 
 func vlakken() -> Dictionary:
-	var uit := {"lucht": Rect2(20.0, veilig().position.y + 20.0, 60.0, 60.0)}
+	var uit := {"lucht": Rect2(_kader.position.x + 20.0, veilig().position.y + 20.0, 60.0, 60.0)}
 	for id: String in _dieren: uit[id] = _vlak(_dieren[id].vlak())
 	uit["taart"] = _vlak(_vlak_taart())
 	uit["vlieger"] = _vlak(_vlieger.vlak())
 	return uit
 
 func _vlak(r: Rect2) -> Rect2:
-	return Rect2(_toneel.position + r.position * _f, r.size * _f)
+	return Rect2(_kader.position + _toneel.position + r.position * _f, r.size * _f)

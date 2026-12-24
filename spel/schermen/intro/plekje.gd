@@ -75,6 +75,17 @@ func begin(film: Node2D, waar: Control) -> void:
 	if Oor.nu not in ["uit", "laadt"]: _op_oor(Oor.nu)
 
 func leg(maat: Vector2, veilig: Rect2) -> void:
+	_ballon.links = Hoofd.boek
+	if Hoofd.boek:                                      # op de rechterbladzij, met de punt naar Komma in zijn tas
+		var r := Hoofd.rechts
+		_film.zak(0.0)
+		_ballon.size = Vector2(r.size.x - 44.0, 0.0)
+		var hoog := _ballon.get_combined_minimum_size().y
+		var komma: float = Hoofd.links.position.y + _film.dal.position.y + _film.tas.kop().y * _film.dal.schaal
+		_ballon.position = Vector2(r.position.x + 26.0, roundf(minf(komma - hoog * 0.5, r.end.y - Hoofd.randen[3] - hoog - 24.0)))
+		_ballon.punt = clampf((komma + 14.0 - _ballon.position.y) / hoog, 0.25, 0.75)
+		_weg.position = Vector2(r.end.x - _weg.size.x - 10.0, Hoofd.randen[1] + 10.0)
+		return
 	_ballon.size = Vector2(maat.x - 24.0, 0.0)
 	var h := _ballon.get_combined_minimum_size().y
 	var s: float = _film.dal.schaal

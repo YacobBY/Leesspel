@@ -44,6 +44,8 @@ var _rug: Rug
 var _nadert := {}
 const NAAM_HOOG := 16.0
 var _meteen := false                       ## `meteen`: niemand vraagt eerst wat er staat, het kind is meteen aan de beurt; wie net praatte (`bij`) blijft in beeld. Voor een regel van het kind midden in een gesprek
+var _luisteraar := ""
+var _gepast := Vector2.ZERO          ## voor deze maat van het scherm is het bord zo groot
 var _ballon_hoog := 0.0
 var _g := {}
 var _stemmen := []
@@ -67,6 +69,7 @@ func _lees_in(g: Dictionary) -> void:
 	var wie := str(g.get("wie", ""))
 	if wie == "": for f: String in PratendPortret.figuren: if _is_maatje(f): wie = f
 	if wie == "": wie = "muis"
+	_luisteraar = wie
 	var voor: Array = g.get("voor", [])
 	_meteen = bool(g.get("meteen", false)) and voor.is_empty()
 	if voor.is_empty() and not _meteen:
@@ -125,7 +128,7 @@ func _maak_blad(nr: int) -> void:
 	elif _soort in ["zak", "hoorn"]:
 		_blad = LeesBord.maak(_soort, "", _blad, teksten)
 		_blad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER      # op een tablet is het vel breder dan de plaat
-		(_blad as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, veilig().size.y * 0.5)
+		_pas_bord()
 	elif _snoer != null:                 # laag en donker: een donker vlak in het vel
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", PixelVak.maak(Color("4a4468"), Stijl.RAND, Vector2(8, 4), 0))
@@ -174,22 +177,42 @@ func _hoog(van: int, tot: int) -> float:
 	return h
 
 ## Tot hier komt het bord. Bij een paar bladen telt het volste: dan is er ook daar plaats voor wie er praat, en blijft hij bij het omslaan even groot.
-func _boven() -> float:
-	var y := super()
-	if _bord == null or _bladen.size() < 2: return y
+func _boven() -> float: return super() + _meer_blad()
+
+## Zo hoog wordt het hoogste blad van een lange brief: dan hangt elk blad even hoog, en staat het dier er nooit voor.
+func _bord_hoog() -> float: return super() + _meer_blad()
+
+## Zoveel hoger dan dit blad is het hoogste.
+func _meer_blad() -> float:
+	if _bord == null or _bladen.size() < 2: return 0.0
 	var hoog := _bladen.map(func(b: Vector2i) -> float: return LeesBord.hoogte_van(_soort, str(_g.get("titel", "")), _teksten.slice(b.x, b.y), Stijl.maat_kind()))
-	if not is_finite(hoog.max()): return y                 # een regel die op geen enkel bord past: dat keurt toets_e4.mjs weg
-	return y + maxf(0.0, hoog.max() - hoog[_nr]) * (_bord as LeesBord).px / PixelVak.PX
+	if not is_finite(hoog.max()): return 0.0               # een regel die op geen enkel bord past: dat keurt toets_e4.mjs weg
+	return maxf(0.0, hoog.max() - hoog[_nr]) * (_bord as LeesBord).px / PixelVak.PX
 
 ## Zo groot als het bord hier mag zijn: op een tablet groter, op een laag scherm met kleinere letters.
 func _pas_bord() -> void:
+	_gepast = size
+	if _bord == null:                    # de zak en de hoorn, op een laag blad
+		if _blad is LeesBord: (_blad as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, veilig().size.y * 0.5)
+		return
 	var ruimte := _ruimte()
+	(_bord as LeesBord).herstel()
 	(_bord as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, ruimte - (90.0 if _rug == null else 150.0))
 	(_bord as LeesBord).krimp(ruimte)
 
 func _op_maat() -> void:
+	if Hoofd.boek and _portretten.is_empty() and _rug == null:      # rechtop begonnen en nu gedraaid, of er praatte net niemand: op de lege bladzij luistert het maatje
+		for r in _regels: _portret(r["wie"], r["gevoel"])
+		if _portretten.is_empty(): _portret(_met if _met != "" else _luisteraar, _gewoon(_met))
+	if _lied:                            # in het boek is het vel hoger: dan hangt de tekst er midden in
+		_blad.size_flags_vertical = Control.SIZE_SHRINK_END if not Hoofd.boek else Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+		_blad.size_flags_stretch_ratio = 1.0 if not Hoofd.boek else 100.0
+	if _gepast != size: _pas_bord()      # gedraaid. Voor de rest: het gesprek kiest daarna hoe groot het dier is, en de letters van een laag blad
 	super()
-	if _bord != null and ruim() != ((_bord as LeesBord).px > PixelVak.PX): _pas_bord()
+
+func _na_draaien() -> void:
+	_gepast = Vector2.ZERO
+	super()
 
 func _bouw() -> void:
 	super._bouw()
@@ -202,7 +225,6 @@ func _bouw() -> void:
 		if _nadert.has("zin"): _rug.geraakt.connect(func() -> void: if fase in ["luistert", "klaar", "tikken"]: _zeg_even(_nadert["zin"]))
 	if _lied:
 		_sluier.hide()
-		_blad.size_flags_vertical = Control.SIZE_SHRINK_END
 		_blad.hide()                     # eerst de ballon; het lied komt na Verder
 		_inhoud.add_child(_blad)
 	_inhoud.add_child(ronde)
@@ -233,6 +255,7 @@ func _blader() -> void:
 	var z := LeesRonde.vaste("verder")
 	_regels.assign([regel([z[0], z[1] if z[1] != "" else _met, z[2], z[3]])])
 	_i = 0
+	if Hoofd.boek: _kies_pixel()             # het maatje staat onder het blad, er nooit voor
 	_plaats(0.0)
 	_spreek(_regels[0]["wie"], z[2], z[3], z[0], Callable())
 	ronde.begin()
@@ -247,13 +270,20 @@ func _plaats(deel: float) -> void:
 	if _schuif > 0.0 and _bord != null: _bord.position.x += _schuif
 	if _rug == null: return
 	var y := _bord.position.y + _bord.size.y - 6.0
+	if Hoofd.boek:                       # wat er gebeurt zie je links, zo groot als de plaat
+		_rug.position = Hoofd.links.position - global_position
+		_rug.size = Hoofd.links.size
+		_rug.boven = 0.0
+		return
 	_rug.position = Vector2(0, y)
 	_rug.size = Vector2(size.x, maxf(60.0, _anker().global_position.y - global_position.y - y + 4.0))
 	_rug.boven = NAAM_HOOG if _naam.visible else 0.0
 
-## Bij het lied staat er geen groot dier voor de molen, en bij het blad met je rug zit het maatje al bij je.
+## Bij het lied staat er geen groot dier voor de molen (in het boek ligt die ernaast, en staat het er wel), en bij het blad met je rug zit het maatje al bij je.
+func _geen_dier() -> bool: return super() or _lied and not Hoofd.boek or _rug != null
+
 func _portret(wie: String, gevoel: String) -> void:
-	if not _lied and _rug == null: super(wie, gevoel)
+	if _rug == null and (not _lied or Hoofd.boek): super(wie, gevoel)
 
 func _vanzelf_verder() -> bool:
 	return not _lied
@@ -373,6 +403,9 @@ class Rug extends Control:
 	var _groot := 0                      ## 1 of 2: zo groot staan jullie er
 	var _kamer: Array = []               ## de plek waar je zit, bij avond en bij dag: van dichtbij, achter jullie
 	const HOEK := Vector2(98, 268)       ## linksonder in het stuk van de plek dat je ziet
+	const VLOER := 88.0                  ## ligt dit over de hele plaat (het boek), dan zit je zo ver van de onderrand
+
+	func _grond() -> float: return size.y - boven - 6.0 if not Hoofd.boek else size.y - VLOER
 
 	func zet(n: Dictionary, regels: int) -> void:
 		if Staat.plek != "": _kamer = [Platen.beeld(Staat.plek, "avond"), Platen.beeld(Staat.plek)].filter(func(t: Texture2D) -> bool: return t != null)
@@ -406,12 +439,14 @@ class Rug extends Control:
 		queue_redraw()
 
 	func _vak() -> Rect2:
-		var m := Vector2(lerpf(size.x - 26.0, size.x * 0.68, _nu), size.y - boven - 8.0)
+		var m := Vector2(lerpf(size.x - 26.0, size.x * 0.68, _nu), _grond() - 2.0)
+		if Hoofd.boek: return Rect2(m - Vector2(54, 126), Vector2(108, 135))
 		return Rect2(m - Vector2(36, 84), Vector2(72, 90))
 
 	func _draw() -> void:
 		var ruim := size.y - boven
-		if _groot == 0 or _groot == 1 and ruim >= 168.0 or _groot == 2 and ruim < 104.0: _groot = 2 if ruim >= 168.0 else 1      # komt er een ballon bij, dan krimpen jullie niet zolang het nog past
+		if _groot in [0, 3] or _groot == 1 and ruim >= 168.0 or _groot == 2 and ruim < 104.0: _groot = 2 if ruim >= 168.0 else 1      # komt er een ballon bij, dan krimpen jullie niet zolang het nog past
+		if Hoofd.boek: _groot = 3
 		var s := _groot * PixelVak.PX       # groter past Stoer er niet meer achter
 		draw_rect(Rect2(Vector2.ZERO, size), Color("2b2547").lerp(Color("a98a6e"), _nu * 0.75))
 		draw_rect(Rect2(0, size.y - 16.0, size.x, 16.0), Color("231d3b").lerp(Color("8a6d54"), _nu * 0.75))
@@ -420,11 +455,11 @@ class Rug extends Control:
 			var k := maxf(s, size.x / t.get_width())
 			var stuk := Vector2(size.x / k, minf(size.y / k, HOEK.y))
 			var kleur := Color(0.60, 0.56, 0.74).lerp(Color.WHITE, _nu) if i == 0 else Color(1, 1, 1, _nu * 0.9)
-			draw_texture_rect_region(t, Rect2(0, size.y - stuk.y * k, size.x, stuk.y * k), Rect2(Vector2(minf(HOEK.x, t.get_width() - stuk.x), HOEK.y - stuk.y), stuk), kleur)
+			draw_texture_rect_region(t, Rect2(0, size.y - stuk.y * k, size.x, stuk.y * k), Rect2(Vector2(minf(HOEK.x, t.get_width() - stuk.x), HOEK.y + (VLOER / k if Hoofd.boek else 0.0) - stuk.y), stuk), kleur)
 		var licht := Color(0.42, 0.4, 0.6).lerp(Color.WHITE, _nu)
-		if _platen.get("ander") != null: _zet_neer(_platen["ander"], _vak().get_center() + Vector2(0, 36), s, licht)
-		if _platen.get("jij") != null: _zet_neer(_platen["jij"], Vector2(size.x * 0.24, size.y - boven - 6.0), s, licht.lightened(0.15))
-		if _platen.get("maatje") != null: _zet_neer(_platen["maatje"], Vector2(size.x * 0.24 + 32.0 * s, size.y - boven - 6.0), s, licht.lightened(0.15))
+		if _platen.get("ander") != null: _zet_neer(_platen["ander"], _vak().get_center() + Vector2(0, _vak().size.y * 0.4), s, licht)
+		if _platen.get("jij") != null: _zet_neer(_platen["jij"], Vector2(size.x * 0.24, _grond()), s, licht.lightened(0.15))
+		if _platen.get("maatje") != null: _zet_neer(_platen["maatje"], Vector2(size.x * 0.24 + 32.0 * s, _grond()), s, licht.lightened(0.15))
 
 	func _zet_neer(q: Platen.Plaat, voet: Vector2, s: float, kleur: Color) -> void:
 		draw_set_transform(voet - Vector2(0, 3.0 * s), 0.0, Vector2(1.0, 0.32))

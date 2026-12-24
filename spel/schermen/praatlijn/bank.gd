@@ -104,6 +104,7 @@ func kop_op(q: Vector2) -> String:
 	return ""
 
 func bovenkant() -> float:
+	if Hoofd.boek: return roundf(size.y * (1.0 - Gesprek.VEL_BOEK))      # even hoog als het vel van de strook
 	return size.y - HOOG - Hoofd.randen[3]
 
 func leg() -> void:
@@ -117,14 +118,15 @@ func leg() -> void:
 	_andere.size = Vector2(46, 46)
 	_andere.position = Vector2(size.x - 12.0 - 46.0, top + 8.0)
 	_knop.size = Vector2(breed, LeesRonde.KNOP_HOOG)
-	_knop.position = Vector2(12.0, size.y - Hoofd.randen[3] - 12.0 - LeesRonde.KNOP_HOOG)
+	_knop.position = Vector2(12.0, size.y - Hoofd.randen[3] - (12.0 if not Hoofd.boek else 15.0) - LeesRonde.KNOP_HOOG)      # in het boek precies waar die van de strook ligt
 	var y0 := top + 14.0 + h
 	var ruim := size.y - Hoofd.randen[3] - 10.0 - y0
 	var n := koppen.size() + (1 if vrij else 0)
 	if n == 0: return
-	var rijen := 2 if n > 5 else 1
+	var rijen := 2 if n > (4 if Hoofd.boek else 5) else 1
 	var per := ceili(float(n) / rijen)
-	var maat := minf(minf(64.0 if rijen == 1 else 58.0, (breed - GAT * (per - 1)) / per), (ruim - GAT * rijen) / rijen)
+	var groot := 72.0 if Hoofd.boek else 64.0 if rijen == 1 else 58.0
+	var maat := minf(minf(groot, (breed - GAT * (per - 1)) / per), (ruim - GAT * rijen) / rijen)
 	var stap := minf(maat + 16.0, (breed - maat) / maxf(1.0, per - 1.0))
 	for i in n:
 		var rij := i / per

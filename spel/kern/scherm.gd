@@ -24,6 +24,16 @@ func stand() -> Dictionary:
 func vlakken() -> Dictionary:
 	return {}
 
+## Waar dit scherm ligt als het toestel op zijn kant ligt en het spel een opengeslagen boek is (Hoofd.boek): "links" (de plaat, 3 bij 4), "rechts" (de
+## bladzij om te lezen, zo breed als een telefoon), "midden" (een staande bladzij in het midden) of "heel" (alles, dan legt het zich zelf op Hoofd.links en
+## Hoofd.rechts). "" = een blad rechts naast de plaat, een scherm in het midden. `size` is altijd die bladzij, dus wie staand klopt, klopt ook hier.
+func bladzij() -> String:
+	return ""
+
+## Een tik naast dit blad, in het boek op de plaat of op de tafel. In de maat van dit blad.
+func naast(_e: InputEvent) -> void:
+	pass
+
 ## Het deel zonder cameragat en veegbalk. Achtergronden lopen door tot de rand; tekst en knoppen blijven hierbinnen.
 func veilig() -> Rect2:
 	var r := Hoofd.randen

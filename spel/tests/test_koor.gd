@@ -286,3 +286,13 @@ func test_vrij_kan_steeds_nog_een_keer() -> void:
 	await tik("klaar")
 	gelijk(uit, [{"uit": "goed"}], "klaar")
 	ruim_op()
+
+func test_liggend() -> void:
+	for id: String in ["koor_lelies", "koor_boem", "koor_rijm", "koor_plank", "koor_proef"]: for maat in BOEK:
+		if maat == BOEK[1] and id != "koor_lelies": continue
+		var b := await open(id, {"maat": maat})
+		gelijk(b.bovenkant() >= b.size.y or id == "koor_lelies", true, id + ": er ligt niets over de plek")
+		waar(id == "koor_lelies" or b.til() == 0.0, id + ": de plek wordt niet opgetild")
+		waar(await speel_liggend(b, ["lelie"], "%s op %s" % [id, maat], 2, id in ["koor_lelies", "koor_plank"]), "%s speelt uit op %s" % [id, maat])
+		gelijk(uit.size(), 1, id + " is een keer uit")
+		ruim_op()

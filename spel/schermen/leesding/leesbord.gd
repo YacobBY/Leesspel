@@ -129,6 +129,9 @@ func groei(keer: float, ruimte: float) -> void:
 		if hoogte() <= ruimte: return
 	if px > PX: _zet_px(PX, 0)
 
+## Weer de gewone maat, voor er opnieuw gemeten wordt.
+func herstel() -> void: if px > PX or _maat > 0: _zet_px(PX, 0)
+
 func _zet_px(px_: float, maat: int) -> void:
 	px = px_
 	_maat = maat

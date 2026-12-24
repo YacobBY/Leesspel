@@ -55,6 +55,7 @@ var zicht := Vector2(270, 480)
 var voet := 300.0                       ## de rij in beeld waar de eigen loper loopt ...
 var voet_doel := 300.0                  ## ... en waar hij hoort: boven het vel
 var boven := 0.0                        ## zoveel rijen zijn voor de knoppen
+var naast := false                      ## de knoppen staan op de andere bladzij: het lijntje loopt van rand tot rand
 var plek := 76.0                        ## hier in beeld loopt hij het liefst
 var volgt := true
 var strepen := 0.0
@@ -258,8 +259,8 @@ func _teken_strepen() -> void:
 
 ## Bovenin: een lijntje met de vlag, en waar de twee nu zijn. Geen klok en geen getal.
 func _teken_lijn() -> void:
-	var x0 := 70.0
-	var b := zicht.x - x0 - 54.0
+	var x0 := 70.0 if not naast else 20.0
+	var b := zicht.x - x0 - (54.0 if not naast else 24.0)
 	var y := boven + 27.0
 	draw_rect(Rect2(x0 - 1, y - 1, b + 2, 5), Color(0.29, 0.25, 0.28, 0.55))
 	draw_rect(Rect2(x0, y, b, 3), Color("fffdf6"))

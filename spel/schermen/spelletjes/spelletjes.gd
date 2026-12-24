@@ -15,55 +15,70 @@ var _breed := SMAL
 var _kaarten := {}                     ## id -> Button
 var _hoog := Control.new()
 var _titel := Label.new()
+var _dal: Node2D = DalBeeld.new()
+var _waas := ColorRect.new()
+var _dicht: Button
+var _rol := ScrollContainer.new()
+var _kolom := VBoxContainer.new()
 var _papier := Panel.new()             ## onder de titel: anders loopt er een molenwiek doorheen
 var _lucht := Control.new()
 var _bezig := false
 var _onder := {}                       ## scherm -> process_mode, zolang een spel het bedekt
 
 func begin(_g: Dictionary) -> void:
-	var dal: Node2D = DalBeeld.new()
-	add_child(dal)
-	dal.begin(true)
-	dal.leg(size.x, size.y, size.y * 0.55)
-	var waas := ColorRect.new()
-	waas.color = Color(Stijl.ROOM, 0.42)
+	add_child(_dal)
+	_dal.begin(true)
+	_waas.color = Color(Stijl.ROOM, 0.42)
 	_hoog.z_index = RenderingServer.CANVAS_ITEM_Z_MAX - 20             # de dieren in het dal hebben zelf een hoge z_index
-	for c: Control in [waas, _lucht, _hoog]:
+	for c: Control in [_waas, _lucht, _hoog]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		add_child(c)
-	_breed = vel()
-	var v := veilig()
-	var links := roundf((size.x - _breed) * 0.5)
-	var top := v.position.y + 6.0
-	var weg := _knop(_hoog, "dicht", "Rond", Vector2(48.0, 48.0), terug)
-	weg.position = Vector2(links, top)
-	PixelIcoon.op(weg, "weg")
+	_dicht = _knop(_hoog, "dicht", "Rond", Vector2(48.0, 48.0), terug)
+	PixelIcoon.op(_dicht, "weg")
 	_titel.text = "Spelletjes"
 	_titel.theme_type_variation = "Kop"
 	_titel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_titel.position = Vector2(links + 60.0, top)
-	_titel.size = Vector2(_breed - 120.0, 48.0)
 	_papier.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_papier.add_theme_stylebox_override("panel", PixelVak.maak(Color(Stijl.PAPIER, 0.88), Color(Stijl.PAPIER, 0.0), Vector2.ZERO, 0))
 	_hoog.add_child(_papier)
 	_hoog.add_child(_titel)
-	var spellen := Oefening.te_spelen()
-	var rol := ScrollContainer.new()                        # zeven spellen passen op 640 hoog; op iets lagers schuift het
-	rol.position = Vector2(links, top + 54.0)
-	rol.size = Vector2(_breed, v.end.y - rol.position.y)
-	rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_hoog.add_child(rol)
-	var kolom := VBoxContainer.new()
-	kolom.add_theme_constant_override("separation", int(TUSSEN))
-	kolom.mouse_filter = Control.MOUSE_FILTER_PASS
-	rol.add_child(kolom)
-	var hoog := clampf(floorf(rol.size.y / maxi(7, spellen.size()) - TUSSEN), 74.0, 92.0)
-	for s: Dictionary in spellen: _kaart(kolom, s, hoog)
-	_toon()
+	_rol.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED      # zeven spellen passen op 640 hoog; op iets lagers schuift het
+	_rol.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	_hoog.add_child(_rol)
+	_kolom.add_theme_constant_override("separation", int(TUSSEN))
+	_kolom.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rol.add_child(_kolom)
+	Hoofd.nu.gedraaid.connect(_leg)
+	_leg()
 	Pakket.zorg(["woorden-aflevering1"], Callable(), true)      # de hulp bij een woord
 	if not Pakket.open(Oefening.PAKKET) and await Pakket.zorg([Oefening.PAKKET], Callable(), true) and is_inside_tree(): _toon()
+
+## In het boek ligt het op een gewone bladzij: het dal is dan links al te zien.
+func _leg() -> void:
+	var los := not Boek.op_papier(self)
+	_dal.visible = los
+	_waas.visible = los
+	_papier.visible = los
+	_dal.process_mode = Node.PROCESS_MODE_INHERIT if los else Node.PROCESS_MODE_DISABLED
+	if los: _dal.leg(size.x, size.y, size.y * 0.55)
+	_breed = Boek.breed(self)
+	var v := veilig()
+	var links := roundf((size.x - _breed) * 0.5)
+	var top := v.position.y + 6.0
+	_dicht.position = Vector2(links, top)
+	_titel.position = Vector2(links + 60.0, top)
+	_titel.size = Vector2(_breed - 120.0, 48.0)
+	_rol.position = Vector2(links, top + 54.0)
+	_rol.size = Vector2(_breed, v.end.y - _rol.position.y)
+	for k in _kolom.get_children():
+		_kolom.remove_child(k)
+		k.queue_free()
+	_kaarten.clear()
+	var spellen := Oefening.te_spelen()
+	var hoog := clampf(floorf(_rol.size.y / maxi(7, spellen.size()) - TUSSEN), 74.0, 92.0)
+	for s: Dictionary in spellen: _kaart(_kolom, s, hoog)
+	_toon()
 
 func _knop(waar: Control, id: String, soort: String, maat: Vector2, doe: Callable) -> Button:
 	var k := Button.new()
@@ -132,7 +147,7 @@ func _toon() -> void:
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.size = q.maat() * p
-		r.position = Vector2(_titel.get_global_rect().end.x + 34.0 - stap * (wolken.size() - 1 - i) - r.size.x * 0.5, _titel.position.y + 24.0 - r.size.y * 0.5 + 5.0 * (i % 2)).round()
+		r.position = Vector2(_titel.position.x + _titel.size.x + 34.0 - stap * (wolken.size() - 1 - i) - r.size.x * 0.5, _titel.position.y + 24.0 - r.size.y * 0.5 + 5.0 * (i % 2)).round()
 		_lucht.add_child(r)
 		if Hoofd.rust: continue
 		var t := r.create_tween().set_loops()

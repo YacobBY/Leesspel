@@ -31,6 +31,8 @@ var _wereld := Node2D.new()
 var _donker := ColorRect.new()
 var _bord := {}
 var _hoog := 200.0
+var _van := 0.0
+var _breed := 270.0
 var _schijnsel := Node2D.new()         ## warm licht om een vlam, op de donkere plek
 
 func _init() -> void:
@@ -50,16 +52,21 @@ static func _licht(r: int) -> Texture2D:
 	if not _lichten.has(r): _lichten[r] = ImageTexture.create_from_image(TekenVlak._schijf(r, Color(1.0, 0.8, 0.45, 0.2)))
 	return _lichten[r]
 
-## `hoog` in kunstpixels.
-func leg(hoog: float) -> void:
+## `hoog` in kunstpixels. `van`, `breed`: het deel van de plek dat te zien is; in het boek houdt dat op bij de vouw.
+func leg(hoog: float, van := 0.0, breed := 270.0) -> void:
 	_hoog = hoog
 	vloer = hoog - 14.0
 	_wereld.position.y = vloer
 	_schijnsel.position.y = vloer - 40.0
-	for r: ColorRect in [_waas, _donker]: r.size = Vector2(270.0, hoog)
+	for r: ColorRect in [_waas, _donker]:
+		r.position.x = van
+		r.size = Vector2(breed, hoog)
+	_van = van
+	_breed = breed
+	_achter.position.x = van
 	if bord == "" or _achter.texture == null: return
 	var onder := minf(maxf(float(ONDER.get(bord, ONDER[_bord["plek"]])), hoog), _achter.texture.get_height())
-	_achter.region_rect = Rect2(0.0, onder - hoog, 270.0, hoog)
+	_achter.region_rect = Rect2(van, onder - hoog, breed, hoog)
 
 func begin(id: String, b: Dictionary) -> void:
 	bord = id
@@ -72,7 +79,7 @@ func begin(id: String, b: Dictionary) -> void:
 	eigenaar = null
 	ding = null
 	_schijnsel.hide()
-	leg(_hoog)
+	leg(_hoog, _van, _breed)
 	if b["wie"] != "" and b["wie"] != "komma": eigenaar = _dier(b["wie"], Vector2(118.0 if id == "stok" else LINKS, 0.0))
 
 func _dier(wie: String, waar: Vector2, kant := 0) -> Pop: return _erin(Pop.dier(PLAAT[wie], waar, kant))
@@ -453,10 +460,10 @@ func feest(ids: Array) -> void:
 	komma.show()
 	for i in ids.size():
 		var naam: String = ids[i] + "_na"
-		var d := _los(naam if naam != "muis_na" else "muis_voor", 1 if DING[naam][1] == 0 else DING[naam][0], Vector2(270.0 * (i + 0.5) / ids.size(), -4.0 if i % 2 == 0 else 2.0), maxf(DING[naam][1], 1.0))
+		var d := _los(naam if naam != "muis_na" else "muis_voor", 1 if DING[naam][1] == 0 else DING[naam][0], Vector2(_van + _breed * (i + 0.5) / ids.size(), -4.0 if i % 2 == 0 else 2.0), maxf(DING[naam][1], 1.0))
 		d.name = "feest%d" % i
 		await _plop(d)
-		d.scale = Vector2.ONE * minf(1.0, 2.7 / ids.size() * 0.95)
+		d.scale = Vector2.ONE * minf(1.0, _breed / 100.0 / ids.size() * 0.95)
 
 ## Wie er getikt wordt doet iets terug. Punt in de maat van het toneel. true = het was raak.
 func tik(waar: Vector2) -> bool:

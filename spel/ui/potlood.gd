@@ -101,7 +101,8 @@ func _process(delta: float) -> void:
 ## Rechtsboven, onder de knop van het boekje.
 func _hoek(breed: float) -> Vector2:
 	var r := Hoofd.randen
-	return Vector2((get_parent() as Control).size.x - r[2] - breed - 10.0, r[1] + 66.0).round()
+	var rechts := (get_parent() as Control).size.x if not Hoofd.boek else Hoofd.rechts.end.x
+	return Vector2(rechts - r[2] - breed - 10.0, r[1] + 66.0).round()
 
 func schrijft() -> bool: return _t >= 0.0
 

@@ -145,3 +145,36 @@ func test_een_bord_dat_al_gelezen_is() -> void:
 	gelijk(b.deel, "schrijft", "meteen de letter")
 	waar(await speel_uit(b), "speelt uit")
 	ruim_op()
+
+## Met een kras erdoorheen is de s van `kast` geen s: die waait dan pas na twee tellen weg, en zo lang wacht een proef niet.
+func test_liggend() -> void:
+	for id: String in R.BORDEN: for maat in BOEK:
+		if maat == BOEK[1] and not id in ["kaars", "kast", "boot"]: continue
+		var b := await leg({"borden": [id]}, {}, maat)
+		await beelden(4)
+		await speel_uit(b, 0, 0, func() -> bool: return b.deel == "schrijft" and not b.bezig)
+		var bord := Rect2(b._bord.position, b._bord.size)
+		var vlak := Rect2(b._vlak.position, b._vlak.size)
+		waar(b.bladzij_rechts().encloses(bord) and b.bladzij_rechts().encloses(vlak), "%s op %s: het bord en het vlak liggen rechts: %s %s" % [id, maat, bord, vlak])
+		waar(vlak.size.x >= 340.0 and vlak.size.y >= 340.0, "%s op %s: het vlak is ruim: %s" % [id, maat, vlak.size])
+		await tik("hint")
+		var los_ := Rect2(b._losse.position, b._losse.size)
+		waar(b._losse.visible and b.bladzij_rechts().encloses(los_) and not los_.intersects(vlak) and not los_.intersects(bord), "%s op %s: de hint past tussen het bord en het vlak: %s" % [id, maat, los_])
+		waar(await speel_liggend(b, [], "%s op %s" % [id, maat], int(id != "kast"), id == "slak"), "%s speelt liggend uit" % id)
+		ruim_op()
+
+## Draait het toestel midden in een letter, dan staat er nog wat er al stond, ook als hij wordt overgetrokken.
+func test_draaien_onder_het_schrijven() -> void:
+	for hoe: String in ["hoofd", "over"]:
+		var b := await leg({"borden": ["slak"]}, {}, BOEK[0])
+		await speel_uit(b, 0, 0, func() -> bool: return b.deel == "schrijft" and not b.bezig)
+		if hoe == "over": b._vlak.vraag("k", "over")
+		await stap(st()["spel"]["zet"])
+		await stap(st()["spel"]["zet"])
+		var n: int = b._vlak._lijnen.size()
+		waar(n > 0, "er staat iets")
+		for maat in [Vector2i(480, 640), BOEK[1], Vector2i(360, 640), BOEK[0]]:
+			await draai(maat)
+			gelijk(b._vlak._lijnen.size(), n, "%s op %s: het staat er nog" % [hoe, maat])
+		waar(await speel_uit(b), "en de letter is af te maken")
+		ruim_op()
