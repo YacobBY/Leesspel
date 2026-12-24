@@ -54,7 +54,7 @@ const PAK := {
 	"komma": [["halsdoek", {"kl": GEEL}], ["riem", {"kl": LEER}], ["knapzak", {}], ["potlood", {}]],
 	"dons": [["omslagdoek", {"kl": LILA, "franje": Color("#E9DDF6")}], ["parels", {}], ["bril_op", {"kl": Color("#8A6BA8")}]],
 	"dons_bril": [["omslagdoek", {"kl": LILA, "franje": Color("#E9DDF6")}], ["parels", {}], ["bril", {"kl": Color("#8A6BA8")}]],
-	"dommel": [["sjaal", {"kl": MINT, "streep": CREME}], ["wolmuts", {"kl": MARINE, "boord": HEMEL}]],
+	"dommel": [["sjaal", {"kl": MINT, "streep": CREME}], ["wolmuts", {"kl": MARINE, "boord": HEMEL, "bol": GOUD}]],
 	"knol": [["trui", {"kl": Color("#BFE0A6"), "streep": Color("#A3CE8A")}], ["tuinbroek", {"kl": Color("#7C9CCB")}], ["strohoed", {"lint": GROEN_D, "bloem": Color("#F0966A")}]],
 	"speler": [["halsdoek", {"kl": Color("#6E9BDC"), "stip": WIT}], ["riem", {"kl": LEER}], ["reistas", {}]],
 	"speur": [["halsdoek", {"kl": Color("#5FB8A6")}], ["speurpet", {"kl": Color("#D9B27C"), "ruit": Color("#A97C50")}]],
@@ -173,7 +173,7 @@ static func kleed(v: Array, kind: String, p: Dictionary, a: Dictionary, lijst: A
 				var wx := float(k[0]) - 0.4
 				Vorm.ell(v, wx, y0, 7.5, wr + 0.5, 1.2, wr + 0.5, o["boord"], {"e": 2.8, "ymin": y0})
 				Vorm.ell(v, wx - 0.4, y0 + 2, 7.5, wr, 2.8, wr, o["kl"], {"e": 2.4, "ymin": y0 + 2})
-				Vorm.ell(v, wx - 0.6, y0 + 5.6, 7.5, 1.3, 1.2, 1.4, WIT, {"e": 2.0})
+				Vorm.ell(v, wx - 0.6, y0 + 5.6, 7.5, 1.3, 1.2, 1.4, o.get("bol", o["boord"]), {"e": 2.0})
 			"papierhoed":
 				var hx := JsGetal.rond(float(k[0]))
 				var grijs := Color("#E4DDD4")

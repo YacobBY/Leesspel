@@ -182,8 +182,8 @@ static func _toeter(t: Penseel, m: Vector2, i: int) -> void:
 
 static func _muts(t: Penseel, m: Vector2) -> void:
 	t.vh([[m.x - 7, m.y], [m.x + 6, m.y - 1], [m.x - 1, m.y - 9], [m.x - 9, m.y - 11]], Palet.LILA, {"toon": 2})
-	t.bk(m.x - 8, m.y - 1, m.x + 7, m.y + 2, Palet.WITHOUT, {"toon": 1, "rond": 1})
-	t.ov(m.x - 11, m.y - 9, 2.6, 2.6, Palet.WITHOUT, {"toon": 0})
+	t.bk(m.x - 8, m.y - 1, m.x + 7, m.y + 2, Palet.GEEL, {"toon": 1, "rond": 1})
+	t.ov(m.x - 11, m.y - 9, 2.6, 2.6, Palet.GEEL, {"toon": 2})
 
 # ------------------------------------------------------------------ klok en kleine dingen
 

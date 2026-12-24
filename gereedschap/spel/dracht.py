@@ -18,7 +18,7 @@ KOP = {'gans': ((7, -41), (4, -42)), 'kangoeroe': ((5, -42), (3, -46)), 'hond': 
 # waar zoeken niet lukt, want de kop kantelt of zakt te ver: van voren naar rechts gekeken
 HAND = {('kangoeroe@bakker', 'hap1'): (19, -24), ('kangoeroe@bakker', 'hap2'): (23, -17), **{('kangoeroe@bakker', h): (14, -5) for h in ('slaapt', 'slaaptA', 'slaaptB', 'lig')}}
 NIET = ('speler', 'komma')                                    # die dragen wat in de kast hangt
-HOED = {'pet': 'rood', 'kroon': '', 'slaapmuts': '', 'feesthoed': '', 'wolmuts': '', 'vergiet': '', 'theemuts': '', 'bloempot': ''}
+HOED = {'pet': 'rood', 'kroon': '', 'slaapmuts': '', 'feesthoed': '', 'wolmuts': 'paars', 'vergiet': '', 'theemuts': '', 'bloempot': ''}
 KOP_KLEER = {'hond': ((13, -23), (12, -35)), 'muis': ((2, -21), (1, -26))}
 K = {'R': '4a3f47', 'P': 'fffdf6', 'r': 'd65f57', 'd': 'b44a50', 'l': 'f3a49a', 'b': '5a7cc2', 'B': '486081', 'h': '8bafe3', 'g': '6fa35c', 'G': '4b7a4d', 'y': 'f9cb62'}
 # getekend; het voetpunt is middenonder. (mus en eend komen uit leven.png)

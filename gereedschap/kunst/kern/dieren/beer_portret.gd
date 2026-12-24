@@ -64,7 +64,7 @@ func _muts() -> void:
 		for j in 5: baan.append(rechts[i + 4 - j])
 		d.hoeken(baan, Beer.MUTS_L, {"op": true})
 	d.bol(pom.x, pom.y, 6.0, 6.0, Beer.POMPON, {"rand": 0.25, "val": 1})
-	d.bol(44, 35.0, 19.5, 4.4, Beer.MUTS_L, {"e": 2.6, "rand": 0.25, "val": 3})
+	d.bol(44, 35.0, 19.5, 4.4, Beer.RAND, {"e": 2.6, "rand": 0.25, "val": 3})
 
 ## Het vosje, stil in zijn arm: het beweegt niet mee met de kop.
 func voor(_m: Dictionary) -> void:

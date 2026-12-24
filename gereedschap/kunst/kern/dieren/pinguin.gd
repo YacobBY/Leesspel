@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier.gd"
-## Pim de pinguin: klein en rond, rechtop, met een ijsmuts en een das die veel te lang is (een kort eind hangt voor, het lange eind sleept over
+## Vries de pinguin: klein en rond, rechtop, met een gele ijsmuts (rand en bol oranje) en een geel-blauwe das die veel te lang is (een kort eind hangt voor, het lange eind sleept over
 ## de vloer achter hem aan). Hij waggelt, en als grapje glijdt hij op zijn buik: doe("glij").
 ##
 ## Hij is bijna helemaal bol. Van zulke bollen blijft in voxels op deze maat een doos met treden over, dus hij wordt niet in voxels gebouwd:
@@ -11,8 +11,9 @@ extends "res://kern/dier.gd"
 const Deel := preload("res://kern/gast/_deel.gd")
 const PAPIER := Color("#FDFAF1")
 const WANG := Color("#F6B3B0")
-const ROOD := Color("#DD6B62")
-const CREME := Color("#FBEBCB")
+const GEEL := Color("#F0BE55")
+const ORANJE := Color("#DD8B50")
+const DAS := Color("#486CA3")
 const KEEL := Color("#8C4650")
 
 ## Per houding, wat anders is dan in STIL. Hoeken in graden.
@@ -50,7 +51,7 @@ const DOE := {
 func gegevens() -> Dictionary:
 	return {
 		"kleuren": {"b": Color("#6080B5"), "d": Color("#506D9F"), "e": Color("#F2A350"), "l": PAPIER, "o": Color("#DC8440"),
-			"m": ROOD, "c": CREME},
+			"m": GEEL, "c": ORANJE},
 		"loop": [0.9, 0.42, 1.2],
 		"ogen": "gewoon", "huid": PAPIER,
 		"staat": "twee",
@@ -185,13 +186,13 @@ func _muts(t: Transform3D, ligt: bool) -> void:
 ## De das: een ring om de hals, een eind voor zijn buik langs tot op de vloer, en een eind over de rug dat achter hem aan sleept.
 func _das(lijf: Transform3D, kop: Transform3D, s: Dictionary, ligt: bool) -> void:
 	var kl: Color = C["m"]
-	var streep: Color = C["c"]
+	var streep := DAS
 	var hals := lijf * Vector3(0.3, 12.7, 0)
 	hals = hals.lerp(kop.origin, 0.12)
 	var ring := Transform3D(lijf.basis, hals)
 	if ligt: ring.basis = _om_z(48.0)
 	bol(ring, Vector3.ZERO, Vector3(6.8, 1.9, 7.1), kl, "das", {"verf": func(u: Vector3) -> Color:
-		if u.x > 0.25 and u.z < -0.45: return Color.TRANSPARENT      # naast het verre oog geen rood randje
+		if u.x > 0.25 and u.z < -0.45: return Color.TRANSPARENT      # naast het verre oog geen geel randje
 		var a := (atan2(u.z, u.x) + 0.35) / TAU * 7.0
 		return streep if absf(a - roundf(a)) < 0.17 else kl})
 	var z: float = s["sleep"]

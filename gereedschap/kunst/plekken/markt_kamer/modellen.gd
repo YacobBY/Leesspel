@@ -300,11 +300,11 @@ static func sokken(p := {}) -> Array:
 	var v: Array = []
 	var k: int = p.get("beeld", 0)
 	var i := 0
-	for q: Array in [[-10, Palet.ROOD], [0, Palet.BLAUW], [9, Palet.MINT]]:
+	for q: Array in [[-10, Palet.LILA], [0, Palet.BLAUW], [9, Palet.MINT]]:
 		var s: int = [0, 1, 0, -1][(k + i) % 4]
-		for y in 8: Vorm.bx(v, q[0] + (s if y < 5 else 0), -y, 0, 3, 1, 1, WIT[0] if y in [0, 4] else q[1][2])
+		for y in 8: Vorm.bx(v, q[0] + (s if y < 5 else 0), -y, 0, 3, 1, 1, Palet.GEEL[1] if y in [0, 4] else q[1][2])
 		Vorm.bx(v, q[0] + s, -9, 0, 5, 2, 1, q[1][2])
-		Vorm.bx(v, q[0] + s + 4, -9, 0, 1, 2, 1, WIT[0])
+		Vorm.bx(v, q[0] + s + 4, -9, 0, 1, 2, 1, Palet.GEEL[1])
 		i += 1
 	return O._om(v, p)
 
@@ -549,14 +549,14 @@ static func haan(p := {}) -> Art.Plaat:
 	for x in range(6, 52): for y in 3: O.stip(img, x, 66 + y - (x - 28) / 9, [g[2], g[3], g[4]][y])        # de stang en zijn poten
 	for x in [25, 31]: for y in 4: for a in 2: O.stip(img, x + a, 63 + y, Palet.HERFST[3])
 	for y in 6: for a in 3: O.stip(img, 28 + a, 68 + y, g[3 if a else 2])
-	# de muts: een witte rand, een blauwe punt die naar achteren valt, en een kwast
+	# de muts: een gele rand, een blauwe punt met sterretjes die naar achteren valt, en een gele kwast
 	var bl: Array = [Palet.BLAUW[1], Palet.BLAUW[2], Palet.BLAUW[3]]
 	for j in 16:
 		var t := j / 15.0
 		O.bol(img, 18.5 + t * 14.0 + t * t * 3.0, 27.0 - sin(t * 2.5) * 6.0 + t * t * 13.0, 7.2 - t * 5.0, 5.6 - t * 3.2, bl)
-	for q in [[17, 23], [23, 25], [27, 22], [20, 19]]: for a in 2: for c in 2: O.stip(img, q[0] + a, q[1] + c, WIT[0])
-	O.bol(img, 36, 37, 3.0, 3.0, [WIT[0], WIT[1], WIT[3]])
-	for x in range(-8, 9): for y in 4: if absi(x) < 8 or y in [1, 2]: O.stip(img, 18 + x, 28 + y + absi(x) / 5 - x / 6, WIT[0] if y < 3 else WIT[2])
+	for q in [[17, 23], [23, 25], [27, 22], [20, 19]]: for a in 2: for c in 2: O.stip(img, q[0] + a, q[1] + c, g[1])
+	O.bol(img, 36, 37, 3.0, 3.0, [g[1], g[2], g[3]])
+	for x in range(-8, 9): for y in 4: if absi(x) < 8 or y in [1, 2]: O.stip(img, 18 + x, 28 + y + absi(x) / 5 - x / 6, g[1] if y < 3 else g[2])
 	img = O.omlijn(img, HOUT[5])
 	if k >= 3:
 		var kap := O.leeg_beeld(60, 74)
@@ -625,10 +625,10 @@ static func bank(p := {}) -> Array:
 			var a := i * 0.62
 			Vorm.bx(v, 1 + roundi(cos(a) * 2.2), 11 + i / 4, 4 + roundi(sin(a) * 2.2), 1, 1, 1, Palet.STEEN[3 if sin(a) > 0 else 5])
 		var y := 11 + hoog
-		Vorm.bx(v, 0, y, 3, 3, 7, 3, Palet.ROOD[2])
-		Vorm.bx(v, 0, y, 3, 7, 3, 3, Palet.ROOD[2])
-		for q in [[y + 6, 0], [y + 3, 0]]: Vorm.verf(v, 0, 2, q[0], q[0], 3, 5, WIT[0])
-		Vorm.verf(v, 6, 6, y, y + 2, 3, 5, WIT[0])
+		Vorm.bx(v, 0, y, 3, 3, 7, 3, Palet.BLAUW[3])
+		Vorm.bx(v, 0, y, 3, 7, 3, 3, Palet.BLAUW[3])
+		for q in [[y + 6, 0], [y + 3, 0]]: Vorm.verf(v, 0, 2, q[0], q[0], 3, 5, Palet.GEEL[1])
+		Vorm.verf(v, 6, 6, y, y + 2, 3, 5, Palet.GEEL[1])
 	return v
 
 static func _sneeuwbank(v: Array) -> void:
@@ -780,16 +780,16 @@ static func tentvlag(p := {}) -> Art.Plaat:
 		["gggg....", "gggggg..", "GGgggggg", "gGGG....", "GGG.....", "G......."], ["ggg.....", "ggggg...", "gGggggg.", "gGGgggg.", "GGGG....", "G......."]][k]
 	return Teken.vel(rijen, {"g": Palet.GEEL[2], "G": Palet.GEEL[3]}, 25, 10 - 62)
 
-## Het tentje waar het altijd sneeuwt: een wolkje erboven, sneeuw op het doek. Voor als Vries hier woont. muts: zijn rode muts ligt al in de opening.
+## Het tentje waar het altijd sneeuwt: een wolkje erboven, sneeuw op het doek. Voor als Vries hier woont. muts: zijn gele muts ligt al in de opening.
 static func sneeuwtent(p := {}) -> Art.Plaat:
 	var v := tent({"beeld": 2})
 	if not winter(): _tentsneeuw(v, 19)
 	O.bult(v, 13, 0, 5, 6, 6, 3, 4)
 	O.bult(v, 2, 0, 15, 8, 4, 3, 6)
 	if p.get("muts", false):
-		Vorm.cil(v, 14, 2, 0, 3.4, 2, WIT[0])
-		Vorm.ell(v, 14, 4, 0, 3.0, 3.4, 3.0, Palet.ROOD[2], {"ymin": 4})
-		Vorm.ell(v, 14, 8, 0, 1.4, 1.4, 1.4, WIT[0])
+		Vorm.cil(v, 14, 2, 0, 3.4, 2, Palet.HERFST[3])
+		Vorm.ell(v, 14, 4, 0, 3.0, 3.4, 3.0, Palet.GEEL[3], {"ymin": 4})
+		Vorm.ell(v, 14, 8, 0, 1.4, 1.4, 1.4, Palet.HERFST[2])
 	return O.samen([[Art.bak(v), 0, 0], [O.sneeuwwolk({"beeld": p.get("beeld", 0), "b": 44, "val": 46}), 0, -86]])
 
 # ------------------------------------------------------------------ de rode draad

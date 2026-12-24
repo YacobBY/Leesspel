@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dieren/mol.gd"
-## Stoer die in zijn slaap loopt (aflevering 4: "het kleintje", en als hij in de grond zakt "de mol"). Dezelfde mol als mol.gd, met een rood-wit
-## gestreepte slaapmuts met een witte pompon over zijn helm, een lichtblauw nachthemd met twee knopen, en zijn ogen altijd dicht.
+## Stoer die in zijn slaap loopt (aflevering 4: "het kleintje", en als hij in de grond zakt "de mol"). Dezelfde mol als mol.gd, met een geel-blauw
+## gestreepte slaapmuts met een gele pompon over zijn helm, een lichtblauw nachthemd met twee knopen, en zijn ogen altijd dicht.
 ## Eigen houdingen: leestA/B (een brief op zijn kop voor zijn neus), geeftA/B (houdt iets voor zich; `bek` = waar), pootA/B (steekt een poot uit),
 ## tikA/B (hij buigt voorover en zijn muts zakt op zijn rug: zijn helm met de deuk tikt tegen de slaapsteen).
 ## Zijn portret is `mol` met het gevoel `slaap`.
 const HEMD := Color("#B5D8F2")
 const HEMD_D := Color("#8DBCE4")
-const ROOD := Color("#DE6F62")
+const GEEL := Color("#F6CB63")
+const BLAUW := Color("#5F8AC4")
+const BOL := Color("#EDB952")
 const WIT := Color("#FFFDF6")
 
 func gegevens() -> Dictionary:
@@ -60,19 +62,19 @@ func _arm(s: Vector3, h: Vector3, g: String, doet := "") -> void:
 func _helm() -> void:
 	super()
 	if int(p.get("muts", 0)) > 0:                               # de muts hangt op zijn rug: zo zie je de helm en de deuk
-		_bus(Vector3(-4.6, 1.2, 0), 1.6, 2.6, 4.4, WIT, "boord", 0.8)
+		_bus(Vector3(-4.6, 1.2, 0), 1.6, 2.6, 4.4, GEEL, "boord", 0.8)
 		var m := [Vector3(-5.4, 0.6, 0), Vector3(-7.0, -1.2, -1.4), Vector3(-7.4, -4.0, -3.2), Vector3(-7.0, -6.8, -4.8)]
 		var q := [3.6, 3.0, 2.2, 1.2]
 		for i in 3:
-			for j in 2: _staf(m[i].lerp(m[i + 1], j * 0.5), m[i].lerp(m[i + 1], j * 0.5 + 0.5), lerpf(q[i], q[i + 1], j * 0.5), lerpf(q[i], q[i + 1], j * 0.5 + 0.5), ROOD if j == 0 else WIT, "muts", 0.4)
-		_bol(Vector3(-6.8, -8.4, -5.4), Vector3(2.0, 2.0, 2.0), WIT, "pompon")
+			for j in 2: _staf(m[i].lerp(m[i + 1], j * 0.5), m[i].lerp(m[i + 1], j * 0.5 + 0.5), lerpf(q[i], q[i + 1], j * 0.5), lerpf(q[i], q[i + 1], j * 0.5 + 0.5), BLAUW if j == 0 else GEEL, "muts", 0.4)
+		_bol(Vector3(-6.8, -8.4, -5.4), Vector3(2.0, 2.0, 2.0), BOL, "pompon")
 		return
-	_bus(Vector3(-0.2, 2.4, 0), 0.9, 5.0, 4.7, WIT, "boord", 0.8)
+	_bus(Vector3(-0.2, 2.4, 0), 0.9, 5.0, 4.7, GEEL, "boord", 0.8)
 	var l := [Vector3(-0.3, 3.2, 0), Vector3(-1.2, 6.2, 1.2), Vector3(-3.2, 7.4, 4.2), Vector3(-4.6, 4.8, 7.0)]
 	var r := [4.4, 3.4, 2.3, 1.2]
 	for i in 3:
-		for j in 2: _staf(l[i].lerp(l[i + 1], j * 0.5), l[i].lerp(l[i + 1], j * 0.5 + 0.5), lerpf(r[i], r[i + 1], j * 0.5), lerpf(r[i], r[i + 1], j * 0.5 + 0.5), ROOD if j == 0 else WIT, "muts", 0.4)
-	_bol(Vector3(-4.9, 2.8, 7.8), Vector3(2.0, 2.0, 2.0), WIT, "pompon")
+		for j in 2: _staf(l[i].lerp(l[i + 1], j * 0.5), l[i].lerp(l[i + 1], j * 0.5 + 0.5), lerpf(r[i], r[i + 1], j * 0.5), lerpf(r[i], r[i + 1], j * 0.5 + 0.5), BLAUW if j == 0 else GEEL, "muts", 0.4)
+	_bol(Vector3(-4.9, 2.8, 7.8), Vector3(2.0, 2.0, 2.0), BOL, "pompon")
 
 func _gezicht(img: Image, z: Dictionary, o: Vector2i, spiegel: bool) -> void:
 	super(img, z, o, spiegel)

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dier_portret.gd"
-## Het portret van Pim, hoort bij pinguin.gd: een wit hartgezicht, ijsmuts met pompon, en een das die maar doorgaat.
+## Het portret van Vries, hoort bij pinguin.gd: een wit hartgezicht, ijsmuts met pompon, en een das die maar doorgaat.
+const Vries := preload("res://kern/dieren/pinguin.gd")
 const WIT_ := Color("#FDFAF1")
 
 func maten() -> Dictionary:
@@ -17,7 +18,7 @@ func lijf() -> void:
 
 func _das() -> void:
 	var kl: Color = C["m"]
-	var st: Color = C["c"]
+	var st := Vries.DAS
 	# het hangende eind
 	d.hoeken([[53, 84], [66, 83], [68, 99], [55, 99]], kl, {"rand": 0.4, "rond": 2.5})
 	d.hoeken([[54, 91], [67, 90], [67.6, 94], [54.6, 95]], st, {"op": true, "rond": 1.0})

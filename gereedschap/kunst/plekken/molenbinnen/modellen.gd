@@ -262,7 +262,7 @@ static func muis(v: Array, x: int, y: int, z: int, muts := false, wijst := false
 	for dz in [-3, 2]: Vorm.bx(v, x - 1, y + 7, z + dz, 1, 3, 2, rij[1])
 	for dz in [-3, 2]: v.append({"x": x, "y": y + 8, "z": z + dz, "k": Palet.ROZE[1]})
 	if muts:
-		Vorm.bx(v, x - 1, y + 7, z - 1, 3, 1, 3, Palet.WITHOUT[0])
+		Vorm.bx(v, x - 1, y + 7, z - 1, 3, 1, 3, Palet.GEEL[1])
 		Vorm.bx(v, x - 1, y + 8, z - 1, 2, 2, 2, Palet.BLAUW[2])
 		Vorm.bx(v, x - 2, y + 10, z - 1, 2, 1, 1, Palet.BLAUW[2])
 		Vorm.bx(v, x - 3, y + 9, z - 1, 1, 1, 1, Palet.GEEL[1])

@@ -126,7 +126,7 @@ static func bed(p := {}) -> Array:
 		var m := v.size()
 		Vorm.ell(v, -7.4, 14.6, 0, 3.6, 3.4, 3.8, Palet.BLAUW[2], {"e": 2.6, "ymin": 14})
 		for q in range(m, v.size()):
-			if v[q]["y"] == 14: v[q]["k"] = Palet.WITHOUT[0]
+			if v[q]["y"] == 14: v[q]["k"] = Palet.GEEL[1]
 		Vorm.tak(v, Vector3(-9, 17, 0), Vector3(-13, 13, 4), 0.9, Palet.BLAUW[2])
 		Vorm.ell(v, -13.5, 11.0, 5, 1.7, 1.7, 1.7, Palet.WITHOUT[0], {"e": 2.4})
 	# de deken: een blad met een getande rand, een hoofdnerf en zijnerven

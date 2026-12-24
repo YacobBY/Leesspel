@@ -61,8 +61,8 @@ static func slee_vox() -> Array:
 		for x: int in [-14, 0, 13]: Vorm.bx(v, x, 2, z, 2, 3, 1, HOUT[4])
 	Vorm.tak(v, Vector3(20, 11, -6), Vector3(20, 11, 6), 0.0, HOUT[3])
 	for z: int in [-7, -3, 1, 5]: Vorm.bx(v, -19, 5, z, 36, 1, 3, MINT[2 if z in [-7, 5] else 1])
-	for x in range(-17, 15):                                     # een gebreid kussen, rood met wit
-		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 1 if absi(z) == 5 or x in [-17, 14] else 2, 1, ROOD[2] if posmod(x, 6) < 4 else WIT[0])
+	for x in range(-17, 15):                                     # een gebreid kussen, paars met lila (dat breide Dot)
+		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 1 if absi(z) == 5 or x in [-17, 14] else 2, 1, Palet.LILA[4] if posmod(x, 6) < 4 else Palet.LILA[1])
 	return v
 
 static func _slee(uit: Dictionary) -> void:
@@ -83,7 +83,7 @@ static func _slee(uit: Dictionary) -> void:
 			pt.append(Vector2(48, -10).lerp(Vector2(20, -20), t) + Vector2(0, (13.0 - k * 5.0) * sin(t * PI)))
 		uit["touw/%d" % k] = _das(pt, 4)
 
-## Een gebreide das langs punten, met strepen rood en wit.
+## De das van Wolle langs punten, met strepen rood en wit.
 static func _das(pt: Array, dik: int) -> Art.Plaat:
 	var pl: Art.Plaat = Top.lijn(pt, dik, ROOD[2], ROOD[4])
 	var af := 0.0
@@ -115,7 +115,7 @@ static func _lang(uit: Dictionary) -> void:
 					var plank := (y - 26) / 6
 					var k: Color = MINT[[1, 2, 1, 2][plank]]
 					if (y - 26) % 6 == 5: k = MINT[4]
-					if y in [28, 29, 30]: k = ROOD[2] if posmod(x, 16) < 10 else WIT[0]
+					if y in [28, 29, 30]: k = Palet.LILA[4] if posmod(x, 16) < 10 else Palet.LILA[1]
 					if y == 26: k = MINT[0]
 					if posmod(x, 47) in [2, 3] and y > 31: k = HOUT[4 if posmod(x, 47) == 3 else 3]
 					if x < 2 or y == 47: k = MINT[5]

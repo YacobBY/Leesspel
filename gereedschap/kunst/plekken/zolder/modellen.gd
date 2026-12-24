@@ -496,11 +496,11 @@ static func _muis(sst: bool) -> Art.Plaat:
 	_ov(img, X, 14, 7.6, 6.4, MUIS[1])
 	_ov(img, X + 0.8, 13.2, 6.6, 5.4, MUIS[0])
 	# slaapmuts
-	_ov(img, X, 7.6, 6.0, 2.6, Palet.ROOD[1])
-	_ov(img, X + 5, 5.4, 4.6, 2.2, Palet.ROOD[1])
-	for x in range(-6, 7): _px(img, X + x, 10, Palet.WITHOUT[0])
-	for x in range(-5, 6): _px(img, X + x, 9, Palet.WITHOUT[0])
-	_ov(img, X + 11, 7, 2.0, 2.0, Palet.WITHOUT[0])
+	_ov(img, X, 7.6, 6.0, 2.6, Palet.BLAUW[3])
+	_ov(img, X + 5, 5.4, 4.6, 2.2, Palet.BLAUW[3])
+	for x in range(-6, 7): _px(img, X + x, 10, Palet.GEEL[1])
+	for x in range(-5, 6): _px(img, X + x, 9, Palet.GEEL[1])
+	_ov(img, X + 11, 7, 2.0, 2.0, Palet.GEEL[2])
 	for s in [-4, 3]:
 		if sst:
 			for i in 3: _px(img, X + s - 1 + i, 14, OOG)
@@ -601,10 +601,10 @@ static func spin(p := {}) -> Art.Plaat:
 	_ov(img, cx + 0.8, cy - 0.8, 6.4, 5.8, l[3])
 	_ov(img, cx + 2.6, cy - 3.0, 2.6, 1.6, l[2])
 	# mutsje
-	_ov(img, cx, cy - 6.4, 5.4, 2.6, Palet.ROOD[2])
-	_ov(img, cx + 1, cy - 7.4, 3.6, 1.6, Palet.ROOD[1])
-	for x in range(-5, 6): _px(img, cx + x, cy - 5, Palet.WITHOUT[0 if x % 2 else 2])
-	_ov(img, cx, cy - 9.6, 1.4, 1.4, Palet.WITHOUT[0])
+	_ov(img, cx, cy - 6.4, 5.4, 2.6, Palet.BLAUW[3])
+	_ov(img, cx + 1, cy - 7.4, 3.6, 1.6, Palet.BLAUW[2])
+	for x in range(-5, 6): _px(img, cx + x, cy - 5, Palet.GEEL[1 if x % 2 else 2])
+	_ov(img, cx, cy - 9.6, 1.4, 1.4, Palet.GEEL[2])
 	# gezicht
 	for s in [-3, 3]:
 		if k == 7:

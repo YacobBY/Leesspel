@@ -113,7 +113,7 @@
    "portret": "schaap@dot",
    "stem": "dot",
    "toon": 1,
-   "aard": "Grijs schaap met een rode muts, de zus van Wolle. Woont op de sneeuwtop. Rustig, precies, droog. Zegt alles één keer. Geeft liever iets dan dat ze iets zegt. Bijna nooit een uitroepteken."
+   "aard": "Grijs schaap met een paarse muts, de zus van Wolle. Woont op de sneeuwtop. Rustig, precies, droog. Zegt alles één keer. Geeft liever iets dan dat ze iets zegt. Bijna nooit een uitroepteken."
   },
   "schildpad": {
    "naam": "Schildje",
@@ -140,7 +140,7 @@
    "portret": "pinguin",
    "stem": "pinguin",
    "toon": 1.15,
-   "aard": "Kleine deftige heer met een rode muts en een das. Plechtig, zegt \"wees gegroet\" en \"u\". Voor het eerst dolgelukkig: hij woont in de oven van Bol, in de sneeuw."
+   "aard": "Kleine deftige heer met een gele muts en een das. Plechtig, zegt \"wees gegroet\" en \"u\". Voor het eerst dolgelukkig: hij woont in de oven van Bol, in de sneeuw."
   },
   "leeuw": {
    "naam": "Krul",
@@ -9940,7 +9940,7 @@
         "a3_ding_sneeuwtop_topbord_doe2_2",
         "komma",
         "neutraal",
-        "Kijk. Daar komt iemand de berg op. Met een rode muts."
+        "Kijk. Daar komt iemand de berg op. Met een gele muts."
        ]
       ],
       [

@@ -237,7 +237,7 @@ static func _uit(vel: String, naam: String) -> Art.Plaat:
 	img.convert(Image.FORMAT_RGBA8)
 	return Art.Plaat.new(img.get_region(Rect2i(q.x, q.y, q.b, q.h)), q.dx, q.dy)
 
-## Waar Vries slaapt: zijn kast, tent of kist (naar de keuze van het kind), met een lichtje en de punt van een rode muts.
+## Waar Vries slaapt: zijn kast, tent of kist (naar de keuze van het kind), met een lichtje en de punt van een gele muts.
 static func sneeuwplek(p := {}) -> Art.Plaat:
 	var v: Array = []
 	var soort: String = p.get("soort", "kast")
@@ -515,8 +515,8 @@ static func put(p := {}) -> Array:
 		Vorm.ell(v, 3, y + 3, 3, 5.0, 5.4, 5.0, Palet.LILA[2], {"e": 2.4, "ymin": 11})
 		for z in [1, 2, 5, 6]: Vorm.verf(v, 7, 8, y + 3, y + 3, z, z, OOG)
 		for x in [1, 2, 5, 6]: Vorm.verf(v, x, x, y + 3, y + 3, 7, 8, OOG)
-		Vorm.cil(v, 3, y + 7, 3, 4.0, 2, WIT[0])
-		for j in 5: Vorm.cil(v, 3 - j * 0.6, y + 9 + j / 2, 3 + j * 0.6, 3.2 - j * 0.5, 1, Palet.ROOD[2])
+		Vorm.cil(v, 3, y + 7, 3, 4.0, 2, Palet.GEEL[2])
+		for j in 5: Vorm.cil(v, 3 - j * 0.6, y + 9 + j / 2, 3 + j * 0.6, 3.2 - j * 0.5, 1, Palet.BLAUW[3])
 	return v
 
 ## De bevroren plas met de maan: groot, met een brede lichte ijsrand, zodat je hem ook in het donker ziet liggen.

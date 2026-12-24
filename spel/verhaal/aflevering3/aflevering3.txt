@@ -39,7 +39,7 @@ figuur schaap: Wolle | dier schaap; plaat schaap; portret schaap; stem schaap; t
   aard: Schaap met breipennen in haar wol. Vlug, bedrijvig, een buurvrouw. Breit voor iedereen iets dat niemand past. Zit vast op zolder: haar trap is een helling.
 
 figuur dot: Dot | dier schaap; plaat schaap@dot; portret schaap@dot; stem dot; toon 1
-  aard: Grijs schaap met een rode muts, de zus van Wolle. Woont op de sneeuwtop. Rustig, precies, droog. Zegt alles één keer. Geeft liever iets dan dat ze iets zegt. Bijna nooit een uitroepteken.
+  aard: Grijs schaap met een paarse muts, de zus van Wolle. Woont op de sneeuwtop. Rustig, precies, droog. Zegt alles één keer. Geeft liever iets dan dat ze iets zegt. Bijna nooit een uitroepteken.
 
 figuur schildpad: Schildje | dier schildpad; plaat schildpad; portret schildpad; stem schildpad; toon 0.75
   aard: Heel oude schildpad met een brilletje en een strik. Langzaam en tevreden. Noemt vijftig jaar terug "gisteren". Komt één feest te laat.
@@ -48,7 +48,7 @@ figuur olifant: Ebbe | dier olifant; plaat olifant; portret olifant; stem olifan
   aard: Grote olifant met een hoge hoed. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Droeg jouw bed door de nacht naar de kas.
 
 figuur pinguin: Vries | dier pinguin; plaat pinguin; portret pinguin; stem pinguin; toon 1.15
-  aard: Kleine deftige heer met een rode muts en een das. Plechtig, zegt "wees gegroet" en "u". Voor het eerst dolgelukkig: hij woont in de oven van Bol, in de sneeuw.
+  aard: Kleine deftige heer met een gele muts en een das. Plechtig, zegt "wees gegroet" en "u". Voor het eerst dolgelukkig: hij woont in de oven van Bol, in de sneeuw.
 
 figuur leeuw: Krul | dier leeuw; plaat leeuw; portret leeuw; stem leeuw; toon 0.8
   aard: Leeuw met rollen in zijn manen en een theedoek. Dacht dat hij koning was en doet de afwas van het hele dal. Zit elke dag op zijn troon en noemt hem "dit rek".
@@ -877,7 +877,7 @@ leesding sterbord bord: Bij de weg naar de kijker
     komma: Slapen als het licht is. Wie doet dat nou?
 
 # ------------------------------------------------------------------ de sneeuwtop: Dot (H9.3, draad D en I)
-# regie: hier sneeuwt het buiten, zoals altijd. Voor de deur van de hut staat een grijs schaap met een rode muts te breien. Naast de hut een bord: over het laatste woord zit een bobbel ijs.
+# regie: hier sneeuwt het buiten, zoals altijd. Voor de deur van de hut staat een grijs schaap met een paarse muts te breien. Naast de hut een bord: over het laatste woord zit een bobbel ijs.
 
 aankomst sneeuwtop | eens
   komma: Hier sneeuwt het buiten. Heel gewoon. Nu lijkt dat raar.
@@ -1037,7 +1037,7 @@ ding sneeuwtop/topbord: het bord bij de hut                   # de eerste regel 
   met steen_buiten; als boven_klaar                           # S1: alles is klaar, Vries komt de berg op
     zet slot_begonnen
     dot: Wacht. Straks is alle sneeuw buiten. Ook die van Vries.
-    komma: Kijk. Daar komt iemand de berg op. Met een rode muts.
+    komma: Kijk. Daar komt iemand de berg op. Met een gele muts.
     ga sneeuwtop speler
     gesprek slot
   met steen_buiten; als ijs_weg en pakjes_klaar

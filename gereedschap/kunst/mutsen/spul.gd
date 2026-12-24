@@ -19,7 +19,7 @@ const WIT := Color("#FFFDF6")
 const SLA := [[Color("#EAF6B4"), Color("#CDE998"), Color("#A9D583"), Color("#82BC74"), Color("#5E9C6B"), Color("#467C62")],
 	[Color("#DDF3C9"), Color("#B9E3B2"), Color("#90CDA0"), Color("#6CB08E"), Color("#4E907E"), Color("#3C726C")],
 	[Color("#EFF3B0"), Color("#D6E592"), Color("#B4D07C"), Color("#C58A9A"), Color("#A3697F"), Color("#7C5069")]]
-const WOL := [[Palet.ROOD, Palet.GEEL], [Palet.GEEL, Palet.ROZE], [Palet.LILA, Palet.WITHOUT], [Palet.ROZE, Palet.MINT], [Palet.HERFST, Palet.BLAUW]]
+const WOL := [[Palet.ROOD, Palet.GEEL], [Palet.GEEL, Palet.ROZE], [Palet.LILA, Palet.GEEL], [Palet.ROZE, Palet.MINT], [Palet.HERFST, Palet.BLAUW]]
 
 static func platen() -> Dictionary:
 	var uit := {}

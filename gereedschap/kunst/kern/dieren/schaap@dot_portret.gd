@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dieren/schaap_portret.gd"
-## Het portret van Dot, hoort bij schaap@dot.gd: het gezicht van Wolle in donkergrijs, lichtgrijze krullen in nette rijen, en een rode muts met een
+## Het portret van Dot, hoort bij schaap@dot.gd: het gezicht van Wolle in donkergrijs, lichtgrijze krullen in nette rijen, en een paarse muts met een
 ## omslag, een pluim en twee naalden naast elkaar.
 const Dot := preload("res://kern/dieren/schaap@dot.gd")
 
@@ -47,11 +47,11 @@ func voor(_m: Dictionary) -> void:
 	# de naalden staan achter de omslag
 	for i in 2: _naald(56.0 + i * 8.0, 38, 61.5 + i * 8.0, 11.0 + i * 1.5)
 	# de omslag: ribbels
-	d.hoeken([[21, 34], [32, 31], [44, 30], [56, 31], [67, 34], [69, 40], [66.5, 45], [56, 42], [44, 41], [32, 42], [21.5, 45], [19, 40]], Dot.MUTS[1], {"glad": 1, "rand": 0.5, "val": 3, "rond": 5.0})
+	d.hoeken([[21, 34], [32, 31], [44, 30], [56, 31], [67, 34], [69, 40], [66.5, 45], [56, 42], [44, 41], [32, 42], [21.5, 45], [19, 40]], Dot.OMSLAG[1], {"glad": 1, "rand": 0.5, "val": 3, "rond": 5.0})
 	for i in 11:
 		var x := 23.5 + i * 4.1
 		var u := (x - 44.0) / 24.0
-		d.lijn(x, 32.4 + u * u * 2.6, x + u * 0.6, 40.0 + u * u * 3.0, Dot.MUTS[2])
+		d.lijn(x, 32.4 + u * u * 2.6, x + u * 0.6, 40.0 + u * u * 3.0, Dot.OMSLAG[2])
 	_wenkbrauwen(maten()["oog"])
 
 func _naald(x0: float, y0: float, x1: float, y1: float) -> void:

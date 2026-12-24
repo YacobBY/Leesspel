@@ -241,11 +241,35 @@ static func punt(_p := {}) -> Array:
 
 # ------------------------------------------------------------------ de slaapmuts
 
-static func _brei(x: int, y: int, z: int, t: float) -> Color:
-	var wit := posmod(floori(t), 9) < 3
-	var v := posmod(z - x, 4) == 0 and posmod(y, 3) > 0
-	if wit: return WIT[1] if v else WIT[0]
-	return Palet.ROOD[2] if v else Palet.ROOD[1]
+## Nachtblauw met gele sterren, een gele rand en een gele ster aan de punt, zoals de muts van de sterrenuil. Nooit rood met wit: dat is een kerstmuts.
+const NACHT: Array = Palet.LUCHT["nacht"]
+
+static func _brei(x: int, y: int, z: int, _t: float) -> Color:
+	return NACHT[3] if posmod(z - x, 4) == 0 and posmod(y, 3) > 0 else NACHT[4]
+
+## Sterretjes op het blauw, zoals je ze ziet: een vakje van `vak` breed heeft er een, om en om een ster en een stipje.
+static func _sterren(v: Array, vak: int, zaad: int) -> void:
+	for q: Dictionary in v:
+		if q["k"] != NACHT[3] and q["k"] != NACHT[4]: continue
+		var s: int = q["x"] - q["z"]
+		var h: int = q["x"] + q["z"] - 2 * int(q["y"])
+		var i := floori(float(s) / vak)
+		var j := floori(float(h) / vak)
+		var g := Ruis.heel(i, j, zaad) & 1023
+		var ds := s - i * vak - 3 - g % (vak - 5)
+		var dh := h - j * vak - 3 - (g >> 5) % (vak - 5)
+		if absi(ds) + absi(dh) <= (2 if posmod(i + j, 2) == 0 else 0): q["k"] = Palet.GEEL[1] if ds == 0 or dh == 0 else Palet.GEEL[2]
+
+## Een gele ster met vijf punten die naar je toe kijkt: midden, straal en scheefstand.
+static func _punt_ster(v: Array, m: Vector3i, r: float, scheef := 0.0) -> void:
+	var hoek: Array[Vector2] = []
+	for i in 10: hoek.append(Vector2.from_angle(-PI / 2 + scheef + i * PI / 5) * (r if i % 2 == 0 else r * 0.52))
+	for s in range(-ceili(r) - 1, ceili(r) + 2):
+		for h in range(-ceili(r) - 1, ceili(r) + 2):
+			var q := Vector2(s, -h)
+			if not Geometry2D.is_point_in_polygon(q, PackedVector2Array(hoek)): continue
+			for d in 2:
+				v.append({"x": m.x + ceili(s / 2.0) + d, "y": m.y + h, "z": m.z - floori(s / 2.0) + d, "k": Palet.GEEL[2] if q.length() < r * 0.5 else Palet.GEEL[3]})
 
 ## 0 rust, 1 de punt gaat omhoog, 2 de pompon hangt voor zijn ogen, 3 net zo, een beetje verder.
 static func muts(p := {}) -> Array:
@@ -284,11 +308,12 @@ static func muts(p := {}) -> Array:
 			for z in range(-15, 16):
 				var af := pow(absf(x + 0.5) / (15.2 if y in [73, 78] else 16.0), 2.4) + pow(absf(z) / (12.6 if y in [73, 78] else 13.4), 2.4)
 				if af > 1.0 or af < 0.62: continue
-				d[Vector3i(x, y, z)] = WIT[2] if posmod(x - z, 3) == 0 else WIT[0]
+				d[Vector3i(x, y, z)] = Palet.GEEL[4] if posmod(x - z, 3) == 0 else Palet.GEEL[3]
 	var v := _schil(d)
-	# de pompon
+	_sterren(v, 13, 5)
+	# de ster aan de punt
 	var e: Array = baan[-1]
-	Vorm.loof(v, e[0], e[1] - 4, e[2], 5.6, 5.4, 5.6, [WIT[0], WIT[0], WIT[1], WIT[2]], {"ruw": 0.3, "zaad": 4})
+	_punt_ster(v, Vector3i(e[0] + 2, e[1] - 5, e[2] + 2), 9.5, 0.2)
 	return v
 
 ## De muts de dag erna: nat, aan een knijper, recht omlaag. Het voetpunt is de knijper.
@@ -299,10 +324,11 @@ static func muts_nat(_p := {}) -> Array:
 		for x in range(-7, 8):
 			for z in range(-7, 8):
 				if Vector2(x * 1.5, z).length() > r: continue
-				d[Vector3i(x, y, z)] = (WIT[2] if posmod(z - x, 3) == 0 else WIT[0]) if y > -4 else _brei(x, y, z, float(-y))
+				d[Vector3i(x, y, z)] = (Palet.GEEL[4] if posmod(z - x, 3) == 0 else Palet.GEEL[3]) if y > -4 else _brei(x, y, z, float(-y))
 	var v := _schil(d)
-	Vorm.loof(v, 0, -23, 0, 3.4, 3.2, 3.4, [WIT[0], WIT[0], WIT[1], WIT[2]], {"ruw": 0.3, "zaad": 4})
-	for z in [-3, 3]: Vorm.bx(v, 1, 0, z, 1, 3, 1, Palet.GEEL[3])
+	_sterren(v, 9, 5)
+	_punt_ster(v, Vector3i(1, -23, 1), 6.0)
+	for z in [-3, 3]: Vorm.bx(v, 1, 0, z, 1, 3, 1, HOUT[3])
 	return v
 
 # ------------------------------------------------------------------ de wieken

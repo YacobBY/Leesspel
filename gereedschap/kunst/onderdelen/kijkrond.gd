@@ -72,7 +72,7 @@ static func _lucht(zaad: int) -> Image:
 	for i in 46: _px(img, int(Ruis.punt(i, 1, zaad) * M), int(Ruis.punt(i, 2, zaad) * M), Color("#8E9ACB") if i % 3 else Color("#C5CCEC"))
 	return img
 
-## soort 0 klein, 1 gewoon, 2 stralend; muts = een rood slaapmutsje erop.
+## soort 0 klein, 1 gewoon, 2 stralend; muts = een blauw slaapmutsje met een gele rand erop.
 static func _ster(img: Image, q: Vector2, soort: int, muts := false) -> void:
 	var x := roundi(q.x)
 	var y := roundi(q.y)
@@ -82,9 +82,9 @@ static func _ster(img: Image, q: Vector2, soort: int, muts := false) -> void:
 	var n: int = rijen.size()
 	for j in n: for i in (rijen[j] as String).length(): if rijen[j][i] != ".": _px(img, x + i - n / 2, y + j - n / 2, K[rijen[j][i]])
 	if muts:
-		var R := Color("#E0705F")
-		for p in [[-1, 0, 0], [0, 0, 0], [1, 0, 0], [-1, -1, 1], [0, -1, 1], [1, -1, 1], [0, -2, 1], [1, -2, 1], [2, -2, 1], [3, -1, 0]]:
-			_px(img, x + p[0], y + p[1] - n / 2 + 1, R if p[2] else Color("#FFFDF6"))
+		var B := Color("#7FB0E4")
+		for p in [[-1, 0, 0], [0, 0, 0], [1, 0, 0], [-1, -1, 1], [0, -1, 1], [1, -1, 1], [0, -2, 1], [1, -2, 1], [2, -2, 1], [3, -1, 2]]:
+			_px(img, x + p[0], y + p[1] - n / 2 + 1, B if p[2] == 1 else Color("#FFD978") if p[2] == 0 else Color("#F2BE4C"))
 
 static func _lijn(img: Image, a: Vector2, b: Vector2, k: Color, tot := 1.0) -> void:
 	var n := ceili(maxf(absf(b.x - a.x), absf(b.y - a.y)))

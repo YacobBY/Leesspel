@@ -13,6 +13,9 @@ const OOG := Color("#4A3F47")
 const WIT := Color("#FFFDF6")
 const WOL := [Color("#FFFDF6"), Color("#F8F0E2"), Color("#E9DCCB"), Color("#D3C0B0"), Color("#B09A92")]
 const ROOD := [Color("#F2968A"), Color("#E06D62"), Color("#C95252"), Color("#A54049"), Color("#7E3340")]
+## Wat Dot breide is paars met lila (de draad van de vlokken blijft rood). Nooit rood met een witte rand of witte bol: dat is een kerstmuts.
+const PAARS := [Palet.LILA[2], Palet.LILA[3], Palet.LILA[4], Palet.LILA[5], Color("#54487A")]
+const LILA := [Palet.LILA[1], Palet.LILA[1], Palet.LILA[2], Palet.LILA[3], Palet.LILA[4]]
 const KOPER := [Color("#FFE3B0"), Color("#F6BC7C"), Color("#DE9058"), Color("#B96C48"), Color("#8C4E40")]
 const HOUT: Array = Palet.HOUT
 const DONKER := Color("#54392F")
@@ -101,9 +104,9 @@ static func machine(p := {}) -> Art.Plaat:
 	var r := Rond.new()
 	for q in [[-9.5, -1.0], [9.5, -1.0], [0.0, 9.6]]:                    # drie poten, elk in een sok
 		r._staf(r.kijk(q[0], 7, q[1]), r.kijk(q[0] * 1.06, 2.4, q[1] * 1.06), 1.7, 1.7, HOUT[4], "poot")
-		r._staf(r.kijk(q[0] * 1.05, 3.4, q[1] * 1.05), r.kijk(q[0] * 1.08, 1.6, q[1] * 1.08), 2.3, 2.4, ROOD[1], "sok")
-		r._bol(r.kijk(q[0] * 1.08, 1.4, q[1] * 1.08 + 1.4), Vector3(2.4, 1.5, 2.4), WIT, "sok", 1.0)
-	r.stof["sok"] = func(q: Vector3, c: Color) -> Color: return c if c == WIT else (WOL[0] if fposmod(q.y, 2.0) < 1.0 else ROOD[1])
+		r._staf(r.kijk(q[0] * 1.05, 3.4, q[1] * 1.05), r.kijk(q[0] * 1.08, 1.6, q[1] * 1.08), 2.3, 2.4, PAARS[1], "sok")
+		r._bol(r.kijk(q[0] * 1.08, 1.4, q[1] * 1.08 + 1.4), Vector3(2.4, 1.5, 2.4), LILA[0], "sok", 1.0)
+	r.stof["sok"] = func(q: Vector3, c: Color) -> Color: return c if c == LILA[0] else (LILA[0] if fposmod(q.y, 2.0) < 1.0 else PAARS[1])
 	r._bus(Vector3(0, 5.0 + (HO - 5.0) / 2, 0), (HO - 5.0) / 2, 12.4, 12.4, VERF[1], "kop", 0.8)
 	r._bol(Vector3(0, 21, 0), Vector3(14.2, 19.0, 14.2), VERF[1], "kop", 3.0)
 	r.stof["kop"] = func(q: Vector3, _c: Color) -> Color:
@@ -273,8 +276,8 @@ static func wolbak(_p := {}) -> Art.Plaat:
 	t.schuif = Vector2(0, 10)
 	for q in [[13, 35], [47, 35], [22, 41], [38, 41]]:
 		t.bk(q[0] - 1.6, 34, q[0] + 1.6, q[1] + 22, HOUT, {"toon": 4})
-		t.bk(q[0] - 2.4, q[1] + 13, q[0] + 2.4, q[1] + 24, [WOL[0], ROOD[1], ROOD[2], ROOD[3]], {"rond": 1.5, "toon": 2})
-		t.bk(q[0] - 2.4, q[1] + 16, q[0] + 2.4, q[1] + 18, [WOL[1]], {"toon": 0, "glad": true, "lijn": false})
+		t.bk(q[0] - 2.4, q[1] + 13, q[0] + 2.4, q[1] + 24, PAARS, {"rond": 1.5, "toon": 2})
+		t.bk(q[0] - 2.4, q[1] + 16, q[0] + 2.4, q[1] + 18, [LILA[0]], {"toon": 0, "glad": true, "lijn": false})
 	t.vh([[4, 34], [30, 24], [56, 34], [30, 45]], HOUT, {"toon": 1})
 	t.vh([[4, 34], [30, 45], [30, 49], [4, 38]], HOUT, {"toon": 4, "glad": true, "lijn": false})
 	t.vh([[30, 45], [56, 34], [56, 38], [30, 49]], HOUT, {"toon": 3, "glad": true, "lijn": false})
@@ -427,13 +430,13 @@ static func mutsen(p := {}) -> Art.Plaat:
 		var z: float = 0.0 if k in [0, 3, 4] else (1.4 if (i + k) % 2 else -1.4)
 		if i == 5:                                                       # het piepkleine mutsje
 			var op := 0.0 if k < 3 else (-7.0 if k == 3 else -4.0)
-			t.ov(x + z, y + 6 + op, 3.4, 3.8, [ROOD[0], ROOD[0], ROOD[1], ROOD[2]], {"toon": 2})
-			t.bk(x - 4 + z, y + 7 + op, x + 4 + z, y + 9.6 + op, WOL, {"rond": 1, "toon": 1})
-			t.ov(x + z, y + 1.6 + op, 1.7, 1.6, WOL, {"toon": 1})
+			t.ov(x + z, y + 6 + op, 3.4, 3.8, [PAARS[0], PAARS[0], PAARS[1], PAARS[2]], {"toon": 2})
+			t.bk(x - 4 + z, y + 7 + op, x + 4 + z, y + 9.6 + op, LILA, {"rond": 1, "toon": 1})
+			t.ov(x + z, y + 1.6 + op, 1.7, 1.6, LILA, {"toon": 1})
 			continue
-		t.vh([[x - 5.5 + z, y + 10], [x - 4.6 + z * 0.6, y + 4.6], [x, y], [x + 4.6 + z * 0.6, y + 4.6], [x + 5.5 + z, y + 10]], [ROOD[0], ROOD[0], ROOD[1], ROOD[2]] if i % 2 else [ROOD[0], ROOD[1], Color("#D65F57"), ROOD[3]], {"toon": 2})
-		t.bk(x - 5.8 + z, y + 9, x + 5.8 + z, y + 12.4, WOL, {"rond": 1.4, "toon": 1})
-		t.ov(x + z * 0.4, y + 0.6, 2.4, 2.2, WOL, {"toon": 1})
+		t.vh([[x - 5.5 + z, y + 10], [x - 4.6 + z * 0.6, y + 4.6], [x, y], [x + 4.6 + z * 0.6, y + 4.6], [x + 5.5 + z, y + 10]], [PAARS[0], PAARS[0], PAARS[1], PAARS[2]] if i % 2 else [PAARS[0], PAARS[1], PAARS[2], PAARS[3]], {"toon": 2})
+		t.bk(x - 5.8 + z, y + 9, x + 5.8 + z, y + 12.4, LILA, {"rond": 1.4, "toon": 1})
+		t.ov(x + z * 0.4, y + 0.6, 2.4, 2.2, LILA, {"toon": 1})
 	brei(t, Rect2i(0, 0, 56, 60))
 	var img := t.klaar(true)
 	if k in [3, 4]: ogen(img, 22, 41 - (7 if k == 3 else 4), 3)
@@ -442,7 +445,7 @@ static func mutsen(p := {}) -> Art.Plaat:
 # ------------------------------------------------------------------ de hangmat
 
 const HM := [[0.0, 2.0], [96.0, 50.0]]           ## de twee einden, in pixels vanaf links boven
-const BANEN := [ROOD, WOL, [Palet.GEEL[0], GEEL1, Palet.GEEL[2], Palet.GEEL[3]], WOL, [Palet.ROZE[0], Palet.ROZE[1], Palet.ROZE[2], Palet.ROZE[3]], WOL, [Palet.MINT[0], Palet.MINT[1], Palet.MINT[2], Palet.MINT[3]]]
+const BANEN := [PAARS, WOL, [Palet.GEEL[0], GEEL1, Palet.GEEL[2], Palet.GEEL[3]], WOL, [Palet.ROZE[0], Palet.ROZE[1], Palet.ROZE[2], Palet.ROZE[3]], WOL, [Palet.MINT[0], Palet.MINT[1], Palet.MINT[2], Palet.MINT[3]]]
 
 ## Een bed van breiwerk aan de nokbalk, de pennen zitten er nog in. 0 stil, 1 en 2 hij wiegt, 3 .. 5 er rolt een stuk af tot op de vloer.
 static func hangmat(p := {}) -> Art.Plaat:
@@ -483,7 +486,7 @@ static func hangmat(p := {}) -> Art.Plaat:
 	t.schuif = o
 	if af > 0:                                                           # de rol onderaan
 		var y := 2.0 + 4 + 9.5 + 15 + af
-		t.bk(8, y - 6, 26, y + 4, ROOD if k != 4 else WOL, {"rond": 4, "toon": 1})
+		t.bk(8, y - 6, 26, y + 4, PAARS if k != 4 else WOL, {"rond": 4, "toon": 1})
 		t.ov(25, y - 1, 3.0, 4.6, WOL, {"toon": 2})
 		brei(t, Rect2i(0, 0, 124, 206))
 	# de pennen, rechts, met een bolletje eraan
@@ -589,10 +592,10 @@ static func theepot(_p := {}) -> Art.Plaat:
 	t.ring(29, 19, 6.5, 6, 2.4, WOL, {"toon": 2})
 	t.st([[11, 21], [6, 14]], 3.4, WOL, {"toon": 1})
 	t.ov(19, 21, 10.5, 8.6, WOL, {"bol": true, "toon": 1})
-	t.vh([[8.5, 19], [11, 11], [19, 6], [27, 11], [29.5, 19]], ROOD, {"toon": 1})
-	t.verf(Rect2i(6, 4, 26, 16), func(x: int, y: int, c: Color): return _brei(x, y, WOL[1] if y in [13, 14] and c in ROOD else c) if c in ROOD else c)
-	t.bk(8, 17, 30, 20, WOL, {"rond": 1, "toon": 1})
-	t.ov(19, 5.5, 2.8, 2.6, WOL, {"toon": 1})
+	t.vh([[8.5, 19], [11, 11], [19, 6], [27, 11], [29.5, 19]], PAARS, {"toon": 1})
+	t.verf(Rect2i(6, 4, 26, 16), func(x: int, y: int, c: Color): return _brei(x, y, LILA[0] if y in [13, 14] and c in PAARS else c) if c in PAARS else c)
+	t.bk(8, 17, 30, 20, LILA, {"rond": 1, "toon": 1})
+	t.ov(19, 5.5, 2.8, 2.6, LILA, {"toon": 1})
 	t.ov(40, 28, 7, 3, WOL, {"toon": 2})
 	t.ring(44.5, 23, 3, 3, 1.3, WOL, {"toon": 2})
 	t.bk(35, 19, 44, 28, WOL, {"rond": 3, "toon": 1})

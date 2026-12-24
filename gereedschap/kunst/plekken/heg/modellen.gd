@@ -267,8 +267,8 @@ static func gordijn(p := {}) -> Art.Plaat:
 static func hoedje(p := {}) -> Array:
 	var v: Array = []
 	var s: String = p.get("soort", "stro")
-	var a: Array = {"stro": Palet.GEEL, "bol": Palet.BLAUW, "punt": Palet.LILA, "pet": Palet.ROOD, "klok": Palet.MINT, "muts": Palet.WITHOUT}[s]
-	var band: Color = {"stro": Palet.ROOD[2], "bol": Palet.GEEL[2], "punt": Palet.GEEL[1], "pet": WIT[0], "klok": Palet.ROZE[3], "muts": Palet.ROOD[2]}[s]
+	var a: Array = {"stro": Palet.GEEL, "bol": Palet.BLAUW, "punt": Palet.LILA, "pet": Palet.ROOD, "klok": Palet.MINT, "muts": Palet.MINT}[s]
+	var band: Color = {"stro": Palet.ROOD[2], "bol": Palet.GEEL[2], "punt": Palet.GEEL[1], "pet": Palet.GEEL[2], "klok": Palet.ROZE[3], "muts": Palet.LILA[3]}[s]
 	match s:
 		"punt":
 			Vorm.cil(v, 0, 0, 0, 3.4, 1, a[3])
@@ -280,7 +280,7 @@ static func hoedje(p := {}) -> Array:
 			Vorm.bx(v, 1, 0, 1, 3, 1, 3, a[3])
 			Vorm.bx(v, 0, 4, 0, 1, 1, 1, band)
 		"muts":
-			Vorm.ell(v, 0, 2, 0, 2.6, 3.0, 2.6, a[0], {"ymin": 0})
+			Vorm.ell(v, 0, 2, 0, 2.6, 3.0, 2.6, a[1], {"ymin": 0})
 			Vorm.verf(v, -9, 9, 0, 1, -9, 9, band)
 			Vorm.ell(v, 0, 5.4, 0, 1.3, 1.2, 1.3, band)
 		_:

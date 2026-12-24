@@ -106,7 +106,8 @@ static func _slaapmuts(d, k: Array) -> void:
 	var r := [4.5, 3.5, 2.3, 1.4, 0.8]
 	for i in 4:
 		for j in 2: d._staf(l[i].lerp(l[i + 1], j * 0.5), l[i].lerp(l[i + 1], j * 0.5 + 0.5), lerpf(r[i], r[i + 1], j * 0.5), lerpf(r[i], r[i + 1], j * 0.5 + 0.5), k[(i * 2 + j) % 2], "muts", 0.5)
-	d._bol(l[4] + Vector3(0, -1.2, 0), Vector3(1.8, 1.8, 1.8), k[2], "bol")
+	d._bol(l[4] + Vector3(0, -0.2, 0), Vector3(1.3, 1.1, 1.3), k[3], "kwast")          # een kwast: een knoop met draden eronder
+	d._staf(l[4] + Vector3(0, -0.8, 0), l[4] + Vector3(0, -3.6, 0), 0.9, 2.0, k[3], "kwast")
 
 ## Een hoed met de rand voor en achter omhoog, en een witte graat erop in plaats van een schedel.
 static func _piraat(d, k: Array) -> void:

@@ -39,7 +39,7 @@ figuur olifant: Ebbe | dier olifant; plaat olifant; portret olifant; stem olifan
   aard: Grote olifant met een hoge hoed, de baas van de kermis. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Bang dat hij iets omstoot. Heette eerst Oli.
 
 figuur pinguin: Vries | dier pinguin; plaat pinguin; portret pinguin; stem pinguin; toon 1.15
-  aard: Kleine deftige heer met een rode muts en een das. Plechtig, heeft het altijd te warm. Nooit grappig bedoeld. Heette eerst Pim.
+  aard: Kleine deftige heer met een gele muts en een das. Plechtig, heeft het altijd te warm. Nooit grappig bedoeld. Heette eerst Pim.
 
 figuur wasbeer: Tinus | dier wasbeer; plaat wasbeer; portret wasbeer; stem wasbeer; toon 1.05
   aard: Wasbeer en baas van het perron, met een rode pet en een klok. Kort, vlot en keurig, alles op tijd. Op zijn klok is het altijd vier uur.

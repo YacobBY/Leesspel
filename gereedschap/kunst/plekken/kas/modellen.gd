@@ -109,7 +109,7 @@ static func _krop(v: Array, cx: int, cz: int, zaad: int, k: int, muts: bool) -> 
 			for x in range(-2, 3):
 				for z in range(-2, 3):
 					if Vector2(x, z).length() <= r[1]: Vorm.bx(v, cx + x, y + r[0], cz + z, 1, 1, 1, c[r[2]])
-		for q in [[0, 0, 4], [0, 0, 5], [1, 0, 4], [0, 1, 4]]: Vorm.bx(v, cx + q[0], y + q[2], cz + q[1], 1, 1, 1, WIT)
+		for q in [[0, 0, 4], [0, 0, 5], [1, 0, 4], [0, 1, 4]]: Vorm.bx(v, cx + q[0], y + q[2], cz + q[1], 1, 1, 1, Palet.GEEL[0] if c == Palet.GEEL else c[0])
 	elif a() and k < 3:                                                # een hoedje sneeuw
 		for x in range(-2, 3):
 			for z in range(-2, 3):
@@ -181,11 +181,11 @@ static func _slak(v: Array, x: int, y: int, z: int, muts: bool, wijst := false) 
 		Vorm.bx(v, x + s, y + 6, z + 6, 1, 2 + int(wijst and s == 1), 1, SLAK[1])
 		Vorm.bx(v, x + s, y + 5, z + 7, 1, 1, 1, OOG)
 	if muts:
-		Vorm.bx(v, x - 2, y + 7, z + 3, 5, 1, 4, WIT)
+		Vorm.bx(v, x - 2, y + 7, z + 3, 5, 1, 4, Palet.GEEL[1])
 		Vorm.bx(v, x - 1, y + 8, z + 3, 3, 2, 3, Palet.BLAUW[2])
 		Vorm.bx(v, x, y + 10, z + 3, 2, 1, 2, Palet.BLAUW[1])
 		Vorm.bx(v, x + 2, y + 9, z + 3, 2, 2, 2, Palet.BLAUW[2])
-		Vorm.bx(v, x + 4, y + 7, z + 3, 2, 2, 2, WIT)
+		Vorm.bx(v, x + 4, y + 7, z + 3, 2, 2, 2, Palet.GEEL[2])
 
 # ------------------------------------------------------------------ gieter, ton, potten
 

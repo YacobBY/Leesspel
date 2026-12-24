@@ -2,12 +2,12 @@
 extends "res://kern/dier_portret.gd"
 ## Portret van Stoer; hoort bij mol.gd. Een lichter gezicht, een snuit die omhoog wijst met een dikke roze neus, twee boogjes als ogen (alleen bij
 ## schrik zijn ze open), zijn blauwe helm met de deuk rechts voor, en zijn brede handen voor zijn borst. Het gevoel `slaap` is dat van
-## aflevering 4: ogen dicht, een rood-wit gestreepte slaapmuts over de helm en een lichtblauw nachthemd.
+## aflevering 4: ogen dicht, een geel-blauw gestreepte slaapmuts over de helm en een lichtblauw nachthemd.
 const Lijf := preload("res://kern/dieren/mol.gd")
+const Slaap := preload("res://kern/dieren/mol@slaap.gd")
 const Palet := preload("res://kern/palet.gd")
 const H: Array = Palet.BLAUW
 const HEMD := Color("#B5D8F2")
-const ROOD := Color("#DE6F62")
 const CREME := Color("#FFFDF6")
 
 ## Wat hij op zijn portret over zijn helm heen draagt: <id>/op/<stuk>, dezelfde vijf hoeden als in de wereld (kern/mol_dracht.gd). Ze zijn die van de
@@ -109,14 +109,14 @@ func _muts(y: float) -> void:
 		rechts.append([fijn[i].x + dw.x, fijn[i].y + dw.y])
 	var om := rechts.duplicate()
 	om.reverse()
-	d.hoeken(links + om, ROOD, {"rond": 7.0, "rand": 0.2, "val": 1})
+	d.hoeken(links + om, Slaap.BLAUW, {"rond": 7.0, "rand": 0.2, "val": 1})
 	for i in range(4, fijn.size() - 3, 7):
 		var baan: Array = []
 		for j in 4: baan.append(links[i + j])
 		for j in 4: baan.append(rechts[i + 3 - j])
-		d.hoeken(baan, CREME, {"op": true})
-	d.bol(78, y + 2.0, 6.2, 6.0, CREME, {"rand": 0.5, "val": 1})
-	d.bol(44, y - 8.0, 22.5, 4.6, CREME, {"e": 3.2, "rand": 0.5, "val": 2})
+		d.hoeken(baan, Slaap.GEEL, {"op": true})
+	d.bol(78, y + 2.0, 6.2, 6.0, Slaap.BOL, {"rand": 0.5, "val": 1})
+	d.bol(44, y - 8.0, 22.5, 4.6, Slaap.GEEL, {"e": 3.2, "rand": 0.5, "val": 2})
 
 func _mondkleur() -> Color: return C["d"]
 

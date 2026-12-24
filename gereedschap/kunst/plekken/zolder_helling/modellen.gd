@@ -182,7 +182,7 @@ static func waslijn(_p := {}) -> Art.Plaat:
 	for q in [[40, 0], [66, 1], [92, 2], [118, 3], [138, 4]]:
 		var t: float = (q[0] - 20) / 140.0
 		var y := roundi(118.0 - 58.0 * t + 22.0 * sin(PI * t))
-		var rij: Array = [Palet.ROOD, Palet.MINT, Palet.GEEL, Palet.BLAUW, Palet.ROZE][q[1]]
+		var rij: Array = [Palet.LILA, Palet.MINT, Palet.GEEL, Palet.BLAUW, Palet.ROZE][q[1]]
 		var los := _doek(270, 360)
 		match q[1]:
 			0, 3:                                                      # een want
@@ -194,9 +194,9 @@ static func waslijn(_p := {}) -> Art.Plaat:
 				for a in range(-4, 5, 2): for j in 3: _px(los, q[0] + a, y + 34 + j, rij[2])
 			2:                                                         # een muts
 				_ov(los, q[0], y + 9, 9, 9, rij[2])
-				for a in range(-9, 10): for j in 4: _px(los, q[0] + a, y + 12 + j, WIT[0] if (a + 9) % 3 else WIT[2])
+				for a in range(-9, 10): for j in 4: _px(los, q[0] + a, y + 12 + j, Palet.HERFST[1] if (a + 9) % 3 else Palet.HERFST[2])
 				for a in range(-9, 10): for j in 4: _px(los, q[0] + a, y + 16 + j, Color(0, 0, 0, 0))
-				_ov(los, q[0], y + 1, 3, 3, WIT[0])
+				_ov(los, q[0], y + 1, 3, 3, Palet.HERFST[1])
 			4:                                                         # een sok
 				for j in 13: for a in range(-3, 4): _px(los, q[0] + a, y + j, rij[1] if j % 5 < 3 else WIT[0])
 				_ov(los, q[0] + 3, y + 13, 6, 3.4, rij[2])
@@ -411,7 +411,7 @@ static func woltrap(p := {}) -> Art.Plaat:
 		var q: Vector2 = punten[i]
 		var ver := float(i) / punten.size()
 		var breed := lerpf(10.0, 2.0 if k == 3 else 6.0, ver)
-		var kleur: Color = Palet.ROOD[2] if (i / 5) % 2 else WIT[0]
+		var kleur: Color = Palet.LILA[4] if (i / 5) % 2 else Palet.LILA[1]
 		for s in [-1, 1]: for a in (3 if ver < 0.7 else 2): _px(img, roundi(q.x + s * breed) + a - 1, roundi(q.y + s * breed * 0.45), kleur)
 	img = Oud._omlijn(img)
 	for y in 13: for a in 4: _px(img, 234 + a, 221 + y, Palet.HOUT[2 if a > 1 else 4])      # het paaltje met een dikke knoop

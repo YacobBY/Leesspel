@@ -387,8 +387,8 @@ static func klok(p: Dictionary, na: bool) -> Array:
 		if k == 4: Vorm.bx(v, -1, 15, z0 + 2, 2, 2, 1, Color("#A85F4E"))
 		else: Vorm.bx(v, -1 + blik, 16, z0 + 2, 2, 1, 1, OOG)
 		if k > 4:                                       # de sjaal: om de onderkant, met een lange punt
-			for x in range(-5, 5): Vorm.bx(v, x, 13, z0 - 1, 1, 2, 5, Palet.ROOD[2] if posmod(x, 3) else WIT[0])
-			for y in 7: Vorm.bx(v, 3 if k == 5 else -4, 12 - y, z0 + 3, 2, 1, 1, Palet.ROOD[2] if y % 3 else WIT[0])
+			for x in range(-5, 5): Vorm.bx(v, x, 13, z0 - 1, 1, 2, 5, Palet.BLAUW[3] if posmod(x, 3) else Palet.GEEL[1])
+			for y in 7: Vorm.bx(v, 3 if k == 5 else -4, 12 - y, z0 + 3, 2, 1, 1, Palet.BLAUW[3] if y % 3 else Palet.GEEL[1])
 	var s := -1 if k == 0 else (1 if k == 1 else 0)
 	for i in 6: Vorm.bx(v, roundi(s * i / 3.0), -1 - i, 1, 1, 1, 1, Palet.GEEL[3])
 	const KR := [".bb.bb.", "b..b..b", "b.b.b.b", ".b...b.", "..bbb.."]
@@ -745,8 +745,8 @@ static func taart(p: Dictionary, na: bool) -> Art.Plaat:
 	if k < 4 and not na:                                                   # rijp
 		for y in 3: Vorm.cil(v, 0, y0 + 6 + y, 0, 4.6 - y * 1.5, 1, S[0])
 	elif k >= 4:
-		for y in 4: Vorm.cil(v, 0, y0 + 6 + y, 0, 4.8 - y * 0.9, 1, WIT[0] if y == 0 else (Palet.BLAUW[2] if y % 2 else Palet.BLAUW[3]))
-		Vorm.ell(v, 0, y0 + 11.0, 0, 1.9, 1.7, 1.9, S[0])
+		for y in 4: Vorm.cil(v, 0, y0 + 6 + y, 0, 4.8 - y * 0.9, 1, Palet.GEEL[2] if y == 0 else (Palet.BLAUW[2] if y % 2 else Palet.BLAUW[3]))
+		Vorm.ell(v, 0, y0 + 11.0, 0, 1.9, 1.7, 1.9, Palet.GEEL[2])
 	if k > 0:
 		for x: int in [1, 4]:
 			var z := 5 if x < 3 else 4

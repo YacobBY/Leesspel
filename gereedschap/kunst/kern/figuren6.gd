@@ -8,8 +8,8 @@ extends "res://kern/figuren2.gd"
 const Teken6 := preload("res://kern/teken.gd")
 const Pen := preload("res://tas/penseel.gd")
 const GASTEN := {
-	"tinus": [Palet.MINT, 7, -45], "giraf": [Palet.ROOD, 14, -78], "kuiken": [Palet.BLAUW, 5, -15], "rem": [Palet.GEEL, 4, -39],
-	"egel": [Palet.ROOD, 4, -27], "opa": [Palet.LILA, 9, -43], "chef": [Palet.MINT, 13, -33], "boswachter": [Palet.HERFST, 14, -33]}
+	"tinus": [Palet.MINT, 7, -45], "giraf": [Palet.LILA, 14, -78], "kuiken": [Palet.BLAUW, 5, -15], "rem": [Palet.ZEE, 4, -39],
+	"egel": [Palet.ROZE, 4, -27], "opa": [Palet.LILA, 9, -43], "chef": [Palet.MINT, 13, -33], "boswachter": [Palet.HERFST, 14, -33]}
 
 static func tabel6() -> Dictionary: return tabel().merged({"stoetgast": stoetgast, "glimworm": glimworm_p, "petje": petje})
 
@@ -33,11 +33,11 @@ static func glimworm_p(p := {}) -> Art.Plaat:
 
 ## Een gebreide pet met een boordje en een bolletje; voetpunt = het midden van het boord.
 static func petje(p := {}) -> Art.Plaat:
-	var r: Array = p.get("kleur", Palet.ROOD)
+	var r: Array = p.get("kleur", Palet.BLAUW)
 	var t := Pen.new(22, 18)
-	t.ov(11, 4.2, 2.8, 2.6, Palet.WITHOUT, {"bol": true, "toon": 1})
+	t.ov(11, 4.2, 2.8, 2.6, p.get("bol", Palet.GEEL), {"bol": true, "toon": 2})
 	t.vh([[3.6, 12.6], [4.4, 8.2], [8.0, 5.4], [14.0, 5.4], [17.8, 8.2], [18.6, 12.6]], r, {"toon": 2})
-	t.st([[4.6, 9.4], [17.6, 9.4]], 1.6, [p.get("bies", Palet.WITHOUT[0])], {"op": true, "lijn": false, "glad": true})
+	t.st([[4.6, 9.4], [17.6, 9.4]], 1.6, [p.get("bies", Palet.GEEL[1])], {"op": true, "lijn": false, "glad": true})
 	for i in 5: t.st([[5.4 + i * 2.9, 7.2], [5.4 + i * 2.9, 8.2]], 0.9, [r[3]], {"op": true, "lijn": false})
 	t.bk(2.6, 11.2, 19.4, 14.6, r, {"rond": 1.4, "toon": 1})
 	for i in 6: t.st([[4.4 + i * 2.8, 12], [4.4 + i * 2.8, 14]], 0.9, [r[3]], {"op": true, "lijn": false})
@@ -57,7 +57,7 @@ static func stoetgast(p := {}) -> Art.Plaat:
 			var rol := []
 			for r in Rollen.alles(): if r[1] == g[0] and r[2] == g[1]: rol = r
 			q = Gasten.plaat(g[0], h, 0, g[1], rol[3] if rol else "", rol[4] if rol else [])
-	var pet := petje({"kleur": GASTEN[wie][0], "bies": Palet.WITHOUT[0]})
+	var pet := petje({"kleur": GASTEN[wie][0], "bies": Palet.GEEL[1]})
 	var uit := [[q.img, q.dx, q.dy], [pet.img, pet.dx + GASTEN[wie][1], pet.dy + GASTEN[wie][2] + (k if wie != "kuiken" else -k)]]
 	if p.has("ballon"):
 		var b := Pen.new(24, 60)

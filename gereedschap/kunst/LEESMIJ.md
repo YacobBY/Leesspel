@@ -92,6 +92,8 @@ om. Wat licht geeft maak je met `Palet.LICHT`, `LICHT_D` of `VUUR` (die blijven 
   `zin`; na de tweede tik wiebelt het ding vanzelf. Het kijkvel toont ze op een eigen rij en `keur.sh` keurt ze net zo streng.
 - **Oogjes** van een of twee pixels. Tekst in beeld bestaat niet: borden krijgen streepjes.
 - Eigen werk: geen figuren, plekken of grappen uit een bestaand spel, boek of film.
+- **Geen kerst, ook niet in de winter** (wens van de eigenaar, 24 december 2026): geen kerstmutsen (rood met wit, een witte rand, een witte bol; ook niet in een andere kleur), geen kerstboom, geen kerstman, geen
+  zuurstokstrepen. Een muts heeft een rand en een bol in geel of in een tint van zichzelf. Wat Dot breide is paars met lila, Vries heeft een gele muts, de molen een nachtblauwe met sterren. Sneeuw op een muts mag.
 
 ## Veelgemaakte fouten
 

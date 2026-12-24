@@ -272,8 +272,9 @@ static func _slaapmuts(d, o: Dictionary, y0: float, w: float) -> void:
 
 static func _wolmuts(d, o: Dictionary, y0: float, w: float) -> void:
 	var kl: Color = o["kl"]
-	d.bol(44, y0 - 22, 6.5, 6, Color("#FFFBF4"), {"rand": 0.25})
-	for q in [[41, -24], [46, -22], [43, -20]]: d.px(q[0], int(y0 + q[1] + d.dy), Color("#D9D2C8"))
+	var bol: Color = o.get("bol", o["boord"])
+	d.bol(44, y0 - 22, 6.5, 6, bol, {"rand": 0.25})
+	for q in [[41, -24], [46, -22], [43, -20]]: d.px(q[0], int(y0 + q[1] + d.dy), bol.darkened(0.16))
 	d.bol(44, y0 - 3, w * 0.98, 16, kl, {"e": 2.3, "ytot": y0 + 1})
 	for i in 5: d.boog(44 + (i - 2) * w * 0.36, y0 - 9 + absf(i - 2) * 2.0, 2.5, -2.0, kl.darkened(0.16))
 	for i in 4: d.boog(44 + (i - 1.5) * w * 0.36, y0 - 14 + absf(i - 1.5) * 2.0, 2.5, -2.0, kl.darkened(0.16))

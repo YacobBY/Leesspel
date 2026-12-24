@@ -119,11 +119,11 @@ static func _bij(v: Array, x: float, y: float, z: float, o := {}) -> void:
 		for q in ([0, 1] if d >= 1.2 else [0]): Vorm.oog(v, roundi(y - 0.5 * d), roundi(z) - q, 2 if o.get("gaap", false) else 1, Palet.ROOD[3], k)
 	if o.has("muts"):
 		var m: Color = o["muts"]
-		Vorm.cil(v, x + 3.4 * d, roundi(y + 3 * d), z, 2.2 * d, 1, Palet.WITHOUT[0])
+		Vorm.cil(v, x + 3.4 * d, roundi(y + 3 * d), z, 2.2 * d, 1, Palet.LILA[2])
 		Vorm.cil(v, x + 3.2 * d, roundi(y + 3 * d) + 1, z, 1.9 * d, 2, m)
 		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 3, z - 1, 2, 1, 3, m)
 		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 3, z + 2, 1, 1, 2, m)
-		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 2, z + 4, 2, 1, 1, Palet.WITHOUT[0])
+		Vorm.bx(v, x + 2.4 * d, roundi(y + 3 * d) + 2, z + 4, 2, 1, 1, Palet.LILA[2])
 
 ## Een bijtje op een baan. baan = [[px, py], ...] rond, n = aantal beeldjes. Staat het even stil, geef het punt dan twee keer.
 static func bijtje(p := {}) -> Art.Plaat:

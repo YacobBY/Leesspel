@@ -255,15 +255,15 @@ static func _buren(uit: Dictionary) -> void:
 		t = Penseel.new(110, 90)                                           # hij slaapt, en houdt toch de deur open
 		_zet(t, _dier("egel", "slaapt"), 54, 76)
 		t.vh([[56, 61 + i], [71, 61 + i], [66, 48 + i], [52, 47 + i], [45, 55 + i], [54, 53 + i]], Palet.BLAUW, {"toon": 2})
-		t.ov(45, 56 + i, 3, 3, Palet.WITHOUT, {"toon": 0})
-		t.bk(55, 59 + i, 72, 63 + i, Palet.WITHOUT, {"toon": 1, "rond": 1})
+		t.ov(45, 56 + i, 3, 3, Palet.GEEL, {"toon": 2})
+		t.bk(55, 59 + i, 72, 63 + i, Palet.GEEL, {"toon": 1, "rond": 1})
 		uit["buur/slaap%d" % i] = _voet(t, 55, 80, false)
 
 		t = Penseel.new(110, 90)                                           # een feestje dat stilvalt
 		for q: Array in [["konijn", 53, 70], ["vogel", 34, 79], ["muis", 76, 80]]:
 			_zet(t, _dier(q[0], "schrik", ZANDKL if q[0] == "konijn" else Color.WHITE), q[1], q[2])
-		t.vh([[72, 47], [84, 47], [79, 34]], KLEUREN[0], {"toon": 1})
-		t.ov(79, 34, 2.2, 2.2, Palet.WITHOUT, {"toon": 0})
+		t.vh([[72, 47], [84, 47], [79, 34]], Palet.LILA, {"toon": 3})
+		t.ov(79, 34, 2.2, 2.2, Palet.GEEL, {"toon": 2})
 		for q: Array in [[27, 22, 0], [84, 25, 1], [62, 14, 2], [36, 12, 3], [76, 12, 4], [90, 40, 0], [20, 40, 1]]: t.bk(q[0], q[1] + i * 2, q[0] + 2.6, q[1] + 2.6 + i * 2, KLEUREN[q[2]], {"toon": 1, "glad": true})
 		uit["buur/feest%d" % i] = _voet(t, 55, 80, false)
 

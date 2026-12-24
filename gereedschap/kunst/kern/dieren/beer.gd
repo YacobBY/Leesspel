@@ -7,8 +7,9 @@ extends "res://kern/dier_rond.gd"
 const Palet := preload("res://kern/palet.gd")
 
 const MUTS := Color("#6FBFB0")
-const MUTS_L := Color("#FBF1DC")
-const POMPON := Color("#FFFBF2")
+const MUTS_L := Color("#FFE9A0")       ## de lichte banen
+const RAND := Color("#4F978A")
+const POMPON := Color("#EDB952")
 const VOS := Color("#EE8B50")
 const VOS_D := Color("#8A5546")
 const VOS_L := Color("#FFF3E2")
@@ -164,9 +165,9 @@ func _kop(t: Transform3D, los := 0.0) -> void:
 	_wijs("bek", Vector3(9.5, 1.2, 0))
 	_wijs("oog_ver", Vector3(6.0, 5.8, -3.5))
 	_wijs("oog", Vector3(6.0, 5.8, 3.5))
-	# de muts: een lichte rand tussen de oren, dan banen die naar achteren omvallen, en een pompon
+	# de muts: een donkere rand tussen de oren, dan banen die naar achteren omvallen, en een pompon
 	_T = t * _stelsel(Vector3(-0.6, 9.0 + los, 0), -0.10)
-	_bol(Vector3(0, -0.2, 0), Vector3(4.7, 1.5, 4.7), MUTS_L, "muts")
+	_bol(Vector3(0, -0.2, 0), Vector3(4.7, 1.5, 4.7), RAND, "muts")
 	var pad: Array = [[Vector3(0, 0.8, 0), 3.7], [Vector3(-0.6, 2.5, 0.3), 3.2], [Vector3(-2.0, 3.7, 0.9), 2.7], [Vector3(-3.8, 4.0, 1.8), 2.2], [Vector3(-5.6, 3.2, 2.9), 1.8],
 		[Vector3(-6.8, 1.4, 3.8), 1.4]]
 	if los > 0.0: pad = [[Vector3(0, 0.8, 0), 3.7], [Vector3(-0.3, 2.6, 0.1), 3.1], [Vector3(-0.8, 4.4, 0.4), 2.5], [Vector3(-1.4, 6.0, 0.8), 2.0], [Vector3(-2.4, 7.3, 1.2), 1.6], [Vector3(-3.4, 8.1, 1.6), 1.2]]

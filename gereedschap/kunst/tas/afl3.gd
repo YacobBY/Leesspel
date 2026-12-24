@@ -10,6 +10,9 @@ const Art := preload("res://kern/art.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const WIT := [Color("#FFFFFF"), Color("#FBF7F2"), Color("#ECE5EA"), Color("#CFC6D4"), Color("#ABA2AC")]
 const BREI := [Color("#F4A392"), Color("#E98474"), Color("#DB6A62"), Color("#BE5555"), Color("#964650")]
+## Wat Dot breide: paars met lila, ook de rand en de pluim. Nooit rood met wit: dat is een kerstmuts.
+const PAARS := [Palet.LILA[3], Palet.LILA[3], Palet.LILA[4], Palet.LILA[5], Color("#54487A")]
+const LILA := [Palet.LILA[1], Palet.LILA[1], Palet.LILA[2], Palet.LILA[3], Palet.LILA[4]]
 const TOUW: Array = Palet.ZAND
 
 static func alle() -> Dictionary:
@@ -59,20 +62,20 @@ static func borden(t: Penseel) -> void:
 
 static func _strepen(t: Penseel, van: Rect2i, f: Callable) -> void:
 	t.verf(van, func(x: int, y: int, k: Color):
-		if not k in WIT: return k
-		var i := WIT.find(k)
+		if not k in LILA: return k
+		var i := LILA.find(k)
 		var h: float = f.call(x, y)
-		var kl: Color = BREI[clampi(i + 1, 0, 4)] if fposmod(h, 6.4) < 3.4 else k
-		return kl.lerp(BREI[4], 0.10) if (x + int(h)) % 3 == 0 else kl)
+		var kl: Color = PAARS[clampi(i + 1, 0, 4)] if fposmod(h, 6.4) < 3.4 else k
+		return kl.lerp(PAARS[4], 0.10) if (x + int(h)) % 3 == 0 else kl)
 
-## De muts van de schoorsteen: rood met wit, een brede omslag, een pluim.
+## De muts van de schoorsteen: paars met lila, een brede omslag, een pluim.
 static func schoormuts(t: Penseel) -> void:
-	t.vh([[3.6, 23], [4.6, 15], [9, 9.4], [16, 7.4], [23, 9.4], [27.4, 15], [28.4, 23]], WIT, {"toon": 1})
+	t.vh([[3.6, 23], [4.6, 15], [9, 9.4], [16, 7.4], [23, 9.4], [27.4, 15], [28.4, 23]], LILA, {"toon": 1})
 	_strepen(t, Rect2i(0, 6, 32, 18), func(x: int, y: int) -> float: return y + pow((x - 16) / 8.0, 2) * 0.9 * -1.0 + 1.0)
-	t.vh([[1.6, 21.4], [8, 22.8], [16, 23.2], [24, 22.8], [30.4, 21.4], [30.6, 27.6], [24, 29.4], [16, 29.8], [8, 29.4], [1.4, 27.6]], WIT, {"toon": 1})
-	for i in 9: t.st([[4.6 + i * 2.9, 23.6 + (0.4 if i in [2, 3, 4, 5, 6] else 0.0)], [4.6 + i * 2.9, 28]], 1.0, [WIT[3]], {"op": true, "lijn": false, "glad": true})
-	t.ov(16, 6.0, 4.8, 4.6, WIT, {"toon": 0, "bol": true})
-	t.stip([[14, 6], [17, 8], [18, 4], [15, 9]], WIT[2])
+	t.vh([[1.6, 21.4], [8, 22.8], [16, 23.2], [24, 22.8], [30.4, 21.4], [30.6, 27.6], [24, 29.4], [16, 29.8], [8, 29.4], [1.4, 27.6]], LILA, {"toon": 1})
+	for i in 9: t.st([[4.6 + i * 2.9, 23.6 + (0.4 if i in [2, 3, 4, 5, 6] else 0.0)], [4.6 + i * 2.9, 28]], 1.0, [LILA[3]], {"op": true, "lijn": false, "glad": true})
+	t.ov(16, 6.0, 4.8, 4.6, [LILA[1], LILA[2], LILA[2], LILA[3]], {"toon": 0, "bol": true})
+	t.stip([[14, 6], [17, 8], [18, 4], [15, 9]], LILA[2])
 
 ## Het hete brood steekt uit de muts, met drie krullen damp.
 static func brood_warm(t: Penseel) -> void:
@@ -81,12 +84,12 @@ static func brood_warm(t: Penseel) -> void:
 		t.slinger([[q[0], q[1] + 4.2], [q[0] + g, q[1] + 2.0], [q[0] - g, q[1] - 1.0], [q[0] + g * 0.4, q[1] - 3.6]], 1.6, [WIT[0]], {"lijn": false})
 	t.ov(16, 16.4, 12.4, 6.6, Palet.HOUT, {"toon": 2, "bol": true})
 	for x in [8.4, 14.0, 19.6]: t.st([[x, 16.4], [x + 3.4, 11.6]], 2.4, Palet.PLEISTER, {"toon": 1, "op": true})
-	t.vh([[4.4, 20], [27.6, 20], [25, 28], [20, 30.6], [12, 30.6], [7, 28]], WIT, {"toon": 1})
+	t.vh([[4.4, 20], [27.6, 20], [25, 28], [20, 30.6], [12, 30.6], [7, 28]], LILA, {"toon": 1})
 	_strepen(t, Rect2i(0, 21, 32, 11), func(x: int, y: int) -> float: return y - pow((x - 16) / 8.0, 2) * 0.8 - 1.0)
-	t.vh([[1.8, 17.0], [8, 18.8], [16, 19.4], [24, 18.8], [30.2, 17.0], [30.0, 22.6], [24, 24.2], [16, 24.8], [8, 24.2], [2.0, 22.6]], WIT, {"toon": 1})
-	for i in 9: t.st([[4.6 + i * 2.9, 19.4 + (0.6 if i in [2, 3, 4, 5, 6] else 0.0)], [4.6 + i * 2.9, 22.8]], 1.0, [WIT[3]], {"op": true, "lijn": false, "glad": true})
+	t.vh([[1.8, 17.0], [8, 18.8], [16, 19.4], [24, 18.8], [30.2, 17.0], [30.0, 22.6], [24, 24.2], [16, 24.8], [8, 24.2], [2.0, 22.6]], LILA, {"toon": 1})
+	for i in 9: t.st([[4.6 + i * 2.9, 19.4 + (0.6 if i in [2, 3, 4, 5, 6] else 0.0)], [4.6 + i * 2.9, 22.8]], 1.0, [LILA[3]], {"op": true, "lijn": false, "glad": true})
 
-## De kleine slee, van opzij: mintgroen hout, een rood-wit kussen, zilveren ijzers met een krul.
+## De kleine slee, van opzij: mintgroen hout, een paars kussen met lila banen, zilveren ijzers met een krul.
 static func slee(t: Penseel) -> void:
 	var z: Array = Palet.STEEN
 	t.slinger([[25.0, 14.6], [28.4, 11.6], [30.4, 7.4], [28.6, 3.4]], 1.3, TOUW, {"toon": 3})
@@ -94,8 +97,8 @@ static func slee(t: Penseel) -> void:
 	t.slinger([[1.8, 28.4], [12, 28.8], [21.6, 28.2], [27.6, 25.8], [30.0, 21.0], [27.8, 16.4], [23.6, 16.0]], 2.4, z, {"toon": 2})
 	for x in [5.6, 18.4]: t.bk(x, 18, x + 3.0, 27.8, Palet.HOUT, {"toon": 3})
 	t.bk(1.4, 15.8, 26.4, 20.0, Palet.MINT, {"rond": 1, "toon": 2})
-	t.bk(2.6, 9.6, 22.0, 16.0, WIT, {"rond": 2, "toon": 1})
-	t.verf(Rect2i(0, 6, 24, 11), func(x: int, _y: int, k: Color): return BREI[clampi(WIT.find(k) + 1, 0, 4)] if k in WIT and posmod(x - 1, 7) < 4 else k)
+	t.bk(2.6, 9.6, 22.0, 16.0, LILA, {"rond": 2, "toon": 1})
+	t.verf(Rect2i(0, 6, 24, 11), func(x: int, _y: int, k: Color): return PAARS[clampi(LILA.find(k) + 1, 0, 4)] if k in LILA and posmod(x - 1, 7) < 4 else k)
 
 static func steen_binnen(t: Penseel) -> void:
 	load("res://tas/tas.gd").woordsteen(t, "binnen", 0)

@@ -113,9 +113,9 @@ static func dierhoed(p := {}) -> Array:
 	Vorm.tak(v, Vector3(0, 8, 0), Vector3(3, 12, -2), 0.0, Palet.HOUT[4])
 	match p.get("soort", "muts"):
 		"muts":
-			Vorm.cil(v, 0, K - 2, 0, 5.6, 3, WIT[0])
-			for y in 7: Vorm.cil(v, 0, K + 1 + y, 0, 5.0 - y * y * 0.075, 1, [Palet.MINT[3], Palet.MINT[2]][y / 2 % 2])
-			for q in v: if q["y"] in range(K - 2, K + 1) and Vector2(q["x"], q["z"]).length() > 2 and posmod(q["x"] - q["z"], 3) == 0: q["k"] = WIT[2]
+			Vorm.cil(v, 0, K - 2, 0, 5.6, 3, Palet.GEEL[3])
+			for y in 7: Vorm.cil(v, 0, K + 1 + y, 0, 5.0 - y * y * 0.075, 1, [Palet.LILA[4], Palet.LILA[3]][y / 2 % 2])
+			for q in v: if q["y"] in range(K - 2, K + 1) and Vector2(q["x"], q["z"]).length() > 2 and posmod(q["x"] - q["z"], 3) == 0: q["k"] = Palet.GEEL[4]
 			Vorm.ell(v, 0, K + 9.4, 0, 2.4, 2.2, 2.4, Palet.GEEL[1])
 		"hoog":
 			Vorm.cil(v, 0, K - 1, 0, 7.0, 1, Palet.GROT[3])

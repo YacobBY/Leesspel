@@ -85,9 +85,9 @@ static func _berg(p: Vector2i, hoog: int, zaad: int, toppen: Array, hut: bool) -
 
 ## De hut van de sneeuwtop, klein: een punt met sneeuw op het dak, een rode deur, en de schoorsteen met zijn muts.
 const HUTJE := [
-	"..r..........",
-	".rrr.........",
-	".www..d......",
+	"..p..........",
+	".ppp.........",
+	".qqq..d......",
 	"..g..dwdd....",
 	"..g.dwwnnd...",
 	"..gdwwnhhn...",
@@ -103,6 +103,8 @@ static func _hut(x: int, y: int) -> Color:
 	if y < 0 or y >= HUTJE.size() or x < 0 or x > 12: return LEEG
 	match HUTJE[HUTJE.size() - 1 - y][x]:
 		"r": return Palet.ROOD[2]
+		"p": return Palet.LILA[4]
+		"q": return Palet.LILA[2]
 		"w": return Palet.SNEEUW[2]
 		"d": return Palet.LILA[3]
 		"g": return Palet.STEEN[4]

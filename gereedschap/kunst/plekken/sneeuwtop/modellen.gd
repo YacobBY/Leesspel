@@ -12,6 +12,8 @@ const Rijden := preload("res://voorwerpen/rijden.gd")
 const S := [Color("#FFFDF8"), Color("#F6F8FD"), Color("#E9EEF9"), Color("#D9E1F2"), Color("#C4CFE8"), Color("#A9B7DA")]
 const OOG := Color("#4A3F47")
 const ROOD: Array = Palet.ROOD
+## Wat Dot breide is paars met lila, ook de rand en de bol (de losse draad blijft rood). Nooit rood met wit: dat is een kerstmuts.
+const PAARS: Array = Palet.LILA
 const HOUT: Array = Palet.HOUT
 const LICHT := Palet.LICHT
 
@@ -245,7 +247,7 @@ static func _muts(v: Array, y0: int, bol := 1.0, scheef := 0) -> void:
 			for z in range(-9, 10):
 				var d := Vector2(x, z).length()
 				if d > 6.3 + (bol - 1.0) * 2.0 or d < 4.0: continue
-				v.append({"x": x + (scheef * y) / 3, "y": y0 + y, "z": z, "k": Palet.WITHOUT[0 if posmod(x + z, 2) else 1]})
+				v.append({"x": x + (scheef * y) / 3, "y": y0 + y, "z": z, "k": PAARS[2 if posmod(x + z, 3) else 3]})
 	var hoog := int(9 * bol)
 	for y in range(0, hoog + 1):
 		var t := float(y) / hoog
@@ -254,10 +256,10 @@ static func _muts(v: Array, y0: int, bol := 1.0, scheef := 0) -> void:
 			for z in range(-ceili(s), ceili(s) + 1):
 				var d := Vector2(x, z).length()
 				if d > s + 0.2 or (d < s - 3.0 and y < hoog - 1): continue
-				var c: Color = ROOD[2 if (x + z + y) % 2 else 1]
-				if posmod(int(y / bol), 6) in [2, 3]: c = Palet.WITHOUT[0 if (x + z + y) % 2 else 1]
+				var c: Color = PAARS[4 if (x + z + y) % 2 else 3]
+				if posmod(int(y / bol), 6) in [2, 3]: c = PAARS[1 if (x + z + y) % 2 else 2]
 				v.append({"x": x + scheef * (3 + y) / 3, "y": y0 + 3 + y, "z": z, "k": c})
-	Vorm.ell(v, scheef * (hoog + 5) / 3.0, y0 + 5 + hoog, 0, 2.7, 2.5, 2.7, S[0], {"e": 2.2})
+	Vorm.ell(v, scheef * (hoog + 5) / 3.0, y0 + 5 + hoog, 0, 2.7, 2.5, 2.7, PAARS[2], {"e": 2.2})
 
 static func _wolkje(r: float) -> Art.Plaat:
 	var n := ceili(r) + 2
@@ -309,7 +311,7 @@ static func sneeuwden(p := {}) -> Array:
 	return v
 
 static func _streep(n: int) -> Color:
-	return [ROOD[2], ROOD[2], ROOD[1], ROOD[2], Palet.WITHOUT[0], Palet.WITHOUT[1], Palet.WITHOUT[0]][posmod(n, 7)]
+	return [PAARS[4], PAARS[4], PAARS[3], PAARS[4], PAARS[1], PAARS[2], PAARS[1]][posmod(n, 7)]
 
 const KNOOP := Vector2i(6, 12)
 
@@ -333,9 +335,9 @@ static func _sjaal(v: Array, m: float, beeld: int) -> void:
 				var u := opzij + q * 0.5
 				var a := floori(u)
 				var half_ := int(u - a >= 0.5)
-				Vorm.bx(v, KNOOP.x + a + half_, y0 + 2 - j, KNOOP.y - a, 1, 1, 1, _streep(j + e * 3) if j < lang - 1 or q % 2 else ROOD[1])
+				Vorm.bx(v, KNOOP.x + a + half_, y0 + 2 - j, KNOOP.y - a, 1, 1, 1, _streep(j + e * 3) if j < lang - 1 or q % 2 else PAARS[3])
 	# de knoop
-	Vorm.ell(v, KNOOP.x, y0 + 3, KNOOP.y, 2.6, 2.8, 2.6, ROOD[2], {"e": 2.4})
+	Vorm.ell(v, KNOOP.x, y0 + 3, KNOOP.y, 2.6, 2.8, 2.6, PAARS[4], {"e": 2.4})
 
 # ------------------------------------------------------------------ de sneeuwpop
 
@@ -350,9 +352,9 @@ static func sneeuwpop(p := {}) -> Array:
 	if op:
 		for s: int in [-1, 1]:
 			var til := 3 if (k == 6 and s > 0) or (k == 7 and s < 0) else 0
-			for y in range(til, 9): Vorm.cil(v, 0, y, s * 4, 2.0, 1, ROOD[2] if (y / 2) % 2 else Palet.WITHOUT[0])
-			Vorm.bx(v, 0, til, s * 4 - 2, 5, 3, 5, ROOD[2])
-			Vorm.bx(v, 5, til, s * 4 - 2, 2, 2, 5, Palet.WITHOUT[0])
+			for y in range(til, 9): Vorm.cil(v, 0, y, s * 4, 2.0, 1, PAARS[4] if (y / 2) % 2 else PAARS[1])
+			Vorm.bx(v, 0, til, s * 4 - 2, 5, 3, 5, PAARS[4])
+			Vorm.bx(v, 5, til, s * 4 - 2, 2, 2, 5, PAARS[2])
 	var sn := v.size()
 	Vorm.ell(v, 0, 6.4 + op, wieg * 0.3, 8.6, 7.2, 8.6, S[0], {"e": 2.3, "ymin": op})
 	Vorm.ell(v, 0, 16.0 + op, wieg * 0.7, 6.5, 5.6, 6.5, S[0], {"e": 2.3})
@@ -412,7 +414,7 @@ static func sleetje(p := {}) -> Art.Plaat:
 	var v := Rijden.slee({"rij": Palet.MINT})
 	# een gebreid kussen
 	for x in range(-9, 6):
-		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 2, 1, ROOD[2] if posmod(x, 5) < 3 else Palet.WITHOUT[0])
+		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 2, 1, PAARS[4] if posmod(x, 5) < 3 else PAARS[1])
 	if k > 0:
 		var vacht := [Color("#D9B48F"), Color("#C49A74"), Color("#A87F5F")]
 		if k == 1:
@@ -492,8 +494,9 @@ static func wak(p := {}) -> Art.Plaat:
 		var sok: Array = VISSOK.duplicate()
 		if k == 5:
 			for q in [[2, "..nbeebbbbbbbbeebn......"], [3, "..nbbeeebbbbeeebbn......"], [7, "..nabwwbmmmmbwwban......"], [8, "..naabbmmmmmmbbaan......"], [9, "..nnaabmmmmmmbaann......"]]: sok[q[0]] = q[1]
+		for i in range(10, sok.size()): sok[i] = (sok[i] as String).replace("w", "q").replace("W", "Q")      # de sok is lila, de ogen van de vis blijven wit
 		if k == 3: sok = sok.slice(10)
-		lagen.append([Teken.vel(sok, {"n": Color("#8A4A50"), "a": Palet.HERFST[1], "b": Palet.HERFST[2], "e": OOG, "m": Palet.ROOD[4]}, -9, -2 - sok.size()), 1, 0])
+		lagen.append([Teken.vel(sok, {"n": Color("#54487A"), "r": PAARS[4], "R": PAARS[5], "q": PAARS[1], "Q": PAARS[2], "a": Palet.HERFST[1], "b": Palet.HERFST[2], "e": OOG, "m": Palet.ROOD[4]}, -9, -2 - sok.size()), 1, 0])
 	if k in [2, 6]: lagen.append([Teken.vel(["...w......w...", ".w..w....w..w.", "w....w..w....w", "..w..wccw..w..", ".cc..c..c..cc."], {}, -6, -6), 1, 0])
 	return op_elkaar(lagen)
 
@@ -543,7 +546,7 @@ static func waslijn(p := {}) -> Art.Plaat:
 	var y_op := func(x: float) -> int: return 2 + roundi((1.0 - pow(x / B * 2.0 - 1.0, 2.0)) * (4.0 if k == 6 else 7.0)) + int(x / 13.0)
 	for x in range(0, B - 3): img.set_pixel(x, y_op.call(x), Color("#8E86AC"))
 	var schuin: int = [0, 1, 0, -1, -1, 1, 0][k]
-	for s in [[Teken.vel(SOK, {"n": Color("#8A4A50")}, 0, 0), 14, schuin, [2, 7]], [Teken.vel(WANT, {"n": Color("#96693F")}, 0, 0), 84, -schuin, [4, 8]]]:
+	for s in [[Teken.vel(SOK, {"n": Color("#54487A"), "w": PAARS[1], "W": PAARS[2], "r": PAARS[4], "R": PAARS[5]}, 0, 0), 14, schuin, [2, 7]], [Teken.vel(WANT, {"n": Color("#96693F")}, 0, 0), 84, -schuin, [4, 8]]]:
 		var pl: Art.Plaat = s[0]
 		var yy: int = y_op.call(s[1] + 6.0) - (2 if k == 6 else 0)
 		for y in pl.img.get_height():

@@ -144,9 +144,9 @@ static func schijnsel(p := {}) -> Art.Plaat:
 		d.ei(29, 43.5, 13.5, 8.5, Palet.GRAS[1])
 		for i in 12: d.vak(20 + i, 33 - i, 20 - i * 2 + i / 3, 1, BLAUW[2] if i / 2 % 2 == 0 else BLAUW[1])
 		d.vak(30, 24, 7, 2, BLAUW[2])
-		d.ei(38, 27, 2.6, 2.6, WIT[0])
-		d.vak(18, 33, 25, 4, WIT[0])
-		d.vak(18, 36, 25, 1, WIT[2])
+		d.ei(38, 27, 2.6, 2.6, GEEL[2])
+		d.vak(18, 33, 25, 4, GEEL[1])
+		d.vak(18, 36, 25, 1, GEEL[2])
 		for s: int in [-1, 1]:
 			var x := 30 + s * 8
 			match k:

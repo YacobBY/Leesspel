@@ -50,7 +50,7 @@ func gegevens() -> Dictionary:
 				"doet": _b("kaars", [[1, 160], [2, 160], [3, 1300], [0, 100]]),
 				"derde_zin": "Kijk, ik stook! Het wordt hier heet.",
 				"derde": _b("kaars", [[3, 500], [4, 300], [5, 300]]) + [{"deeltjes": "hart"}] + _b("kaars", [[4, 300], [5, 300], [4, 900], [0, 100]])},
-			{"id": "mutsen", "ding": "mutsen", "geluid": "ritsel", "zin": "Zeven mutsen. Voor elke dag één. Allemaal rood.",
+			{"id": "mutsen", "ding": "mutsen", "geluid": "ritsel", "zin": "Zeven mutsen. Voor elke dag één. Allemaal paars.",
 				"doet": _b("mutsen", [[1, 220], [2, 220], [1, 220], [2, 220], [0, 500]]),
 				"derde_zin": "Ik ben te klein gebreid. Ik ben voor een ei.",
 				"derde": [{"geluid": "plop"}] + _b("mutsen", [[3, 260], [4, 260], [3, 260], [4, 1700], [0, 100]])},
@@ -263,10 +263,10 @@ func _buiten(x: int, y: int, rx: float, ry: float) -> void:
 		if absf(rx - 13.0) < br:
 			k = Palet.NAALD[4] if not avond else Color("#3F5C7E")
 			if fposmod(dy, 8.0) > 5.6 - absf(rx - 13.0) * 0.2: k = Color("#F4F8FC") if not avond else Color("#93A6D6")
-	# de waslijn met een rode sok
+	# de waslijn met een paarse sok
 	if absf(recht - 1.0 - rx * rx * 0.004) < 0.6 and rx < 8: k = Color("#8A6E66") if not avond else Color("#4C4A72")
-	if rx > -14 and rx < -10 and recht > 1.5 and recht < 8 or rx > -14 and rx < -7.5 and recht >= 6 and recht < 9: k = M.ROOD[1] if recht < 6.0 and int(recht) % 3 else (M.WIT if recht < 6.0 else M.ROOD[1])
-	if avond and k in [M.ROOD[1], M.WIT]: k = Color("#A25C86")
+	if rx > -14 and rx < -10 and recht > 1.5 and recht < 8 or rx > -14 and rx < -7.5 and recht >= 6 and recht < 9: k = M.LILA[0] if recht < 6.0 and int(recht) % 3 == 0 else M.PAARS[1]
+	if avond and k in [M.PAARS[1], M.LILA[0]]: k = Palet.LILA[5]
 	if not avond and posmod(int(rx - recht * 0.8), 34) in [2, 3, 4, 8]: k = k.lerp(Color.WHITE, 0.4)
 	_verf(x, y, k, 1.0, LUCHT)
 
@@ -295,8 +295,8 @@ func _deur(x: int, y: int, z: float, hg: float) -> bool:
 	# de klink met een mutsje
 	var kl := Vector2(z + 5.4, hg - 15.0)
 	if kl.length() < 1.8: c = Palet.GEEL[3]
-	if kl.y > 0.2 and kl.y < 3.2 and absf(kl.x) < 2.2 - kl.y * 0.5: c = M.WOL[0] if kl.y < 1.2 else Palet.MINT[2]
-	if Vector2(kl.x, kl.y - 3.8).length() < 0.9: c = M.WOL[0]
+	if kl.y > 0.2 and kl.y < 3.2 and absf(kl.x) < 2.2 - kl.y * 0.5: c = M.LILA[1] if kl.y < 1.2 else M.PAARS[2]
+	if Vector2(kl.x, kl.y - 3.8).length() < 0.9: c = M.LILA[1]
 	if hg < 1.6: c = M.ROOD[4]
 	_verf(x, y, c * Color(0.97, 0.95, 0.98) if c != Palet.LICHT_D else c)
 	return true

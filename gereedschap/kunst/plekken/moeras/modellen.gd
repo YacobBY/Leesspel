@@ -241,7 +241,7 @@ static func _muts(v: Array) -> void:
 				var kol := floori((atan2(z - m.y, x - m.x) + PI) / TAU * 32.0)
 				var rib := kol % 2
 				var c: Color = MUTS[1 if rib else 0]
-				if h < 4: c = Palet.WITHOUT[2 if rib else 0]
+				if h < 4: c = Palet.GEEL[4 if rib else 3]
 				elif h < 5: c = MUTS[2]
 				elif h in [9, 10]: c = Palet.WITHOUT[0]
 				elif h in range(16, 20): c = Palet.ROZE[2].lerp(Palet.ROZE[3], 0.35 if rib else 0.0)
@@ -249,7 +249,7 @@ static func _muts(v: Array) -> void:
 				v.append({"x": x, "y": 23 + h, "z": z, "k": c})
 		top = Vector3(m.x, 23 + h, m.y)
 	var n := v.size()
-	Vorm.loof(v, top.x + s.x * 1.5, top.y + 2.5, top.z + s.y * 1.5, 4.0, 3.8, 4.0, [Palet.WITHOUT[0], Palet.WITHOUT[0], Palet.WITHOUT[1], Palet.WITHOUT[2]], {"zaad": 3, "ruw": 0.7})
+	Vorm.loof(v, top.x + s.x * 1.5, top.y + 2.5, top.z + s.y * 1.5, 4.0, 3.8, 4.0, [Palet.ROZE[1], Palet.ROZE[1], Palet.ROZE[2], Palet.ROZE[3]], {"zaad": 3, "ruw": 0.7})
 
 ## De pad die er woont. Neus naar +x. 2 kijkt uit de deur, 3 kopje voor zich, 4 kopje aan de mond, 5 oogjes dicht van plezier.
 static func _pad(k: int) -> Array:

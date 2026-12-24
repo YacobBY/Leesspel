@@ -133,10 +133,10 @@ static func _droom(n: String) -> Image:
 			t.ov(8, 7.4, 5.0, 1.4, Palet.AARDE, {"toon": 2, "glad": true})
 			t.bk(3, 15.6, 13.4, 17, Palet.ROZE, {"toon": 2})
 		"sok":
-			t.vh([[6, 1.4], [12, 1.4], [12, 8.6], [16, 11.4], [16.4, 14.4], [14, 16], [9.4, 15.6], [6.4, 12]], Palet.ROOD, {"toon": 1})
-			for y: float in [5.4, 9.0]: t.bk(5, y, 13, y + 1.6, [WIT[1]], {"op": true, "glad": true})
-			t.bk(5.4, 1, 12.6, 3.4, WIT, {"toon": 1})
-			t.vh([[13.4, 10.4], [17, 12], [16.6, 15.6], [13, 16.4]], [WIT[1]], {"op": true, "glad": true})
+			t.vh([[6, 1.4], [12, 1.4], [12, 8.6], [16, 11.4], [16.4, 14.4], [14, 16], [9.4, 15.6], [6.4, 12]], Palet.LILA, {"toon": 3})
+			for y: float in [5.4, 9.0]: t.bk(5, y, 13, y + 1.6, [Palet.GEEL[1]], {"op": true, "glad": true})
+			t.bk(5.4, 1, 12.6, 3.4, Palet.GEEL, {"toon": 1})
+			t.vh([[13.4, 10.4], [17, 12], [16.6, 15.6], [13, 16.4]], [Palet.GEEL[1]], {"op": true, "glad": true})
 		"schat":
 			t.bk(2, 7, 16, 16, Palet.HOUT, {"toon": 3})
 			t.vh([[2, 8.6], [2.6, 4], [5, 2], [13, 2], [15.4, 4], [16, 8.6]], Palet.HOUT, {"toon": 2})
@@ -200,13 +200,13 @@ static func poot(k: int) -> Image:
 	var t := Penseel.new(45, 48)
 	var vacht := [Color("#A29EB2"), Color("#87839A"), Color("#6F6B84"), Color("#5A566E"), Color("#474459")]
 	var roze := [Color("#FFE0E2"), Color("#FBC4CC"), Color("#F2A6B5"), Color("#DC879D"), Color("#BC6A84")]
-	var rood := [Color("#F2A090"), Color("#E67A6C"), Color("#CE5F5A"), Color("#A94B50"), Color("#83404A")]
+	var blauw := [Color("#8DBCE4"), Color("#5F8AC4"), Color("#4F75AC"), Color("#44658F"), Color("#364E72")]
 	var laag: float = [5.0, 1.0, 0.0, 1.0][k]
-	# het puntje van de muts: rood met wit, en een bolletje dat meewipt
+	# het puntje van de muts: blauw met geel, en een geel bolletje dat meewipt
 	var bol: Vector2 = Vector2(7.6, 24.0 + laag) if k in [0, 1, 3] else Vector2(6.6, 22.6)
-	t.vh([[9, 46], [9.4, 36.0 + laag], [8.0, 28.0 + laag], [12.6, 25.0 + laag], [19.6, 32.0 + laag], [21.6, 46]], rood, {"toon": 1})
-	t.verf(Rect2i(0, 0, 26, 48), func(x: int, y: int, c: Color) -> Color: return c if posmod(y + x / 3, 8) < 4 else c.lerp(Color("#FFFDF6"), 0.82))
-	t.ov(bol.x, bol.y, 4.4, 4.2, WIT, {"toon": 1, "bol": true})
+	t.vh([[9, 46], [9.4, 36.0 + laag], [8.0, 28.0 + laag], [12.6, 25.0 + laag], [19.6, 32.0 + laag], [21.6, 46]], blauw, {"toon": 1})
+	t.verf(Rect2i(0, 0, 26, 48), func(x: int, y: int, c: Color) -> Color: return c if posmod(y + x / 3, 8) < 4 else c.lerp(Color("#F6CB63"), 0.9))
+	t.ov(bol.x, bol.y, 4.4, 4.2, Palet.GEEL, {"toon": 3, "bol": true})
 	if k > 0:
 		var p: Vector2 = [Vector2.ZERO, Vector2(29.0, 23.0), Vector2(25.0, 14.6), Vector2(33.0, 14.6)][k]
 		var knik: float = [0.0, 0.0, -9.0, 9.0][k]

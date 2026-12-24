@@ -529,11 +529,11 @@ static func _mol(img: Image, x: int, y: int, k: int) -> void:
 	# onder de slaapmuts zit zijn helm; de punt van de muts valt opzij
 	Helm.px(img, x + 0.5, y - 24, 11.0, 0.45)
 	y -= 4
-	_veel(img, [Vector2(x - 10, y - 25), Vector2(x - 5, y - 35), Vector2(x + 6, y - 36), Vector2(x + 14, y - 27), Vector2(x + 10, y - 25)], Palet.ROOD[2])
-	for q in [[-7, -30, 15], [-4, -33, 11]]: _vlakje(img, x + q[0], y + q[1], q[2], 2, Palet.WITHOUT[0])
+	_veel(img, [Vector2(x - 10, y - 25), Vector2(x - 5, y - 35), Vector2(x + 6, y - 36), Vector2(x + 14, y - 27), Vector2(x + 10, y - 25)], Palet.GEEL[2])
+	for q in [[-7, -30, 15], [-4, -33, 11]]: _vlakje(img, x + q[0], y + q[1], q[2], 2, Palet.BLAUW[3])
 	_vlakje(img, x - 11, y - 27, 23, 4, LIJN)
-	_vlakje(img, x - 10, y - 26, 21, 2, Palet.WITHOUT[0])
-	_bol(img, x + 14, y - 23, 3, 3, [WIT, WIT, Palet.WITHOUT[2]])
+	_vlakje(img, x - 10, y - 26, 21, 2, Palet.BLAUW[3])
+	_bol(img, x + 14, y - 23, 3, 3, [Palet.GEEL[1], Palet.GEEL[2], Palet.GEEL[3]])
 	y += 4
 	if k == 3:                                          # kaars op een schoteltje
 		_bol(img, x - 11, y - 9, 3, 2.6, vm)

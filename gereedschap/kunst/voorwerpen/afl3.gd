@@ -50,20 +50,21 @@ static func borden(_p := {}) -> Array:
 	for q in [[1, 13, 1], [2, 14, 2], [3, 13, 2], [-1, 13, 1], [-2, 14, 2], [-1, 13, 3]]: Vorm.bx(v, q[0], q[1], q[2], 1, 1, 1, T)
 	return v
 
-const BREI := [Color("#EF937F"), Color("#DE6F62"), Color("#BE5555")]
+## Alles wat Dot breide: paars met lila (LILA[4], een donkerder schaduw), nooit rood met wit.
+const BREI := [Color("#9F8AC8"), Color("#806EAB"), Color("#66588C")]
 
 ## De veel te grote muts van de schoorsteen; ligt plat en is een beetje ingezakt. `open` = er steekt iets uit.
 static func _muts(v: Array, h: int) -> void:
 	Vorm.ell(v, 0, 2, 0, 8.6, h - 2, 8.6, BREI[1], {"e": 2.3, "ymin": 3})
-	for q in v: if (q["y"] / 2) % 2 == 0: q["k"] = Palet.WITHOUT[0]
-	Vorm.cil(v, 0, 0, 0, 9.8, 4, Palet.WITHOUT[1])
+	for q in v: if (q["y"] / 2) % 2 == 0: q["k"] = Palet.LILA[1]
+	Vorm.cil(v, 0, 0, 0, 9.8, 4, Palet.LILA[2])
 	for q in v:
 		if (q["x"] + q["z"] * 2) % 3 == 0: q["k"] = (q["k"] as Color).lerp(BREI[2], 0.10)
 
 static func schoormuts(_p := {}) -> Array:
 	var v: Array = []
 	_muts(v, 14)
-	Vorm.ell(v, 0, 15.6, 0, 3.8, 3.6, 3.8, Palet.WITHOUT[0], {"e": 2.0})
+	Vorm.ell(v, 0, 15.6, 0, 3.8, 3.6, 3.8, Palet.LILA[2], {"e": 2.0})
 	return v
 
 ## Een heet brood dat uit de grote muts steekt.
@@ -71,15 +72,15 @@ static func brood_warm(_p := {}) -> Array:
 	var v: Array = []
 	for y in 9:                                        # de muts staat met zijn opening naar boven, als een kom
 		var r := 5.4 + y * 0.42
-		Vorm.cil(v, 0, y, 0, r, 1, Palet.WITHOUT[0] if (y / 2) % 2 else BREI[1])
-	Vorm.cil(v, 0, 9, 0, 9.6, 3, Palet.WITHOUT[1])
+		Vorm.cil(v, 0, y, 0, r, 1, Palet.LILA[1] if (y / 2) % 2 else BREI[1])
+	Vorm.cil(v, 0, 9, 0, 9.6, 3, Palet.LILA[2])
 	for q in v: if (q["x"] + q["z"] * 2) % 3 == 0: q["k"] = (q["k"] as Color).lerp(BREI[2], 0.10)
 	Vorm.ell(v, 0, 13.0, 0, 7.6, 5.4, 6.2, Palet.HOUT[3], {"e": 2.3, "ymin": 11})
 	for q in v:
 		if q["y"] >= 14 and posmod(int(q["x"]), 5) < 2 and absi(q["x"]) < 7: q["k"] = Palet.HOUT[0]
 	return v
 
-## De kleine slee van de sneeuwtop: mintgroen hout, een rood-wit gebreid kussen, ijzers van zilver.
+## De kleine slee van de sneeuwtop: mintgroen hout, een paars met lila gebreid kussen, ijzers van zilver.
 ## `lang`: zoveel voxels langer, voor drie op een rij.
 static func slee_klein(p := {}) -> Array:
 	var v: Array = load("res://voorwerpen/rijden.gd").slee({"rij": Palet.MINT})
@@ -91,5 +92,5 @@ static func slee_klein(p := {}) -> Array:
 			uit.append({"x": q["x"] - n / 2 if q["x"] < 0 else q["x"] + n - n / 2, "y": q["y"], "z": q["z"], "k": q["k"]})
 		v = uit
 	for x in range(-9 - n / 2, 6 + n - n / 2):
-		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 2, 1, BREI[1] if posmod(x, 5) < 3 else Palet.WITHOUT[0])
+		for z in range(-5, 6): Vorm.bx(v, x, 6, z, 1, 2, 1, BREI[1] if posmod(x, 5) < 3 else Palet.LILA[1])
 	return v

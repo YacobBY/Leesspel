@@ -256,7 +256,7 @@ static func _muts5(v: Array, o: Dictionary) -> void:
 				var kol := floori((a + PI) / TAU * 34.0)
 				var rib := kol % 2
 				var c: Color = Moeras.MUTS[1 if rib else 0]
-				if h < 4 or boog < 10.2 or van > 0 and h < van + 1: c = WIT[2 if rib else 0]
+				if h < 4 or boog < 10.2 or van > 0 and h < van + 1: c = Palet.GEEL[4 if rib else 3]
 				elif h == 4: c = Moeras.MUTS[2]
 				elif roundi(h * m0) in [13, 14, 24, 33]: c = WIT[0]
 				elif roundi(h * m0) in range(25, 33): c = Palet.ROZE[2].lerp(Palet.ROZE[3], 0.35 if rib else 0.0)
@@ -265,7 +265,7 @@ static func _muts5(v: Array, o: Dictionary) -> void:
 		top = Vector3(m.x, h + op, m.y)
 	if o.has("kaal"): return
 	var n := v.size()
-	Vorm.loof(v, top.x + s.x * 1.5, top.y + 2.5, top.z + s.y * 1.5, 4.4, 4.2, 4.4, [WIT[0], WIT[0], WIT[1], WIT[2]], {"zaad": 3, "ruw": 0.7})
+	Vorm.loof(v, top.x + s.x * 1.5, top.y + 2.5, top.z + s.y * 1.5, 4.4, 4.2, 4.4, [Palet.ROZE[1], Palet.ROZE[1], Palet.ROZE[2], Palet.ROZE[3]], {"zaad": 3, "ruw": 0.7})
 	for i in range(n, v.size()): v[i]["muts"] = 1
 
 ## Een plek op de pot (hoek en hoogte) in pixels vanaf het voetpunt; uit = zoveel voxels ervoor.
@@ -327,7 +327,7 @@ static func _zet(img: Image, x: int, y: int, k: Color) -> void: M._zet(img, x, y
 static func pompon(_p := {}) -> Array:
 	var v: Array = []
 	var w := _hel(0, HOOG + 7, 0, HEL)
-	Vorm.loof(v, w.x, w.y + 2, w.z, 4.6, 4.2, 4.6, [WIT[0], WIT[0], WIT[1], WIT[2]], {"zaad": 3, "ruw": 0.7})
+	Vorm.loof(v, w.x, w.y + 2, w.z, 4.6, 4.2, 4.6, [Palet.ROZE[1], Palet.ROZE[1], Palet.ROZE[2], Palet.ROZE[3]], {"zaad": 3, "ruw": 0.7})
 	return v
 
 ## De draad die uit de muts loopt terwijl Flap rent.

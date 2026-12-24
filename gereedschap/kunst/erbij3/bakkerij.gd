@@ -29,7 +29,7 @@ const STANDEN := [
 	{"naam": "in de kast blijft het sneeuwen", "jaar": "winter", "met": ["sneeuwplek", "sneeuwwolk"], "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["kangoeroe@bakker", "gast"]]},
 	{"naam": "ook 's avonds", "jaar": "winter", "avond": true, "met": ["sneeuwplek", "sneeuwwolk"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["kangoeroe@bakker", "gast"]]}]
 
-## Het broodrek als winterhuisje: deurtjes open, op elke plank sneeuw, en op de onderste een klein bed met een rode muts aan de haak.
+## Het broodrek als winterhuisje: deurtjes open, op elke plank sneeuw, en op de onderste een klein bed met een deken van geel en blauw.
 static func sneeuwkast(_p := {}) -> Array:
 	var v: Array = []
 	Vorm.bx(v, 0, 0, -10, 1, 40, 20, HOUT[4])
@@ -48,8 +48,8 @@ static func sneeuwkast(_p := {}) -> Array:
 	Vorm.bx(v, 3, 4, -8, 9, 7, 1, HOUT[4])
 	Vorm.bx(v, 3, 7, -7, 9, 1, 13, WIT[0])
 	Vorm.ell(v, 8, 8.4, -4.8, 3.0, 1.4, 2.0, Palet.BLAUW[0])
-	for z in range(-2, 6): Vorm.bx(v, 3, 8, z, 9, 1, 1, Palet.ROOD[2] if posmod(z, 3) else WIT[0])
-	for z in range(-2, 6): Vorm.bx(v, 12, 5, z, 1, 4, 1, Palet.ROOD[3] if posmod(z, 3) else WIT[2])
+	for z in range(-2, 6): Vorm.bx(v, 3, 8, z, 9, 1, 1, Palet.GEEL[3] if posmod(z, 3) else Palet.BLAUW[2])
+	for z in range(-2, 6): Vorm.bx(v, 12, 5, z, 1, 4, 1, Palet.GEEL[4] if posmod(z, 3) else Palet.BLAUW[3])
 	for q in [[-11, 1], [10, -1]]:                                                            # twee deurtjes, wijd open
 		Vorm.bx(v, 12, 1, q[0], 8, 38, 1, Palet.BLAUW[2])
 		Vorm.verf(v, 12, 19, 1, 1, q[0], q[0], Palet.BLAUW[3])

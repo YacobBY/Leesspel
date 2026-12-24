@@ -1,20 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends "res://kern/dieren/schaap.gd"
 ## DOT, de zus van Wolle, boven op de berg: zelfde lijf, maar lichtgrijze wol, een donkergrijze kop en poten, en alles netjes. Ze staat breed. Op haar
-## kop een rode gebreide muts met een omslag en een witte pluim, en daarin twee naalden, recht naast elkaar. Geen draad en geen bol: die liggen in de mand.
-## Alleen bij doe("brei") heeft ze ze voor: ze breit rood met wit, voor de schoorsteen. Zelfde houdingen als Wolle (ook brei1 en brei2).
+## kop een paarse gebreide muts met een omslag en een lila pluim, en daarin twee naalden, recht naast elkaar. Geen draad en geen bol: die liggen in de mand.
+## Alleen bij doe("brei") heeft ze ze voor: ze breit paars met lila, voor de schoorsteen; de draad blijft rood. Zelfde houdingen als Wolle (ook brei1 en brei2).
 
 const GRIJS := [Color("#EFEEF2"), Color("#DCDBE3"), Color("#C1BFCE"), Color("#A3A0B6")]
 const KOP := [Color("#8E8C99"), Color("#777582"), Color("#63616F"), Color("#524F5E")]
 const POOT := [Color("#716F7E"), Color("#615F6D"), Color("#524F5E"), Color("#444150")]
 const HOEFJE := [Color("#565363"), Color("#484554"), Color("#3E3B49"), Color("#363340")]
 const OORTJE := [Color("#777582"), Color("#676573"), Color("#575463"), Color("#494655")]
-const MUTS := [Color("#F08C7C"), Color("#DF6B62"), Color("#C25156"), Color("#9E434F")]
-const MUTS2 := [Color("#E27468"), Color("#CB5A58"), Color("#AC474F"), Color("#8E3C49")]
-const OMSLAG := [Color("#F8AFA0"), Color("#EC8478"), Color("#CF605F"), Color("#A94A54")]
-const PLUIM := [Color("#FFFFFF"), Color("#F8F3EE"), Color("#E4D9E2"), Color("#CBBDD0")]
+const MUTS := [Color("#9F8AC8"), Color("#846FB0"), Color("#6B5B93"), Color("#544873")]
+const MUTS2 := [Color("#9581BE"), Color("#7867A1"), Color("#62538A"), Color("#4D4269")]
+const OMSLAG := [Color("#DACBF0"), Color("#BEAADF"), Color("#9F8AC8"), Color("#7A68A4")]
+const PLUIM := [Color("#DACBF0"), Color("#C4B1E3"), Color("#A995D0"), Color("#8874B4")]
+const DRAAD := Color("#C25156")
 const KNOP := Color("#7FA3D8")
-const EIGEN_DAS := [Color("#DF6B62"), Color("#FFF6EA"), Color("#DF6B62"), Color("#FFF6EA"), Color("#DF6B62"), Color("#FFF6EA")]
+const EIGEN_DAS := [Color("#846FB0"), Color("#C4B1E3"), Color("#846FB0"), Color("#C4B1E3"), Color("#846FB0"), Color("#C4B1E3")]
 
 func gegevens() -> Dictionary:
 	var g := super()
@@ -87,7 +88,7 @@ func plaat(naam: String, rot: int) -> Art.Plaat:
 	if brei: bak.voxels(_das(brei))
 	bak.bollen(lijst)
 	bak.lijn_om()
-	if brei: bak.draad_diep([bal["c"] + Vector3(0, 1.6, 0), Vector3(5, 3.4, 13.4), Vector3(13, 5.2, 11.6), m["merken"]["handen"]], MUTS[2])
+	if brei: bak.draad_diep([bal["c"] + Vector3(0, 1.6, 0), Vector3(5, 3.4, 13.4), Vector3(13, 5.2, 11.6), m["merken"]["handen"]], DRAAD)
 	if rot in [0, 3]: _gezicht(bak, m["merken"])
 	if not brei: _naalden(bak, bak.punt(m["merken"]["pen"]), 1 if rot in [0, 2] else -1)
 	elif rot in [0, 3]:

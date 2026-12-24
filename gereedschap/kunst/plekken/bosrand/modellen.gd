@@ -535,7 +535,7 @@ static func raam(p := {}) -> Art.Plaat:
 
 # ------------------------------------------------------------------ in het gras
 
-const KEVER := ["....bbb.....", "...bbBbbb...", "..bbbbBbbb..", "..qqqqqqqww.", ".qqwwqqwwqww", ".qqwxqqwxq..", ".qqqqqqqqq..", ".rrrrqrrrr..", "rrqrrqrrqrr.", "rrrrrqrrrrr.", "rqrrrqrrrqr.", ".rrrqqrrrr..", "..rrrqrrr...", "...q...q...."]
+const KEVER := ["....bbb.....", "...bbBbbb...", "..bbbbBbbb..", "..qqqqqqqyy.", ".qqwwqqwwqyy", ".qqwxqqwxq..", ".qqqqqqqqq..", ".rrrrqrrrr..", "rrqrrqrrqrr.", "rrrrrqrrrrr.", "rqrrrqrrrqr.", ".rrrqqrrrr..", "..rrrqrrr...", "...q...q...."]
 
 ## Een paddenstoel met een deurtje. 0 uit, 1 aan, 2 iemand kijkt uit het raam, 3 een kever met een slaapmuts staat voor de deur.
 static func paddohuis(p := {}) -> Art.Plaat:

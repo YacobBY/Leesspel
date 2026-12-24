@@ -43,7 +43,7 @@ figuur olifant: Ebbe | dier olifant; plaat olifant; portret olifant; stem olifan
   aard: Grote olifant met een hoge hoed, de baas van de kermis. Verlegen en lief, zegt alles alsof hij om vergeving vraagt. Er gaat al weken niets mis, en dat vertrouwt hij niet.
 
 figuur pinguin: Vries | dier pinguin; plaat pinguin; portret pinguin; stem pinguin; toon 1.15
-  aard: Kleine deftige heer met een rode muts en een das. Plechtig, heeft het altijd te warm. Nooit grappig bedoeld.
+  aard: Kleine deftige heer met een gele muts en een das. Plechtig, heeft het altijd te warm. Nooit grappig bedoeld.
 
 figuur roest: Schipper Roest | dier vos; acc pet,streepsjaal; plaat vos@schipper; portret vos@schipper; stem roest; toon 0.9
   aard: Schipper. Vertelt sterke verhalen. Vandaag vertelt hij met zijn poten, en voor het eerst klopt alles.

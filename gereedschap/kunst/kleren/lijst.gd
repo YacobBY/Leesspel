@@ -13,8 +13,8 @@ const GOUD_D := "#D39F3C"
 const STUKKEN := {
 	# ------------------------------------------------------------------ hoofd
 	"strohoed": {"naam": "strohoed", "soort": "hoofd", "kleuren": {"blauw": ["#EFD08A", "#6E9BDC"], "rood": ["#EFD08A", "#DB6A62"], "groen": ["#EFD08A", "#74AE76"]}},
-	"wolmuts": {"naam": "muts met een bol", "soort": "hoofd", "kleuren": {"rood": ["#DB6A62", CREME, WIT], "blauw": ["#6E9BDC", CREME, WIT], "geel": ["#EDBB4E", CREME, WIT], "paars": ["#A98CCB", CREME, WIT], "roze": ["#EE93AF", CREME, WIT]}},
-	"slaapmuts": {"naam": "slaapmuts", "soort": "hoofd", "kleuren": {"blauw": ["#8DBCE4", "#5F86C4", WIT], "roze": ["#F3B0C0", "#D9788F", WIT]}},
+	"wolmuts": {"naam": "muts met een bol", "soort": "hoofd", "kleuren": {"rood": ["#C0643F", "#EDB952", "#FBD673"], "blauw": ["#6E9BDC", "#44689F", "#FBD673"], "geel": ["#F4C95C", "#C98A3E", "#DD8B50"], "paars": ["#9F82C6", "#F2C860", "#FBDB80"], "roze": ["#EE93AF", "#B85A7C", "#CC6E90"]}},
+	"slaapmuts": {"naam": "slaapmuts", "soort": "hoofd", "kleuren": {"blauw": ["#8DBCE4", "#5F86C4", "#FFE698", "#F2BE4C"], "roze": ["#F3B0C0", "#D9788F", "#FFE698", "#F2BE4C"]}},
 	"piraat": {"naam": "hoed van een piraat", "soort": "hoofd", "kleuren": {"zwart": ["#5A5470", "#F4CB58", WIT], "rood": ["#B9524F", "#F4CB58", WIT]}},
 	"toverhoed": {"naam": "hoed van een tovenaar", "soort": "hoofd", "kleuren": {"paars": ["#8A78C4", "#5F5398", "#F6D66C"], "blauw": ["#5C7FC4", "#3F5A98", "#F6D66C"], "groen": ["#5FA084", "#437862", "#F6D66C"]}},
 	"feesthoed": {"naam": "feesthoed", "soort": "hoofd", "wenk": "Voor wie zes lintjes vindt.", "kleuren": {"roze": ["#F29CB4", "#FFE9A8", "#7CC4DC"], "blauw": ["#7DB4E4", "#FFF3D8", "#F08A7C"], "groen": ["#8CC88C", "#FFF0C4", "#EE8FB0"]}},
@@ -30,7 +30,7 @@ const STUKKEN := {
 	"paddenstoel": {"naam": "hoed van een paddenstoel", "soort": "hoofd", "kleuren": {"rood": ["#E0665C", WIT, "#F0DFC0"], "bruin": ["#B98560", "#F7E7CC", "#E8D3AE"]}},
 	"eierschaal": {"naam": "halve schaal van een ei", "soort": "hoofd", "grap": true, "kleuren": {"wit": ["#FBF1DE", "#C49A6C"], "blauw": ["#BFE0EA", "#6C9CB4"]}},
 	"vergiet": {"naam": "vergiet", "soort": "hoofd", "grap": true, "kleuren": {"groen": ["#9CD2BC", "#3F7A6C", "#6FB09A"], "grijs": ["#BBC3D4", "#646B84", "#98A0B8"], "rood": ["#E0786C", "#7C3C3E", "#BC5450"]}},
-	"theemuts": {"naam": "theemuts", "soort": "hoofd", "grap": true, "kleuren": {"roze": ["#F6C0CC", "#DD7F96", WIT], "groen": ["#BBDDB0", "#6FA777", WIT]}},
+	"theemuts": {"naam": "theemuts", "soort": "hoofd", "grap": true, "kleuren": {"roze": ["#F6C0CC", "#DD7F96", "#FFE698"], "groen": ["#BBDDB0", "#6FA777", "#FFE698"]}},
 	"bloempot": {"naam": "bloempot", "soort": "hoofd", "grap": true, "kleuren": {"geel": ["#B65C42", "#F0DDBC", "#5E4238", "#74AE66", "#F8D45E", "#B8763C"], "roze": ["#5F9CB4", "#F0DDBC", "#5E4238", "#74AE66", "#F49AB4", "#F6E08C"]}},
 	"wasknijper": {"naam": "knijper op je oor", "soort": "hoofd", "grap": true, "kleuren": {"blauw": ["#6C9EE4", "#4A74B4"], "rood": ["#E2685E", "#B04844"], "hout": ["#E2B878", "#B4834C"]}},
 	"oren_mol": {"naam": "oren aan een band", "soort": "hoofd", "grap": true, "kleuren": {"grijs": ["#A9A4BA", "#F3B4C2", "#8A6CB4"]}},

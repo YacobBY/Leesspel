@@ -630,12 +630,12 @@ static func sneeuwtop(t: Penseel) -> void:
 	t.ov(23, 42, 20, 2.6, Palet.SNEEUW, {"toon": 1})
 	_den(t, 37, 42, 15)
 
-## De hut van Dot, van dichtbij: een punt met een dik pak sneeuw, de rode deur, een muts op de schoorsteen, en drie vlokjes die eruit komen.
+## De hut van Dot, van dichtbij: een punt met een dik pak sneeuw, de rode deur, een paarse muts op de schoorsteen, en drie vlokjes die eruit komen.
 static func vlokken(t: Penseel) -> void:
 	t.ov(23, 42, 20, 2.8, Palet.SNEEUW, {"toon": 2})
 	t.bk(9, 14, 15, 28, Palet.STEEN, {"toon": 2})
-	t.ov(12, 13, 5.0, 4.4, Palet.ROOD, {"toon": 2, "bol": true})
-	t.ov(12, 8.6, 2.0, 1.8, WIT, {"toon": 0})
+	t.ov(12, 13, 5.0, 4.4, Palet.LILA, {"toon": 4, "bol": true})
+	t.ov(12, 8.6, 2.0, 1.8, Palet.LILA, {"toon": 2})
 	t.vh([[24, 15], [35, 41], [13, 41]], HOUT, {"toon": 2})
 	for x in [18.0, 30.0]: t.st([[x, 40], [x, 32]], 0.9, [HOUT[3]], {"op": true})
 	t.vh([[24, 9], [40, 41], [34, 42], [24, 20], [14, 42], [8, 41]], Palet.SNEEUW, {"toon": 0})
@@ -827,10 +827,12 @@ static func molen_deken(t: Penseel) -> void:
 		for k: float in [6.0, 9.4, 12.8]: t.st([[23 + s * k, 30.4 + k * 0.42 - 0.6], [23 + s * (k - 1.8), 35.0 + k * 0.42 - 0.8]], 0.9, [HOUT[2]], {"lijn": false, "op": true})
 		t.st([[23, 27.8], [23 + s * 18, 35]], 2.0, HOUT, {"toon": 4})
 	t.ov(23, 28.4, 2.6, 2.6, Palet.GEEL, {"toon": 3})
-	t.vh([[12, 18], [15.4, 9], [22, 3.6], [31, 3.4], [39, 10], [36, 12], [31, 10], [33, 18]], Palet.ROOD, {"toon": 2})
-	for q in [[[17, 8.6], [31.6, 13]], [[23, 4.4], [34, 8.6]]]: t.st(q, 2.0, [WIT[0]], {"lijn": false, "op": true})
-	t.bk(10.6, 15.8, 34.6, 20, WIT, {"toon": 0, "rond": 1.8})
-	t.ov(38.6, 13, 3.8, 3.6, WIT, {"toon": 0, "bol": true})
+	t.vh([[12, 18], [15.4, 9], [22, 3.6], [31, 3.4], [39, 10], [36, 12], [31, 10], [33, 18]], [Palet.LUCHT.nacht[5], Palet.LUCHT.nacht[4], Palet.LUCHT.nacht[3], Palet.LUCHT.nacht[2]], {"toon": 1})
+	for q in [[19, 12], [24, 7], [28, 13], [33, 7]]: t.stip([[q[0], q[1] - 1], [q[0] - 1, q[1]], [q[0], q[1]], [q[0] + 1, q[1]], [q[0], q[1] + 1]], Palet.GEEL[1])
+	t.bk(10.6, 15.8, 34.6, 20, Palet.GEEL, {"toon": 2, "rond": 1.8})
+	var ster: Array = []
+	for i in 10: ster.append([38.6 + sin(i * PI / 5) * (6.0 if i % 2 == 0 else 3.0), 13.4 - cos(i * PI / 5) * (6.0 if i % 2 == 0 else 3.0)])
+	t.vh(ster, Palet.GEEL, {"toon": 2})
 
 ## Het oude kasteel met een rood doek ervoor, opzij gebonden, en een rijtje lichtjes.
 static func ruine_toneel(t: Penseel) -> void:
@@ -1002,8 +1004,8 @@ static func moeras_pot(t: Penseel) -> void:
 	t.vh([[9.6, 25.6], [11.4, 14], [17.4, 6.4], [24, 4.4], [31, 6.8], [36.6, 14], [38.4, 25.6]], Palet.GEEL, {"toon": 2})
 	t.vh([[10.2, 19.6], [37.8, 19.6], [37, 14.4], [11.2, 14.4]], [Palet.ROZE[2]], {"op": true})
 	for y in [14.0, 20.0]: t.st([[9, y], [39, y]], 1.4, [WIT[0]], {"op": true, "lijn": false})
-	t.bk(8.8, 24, 39.2, 27.6, WIT, {"toon": 0, "rond": 1.4})
-	t.ov(24, 4.6, 4.6, 4.0, WIT, {"toon": 0, "bol": true})
+	t.bk(8.8, 24, 39.2, 27.6, Palet.GEEL, {"toon": 3, "rond": 1.4})
+	t.ov(24, 4.6, 4.6, 4.0, Palet.ROZE, {"toon": 1, "bol": true})
 	t.bk(18.6, 27.6, 25, 35, Palet.MINT, {"toon": 4, "rond": 2.4})
 	t.ov(22, 31, 1.4, 1.4, [Palet.GEEL[2]], {"lijn": false})
 	t.ov(34.6, 39.6, 7.4, 2.4, Palet.LOOF, {"toon": 2})

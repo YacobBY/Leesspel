@@ -125,10 +125,10 @@ static func dier_lijf(p := {}) -> Array:
 	if s != "bal":                                                                                  # een sjaaltje, zodat kop en lijf bij elkaar horen
 		for x in range(-8, 9): for z in range(-8, 9):
 			var d := Vector2(x, z).length()
-			if d < 7.6 and d > 4.0: Vorm.bx(v, x, HALS - 2, z, 1, 2 if d < 7.0 else 1, 1, Palet.ROOD[2] if posmod(int(Vector2(x, z).angle() * 5.0 + 40.0), 4) < 3 else WIT[0])
-		Vorm.bx(v, 7, HALS - 9, 4, 2, 8, 3, Palet.ROOD[2])
-		Vorm.verf(v, 7, 8, HALS - 9, HALS - 8, 4, 6, WIT[0])
-		Vorm.verf(v, 7, 8, HALS - 5, HALS - 5, 4, 6, WIT[0])
+			if d < 7.6 and d > 4.0: Vorm.bx(v, x, HALS - 2, z, 1, 2 if d < 7.0 else 1, 1, Palet.LILA[3] if posmod(int(Vector2(x, z).angle() * 5.0 + 40.0), 4) < 3 else Palet.LILA[1])
+		Vorm.bx(v, 7, HALS - 9, 4, 2, 8, 3, Palet.LILA[3])
+		Vorm.verf(v, 7, 8, HALS - 9, HALS - 8, 4, 6, Palet.LILA[1])
+		Vorm.verf(v, 7, 8, HALS - 5, HALS - 5, 4, 6, Palet.LILA[1])
 	return v
 
 ## De kop kijkt naar +x, een tikje omhoog. oren, slurf of snavel; knipoog.
@@ -167,9 +167,9 @@ static func dier_hoed(p := {}) -> Array:
 	var v: Array = []
 	match p.get("soort", "muts"):
 		"muts":
-			Vorm.cil(v, 0, KRUIN - 2, 0, 5.8, 3, WIT[0])
-			for y in 7: Vorm.cil(v, 0, KRUIN + y, 0, 5.2 - y * y * 0.075, 1, [Palet.MINT[3], Palet.MINT[2]][y / 2 % 2])
-			for q in v: if q["y"] < KRUIN and posmod(q["x"] - q["z"], 3) == 0: q["k"] = WIT[2]
+			Vorm.cil(v, 0, KRUIN - 2, 0, 5.8, 3, Palet.GEEL[3])
+			for y in 7: Vorm.cil(v, 0, KRUIN + y, 0, 5.2 - y * y * 0.075, 1, [Palet.LILA[4], Palet.LILA[3]][y / 2 % 2])
+			for q in v: if q["y"] < KRUIN and posmod(q["x"] - q["z"], 3) == 0: q["k"] = Palet.GEEL[4]
 			Vorm.ell(v, 0, KRUIN + 8.4, 0, 2.4, 2.2, 2.4, Palet.GEEL[1])
 		"hoog":
 			Vorm.cil(v, 0, KRUIN - 2, 0, 7.4, 1, Palet.GROT[3])
