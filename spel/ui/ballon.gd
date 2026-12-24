@@ -37,6 +37,7 @@ static func maak(tekst: String, punt_ := 0.2, boven_ := true, los := false) -> B
 		return b
 	b._tekst = Label.new()
 	b._tekst.theme_type_variation = "Dier"
+	b._tekst.add_theme_font_size_override("font_size", Stijl.maat_dier())
 	b._tekst.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b._tekst.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(b._tekst)
@@ -44,7 +45,7 @@ static func maak(tekst: String, punt_ := 0.2, boven_ := true, los := false) -> B
 	return b
 
 func zeg(tekst: String) -> void:
-	if woorden != null: woorden.zet(tekst, Stijl.MAAT_DIER)
+	if woorden != null: woorden.zet(tekst, Stijl.maat_dier())
 	else: _tekst.text = tekst
 
 func tekst() -> String:

@@ -98,13 +98,21 @@ func test_dier_kiezen() -> void:
 	gelijk(kreeg, [{"speler": "konijn"}], "een keer gemeld")
 	ruim_op()
 
+## Een punt van dit vlak waar niets voor staat, het liefst het midden: de eenden zwemmen heen en weer, soms half achter een dier.
+func _bloot(v: Dictionary, id: String) -> Vector2:
+	var voor: Array = v.keys().slice(v.keys().find(id) + 1)
+	for f: Vector2 in [Vector2(0.5, 0.5), Vector2(0.15, 0.5), Vector2(0.85, 0.5), Vector2(0.5, 0.15), Vector2(0.5, 0.85), Vector2(0.15, 0.15), Vector2(0.85, 0.15)]:
+		var p: Vector2 = v[id].position + v[id].size * f
+		if voor.all(func(k: String) -> bool: return not v[k].has_point(p)): return p
+	return v[id].get_center()
+
 func test_op_het_dal_tikken() -> void:
 	var h := await hoofd()
 	await beelden(4)
 	var v := h.scherm.vlakken()
 	for id: String in ["molen", "schaap1", "schaap3", "toren", "held", "komma", "vlieger", "boot1", "eend2"]:
 		waar(v.has(id), id + " is er")
-		if v.has(id) and id not in ["boot1"]: gelijk(h.scherm.get("_dal").tik(v[id].get_center()), id, "tik op " + id)
+		if v.has(id) and id not in ["boot1"]: gelijk(h.scherm.get("_dal").tik(_bloot(h.scherm.vlakken(), id)), id, "tik op " + id)
 	gelijk(h.scherm.get("_dal").tik(Vector2(4, h.size.y - 4.0)), "", "gras")
 	ruim_op()
 
@@ -171,6 +179,12 @@ func test_tempo_pas_als_er_genoeg_is() -> void:
 	gelijk(Ouder.overzicht({"dagen": {"2026-12-07": {"woorden": 200, "s": 200}, "2026-12-13": {"woorden": 200, "s": 200}, "2026-12-14": {"woorden": 400, "s": 300}}})["tempo"], [60, 80], "maandag tot en met zondag is een week")
 
 ## CC BY vraagt om de namen zelf: het blad voor grote mensen loopt gelijk met de lijst van het gereedschap.
+func test_ouder_zegt_voor_welk_moment_een_verhaal_is() -> void:
+	var v := func(rij: Array) -> Array: return rij.map(func(i: int) -> Dictionary: return {"id": "aflevering%d" % i, "nummer": i})
+	gelijk(Ouder.voor_wie(v.call([1, 2, 3])), "", "nog niets van groep 5: dan staat er niets extra's")
+	waar("verhaal 4 is voor begin groep 5." in Ouder.voor_wie(v.call([1, 2, 3, 4])), Ouder.voor_wie(v.call([1, 2, 3, 4])))
+	waar("verhaal 4 is voor begin groep 5, 5 voor midden groep 5, 6 voor eind groep 5." in Ouder.voor_wie(v.call([6, 1, 4, 5])), Ouder.voor_wie(v.call([6, 1, 4, 5])))
+
 func test_ouder_noemt_wie_de_dieren_opnam() -> void:
 	var f := ProjectSettings.globalize_path("res://").path_join("../gereedschap/geluid/opname/HERKOMST.md")
 	if not FileAccess.file_exists(f): return

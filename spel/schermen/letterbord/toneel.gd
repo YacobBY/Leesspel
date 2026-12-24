@@ -7,8 +7,8 @@ extends Node2D
 signal waait(kracht: float)            ## het bord zwaait mee
 
 const Pop := preload("res://schermen/letterbord/pop.gd")
-## Tot welke rij van de plek je kijkt (of van dit bord: een boot hoort in het water).
-const ONDER := {"post": 344, "kermis": 336, "zolder": 344, "haven": 258, "vuurtoren": 306, "moestuin": 344, "holleboom": 336, "bakkerij": 344, "markt": 344, "markt_tafel": 344, "molen": 344, "boot": 352}
+## Tot welke rij van de plek je kijkt (of van dit bord).
+const ONDER := {"post": 344, "kermis": 336, "zolder": 344, "haven": 258, "vuurtoren": 306, "moestuin": 344, "holleboom": 336, "bakkerij": 344, "markt": 344, "markt_tafel": 344, "markt_zaal": 356, "molen": 344}
 const PLAAT := {"flap": "hond@postbode", "olifant": "olifant", "schaap": "schaap", "roest": "vos@schipper", "dommel": "poes@dommel", "knol": "konijn@knol", "beer": "beer", "bol": "kangoeroe@bakker", "komma": "muis@komma",
 	"leeuw": "leeuw", "dons": "gans@dons"}
 ## Hoeveel beeldjes een ding heeft, en hoe snel ze gaan (0 = het eerste blijft staan).
@@ -64,7 +64,9 @@ func leg(hoog: float) -> void:
 func begin(id: String, b: Dictionary) -> void:
 	bord = id
 	_bord = b
-	_achter.texture = Platen.beeld(b["plek"], "achter")
+	var nacht: bool = b.get("verhaal", false) and Verhaal.nu != null and Verhaal.nu.afl != null and Verhaal.nu.afl.tijd(b["plek"])["licht"] == "nacht"      # het bord aan de boot van Roest lees je midden in de nacht
+	_achter.texture = Platen.beeld(b["plek"], "avond" if nacht else "achter")
+	_waas.color = Color("8f9ae0", 0.16) if nacht else Color(Stijl.ROOM, 0.3)
 	_donker.color.a = 0.0
 	for n in _wereld.get_children(): n.queue_free()
 	eigenaar = null
@@ -422,11 +424,11 @@ func grap() -> void:
 			eigenaar.doe("juich", 1.6)
 			await wacht(0.8)
 		"boot":
-			klinkt("scheepshoorn", -10.0)
+			klinkt("scheepshoorn", -10.0)                                # hij vaart op zijn karretje over de keien, en hobbelt
 			for i in 2:
-				klinkt("golf", -8.0)
-				await gaat(ding, {"rotation": 0.09, "position": Vector2(RECHTS - 24.0 - i * 26.0, -3.0)}, 0.6, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
-				await gaat(ding, {"rotation": -0.06, "position": Vector2(RECHTS - 36.0 - i * 26.0, 0.0)}, 0.6, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+				klinkt("krak", -10.0)
+				await gaat(ding, {"rotation": 0.07, "position": Vector2(RECHTS - 24.0 - i * 26.0, -4.0)}, 0.5, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
+				await gaat(ding, {"rotation": -0.05, "position": Vector2(RECHTS - 36.0 - i * 26.0, 0.0)}, 0.5, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 			await gaat(ding, {"rotation": 0.0}, 0.3)
 
 func _weg_ermee(d: Pop) -> void:

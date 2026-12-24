@@ -152,6 +152,13 @@ func test_hier_en_dicht_geven_niets() -> void:
 	gelijk(uit, [{}], "dicht")
 	ruim_op()
 
+## Een verhaal dat in de nacht speelt heeft ook een kaart in de nacht, tot de zon op is.
+func test_in_de_nacht_is_de_kaart_donker() -> void:
+	for stap: Array in [[[], "kaart_afl4_nacht.png"], [["zon_op"], "kaart_afl4.png"]]:
+		await _kaart_van("aflevering4", ["was:sporenveld"] + stap[0], Vector2i(360, 640), "sporenveld")
+		gelijk(k._beeld.resource_path.get_file(), stap[1], str(stap[0]))
+		ruim_op()
+
 func test_de_speld_loopt_langs_de_wegen() -> void:
 	await _kaart()
 	gelijk(k.call("_route", "bosrand"), ["vijver", "bosrand"], "via de vijver")

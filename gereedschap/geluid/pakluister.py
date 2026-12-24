@@ -89,12 +89,14 @@ def aflevering4():
     kop('TUUR, de uil: een traag oehoe dat in een gaap eindigt'); stem_('uil@sterrenkijker', 'neutraal kort; neutraal middel; neutraal middel 1; neutraal lang; blij middel; sip middel; slaap middel')
     kop('DE DRAAK: zacht gesis, en een kuchje'); stem_('draak', 'neutraal kort; neutraal middel; neutraal lang; blij middel; blij lang; sip middel; vraag middel; schrik middel')
     kop('HET KLEINTJE slaapt: gesnuffel, en een tikje tegen zijn helm'); stem_('mol', 'slaap kort; slaap middel; slaap middel 1; slaap lang')
-    kop('DE SLAPERS'); rijtje(('neurie_1', 'een slaper neuriet voor een hindernis', 0.3), ('neurie_2', 'nog eens'), ('sloef_1', 'zijn sloffen in de sneeuw', 0.1), ('sloef_2', 'nog twee stappen'), ('graaf_weg', 'het kleintje zakt in de grond'), ('berg_snurk', 'de berg snurkt terug, heel ver weg'))
+    kop('DE SLAPERS'); rijtje(('neurie_1', 'een slaper neuriet voor een hindernis', 0.3), ('neurie_2', 'nog eens'), ('sloef_1', 'zijn sloffen in de sneeuw', 0.1), ('sloef_2', 'nog twee stappen'), ('graaf_weg', 'het kleintje zakt in de grond'))
     kop('DE KIJKER'); rijtje(('wiel_val', 'het tandwiel valt: kloink'), ('kijker_draai', 'de kijker draait omhoog en klikt vast'), ('ster_schuif', 'de sterren schuifelen op hun plek'))
     kop('HET SLOT'); rijtje(('gloed_1', 'regel 1 is gelezen', 0.5), ('gloed_2', 'regel 2', 0.5), ('gloed_3', 'regel 3', 0.5), ('gloed_4', 'regel 4', 1.2), ('klop_lucht', 'er klopt iemand op de lucht', 1.0), ('zon_binnen', 'de zon stapt binnen'))
     kop('DE DRAAK BLAAST'); rijtje(('blaas_bloem', 'een zucht warme lucht, en er gaat een bloem van licht open'))
-    kop('DE LANGE NACHT BUITEN (hier %d dB harder dan in het spel)' % LAAG); laag('sneeuw', 14, 'sneeuw die alles dempt (was er al); een uil, en ergens snurkt er een', (4, 'uil'), (9, 'snurk'))
-    kop('HET SLAAPLIED (hier %d dB harder dan in het spel)' % MUZIEK); muziek('slaaplied', 'abc', lambda D: D + 6, 'deel a, b en c (een ademhaling)')
+    kop('HET BEGIN'); rijtje(('piep_piep_bons', 'je bed rolt weg, in je slaap', 1.0), ('uil_landt', 'Tuur landt in de spleet'))
+    kop('HET VELD'); rijtje(('snurk_ver', 'de grote poten', 0.6), ('gans_ver', 'de streep en de platte poten', 0.6), ('tik_ver', 'de kleine pootjes'))
+    kop('VERDER'); rijtje(('koepel_draait', 'de koepel draait een stuk'), ('helm_past', 'de deuk past in de hap', 0.6), ('zaal_wakker', 'de hele zaal wordt wakker', 0.6), ('doek_open', 'het doek gaat open', 0.4), *[('lantaarn_%d' % i, 'lantaarn %d' % i, 0.05) for i in range(1, 8)], ('pootjes', 'de zaal klapt'))
+    for n, w in (('slaapzaal', 'de markt slaapt'), ('sneeuwnacht', 'het veld'), ('molen_snurkt', 'de molen'), ('ochtend', 'de halte van de zon')): kop('%s (hier %d dB harder dan in het spel)' % (n.upper(), LAAG)); laag(n, 10, w)
 
 def aflevering5():
     def noten(wijs, stap, r=None):

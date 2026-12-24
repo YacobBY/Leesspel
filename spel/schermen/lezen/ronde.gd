@@ -57,6 +57,8 @@ const EIND_NA := 0.7             ## genoeg gehoord en ook het laatste woord
 const GENOEG_NA := 1.7           ## genoeg gehoord, het kind las door tot het eind (maar dat was niet te verstaan), en is stil
 const DENK_NA := 4.5             ## ... of het las niet door: het denkt na over het volgende woord. Zo lang krijgt het daarvoor
 const DENK_BORD := 5.5           ## ... en bij een tekst van een paar regels iets langer: het zoekt ook de volgende regel
+const DENK_LANG := 4.0           ## in groep 5 (Stijl.niveau) zijn de zinnen langer en de woorden moeilijker: dan zo lang, en een tel erbij voor elk woord dat nog komt ...
+const DENK_MEEST := 7.0          ## ... tot zoveel. Nagerekend met het echte oor, bij een langzame lezer die 3 tot 5 s nadacht: met 4,5 s hield een op de drie beurten op met meer dan twee woorden te gaan, zo een op de honderd
 const GLOEI_DENK := 2.0          ## ... en na zo lang gloeit dat woord
 const LAWAAI_NA := 3.5           ## genoeg gehoord en al zo lang geluid zonder nieuw woord: het wordt niet stil in de kamer
 const RUST := 1.0                ## ... stilte van meer dan zoveel s telt daar niet in mee: wie lang nadacht en dan begint te lezen krijgt de tijd
@@ -104,6 +106,7 @@ const VAST := {
 	"hoorniet": [["", "komma", "sip", "Ik hoor jou niet. Vraag een groot mens om hulp."]],
 	"toestaan": [["", "", "neutraal", "Je toestel vraagt iets. Kies: toestaan."]],
 	"leesvoor": [["", "", "neutraal", "Wat staat daar? Lees jij het voor?"]],
+	"verder": [["", "", "blij", "En toen? Lees maar gauw door."], ["", "", "denkt", "Wat staat er nog meer?"]],          ## bij elk volgend blad van een lange brief
 }
 
 static func vaste(soort: String) -> Array:
@@ -820,7 +823,7 @@ func _process(delta: float) -> void:
 	var klaar_na := INF
 	var woord := _hoort_kaartje()
 	var denkt := woord and _denkt()
-	var denk_na := DENK_BORD if samen else DENK_NA
+	var denk_na := _denktijd()
 	if _voor >= 0:
 		var raak: Array = _plat(_gehoord) if samen else _nu[_voor].duplicate()
 		var anders: Array = _plat(_anders) if samen else _anders[_voor]
@@ -842,9 +845,24 @@ func _process(delta: float) -> void:
 		_gewacht += 1
 		gebeurt.emit("wacht" if _gewacht == 1 else "klaarmaar")
 
+## De zin waar het kind mee bezig is. In groep 5 ook als er nog maar een woord van klonk en er dus nog niets gekozen is: ook na "Toevallig ..." mag het nadenken.
+func _bezig() -> int:
+	if samen: return 0
+	if _voor >= 0 or Stijl.niveau == "E4": return _voor
+	var beste := -1
+	for i in _nu.size(): if _nu[i].has(true) and (beste < 0 or _nu[i].count(true) > _nu[beste].count(true)): beste = i
+	return beste
+
+## Zo lang mag het kind stil zijn als het nadenkt over het volgende woord.
+func _denktijd() -> float:
+	var gewoon := DENK_BORD if samen else DENK_NA
+	if Stijl.niveau == "E4": return gewoon
+	var rij: Array = _plat(_gehoord) if samen else _nu[_bezig()] if _bezig() >= 0 else []
+	return clampf(DENK_LANG + rij.size() - 1 - rij.rfind(true), gewoon, DENK_MEEST)
+
 ## Is het kind stil omdat het nadenkt over het volgende woord? Dan las het na het laatst gehoorde woord niet door.
 func _denkt() -> bool:
-	var i := 0 if samen else _voor
+	var i := _bezig()
 	return i >= 0 and i < _doorgelezen.size() and not _doorgelezen[i]
 
 ## Het volgende woord: het eerste na het laatste gehoorde, in de zin die het kind leest.

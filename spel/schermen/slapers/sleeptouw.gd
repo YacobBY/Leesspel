@@ -14,10 +14,11 @@ func _init(n: Node2D) -> void:
 	var kant := -1.0 if n.kijkt in [0, 1] else 1.0
 	for i in 16: _p.append(n.position + Vector2(kant * (6.0 + i * 2.6), 2.0 + sin(i * 0.8) * 2.4))
 
-## Het glijdt van zijn buik: het hele touw op een hoopje.
-func los() -> void:
+## Het glijdt van zijn buik: het hele touw op een hoopje, bij `waar` of anders waar hij staat.
+func los(waar := Vector2.INF) -> void:
 	if van == null: return
-	var hier := van.position
+	var hier := van.position if waar == Vector2.INF else waar
+	visible = true
 	van = null
 	for i in _p.size(): _p[i] = hier + Vector2(-16.0 + cos(i * 1.1) * (9.0 - i * 0.2), 6.0 + sin(i * 1.1) * 3.4)
 	queue_redraw()

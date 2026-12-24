@@ -114,6 +114,7 @@ var _spreker := ""
 var _vooraan := ""                 ## tegen wie het kind praat, als dat niet de laatste spreker is
 var _top := INF                    ## waar het vel de vorige keer begon
 var _pixel := 2.0
+var _letters := Vector2i.ZERO      ## in groep 5: de letters van [de kaartjes, de ballon] in dit gesprek (_pas_letters); 0 = de gewone
 var _s := 1.0
 
 func begin(g: Dictionary) -> void:
@@ -305,14 +306,14 @@ func _hoogste_ballon() -> float:
 	var laatste := 0.0
 	var hoogst := 0.0
 	for r in _regels:
-		laatste = SpreekBallon.hoogte(r["tekst"], breed)
+		laatste = SpreekBallon.hoogte(r["tekst"], breed, _letters.y)
 		hoogst = maxf(hoogst, laatste)
 	var onder := 2.0 * MARGE + size.y - veilig().end.y
 	if _bord != null: return onder + LeesRonde.KNOP_HOOG + hoogst + 10.0
 	var h := onder + in_vel + LeesRonde.KNOP_HOOG + hoogst
 	if not _kies.is_empty():
 		var met := onder + in_vel + laatste + LeesRonde.strook_hoogte() + TUSSEN + 8.0 * (_kies.size() - 1)
-		for k in _kies: met += LeesKaart.hoogte(k["tekst"], breed)
+		for k in _kies: met += LeesKaart.hoogte(k["tekst"], breed, false, _letters.x)
 		h = maxf(h, met)
 	return maxf(h, _vel.custom_minimum_size.y)
 
@@ -341,7 +342,20 @@ func _op_maat() -> void:
 		for v: StyleBox in [_vel.get_theme_stylebox("panel"), _grond.get_theme_stylebox("panel")]: if v is Vel or v is StyleBoxEmpty: v.set_content_margin(kant, _zij())
 	for kant: String in ["margin_left", "margin_right"]: _ballonrand.add_theme_constant_override(kant, int(_zij()) if _bord != null else 0)
 	_vel.custom_minimum_size.y = maxf(0.0, size.y - size.x * 4.0 / 3.0) if _bord == null else 0.0
+	_pas_letters()
 	_kies_pixel()
+
+## In groep 5 zijn de zinnen langer. Past het gesprek met de langste zinnen erin zo niet op dit scherm, met het dier er nog bij, dan worden de letters een tikje kleiner, tot
+## Stijl.KLEINST. Dat ligt vast voor het hele gesprek: tussen twee zinnen verandert er niets. Op E4 gebeurt dit nooit.
+func _pas_letters() -> void:
+	if Stijl.niveau == "E4": return
+	var s := maxf(0.01, get_viewport().get_final_transform().get_scale().x)
+	var gezicht := ceilf(s - 0.01) / s * PratendPortret.GEZICHT
+	_letters = Vector2i(Stijl.maat_kind(), Stijl.maat_dier())
+	while maxi(_letters.x, _letters.y) > Stijl.KLEINST and size.y - _hoogste_ballon() - _boven() < gezicht:
+		_letters = Vector2i(maxi(_letters.x - 1, Stijl.KLEINST), maxi(_letters.y - 1, Stijl.KLEINST))
+	_ballon.maat = _letters.y
+	if _bord == null and ronde != null: for k: LeesKaart in ronde.kaarten.get_children(): k.zin.zet_maat(_letters.x)
 
 func _kies_pixel() -> void:
 	_s = maxf(0.01, get_viewport().get_final_transform().get_scale().x)        # schermpixels per eenheid: een kunstpixel is er een heel aantal

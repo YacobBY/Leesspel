@@ -5,7 +5,7 @@ extends PanelContainer
 ## (gereedschap/kunst/onderdelen/leesding.gd); we nemen de kleinste waar de tekst op past. De letters staan op het stille vlak.
 
 const PX := PixelVak.PX
-const SOORTEN: Array[String] = ["bord", "brief", "steen", "koek", "vlag", "lied", "korf", "hoorn", "rijm4", "pot", "brief_nat", "steenrij", "donker", "rug", "zak", "maan"]
+const SOORTEN: Array[String] = ["bord", "brief", "steen", "koek", "vlag", "lied", "korf", "hoorn", "rijm4", "pot", "brief_nat", "steenrij", "donker", "rug", "zak", "maan", "kijker"]
 const TITEL_HOOG := 24.0
 const TUSSEN := 2.0
 
@@ -16,6 +16,8 @@ var soort := "bord"
 var kras := false                        ## boven de tekst: waar de eerste regel stond, een krasje: een poot en een hart
 var _teksten: Array = []
 var _kaarten: Array[Node] = []
+var blad := 0                            ## van een lange brief: het hoeveelste blad dit is (vanaf 0) ...
+var bladen := 1                          ## ... en van hoeveel: een rij blaadjes onderaan
 var px := PX                             ## eenheden per kunstpixel; op een tablet is het bord groter (groei)
 var _maat := 0                           ## van de letters, als ze kleiner moesten (krimp)
 var _extra := 0.0                        ## hoogte van wat er boven de regels staat (het snoer met lampjes)
@@ -138,11 +140,22 @@ func _zet_px(px_: float, maat: int) -> void:
 
 ## Vier regels rijm op een laag scherm: kleinere letters, tot er onder het bord nog plaats is voor wie er praat.
 func krimp(ruimte: float) -> void:
-	for m: int in [20, 18, 16]:
+	for m: int in ([20, 18, 16] if Stijl.niveau == "E4" else [Stijl.KLEINST]):
 		if hoogte() <= ruimte: return
 		_maat = m
 		for k: LeesKaart in _kaarten: k.zin.zet_maat(m)
 		_kies()
+
+## Hoe hoog wordt een bord met deze regels, met letters van deze maat? INF = ze passen niet op de hoogste plaat. Voor het verdelen van een lange brief over bladen.
+static func hoogte_van(soort_: String, titel: String, teksten: Array, maat: int) -> float:
+	var h := TUSSEN * (teksten.size() - 1)
+	for t: String in teksten: h += LeesKaart.hoogte(t, tekstbreed(soort_), true, maat)
+	var hoogst: float = _vlak(soort_ + "#3")[3] * PX
+	if h > hoogst: return INF
+	if titel != "" and h + TITEL_HOOG <= hoogst: h += TITEL_HOOG
+	var nr := 1
+	while nr < 3 and _vlak("%s#%d" % [soort_, nr])[3] * PX < h: nr += 1
+	return Platen.plaat("leesding", "%s#%d" % [soort_, nr]).maat().y * PX
 
 ## De kleinste plaat waar het op past. De titel vervalt als hij alleen maar een hogere plaat zou kosten dan er is.
 func _kies() -> void:
@@ -170,6 +183,14 @@ func hoogte(_breed := 0.0) -> float:
 	return _plaat().maat().y * px + _rek
 
 func _draw() -> void:
+	_teken_plaat()
+	if bladen < 2: return
+	for i in bladen:                          # het blad van nu is vol, de andere zijn leeg
+		var p := Vector2(roundf((size.x * 0.5 + (i - (bladen - 1) * 0.5) * 11.0 * px) / px) - 3.0, roundf(size.y / px) - 13.0) * px
+		draw_rect(Rect2(p, Vector2(6, 8) * px), Stijl.RAND)
+		draw_rect(Rect2(p + Vector2(px, px), Vector2(4, 6) * px), Stijl.GELEZEN if i == blad else Stijl.PAPIER)
+
+func _teken_plaat() -> void:
 	var q := _plaat()
 	var m := q.maat()
 	var x := roundf((size.x - m.x * px) * 0.5)

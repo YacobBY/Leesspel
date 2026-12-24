@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## Jouw wagon in aflevering 4. In de nacht: een krasje op de plank waar de steen lag, kleine sporen van de trede de nacht in, Kluit die in zijn eigen kuil slaapt, en (naar je keuze in
-## aflevering 2) de pan van Knol zonder Knol. Blijft, na het slot: het briefje van de zon in een potje, het derde bord, wat jouw regel doet (een schaal koek, een boek als bed, een
-## natte broek die danst) en, naar je geheim, een lantaarntje bij het ronde hoopje.
+## Jouw wagon na aflevering 4: in de nacht is het kind hier niet, zijn bed staat dan in de kristalgang. De ochtend erna staat het er weer, met aarde bij de poten (bed_aarde) en een krasje
+## in het voeteneind (bed_kras; dat blijft, ook in aflevering 5 en 6). Blijft ook: het briefje van de zon in een potje, het derde bord, wat jouw regel doet (een schaal koek, een boek als bed,
+## een natte broek die danst) en, naar je geheim, een lantaarntje bij het ronde hoopje. De poot die daar zwaait staat in het vel `slaap`.
+## Kluit in zijn kuil (kuil hieronder) slaapt nu op de markt: alleen nog een model.
 const M := preload("res://erbij/_modellen.gd")
 const N := preload("res://erbij4/_modellen.gd")
 const Drie := preload("res://erbij3/wagon.gd")
@@ -13,49 +14,82 @@ const Art := preload("res://kern/art.gd")
 const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const WIT: Array = Palet.WITHOUT
-const LEVEND := N.LEVEND + ["plankkras", "kuil4", "zonpotje", "koekschaal", "boekbed", "broekdans", "poot", "kuilvorm", "bezoekkuil", "pan4"]
-const REGELS := {"alle": {"laat": ["zonpotje", "broekdans", "poot"]}}
+const LEVEND := N.LEVEND + ["plankkras", "kuil4", "zonpotje", "koekschaal", "boekbed", "broekdans", "kuilvorm", "pan4", "bedkras", "beduitkras", "bedaarde", "hooplicht"]
+const REGELS := {"alle": {"laat": ["zonpotje", "broekdans", "bedkras", "beduitkras", "bedaarde"]}}
 const HOOPJE := [117, 71]
 const NA := "slot_klaar"
 
 static func tabel() -> Dictionary:
-	return N.tabel().merged({"plankkras": plankkras, "kuil4": kuil, "kuilvorm": Drie.kuil, "zonpotje": zonpotje, "bord3": bord, "koekschaal": koekschaal, "boekbed": boekbed, "broekdans": broekdans, "poot": poot, "bezoekkuil": bezoekkuil, "pan4": pan, "gewoon_hoopje": M.hoopje})
+	return N.tabel().merged({"plankkras": plankkras, "kuil4": kuil, "kuilvorm": Drie.kuil, "zonpotje": zonpotje, "bord3": bord, "koekschaal": koekschaal, "boekbed": boekbed, "broekdans": broekdans, "bedkras": bedkras, "beduitkras": beduitkras, "hooplicht": hooplicht, "bedaarde": bedaarde, "pan4": pan, "gewoon_hoopje": M.hoopje})
 
 static func bouw(e) -> void:
-	e.sporen("molspoor", [["mol", [[186, 262], [180, 284], [156, 304], [120, 312], [84, 300], [52, 276], [26, 250], [2, 228]]]], {"wanneer": ["niet", "zon_op"], "vlak": [150, 272, 40, 36], "sterk": 1.15})
-	e.bij("plank", [["plank_kras", "plankkras", {}]], {"atlas": "dal4", "avond": {"nacht": true}, "lichtje": [-3, -8, 30]})
 	e.vreemd("hoopje", "", ["hoopje#0"], HOOPJE[0], HOOPJE[1])
-	e.ding("poot", [["leeg4", "leeg4", {}], ["poot#0", "poot", {"beeld": 0}], ["poot#1", "poot", {"beeld": 1}], ["poot#2", "poot", {"beeld": 2}]], HOOPJE[0], HOOPJE[1], {"d": 1, "schaduw": false})
-	e.ding("kuil", [["kuil_slaap#0", "kuil4", {"beeld": 0}], ["kuil_slaap#1", "kuil4", {"beeld": 1}], ["kuil4", "kuilvorm", {"sneeuw": true}, {"lichtje": null}]], 130, 75, {"lus": 2, "ms": 900, "schaduw": false, "avond": {"nacht": true}, "lichtje": [-4, -10, 46]})
-	e.ding("pan", [["pan#0", "pan4", {"beeld": 0}], ["pan#1", "pan4", {"beeld": 1}], ["pan#2", "pan4", {"beeld": 2}]], 66, 82, {"atlas": "dal4", "lus": 3, "ms": 380, "schaduw": ["klos", {"r": 5.4, "h": 10}], "als": ["en", ["dal", "bord2", "soep"], ["niet", "wakker_gezien"]]})
-	e.ding("bezoekkuil", [["bezoekkuil", "bezoekkuil", {}]], 56, 92, {"d": -14, "schaduw": false, "als": "stuk_klaar"})
+	e.ding("kuil", [["kuil4", "kuilvorm", {"sneeuw": true}]], 130, 75, {"schaduw": false})
 	# --- blijft
+	e.bij("plank", [["plank_kras", "plankkras", {}]], {"atlas": "dal4", "avond": {"nacht": true}, "lichtje": [-3, -8, 30]})
+	e.bij("bed", range(4).map(func(k): return ["bed_kras#%d" % k, "bedkras", {"beeld": k}]), {"atlas": "dal4", "avond": {}})
+	var bed: Dictionary = e.p.dingen.filter(func(d): return d.id == "bed")[0]
+	e.dingen.append({"id": "bed", "atlas": "dal4", "plaat": "bed_kras#0", "x": bed.x, "z": bed.z, "y": bed.y, "d": bed.d, "ver": false, "beeld": ["bed_kras#0"], "avond": "bed_kras#0@avond", "ms": 200, "lus": false})
+	e.ding("bed_uit", [["bed_uit_kras", "beduitkras", {}]], 42, 56, {"atlas": "dal4", "y": 8, "d": 14, "schaduw": false, "avond": {}, "als": ["dal", "bord3", "bed"]})
+	e.ding("bed_aarde", [["bed_aarde", "bedaarde", {}]], bed.x, bed.z, {"y": bed.y, "d": bed.d + 1, "schaduw": false, "als": ["wakker"]})
+	e.ding("bed_aarde_", [["bed_aarde_uit", "bedaarde", {"uit": true}]], bed.x, bed.z, {"y": bed.y, "d": bed.d + 1, "schaduw": false, "als": ["wakker"]})
+	e.dingen.pop_back()                                                    # hetzelfde ding, voor als je bed naar buiten steekt
 	e.ding("zonpotje", [["zonpotje", "zonpotje", {}], ["zonpotje#1", "zonpotje", {"beeld": 1}], ["zonpotje#2", "zonpotje", {"beeld": 2}]], 61, 64, {"atlas": "dal4", "y": 8, "d": 10, "schaduw": false, "als": NA, "avond": {"nacht": true}})
 	e.ding("bord_c", range(3).map(func(k): return ["bord_c#%d" % k, "bord3", {"glans": k}]), 137, 92, {"atlas": "dal4", "lus": 3, "ms": 560, "als": NA})
 	e.ding("koekschaal", [["koekschaal", "koekschaal", {}], ["koekschaal#1", "koekschaal", {"beeld": 1}], ["koekschaal#2", "koekschaal", {"beeld": 2}]], 78, 74, {"atlas": "dal4", "schaduw": ["klos", {"r": 5.8, "h": 14}], "als": ["en", NA, ["dal", "bord4", "koek"]]})
 	e.ding("klompje", [["boekbed", "boekbed", {}], ["boekbed#1", "boekbed", {"beeld": 1}]], 74, 60, {"atlas": "dal4", "y": 8, "d": 6, "schaduw": false, "als": ["en", NA, ["dal", "bord4", "boek"]]})
 	e.ding("natte_broek", range(4).map(func(k): return ["natte_broek#%d" % k, "broekdans", {"beeld": k}]), 120, 60, {"atlas": "dal4", "lus": 4, "ms": 210, "d": 2, "schaduw": false, "als": ["en", NA, ["dal", "bord4", "was"]], "vlak": [212, 190, 40, 44]})
-	e.ding("lantaarntje", [["lantaarntje", "lantaarn4", {"klein": true}]], HOOPJE[0] + 7, HOOPJE[1] - 4, {"atlas": "dal4", "als": ["en", NA, ["dal", "geheim", "licht"]], "avond": {"model": "lantaarnlicht"}})
+	# links van het hoopje, in de vrije sneeuw: los van het rode bordje, de kuil en de borden. Kluit staat daarom op zijn eigen plek (bij_kuil: [95, 80, 0])
+	e.ding("lantaarntje", [["lantaarntje", "hooplicht", {}]], HOOPJE[0] - 9, HOOPJE[1] + 7, {"atlas": "dal4", "als": ["en", NA, ["dal", "geheim", "licht"]], "schaduw": false, "avond": {}})
+	e.ding("pan", [["pan#0", "pan4", {"beeld": 0}], ["pan#1", "pan4", {"beeld": 1}], ["pan#2", "pan4", {"beeld": 2}]], 66, 82, {"atlas": "dal4", "lus": 3, "ms": 380, "schaduw": ["klos", {"r": 5.4, "h": 10}], "als": ["later"]})      # pas in aflevering 6
 
 static func gegevens() -> Dictionary:
-	return {"niet_samen": ["pan", "bezoekkuil", "koekschaal", "klompje", "poot"], "blok_ook": ["koekschaal"], "samen": [["speler", "maatje", "gast", "gast2"]], "grapjes": [
-		{"id": "kuil", "ding": "kuil", "geluid": "snurk", "zin": "Zzz. Hier ligt de schat. Ik lig erop.", "doet": [{"beeld": "kuil_slaap#1", "ms": 700}, {"schud": 1}, {"beeld": "kuil_slaap#0", "ms": 500}, {"deeltjes": "sneeuw"}, {"beeld": "kuil_slaap#1", "ms": 600}, {"beeld": "kuil_slaap#0", "ms": 100}]},
+	return {"niet_samen": ["pan", "koekschaal", "klompje", "bed_uit"], "blok_ook": ["koekschaal"], "samen": [["speler", "maatje", "gast", "gast2"]], "grapjes": [
+		{"id": "bed", "ding": "bed", "geluid": "boing", "zin": "Boing! Ik ben een bed, geen trein.",
+			"doet": [{"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 140}, {"geluid": "boing"}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#0", "ms": 100}],
+			"derde": [{"beeld": "bed_kras#1", "ms": 300}, {"geluid": "boing"}, {"beeld": "bed_kras#3", "ms": 700}, {"schud": 3}, {"beeld": "bed_kras#3", "ms": 1200}, {"geluid": "schuiffluit_neer"}, {"beeld": "bed_kras#1", "ms": 200}, {"beeld": "bed_kras#0", "ms": 100}]},
 		{"id": "koekschaal", "ding": "koekschaal", "geluid": "tjilp", "zin": "Eén voor jou. En één voor mij. En nog één.", "doet": [{"beeld": "koekschaal#1", "ms": 260}, {"beeld": "koekschaal", "ms": 180}, {"beeld": "koekschaal#1", "ms": 260}, {"geluid": "hap"}, {"beeld": "koekschaal#2", "ms": 1100}, {"deeltjes": "kruimel"}, {"beeld": "koekschaal", "ms": 100}]},
 		{"id": "klompje", "ding": "klompje", "als": ["en", NA, ["dal", "bord4", "boek"]], "geluid": "papier", "zin": "Ik lees mijzelf. Het wordt spannend.", "doet": [{"beeld": "boekbed#1", "ms": 700}, {"geluid": "papier"}, {"beeld": "boekbed", "ms": 200}, {"beeld": "boekbed#1", "ms": 700}, {"beeld": "boekbed", "ms": 100}]},
 		{"id": "natte_broek", "ding": "natte_broek", "geluid": "vlag", "zin": "Ik dans tot ik droog ben.", "doet": [{"hop": 5}, {"hop": 3}, {"deeltjes": "druppel"}]},
 		{"id": "lantaarntje", "ding": "lantaarntje", "geluid": "tinkel", "doet": [{"schud": 1}, {"deeltjes": "ster"}]}]}
 
-const B2 := {"bord_a": "bord_a#0", "raam": "raam_nacht", "plank": "plank_kras"}
 const OUD := ["blikje_plank", "scherf", "bord_b"]
 const STANDEN := [
-	{"naam": "nacht, Tuur staat er", "met": OUD, "beeld": B2, "weg": ["brievenbus_"], "lamp": [[113, 200], "gast", "gast2"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["schaap", "gast", "slaaptA"], ["uil@sterrenkijker", "gast2"]]},
-	{"naam": "nacht, soep: de pan staat er nog", "met": OUD + ["pan"], "beeld": B2, "lamp": ["speler", "gast"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["poes@dommel", "gast", "slaaptA"]]},
-	{"naam": "Kluit slaapt op je stoep, dan is de kuil leeg", "met": OUD, "beeld": {"bord_a": "bord_a#0", "raam": "raam_nacht", "plank": "plank_kras", "kuil": "kuil4"}, "lamp": ["speler", "gast"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast", "slaaptA"]]},
-	{"naam": "thuis: koek, en een lichtje", "licht": "dag", "met": OUD + ["zonpotje", "bord_c", "koekschaal", "lantaarntje", "bezoekkuil", "steen"], "weg": ["molspoor"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_sneeuw", "plank": "plank_kras", "kuil": "kuil4"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast2"]]},
-	{"naam": "thuis: een boek, en een poot", "licht": "dag", "met": OUD + ["zonpotje", "bord_c", "klompje", "steen"], "weg": ["molspoor"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_sneeuw", "plank": "plank_kras", "kuil": "kuil4", "poot": "poot#1"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]},
-	{"naam": "thuis: een natte broek", "licht": "avond", "met": OUD + ["zonpotje", "bord_c", "natte_broek", "lantaarntje", "steen"], "weg": ["molspoor"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_avond", "plank": "plank_kras", "kuil": "kuil4"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast2"]]},
-	{"naam": "in de lente", "licht": "dag", "jaar": "lente", "met": OUD + ["zonpotje", "bord_c", "koekschaal", "lantaarntje", "natte_broek", "steen"], "weg": ["molspoor", "kuil", "poot"], "beeld": {"bord_a": "bord_a#0"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]},
-	{"naam": "in de zomer", "licht": "dag", "jaar": "", "met": OUD + ["zonpotje", "bord_c", "klompje", "lantaarntje", "natte_broek", "steen"], "weg": ["molspoor", "kuil", "poot"], "beeld": {"bord_a": "bord_a#0"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]}]
+	{"naam": "de ochtend erna: aarde bij je bed", "licht": "dag", "met": OUD + ["steen", "bed_aarde"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_sneeuw", "plank": "plank_kras", "kuil": "kuil4"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]},
+	{"naam": "je bed steekt uit (keuze uit 3)", "licht": "dag", "met": OUD + ["steen", "bed_aarde", "bed_uit"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_sneeuw", "plank": "plank_kras", "kuil": "kuil4", "bed_aarde": "bed_aarde_uit"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]},
+	{"naam": "thuis: koek, een poot", "licht": "dag", "met": OUD + ["zonpotje", "bord_c", "koekschaal", "steen", "bed_aarde"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_sneeuw", "plank": "plank_kras", "kuil": "kuil4"}, "los": [["slaap", "poot_zwaait#2", 227, 284]], "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast2"]]},
+	{"naam": "thuis: een boek, en een lichtje", "licht": "avond", "met": OUD + ["zonpotje", "bord_c", "klompje", "lantaarntje", "steen", "bed_aarde"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_avond", "plank": "plank_kras", "kuil": "kuil4"}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"]]},
+	{"naam": "thuis: een natte broek", "licht": "avond", "met": OUD + ["zonpotje", "bord_c", "natte_broek", "lantaarntje", "steen"], "beeld": {"bord_a": "bord_a#0", "raam": "raam_avond", "plank": "plank_kras", "kuil": "kuil4"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["konijn@schatzoeker", "gast2"]]},
+	{"naam": "in de lente", "licht": "dag", "jaar": "lente", "met": OUD + ["zonpotje", "bord_c", "koekschaal", "lantaarntje", "natte_broek", "steen"], "weg": ["kuil"], "beeld": {"bord_a": "bord_a#0"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]},
+	{"naam": "in de zomer", "licht": "dag", "jaar": "", "met": OUD + ["zonpotje", "bord_c", "klompje", "lantaarntje", "natte_broek", "steen"], "weg": ["kuil"], "beeld": {"bord_a": "bord_a#0"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"]]}]
+
+## Het lichtje bij het hoopje: een lantaarntje dat ook overdag een warme krans in de sneeuw geeft.
+static func hooplicht(_p := {}) -> Art.Plaat:
+	var krans := Image.create_empty(51, 35, false, Image.FORMAT_RGBA8)
+	for y in 35: for x in 51:
+		var d := Vector2((x - 25) / 25.0, (y - 17) / 17.0).length()
+		if d < 1.0 and (d < 0.84 or (x + y) % 2): krans.set_pixel(x, y, Color(Palet.VUUR, 0.42) if d < 0.42 else (Color(Palet.LICHT_D, 0.62) if d < 0.7 else Color(Palet.LICHT_D, 0.34)))
+	return M.samen([[Art.Plaat.new(krans, -25, -22), 0, 0], [Art.bak(N.lantaarn({"klein": true})), 0, 0]])
+
+## Je bed met het krasje in het voeteneind: een poot en een hart (N.krasje, zoals op de mijnkar in de gang). beeld 0 tot 3: de vier beeldjes van het bed.
+static func bedkras(p := {}) -> Art.Plaat:
+	var k: int = p.get("beeld", 0)
+	return M.samen([[Art.bak(W.bed(p)), 0, 0], [N.krasje([0, 1, -3, 0][k]), 0, 0]])
+
+static func beduitkras(_p := {}) -> Art.Plaat: return M.samen([[Art.bak(Drie.bed_uit({})), 0, 0], [N.krasje(), 0, 0]])
+
+## Kruimels en kluitjes aarde bij de poten van je bed: het kwam vannacht terug door een gang. Voetpunt = dat van het bed.
+static func bedaarde(p := {}) -> Array:
+	var v: Array = []
+	var ver := 19 if p.get("uit", false) else 0
+	for q: Array in [[-9, 6, 2.0], [11, 6, 2.5], [15, 3, 1.4], [6, 8, 0.9], [2, 7, 0.5], [16, 8, 0.6], [-4, 8, 0.6], [13, 10, 0.5]]:
+		for x in range(-4, 5):
+			for z in range(-4, 5):
+				var d := Vector2(x, z).length() / float(q[2])
+				if d > 1.0: continue
+				var h := maxi(1, roundi((1.0 - d * d) * 2.2))
+				for y in h: v.append({"x": int(q[0]) + x, "y": y - (8 if ver else 0), "z": int(q[1]) + z + ver, "k": Palet.AARDE[2 + Ruis.heel(x + int(q[0]), z * 3 + y, 5) % 3]})
+	return v
 
 ## De plank zonder steen: waar hij lag staat een krasje in de wand, een poot en een hart. Precies in de opening tussen de scherf en het blikje; in het donker valt het lamplicht erin.
 static func plankkras(p := {}) -> Art.Plaat:
@@ -166,28 +200,6 @@ static func broekdans(p := {}) -> Art.Plaat:
 	for x: int in [12, 21]: for y in 4: img.set_pixel(x, 1 + y, Palet.HOUT[1] if y < 3 else Palet.HOUT[4])
 	for d in [[9, 29 + k], [24, 28 + (k + 2) % 4]]: if d[1] < H: img.set_pixel(d[0], d[1], Palet.WATER[3])
 	return M.samen([[M.draad(-6, -60, -52, -78, 9.0, Palet.HOUT[4]), 0, 0], [Art.Plaat.new(img, -17, 0), -27, -63]])
-
-## De poot die uit het hoopje komt: 0 komt op, 1 en 2 zwaait. Roze en breed, met graafnagels.
-static func poot(p := {}) -> Art.Plaat:
-	var kl := {"d": Color("#8A4F64"), "p": Palet.ROZE[2], "P": Palet.ROZE[3], "n": WIT[0], "m": Palet.GROT[3], "M": Palet.GROT[4]}
-	return Teken.vel([["............", "............", "............", ".n.n.n.n....", ".dpdpdpdd...", "dpppppppPd..", ".dppppPPd...", "..dmmmmd...."], ["n.n.n.n.....", "dpdpdpdd....", "dppppppPd...", "dpppppPPd...", ".dpppPPd....", "..dmmMd.....", "..dmmMd.....", "..dmmMd....."],
-		["....n.n.n.n.", "....dpdpdpdd", "...dppppppPd", "...dpppppPPd", "....dpppPPd.", "....dmmMd...", "...dmmMd....", "..dmmMd....."]][int(p.get("beeld", 0))], kl, -6, -13)
-
-## Op de stoep een kuil in de sneeuw in de vorm van je bezoek: het lag hier, en het is naar huis.
-static func bezoekkuil(_p := {}) -> Array:
-	var v: Array = []
-	var S: Array = Palet.SNEEUW
-	for x in range(-13, 14):
-		for z in range(-10, 11):
-			var d := Vector2(x / 12.6, z / 9.6).length() + (Ruis.vlek(x, z, 4.0, 5) - 0.5) * 0.24
-			if d > 1.0: continue
-			var lijf := Vector2((x + 1) / 6.6, z / 4.6).length() < 1.0
-			var kop := Vector2((x - 6) / 3.6, (z + 1) / 3.4).length() < 1.0
-			var oor := (absi(z + 4) < 2 or absi(z - 2) < 2) and x > 6 and x < 11
-			var staart := Vector2((x + 8) / 2.4, (z - 4) / 1.8).length() < 1.0
-			var h := 1 if lijf or kop or oor or staart else maxi(1, roundi((1.0 - d * d) * 2.4) + 1)
-			for y in range(maxi(0, h - 2), h): v.append({"x": x, "y": y, "z": z, "k": S[4] if h == 1 and d < 0.92 else S[0 if y == h - 1 else 1]})
-	return v
 
 ## De pan van Knol, zonder Knol: op drie stenen, met de lepel erin en een sliertje damp. 3 beeldjes.
 static func pan(p := {}) -> Art.Plaat:

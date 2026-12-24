@@ -276,10 +276,11 @@ static func zaad() -> int:
 	var z := Brug.uit_adres("zaad") if proef else ""
 	return int(z) if z.is_valid_int() else randi()
 
-## Wat een proef in het adres mag zetten: ?lot=dader:knol  ?dal=kleur:roze,wagon:stille_sok  ?verhaal=aflevering3  ?klaar=aflevering1,aflevering2
+## Wat een proef in het adres mag zetten: ?lot=dader:knol  ?dal=kleur:roze,wagon:stille_sok  ?verhaal=aflevering3  ?klaar=aflevering1,aflevering2  ?niveau=M5
 func _lees_adres() -> void:
 	if Brug.uit_adres("lot") != "": Aflevering.dwing = lees_lot(Brug.uit_adres("lot"))
 	if Brug.uit_adres("dal") != "": Dal.dwing = lees_lot(Brug.uit_adres("dal"))
+	if Brug.uit_adres("niveau") in Stijl.MATEN: Stijl.dwing = Brug.uit_adres("niveau")
 	if Brug.uit_adres("verhaal") != "": dwing = Brug.uit_adres("verhaal").split(",", false)
 	for id in Brug.uit_adres("klaar").split(",", false):
 		if Staat.klaar_met(id).is_empty(): Staat.boek.get_or_add("klaar", {})[id] = {"keer": 1, "lintjes": 3, "speler": "hond"}
@@ -305,7 +306,7 @@ func _op_bericht(soort: String, b: Dictionary) -> void:
 			randen_veranderd.emit()
 		"ga", "open":
 			if not OS.is_debug_build(): return
-			await Pakket.zorg(["kaal", Oefening.PAKKET])    # de dieren zonder pak zitten niet in het spel; een proef vraagt er wel om
+			await Pakket.zorg(["kaal", Oefening.PAKKET] + Pakket.van_vorm(str(b.get("naam"))))    # de dieren zonder pak zitten niet in het spel; een proef vraagt er wel om
 			if soort == "ga": ga(str(b.get("naam")), b.get("gegevens", {}))
 			else: leg_op(str(b.get("naam")), b.get("gegevens", {}))
 		"doe": if OS.is_debug_build() and verhaal != null: verhaal.call("doe", b.get("gevolgen", []))      # alsof het verhaal dit laat gebeuren

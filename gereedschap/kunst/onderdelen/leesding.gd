@@ -19,8 +19,8 @@ const Tas := preload("res://tas/tas.gd")
 const Beest := preload("res://tas/knoppen.gd")
 
 const B := 252
-const SOORTEN := ["bord", "brief", "koek", "steen", "vlag", "lied", "korf", "hoorn", "rijm4", "pot", "brief_nat", "steenrij", "donker", "rug", "zak", "maan"]
-const ELDERS := {"pot": 5, "brief_nat": 5, "steenrij": 6, "donker": 6, "rug": 6, "zak": 6, "maan": 6}          ## getekend in leesding<n>/soorten.gd, de rest hieronder
+const SOORTEN := ["bord", "brief", "koek", "steen", "vlag", "lied", "korf", "hoorn", "rijm4", "pot", "brief_nat", "steenrij", "donker", "rug", "zak", "maan", "kijker"]
+const ELDERS := {"pot": 5, "brief_nat": 5, "steenrij": 6, "donker": 6, "rug": 6, "zak": 6, "maan": 6, "kijker": 4}          ## getekend in leesding<n>/soorten.gd, de rest hieronder
 const EERST := ["bord", "brief", "koek", "steen", "vlag", "lied", "korf"]          ## aflevering 1
 const HOOG := [0, 70, 138, 206]          ## het tekstvlak bij 1, 2 en 3 regels
 const PAPIER := [Color("#FFFDF6"), Color("#FFF8E8"), Color("#F9EAD2"), Color("#E6D3B8"), Color("#CDB599")]

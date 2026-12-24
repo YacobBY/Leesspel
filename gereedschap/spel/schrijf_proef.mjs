@@ -28,7 +28,7 @@ const uitleg = fs.readFileSync(path.join(HIER, 'SCHRIJVEN.md'), 'utf8');
 const T = [...uitleg.matchAll(/```verhaal\n(.*?)```/gs)].map((m) => m[1]).join(''), R = T.split('\n');
 const dal = { waarden: { kleur: { uit: ['goud', 'rood', 'roze'] }, wagon: { delen: [{ stille: 'Stille' }, { sok: 'Sok' }] } } };
 const v = schrijf(T, { dal }), a = v.json;
-klopt('SCHRIJVEN.md hoogstens 120 regels', uitleg.trimEnd().split('\n').length <= 120);
+klopt('SCHRIJVEN.md hoogstens 145 regels', uitleg.trimEnd().split('\n').length <= 145);
 klopt('SCHRIJVEN.md zonder fouten', !v.fouten.length, s(v.fouten)); klopt('SCHRIJVEN.md: zinnen op niveau', !v.letop.length, s(v.letop));
 klopt('SCHRIJVEN.md heen en terug', s(schrijf(terug(a).tekst, { dal }).json) === s(a));
 const hub = a.gesprekken.bol.knopen.hub.kies;
@@ -39,6 +39,11 @@ klopt('per_regel', s(a.leesdingen.rijm.per_regel) === s([[['geluid', 'plop'], ['
 klopt('kort', s(a.dingen['markt/put'].doe[1].als) === s(['en', ['heeft', 'pet'], ['of', ['lot', 'meel', 'ruil'], 'trein_terug']]));
 klopt('verhaaltaal in JSON', s(a.wereld.tijd[0].als) === s(['en', 'trein_terug', ['niet', 'bord_gezien']]) && s(a.spelen.lijn.in.doet[0].zeg) === s([['a9_spel_lijn_1', 'bol', 'blij', 'Hij hoort ons!']]) && a.spelen.lijn.in.kaartjes[0].zin[0] === 'a9_spel_lijn_2');
 klopt('bladzij', s(v.bladzij) === s([['b9_1', 'Mijn deur werd {kleur}.']]));
+
+// het niveau: in de json, heen en terug, en de let op's gaan erop af
+const m5 = schrijf(T.replace('titel: De trein is zoek\n', 'titel: De trein is zoek\nniveau: M5\n').replace('Waar zag je de trein het laatst?', 'Weet jij waar de trein van Rem gisteren het laatst gezien is?'), { dal });
+klopt('niveau: M5', m5.json.niveau === 'M5' && !m5.fouten.length && !m5.letop.length, s([m5.fouten, m5.letop])); klopt('niveau heen en terug', schrijf(terug(m5.json).tekst, { dal }).json.niveau === 'M5');
+klopt('dezelfde zin zonder niveau: let op', schrijf(T.replace('Waar zag je de trein het laatst?', 'Weet jij waar de trein van Rem gisteren het laatst gezien is?'), { dal }).letop.length === 1);
 
 // 3. een zin houdt zijn id zolang hij er staat
 const bij = (t, was) => { const r = schrijf(t, { dal, oud: was }); klopt('verbouwd script', !r.fouten.length, s(r.fouten)); return r.json; };
@@ -91,6 +96,7 @@ const FOUT = [
   ['doel trein: Zoek de trein. | klaar trein_terug', 'doel trein: Zoek de trein.', /mist nog "klaar/],
   ['    bol blij: Mijn pet! Kom maar gauw op mijn hoofd.', '    bol blij [a9_bol_hub_kleur_1]: Mijn pet!\n    bol blij [a9_bol_hub_kleur_1]: Jouw pet!', /wordt al gebruikt/, 1],
   ['nummer: 9\n', '', /bovenaan mist "nummer/, 'top'],
+  ['titel: De trein is zoek\n', 'titel: De trein is zoek\nniveau: M6\n', /niveau "M6" ken ik niet.*wel: E4, B5, M5, E5/, 1],
 ];
 for (const [van, naar, melding, lager = 0] of FOUT) {
   const i = T.indexOf(van); if (i < 0) { klopt(`staat in het voorbeeld: ${van}`, false); continue; }

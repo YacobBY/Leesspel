@@ -9,7 +9,7 @@ extends RefCounted
 ##   zon_binnen#0..3      koffer in de hand, een stap naar je toe, bijna het hele rond, alles licht
 ##   klein/<sok|pan|oma>  het sterrenbeeld op 48 x 40, los, voor een vaantje of het plakboek
 ## Alles is 96 x 96 en rond uitgesneden, voetpunt in het midden. In de json staat onder "sterrenbeeld" per beeld {"stippen": [[x, y], ...],
-## "lijnen": [[van, naar], ...], "strepen" en "vleugels": [[x, y, x, y], ...]} op een veld van 48 x 40, voor ui/sterrenbeeld.gd: overal in het spel hetzelfde beeld.
+## "lijnen": [[van, naar], ...], "strepen" en "vleugels": [[x, y, x, y], ...], "vlakken": [[kleur, veelhoek], ...]} op een veld van 48 x 40, voor ui/sterrenbeeld.gd: overal in het spel hetzelfde beeld.
 const Penseel := preload("res://tas/penseel.gd")
 const Palet := preload("res://kern/palet.gd")
 const Ruis := preload("res://kern/ruis.gd")
@@ -18,14 +18,20 @@ const Teken := preload("res://kern/teken.gd")
 
 const M := 96
 const BEELD := {
-	"sok": {"stippen": [[17, 2], [31, 2], [31, 17], [38, 21], [45, 27], [42, 35], [33, 37], [22, 36], [16, 28], [5, 3], [1, 11], [3, 19], [43, 2], [47, 9], [43, 15]],
-		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]], "strepen": [[17, 8, 31, 8], [16, 24, 25, 36], [38, 22, 35, 36]],
-		"vleugels": [[16, 13, 5, 3], [5, 3, 7, 9], [7, 9, 1, 11], [1, 11, 7, 15], [7, 15, 3, 19], [3, 19, 16, 20], [32, 12, 43, 2], [43, 2, 41, 7], [41, 7, 47, 9], [47, 9, 41, 12], [41, 12, 43, 15], [43, 15, 32, 17]]},
+	"sok": {"stippen": [[17, 2], [30, 2], [30, 20], [38, 23], [45, 29], [42, 36], [32, 38], [21, 37], [15, 29], [6, 2], [0, 9], [4, 17], [42, 2], [47, 8], [43, 15]],
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]], "strepen": [[17, 8, 30, 8], [16, 23, 26, 37], [38, 23, 35, 37]],
+		"vleugels": [[17, 12, 6, 2], [6, 2, 6, 8], [6, 8, 0, 9], [0, 9, 6, 14], [6, 14, 4, 17], [4, 17, 16, 21], [30, 11, 42, 2], [42, 2, 41, 7], [41, 7, 47, 8], [47, 8, 41, 12], [41, 12, 43, 15], [43, 15, 30, 18]],
+		"vlakken": [["rood", [[17, 2], [30, 2], [30, 20], [38, 23], [45, 29], [42, 36], [32, 38], [21, 37], [15, 29]]], ["wit", [[17, 2], [30, 2], [30, 8], [17, 8]]], ["wit", [[16, 23], [26, 37], [21, 37], [15, 29]]], ["wit", [[38, 23], [45, 29], [42, 36], [35, 37]]],
+			["roze", [[17, 12], [6, 2], [6, 8], [0, 9], [6, 14], [4, 17], [16, 21]]], ["roze", [[30, 11], [42, 2], [41, 7], [47, 8], [41, 12], [43, 15], [30, 18]]]]},
 	"pan": {"stippen": [[6, 15], [32, 15], [29, 27], [9, 27], [46, 9], [10, 34], [4, 37], [26, 33], [33, 36], [19, 9], [19, 4]],
-		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]], "strepen": [], "vleugels": []},
-	"oma": {"stippen": [[6, 12], [34, 12], [13, 11], [14, 3], [26, 3], [27, 11], [20, 22], [8, 37], [32, 37], [39, 25], [40, 38], [45, 21]],
-		"lijnen": [[0, 1], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 6], [6, 9], [10, 11]], "strepen": [[13, 13, 13, 18], [13, 18, 20, 22], [20, 22, 27, 18], [27, 18, 27, 13], [45, 21, 42, 19], [42, 19, 39, 22]], "vleugels": []},
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]], "strepen": [], "vleugels": [],
+		"vlakken": [["blauw", [[6, 15], [32, 15], [29, 27], [9, 27]]], ["wit", [[6, 15], [19, 9], [32, 15]]]]},
+	"oma": {"stippen": [[2, 13], [38, 13], [12, 1], [28, 1], [20, 24], [5, 38], [34, 38], [37, 19], [41, 27], [43, 38], [47, 23]],
+		"lijnen": [[0, 1], [2, 3], [4, 5], [5, 6], [6, 4], [4, 8], [9, 10]], "strepen": [[10, 13, 12, 1], [30, 13, 28, 1], [11, 8, 29, 8], [11, 14, 13, 20], [13, 20, 20, 24], [20, 24, 28, 21], [29, 15, 37, 19], [37, 19, 28, 21], [47, 23, 44, 20], [44, 20, 41, 23]], "vleugels": [],
+		"vlakken": [["paars", [[10, 13], [12, 1], [28, 1], [30, 13]]], ["paars", [[2, 13], [38, 13], [33, 15], [7, 15]]], ["roze", [[10, 13], [11, 8], [29, 8], [30, 13]]], ["wit", [[11, 15], [13, 20], [20, 24], [28, 21], [29, 15]]], ["oranje", [[29, 15], [37, 19], [28, 21]]], ["blauw", [[20, 24], [5, 38], [34, 38]]]]},
 }
+## Zachte kleur in de vakken: zo zie je dat het een sok is, en geen kluwen lijnen.
+const VERF := {"rood": Color("#E8857C"), "wit": Color("#E6E9FF"), "roze": Color("#F6B9C9"), "blauw": Color("#8FA8F2"), "paars": Color("#B48FE6"), "oranje": Color("#F5B067")}
 const VLEUGEL := Color("#F6B9C9")        ## de vleugels van de sok hebben een eigen kleur lijn
 const NACHT := [Color("#1F2652"), Color("#262E60"), Color("#2F3A70"), Color("#3A477F")]
 const KOPER := [Color("#FFE6B0"), Color("#FBD07E"), Color("#E9AE58"), Color("#C98A44"), Color("#9C6638"), Color("#74492F")]
@@ -106,6 +112,7 @@ static func beeld(b: String, k: int) -> Image:
 	var q: Array = BEELD[b]["stippen"]
 	var t: float = [0.35, 0.72, 0.95, 1.0, 1.0][k]
 	if k >= 2:
+		_vlakken(img, b, func(x: int, y: int) -> Vector2: return (Vector2(x, y) - Vector2(9, 15)) / 1.62, [0, 0, 0.22, 0.52, 0.52][k])
 		for l: Array in BEELD[b]["strepen"] + BEELD[b]["vleugels"]:            # lijnen zonder ster aan het eind: de hiel, de teen, en de veren
 			var licht: Color = Color("#8E9AD6") if not l in BEELD[b]["vleugels"] else VLEUGEL
 			_streep(img, _plek([l[0], l[1]]), _plek([l[2], l[3]]), licht if k > 2 else licht.darkened(0.3))
@@ -117,8 +124,19 @@ static func beeld(b: String, k: int) -> Image:
 			_ster(img, w + (w - Vector2(48, 48)).normalized() * t * 34.0, 0, true)
 	return img
 
+## De vakken van een beeld inkleuren; `terug` maakt van een pixel een punt op het veld van 48 x 40.
+static func _vlakken(img: Image, b: String, terug: Callable, sterk: float) -> void:
+	for v: Array in BEELD[b]["vlakken"]:
+		var veelhoek := PackedVector2Array(v[1].map(func(q): return Vector2(q[0], q[1])))
+		for y in img.get_height():
+			for x in img.get_width():
+				if not Geometry2D.is_point_in_polygon(terug.call(x, y) + Vector2(0.01, 0.01), veelhoek): continue
+				var o := img.get_pixel(x, y)
+				img.set_pixel(x, y, o.lerp(VERF[v[0]], sterk) if o.a > 0.5 else Color(VERF[v[0]], sterk))
+
 static func klein(b: String) -> Image:
 	var img := Image.create_empty(48, 40, false, Image.FORMAT_RGBA8)
+	_vlakken(img, b, func(x: int, y: int) -> Vector2: return Vector2(x, y), 0.45)
 	for l: Array in BEELD[b]["strepen"] + BEELD[b]["vleugels"]: _streep(img, Vector2(l[0], l[1]), Vector2(l[2], l[3]), Color("#A3AFE6") if not l in BEELD[b]["vleugels"] else VLEUGEL)
 	for l in BEELD[b]["lijnen"]:
 		var a := Vector2(BEELD[b]["stippen"][l[0]][0], BEELD[b]["stippen"][l[0]][1])
@@ -174,9 +192,7 @@ static func zon(doet: String, k: int) -> Image:
 	var staat: bool = doet != "wacht"
 	if g < 1.2:                                                     # het bankje op een rand van wolk
 		for q in [[8, 92, 20, 9], [34, 95, 24, 10], [66, 94, 24, 10], [90, 92, 16, 9]]: t.ov(q[0], q[1], q[2], q[3], [Color("#8E84C0"), Color("#7C74B4"), Color("#6A66A6"), Color("#58588F")], {"toon": 1, "lijn": false})
-		for x in [20, 62]: t.bk(x, 71, x + 4.4, 87, br, {"toon": 4})
-		t.bk(13, 67, 73, 72.6, br, {"toon": 2, "rond": 1})
-		t.st([[18, 69], [60, 69]], 1.0, [br[1]], {"lijn": false, "op": true})
+		_halte(t, br)
 	# zijn benen: kort, met ronde voetjes
 	var been := func(x0: float, y0: float, x1: float, y1: float, d := 1.0) -> void:
 		t.st([[x0, y0], [x1, y1]], 4.4 * d, GEEL, {"toon": 3})
@@ -184,7 +200,7 @@ static func zon(doet: String, k: int) -> Image:
 	var d := g
 	var R := 20.0 * g
 	if not staat:
-		_koffer(t, 73, 77, 0.94)
+		_koffer(t, 76, 80, 0.94)
 	elif doet == "klopt": _koffer(t, 27, 78, 0.94)
 	if staat:
 		been.call(m.x - 7 * d, m.y + R - 3, m.x - 8 * d, minf(m.y + R + 13 * d, 86.0 if g < 1.2 else 200.0), d)
@@ -220,6 +236,31 @@ static func zon(doet: String, k: int) -> Image:
 		t.ov(m.x + 27 * d, m.y - 12 * d, 3.6 * d, 3.6 * d, GEEL, {"toon": 1})
 	img.blend_rect(t.klaar(), Rect2i(0, 0, M, M), Vector2i.ZERO)
 	return img
+
+## De halte van de zon, zoals op de plek `zonhalte`: een bank met een ronde rug waar een zonnetje op staat, en links een paal met een blauwe schijf en het bord met de tijden.
+static func _halte(t: Penseel, br: Array) -> void:
+	t.bk(10.6, 40, 13.6, 88, br, {"toon": 4})
+	t.bk(4.6, 45, 20.4, 58, Palet.WITHOUT, {"toon": 0, "rond": 1})
+	for q in [[7.6, 49.4, 12.4], [7.6, 52.4, 11.0], [7.6, 55.4, 13.0]]: t.st([[q[0], q[1]], [q[2], q[1]]], 1.0, [br[4]], {"lijn": false})
+	t.ov(16.6, 53, 2.4, 2.4, [Palet.GEEL[2]], {"lijn": false})
+	t.ov(12.4, 36.4, 8.0, 8.0, Palet.WITHOUT, {"toon": 0})
+	t.ov(12.4, 36.4, 6.4, 6.4, Palet.BLAUW, {"toon": 2, "lijn": false})
+	for i in 8: t.st([[12.4 + cos(i * TAU / 8.0) * 4.0, 36.4 + sin(i * TAU / 8.0) * 4.0], [12.4 + cos(i * TAU / 8.0) * 5.2, 36.4 + sin(i * TAU / 8.0) * 5.2]], 1.0, [Palet.GEEL[1]], {"lijn": false})
+	t.ov(12.4, 36.4, 2.8, 2.8, [Palet.GEEL[2]], {"lijn": false})
+	for x in [20, 66]: t.bk(x, 71, x + 4.4, 87, br, {"toon": 4})
+	var rug: Array = []
+	var vlak_: Array = []
+	for i in 17:
+		var a := PI + PI * i / 16.0
+		rug.append([46 + cos(a) * 32.0, 68 + sin(a) * 25.0])
+		vlak_.append([46 + cos(a) * 29.6, 68 + sin(a) * 22.6])
+	t.vh(rug, br, {"toon": 1})
+	t.vh(vlak_, [br[3]], {"lijn": false})
+	for i in 9:                                                     # stralen van hout
+		var a := PI + PI * (i + 0.5) / 9.0
+		t.vh([[46 + cos(a - 0.03) * 8, 68 + sin(a - 0.03) * 8], [46 + cos(a - 0.09) * 29.0, 68 + sin(a - 0.09) * 22.0], [46 + cos(a + 0.09) * 29.0, 68 + sin(a + 0.09) * 22.0], [46 + cos(a + 0.03) * 8, 68 + sin(a + 0.03) * 8]], [Palet.GEEL[3]], {"lijn": false})
+	t.bk(13, 67, 79, 72.6, br, {"toon": 2, "rond": 1})
+	t.st([[18, 69], [70, 69]], 1.0, [br[1]], {"lijn": false, "op": true})
 
 ## Kalm: twee kleine ogen, blosjes en een klein lachje.
 static func _gezicht(t: Penseel, m: Vector2, d: float, doet: String, k: int) -> void:

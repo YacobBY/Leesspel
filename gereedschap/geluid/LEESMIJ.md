@@ -24,7 +24,7 @@ met libvorbis.
 | `dal.py` | wat meer dan een latere aflevering nodig heeft (pakket `dal`): de regen, de lampjes, de wagon |
 | `afl2.py` | aflevering 2: de praatlijn, de grote hoorn, de laag `herfst` en de `stoomwals` |
 | `afl3.py` | aflevering 3: de slee, de brul, het ijs, `sleebellen` en sneeuw in huis |
-| `afl4.py` | aflevering 4: de slapers, de kijker, de zon en het `slaaplied` |
+| `afl4.py` | aflevering 4: de slapers, de kijker, de zon, het voetlicht, en hoe een plek klinkt als iedereen slaapt (`nacht` bij een plek: zo klinkt hij in het donker, wat voor weer het ook is) |
 | `afl5.py` | aflevering 5: de drie noten van het kikkerkoor, de muziek `koor`, en de geluidjes van post en regen |
 | `afl6.py` | aflevering 6: de woordstenen, de tunnel, het hol, de zwerm en de wind |
 | `spelletjes.py` | de losse spelletjes: `hinnik` en `juich` van de race |

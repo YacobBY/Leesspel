@@ -22,7 +22,7 @@ const HOORT := {
 ## Een slaapmuts zit bij de een wat hoger of verder naar achteren dan bij de ander: zijn dichte ogen moeten te zien blijven. "<dier>/<houding>" gaat voor "<dier>".
 const MUTS := {
 	"gans": Vector2(-2, 2), "gans/zit": Vector2(-1, 1), "kangoeroe": Vector2(0, 5), "kangoeroe/zit": Vector2(5, 3), "kangoeroe/slaaptA": Vector2(-1, 5), "kangoeroe/slaaptB": Vector2(-1, 5),
-	"hond": Vector2(-1, 6), "vos": Vector2(-1, 5), "poes": Vector2(0, 7), "leeuw": Vector2(0, 7), "wasbeer": Vector2(0, 6), "wasbeer/slaaptA": Vector2(14, 5), "wasbeer/slaaptB": Vector2(14, 5),
+	"hond": Vector2(-1, 6), "vos": Vector2(-1, 5), "poes": Vector2(0, 7), "leeuw": Vector2(3, 6), "leeuw/slaaptA": Vector2(8, 4), "leeuw/slaaptB": Vector2(8, 4), "konijn": Vector2(5, 5), "hond/slaaptA": Vector2(2, 4), "hond/slaaptB": Vector2(2, 4), "vos/slaaptA": Vector2(3, 4), "vos/slaaptB": Vector2(3, 4), "wasbeer": Vector2(0, 6), "wasbeer/slaaptA": Vector2(14, 5), "wasbeer/slaaptB": Vector2(14, 5),
 	"wasbeer/slaapt": Vector2(14, 5), "schaap": Vector2(0, 6),
 }
 ## Het midden van het lijf in rust, naar rechts gekeken; en waar iets tussen de tanden zit.

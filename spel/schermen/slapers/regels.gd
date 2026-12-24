@@ -155,7 +155,7 @@ static func keur(in_: Dictionary) -> Array[String]:
 		for s: Dictionary in slapers(in_):
 			if s.get("pad", []).is_empty(): uit.append("%s: geen pad" % s.get("figuur", "?"))
 			for h: String in s.get("pad", []): if not in_.get("hinder", {}).has(h): uit.append("%s: hindernis %s bestaat niet" % [s["figuur"], h])
-			if not rond(in_) and (not s.has("bed") or s["bed"] is Dictionary and not (s["bed"].has("uitgang") or s["bed"].has("zakt"))): uit.append("%s: geen bed" % s["figuur"])
+			if not rond(in_) and (not s.has("bed") or s["bed"] is Dictionary and not (s["bed"].has("uitgang") or s["bed"].has("zakt") or s["bed"].has("bult"))): uit.append("%s: geen bed" % s["figuur"])
 			if str(s.get("heeft", "")) != "" and not s["heeft"] in HOUDT: uit.append("%s: %s ken ik niet" % [s["figuur"], s["heeft"]])
 	for h: String in blokken:
 		for k: String in blokken[h]:
@@ -163,6 +163,7 @@ static func keur(in_: Dictionary) -> Array[String]:
 			if not kaart.has(k): uit.append("%s: kaartje %s bestaat niet" % [h, k])
 			if not d.has("beeld") and not str(d.get("doet", "")) in DOET: uit.append("%s: %s doet '%s'" % [h, k, d.get("doet", "")])
 			if d.has("houdt") and not d["houdt"] in HOUDT: uit.append("%s: %s ken ik niet" % [h, d["houdt"]])
+			if d.has("eerst") and (d["eerst"] != "buig" or not stuk(in_)): uit.append("%s: eerst %s kan niet" % [h, d["eerst"]])
 			for z: Variant in d.get("zeg", []) + (([d["roep"][1]] if d["roep"].size() > 1 else [null]) if d.has("roep") else []): if not _zin(z, 4): uit.append("%s: %s heeft een kapotte ballon" % [h, k])
 	for r: Dictionary in in_.get("rondes", []): if r.get("zeg", []).is_empty(): uit.append("rondes: een ronde zonder ballon")
 	for z: Variant in in_.get("begin", []) + in_.get("slot", []) + _bedzinnen(in_): if not _zin(z, 4): uit.append("begin, slot of bedzin: een kapotte ballon")
@@ -179,6 +180,7 @@ static func _bedzinnen(in_: Dictionary) -> Array:
 	var uit := []
 	for soort: String in ["bedzin", "weer"]: for f: String in in_.get(soort, {}): uit.append_array(in_[soort][f])
 	for r: Dictionary in in_.get("rondes", []): uit.append_array(r.get("zeg", []))
+	for s: Dictionary in slapers(in_): if s.get("bed") is Dictionary: uit.append_array(s["bed"].get("zeg", []))
 	return uit
 
 ## [["kind" of "dier", tekst], ...]: elke zin die eruit kan rollen.

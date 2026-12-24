@@ -489,16 +489,21 @@ static func boot_voor(t: Penseel, k: int) -> void:
 		else: _dicht(t, x - 1, -16)
 	t.stip([[-32, -8], [-31, -7], [-30, -7], [-29, -6]], OOG)
 
+## De boot van Roest, op het karretje waar hij die nacht mee op de markt staat: rood, wit en blauw. Op tel 1 hobbelt hij.
 static func boot_na(t: Penseel, k: int) -> void:
 	var s: float = [-1.0, 1.0][k]
-	t.ov(0, -3, 45, 3.6, Palet.ZEE, {"toon": 2, "glad": true, "lijn": false})
-	t.st([[0, -14], [s * 2, -68]], 3, Palet.HOUT, {"toon": 4})
-	t.vh([[3 + s * 2, -65], [31 + s * 3, -23], [3, -20]], WIT, {"toon": 1})
-	t.vh([[-3 + s * 2, -59], [-24 + s * 3, -23], [-3, -20]], Palet.BLAUW, {"toon": 1})
-	t.vh([[s * 2, -74], [s * 2 + 12, -71], [s * 2, -67]], Palet.ROOD, {"toon": 2})
-	t.vh([[-34, -17 - s], [36, -17 + s], [27, -2], [-24, -2]], Palet.ROOD, {"toon": 2})
-	t.st([[-33, -15 - s], [35, -15 + s]], 3, WIT, {"toon": 1, "lijn": false})
-	t.st([[-42, -2], [-20, -3], [0, -1], [22, -3], [43, -2]], 1.6, [Palet.ZEE[0]], PLAT)
+	t.st([[0, -22], [s * 2, -76]], 3, Palet.HOUT, {"toon": 4})
+	t.vh([[3 + s * 2, -73], [31 + s * 3, -31], [3, -28]], WIT, {"toon": 1})
+	t.vh([[-3 + s * 2, -67], [-24 + s * 3, -31], [-3, -28]], Palet.BLAUW, {"toon": 1})
+	t.vh([[s * 2, -82], [s * 2 + 12, -79], [s * 2, -75]], Palet.ROOD, {"toon": 2})
+	t.vh([[-36, -26 - s], [38, -26 + s], [28, -9], [-25, -9]], Palet.BLAUW, {"toon": 2})
+	t.st([[-34, -21 - s], [36, -21 + s]], 3, WIT, {"toon": 1, "lijn": false})
+	t.st([[-36, -25 - s], [38, -25 + s]], 3.4, Palet.ROOD, {"toon": 2, "lijn": false})
+	t.st([[-30, -8], [31, -8]], 3, Palet.HOUT, {"toon": 3})
+	for x: int in [-19, 21]:
+		t.ov(x, -7, 7.4, 7.4, Palet.HOUT, {"toon": 4})
+		t.ov(x, -7, 2.6, 2.6, Palet.HOUT, {"toon": 1})
+		t.st([[x - 5 * s, -7 - 4], [x + 5 * s, -7 + 4]], 1.4, [Palet.HOUT[1]], PLAT)
 
 # ------------------------------------------------------------------ poef
 

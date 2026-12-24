@@ -5,10 +5,11 @@
 //   ... --tabel                                                per dalwaarde: waar gekozen, en wat er in welke aflevering door verandert
 // FOUT: dal.json klopt niet (vorm, tekst op AVI E4, een bladzij met een naam die er nog niet is), of twee afleveringen kiezen dezelfde waarde.
 // let op: een keuze zonder zin van iemand anders in een latere aflevering, een waarde die later maar bij een van de keuzes iets doet, een kledingstuk dat nergens te krijgen
-// is maar waar wel iemand iets van vindt. Afleveringen die er nog niet zijn tellen niet mee.
+// is maar waar wel iemand iets van vindt, of een aflevering die makkelijker is dan de vorige (`niveau`). Afleveringen die er nog niet zijn tellen niet mee.
+// De teksten van dal.json zijn van alle verhalen, ook van aflevering 1 tot en met 3: die worden altijd op E4 gekeurd, welk niveau een aflevering ook heeft.
 import fs from 'node:fs';
 import path from 'node:path';
-import { toetsZin } from './toets_e4.mjs';
+import { toetsZin, niveauVan, NIVEAUS } from './toets_e4.mjs';
 import { varianten, waarden, namenIn } from './invul.mjs';
 
 const args = process.argv.slice(2), tabel = args.includes('--tabel'), MAP = args.find((a) => !a.startsWith('--')) || new URL('../../spel/verhaal', import.meta.url).pathname;
@@ -18,7 +19,7 @@ const afl = fs.readdirSync(MAP).map((m) => path.join(MAP, m, 'aflevering.json'))
 const nummerVan = (id) => afl.find((a) => a.id === id)?.nummer ?? (+/\d+$/.exec(id)?.[0] || 99);
 
 // ---- dal.json zelf
-if (Object.keys(dal.waarden).length !== 26) fout(`dal.json: ${Object.keys(dal.waarden).length} waarden, SEIZOEN telt er 26`);
+if (Object.keys(dal.waarden).length !== 27) fout(`dal.json: ${Object.keys(dal.waarden).length} waarden, SEIZOEN telt er 27`);
 for (const [n, d] of Object.entries(dal.waarden)) {
   if (!/^[a-z0-9]+$/.test(n)) fout(`dal ${n}: een naam is a-z en 0-9`);
   if (!(d.van >= 1 && d.van <= 6)) fout(`dal ${n}: van ${d.van}`);
@@ -92,6 +93,8 @@ for (const [n, d] of Object.entries(dal.waarden)) {
     if (d.uit?.length > 1 && w.size === 1 && !w.has('anders') && !later.some(([, l]) => l.some((x) => x.soort === 'naam'))) letop.push(`dal ${n}: later gebeurt er alleen iets bij "${[...w][0]}"`);
   }
 }
+// het jaar groeit mee met het kind: een latere aflevering is nooit makkelijker
+for (const [i, a] of afl.entries()) if (!NIVEAUS.includes(niveauVan(a))) fout(`${a.id}: niveau ${a.niveau} bestaat niet`); else if (i && NIVEAUS.indexOf(niveauVan(a)) < NIVEAUS.indexOf(niveauVan(afl[i - 1]))) letop.push(`${a.id} is ${niveauVan(a)} en de aflevering ervoor ${niveauVan(afl[i - 1])}: het jaar hoort mee te groeien`);
 const krijg = new Set(['halsdoek', 'reistas', 'knapzak']), genoemd = new Map();
 for (const a of afl) (function loop(x) { if (Array.isArray(x)) { if (Array.isArray(x[0])) for (const g of x) if (g?.[0] === 'kleed') krijg.add(g[1].split('/')[0]); if (x[0] === 'draagt') genoemd.set(x[2].split('/')[0], a.id); x.forEach(loop); } else if (x && typeof x === 'object') Object.values(x).forEach(loop); })(a);
 for (const [s, a] of genoemd) if (!krijg.has(s)) letop.push(`kleren: ${a} zegt iets over ${s}, maar dat is nergens te krijgen`);
@@ -100,6 +103,7 @@ if (tabel) for (const [n, d] of Object.entries(dal.waarden)) {
   console.log(`${n.padEnd(8)} gekozen in ${[...(gekozen[n] || [])].join(', ') || '-'} (van ${d.van}); gewoon ${d.gewoon || 'niemand'}`);
   for (const [k, l] of Object.entries(terug[n] || {})) { const s = {}; for (const x of l) { const h = [x.soort, x.wie && `van ${x.wie}`].filter((y) => y).join(' '); s[h] = (s[h] || new Set()).add(x.w || ''); } console.log(`   ${k === 'dal' ? 'altijd' : `afl. ${k}`}: ${Object.entries(s).map(([h, w]) => { const l2 = [...w].filter((y) => y); return h + (l2.length ? ` (${l2.join('/')})` : ''); }).join('; ')}`); }
 }
+if (tabel) console.log(`niveau   ${afl.map((a) => `${a.nummer} ${niveauVan(a)}`).join(', ')}`);
 for (const l of letop) console.log('let op: ' + l);
 for (const f of fouten) console.log('FOUT: ' + f);
 console.log(fouten.length ? `NIET GOED: ${fouten.length} fouten` : `GOED: het dal klopt over ${afl.length} ${afl.length === 1 ? 'aflevering' : 'afleveringen'}; ${letop.length} keer let op`);

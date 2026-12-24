@@ -4,6 +4,7 @@
 //   node toets_spelletjes.mjs                  FOUT: een regel in los.json klopt niet, een zin is geen AVI E4, een cadeau dat al ergens anders vandaan komt, meer dan twee
 //                                              spelletjes in een aflevering, of een spelletje waar een doel of hint naar vraagt
 //   node toets_spelletjes.mjs --zinnen lijst   ook elke zin die een vorm kan zeggen: regels `spel <tab> kind|dier <tab> tekst`, uit teksten(). test_spelletjes.gd doet dat
+// Een los spelletje is van alle verhalen en blijft dus E4, ook in een aflevering van groep 5. Wat een aflevering er zelf bij zegt (`in`) keurt toets_inhoud.mjs op haar eigen niveau.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

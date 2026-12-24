@@ -80,6 +80,7 @@ var _lampje := Lampje.new()
 var _zweef := TextureRect.new()    ## wat er aan je vinger hangt
 var _boven: Array[Button] = []
 var _wijkt := false                ## het boekje en de kaart zijn even weg: er is iets te zien
+var _weg: Tween
 var _kast := Button.new()
 var _kast_van := ["speler", "hoofd"]
 var _kast_tot := 0.0
@@ -290,7 +291,7 @@ func _leg() -> void:
 ## De wereld wil weten tot waar het toneel vrij is.
 func _zeg_vrij() -> void:
 	var w := _wereld()
-	if w != null and w.has_method("zet_vrij"): w.call("zet_vrij", _rand_y if _balk else INF, _rand_y - 10.0 - _zeg.size.y if _balk and _zeg.visible and not _zeg_boven else INF)
+	if w != null and w.has_method("zet_vrij"): w.call("zet_vrij", _rand_y if _balk else INF, _rand_y - 10.0 - _zeg.size.y if _zeg.visible and not _zeg_boven else INF)      # op een laag scherm ligt zijn ballon ook zonder balk over de plaat: de pijlen gaan dan omhoog
 
 ## Naast het maatje. Ligt de tas over het toneel heen, dan hangt de naam van de plek (of van een ding) boven in beeld, tussen de knoppen: daar staat niets.
 func _zeg_plek() -> void:
@@ -438,9 +439,9 @@ func _einde_sleep(mag: bool, p := Vector2.ZERO) -> void:
 				w.call("tik", q)
 				return
 	var vak := _vakje(id)
-	var af := func() -> void:
+	var af := func() -> void:                             # de rij kan intussen opnieuw gemaakt zijn (laat_los): vraag het vakje dan pas
 		_zweef.hide()
-		if is_instance_valid(vak): vak.leeg = false
+		if _vakje(id) != null: _vakje(id).leeg = false
 	if Hoofd.rust or vak == null: af.call()
 	else:
 		var t := create_tween()
@@ -458,6 +459,21 @@ func wijk(ja: bool) -> bool:
 		if Hoofd.rust: k.modulate.a = 1.0
 		else: create_tween().tween_property(k, "modulate:a", 0.0 if ja else 1.0, 0.25)
 	return true
+
+## Het hele paneel weg (een groot moment, gesprek met `bios`) of weer terug.
+func zet_weg(ja: bool, meteen := false) -> void:
+	if _weg != null: _weg.kill()
+	_weg = null
+	if meteen or Hoofd.rust or visible != ja and modulate.a > 0.99:
+		visible = not ja
+		modulate.a = 1.0
+		return
+	show()
+	_weg = create_tween()
+	_weg.tween_property(self, "modulate:a", 0.0 if ja else 1.0, 0.4 if ja else 0.7)
+	if ja: _weg.tween_callback(func() -> void:
+		hide()
+		modulate.a = 1.0)
 
 ## Een ballon van het maatje (`wie` gevuld), of een kaartje met de naam van een ding. "" ruimt op. Het kind leest zelf, dus de tekst blijft staan
 ## tot de volgende tik (maar altijd lang genoeg om hem te lezen) of tot TEKST_S.
@@ -795,7 +811,7 @@ class Zegvak extends Control:
 	func _leg() -> void:
 		visible = tekst != ""
 		if tekst == "": return
-		var maat := Stijl.MAAT_DIER
+		var maat := Stijl.maat_dier()
 		_in = Vector2(16.0, 7.0) if _ballon else Vector2(28.0, 6.0)
 		var naast := _naast()
 		zin.visible = _ballon
@@ -837,9 +853,9 @@ class Zegvak extends Control:
 			draw_rect(Rect2(g - Vector2(PX, PX), Vector2(2, 2) * PX), DOEK_DONKER)
 			for i in 10: draw_rect(Rect2(g + Vector2(-2.0 - i, roundf(i * i * 0.06)) * PX, Vector2(PX, 2.0 * PX)), DOEK_DONKER.lerp(Stijl.RAND, 0.35))
 		if _ballon: return
-		var h := Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, size.x - _in.x - 12.0 - _naast(), Stijl.MAAT_DIER).y
-		draw_multiline_string(Stijl.LEES, Vector2(_in.x, (_h - h) * 0.5 + Stijl.LEES.get_ascent(Stijl.MAAT_DIER) - 1.0), tekst, HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - _in.x - 12.0 - _naast(), Stijl.MAAT_DIER, -1, Stijl.INKT)
+		var h := Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, size.x - _in.x - 12.0 - _naast(), Stijl.maat_dier()).y
+		draw_multiline_string(Stijl.LEES, Vector2(_in.x, (_h - h) * 0.5 + Stijl.LEES.get_ascent(Stijl.maat_dier()) - 1.0), tekst, HORIZONTAL_ALIGNMENT_LEFT,
+			size.x - _in.x - 12.0 - _naast(), Stijl.maat_dier(), -1, Stijl.INKT)
 
 ## Het windmolentje dat aan de tas geprikt zit. Er staat geen wind; alleen de stem van het kind laat het draaien.
 class Molentje extends Control:

@@ -53,7 +53,7 @@ func zet(dieren: Array) -> void:
 
 func zet_zin(tekst: String) -> void:
 	if _zin != null: _zin.queue_free()
-	_zin = LeesZin.maak(tekst, Stijl.MAAT_DIER)
+	_zin = LeesZin.maak(tekst, Stijl.maat_dier())
 	_zin.alignment = FlowContainer.ALIGNMENT_CENTER
 	add_child(_zin)
 	leg()
@@ -110,7 +110,7 @@ func leg() -> void:
 	var top := bovenkant()
 	var breed := size.x - 24.0
 	var naast := 54.0 if vrij else 0.0
-	var h := LeesZin.hoogte(_zin.zin, Stijl.MAAT_DIER, breed - naast) if _zin != null else 33.0
+	var h := LeesZin.hoogte(_zin.zin, Stijl.maat_dier(), breed - naast) if _zin != null else 33.0
 	if _zin != null:
 		_zin.size = Vector2(breed - naast, h)
 		_zin.position = Vector2(12.0, top + 12.0)

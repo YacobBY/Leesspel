@@ -3,7 +3,8 @@ class_name Speelvorm
 extends Scherm
 ## De basis van een speelvorm: een spelletje midden in een aflevering (tmp/plan/seizoen/MOTOR.md hoofdstuk 8). De regie start hem met het gevolg
 ## ["speel", id]; de gegevens staan in aflevering.json onder "spelen". Een vorm is een map schermen/<vorm>/ met <vorm>.gd, <vorm>.tscn en regels.gd
-## (pure functies zonder beeld). schermen/proefspel/ is het kleinste voorbeeld; schrijf een vorm zo:
+## (pure functies zonder beeld), en een regel onder "vormen" in pakketten.json: zijn code zit in het pakket van zijn verhaal. Geef hem dus geen class_name, en noem
+## hem daarbuiten alleen als naam. schermen/proefspel/ is het kleinste voorbeeld; schrijf een vorm zo:
 ##
 ##   func speel() -> void:                       # wordt geroepen als alles hangt; `invoer`, `oud` (de stand van de vorige keer) en `strook` zijn er
 ##       await strook.zeg(invoer["begin"])

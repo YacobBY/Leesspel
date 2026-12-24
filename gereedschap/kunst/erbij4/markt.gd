@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De markt in de lange nacht. Oma Dons en een tweede lopen er te slapen: een bankje met drie mussen, een waslijn met stijf bevroren was, een plas waar de maan in staat.
-## De hoedenkraam is opgeruimd: daar staat nu jouw sneeuwdier (het slaapwandelde ook, kijk maar naar de sleep in de sneeuw). De hoedenkar is een bed, en achter het open
-## luik staat het lege bed van Tuur. Alle hindernissen liggen voor de put of rechts ernaast; erachter zou je de slapers niet zien.
+## De markt na aflevering 4: het tweede kopje op de put (als het kind dat koos). De lange nacht zelf speelt op de plek `markt_zaal`; de modellen hieronder (bankje, was, leunstoel, hoedenkar) horen bij die plek.
 const M := preload("res://erbij/_modellen.gd")
 const N := preload("res://erbij4/_modellen.gd")
 const Drie := preload("res://erbij3/markt.gd")           ## de leunstoel van aflevering 3
@@ -14,7 +12,6 @@ const Teken := preload("res://kern/teken.gd")
 const Ruis := preload("res://kern/ruis.gd")
 const WIT: Array = Palet.WITHOUT
 
-const WEG := ["feestbord", "ballonnen", "duif", "kraam"]            ## en uit aflevering 3 haar vier dingen van het sneeuwdier: dezelfde ids staan hieronder op een andere plek
 const LEVEND := N.LEVEND + ["was_kleed", "was_broek", "hoopje_slaap", "luik4", "kopje"]
 const REGELS := {"winter": {"dun": {"karbed": 0.25, "bank": 0.8}, "kaal": ["luik4"]}}
 
@@ -30,34 +27,6 @@ static func tabel() -> Dictionary:
 		"karbed": karbed, "luik4": luik, "hoopje_slaap": hoopje_slaap, "kopje": kopje})
 
 static func bouw(e) -> void:
-	e.sporen("sporen", [["gans", _ring(138, 226, 68, 41, 40.0, 398.0)], ["streep", [[166, 112], [178, 140], [188, 176], [188, 214], [198, 250], [226, 270], [262, 286]]], ["beer", [[158, 112], [184, 150], [198, 190], [197, 226], [212, 254], [240, 268], [268, 276]]]],
-		{"wanneer": ["niet", "zon_op"], "vlak": [184, 226, 60, 50]})
-	e.sporen("molspoor", [["mol", [[2, 262], [30, 268], [66, 274], [84, 258], [86, 232], [88, 196], [92, 164], [116, 146], [150, 126], [160, 110]]]], {"wanneer": ["niet", "zon_op"], "vlak": [58, 252, 40, 34], "sterk": 1.15})
-	e.ding("plas", [["plas#0", "plas", {"beeld": 0}], ["plas#1", "plas", {"beeld": 1}], ["plas_nacht#0", "plas", {"beeld": 0, "diep": true}], ["plas_nacht#1", "plas", {"beeld": 1, "diep": true}]], 97, 70, {"ver": true, "lus": 2, "ms": 900})      # plas_nacht: donkerblauw ijs dat zelf licht geeft
-	# --- het sneeuwdier is een eind opgeschoven; ernaast staat een lantaarn
-	e.sporen("diersleep", [["baan", [[204, 262], [216, 250], [236, 246]]]])
-	for q: Array in [["sneeuwdier", "lijf_rond", 0.0], ["sneeuwdier_kop", "kop_oren", 0.2], ["sneeuwdier_buik", "buik_zaadje", 0.3], ["sneeuwdier_hoed", "hoed_muts", 0.4]]: e.vreemd(q[0], "dal3", [q[1]], DIER[0], DIER[1], {"d": q[2]})
-	e.ding("sneeuwlantaarn", [["sneeuwlantaarn", "lantaarn4", {}], ["sneeuwlantaarn_uit", "lantaarn4", {"aan": false}, {"avond": {"aan": false}}]], DIER[0] + 8, DIER[1] + 12, {"avond": {"model": "lantaarnlicht"}})
-	# --- het bankje, vooraan links; je stapt er overheen
-	e.ding("bank", [["bank", "bank", {}]], 103, 128)
-	for q: Array in [["mus_1", -7, {"kleur": "bruin", "bel": 1}], ["mus_2", 0, {"kleur": "grijs", "om": true}], ["mus_3", 6, {"kleur": "rood"}]]:
-		e.ding(q[0], [["mus_slaapt_" + q[0].right(1), "mus", q[2]], ["mus_kijkt_" + q[0].right(1), "mus", q[2].merged({"kijk": true})]], 103 + q[1], 128, {"y": 8, "d": 14, "schaduw": false, "vlak": _vak(103 + q[1], 128, 8)})
-	# --- de was, stijf bevroren, tussen het putdak en een paal
-	e.ding("waslijn", [["waslijn", "waspaal", {}]], PAAL[0], PAAL[1], {"schaduw": ["waspaalvorm"], "vlak": [184, 158, 72, 34]})
-	var t := 0.115
-	for q: Array in [["kleed_1", "was_kleed", {"scheef": 1}], ["broek_1", "was_broek", {"kleur": "blauw"}], ["kleed_2", "was_kleed", {"scheef": -1}], ["broek_2", "was_broek", {"kleur": "mint", "schop": true}], ["kleed_3", "was_kleed", {"scheef": 0}]]:
-		var x := roundi(LIJN[0] * t)
-		var y := TOP + roundi(LIJN[1] * t + sin(PI * t) * LIJN[2])
-		e.ding(q[0], [["was_" + q[0], q[1], q[2].merged({"dx": x, "dy": y})]], PAAL[0], PAAL[1], {"d": 1, "schaduw": false})
-		t += 0.193
-	# --- de bedden
-	e.ding("leunstoel", [["leunstoel4", "zetel", {"kant": 0}]], 64, 91, {"d": -8})
-	e.ding("leunstoel_voor", [["leunstoel4_voor", "zetel", {"kant": 1}]], 64, 91, {"d": 8, "schaduw": false})
-	e.ding("kar_achter", [["kar_achter", "karbed", {"kant": 0}], ["leeg4", "leeg4", {}]], KAR[0], KAR[1], {"d": -32, "schaduw": false})
-	e.ding("kar", [["kar_bed", "karbed", {"kant": 1}]], KAR[0], KAR[1], {"schaduw": false})
-	# --- het bed achter het luik, het hoopje, en wat later blijft
-	e.bij("luik", [["luik_open", "luik4", {}], ["luik_leeg", "luik4", {"stand": "leeg"}], ["luik_tuur", "luik4", {"stand": "tuur"}], ["luik_tuur#1", "luik4", {"stand": "tuur", "beeld": 1}]], {"avond": {"nacht": true}, "lichtje": [-15, -8, 40]})
-	e.bij("hoopje", [["hoopje_slaap", "hoopje_slaap", {}]])
 	e.ding("kopje", [["theekopje#0", "kopje", {"beeld": 0}], ["theekopje#1", "kopje", {"beeld": 1}], ["theekopje#2", "kopje", {"beeld": 2}]], 54, 60, {"atlas": "dal4", "y": 15, "d": 22, "lus": 3, "ms": 380, "schaduw": false, "als": ["en", ["dal", "geheim", "kopje"], "slot_klaar"]})
 
 static func _vak(x: float, z: float, y: float) -> Array:
@@ -68,28 +37,10 @@ static func _ring(cx: float, cy: float, rx: float, ry: float, van: float, tot: f
 	for i in 25: uit.append([cx + cos(deg_to_rad(lerpf(van, tot, i / 24.0))) * rx, cy + sin(deg_to_rad(lerpf(van, tot, i / 24.0))) * ry])
 	return uit
 
-static func gegevens() -> Dictionary:
-	return {
-		"staan": {"maatje": [113, 112, 3], "bij_bank": [84, 113, 3], "bij_waslijn": [71, 45, 2], "bij_plas": [90, 65, 0], "kijk": [101, 92, 2], "kijk_maatje": [113, 112, 3], "kar": [KAR[0] - 10, KAR[1] - 10, 0]},
-		"eigen_zit": ["kar", "gast"], "wissel": ["kijk", "kijk_maatje", "bij_bank", "bij_waslijn", "bij_plas"],
-		"samen": [["speler", "maatje", "bij_bank", "bij_waslijn"], ["speler", "maatje", "bij_waslijn", "bij_plas"], ["speler", "maatje", "bij_bank", "bij_plas"], ["speler", "gast", "bij_plas"]],
-		"blok_ook": ["bank"], "blok": [[75, 19, 80, 24]],
-		"grapjes": [
-			{"id": "kar", "ding": "kar", "geluid": "krak", "zin": "Ik ben nu een bed. Op wielen.", "doet": [{"schud": 2}, {"hop": 2}, {"geluid": "gaap"}, {"schud": 1}],
-				"derde_zin": "Wie erin ligt, betaalt met een hoed.", "derde": [{"schud": 1}, {"geluid": "rommel"}, {"hop": 4}, {"schud": 2}, {"geluid": "snurk"}]},
-			{"id": "bank", "ding": "bank", "geluid": "krak", "zin": "Zij zitten. Ik sta. Zo is het eerlijk.", "doet": [{"schud": 1}, {"geluid": "tjilp"}, {"wacht": 300}, {"schud": 1}],
-				"derde_zin": "Sst! Wij zijn drie bolletjes wol.", "derde": [{"geluid": "snurk"}, {"schud": 1}, {"deeltjes": "sneeuw"}]},
-			{"id": "waslijn", "ding": "waslijn", "geluid": "krak", "zin": "Pas op! Wij zijn nu planken.", "doet": [{"schud": 2}, {"geluid": "rinkel"}, {"schud": 1}, {"deeltjes": "sneeuw"}]},
-			{"id": "plas", "ding": "plas", "geluid": "tinkel", "zin": "Ik ben de maan. Ik lig even plat.", "doet": [{"beeld": "plas#1", "ms": 300}, {"beeld": "plas#0", "ms": 300}, {"beeld": "plas#1", "ms": 700}, {"beeld": "plas#0", "ms": 100}, {"deeltjes": "ster"}]}],
-	}
+static func gegevens() -> Dictionary: return {}
 
 const LIGT := "slaaptA"
-const STANDEN := [
-	{"naam": "nacht, twee slapers", "beeld": {"luik": "luik_open"}, "lamp": ["speler", "bij_bank", "bij_waslijn"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "bij_bank"], ["hond@postbode", "bij_waslijn"]]},
-	{"naam": "bij de plas, een mus en een kleed weg", "weg": ["mus_2", "kleed_2"], "beeld": {"luik": "luik_leeg", "hoopje": "hoopje_slaap"}, "lamp": ["speler", "bij_plas", "bij_bank"], "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "bij_plas"], ["vos@schipper", "bij_bank"]]},
-	{"naam": "zij liggen in bed", "weg": ["mus_2", "kleed_2"], "beeld": {"luik": "luik_leeg"}, "lamp": ["speler", "gast", "kar"], "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"], ["hond@postbode", "kar", LIGT]]},
-	{"naam": "de zon is op", "licht": "dag", "weg": ["sporen", "molspoor", "kleed_2"], "beeld": {"luik": "luik_leeg"}, "dieren": [["konijn@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "blijA"], ["vos@schipper", "kar", "juichA"]]},
-	{"naam": "na het slot", "met": ["kopje"], "licht": "dag", "weg": ["sporen", "molspoor", "kleed_3", "kar_achter"], "beeld": {"luik": "luik_tuur", "kar": ["", "kar#0"]}, "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"]]}]
+const STANDEN := [{"naam": "na het slot", "met": ["kopje"], "licht": "dag", "weg": ["feestbord", "ballonnen", "duif"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["gans@dons", "gast", "zit"]]}]
 
 # ------------------------------------------------------------------ modellen
 

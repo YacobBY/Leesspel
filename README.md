@@ -1,17 +1,23 @@
 # Leesspel
 
-Een leesspel voor eind groep 4 waarin het kind zelf hardop voorleest en het
-spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
+Een leesspel voor eind groep 4 en groep 5 waarin het kind zelf hardop voorleest en
+het spel meeluistert, zonder internet. Dezelfde dieren als in het rekenspel
 (Dierenhotel Kwispelsteeg, github.com/YacobBY/Rekenspel), maar een
 ander soort spel.
 
-**Stand 2026-12-23: aflevering 1, 2 en 3 zijn af en te spelen op
+**Stand 2026-12-24: aflevering 1 tot en met 4 zijn af en te spelen op
 https://yacobby.github.io/Leesspel/spel/ .** "De wind is weg" (zomer), "Wat zei je?"
-(herfst) en "Het sneeuwt binnen" (winter). Een kind doet rechtdoor 23 tot 28 minuten
-over aflevering 2 en 3, en het dubbele als het alles leest. Aflevering 4, 5 en 6 zijn
-geschreven en worden nog verbouwd. Zes kleine spelletjes (schrijven, tafels, de
+(herfst), "Het sneeuwt binnen" (winter) en "De zon komt later" (de langste nacht).
+Een kind doet rechtdoor 23 tot 30 minuten over een verhaal, en het dubbele als het
+alles leest. Aflevering 5 (lente) en 6 (nazomer) zijn gebouwd en volgen zodra hun
+opnamen er zijn. Zes kleine spelletjes (schrijven, tafels, de
 getallenlijn, klokkijken en juichen) zitten in de verhalen en achter de knop
 "Spelletjes".
+
+**De verhalen worden langzaam moeilijker** (eigenaar, 23 december 2026: "Kan je deel 4
+5 en 6 op groep 5 niveau doen? Begin midden en eind groep 5"). Aflevering 1 tot en met
+3 zijn voor eind groep 4 (AVI E4), aflevering 4 is voor begin groep 5; 5 wordt midden
+en 6 eind groep 5. Hoe je dat schrijft staat in `gereedschap/spel/SCHRIJVEN.md` ("Groep 5").
 
 **Het kind leest vanaf de eerste zin zelf voor.** De eerste keer vraagt Komma na
 "Speel" of hij mag luisteren; dat is een tik. Terwijl het oor laadt kiest het kind
@@ -480,7 +486,9 @@ beginscherm:
   Niets zit op slot.
 - **Het dal wisselt mee van jaargetijde**, meteen en zonder internet. Daarvoor
   verhuisden de titelplaten van herfst, winter en lente naar het eerste pakket. Een
-  eerste bezoek is nu 11,0 miljoen bytes.
+  eerste bezoek was toen 11,0 miljoen bytes; sinds 24 december 2026 is het 9,7. De code
+  van een speelvorm zit nu in het pakket van zijn verhaal, scripts gaan zonder
+  commentaar mee en platen worden op volle kracht ingepakt. Er ziet niets anders uit.
 - **Weinig knoppen.** "Spelletjes" en "Voor grote mensen" staan klein onderaan. Je
   dier staat linksboven, recht van voren getekend zoals zijn portret (een ander dier, of je andere spellen als er meer zijn).
   Opnieuw beginnen is het rondje in de grote knop, en vraagt eerst of dit spel

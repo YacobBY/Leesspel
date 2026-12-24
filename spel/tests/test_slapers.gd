@@ -140,6 +140,35 @@ func test_hints() -> void:
 	gelijk(st()["spel"]["wijst"], Regels.nummer(b.invoer, [0], "klaar"), "bij de derde wijst het maatje het goede kaartje aan")
 	ruim_op()
 
+## Een hindernis met eigen hints: drie keer op de knop geeft de vage, de precieze en dan het kaartje; en wie er een paar keer naast zit krijgt de vage vanzelf.
+func test_hints_per_hindernis() -> void:
+	var n := 0
+	for id: String in spelen():
+		var i := _in(id)
+		if Regels.stuk(i) or i["slapers"].size() != 1: continue
+		var pad: Array = i["slapers"][0]["pad"]
+		for nr in pad.size():
+			var eigen: Array = i["hinder"][pad[nr]].get("hint", [])
+			if eigen.is_empty(): continue
+			n += 1
+			var wil: Array = eigen + [spelen()[id]["hints"][-1]]
+			var b := await open(id, {"stand": {"waar": [nr]}})
+			await speel_uit(b, 0, 0, func() -> bool: return b.strook.leest())
+			for t in 3:
+				await tik("hint")
+				gelijk(st().get("tekst"), wil[t][3], "%s, %s: hint %d" % [id, pad[nr], t + 1])
+				waar(b.strook.leest(), "de kaartjes blijven liggen")
+			ruim_op()
+			b = await open(id, {"stand": {"waar": [nr]}})
+			for q in Speelvorm.HINT_NA:
+				await speel_uit(b, 0, 0, func() -> bool: return b.strook.leest())
+				await stap({"lees": Regels.nummer(b.invoer, b.waar, Regels.omweg(b.invoer, b.waar))})
+			await speel_uit(b, 0, 0, func() -> bool: return b.hint_nr > 0)
+			await beelden(3)
+			gelijk(st().get("tekst"), wil[0][3], "%s, %s: vanzelf de vage" % [id, pad[nr]])
+			ruim_op()
+	gelijk(n, 5, "zoveel hindernissen hebben eigen hints")
+
 func test_aantikken_maakt_niet_wakker() -> void:
 	var b := await open("droom_knol")
 	await speel_uit(b, 0, 0, func() -> bool: return b.strook.leest())

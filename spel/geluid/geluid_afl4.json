@@ -1,5 +1,25 @@
 {
  "geluiden": {
+  "piep_piep_bons": [
+   "ding",
+   1
+  ],
+  "snurk_ver": [
+   "ver",
+   1
+  ],
+  "gans_ver": [
+   "ver",
+   1
+  ],
+  "tik_ver": [
+   "ver",
+   1
+  ],
+  "uil_landt": [
+   "dier",
+   1
+  ],
   "neurie": [
    "ver",
    2
@@ -12,8 +32,8 @@
    "dier",
    1
   ],
-  "berg_snurk": [
-   "ver",
+  "helm_past": [
+   "ding",
    1
   ],
   "wiel_val": [
@@ -26,6 +46,10 @@
   ],
   "ster_schuif": [
    "natuur",
+   1
+  ],
+  "koepel_draait": [
+   "ding",
    1
   ],
   "gloed_1": [
@@ -52,23 +76,156 @@
    "natuur",
    1
   ],
+  "zaal_wakker": [
+   "dier",
+   1
+  ],
+  "doek_open": [
+   "ding",
+   1
+  ],
+  "pootjes": [
+   "dier",
+   1
+  ],
+  "lantaarn_1": [
+   "ding",
+   1
+  ],
+  "lantaarn_2": [
+   "ding",
+   1
+  ],
+  "lantaarn_3": [
+   "ding",
+   1
+  ],
+  "lantaarn_4": [
+   "ding",
+   1
+  ],
+  "lantaarn_5": [
+   "ding",
+   1
+  ],
+  "lantaarn_6": [
+   "ding",
+   1
+  ],
+  "lantaarn_7": [
+   "ding",
+   1
+  ],
   "blaas_bloem": [
    "grap",
    1
   ]
  },
- "sfeer": {},
- "muziek": {
-  "slaaplied": {
-   "duur": 17.14,
-   "delen": [
-    "a",
-    "b",
-    "c"
+ "sfeer": {
+  "slaapzaal": 13.0,
+  "sneeuwnacht": 9.0,
+  "molen_snurkt": 12.0,
+  "ochtend": 8.0
+ },
+ "muziek": {},
+ "plekken": {
+  "kristalgang": {
+   "grond": "steen",
+   "sfeer": "grot",
+   "los": [
+    "druppel",
+    "druppel",
+    "steen"
+   ],
+   "luw": true
+  },
+  "sporenveld": {
+   "grond": "sneeuw",
+   "sfeer": "sneeuw",
+   "los": [
+    "vogel",
+    "poef"
+   ],
+   "nacht": {
+    "sfeer": "sneeuwnacht",
+    "los": [
+     "uil",
+     "snurk_ver",
+     "uil"
+    ]
+   }
+  },
+  "koepel": {
+   "grond": "hout",
+   "sfeer": "klok",
+   "los": [
+    "krak",
+    "touw"
+   ],
+   "luw": true
+  },
+  "zonhalte": {
+   "grond": "sneeuw",
+   "sfeer": "ochtend",
+   "los": [
+    "vogel",
+    "vogel",
+    "tjilp"
    ]
+  },
+  "markt_zaal": {
+   "grond": "steen",
+   "sfeer": "sneeuw",
+   "los": [
+    "vogel",
+    "poef",
+    "vleugels"
+   ],
+   "nacht": {
+    "sfeer": "slaapzaal",
+    "los": [
+     "uil",
+     "snurk",
+     "tiktak",
+     "zucht"
+    ]
+   }
+  },
+  "molen_deken": {
+   "grond": "sneeuw",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "wieken"
+   ],
+   "windstil": "weide",
+   "nacht": {
+    "sfeer": "molen_snurkt",
+    "los": [
+     "uil",
+     "krak",
+     "zucht"
+    ]
+   }
+  },
+  "ruine_toneel": {
+   "grond": "steen",
+   "sfeer": "markt",
+   "los": [
+    "krak",
+    "vogel",
+    "krak"
+   ],
+   "nacht": {
+    "sfeer": "wind",
+    "los": [
+     "uil",
+     "snurk",
+     "krak"
+    ]
+   }
   }
  },
- "plekken": {},
  "weer": {
   "nacht": {
    "sfeer": "sneeuw",
@@ -82,24 +239,41 @@
  },
  "zonder_trein": {},
  "bestanden": [
+  "piep_piep_bons.ogg",
+  "snurk_ver.ogg",
+  "gans_ver.ogg",
+  "tik_ver.ogg",
+  "uil_landt.ogg",
   "neurie_1.ogg",
   "neurie_2.ogg",
   "sloef_1.ogg",
   "sloef_2.ogg",
   "graaf_weg.ogg",
-  "berg_snurk.ogg",
+  "helm_past.ogg",
   "wiel_val.ogg",
   "kijker_draai.ogg",
   "ster_schuif.ogg",
+  "koepel_draait.ogg",
   "gloed_1.ogg",
   "gloed_2.ogg",
   "gloed_3.ogg",
   "gloed_4.ogg",
   "klop_lucht.ogg",
   "zon_binnen.ogg",
+  "zaal_wakker.ogg",
+  "doek_open.ogg",
+  "pootjes.ogg",
+  "lantaarn_1.ogg",
+  "lantaarn_2.ogg",
+  "lantaarn_3.ogg",
+  "lantaarn_4.ogg",
+  "lantaarn_5.ogg",
+  "lantaarn_6.ogg",
+  "lantaarn_7.ogg",
   "blaas_bloem.ogg",
-  "muziek/slaaplied_a.ogg",
-  "muziek/slaaplied_b.ogg",
-  "muziek/slaaplied_c.ogg"
+  "sfeer/slaapzaal.ogg",
+  "sfeer/sneeuwnacht.ogg",
+  "sfeer/molen_snurkt.ogg",
+  "sfeer/ochtend.ogg"
  ]
 }

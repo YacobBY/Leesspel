@@ -70,6 +70,10 @@ func nu() -> void:
 	if _blad != null: _blad.hide()
 	_kop.text = NU
 	if has_node("plaat"): return
+	var nodig := Pakket.van(_id)
+	while not nodig.all(Pakket.open):                        # de foto zit in het pakket van dit verhaal; het plaatje uit beeld/kies kan verklappen hoe het afloopt
+		await get_tree().process_frame
+		if not is_inside_tree() or has_node("plaat"): return
 	var eigen := "res://verhaal/%s/nu.png" % _id             # een foto van waar het nu begint; anders het plaatje uit beeld/kies
 	if ResourceLoader.exists(eigen):
 		var f := _NuFoto.new()

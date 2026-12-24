@@ -21,7 +21,7 @@ const BREEKT := Aflevering.BREEKT                       ## hier kan het kind weg
 const WIP_NA := 100.0             ## s zonder iets nieuws: het maatje wipt, hij weet wel iets
 const LOF_OM_DE := 5              ## na zoveel voorgelezen zinnen zegt het maatje er iets aardigs over
 const GRAPJE_MAX := 2.6           ## s: zo lang wacht een tekst hoogstens op het grapje van hetzelfde ding
-const DOEK := {"nacht": ["2b2547", 1.1, 1.1], "wit": ["fff9ea", 0.5, 1.2]}      ## de kleur van het doek, en s dicht en open: `ga plek staplek nacht`, `doek wit` ... `doek open`
+const DOEK := {"nacht": ["2b2547", 1.1, 1.1], "wit": ["fff9ea", 0.5, 1.2], "donker": ["1d1937", 0.6, 1.1]}      ## de kleur van het doek, en s dicht en open: `ga plek staplek nacht`, `doek wit` ... `doek open`; `donker` = wakker, maar er is niets te zien, op drie lichtjes na
 const KLEURGOLF := 2400           ## ms: een nieuwe kleur loopt over het toneel
 const RONDKIJKEN := 3500          ## ms: zo lang schuift een brede plek langs als het verhaal je er brengt
 ## Hoe het maatje kijkt bij een zin.
@@ -61,6 +61,7 @@ var _kleed := ""                   ## net gekregen kleding: het plaatje komt bij
 var _golft := false                ## er loopt net een nieuwe kleur over het toneel
 var _kaart_was := ""                ## de kleur van voor die golf: de kaart laat hem de eerste keer ook nog over het dal lopen
 var _speelt := false               ## er loopt een speelvorm
+var _bios := false                 ## een groot moment (gesprek met `bios`): geen tas en geen knoppen, alleen het toneel
 var _terug := false                ## net weggegaan uit een spelletje: het gesprek gaat verder met dezelfde kaartjes
 
 func _enter_tree() -> void:
@@ -71,6 +72,7 @@ func _exit_tree() -> void:
 	if nu != self: return                                   # er loopt al een ander verhaal
 	nu = null
 	LeesRonde.vast = {}
+	Stijl.niveau = "E4"
 	PratendPortret.figuren = {}
 	Geluid.stemmap = "res://stemmen/"
 	Geluid.muziek("vanzelf")
@@ -111,11 +113,13 @@ func speel() -> void:
 	if _is_uit():                                           # de pagina ging dicht tussen het feest en het slotbeeld
 		await _einde()
 		return
+	var dicht := not bool(Staat.verhaal.get("begonnen", false)) and start.has("doek")
+	if dicht: await _donker(1.0, str(start["doek"]))        # het verhaal begint in het donker: waar je bent zie je pas als het doek open gaat
 	if Staat.plek == "" or not Platen.plekken().has(Staat.plek): await naar(str(start["plek"]), str(start["staplek"]))
 	else: await naar(Staat.plek, str(Staat.verhaal.get("staplek", "")))
 	if not bool(Staat.verhaal.get("begonnen", false)):      # ook als het kind halverwege het begin de pagina sloot
 		_diep += 1
-		await _wacht(1300)                                  # eerst even zien waar je bent
+		if not dicht: await _wacht(1300)                    # eerst even zien waar je bent
 		_diep -= 1
 		await doe(start.get("dan", []))
 		_onthoud("begonnen", true)
@@ -172,6 +176,7 @@ func _lees_titel(g: Dictionary, uit: Dictionary) -> bool:
 func _zet_klaar() -> void:
 	PratendPortret.figuren = afl.gegevens["figuren"]
 	LeesRonde.vast = afl.gegevens["vast"]
+	Stijl.niveau = afl.niveau()
 	Geluid.stemmap = "res://verhaal/%s/stemmen/" % afl.id
 	Pakket.zorg(["woorden-aflevering1"], Callable(), true)      # de losse woorden, na de start. Een latere aflevering heeft haar nieuwe woorden in haar eigen pakket
 	Stemmen.haal()
@@ -287,6 +292,13 @@ func _op_opgebouwd(s: Scherm) -> void:
 	if not _oud():
 		paneel.verberg(afl.op())
 		paneel.rammel(afl.rammelt())
+	if _bios: _zet_bios(true, true)
+
+## Een groot moment begint of is voorbij: de tas en de knoppen gaan weg of komen terug.
+func _zet_bios(ja: bool, meteen := false) -> void:
+	_bios = ja
+	if paneel != null and is_instance_valid(paneel) and not _speelt: paneel.zet_weg(ja, meteen)
+	if _wereld() != null and _wereld().has_method("bios"): _wereld().call("bios", ja, meteen)
 
 ## Zet wat er veranderd is in beeld. true = er was iets te zien.
 func _ververs() -> bool:
@@ -333,6 +345,7 @@ func _ververs_dal(w: Scherm, plek: String) -> bool:
 	var dr := afl.dracht(plek)
 	for f: String in dr.keys() + _dracht.keys(): if dr.get(f, "") != _dracht.get(f, ""): w.call("draag", f, dr.get(f, ""))
 	_dracht = dr
+	w.get("gegevens")["dracht"] = dr                         # wie zo pas aan komt lopen heeft het ook op (de koning zijn kroon)
 	w.get("gegevens")["zinnen"] = afl.grapjes(plek)
 	var g := afl.gesprekje(plek)
 	if g.get("id", "") != w.get("gegevens").get("gesprekje", {}).get("id", ""):
@@ -397,6 +410,7 @@ func _voer(gevolgen: Array) -> bool:
 				if _doek == null: await _kijk_rond()
 				await _kom_aan()
 				if _met != "": _let_op(_met)
+			"doek" when str(g[1]) in ["bios", "tas"]: _zet_bios(g[1] == "bios")      # midden in een gesprek: de tas even weg voor een groot moment, en weer terug
 			"doek": await _donker(0.0 if g[1] == "open" else 1.0, str(g[1]))
 			"hint": _rij.append_array(_hint())
 			"geluid": Geluid.speel(str(g[1]))
@@ -475,9 +489,8 @@ func _na_lezen() -> void:
 func _speel(id: String) -> bool:
 	var d := afl.spel(id)
 	var los := Oefening.is_spelletje(d.get("vorm", ""))     # ook los te spelen: dan zegt los.json wat het verhaal niet zegt
-	if los:
-		_terug = true
-		if not await Oefening.haal(d["vorm"], d["in"]): return false
+	if los: _terug = true
+	if not d.is_empty() and not await Oefening.haal(d["vorm"], d["in"]): return false      # zijn code zit in een pakket (Pakket.van_vorm); bij het begin van het verhaal is dat al gehaald
 	if d.is_empty() or not Hoofd.bestaat(d["vorm"]):
 		push_error("Verhaal: speelvorm %s is er niet" % id)
 		return false
@@ -506,7 +519,7 @@ func _speel(id: String) -> bool:
 	if w != null and is_instance_valid(w):
 		w.show()
 		w.process_mode = Node.PROCESS_MODE_INHERIT
-	if paneel != null and is_instance_valid(paneel): paneel.show()
+	if paneel != null and is_instance_valid(paneel) and not _bios: paneel.show()
 	Oefening.tel(u.get("gevonden", []))
 	for f: String in u.get("draagt", {}): afl.houdt(f, u["draagt"][f], d["draagt"])
 	if u.get("weg", false): return bool(d["vrij"])
@@ -561,8 +574,11 @@ func _donker(naar: float, hoe := "nacht") -> void:
 		if naar == 0.0: return                               # er hangt niets
 		_doek = _vlak(Color(Color(DOEK[hoe][0]), 0.0))
 		_doek.set_meta("hoe", hoe)
-		if hoe == "nacht": _doek.draw.connect(_teken_nacht.bind(_doek))
-	elif naar > 0.0 and _doek.color.a >= naar: return         # het hangt er al
+		if hoe == "donker": _doek.set_meta("wakker", 1.0)
+		if hoe != "wit": _doek.draw.connect(_teken_nacht.bind(_doek))
+	elif naar > 0.0 and _doek.color.a >= naar:              # het hangt er al
+		if hoe == "donker" or _doek.get_meta("hoe", "nacht") == "donker": await _doek_wordt(hoe)
+		return
 	hoe = _doek.get_meta("hoe", "nacht")
 	if not Hoofd.rust:
 		var t := _doek.create_tween()
@@ -574,10 +590,42 @@ func _donker(naar: float, hoe := "nacht") -> void:
 	_doek.get_parent().queue_free()
 	_doek = null
 
+## In het donker: van slapen (de maan en de sterren) naar wakker (alleen drie lichtjes), en terug.
+func _doek_wordt(hoe: String) -> void:
+	if hoe == _doek.get_meta("hoe", "nacht"): return
+	_doek.set_meta("hoe", hoe)
+	if not _doek.draw.is_connected(_teken_nacht): _doek.draw.connect(_teken_nacht.bind(_doek))
+	var van := float(_doek.get_meta("wakker", 0.0))
+	var naar := 1.0 if hoe == "donker" else 0.0
+	var zet := func(q: float) -> void:
+		_doek.set_meta("wakker", q)
+		_doek.color = Color(Color(DOEK["nacht"][0]).lerp(Color(DOEK["donker"][0]), q), _doek.color.a)
+		_doek.queue_redraw()
+	if Hoofd.rust:
+		zet.call(naar)
+		return
+	var t := _doek.create_tween()
+	t.tween_method(zet, van, naar, 0.7)
+	await t.finished
+
+## De lichtjes van een plek (het ding `glimworm`), of drie op een rij: door het donker heen op precies de plaats waar ze straks nog hangen.
+func _lichtjes(doek: ColorRect) -> Array:
+	var w := _wereld()
+	var d: Dictionary = w.call("ding", "glimworm") if w != null else {}
+	if d.is_empty(): return [Vector2(0.36, 0.24), Vector2(0.44, 0.20), Vector2(0.53, 0.25)].map(func(q: Vector2) -> Vector2: return q * doek.size)
+	var r: Rect2 = w.call("vlak_van", "glimworm")
+	return [Vector2(0.12, 0.5), Vector2(0.5, 0.25), Vector2(0.88, 0.6)].map(func(q: Vector2) -> Vector2: return w.call("op_scherm", r.position + r.size * q))
+
 ## Een maan, een paar sterren en een wolk voor de nacht die voorbijgaat. De sterren doen niets: niets knippert.
 func _teken_nacht(doek: ColorRect) -> void:
 	var p := PixelVak.PX * 2.0
-	var a := doek.color.a
+	var wakker := float(doek.get_meta("wakker", 0.0))
+	if wakker > 0.0: for q: Vector2 in _lichtjes(doek):
+		var m := (q / p).round() * p
+		var b := wakker * doek.color.a
+		for s: Array in [[9.0, 0.08], [5.0, 0.16], [3.0, 0.45], [1.0, 1.0]]: doek.draw_rect(Rect2(m - Vector2(s[0], s[0]) * 0.5 * p, Vector2(s[0], s[0]) * p), Color(Color("ffe08a"), b * s[1]))
+	var a := doek.color.a * (1.0 - wakker)
+	if a <= 0.0: return
 	var r := RandomNumberGenerator.new()
 	r.seed = 7
 	for i in 46:
@@ -764,6 +812,8 @@ func praat(gesprek: String, knoop := "", met := "") -> void:
 		return
 	_diep += 1
 	var vorige := _met
+	var bios_was := _bios
+	_zet_bios(bool(afl.gegevens["gesprekken"][gesprek].get("bios", false)))
 	_met = str(afl.gegevens["gesprekken"][gesprek]["met"])
 	if vorige == "" and _gesprek == "" and _wereld() != null: _wereld().call("zwijg")      # een ballonnetje van daarnet hangt niet grijs achter de koppen
 	_let_op(_wie_voert(gesprek))
@@ -775,6 +825,7 @@ func praat(gesprek: String, knoop := "", met := "") -> void:
 	_rij.clear()
 	_gesprek = ""
 	_met = vorige
+	_zet_bios(bios_was)
 	_let_op("")
 	await _klaar_met()
 
@@ -946,7 +997,7 @@ func _process(delta: float) -> void:
 		if w != _pijl_wereld:
 			_pijl_wereld = w
 			_pijlen_weg = false
-		var weg := _voor_s > 0.9 or _pijlen_weg and _diep > 0          # praat er iemand tussendoor, dan blijven de pijlen weg: er rijdt net een trein vandaan
+		var weg := _voor_s > 0.9 or _bios or _pijlen_weg and _diep > 0          # praat er iemand tussendoor, dan blijven de pijlen weg: er rijdt net een trein vandaan
 		if weg != _pijlen_weg and w != null and not Hoofd.rust:
 			_pijlen_weg = weg
 			w.call("wijk", weg)

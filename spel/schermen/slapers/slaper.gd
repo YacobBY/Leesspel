@@ -4,8 +4,8 @@ extends RefCounted
 ## wat hij allemaal kan staat in kunstjes.gd, dat hierop verder bouwt. Alles met `await`; in een proef (Hoofd.rust) staat hij meteen waar hij wezen moet.
 ## Bewegen met gewicht: eerst door zijn knieen, dan de sprong, en bij het neerkomen nog eens.
 
-const Spul := preload("res://schermen/slapers/spul.gd")
-const Droom := preload("res://schermen/slapers/droom.gd")
+const Spul := preload("res://schermen/wereld/spul.gd")
+const Droom := preload("res://schermen/wereld/droom.gd")
 const Sleeptouw := preload("res://schermen/slapers/sleeptouw.gd")
 const TRAAG := 0.62                ## zo hard loopt een slaper, vergeleken met wie wakker is
 const HAAST := 3.4                 ## zoveel sneller als het kind tikt

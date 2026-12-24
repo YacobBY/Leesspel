@@ -39,14 +39,14 @@ else SJABLOON=(); echo "sjabloon: gewone Godot"; fi
 rm -rf "$PROJ/.godot/exported"                            # een scherm waarvan het script een vorige keer niet compileerde blijft daar zonder script liggen, ook als het nu goed is
 timeout 300 "${SJABLOON[@]}" "$GODOT" --headless --path "$PROJ" --export-$SOORT Web "$UIT/index.html" > "$WERK/export.log" 2>&1 || { tail -20 "$WERK/export.log"; exit 1; }
 poort "$WERK/export.log"
-python3 "$HIER/orden.py" "$UIT/index.pck"                 # op volgorde: 0,2 MB minder door gzip
+python3 "$HIER/orden.py" "$UIT/index.pck"                 # op volgorde, scripts zonder commentaar, platen op volle kracht ingepakt: 0,9 MB minder door gzip
 # De pakketten naast het spel. Ze veranderen zelden: zolang de inhoud gelijk is komt een pakket uit tmp/spel/pakketten.
 KAS="$KLAD/pakketten"; mkdir -p "$KAS" "$WERK/pak"; declare -A MERK; NIEUW=()
 for n in $(node "$HIER/toets_pakketten.mjs" --spel "$PROJ" --lijsten "$WERK/pak" $AF); do
-  L="$WERK/pak/$n.lijst"; MERK[$n]="$KAS/$n-$( (cat "$L" "$HIER/pakket.gd"; cd "$PROJ"; sed 'p;s/$/.import/' "$L" | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | sha256sum | cut -c1-16).pck.gz"
+  L="$WERK/pak/$n.lijst"; MERK[$n]="$KAS/$n-$( (cat "$L" "$HIER/pakket.gd"; ! grep -q '\.gd$' "$L" || cat "$HIER/kaal.py"; cd "$PROJ"; sed 'p;s/$/.import/' "$L" | tr '\n' '\0' | xargs -0 cat 2>/dev/null || true) | sha256sum | cut -c1-16).pck.gz"
   [ -s "${MERK[$n]}" ] || NIEUW+=("$n")
 done
-if [ ${#NIEUW[@]} -gt 0 ]; then timeout 600 "$GODOT" --headless --path "$PROJ" --script "$HIER/pakket.gd" -- "$WERK/pak" "${NIEUW[@]}" > "$WERK/pak.log" 2>&1 || { cat "$WERK/pak.log"; echo "EXPORT FOUT: een pakket"; exit 1; }; grep PAKKET "$WERK/pak.log"; fi
+if [ ${#NIEUW[@]} -gt 0 ]; then (cd "$WERK/pak"; cat "${NIEUW[@]/%/.lijst}") | python3 "$HIER/kaal.py" "$PROJ" "$WERK/pak/scripts"; timeout 600 "$GODOT" --headless --path "$PROJ" --script "$HIER/pakket.gd" -- "$WERK/pak" "${NIEUW[@]}" > "$WERK/pak.log" 2>&1 || { cat "$WERK/pak.log"; echo "EXPORT FOUT: een pakket"; exit 1; }; grep PAKKET "$WERK/pak.log"; fi
 for n in ${NIEUW[@]+"${NIEUW[@]}"}; do rm -f "${KAS:?}/${n:?}"-????????????????.pck.gz; mv "$WERK/pak/$n.pck.gz" "${MERK[$n]}"; done
 for n in "${!MERK[@]}"; do cp "${MERK[$n]}" "$UIT/$n.pck.gz"; done
 exec 9>&-

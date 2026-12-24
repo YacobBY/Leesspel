@@ -1,0 +1,46 @@
+{
+ "id":"zonhalte",
+ "naam":"De halte van de zon",
+ "gebied":"hoog",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"wind",
+ "vloer":[[49,109],[55,99],[74,86],[73,57],[86,60],[98,48],[103,55],[109,69],[118,80],[123,93],[125,107],[133,121],[103,151],[88,148]],
+ "staan":{"speler":[88,110,0],"maatje":[109,103,3],"gast":[107,79,3],"bank":[53,82,0,11,14],"bank_maatje":[53,61,0,11,14]},
+ "uitgangen":[
+  {"id":"pad","naar":"sterrenwacht","vlak":[0,240,40,56],"loop":[60,116],"richting":"links"}
+ ],
+ "blok":[],
+ "dingen":[
+  {"id":"haltebord","plaat":"bord#0","x":61.0,"z":41.0,"y":0,"d":0,"ver":false,"beeld":["bord#0"],"ms":120,"lus":false},
+  {"id":"bank","plaat":"bank#0","x":52.0,"z":70.0,"y":0,"d":0,"ver":false,"beeld":["bank#0"],"ms":120,"lus":false},
+  {"id":"brief","plaat":"brief#0","x":53.0,"z":58.0,"y":11,"d":14,"ver":false,"beeld":["brief#0","brief#1","brief#2","brief#3"],"ms":320,"lus":true},
+  {"id":"koffer","plaat":"koffer#0","x":85.0,"z":50.0,"y":0,"d":0,"ver":true,"beeld":["koffer#0"],"ms":120,"lus":false},
+  {"id":"paal","plaat":"paal#0","x":89.0,"z":35.0,"y":0,"d":0,"ver":false,"beeld":["paal#0"],"ms":120,"lus":false},
+  {"id":"vogel","plaat":"vogel#0","x":89.0,"z":35.0,"y":53,"d":2,"ver":false,"beeld":["vogel#0","vogel#1","vogel#2","vogel#3"],"ms":700,"lus":true},
+  {"id":"bloemen","plaat":"bloemen#0","x":82.0,"z":72.0,"y":0,"d":0,"ver":false,"beeld":["bloemen#0","bloemen#1","bloemen#2"],"ms":420,"lus":true},
+  {"id":"wijzer","plaat":"wijzer#0","x":35.0,"z":87.0,"y":6.0,"d":0,"ver":false,"beeld":["wijzer#0"],"ms":120,"lus":false},
+  {"id":"rand","plaat":"rand#0","x":147.0,"z":97.0,"y":0,"d":-60,"ver":false,"beeld":["rand#0","rand#1","rand#2"],"ms":700,"lus":true},
+  {"id":"stofjes","plaat":"stofjes#0","x":79.0,"z":87.0,"y":0,"d":40,"ver":false,"beeld":["stofjes#0","stofjes#1","stofjes#2","stofjes#3","stofjes#4","stofjes#5","stofjes#6","stofjes#7"],"ms":360,"lus":true},
+  {"id":"wolkje1","plaat":"wolkje1~#0","x":-33.25,"z":-0.75,"y":0,"d":0,"ver":true,"beeld":["wolkje1~#0","wolkje1~#1","wolkje1~#2","wolkje1~#3","wolkje1~#4","wolkje1~#5"],"ms":1400,"lus":true},
+  {"id":"wolkje2","plaat":"wolkje2~#0","x":-12.75,"z":-43.25,"y":0,"d":0,"ver":true,"beeld":["wolkje2~#0","wolkje2~#1","wolkje2~#2","wolkje2~#3","wolkje2~#4","wolkje2~#5"],"ms":1400,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"bank","ding":"bank","geluid":"knars","zin":"Ga maar zitten. Hij wachtte hier drie nachten geduldig.","doet":[{"beeld":"bank#1","ms":300},{"beeld":"bank#2","ms":300},{"beeld":"bank#1","ms":300},{"beeld":"bank#2","ms":300},{"beeld":"bank#0","ms":400}],"derde_zin":"Warm hè? Ik koel maar niet af.","derde":[{"beeld":"bank#1","ms":260},{"beeld":"bank#2","ms":260},{"beeld":"bank#3","ms":300},{"beeld":"bank#4","ms":300},{"beeld":"bank#3","ms":300},{"beeld":"bank#4","ms":900},{"beeld":"bank#2","ms":260},{"beeld":"bank#0","ms":100}]},
+  {"id":"koffer","ding":"koffer","geluid":"kristal","zin":"Hier stond zijn koffer, loodzwaar van al het licht.","doet":[{"beeld":"koffer#1","ms":260},{"beeld":"koffer#2","ms":700},{"beeld":"koffer#1","ms":300},{"beeld":"koffer#0","ms":200}],"derde_zin":"Hij is mee. Er zat een dag in.","derde":[{"beeld":"koffer#1","ms":260},{"beeld":"koffer#2","ms":300},{"beeld":"koffer#3","ms":700},{"beeld":"koffer#4","ms":260},{"beeld":"koffer#5","ms":1800},{"beeld":"koffer#4","ms":200},{"beeld":"koffer#3","ms":300},{"beeld":"koffer#1","ms":260},{"beeld":"koffer#0","ms":100}]},
+  {"id":"paal","ding":"paal","geluid":"knars","zin":"Ik hoef niet aan. Hier woont het licht.","doet":[{"beeld":"paal#1","ms":160},{"beeld":"paal#0","ms":160},{"beeld":"paal#1","ms":160},{"beeld":"paal#0","ms":600}],"derde_zin":"Klik. Toch even. Dat staat zo leuk.","derde":[{"geluid":"klik"},{"beeld":"paal#2","ms":180},{"beeld":"paal#0","ms":140},{"beeld":"paal#2","ms":2600},{"beeld":"paal#0","ms":100}]},
+  {"id":"rand","ding":"rand","vlak":[204,256,62,84],"geluid":"windvlaag","zin":"Verder is er niets. Dat is ook mooi.","doet":[{"beeld":"rand#1","ms":300},{"beeld":"rand#2","ms":300},{"beeld":"rand#1","ms":300},{"beeld":"rand#0","ms":300}],"derde_zin":"Hallo! Ik ben een wolk. Ik woon hier onder.","derde":[{"beeld":"rand#3","ms":200},{"beeld":"rand#4","ms":200},{"beeld":"rand#5","ms":900},{"beeld":"rand#6","ms":160},{"beeld":"rand#5","ms":1500},{"beeld":"rand#4","ms":200},{"beeld":"rand#3","ms":200},{"beeld":"rand#0","ms":100}]},
+  {"id":"bloemen","ding":"bloemen","geluid":"ritsel","zin":"Wij groeiden in één nacht, want de zon zat zo dichtbij.","doet":[{"beeld":"bloemen#1","ms":200},{"beeld":"bloemen#2","ms":200},{"beeld":"bloemen#1","ms":200},{"beeld":"bloemen#2","ms":200},{"beeld":"bloemen#0","ms":400}],"derde_zin":"Sst. Wij draaien mee. Daar gaat hij.","derde":[{"beeld":"bloemen#3","ms":460},{"beeld":"bloemen#4","ms":460},{"beeld":"bloemen#5","ms":460},{"beeld":"bloemen#6","ms":1500},{"beeld":"bloemen#0","ms":100}]},
+  {"id":"vogel","ding":"vogel","geluid":"tjilp","zin":"Tjiep. Ik ben de eerste. Ik zing alvast.","doet":[{"beeld":"vogel#4","ms":200},{"beeld":"vogel#5","ms":200},{"deeltjes":"noot"},{"beeld":"vogel#4","ms":200},{"beeld":"vogel#5","ms":200},{"beeld":"vogel#4","ms":260},{"beeld":"vogel#0","ms":300}],"derde_zin":"Tjiep! Nu jij. Zing maar wat je leest.","derde":[{"beeld":"vogel#6","ms":160},{"beeld":"vogel#7","ms":160},{"beeld":"vogel#6","ms":160},{"beeld":"vogel#7","ms":160},{"deeltjes":"noot"},{"beeld":"vogel#4","ms":200},{"beeld":"vogel#5","ms":200},{"beeld":"vogel#4","ms":200},{"beeld":"vogel#5","ms":1100},{"beeld":"vogel#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_bank","x":47,"z":43,"y":0,"achter":"bank"},
+  {"id":"bij_bord","x":61,"z":47,"y":0,"achter":""},
+  {"id":"bij_paal","x":98,"z":48,"y":0,"achter":""},
+  {"id":"bij_wijzer","x":44,"z":98,"y":0,"achter":""},
+  {"id":"tussen_bloemen","x":80,"z":86,"y":0,"achter":""},
+  {"id":"bij_rand","x":123,"z":89,"y":0,"achter":""}
+ ],
+ "eigen_zit":["bank","bank_maatje"]
+}

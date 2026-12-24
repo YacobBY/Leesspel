@@ -117,8 +117,8 @@ if __name__ == '__main__':
     eis(eerst('sfeer', LAGEN) == {p[k] for p in plekken.PLEKKEN.values() for k in ('sfeer', 'windstil') if k in p}, 'een laag die nergens klinkt')
     for pak, m in maak.PAKKETTEN.items():
         E = maak.lijst_van(pak); eis(len(E['muziek']) <= 1, pak + ': hoogstens een stuk muziek'); eis(all(w.get('sfeer') in (None, *LAGEN) and all(n in effecten.LIJST for n in w['los']) for w in m.WEER.values()) and all(l in LAGEN for l in m.ZONDER_TREIN.values()), pak + ': weer noemt iets dat er niet is')
-        eis(set(E['sfeer']) <= {w.get('sfeer') for w in m.WEER.values()} | {q['sfeer'] for q in m.PLEKKEN.values()}, pak + ': een laag die nergens klinkt')
-        vraagt = {'sfeer/' + w['sfeer'] for w in [*m.WEER.values(), *m.PLEKKEN.values()] if 'sfeer' in w} | {'geluid/' + n for w in [*m.WEER.values(), *m.PLEKKEN.values()] for n in w['los']} | {'sfeer/' + l for l in m.ZONDER_TREIN.values()}
+        waar = [*m.WEER.values(), *m.PLEKKEN.values(), *(q['nacht'] for q in m.PLEKKEN.values() if 'nacht' in q)]; eis(set(E['sfeer']) <= {w.get('sfeer') for w in waar}, pak + ': een laag die nergens klinkt')
+        vraagt = {'sfeer/' + w['sfeer'] for w in waar if 'sfeer' in w} | {'geluid/' + n for w in waar for n in w['los']} | {'sfeer/' + l for l in m.ZONDER_TREIN.values()}
         for n in vraagt: eis(PAK.get(n) in (None, 'dal', pak), '%s: %s zit in %s, en dat hoeft niet open te zijn' % (pak, n, PAK.get(n)))
     # ---- muziek
     for n in ('vondst', 'gelukt', 'lint', 'spoor'): eis(len(X[n]) / HZ < 2.2, '%s: %.1f s is geen heel kort deuntje' % (n, len(X[n]) / HZ))

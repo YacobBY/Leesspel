@@ -1,0 +1,57 @@
+{
+ "id":"kristalgang",
+ "naam":"De gang",
+ "gebied":"diep",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"grot",
+ "vloer":[[34,92],[33,82],[38,58],[38,38],[38,30],[47,20],[56,20],[76,22],[110,56],[120,74],[134,114],[106,142],[85,135],[81,119],[69,107],[48,108]],
+ "staan":{"speler":[84,110,0],"maatje":[102,100,3],"gast":[96,52,3],"gast2":[41,28,3],"bij_opening":[69,43,2],"bed":[44,75,3,15,20],"kussen":[34,71,0,18,14]},
+ "uitgangen":[
+  {"id":"buiten","naar":"sporenveld","vlak":[138,72,58,88],"loop":[45,29],"richting":"achter"},
+  {"id":"tunnel","naar":"tunnel","vlak":[0,164,46,48],"loop":[41,89],"richting":"links"}
+ ],
+ "blok":[[66,64,83,85],[121,101,129,109],[122,94,130,102],[123,87,131,95],[123,79,131,87],[103,49,117,63]],
+ "dingen":[
+  {"id":"uitzicht","plaat":"uitzicht#0","x":39.25,"z":24.75,"y":0,"d":0,"ver":true,"beeld":["uitzicht#0","uitzicht#1","uitzicht#2","uitzicht#3"],"ms":620,"lus":true},
+  {"id":"baan","plaat":"baan#0","x":39.25,"z":24.75,"y":0,"d":0,"ver":true,"beeld":["baan#0","baan#1","baan#2","baan#3"],"ms":620,"lus":true},
+  {"id":"boog","plaat":"boog#0","x":18.0,"z":74.0,"y":0,"d":0,"ver":true,"beeld":["boog#0"],"ms":120,"lus":false},
+  {"id":"gat","plaat":"gat#0","x":23.25,"z":48.75,"y":0,"d":0,"ver":true,"beeld":["gat#0"],"ms":120,"lus":false},
+  {"id":"tunnelbord","plaat":"tunnelbord#0","x":-3.5,"z":35.5,"y":0,"d":0,"ver":true,"beeld":["tunnelbord#0"],"ms":120,"lus":false,"loop":[89,109]},
+  {"id":"glimworm","plaat":"glimworm#0","x":7.25,"z":20.75,"y":0,"d":0,"ver":true,"beeld":["glimworm#0","glimworm#1","glimworm#2","glimworm#3"],"ms":520,"lus":true},
+  {"id":"sporen","plaat":"poten#0","x":39.25,"z":24.75,"y":0,"d":0,"ver":true,"beeld":["poten#0"],"ms":120,"lus":false},
+  {"id":"molspoor","plaat":"molspoor#0","x":39.25,"z":24.75,"y":0,"d":0,"ver":true,"beeld":["molspoor#0"],"ms":120,"lus":false},
+  {"id":"deur","plaat":"deur#0","x":53.75,"z":15.25,"y":0,"d":0,"ver":false,"beeld":["deur#0"],"ms":120,"lus":false},
+  {"id":"kar","plaat":"kar#0","x":47.0,"z":74.0,"y":0,"d":0,"ver":false,"beeld":["kar#0"],"ms":120,"lus":false},
+  {"id":"bed","plaat":"bed#0","x":46.0,"z":74.0,"y":8,"d":4,"ver":false,"beeld":["bed#0"],"ms":120,"lus":false,"loop":[83,109]},
+  {"id":"bezoek","plaat":"bezoek_schaap#0","x":52.0,"z":74.0,"y":14,"d":26,"ver":false,"beeld":["bezoek_schaap#0","bezoek_schaap#1","bezoek_schaap#2","bezoek_schaap#3"],"ms":520,"lus":true},
+  {"id":"krasje","plaat":"krasje#0","x":46.0,"z":74.0,"y":8,"d":5,"ver":false,"beeld":["krasje#0"],"ms":120,"lus":false},
+  {"id":"stootblok","plaat":"stootblok#0","x":74.0,"z":74.0,"y":0,"d":0,"ver":false,"beeld":["stootblok#0"],"ms":120,"lus":false},
+  {"id":"tuur_landt","plaat":"leeg#0","x":41.0,"z":28.0,"y":0,"d":0,"ver":false,"beeld":["leeg#0"],"ms":120,"lus":false},
+  {"id":"kristal","plaat":"kristal#0","x":124.75,"z":105.25,"y":0,"d":-10,"ver":false,"beeld":["kristal#0","kristal#1","kristal#2","kristal#3","kristal#4"],"ms":700,"lus":true},
+  {"id":"wortel","plaat":"wortel#0","x":110.75,"z":55.25,"y":0,"d":6,"ver":false,"beeld":["wortel#0"],"ms":120,"lus":false},
+  {"id":"druppel","plaat":"plasje#0","x":76.25,"z":127.75,"y":0,"d":0,"ver":true,"beeld":["plasje#0","plasje#1","plasje#2","plasje#3","plasje#4","plasje#5","plasje#6","plasje#7","plasje#8","plasje#9","plasje#10","plasje#11"],"ms":170,"lus":true},
+  {"id":"druppel_val","plaat":"druppel#0","x":76.25,"z":127.75,"y":0,"d":60,"ver":false,"beeld":["druppel#0","druppel#1","druppel#2","druppel#3","druppel#4","druppel#5","druppel#6","druppel#7","druppel#8","druppel#9","druppel#10","druppel#11"],"ms":170,"lus":true},
+  {"id":"vuurvlieg","plaat":"vuurvlieg#0","x":114.25,"z":81.75,"y":6,"d":30,"ver":false,"beeld":["vuurvlieg#0","vuurvlieg#1","vuurvlieg#2","vuurvlieg#3","vuurvlieg#4","vuurvlieg#5"],"ms":200,"lus":true}
+ ],
+ "grapjes":[
+  {"id":"kar","ding":"kar","geluid":"piep","zin":"Piep. Ik reed. Heel zacht. Het was nog avond.","doet":[{"beeld":"kar#1","ms":500},{"beeld":"kar#2","ms":300},{"beeld":"kar#1","ms":160},{"beeld":"kar#2","ms":300},{"beeld":"kar#1","ms":1500},{"beeld":"kar#0","ms":100}],"derde_zin":"Gaap. Ik rol nog een stukje. Zo.","derde":[{"geluid":"gaap"},{"beeld":"kar#3","ms":900},{"beeld":"kar#1","ms":250},{"geluid":"karretje"},{"schuif":[4,2],"ms":700},{"beeld":"kar#0","ms":1400},{"schuif":[-4,-2],"ms":900}]},
+  {"id":"stootblok","ding":"stootblok","geluid":"plof","zin":"Bots maar. Ik heb een kussen voor.","doet":[{"beeld":"stootblok#1","ms":260},{"beeld":"stootblok#2","ms":200},{"beeld":"stootblok#0","ms":100}],"derde_zin":"Boing! Zacht, hè? Het kussen is van mij.","derde":[{"beeld":"stootblok#1","ms":300},{"geluid":"boing"},{"beeld":"stootblok#2","ms":200},{"beeld":"stootblok#1","ms":160},{"beeld":"stootblok#2","ms":160},{"beeld":"stootblok#1","ms":140},{"beeld":"stootblok#2","ms":500},{"beeld":"stootblok#0","ms":100}]},
+  {"id":"kristal","ding":"kristal","geluid":"kristal","zin":"Tink. Ik ben een lampje. Ik brand op niets.","doet":[{"beeld":"kristal#fel","ms":500},{"beeld":"kristal#0","ms":200},{"beeld":"kristal#fel","ms":900},{"beeld":"kristal#0","ms":100}],"derde_zin":"Tink, tink. Slaap maar. Wij blijven aan.","derde":[{"beeld":"kristal#uit0","ms":700},{"geluid":"kristal"},{"beeld":"kristal#uit1","ms":380},{"geluid":"kristal"},{"beeld":"kristal#uit2","ms":380},{"geluid":"kristal"},{"beeld":"kristal#uit3","ms":380},{"geluid":"kristal"},{"beeld":"kristal#uit4","ms":380},{"geluid":"tover"},{"beeld":"kristal#fel","ms":1200},{"beeld":"kristal#0","ms":100}]},
+  {"id":"glimworm","ding":"glimworm","geluid":"giechel","zin":"Ik geef licht met mijn bil. Niet lachen.","doet":[{"beeld":"glimworm#4","ms":180},{"beeld":"glimworm#5","ms":180},{"beeld":"glimworm#4","ms":180},{"beeld":"glimworm#5","ms":180},{"beeld":"glimworm#4","ms":180},{"beeld":"glimworm#5","ms":180},{"beeld":"glimworm#0","ms":100}],"derde_zin":"Wij wijzen de weg. Daar is buiten.","derde":[{"beeld":"glimworm#6","ms":260},{"beeld":"glimworm#7","ms":260},{"beeld":"glimworm#8","ms":500},{"geluid":"ster"},{"beeld":"glimworm#9","ms":500},{"beeld":"glimworm#8","ms":400},{"beeld":"glimworm#9","ms":500},{"beeld":"glimworm#8","ms":400},{"beeld":"glimworm#9","ms":1600},{"beeld":"glimworm#7","ms":260},{"beeld":"glimworm#6","ms":260},{"beeld":"glimworm#0","ms":100}]},
+  {"id":"wortel","ding":"wortel","geluid":"ritsel","zin":"Kriebel. Ik ben een wortel. Boven mij staat een boom.","doet":[{"beeld":"wortel#1","ms":200},{"beeld":"wortel#2","ms":200},{"beeld":"wortel#1","ms":200},{"beeld":"wortel#2","ms":200},{"beeld":"wortel#1","ms":500},{"beeld":"wortel#0","ms":100}],"derde_zin":"Boven sneeuwt het. Dat voel ik aan mijn teen.","derde":[{"beeld":"wortel#3","ms":420},{"beeld":"wortel#4","ms":420},{"beeld":"wortel#5","ms":420},{"geluid":"ster"},{"beeld":"wortel#6","ms":1500},{"beeld":"wortel#1","ms":200},{"beeld":"wortel#2","ms":200},{"beeld":"wortel#0","ms":100}]},
+  {"id":"druppel","ding":"druppel","geluid":"druppel","zin":"Drup. Drup. Ik tel de nacht. Drup.","doet":[{"beeld":"plasje#7","ms":140},{"beeld":"plasje#8","ms":140},{"beeld":"plasje#9","ms":140},{"beeld":"plasje#10","ms":140},{"geluid":"druppel"},{"beeld":"plasje#7","ms":140},{"beeld":"plasje#8","ms":140},{"beeld":"plasje#9","ms":140},{"beeld":"plasje#10","ms":140},{"beeld":"plasje#0","ms":100}],"derde_zin":"Drup. Dat is drie. Wat duurt hij lang.","derde":[{"beeld":"plasje#7","ms":200},{"beeld":"plasje#8","ms":200},{"beeld":"plasje#9","ms":200},{"beeld":"plasje#10","ms":200},{"beeld":"plasje#11","ms":900},{"beeld":"plasje#0","ms":100}]},
+  {"id":"boog","ding":"boog","vlak":[2,120,44,44],"geluid":"hee","zin":"Hallo, hallo, hallo!","doet":[{"beeld":"boog#1","ms":420},{"geluid":"hee"},{"beeld":"boog#2","ms":420},{"geluid":"hee"},{"beeld":"boog#3","ms":700},{"beeld":"boog#0","ms":100}],"derde_zin":"Niemand thuis, thuis, thuis.","derde":[{"beeld":"boog#3","ms":420},{"geluid":"hee"},{"beeld":"boog#2","ms":420},{"geluid":"hee"},{"beeld":"boog#1","ms":700},{"beeld":"boog#0","ms":100}]},
+  {"id":"gat","ding":"gat","doet":[{"beeld":"gat#1","ms":260},{"beeld":"gat#2","ms":170},{"beeld":"gat#3","ms":170},{"beeld":"gat#4","ms":170},{"beeld":"gat#5","ms":700},{"beeld":"gat#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_kar","x":52,"z":96,"y":0,"achter":""},
+  {"id":"bij_stootblok","x":87,"z":79,"y":0,"achter":"stootblok"},
+  {"id":"bij_deur","x":80,"z":28,"y":0,"achter":"deur"},
+  {"id":"bij_kristal","x":114,"z":82,"y":0,"achter":""},
+  {"id":"bij_wortel","x":110,"z":66,"y":0,"achter":"wortel"},
+  {"id":"bij_opening","x":56,"z":26,"y":0,"achter":""}
+ ],
+ "eigen_zit":["bed","kussen"]
+}

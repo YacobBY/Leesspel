@@ -11,8 +11,11 @@ extends Speelvorm
 ##   spul.gd      zijn muts en wat hij draagt                         droom.gd, sleeptouw.gd    het wolkje, en het touw dat achter hem aan sleept
 ## De gegevens (`in`) staan in de tekening van aflevering 4, hoofdstuk 6. Vormen: een pad met hindernissen, `stuk` (akten: elk kaartje past, iedereen is
 ## wakker), `rond` (de kring houdt niet op; met `vrij` en de knop `klaar`), `hand` (hij houdt de poot van het kind vast en je loopt mee).
+## `duikt` (bij een kaartje van het stuk): het maatje springt in jouw tas voor hij de laatste ballon zegt, en komt er aan het eind weer uit.
 ## `rondes` (bij `rond`): elke keer als hij rond is droomt hij van iets anders: [{"droom": plaat, "zeg": [Z]}, ...]. `weer`: {figuur: [Z, ...]}, wat hij zegt als het kind
 ## hetzelfde kaartje nog eens leest terwijl hij er niets mee kan; dan doet hij het ook groter. `weg`: wie er zolang het spel duurt even niet staat.
+## `bed`: een staplek; {"uitgang": id}; {"bult": ding} (zijn eigen bed, daarna is hij alleen nog een bult); {"zakt": staplek} (in de grond), met `gat` (het ding dat er dan ligt), `tikt` (een ding waar hij eerst met
+## zijn helm tegenaan tikt, van dichtbij) en `zeg` (wat er dan gezegd wordt). `kijk`: [staplek, staplek], waar jij en het maatje bij dit spel staan als dat niet `kijk` en `kijk_maatje` is.
 ## Staplekken: die van de hindernissen, en als ze er zijn `<staplek>_na` (de andere kant), `kijk` en `kijk_maatje` (waar het kind staat te kijken).
 
 const Regels := preload("res://schermen/slapers/regels.gd")
@@ -21,6 +24,7 @@ const Zinbord := preload("res://schermen/slapers/zinbord.gd")
 const Vonken := preload("res://schermen/slapers/vonken.gd")
 const LAAGST := 350.0             ## kunstpixels: lager loopt er niemand, anders ziet het kind zijn poten niet
 const NAAST := 44.0                ## kunstpixels: dichter bij elkaar bedekken twee slapers elkaar
+const KROON := {"olifant": 64.0, "leeuw": 52.0, "tjilp": 42.0}      ## kunstpixels: zo hoog boven zijn staplek komt de punt van een kroon bij wie op de troon zit
 const HARD := 0.5                  ## vanaf hier is het hard gelezen, en dan doet hij het groot
 const MET := {"dons": ["pan_maan"]}     ## wat iemand altijd bij zich heeft in deze nacht, naast `heeft`
 
@@ -45,6 +49,8 @@ var _hint_bij := ""                ## voor welke hindernis de hints nu zijn
 var _weer := 0                     ## zo vaak las het kind iets dat hier al niets deed
 var _ronde := 0
 var _even_weg: Array[Node2D] = []
+var _hoogst := -1.0                ## het stuk: de bovenkant van wie er op de troon zit, met zijn kroon; die blijft in beeld (kunstpixels)
+var _in_de_tas := false            ## het maatje is van schrik in de tas gedoken ("duikt" bij een kaartje van het stuk)
 
 func _init() -> void:
 	dekt = false
@@ -68,7 +74,7 @@ func bouw() -> void:
 		_even_weg.append(wereld.dier(f))
 		wereld.dier(f).hide()
 	_zet_slapers()
-	for q: String in ["kijk", "kijk_maatje"]: if wereld.staplek(q) != Vector2.INF: _kijkers.append(_s[0].px(wereld.staplek(q)))
+	for q: String in _kijk(): if wereld.staplek(q) != Vector2.INF: _kijkers.append(_s[0].px(wereld.staplek(q)))
 	_meet()
 	_zet_kijkers()
 	add_child(_vonken)
@@ -98,7 +104,12 @@ func _zet_slapers() -> void:
 		n.halt()
 		var s := Kunstjes.new(wereld, n, f, i, "" if str(d.get("droom", "")) == "" else str(d["droom"]), stuk)
 		_s.append(s)
-		if stuk: continue
+	for s in _s:                                        # pas als ze er allemaal zijn: anders wijkt de een voor waar de ander nog staat, maar zo meteen niet meer
+		if stuk: break
+		var i := s.nr
+		var n: Node2D = s.n
+		var f := s.figuur
+		var d: Dictionary = Regels.slapers(invoer)[i]
 		if wereld.licht == "nacht": wereld.zet_lampje(f, true)
 		for q: String in MET.get(f, []) + [str(d.get("heeft", "")), str(draagt.get(f, ""))]: s.krijg(q)
 		if draagt.has(f): s.neem(draagt[f]) if draagt[f] != "eend" else wereld.zet_beeld("eend", "")      # dat is dus weg van de plek
@@ -108,8 +119,9 @@ func _zet_slapers() -> void:
 		var h := Regels.hinder(invoer, waar, i)
 		var v := s.plek(_staplek(i))
 		if v != Vector2.INF: v = _plekje(s, h)
-		if v != Vector2.INF and (int(waar[i]) > 0 or n.voxel.distance_to(v) > 24.0): n.zet_neer(v)      # hij was al onderweg
+		if v != Vector2.INF and (int(waar[i]) > 0 or n.voxel.distance_to(v) > 24.0 or v != _baan(h)["voor"]): n.zet_neer(v)      # hij was al onderweg, of er staat daar iemand
 		s.thuis = v if v != Vector2.INF else n.voxel
+		if d.get("bed") is Dictionary and d["bed"].has("bult"): s.bed_leeg(str(d["bed"]["bult"]), true)
 		if f == "mol": s.rust = "leestA" if h == "lees" else "pootA"
 		s.sta()
 	for s in _s: if not stuk and "hoop" in Regels.pad(invoer, s.nr).slice(0, int(waar[s.nr])): s.hoop_leeg()
@@ -129,6 +141,7 @@ func _plaat_van(f: String) -> String:
 func _leg_in_bed(s: Kunstjes, bedding: Variant) -> void:
 	s.bed = true
 	if bedding is Dictionary:
+		if bedding.has("bult"): s.bult(str(bedding["bult"]))
 		s.n.hide()
 		s.droom.hide()
 		return
@@ -222,7 +235,11 @@ func _meet() -> void:
 			continue
 		for h: String in Regels.pad(invoer, s.nr): alle.append_array([s.px(_baan(h)["voor"]), s.px(_baan(h)["na"])])
 		var bedding: Variant = Regels.slapers(invoer)[s.nr].get("bed", "")
+		if bedding is Dictionary and bedding.has("bult"): bedding = bedding["bult"]
 		if bedding is String and s.plek(bedding) != Vector2.INF: alle.append(s.px(s.plek(bedding)))
+	if Regels.stuk(invoer):
+		for a: Dictionary in invoer.get("akten", []): for d: Dictionary in a["bij"].values():
+			if d.has("naar") and _s[0].plek(d["naar"]) != Vector2.INF: _hoogst = _s[0].px(_s[0].plek(d["naar"])).y - float(KROON.get(str(d.get("wie", "")), 55.0))
 	for q in _kijkers: alle.append(q + Vector2(0, 2))
 	if alle.is_empty(): alle.append(Vector2(135, 300))
 	var links := INF
@@ -257,12 +274,20 @@ func _rondes() -> Array:
 
 ## Het toneel ligt stil, ook als het vel even weg is; komt er een hint boven de kaartjes, dan schuift het mee omhoog.
 func laagst() -> float: return _laag
+
+## In het stuk telt de kroon van wie er op de troon zit zwaarder dan de sneeuw onderaan.
+func til() -> float:
+	var op := super()
+	return op if _hoogst < 0.0 else minf(op, maxf(0.0, _hoogst * wereld.maat() - veilig().position.y - 6.0))
 func bovenkant() -> float: return minf(strook.top(), strook.bovenkant())
 
 func wijs(wie: String) -> float:
 	for s in _s: if s.figuur == wie and not s.n.visible: return size.x * 0.5
+	if _in_de_tas and wereld.wie(wie) == wereld.dier("maatje"): return super("speler")
 	if wereld.wie(wie) == null and not wereld.ding(wie).is_empty(): return wereld.op_scherm(_midden(wereld.ding(wie))).x
 	return super(wie)
+
+func _kijk() -> Array: return invoer.get("kijk", ["kijk", "kijk_maatje"])
 
 ## Het kind en het maatje gaan ergens staan waar ze alles zien en niemand in de weg lopen.
 func _zet_kijkers() -> void:
@@ -270,13 +295,13 @@ func _zet_kijkers() -> void:
 	if ik == null or _aan_hand: return
 	var druk: Array[Vector2] = []
 	for h: String in _banen: druk.append_array([_s[0].px(_banen[h]["voor"]), _s[0].px(_banen[h]["na"]), _banen[h]["px"]])
-	for s in _s: druk.append(s.voet())
+	for s in _s: druk.append(_gaat(s))
 	if Regels.stuk(invoer): druk.append_array(_toneelstuk())
 	var plekken: Array[Vector2] = []
 	for wie: String in ["speler", "maatje"]:
 		var n: Node2D = wereld.dier(wie)
 		if n == null: continue
-		var v := _s[0].plek("kijk" if wie == "speler" else "kijk_maatje")
+		var v := _s[0].plek(_kijk()[0 if wie == "speler" else 1])
 		if v == Vector2.INF or _ervoor(_s[0].px(v)): v = _rustig(n, druk + plekken)
 		plekken.append(_s[0].px(v))
 		var kijk := _s[0].voet()
@@ -294,9 +319,12 @@ func _toneelstuk() -> Array[Vector2]:
 			if d.has("ding") and not _s[0].ding(d["ding"]).is_empty(): uit.append(_midden(_s[0].ding(d["ding"])) + Vector2(0, 14))
 	return uit
 
+## Waar deze slaper staat, of zo meteen staat, in kunstpixels.
+func _gaat(s: Kunstjes) -> Vector2: return s.px(s.thuis) if s.thuis != Vector2.INF else s.voet()
+
 ## Zou iemand die hier staat te kijken een slaper bedekken?
 func _ervoor(p: Vector2) -> bool:
-	return _s.any(func(s: Kunstjes) -> bool: return not s.bed and p.y > s.voet().y and Rect2(p + Vector2(-26, -44), Vector2(52, 46)).intersection(Rect2(s.voet() + Vector2(-18, -44), Vector2(36, 46))).get_area() > 200.0)
+	return _s.any(func(s: Kunstjes) -> bool: return not s.bed and p.y > _gaat(s).y and Rect2(p + Vector2(-26, -44), Vector2(52, 46)).intersection(Rect2(_gaat(s) + Vector2(-18, -44), Vector2(36, 46))).get_area() > 90.0)
 
 func _loop_weg(n: Node2D, v: Vector2, kijk: Vector2) -> void:
 	await n.ga(wereld.route(n, v))
@@ -315,7 +343,7 @@ func _rustig(n: Node2D, druk: Array[Vector2]) -> Vector2:
 			if not wereld.vrij(v) or wereld.in_de_deur(p): continue
 			var dicht := 48.0
 			for q in druk: dicht = minf(dicht, ((p - q) * Vector2(1.0, 1.5)).length())
-			var s: float = dicht * 2.0 - p.distance_to(n.voet()) * 0.5 - wereld.bedekt(p) * 90.0
+			var s: float = dicht * 2.0 - p.distance_to(n.voet()) * 0.5 - wereld.bedekt(p) * 90.0 - (80.0 if _ervoor(p) else 0.0)
 			if s > punten:
 				punten = s
 				beste = v
@@ -337,6 +365,7 @@ func speel() -> void:
 		await _beurt(k[clampi(int(u.get("keuze", 0)), 0, k.size() - 1)], float(u.get("hard", 0.0)))
 	deel = "slot"
 	_bord.weg()
+	await _duik(false)
 	await _na_afloop()
 	await strook.zeg(invoer.get("slot", []))
 	af("goed", {}, draagt)
@@ -346,8 +375,8 @@ func _zet_hints() -> void:
 	if Regels.stuk(invoer) or _s.size() != 1: return
 	var h := Regels.hinder(invoer, waar, 0)
 	if h == _hint_bij: return
-	var eigen: Array = invoer.get("hinder", {}).get(h, {}).get("hint", [])
-	if _hint_bij != "": hint_nr = 0
+	var eigen := SpelStrook._uit(invoer.get("hinder", {}).get(h, {}).get("hint", []))      # in `in` staan ze nog zoals in de json: [id, wie, gevoel, tekst]
+	if _hint_bij != "": nieuwe_opgave()
 	_hint_bij = h
 	hints = eigen + _hints.slice(-1) if not eigen.is_empty() else _hints
 
@@ -373,10 +402,33 @@ func _beurt(kaart: String, hard: float) -> void:
 	for d: Dictionary in doen:
 		if d.has("grapje"): await wereld.speel_grapje(str(d["grapje"]).get_file())
 	bewaar.emit(toestand())
-	await _zeg(_ballonnen(doen, weer))
+	var zinnen := _ballonnen(doen, weer)
+	if doen.any(func(d: Dictionary) -> bool: return bool(d.get("duikt", false))):      # wie roept gaat voor; pas dan duikt het maatje weg, en zegt hij waar hij zit
+		await _zeg(zinnen.slice(0, -1))
+		await _duik(true)
+		zinnen = zinnen.slice(-1)
+	await _zeg(zinnen)
 	await _naar_huis(doen)
 	if Regels.rond(invoer) and int(waar[0]) == 0 and doen.any(func(d: Dictionary) -> bool: return d["past"]): await _nog_een_ronde()
 	await poging(doen.any(func(d: Dictionary) -> bool: return d["past"]))
+
+## Het maatje springt in jouw tas, of er weer uit.
+func _duik(erin: bool) -> void:
+	var m: Node2D = wereld.dier("maatje")
+	var ik: Node2D = wereld.dier("speler")
+	if m == null or ik == null or erin == _in_de_tas: return
+	_in_de_tas = erin
+	if not Hoofd.rust:
+		var weg := (ik.voet() + Vector2(0, -24) - m.voet()) as Vector2
+		m.show()
+		var t := create_tween()
+		t.tween_method(func(k: float) -> void: if is_instance_valid(m): m.lijf().position = (weg * k + Vector2(0, -26.0 * sin(k * PI))).round(), 0.0 if erin else 1.0, 1.0 if erin else 0.0, 0.34)
+		await t.finished
+		if not is_instance_valid(m): return
+		Geluid.speel("plop")
+		wereld.deeltjes().strooi("stof", ik.voet() + Vector2(0, -24), 6, 9.0)
+	m.lijf().position = Vector2.ZERO
+	m.visible = not erin
 
 func _zeg(zinnen: Array) -> void:
 	bezig = false
@@ -451,6 +503,7 @@ func _naar_volgende(s: Kunstjes) -> void:
 	var h := Regels.hinder(invoer, waar, s.nr)
 	var b := _baan(h)
 	s.thuis = _plekje(s, h)
+	if not _aan_hand: _zet_kijkers()                      # staat er dan iemand voor hem te kijken, dan gaat die opzij
 	await s.loop(s.thuis, 0.85)
 	s.druk(-1)
 	if s.leeft():
@@ -460,7 +513,13 @@ func _naar_volgende(s: Kunstjes) -> void:
 func _naar_bed(s: Kunstjes, over: Array) -> void:
 	var d: Dictionary = Regels.slapers(invoer)[s.nr]
 	if _aan_hand: _aan_hand = false
-	await s.naar_bed(d.get("bed", ""))
+	var bedding: Variant = d.get("bed", "")
+	if bedding is Dictionary and bedding.has("tikt"):         # eerst nog een tik tegen dat ding, van dichtbij; hij blijft zo staan tot het gelezen is
+		await s.tik_tegen(str(bedding["tikt"]))
+		await s.overeind()                                    # eerst weer met zijn poten op de grond: anders hangt hij in de lucht zolang de ballon er staat
+		await _zeg(bedding.get("zeg", []))
+		bezig = true
+	await s.naar_bed(bedding)
 	if str(d.get("heeft", "")) != "" and d.get("bed") is String: await _laat_vallen(s, str(d["heeft"]))
 	over[0] -= 1
 
@@ -545,7 +604,7 @@ func _geef_hand(s: Kunstjes) -> void:
 
 func _naast(s: Kunstjes) -> Vector2:
 	var kant := 1.0 if s.n.kijkt in [0, 1] else -1.0
-	for q: Vector2 in [Vector2(-29 * kant, -7), Vector2(29 * kant, -7), Vector2(-26 * kant, -13), Vector2(26 * kant, -13), Vector2(-34 * kant, 3), Vector2(34 * kant, 3)]:      # achter hem: het kind kijkt naar het kleintje
+	for q: Vector2 in [Vector2(-NAAST * kant, -6), Vector2(NAAST * kant, -6), Vector2(-NAAST * kant, 4), Vector2(NAAST * kant, 4), Vector2(-34 * kant, -14), Vector2(34 * kant, -14)]:      # achter hem, en zo ver dat ze elkaar niet bedekken: het kind kijkt naar het kleintje
 		var v := s.voxel(s.voet() + q)
 		if wereld.vrij(v): return v
 	return s.n.voxel
@@ -658,6 +717,10 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if not is_instance_valid(wereld): return
 	for v in _vegers: if is_instance_valid(v): v.klaar()
+	for s in _s:
+		var bedding: Variant = Regels.slapers(invoer)[s.nr].get("bed")
+		if bedding is Dictionary and bedding.has("bult") and not s.bed: s.bed_leeg(str(bedding["bult"]), false)
 	for n in _even_weg: if is_instance_valid(n): n.show()
+	if _in_de_tas and wereld.dier("maatje") != null: wereld.dier("maatje").show()
 	for f: String in _gast: wereld.haal_weg(f)
 	if not _tijd_was.is_empty(): wereld.zet_tijd(_tijd_was)

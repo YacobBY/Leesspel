@@ -5,6 +5,7 @@
 #   gereedschap/spel/verhaal.sh --index    alleen de lijst bakken
 #   gereedschap/spel/verhaal.sh --af       alleen wat af is (`"af": true`); de export voor het kind wacht niet op een verhaal in de maak
 #   gereedschap/spel/verhaal.sh --streng   ook fout als beeld of een plek nog iets mist (voor een vrijgave); anders is dat een melding
+# Elk verhaal wordt gekeurd op zijn eigen niveau (`niveau: M5` in het script; niets = E4). Is een verhaal van groep 5 als geheel te makkelijk of te moeilijk, dan staat dat er als `let op`; het is geen fout.
 # Het doorrekenen van de puzzels duurt ~20 s; is er niets veranderd sinds de laatste goede keer, dan slaat het dat over.
 set -uo pipefail
 HIER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -40,6 +41,7 @@ for A in "$SPEL"/verhaal/*/aflevering.json; do
   naam="$(basename "$(dirname "$A")")"; T="$(dirname "$A")/$naam.txt"
   [ ! -e "$T" ] || node "$HIER/schrijf.mjs" --keur "$T" | grep -q 'de json is bij' || { echo "FOUT: $naam: aflevering.json loopt achter op $naam.txt (node gereedschap/spel/schrijf.mjs $T)"; mis=1; }
   uitslag="$(node "$HIER/toets_inhoud.mjs" "$A")" || { echo "$uitslag" | grep -E 'FOUT|GOED' | head -30; mis=1; }
+  echo "$uitslag" | grep '^let op: .*over het hele verhaal' | sed "s/^/$naam: /"
   open="$(node "$HIER/toets_inhoud.mjs" "$A" --plekken "$SPEL/plekken" --beeld "$SPEL/beeld")" ||
     if [ "${1:-}" = --streng ]; then echo "$open" | grep FOUT; mis=1
     else echo "$naam: nog te maken aan plekken en beeld: $(echo "$open" | grep -c '^FOUT') (gereedschap/spel/verhaal.sh --streng noemt ze)"; fi
@@ -49,7 +51,7 @@ for A in "$SPEL"/verhaal/*/aflevering.json; do
     else cat "$merk.nieuw"; rm -f "$merk.nieuw"; mis=1; fi
   fi
 done
-merk="$GOED/toetsen-$(cat "$HIER"/{toets_inhoud.mjs,toets_puzzels.js,toets_e4.mjs,invul.mjs,toets_proef.mjs,schrijf.mjs,schrijf_proef.mjs,SCHRIJVEN.md} "$SPEL"/verhaal/{dal.json,proef2/aflevering.json} | sha256sum | cut -c1-16)"
+merk="$GOED/toetsen-$(cat "$HIER"/{toets_inhoud.mjs,toets_puzzels.js,toets_e4.mjs,invul.mjs,toets_proef.mjs,toets_pakketten.mjs,schrijf.mjs,schrijf_proef.mjs,SCHRIJVEN.md} "$SPEL"/{pakketten.json,verhaal/dal.json,verhaal/proef2/aflevering.json} | sha256sum | cut -c1-16)"
 [ -e "$merk" ] || { node "$HIER/toets_proef.mjs" && node "$HIER/schrijf_proef.mjs" | tail -3 && touch "$merk" || mis=1; }                                # keuren de toetsen zelf nog wat ze moeten keuren?
 [ "$mis" = 0 ] && echo "VERHAAL GOED" || echo "VERHAAL FOUT"
 exit "$mis"

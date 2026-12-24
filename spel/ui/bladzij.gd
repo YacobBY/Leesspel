@@ -11,6 +11,7 @@ const PX := PixelVak.PX
 const FOTO := Vector2i(200, 150)          ## kunstpixels
 const MASKER := 1 << 19                   ## een laag die de camera van Komma niet ziet: panelen, naamkaartjes, pijlen
 const MAAT := 20
+const KIER := 3.0                         ## zoveel kunstpixels mogen er boven van een brede foto af: daar hangt een sterrenbeeld of een hoed
 ## Zonder foto, en zonder getekende plaat in beeld/plakboek_platen: [plek, plaat, x, y]. Alleen plekken die er altijd zijn; wat hier niet staat krijgt de markt.
 const VAST := {"aflevering1": ["strand", "avond", 180, 90], "aflevering4": ["vuurtoren", "avond", 35, 150], "aflevering5": ["vijver", "achter", 35, 120], "aflevering6": ["markt", "avond", 35, 150]}
 
@@ -21,7 +22,8 @@ var _foto: Texture2D
 var _pixel := PX
 var _zien := float(FOTO.x)                ## zoveel van de breedte van de foto is te zien
 var _toon := -1
-var _hoogte := 0.0                        ## > 0: schermbreed, en zoveel kunstpixels hoog (van boven gaat er iets af)
+var _hoogte := 0.0                        ## > 0: schermbreed, en zoveel kunstpixels hoog (van boven gaat er hoogstens KIER af)
+var los := false                          ## schermbreed, maar de foto past er niet heel in: dan een slag kleiner, met een wit randje, in het midden
 var _kop := 0.0
 var _vlok := ""                           ## de vlok die het kind in de hut van Dot maakte (dal.vlok): hij zit als zegel op de foto van aflevering 3
 
@@ -55,12 +57,22 @@ static func schermbreed(afl_: String, breed: float, hoog: float, kop: float) -> 
 	b._pixel = n / s
 	b._zien = minf(FOTO.x, ceilf(breed / b._pixel))
 	b._hoogte = clampf(floorf((hoog - kop - tekst) / b._pixel), 90.0, FOTO.y)
+	if b._hoogte < FOTO.y - KIER:
+		var klein := floorf((hoog - kop - tekst - b._boven() - 9.0) * s / FOTO.y)
+		if klein >= 1.0 and klein * FOTO.x / s >= breed * 0.5:
+			b.los = true
+			b._pixel = klein / s
+			b._zien = minf(FOTO.x, floorf((breed - 18.0) / b._pixel))
+			b._hoogte = FOTO.y
 	b._kop = kop
 	b.size = Vector2(breed, b.onder_foto() + kop + tekst)
 	b.custom_minimum_size = b.size
 	return b
 
-func onder_foto() -> float: return _hoogte * _pixel
+func onder_foto() -> float: return _hoogte * _pixel + (_boven() + 9.0 if los else 0.0)
+
+## Zoveel ruimte boven een losse foto: onder de klok van de telefoon.
+func _boven() -> float: return (Hoofd.randen[1] if Hoofd.nu != null else 0.0) + 12.0
 
 ## Zoveel eenheden per kunstpixel van de foto: een heel aantal schermpixels. Op een tablet is de bladzij breder, en de foto groter.
 static func _maat(breed: float) -> float:
@@ -89,7 +101,12 @@ func toon(n: int) -> void:
 
 func _draw() -> void:
 	if _hoogte > 0.0:
-		_teken_foto(Rect2(0.0, 0.0, _zien * _pixel, onder_foto()))
+		var breed := Rect2(0.0, 0.0, _zien * _pixel, _hoogte * _pixel)
+		if los:
+			breed.position = Vector2(roundf((size.x - breed.size.x) * 0.5), _boven())
+			PixelVak._vorm(get_canvas_item(), breed.grow(5.0), Stijl.RAND, 0)
+			draw_rect(breed.grow(5.0 - PX), Color.WHITE)
+		_teken_foto(breed)
 		_teken_zinnen(onder_foto() + _kop)
 		return
 	var ci := get_canvas_item()
@@ -181,7 +198,7 @@ static func neem(wereld: Scherm, wat := "") -> Image:
 		var beeld: Array = Sterrenbeeld.WAAR.get(str(wereld.get("plek")["id"]), [100, 0])
 		var links := clampf(beeld[0] + Sterrenbeeld.MAAT.x * 0.5 - FOTO.x * 0.62, 0.0, maxf(0.0, wereld.get("plek")["maat"][0] - FOTO.x))
 		midden = Vector2(links + FOTO.x * 0.5, 0.0)
-		voor = [["speler", Vector2(links + 46.0, FOTO.y - 7.0), 1], ["maatje", Vector2(links + 84.0, FOTO.y - 9.0), 1]]      # op hun rug gezien, met hun neus naar de sterren
+		voor = [["speler", Vector2(links + 46.0, FOTO.y - 7.0), 1], ["maatje", Vector2(links + 104.0, FOTO.y - 9.0), 1]]      # op hun rug gezien, met hun neus naar de sterren
 	elif wat != "" and held != null:
 		var ids := wat.get_slice("/", 1).split("+")        # "moeras/boem+piep_zit": alles daartussen moet erop, met wat erboven staat
 		var r: Rect2 = wereld.call("_vlak_ding", ids[0])

@@ -58,6 +58,8 @@ func ruim_op() -> void:
 	_vp.free()
 	Oor.nu = "uit"
 	Oor.tikken_mag = false
+	Stijl.niveau = "E4"
+	Stijl.dwing = ""
 	Hoofd.rust = false
 
 ## Wat het oor zou sturen bij de laatste beurt.

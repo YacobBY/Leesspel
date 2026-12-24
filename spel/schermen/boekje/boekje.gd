@@ -238,7 +238,7 @@ func _sporen(afl: Aflevering) -> void:
 	var y := 54.0
 	var vol := rij.size() > 4                         # zoveel sporen passen alleen klein, met de foto's onder elkaar
 	var breed := 72.0 if vol else 124.0
-	var maat := 17 if vol else Stijl.MAAT_DIER
+	var maat := 17 if vol else Stijl.maat_dier()
 	var h := minf(136.0, (_pagina.size.y - y - 6.0) / maxf(1.0, rij.size()))
 	for i in rij.size():
 		var f := Foto.new()
@@ -269,8 +269,8 @@ func _watnu(afl: Aflevering) -> void:
 	var open := rij.filter(func(d: Dictionary) -> bool: return not d["klaar"])
 	var klaar_ := rij.filter(func(d: Dictionary) -> bool: return d["klaar"])
 	for d: Dictionary in open + klaar_:
-		var maat := Stijl.MAAT_DIER if not d["klaar"] else 18
-		var h := _hoog(d["tekst"], b, maat)
+		var maat := Stijl.maat_dier() if not d["klaar"] else 18
+		var h := _hoog(d["tekst"], b, maat) if d["klaar"] else LeesZin.hoogte(d["tekst"], maat, b)
 		if y + h > _pagina.size.y: break
 		var r := Doel.new()
 		r.tekst = d["tekst"]
@@ -279,6 +279,7 @@ func _watnu(afl: Aflevering) -> void:
 		r.size = Vector2(_pagina.size.x, h)
 		r.position = Vector2(0.0, y)
 		_pagina.add_child(r)
+		if not r.klaar: r.leg_zin()
 		y += h + (14.0 if not d["klaar"] else 8.0)
 
 # ------------------------------------------------------------------ de lintjes
@@ -450,14 +451,22 @@ class Doel extends Control:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	## Wat er nog te doen is leest het kind hier alleen: een tik op een woord spelt het, zoals overal.
+	func leg_zin() -> void:
+		var z := LeesZin.maak(tekst, maat)
+		z.position = Vector2(34.0, 0.0)
+		z.size = Vector2(size.x - 34.0, size.y)
+		add_child(z)
+		z.tikbaar = true
+
 	func _draw() -> void:
 		var f := Stijl.LEES
 		var hoog := f.get_height(maat)
 		Paneel.teken(self, "klein/vink" if klaar else "klein/open", Vector2(13.0, hoog * 0.5 + 1.0))
 		var kleur := Stijl.INKT if not klaar else Color(Stijl.INKT, 0.6)
 		var b := size.x - 34.0
-		draw_multiline_string(f, Vector2(34.0, f.get_ascent(maat)), tekst, HORIZONTAL_ALIGNMENT_LEFT, b, maat, -1, kleur)
 		if not klaar: return
+		draw_multiline_string(f, Vector2(34.0, f.get_ascent(maat)), tekst, HORIZONTAL_ALIGNMENT_LEFT, b, maat, -1, kleur)
 		var p := TextParagraph.new()
 		p.width = b
 		p.add_string(tekst, f, maat)

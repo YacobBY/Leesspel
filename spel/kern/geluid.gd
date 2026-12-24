@@ -387,6 +387,7 @@ func weer(nu: String, _in_s := 0.0) -> void:
 	_weer = nu
 
 func _bij_weer(p: Dictionary) -> Dictionary:
+	if p.has("nacht"): return p["nacht"] if _donker(p) else {}      # deze plek zegt zelf hoe hij in het donker klinkt (de markt vol snurkers), en overdag telt het weer niet
 	if p.get("luw", false) and _weer != "binnensneeuw": return {}
 	var w: Dictionary = _lijst.get("weer", {})
 	return w["nacht"] if Platen.jaar == "winter" and _donker(p) and _weer != "sneeuw" and w.has("nacht") else w.get(_weer, {})
@@ -492,6 +493,10 @@ func dier(wie: String, gevoel := "neutraal", woorden := 6, zaad := 0) -> bool:
 func _woord(id: String) -> bool:
 	var pad := stemmap + id + ".ogg"
 	return opname(id, pad if ResourceLoader.exists(pad) else WOORDEN + id + ".ogg")            # een latere aflevering heeft alleen haar nieuwe woorden
+
+## Is er een opname van dit woord, of van deze letter?
+func heeft_woord(id: String) -> bool:
+	return ResourceLoader.exists(stemmap + id + ".ogg") or ResourceLoader.exists(WOORDEN + id + ".ogg")
 
 ## Speelt een opname af als stem; false = die is er niet, of het oor luistert.
 func opname(id: String, pad: String) -> bool:

@@ -7,6 +7,8 @@ FIGUREN = json.load(open(HIER + "/figuren.json")); UITSPRAAK = json.load(open(HI
 # De naam van elke letter, zoals een juf hem zegt; de ij is in het spel ook een letter. De losse y heet "Griekse ij": zou hij ook "ij" heten, dan klonk hij net als de ij van wijn.
 LETTERS = dict(a="aa", b="bee", c="see", d="dee", e="ee", f="ef", g="gee", h="haa", i="ie", j="jee", k="kaa", l="el", m="em", n="en", o="oo", p="pee", q="kuu", r="er", s="es", t="tee", u="uu", v="vee", w="wee", x="iks",
     y="Griekse ij", z="zet", ij="ij")
+# Een letter met een teken erop, en de komma boven in foto's (groep 5): dezelfde namen als MET_TEKEN en ZEGT in spel/schermen/lezen/voorzeg.gd. Het zijn gewone zinnetjes, geen losse lettergreep.
+TEKENS = dict(komma="Hoge komma.", e_streepje="Ee met een streepje.")
 
 _GETAL = "nul een twee drie vier vijf zes zeven acht negen tien elf twaalf dertien veertien vijftien zestien zeventien achttien negentien twintig".split()
 def norm(t):

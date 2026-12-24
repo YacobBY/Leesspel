@@ -83,7 +83,7 @@ const GLOED_KLEUR := Color(1.16, 1.07, 1.0)      ## zo warm is het als de zon er
 const LAMP := 58.0                 ## kunstpixels: zo groot is het rondje licht van een lampje in de nacht
 const LAMP_SLAAP := 42.0           ## en dat om wie er slaapt
 const LAMP_MAATJE := 34.0          ## het maatje loopt net buiten het licht van je eigen dier: hij heeft er zelf een, een kleintje
-const LAMPEN := 8                  ## meer rondjes licht tegelijk kent avond.gdshader niet: hoogstens vijf dieren, en dan de dingen
+const LAMPEN := 10                 ## meer rondjes licht tegelijk kent avond.gdshader niet: hoogstens vijf dieren, en dan de dingen
 const ROL_S := 2.6                 ## s waarin het eerste zonlicht over de plek rolt
 ## Hooi, stro en goud hebben toevallig een kleur van lamplicht (avond.gdshader, GLOEI). In de avond valt dat niet op; in de nacht zouden er losse streepjes blijven branden.
 const DOF: Array[String] = ["hooiwagen", "molenslak", "was", "schoof", "stroman", "bonentent", "vliegers", "bed", "troon", "harnas", "kuiken", "klompen", "windhaan", "vlinder", "raderen"]
@@ -160,7 +160,10 @@ var _zak_hand := -1.0              ## zoveel rijen omhoog omdat het kind het ton
 var _zak_rand := Vector3(0, 0, -INF)      ## de hoogste en de laagste rij die in beeld moet blijven, en wanneer dat uitgezocht is (_tijd)
 var _vorm: Speelvorm               ## een speelvorm die hier speelt (dekt = false)
 var _zoom := Vector3(1, 0, 1)      ## hoe groot nu, welke x (kunstpixels) dan midden in beeld komt, en hoe groot het wordt
+var _nabij := Vector2(-1, 1)       ## van dichtbij: welke y (kunstpixels) midden in beeld komt, of -1 = de bovenrand blijft liggen; en hoe groot het wordt
 var _beeft := []                   ## [hoe ver, s, s geleden]
+var _bios := Vector2.ZERO          ## een groot moment: hoe donker het nu onder het toneel is, en hoe donker het wordt (0 of 1)
+var _rolt := 0.0                   ## zo ver is het eerste zonlicht al over de plek: 0 tot 1
 var _leven: Leven                  ## kleine beestjes en het weer (leven.gd); null = niet hier
 
 # ------------------------------------------------------------------ opbouwen
@@ -183,6 +186,7 @@ func begin(g: Dictionary) -> void:
 	_fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_fond.color = Stijl.PAPIER
+	_fond.draw.connect(_teken_bios)
 	_lijst.color = Stijl.RAND
 	_over.z_index = VOOR + 60                            # boven de dingen; die hebben zelf een hoge z_index
 	_raam.clip_contents = true
@@ -360,7 +364,7 @@ func _zet_lampjes() -> void:
 	if donkerte() != "nacht" or not avond: return
 	var waar := PackedVector4Array()
 	for id in _lampjes:
-		if _dieren.has(id) and waar.size() < 4: waar.append(Vector4(_dieren[id].voet().x, _dieren[id].voet().y - 14.0, (LAMP if not _dieren[id].slaapt() else LAMP_SLAAP) + roundf(sin(_tijd / 260.0)), 0.0))
+		if _dieren.has(id) and _dieren[id].visible and waar.size() < 4: waar.append(Vector4(_dieren[id].voet().x, _dieren[id].voet().y - 14.0, (LAMP if not _dieren[id].slaapt() else LAMP_SLAAP) + roundf(sin(_tijd / 260.0)), 0.0))
 		if id == "speler" and _dieren.has("maatje") and _dieren["maatje"].visible: waar.append(Vector4(_dieren["maatje"].voet().x, _dieren["maatje"].voet().y - 14.0, LAMP_MAATJE, 0.0))
 	for id: String in _dieren:                       # de draak blaast een bloem van licht
 		if waar.size() < LAMPEN and str(_dieren[id].beeld()).left(7) in ["blaastM", "blaastB"]: waar.append(Vector4(_dieren[id].voet().x + (18.0 if _dieren[id].kijkt in [0, 1] else -18.0), _dieren[id].voet().y - 18.0, LAMP_BLOEM, 0.0))
@@ -408,6 +412,14 @@ func _zicht() -> float:
 func _klem(x: float) -> float:
 	return clampf(x, 0.0, maxf(0.0, plek["maat"][0] - _zicht()))
 
+## Zoveel eenheden ligt de bovenrand van het toneel boven het scherm.
+func _omhoog() -> float:
+	var op := maxf(_til, _zak)
+	if _nabij.x < 0.0 or _zoom.x <= 1.0: return op
+	var hoog := size.y if _bios.y > 0.0 else minf(HOOG * _f, size.y)      # zonder tas is het hele scherm van het toneel
+	var wil := clampf(_nabij.x * _f * _zoom.x - hoog * 0.5, 0.0, maxf(0.0, HOOG * _f * _zoom.x - hoog))
+	return lerpf(op, wil, clampf((_zoom.x - 1.0) / maxf(0.01, _nabij.y - 1.0), 0.0, 1.0))
+
 func _zet_camera() -> void:
 	var s := maxf(0.01, get_viewport().get_screen_transform().x.x)
 	var x := -roundf(_cam * _f * s) / s
@@ -415,7 +427,7 @@ func _zet_camera() -> void:
 	if not _beeft.is_empty(): _toneel.position += (_beeft[0] * sin(_beeft[2] * TAU * 10.0) * (1.0 - _beeft[2] / _beeft[1])).round() * _f
 	var breed := _raam.size.x * _zoom.x                    # van dichtbij: _zoom.y in het midden, zonder voorbij de rand te kijken
 	_raam.scale = Vector2(_zoom.x, _zoom.x)
-	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf(maxf(_til, _zak) * s) / s)
+	_raam.position = Vector2(roundf((size.x - breed) * 0.5 if breed <= size.x + 0.5 else clampf(size.x * 0.5 - (_zoom.y - _cam) * _f * _zoom.x, size.x - breed, 0.0)), -roundf(_omhoog() * s) / s)
 	_lijst.position = Vector2(0.0, _raam.position.y + HOOG * _f * _zoom.x)
 	_lijst.size = Vector2(size.x, 2.0 * _f)
 	_zet_licht()
@@ -433,6 +445,7 @@ func zet_vrij(y: float, ballon := INF) -> void:
 ## Hoeveel het toneel omhoog moet als het hoger is dan de vrije ruimte: zo weinig dat het hoogste dat te tikken is in beeld blijft, en zo veel dat je
 ## ziet waar je kunt staan. Je eigen dier gaat voor.
 func _zak_doel() -> float:
+	if _bios.y > 0.0: return maxf(0.0, HOOG * _f - size.y)      # een groot moment: er ligt geen tas, dus de lucht hoeft er niet voor weg
 	var vrij := minf(size.y, _vrij_tot) / _f
 	if minf(vrij, _ballon_tot / _f) >= HOOG or size.x > size.y * 0.9: return 0.0
 	if _tijd - _zak_rand.z > 700.0: _zak_rand = _zoek_rand()      # de regie zet onderweg andere dingen tikbaar
@@ -746,6 +759,11 @@ func _beeld(d: Dictionary, naam: String, altijd := false) -> void:
 func _process(delta: float) -> void:
 	if plek.is_empty(): return
 	_tijd += delta * 1000.0
+	if _bios != Vector2.ZERO:
+		_bios.x = move_toward(_bios.x, _bios.y, delta * 2.2)
+		_fond.queue_redraw()
+		if _bios.x == 0.0: _lijst.color = Stijl.RAND
+	_zet_wolkjes()
 	for id: String in _dingen:
 		var d: Dictionary = _dingen[id]
 		if not d["bezig"] and d["lus"].size() > 1: _beeld_nu(d)
@@ -804,6 +822,7 @@ func _process(delta: float) -> void:
 	if absf(zak - _zak) > 0.3:
 		_zak = lerpf(_zak, zak, 1.0 - exp(-3.5 * delta)) if not Hoofd.rust else zak
 		_zet_camera()
+		_fond.queue_redraw()
 	if absf(_cam - _cam_doel) > 0.2:
 		_cam = lerpf(_cam, _cam_doel, 1.0 - exp(-5.5 * delta)) if not Hoofd.rust else _cam_doel
 		_zet_camera()
@@ -1591,6 +1610,10 @@ func _stap(stap: Dictionary, d: Dictionary, id: String) -> void:
 		_deel.strooi("sneeuw", Vector2(plek["maat"][0] * 0.5, 90.0), 30, 110.0)
 	if not d.is_empty():
 		if stap.has("lampje"): d["lampje"] = float(stap["lampje"])
+		if stap.has("dichtbij"):                            # de camera komt erbij, met dit ding in het midden; 1 = weer gewoon
+			var r := _vlak_ding(id, false)
+			var m: Vector2 = r.get_center() if r.size.x > 4.0 else d["px"]
+			van_dichtbij(maxf(1.0, float(stap["dichtbij"])), m.x, m.y)
 		if stap.has("beeld"):
 			var beeld := Dal.vul(str(stap["beeld"])) if str(stap["beeld"]).contains("{") else str(stap["beeld"])
 			var reeks := _reeks(d["g"], beeld) if _vel(d["g"], beeld) == "" else []      # "hoopje_puf": alle beeldjes een keer
@@ -1722,7 +1745,7 @@ func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	if _ballon != null: _ballon.queue_free()
 	var b := Ballon.maak(tekst, 0.5, false, true)
 	_ballon = b
-	var breed := minf(size.x - 24.0, LeesZin.breedte(tekst, Stijl.MAAT_DIER) + 36.0)
+	var breed := minf(size.x - 24.0, LeesZin.breedte(tekst, Stijl.maat_dier()) + 36.0)
 	b.custom_minimum_size.x = breed
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_over.add_child(b)
@@ -1735,7 +1758,7 @@ func zeg(tekst: String, bij: Rect2, stem := "") -> void:
 	# Woorden die over regels lopen weten hun hoogte pas een paar beelden later. Op beelden wachten, niet op tijd: na een traag beeld is 20 ms om voor er iets getekend is,
 	# en dan is de ballon leeg en een half scherm hoog.
 	if not Hoofd.rust: b.modulate.a = 0.0
-	var hoogst := LeesZin.hoogte(tekst, Stijl.MAAT_DIER, breed - 32.0) + 24.0
+	var hoogst := LeesZin.hoogte(tekst, Stijl.maat_dier(), breed - 32.0) + 24.0
 	for i in 12:
 		await get_tree().process_frame
 		if not is_instance_valid(b) or not is_inside_tree(): return
@@ -1855,6 +1878,69 @@ func zet_tijd(t: Dictionary, hoe := "") -> void:
 		_leven = Leven.leg(self)
 	elif ander_weer: _leven.zet_weer(weer, 4.0 if hoe != "" else 0.0)
 
+## Een groot moment (een gesprek met `bios`): er is geen tas en er zijn geen knoppen. Onder het toneel gaat de grond door, in de kleur van de onderkant van de
+## plaat, en die wordt mee donker en licht.
+const BIOS_GLOED := Color("d98f82")       ## vlak voor de zon
+const BIOS_BANDEN := 6
+func bios(ja: bool, meteen := false) -> void:
+	_bios.y = 1.0 if ja else 0.0
+	if not ja and _vorm == null: van_dichtbij(1.0)
+	if meteen or Hoofd.rust: _bios.x = _bios.y
+	if ja and meteen: for p: Node2D in _pijlen.values(): p.modulate.a = 0.0
+	_fond.queue_redraw()
+
+## In een groot moment, en zolang er een speelvorm loopt, is er niemand aan te tikken: dan hangt er ook geen wolkje boven wie iets te zeggen heeft.
+func _zet_wolkjes() -> void:
+	var stil := _bios.y > 0.0 or _vorm != null
+	for n: Node2D in _dieren.values():
+		var w: Variant = n.get("_wolk")
+		if w != null and is_instance_valid(w): (w as Node2D).visible = not stil
+	if _praatwolk != null and is_instance_valid(_praatwolk): _praatwolk.visible = not stil
+
+## De grond gaat door onder de plaat: in een groot moment tot onder in het scherm, en op een tablet in de strook tussen het opgeschoven toneel en de tas.
+func _teken_bios() -> void:
+	var strook := _bios.y == 0.0 and _bios.x == 0.0 and _vrij_tot < INF and _raam.position.y + HOOG * _f * _zoom.x < _vrij_tot - 0.5
+	_lijst.color = Stijl.RAND
+	if _bios.x <= 0.0 and not strook: return
+	var sterk := 1.0 if strook else _bios.x
+	var op := maxf(gloed, 1.0 - _rolt if _rol != null else 0.0)
+	var nacht: Color = _onderkant("avond")
+	if donkerte() == "nacht": nacht *= Color(Avondlicht.NACHT.x, Avondlicht.NACHT.y, Avondlicht.NACHT.z).lerp(Color.WHITE, op)      # in de nacht wordt de plaat zelf ook donkerder getekend dan hij is (avond.gdshader)
+	nacht = nacht.lerp(BIOS_GLOED, 0.55 * op)
+	var dag := 0.0 if avond and _rol == null else _rolt if _rol != null else 1.0
+	var k := nacht.lerp(_onderkant("achter"), dag)
+	var y := _raam.position.y + HOOG * _f * _zoom.x
+	var hoog := size.y - y
+	var px := maxf(1.0, _f)
+	var licht_ := dag if k.get_luminance() > 0.55 else 0.0
+	for i in BIOS_BANDEN:                                 # een donkere grond wordt naar beneden toe steeds iets donkerder, een lichte juist lichter; met een rand van losse pixels ertussen
+		var kleur := Stijl.PAPIER.lerp(k.darkened(0.06 * i).lerp(k.lerp(Stijl.PAPIER, 0.17 * i), licht_), sterk)
+		var b := roundf((y + hoog * pow(i / float(BIOS_BANDEN), 0.8)) / px) * px
+		_fond.draw_rect(Rect2(0, b, size.x, size.y - b), kleur)
+		if i == 0: continue
+		for x in int(size.x / px / 2.0) + 1: _fond.draw_rect(Rect2((x * 2 + i % 2) * px, b - px, px, px), kleur)
+	_lijst.color = Stijl.RAND.lerp(k.darkened(0.16), sterk)
+
+static var _onderkanten := {}
+## De kleur waar de plaat onderaan mee ophoudt: het gemiddelde van de laatste rijen.
+func _onderkant(soort: String) -> Color:
+	var naam := "%s/%s/%s" % [plek["id"], soort, Platen.jaar]
+	if _onderkanten.has(naam): return _onderkanten[naam]
+	var t: Texture2D = Platen.beeld(plek["id"], soort)
+	if t == null: t = Platen.beeld(plek["id"])
+	var img := t.get_image() if t != null else null
+	var som := Vector3.ZERO
+	var n := 0
+	if img != null and not img.is_empty():
+		if img.is_compressed(): img.decompress()
+		for y in range(img.get_height() - 8, img.get_height()): for x in range(0, img.get_width(), 5):
+			var c := img.get_pixel(x, y)
+			if c.a > 0.5:
+				som += Vector3(c.r, c.g, c.b)
+				n += 1
+	_onderkanten[naam] = Color(som.x / n, som.y / n, som.z / n) if n > 0 else Stijl.PAPIER
+	return _onderkanten[naam]
+
 ## Alleen ander licht, tot `tijd` weer iets anders zegt.
 func zet_licht(soort: String) -> void:
 	var t := {"jaar": Platen.jaar, "weer": str(gegevens.get("weer", "")), "licht": soort, "kleur": _kleur}
@@ -1871,6 +1957,7 @@ func _rol_binnen(t: Dictionary) -> void:
 	_rol = create_tween()
 	_rol.tween_method(func(q: float) -> void:
 		for m in _materialen: m.set_shader_parameter("rol", lerpf(0.0, ver, q))
+		_rolt = q
 		gloed = was * (1.0 - q)                              # de warme kleur over alles trekt mee weg (weer.gd)
 		if sterren != null and is_instance_valid(sterren): sterren.modulate.a = bleek * maxf(0.0, 1.0 - q * 2.5)
 		if _dingen.has("gloed"): _dingen["gloed"]["s"].self_modulate.a = clampf(1.6 - q * 1.8, 0.0, 1.0), 0.0, 1.0, ROL_S)
@@ -2053,7 +2140,9 @@ func van_scherm(p: Vector2) -> Vector2: return _naar_px(p)
 func zicht() -> Rect2: return Rect2(_cam_doel, _zak / _f, _zicht(), minf(HOOG - _zak / _f, size.y / _f))
 func kijk_op(x: float) -> void: _kijk_camera(x)
 ## Alles `keer` zo groot, met x in het midden. Hele getallen, anders worden de pixels scheef.
-func van_dichtbij(keer: float, x := 0.0) -> void: _zoom = Vector3(_zoom.x, x if keer > 1.0 else _zoom.y, keer)
+func van_dichtbij(keer: float, x := 0.0, y := -1.0) -> void:
+	_zoom = Vector3(_zoom.x, x if keer > 1.0 else _zoom.y, keer)
+	if keer > 1.0: _nabij = Vector2(y, keer)
 ## Alles trilt even, zo ver en zo lang (s).
 func beef(ver: Vector2, s: float) -> void: if not Hoofd.rust: _beeft = [ver, s, 0.0]
 

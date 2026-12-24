@@ -27,10 +27,26 @@ const MAAT_KIND := 24
 const MAAT_KIND_GROOT := 28
 const MAAT_DIER := 22
 
+## Het leesniveau van het verhaal dat loopt (Aflevering.niveau); de regie zet het, en zet het na het verhaal terug. In groep 5 zijn de zinnen langer, en de letters op een
+## telefoon een maat kleiner: [wat het kind leest, hetzelfde met grote letters, wat een dier zegt]. Zo passen drie kaartjes van drie regels en een ballon van vier op 360 x 640.
+## Een tablet heeft plaats genoeg en houdt de letters van E4.
+static var niveau := "E4":
+	get: return dwing if dwing != "" else niveau
+static var dwing := ""                 ## een proef zet dit met ?niveau=M5 in het adres
+const MATEN := {"B5": [23, 26, 21], "M5": [22, 25, 20], "E5": [21, 24, 20]}
+const KLEINST := 20                    ## kleiner wordt een zin die het kind hardop leest nooit, op 360 breed
+
 static var _thema: Theme
 
+static func _maat(nr: int, e4: int) -> int:
+	return MATEN[niveau][nr] if MATEN.has(niveau) and (Hoofd.nu == null or Hoofd.nu.size.x < Scherm.TABLET) else e4
+
 static func maat_kind() -> int:
-	return MAAT_KIND_GROOT if bool(Staat.instelling("grote_letters", false)) else MAAT_KIND
+	return _maat(1, MAAT_KIND_GROOT) if bool(Staat.instelling("grote_letters", false)) else _maat(0, MAAT_KIND)
+
+## Van wat een dier zegt.
+static func maat_dier() -> int:
+	return _maat(2, MAAT_DIER)
 
 static func thema() -> Theme:
 	if _thema != null: return _thema

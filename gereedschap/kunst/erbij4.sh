@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bakt wat er in aflevering 4 bij bestaande plekken bij komt (erbij4/<plek>.gd) naar twee atlassen in spel/beeld: afl4 (alleen nu, winter) en dal4 (blijft, vier jaargetijden).
+# Bakt wat er in en na aflevering 4 bij bestaande plekken bij komt (sterrenwacht en wagon; op de markt, de haven en het kasteel alleen wat blijft: de lange nacht speelt op eigen plekken) (erbij4/<plek>.gd) naar twee atlassen in spel/beeld: afl4 (alleen nu, winter) en dal4 (blijft, vier jaargetijden).
 #   erbij4.sh <plek ...|alles>   bakt die plekken, maakt de atlassen, keurt, en maakt tmp/keur/aflevering4/<plek>.png
 #   erbij4.sh vel <plek> [stand] alleen het kijkvel
 #   erbij4.sh pak                alleen de atlassen en erbij4/erbij.json opnieuw

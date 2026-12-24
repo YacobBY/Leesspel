@@ -2,7 +2,7 @@
 extends "res://schermen/slapers/slaper.gd"
 ## Wat een slaper doet als hij een kaartje hoort. `voer(d, b)` speelt een regel van Regels.doe() af; daarna staat hij in bed, voorbij de hindernis, of weer
 ## waar hij stond met wat hij overhield. Eerst wordt gezocht naar een eigen grap (<hindernis>_<kaartje>), anders gaat het naar `doet`.
-##   d   {"doet", "past", "naar", "houdt", "hinder", "kaart", ...}
+##   d   {"doet", "past", "naar", "houdt", "hinder", "kaart", ...}; in het stuk ook "eerst": "buig"
 ##   b   de baan: {"voor": voxel, "na": voxel, "ding": voxel, "px": kunstpixels, "breed": px, "id": ding}
 ## Klein als het kind zacht las, reusachtig als het hard las (`groot`); hij komt met allebei even ver.
 
@@ -657,12 +657,14 @@ func steen_helm(d: Dictionary, b: Dictionary) -> void:
 
 # ------------------------------------------------------------------ naar bed
 
-## `bedding`: een staplek (hij gaat liggen), {"uitgang": id} (hij loopt het beeld uit) of {"zakt": staplek} (hij zakt in de grond).
+## `bedding`: een staplek (hij gaat liggen), {"uitgang": id} (hij loopt het beeld uit), {"zakt": staplek} (hij zakt in de grond) of {"bult": ding} (hij springt op de
+## staplek die net zo heet, en ligt dan onder de deken: het ding krijgt beeld <ding>_bult en hijzelf gaat weg).
 func naar_bed(bedding: Variant, terug := Vector2.INF) -> void:
 	if not leeft(): return
 	_bezig += 1
 	if bedding is Dictionary and bedding.has("uitgang"): await _weg_uit(str(bedding["uitgang"]))
-	elif bedding is Dictionary: await _zakt(str(bedding.get("zakt", "")))
+	elif bedding is Dictionary and bedding.has("bult"): await _in_de_bult(str(bedding["bult"]))
+	elif bedding is Dictionary: await _zakt(str(bedding.get("zakt", "")), str(bedding.get("gat", "")))
 	else: await _ga_liggen(str(bedding), terug)
 	bed = true
 	_bezig -= 1
@@ -675,18 +677,7 @@ func _ga_liggen(naam: String, _terug: Vector2) -> void:
 		var ver: float = px(n.voxel).distance_to(px(doel))
 		if ver > 52.0: await loop(_dichtbij(doel, 26.0))
 		if not leeft(): return
-		if naam == "mand":                                   # de mand gaat open: een rand achter hem en een voor hem
-			if not Hoofd.rust:                                # hij schudt, er komt meel uit, en hij is ruim genoeg
-				Geluid.speel("krak", -6.0)
-				await w.toon("broden", [{"schud": 2, "ms": 380}])
-				if not leeft(): return
-				Geluid.speel("poef", -2.0)
-				for i in 3: w.deeltjes().strooi("stof", px(doel) + Vector2(-22 + i * 22, -14 - (i % 2) * 14), 12, 16.0)
-			wissel("broden", "mand_voor")
-			wissel("mand_achter", "mand_achter")
-			beweeg("broden", {"hop": 3, "ms": 200})
-			await pauze(0.3)
-		await sprong(doel, 46.0 if naam == "mand" else 26.0, 0.62 if naam == "mand" else 0.42, ["juich"], false)      # hoog over de rand, en dan erin
+		await sprong(doel, 26.0, 0.42, ["juich"], false)
 	if not leeft(): return
 	n.draai(w.staplek_kijkt(naam, n.kijkt))
 	Geluid.speel("gaap")
@@ -702,6 +693,58 @@ func _ga_liggen(naam: String, _terug: Vector2) -> void:
 	stuif(4, 12.0)
 	await zak(2.0, 0.12)
 	Geluid.speel("snurk", -10.0)
+
+## Zolang hij er nog niet in ligt is zijn bed leeg, ook als hij er in het verhaal als plaatje tegenaan stond te slapen (<ding>_leunt); loopt het kind weg, dan staat hij daar weer.
+func bed_leeg(naam: String, ja: bool) -> void:
+	var d := ding(naam)
+	if d.is_empty() or w.plaat_van(d, naam + "_leunt") == null: return
+	w.zet_beeld(naam, str(d["g"]["beeld"][0]) if ja else naam + "_leunt")
+
+## Zijn eigen bed: hij zoekt met zijn voet, springt over de rand en trekt alles over zich heen. Dan is er alleen nog een bult.
+func _in_de_bult(naam: String) -> void:
+	var doel := plek(naam)
+	var hier := voet()
+	if doel != Vector2.INF and n.voxel.distance_to(doel) > 3.0:
+		if px(n.voxel).distance_to(px(doel)) > 62.0: await loop(_dichtbij(doel, 40.0))
+		if not leeft(): return
+		kijk(px(doel))
+		if not Hoofd.rust:                                    # het bed schudt, en er komt een wolkje uit
+			Geluid.speel("krak", -6.0)
+			await w.toon(naam, [{"schud": 2, "ms": 340}])
+			if not leeft(): return
+			w.deeltjes().strooi("stof", px(doel) + Vector2(0, -16), 10, 18.0)
+			await _dut()
+			if not leeft(): return
+		hier = voet()
+		if w.plek.get("staan", {}).get(naam, []).size() > 3: await sprong(doel, 40.0, 0.6, ["juich"], false)      # hoog over de rand, en dan erin
+		else: await _onder_door({"na": doel})                 # een tent: daar kruip je in
+	if not leeft(): return
+	Geluid.speel("poef", -2.0)
+	if not Hoofd.rust: for i in 3: w.deeltjes().strooi("stof", voet() + Vector2(-20 + i * 20, -12 - (i % 2) * 10), 9, 15.0)
+	if touw != null:                                          # het touw glijdt van zijn buik en blijft voor het bed liggen: dat is voor het kind
+		raak_kwijt("touw")
+		touw.los(hier)
+		Geluid.speel("touw")
+		w.deeltjes().glans(hier + Vector2(-12, 4), 0.3)
+	bult(naam)
+	beweeg(naam, {"hop": 3, "ms": 220})
+	if droom != null: droom.weg()
+	n.hide()
+	await w.get_tree().create_timer(0.35 if not Hoofd.rust else 0.0).timeout
+	Geluid.speel("snurk", -10.0)
+
+## Het bed met hem erin. Staat het uit twee lagen, dan ligt de bult in de achterste.
+func bult(naam: String) -> void:
+	wissel(naam if ding(naam + "_achter").is_empty() else naam + "_achter", naam + "_bult")
+
+## Hij gaapt en zakt een beetje in: nu is het zover.
+func _dut() -> void:
+	Geluid.speel("gaap")
+	vast(true)
+	toon(["praat", "knipper"])
+	await _til(Vector2.ZERO, Vector2(0, -3), 0.3)
+	await _til(Vector2(0, -3), Vector2.ZERO, 0.2)
+	vast(false)
 
 ## Een punt zo ver voor het doel als een sprong lang is.
 func _dichtbij(doel: Vector2, af: float) -> Vector2:
@@ -730,9 +773,61 @@ func _weg_uit(id: String) -> void:
 		return
 	push_warning("slapers: %s heeft geen uitgang %s" % [w.plek.get("id", ""), id])
 
+## Hij buigt voor een ding (de slaapsteen), zijn muts zakt op zijn rug, en zijn helm tikt ertegen: precies in de hap. Alles van dichtbij, en zo blijft hij even staan.
+const HAP := Vector2(18, -28)      ## kunstpixels: het midden van de hap, vanaf het voetpunt van de slaapsteen
+const HELM := Vector2(2, -17)      ## en de linkerkant van zijn helm vanaf zijn eigen voetpunt, als hij buigt
+func tik_tegen(id: String) -> void:
+	var d := ding(id)
+	if d.is_empty() or not leeft(): return
+	_bezig += 1
+	var steen: Vector2 = d["px"]
+	var voor := steen + HAP - HELM + Vector2(12, 13)                 # hij komt ervoor staan
+	if droom != null: droom.weg()
+	if not Hoofd.rust:
+		w.van_dichtbij(2.0, steen.x + 44.0)
+		await pauze(0.5)
+		await glij(voxel(voor), 0.5)
+	else: n.zet_neer(voxel(voor))
+	if not leeft(): return
+	n.draai(0)
+	vast(true)
+	n.lijf().z_as_relative = false
+	n.lijf().z_index = w.laag(steen) + 6                      # zijn helm ligt voor de steen langs
+	toon(["knipper"])
+	var erin := steen + HAP - HELM - voet()
+	if not Hoofd.rust:
+		await pauze(0.35)
+		await _til(Vector2.ZERO, Vector2(0, 3), 0.12)
+		await _til(Vector2(0, 3), erin * Vector2(0.5, 1.0) + Vector2(0, -4), 0.2)      # een hupje op het brokje dat eraf viel
+		Geluid.speel("stap_sneeuw", -4.0)
+	toon(["tikA"])
+	if not Hoofd.rust:
+		await pauze(0.45)
+		await _til(n.lijf().position, erin + Vector2(5, 0), 0.4)
+		toon(["tikB"])
+		await _til(erin + Vector2(5, 0), erin, 0.12, Tween.TRANS_QUAD, Tween.EASE_IN)
+	else: n.lijf().position = erin
+	toon(["tikA"])
+	Geluid.speel("helm_past")
+	w.deeltjes().glans(steen + HAP)
+	w.deeltjes().strooi("ster", steen + HAP, 7, 8.0)
+	await pauze(1.3)
+	_bezig -= 1
+
+## Hij komt weer overeind, met zijn poten op de grond.
+func overeind() -> void:
+	if not leeft() or n.lijf().z_as_relative: return
+	toon(["knipper"])
+	await _til(n.lijf().position, Vector2.ZERO, 0.3)
+	n.lijf().z_as_relative = true
+	n.lijf().z_index = 0
+	vast(false)
+
 ## Hij zakt in de grond, muts en al. Er blijft een rond hoopje over.
-func _zakt(naam: String) -> void:
+func _zakt(naam: String, gat := "") -> void:
 	var doel := plek(naam)
+	for d: Dictionary in Platen.plek(w.plek["id"]).get("dingen", []): if d["id"] == gat and gat != "": doel = voxel(px(Vector2(d["x"], d["z"])) - Vector2(0, 2))      # daar ligt na dit verhaal zijn hoopje
+	await overeind()
 	if doel != Vector2.INF and n.voxel.distance_to(doel) > 3.0: await loop(doel)
 	if not leeft(): return
 	if droom != null: droom.weg()
@@ -779,11 +874,19 @@ func _zakt(naam: String) -> void:
 	Geluid.speel("plop")
 	w.deeltjes().strooi("kruimel", aarde.position, 6, 14.0)
 
+
 # ------------------------------------------------------------------ het stuk: nu met opzet
+
+## Eerst een buiging, en dan pas verder ("eerst": "buig"): er staat ook "eerst".
+func _eerst(d: Dictionary) -> void:
+	if str(d.get("eerst", "")) != "buig" or not leeft(): return
+	await _buiging(2)
+	await pauze(0.25)
 
 func stuk_zit(d: Dictionary, b: Dictionary) -> void:
 	var doel := plek(str(d.get("naar", "")))
 	if doel == Vector2.INF: return
+	await _eerst(d)
 	await loop(_dichtbij(doel, 40.0), 1.0)
 	if not leeft(): return
 	await sprong(doel, 40.0 if groot else 24.0, 0.5, ["juich"], true)
@@ -796,6 +899,7 @@ func stuk_zit(d: Dictionary, b: Dictionary) -> void:
 func stuk_val(d: Dictionary, b: Dictionary) -> void:
 	var doel := plek(str(d.get("naar", "")))
 	if doel == Vector2.INF: return
+	await _eerst(d)
 	await loop(_dichtbij(doel, 44.0), 1.0)
 	if not leeft(): return
 	await sprong(doel, 74.0 if groot else 50.0, 0.7, ["fladder", "vlieg", "juich"], false)

@@ -7,6 +7,7 @@ const Palet := preload("res://kern/palet.gd")
 const Teken := preload("res://kern/teken.gd")
 const Art := preload("res://kern/art.gd")
 const Ruis := preload("res://kern/ruis.gd")
+const Sporen := preload("res://erbij4/_sporen.gd")
 const OOG := Color("#4A3F47")
 const WIT: Array = Palet.WITHOUT
 
@@ -18,6 +19,10 @@ static func tabel() -> Dictionary:
 
 static func leeg(_p := {}) -> Art.Plaat:
 	return Art.Plaat.new(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8), 0, 0)
+
+## Het krasje in het voeteneind van jouw bed, dezelfde tekens als op de mijnkar (plekken/kristalgang/modellen.gd). Leg het met M.samen op het gebakken bed, met hetzelfde voetpunt.
+## dy = zoveel pixels lager (het bed veert).
+static func krasje(dy := 0) -> Art.Plaat: return op(load("res://plekken/kristalgang/modellen.gd").krasje(), -1, dy - 6)
 
 ## Een plaat ergens anders, in pixels.
 static func op(pl: Art.Plaat, dx: int, dy: int) -> Art.Plaat: return Art.Plaat.new(pl.img, pl.dx + dx, pl.dy + dy)

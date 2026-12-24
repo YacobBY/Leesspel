@@ -15,6 +15,14 @@ BALLON = 1          # woorden van zoveel letters of meer uit de ballonnen van de
 GRAP = 1            # 1 = ook de woorden uit de klikgrapjes: een tik op een woord in de ballon van het maatje spelt het (zonder opname zegt de stem van het toestel het)
 LOS = 0             # 1 = ook de woorden van de spelletjes zoals ze buiten het verhaal te spelen zijn (alle borden, wolken en treinen), bij aflevering 1
 def kaal(w): return "".join(c for c in w.lower() if c.upper() != c.lower())         # hetzelfde als Voorzeg.kaal() in het spel
+def opnamen(zin):
+    """De naam van de opname van elk woord, hetzelfde als Voorzeg.heel_woord(): foto's -> foto_s, zo'n -> zo_n, en 's hoort bij het woord erna: s_avonds."""
+    W = zin.replace("’", "'").split(" "); uit = []
+    for i, w in enumerate(W):
+        if kaal(w) == "s" and "'s" in w.lower(): uit.append("s_" + kaal(W[i + 1]) if i + 1 < len(W) else "s")
+        else: uit.append("_".join(filter(None, map(kaal, w.split("'")))))
+    return uit
+def hardop(naam): return "'s " + naam[2:] if naam.startswith("s_") else naam.replace("_", "'")       # en terug: wat er te zeggen is
 def ankerkenmerk(f): return hashlib.sha256(open(f"{HIER}/ankers/{f}.flac", "rb").read()).hexdigest()[:12]
 def lees(afl): return json.load(open(f"{VERHAAL}/{afl}/aflevering.json"))
 def zinnen(x, figuren):
@@ -44,7 +52,7 @@ def woorden_van(afl):
     if LOS and afl == "aflevering1": t += [z for vorm, i in losse_spelletjes() for z in spelzinnen(vorm, i)]
     if GRAP: t += [v for _, z in grapjes(b) for v in varianten(z, lees_dal().get("waarden", {}))]
     t += van_een_ding(b.get("spelen"))
-    W = lees_dal().get("waarden", {}); return dict.fromkeys(kaal(w) for z in t for w in z.split(" ")), [v for z in dier for v in varianten(z[3], W)]
+    W = lees_dal().get("waarden", {}); return dict.fromkeys(w for z in t for w in opnamen(z)), [v for z in dier for v in varianten(z[3], W)]
 def grapjes(b):
     """[(id, tekst)] van de klikgrapjes. Zegt een grapje onder een voorwaarde iets anders, dan weet het spel aan het id niet welke zin het is: geen stem."""
     p = subprocess.run([os.environ.get("NODE", "node"), f"{VERHAAL}/../../gereedschap/spel/toets_inhoud.mjs", f"{VERHAAL}/{b['id']}/aflevering.json", "--plekken", f"{VERHAAL}/../plekken", "--lijst"], capture_output=True, text=True)
@@ -63,12 +71,14 @@ def alle():
     for i, w, _, t, *_ in dier: doe(i, b["figuren"][w]["stem"], t, "dier")
     for i, t in kind: doe(i, MAATJE, t, "kind")
     for i, t in grapjes(b): doe(i, MAATJE, t, "grap")
+    if AFL == "aflevering1":                                                       # de namen van een teken, bij de letters
+        for n, t in TEKENS.items(): doe("letter/" + n, MAATJE, t, "kind")
     ank = {f: ankerkenmerk(f) for f in {r["wie"] for r in uit.values()} | {MAATJE}}
     for r in uit.values(): r["k"] = kenmerk(VERSIE, False, r["wie"], ank[r["wie"]], spreek(r["tekst"]), *([FIGUREN[r["wie"]]["ankertempo"]] if "ankertempo" in FIGUREN[r["wie"]] else [])); r["bron"] = "zin/" + r["k"]      # dezelfde zin in twee afleveringen: een opname
-    def woorden(afl): kind, dier = woorden_van(afl); return dict.fromkeys(list(kind) + [w for t in dier for w in map(kaal, t.split(" ")) if BALLON and len(w) >= BALLON])
+    def woorden(afl): kind, dier = woorden_van(afl); return dict.fromkeys(list(kind) + [w for t in dier for w in opnamen(t) if BALLON and len(w) >= BALLON])
     al = woorden("aflevering1") if AFL != "aflevering1" else {}
     def letter(i, l): return dict(id=i, wie=MAATJE, tekst=LETTERS[l], soort="letter", letter=l, k=kenmerk(VERSIE, "letter", MAATJE, ank[MAATJE], LETTERS[l]), bron="letter/" + l)
-    def woord(w): return letter("woord/" + w, w) if w in LETTERS and len(w) == 1 else dict(id="woord/" + w, wie=MAATJE, tekst=w, soort="woord", k=kenmerk(VERSIE, True, MAATJE, ank[MAATJE], spreek(w)), bron="woord/" + w)
+    def woord(w): return letter("woord/" + w, w) if w in LETTERS and len(w) == 1 else dict(id="woord/" + w, wie=MAATJE, tekst=hardop(w), soort="woord", k=kenmerk(VERSIE, True, MAATJE, ank[MAATJE], spreek(hardop(w))), bron="woord/" + w)
     return list(uit.values()) + ([letter("letter/" + l, l) for l in LETTERS] if AFL == "aflevering1" else []) + [woord(w) for w in woorden(AFL) if w and w not in al]
 def gemaakt(): return json.load(open(GEMAAKT)) if os.path.exists(GEMAAKT) else {}
 def elders():

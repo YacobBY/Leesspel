@@ -709,6 +709,26 @@ window.LIJST = {
    "ver",
    1
   ],
+  "piep_piep_bons": [
+   "ding",
+   1
+  ],
+  "snurk_ver": [
+   "ver",
+   1
+  ],
+  "gans_ver": [
+   "ver",
+   1
+  ],
+  "tik_ver": [
+   "ver",
+   1
+  ],
+  "uil_landt": [
+   "dier",
+   1
+  ],
   "neurie": [
    "ver",
    2
@@ -721,8 +741,8 @@ window.LIJST = {
    "dier",
    1
   ],
-  "berg_snurk": [
-   "ver",
+  "helm_past": [
+   "ding",
    1
   ],
   "wiel_val": [
@@ -735,6 +755,10 @@ window.LIJST = {
   ],
   "ster_schuif": [
    "natuur",
+   1
+  ],
+  "koepel_draait": [
+   "ding",
    1
   ],
   "gloed_1": [
@@ -759,6 +783,46 @@ window.LIJST = {
   ],
   "zon_binnen": [
    "natuur",
+   1
+  ],
+  "zaal_wakker": [
+   "dier",
+   1
+  ],
+  "doek_open": [
+   "ding",
+   1
+  ],
+  "pootjes": [
+   "dier",
+   1
+  ],
+  "lantaarn_1": [
+   "ding",
+   1
+  ],
+  "lantaarn_2": [
+   "ding",
+   1
+  ],
+  "lantaarn_3": [
+   "ding",
+   1
+  ],
+  "lantaarn_4": [
+   "ding",
+   1
+  ],
+  "lantaarn_5": [
+   "ding",
+   1
+  ],
+  "lantaarn_6": [
+   "ding",
+   1
+  ],
+  "lantaarn_7": [
+   "ding",
    1
   ],
   "blaas_bloem": [
@@ -1134,6 +1198,16 @@ window.LIJST = {
    ],
    "luw": true
   },
+  "tent": {
+   "grond": "gras",
+   "sfeer": "kermis",
+   "los": [
+    "vogel",
+    "giechel",
+    "bladvlaag"
+   ],
+   "luw": true
+  },
   "markt_tafel": {
    "grond": "steen",
    "sfeer": "markt",
@@ -1221,6 +1295,102 @@ window.LIJST = {
    ],
    "luw": true
   },
+  "kristalgang": {
+   "grond": "steen",
+   "sfeer": "grot",
+   "los": [
+    "druppel",
+    "druppel",
+    "steen"
+   ],
+   "luw": true
+  },
+  "sporenveld": {
+   "grond": "sneeuw",
+   "sfeer": "sneeuw",
+   "los": [
+    "vogel",
+    "poef"
+   ],
+   "nacht": {
+    "sfeer": "sneeuwnacht",
+    "los": [
+     "uil",
+     "snurk_ver",
+     "uil"
+    ]
+   }
+  },
+  "koepel": {
+   "grond": "hout",
+   "sfeer": "klok",
+   "los": [
+    "krak",
+    "touw"
+   ],
+   "luw": true
+  },
+  "zonhalte": {
+   "grond": "sneeuw",
+   "sfeer": "ochtend",
+   "los": [
+    "vogel",
+    "vogel",
+    "tjilp"
+   ]
+  },
+  "markt_zaal": {
+   "grond": "steen",
+   "sfeer": "sneeuw",
+   "los": [
+    "vogel",
+    "poef",
+    "vleugels"
+   ],
+   "nacht": {
+    "sfeer": "slaapzaal",
+    "los": [
+     "uil",
+     "snurk",
+     "tiktak",
+     "zucht"
+    ]
+   }
+  },
+  "molen_deken": {
+   "grond": "sneeuw",
+   "sfeer": "wind",
+   "los": [
+    "vogel",
+    "wieken"
+   ],
+   "windstil": "weide",
+   "nacht": {
+    "sfeer": "molen_snurkt",
+    "los": [
+     "uil",
+     "krak",
+     "zucht"
+    ]
+   }
+  },
+  "ruine_toneel": {
+   "grond": "steen",
+   "sfeer": "markt",
+   "los": [
+    "krak",
+    "vogel",
+    "krak"
+   ],
+   "nacht": {
+    "sfeer": "wind",
+    "los": [
+     "uil",
+     "snurk",
+     "krak"
+    ]
+   }
+  },
   "hol": {
    "grond": "zand",
    "sfeer": "hol",
@@ -1256,6 +1426,10 @@ window.LIJST = {
   "herfst": 9.0,
   "binnensneeuw": 8.0,
   "haaktik": 12.48,
+  "slaapzaal": 13.0,
+  "sneeuwnacht": 9.0,
+  "molen_snurkt": 12.0,
+  "ochtend": 8.0,
   "hol": 17.0
  },
  "muziek": {
@@ -1283,14 +1457,6 @@ window.LIJST = {
   },
   "sleebellen": {
    "duur": 13.33,
-   "delen": [
-    "a",
-    "b",
-    "c"
-   ]
-  },
-  "slaaplied": {
-   "duur": 17.14,
    "delen": [
     "a",
     "b",
@@ -2576,6 +2742,41 @@ window.LIJST = {
     "poollicht"
    ]
   ],
+  "piep_piep_bons": [
+   "ding",
+   "in je slaap: een karretje rolt, piept twee keer, en op 1,75 s bonst het zacht tegen een kussen",
+   [
+    "piep_piep_bons"
+   ]
+  ],
+  "snurk_ver": [
+   "ver",
+   "een groot dier snurkt, een heel eind weg over de sneeuw",
+   [
+    "snurk_ver"
+   ]
+  ],
+  "gans_ver": [
+   "ver",
+   "een gans mompelt in haar slaap, een heel eind weg",
+   [
+    "gans_ver"
+   ]
+  ],
+  "tik_ver": [
+   "ver",
+   "een tikje tegen een helm, een heel eind weg: tik, en tik tik",
+   [
+    "tik_ver"
+   ]
+  ],
+  "uil_landt": [
+   "dier",
+   "een uil komt uit de lucht: drie trage vleugelslagen, twee pootjes op de steen, en zijn lantaarn rinkelt; hij staat op 1,2 s",
+   [
+    "uil_landt"
+   ]
+  ],
   "neurie": [
    "ver",
    "een slaper neuriet voor een hindernis: drie lage tonen; na 2,4 s weer, zolang hij wacht",
@@ -2599,11 +2800,11 @@ window.LIJST = {
     "graaf_weg"
    ]
   ],
-  "berg_snurk": [
-   "ver",
-   "heel in de verte snurkt de berg terug",
+  "helm_past": [
+   "ding",
+   "de deuk van een helm past in de hap van een steen: een ronde tik, en het klinkt even na",
    [
-    "berg_snurk"
+    "helm_past"
    ]
   ],
   "wiel_val": [
@@ -2625,6 +2826,13 @@ window.LIJST = {
    "de sterren schuifelen op hun plek: belletjes die verschuiven, en stil staan",
    [
     "ster_schuif"
+   ]
+  ],
+  "koepel_draait": [
+   "ding",
+   "de hele koepel draait een stuk: hout kraakt, een ketting tikt, en op 1,6 s staat hij stil",
+   [
+    "koepel_draait"
    ]
   ],
   "gloed_1": [
@@ -2667,6 +2875,76 @@ window.LIJST = {
    "de zon stapt binnen: een akkoord gaat open van laag naar hoog, en dan de eerste vogels",
    [
     "zon_binnen"
+   ]
+  ],
+  "zaal_wakker": [
+   "dier",
+   "een hele zaal wordt tegelijk wakker: dekens slaan open, zes dieren gapen elk op hun eigen toon, en er rekt er een zich uit",
+   [
+    "zaal_wakker"
+   ]
+  ],
+  "doek_open": [
+   "ding",
+   "twee banen doek schuiven open: ringen over een stang, en stof die valt",
+   [
+    "doek_open"
+   ]
+  ],
+  "pootjes": [
+   "dier",
+   "een kleine zaal klapt met zachte pootjes",
+   [
+    "pootjes"
+   ]
+  ],
+  "lantaarn_1": [
+   "ding",
+   "lantaarn 1 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje",
+   [
+    "lantaarn_1"
+   ]
+  ],
+  "lantaarn_2": [
+   "ding",
+   "lantaarn 2 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje, een trede hoger",
+   [
+    "lantaarn_2"
+   ]
+  ],
+  "lantaarn_3": [
+   "ding",
+   "lantaarn 3 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje, een trede hoger",
+   [
+    "lantaarn_3"
+   ]
+  ],
+  "lantaarn_4": [
+   "ding",
+   "lantaarn 4 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje, een trede hoger",
+   [
+    "lantaarn_4"
+   ]
+  ],
+  "lantaarn_5": [
+   "ding",
+   "lantaarn 5 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje, een trede hoger",
+   [
+    "lantaarn_5"
+   ]
+  ],
+  "lantaarn_6": [
+   "ding",
+   "lantaarn 6 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje, een trede hoger",
+   [
+    "lantaarn_6"
+   ]
+  ],
+  "lantaarn_7": [
+   "ding",
+   "lantaarn 7 van het voetlicht gaat aan: een zuchtje vuur en een warm klokje, een trede hoger",
+   [
+    "lantaarn_7"
    ]
   ],
   "blaas_bloem": [
@@ -3030,6 +3308,34 @@ window.LIJST = {
     "sfeer/haaktik"
    ]
   ],
+  "sfeer/slaapzaal": [
+   "sfeer",
+   "de hele markt snurkt: laag, midden en hoog, elk op zijn eigen tijd",
+   [
+    "sfeer/slaapzaal"
+   ]
+  ],
+  "sfeer/sneeuwnacht": [
+   "sfeer",
+   "een wijd veld in de nacht: stil, en af en toe een zuchtje wind",
+   [
+    "sfeer/sneeuwnacht"
+   ]
+  ],
+  "sfeer/molen_snurkt": [
+   "sfeer",
+   "de molen snurkt: heel laag en traag, en zijn hout kraakt mee",
+   [
+    "sfeer/molen_snurkt"
+   ]
+  ],
+  "sfeer/ochtend": [
+   "sfeer",
+   "de rand van de wereld in het eerste licht: hoge, dunne lucht",
+   [
+    "sfeer/ochtend"
+   ]
+  ],
   "sfeer/hol": [
    "sfeer",
    "een kleine ronde kamer van aarde: bijna stil, een drup, en heel ver boven je de markt",
@@ -3069,15 +3375,6 @@ window.LIJST = {
     "muziek/sleebellen_a",
     "muziek/sleebellen_b",
     "muziek/sleebellen_c"
-   ]
-  ],
-  "muziek/slaaplied": [
-   "muziek",
-   "de nacht van drie dagen: een trage speeldoos in drie tellen, met een lage brom eronder",
-   [
-    "muziek/slaaplied_a",
-    "muziek/slaaplied_b",
-    "muziek/slaaplied_c"
    ]
   ],
   "muziek/koor": [

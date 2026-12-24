@@ -11,6 +11,8 @@ func test_de_lijst() -> void:
 		for n: String in l["afleveringen"][id]: waar(l["pakketten"].has(n), "%s: pakket %s bestaat" % [id, n])
 	gelijk(Pakket.van("aflevering1"), [], "aflevering 1 heeft niets nodig")
 	waar(Pakket.van("aflevering2").has("p-afl2"), "aflevering 2 wel")
+	gelijk([Pakket.van_vorm("slee"), Pakket.van_vorm("race"), Pakket.van_vorm("kaart"), Pakket.van_vorm("")], [["p-afl3"], ["p-spelletjes"], [], []], "waar de code van een speelvorm zit")
+	for v: String in l["vormen"]: waar(l["pakketten"].has(l["vormen"][v]["pakket"]) and Hoofd.bestaat(v), "%s: de vorm en zijn pakket bestaan" % v)
 	waar(Pakket.op_toestel("aflevering1") and Pakket.op_toestel("aflevering2"), "in de editor staat alles er")
 	waar(await Pakket.zorg(["p-dal"]), "en zorg() is dan meteen klaar")
 

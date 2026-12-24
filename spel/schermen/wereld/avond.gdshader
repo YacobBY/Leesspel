@@ -32,7 +32,7 @@ uniform bool heeft_dag = false;
 uniform sampler2D dagplaat : filter_nearest;     // dezelfde plaat overdag, voor waar toch opnieuw gerekend moet worden; is die er niet, dan terugrekenen
 uniform vec3 dieper = vec3(1.0);           // zoveel donkerder dan de avond, behalve bij een lichtje
 uniform int lampen = 0;
-uniform vec4 lampjes[8];                   // x, y, straal; ze lopen met iemand mee, of horen bij een ding (`lampje` in zijn gegevens)
+uniform vec4 lampjes[10];                  // x, y, straal; ze lopen met iemand mee, of horen bij een ding (`lampje` in zijn gegevens)
 uniform float sterk = 1.0;                 // 0 = gewoon de plaat; om zacht te wisselen
 uniform float rol = -1000.0;               // de zon komt op en zijn licht rolt over de plek, van linksboven naar rechtsonder: tot hier is het dag
 

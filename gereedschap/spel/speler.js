@@ -387,7 +387,7 @@ class Speler {
     for (let i = 0; i < 4; i++) {
       const voor = this.merk(await this.spel.stand()), al = this.meegelezen();
       try { await this.spel.lees(bord ? 1 : n, this.run.doof && pogingen < 2 && i < 2 ? 0.3 : 1); } catch (e) { if (!/luistert niet/.test(e.message)) throw e; }
-      if (this.meegelezen() === al) await this.totAnders(voor, 8000, 'voorlezen');
+      if (this.meegelezen() === al) await this.totAnders(voor, (this.afl.niveau || 'E4') === 'E4' ? 8000 : 12000, 'voorlezen');      // in groep 5 mag een kind langer nadenken (ronde.gd, DENK_MEEST)
       // tot de ronde om is, of een nieuwe poging begint
       const anders = (q) => !q.blad || q.fase !== 'luistert' || (q.pogingen || 0) > pogingen || String(q.zinnen) !== String(t.zinnen) || q.spel?.beurten !== t.spel?.beurten;      // in een speelvorm kunnen dezelfde zinnen meteen weer klaarliggen
       await this.spel.tot((q) => anders(q) || this.meegelezen() > al, 9000 * this.run.traag, 'de ronde is om na het voorlezen').catch((e) => { throw new Vast(e.message); });
@@ -445,8 +445,8 @@ class Speler {
     }
     const u = uitslag(), na = Math.max(0, Date.now() - sprak) / 1000;
     if (!u) throw new Vast('het echte oor gaf na een minuut nog geen uitslag');
-    const q = await this.spel.tot((x) => !x.blad || (x.pogingen || 0) > pogingen || x.fase === 'af' || x.fase === 'spreekt' || String(x.zinnen) !== String(s.zinnen), 8000 * this.run.traag, 'er gebeurt iets met de uitslag').catch((e) => { throw new Vast(e.message); });
-    const door = !((q.pogingen || 0) > pogingen && q.fase !== 'af' && q.fase !== 'spreekt' && String(q.zinnen) === String(s.zinnen)), keuze = +u[1], zijn = /** het oor geeft bij een regel uit meer zinnen de keuze */ bord ? 0 : n - 1;
+    const q = await this.spel.tot((x) => !x.blad || (x.pogingen || 0) > pogingen || x.fase === 'af' || x.fase === 'spreekt' || String(x.zinnen) !== String(s.zinnen) || String(x.spel?.beurten) !== String(s.spel?.beurten) || String(x.spel?.waar) !== String(s.spel?.waar), 8000 * this.run.traag, 'er gebeurt iets met de uitslag').catch((e) => { throw new Vast(e.message); });
+    const door = String(q.spel?.beurten) !== String(s.spel?.beurten) || !((q.pogingen || 0) > pogingen && q.fase !== 'af' && q.fase !== 'spreekt' && String(q.zinnen) === String(s.zinnen)), keuze = +u[1], zijn = /** het oor geeft bij een regel uit meer zinnen de keuze */ bord ? 0 : n - 1;
     this.echteTijd = [...(this.echteTijd || []), na];
     const vreemd = this.run.tegen && pogingen < 2;
     if (!door) e.opnieuw++;
@@ -455,7 +455,7 @@ class Speler {
     else e[keuze < 0 ? 'vanzelf' : pogingen ? 'tweede keer' : 'in een keer']++;
     await this.noteer('gehoord', `keuze ${keuze + 1 || 'geen'}, ${u[2]}, gekleurd ${u[3]}, ${na.toFixed(1)} s na het laatste woord${door ? '' : ': nog een keer'}`, s);
     // de ronde helemaal laten aflopen
-    if (door) await this.spel.tot((x) => x.fase !== 'af' || !x.blad, 8000 * this.run.traag, 'de ronde is om').catch((x) => { throw new Vast(x.message); });
+    if (door) await this.spel.tot((x) => x.fase !== 'af' || !x.blad || !!x.spel, 8000 * this.run.traag, 'de ronde is om').catch((x) => { throw new Vast(x.message); });
   }
   /** De opname van wat het dier zegt, of null. */
   ballonWav(tekst) {

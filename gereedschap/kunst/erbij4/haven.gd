@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends RefCounted
-## De haven in aflevering 4. Op de kade staat het bord van Roest; er stond "boot", er staat nu "bot", met een kale plek. Eronder een rond hoopje, met een groene hoed met een kijkertje erop.
+## De haven na aflevering 4: het bord van Roest is terug van de markt (daar stond het in de slaapzaal, op zijn boot); er stond "boot", er staat nu "bot", met een kale plek. Eronder een rond hoopje, met een groene hoed met een kijkertje erop.
 const M := preload("res://erbij/_modellen.gd")
 const N := preload("res://erbij4/_modellen.gd")
 const Vorm := preload("res://kern/vorm.gd")
@@ -14,18 +14,15 @@ static func tabel() -> Dictionary: return N.tabel().merged({"botbord": botbord, 
 
 static func bouw(e) -> void:
 	var b: Array = []
-	for q: Array in [["botbord", {}], ["botbord_hoed", {"hoed": true}], ["botbord#1", {"glans": 1}], ["botbord#2", {"glans": 2}]]: b.append([q[0], "botbord", q[1]])
+	for q: Array in [["botbord", {}], ["botbord#1", {"glans": 1}], ["botbord#2", {"glans": 2}], ["bootbord", {"heel": true}]]: b.append([q[0], "botbord", q[1]])
 	e.ding("botbord", b, 52, 59, {"atlas": "dal4", "schaduw": ["botbordvorm"]})
 
 static func gegevens() -> Dictionary:
-	return {"staan": {"gast2": [61, 87, 0]}, "blok_ook": ["botbord"], "samen": [["speler", "maatje", "gast", "gast2"]],
-		"grapjes": [{"id": "botbord", "ding": "botbord", "geluid": "tinkel", "doet": [{"schud": 1}, {"beeld": "botbord#1", "ms": 260}, {"beeld": "botbord#2", "ms": 260}, {"beeld": "botbord", "ms": 100}]}]}
+	return {"blok_ook": ["botbord"], "grapjes": [{"id": "botbord", "ding": "botbord", "geluid": "tinkel", "doet": [{"schud": 1}, {"beeld": "botbord#1", "ms": 260}, {"beeld": "botbord#2", "ms": 260}, {"beeld": "botbord", "ms": 100}]}]}
 
 const STANDEN := [
-	{"naam": "Roest vaart in zijn slaap", "beeld": {"botbord": "botbord_hoed"}, "lamp": ["speler", "gast", "gast2"], "dieren": [["vos@speler", "speler"], ["muis@komma", "maatje"], ["vos@schipper", "gast"], ["poes@dommel", "gast2"]]},
-	{"naam": "Flap wil het bot", "lamp": ["speler", "gast"], "beeld": {"botbord": "botbord"}, "dieren": [["poes@speler", "speler"], ["muis@komma", "maatje"], ["hond@postbode", "gast"]]},
-	{"naam": "na het slot", "licht": "dag", "beeld": {"botbord": "botbord"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["vos@schipper", "gast"]]},
-	{"naam": "lente", "licht": "dag", "jaar": "lente", "beeld": {"botbord": "botbord"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["vos@schipper", "gast"]]}]
+	{"naam": "lente", "licht": "dag", "jaar": "lente", "beeld": {"botbord": "botbord"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["vos@schipper", "gast"]]},
+	{"naam": "zomer, met de o", "licht": "dag", "jaar": "", "beeld": {"botbord": "bootbord"}, "dieren": [["hond@speler", "speler"], ["muis@komma", "maatje"], ["vos@schipper", "gast"]]}]
 
 static func vorm(_p := {}) -> Array:
 	var v: Array = []
@@ -41,7 +38,7 @@ static func vorm(_p := {}) -> Array:
 	Vorm.bx(v, 13, 15, 2, 1, 3, 1, Palet.HOUT[1])
 	return v
 
-## Het bord met twee regels streepjes; halverwege de eerste regel een kale plek waar een letter zat. hoed: hij ligt op het hoopje; glans 1, 2. In de linker poot een krasje: een poot en een hart.
+## Het bord met twee regels streepjes; halverwege de eerste regel een kale plek waar een letter zat. heel: de o staat er weer; hoed: hij ligt op het hoopje; glans 1, 2. In de linker poot een krasje: een poot en een hart.
 static func botbord(p := {}) -> Art.Plaat:
 	var img := Image.create_empty(70, 80, false, Image.FORMAT_RGBA8)
 	var glans: int = p.get("glans", 0)
@@ -53,6 +50,7 @@ static func botbord(p := {}) -> Art.Plaat:
 				var licht := posmod(i * 5 + int(r[0]) * 3 + glans * 4, 13)
 				for dy in 3: zet.call(w[0] + i, r[0], dy, Palet.GEEL[0] if licht == 0 and dy < 2 else (Palet.GEEL[3] if licht in [1, 12] else Palet.HOUT[5]))
 	for i in 6: for dy in 4: zet.call(3 + i, 20, dy, Palet.HOUT[0])               # de kale plek
+	if p.get("heel", false): for q: Array in [[4, 0], [5, 0], [6, 0], [3, 1], [7, 1], [3, 2], [7, 2], [4, 3], [5, 3], [6, 3]]: zet.call(q[0], 20, q[1], Palet.BLAUW[4])      # het kind schreef de o terug, met blauw krijt
 	var hoop: Array = []
 	for x in range(-6, 7):
 		for z in range(-5, 6):

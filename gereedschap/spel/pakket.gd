@@ -3,6 +3,7 @@ extends SceneTree
 ## Maakt een pakket naast het spel; kern/pakket.gd haalt het op. Wat erin hoort zegt spel/pakketten.json:
 ##   node gereedschap/spel/toets_pakketten.mjs --lijsten <map>
 ##   godot --headless --path spel --script <dit bestand> -- <map> p-dal p-winter ...        (na een import)      geeft <map>/p-dal.pck.gz
+## Ligt er in <map>/scripts een script zonder commentaar (kaal.py), dan gaat dat mee.
 ## Het gaat door gzip: elk Vorbis-bestand begint met dezelfde 4 kB aan tabellen, en die vallen zo weg.
 
 func _init() -> void:
@@ -25,7 +26,8 @@ func _pak(doel: String) -> bool:
 		elif regel.get_extension() in ["png", "ogg"]:
 			print("PAKKET FOUT: %s is niet ingelezen" % regel)
 			fout = ERR_FILE_UNRECOGNIZED
-		for f in mee: fout = maxi(fout, p.add_file(f, f)) as Error
+		var kaal := doel.get_base_dir().path_join("scripts").path_join(regel)
+		for f in mee: fout = maxi(fout, p.add_file(f, kaal if FileAccess.file_exists(kaal) else f)) as Error
 		n += 1
 	fout = maxi(fout, p.flush()) as Error
 	var w := FileAccess.open(doel + ".pck.gz", FileAccess.WRITE)

@@ -12,6 +12,9 @@ extends RefCounted
 ##   via     {"van-naar": [[x, y], ...]}: de tussenpunten van een weg, in pixels van het blad; false = die weg niet tekenen. Zonder: zoals op de gewone kaart, en anders recht
 ##   later   plekken die er pas op staan als er een open weg heen is (al het andere hangt er eerst onder een wolkje)
 ##   onder   {plek: plaatje}: wat er op het blad te zien is als die plek er niet meer is (`"weg": true` in `dicht`)
+##   stippel ["van-naar", ...]: een weg die pas laat in het verhaal opengaat, als een rij stippen
+##   nacht   true: ook hetzelfde vel in de nacht, beeld/kaart_afl<nr>_nacht.png. Het spel pakt dat zolang het licht in het dal (`wereld.tijd` zonder plek) nacht of avond is
+##   licht   {plek: straal}: in de nacht ligt er op het blad een rondje lamplicht om die plek
 ##   blad    plekken met blad in hun plaatje: een boom kleurt mee
 ## Het plaatje van een plek is de functie met dezelfde naam in tas/plekjes.gd; van een "Thuis" die eerst dicht is ook nog <plek>_vol.
 const Kaart := preload("res://onderdelen/kaart.gd")
@@ -32,6 +35,13 @@ const KAARTEN := {
 		"via": {"kas-markt_kamer": [[118, 240], [100, 284]], "markt_kamer-zolder_helling": [[86, 282]],
 			"markt_kamer-ruine": [[52, 276], [50, 232], [58, 176]], "markt_kamer-wagon": false},
 	},
+	"aflevering4": {
+		"jaren": ["winter"], "nacht": true, "licht": {"sporenveld": 40, "kristalgang": 26, "sterrenwacht": 24, "koepel": 24, "markt_zaal": 26, "ruine_toneel": 24, "molen_deken": 24, "zonhalte": 30, "wagon": 24},
+		"plek": {"kristalgang": [61, 75], "sporenveld": [56, 50], "markt_zaal": [27, 64], "molen_deken": [24, 42], "ruine_toneel": [25, 25], "sterrenwacht": [40, 12], "koepel": [57, 10], "zonhalte": [74, 7]},
+		"via": {"kristalgang-sporenveld": [[168, 326], [146, 290]], "sporenveld-markt_zaal": [[128, 274], [104, 298]], "sporenveld-molen_deken": [[122, 226], [96, 222]], "sporenveld-ruine_toneel": [[140, 196], [104, 172], [84, 146]],
+			"ruine_toneel-sterrenwacht": [[92, 92]], "sterrenwacht-zonhalte": [[126, 86], [168, 84], [192, 64]], "markt_zaal-wagon": [[52, 336]]},
+		"stippel": ["sterrenwacht-zonhalte"],
+	},
 }
 
 static func bak(uit: String) -> void:
@@ -43,6 +53,7 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 	Kaart.thuis = str(w.get("thuis", ""))
 	Kaart.onder = k.get("onder", {})
 	Kaart.los = true
+	Kaart.stippel = k.get("stippel", [])
 	Kaart.plekken = {}
 	for id: String in w["plekken"] + w["uitstapjes"]: Kaart.plekken[id] = k.get("plek", {}).get(id, Kaart.PLEKKEN.get(id, Kaart.LATER.get(id)))
 	for id: String in Kaart.plekken: if Kaart.plekken[id] == null: push_error("kaarten: waar staat %s op de kaart van %s? Zet hem in `plek`" % [id, verhaal])
@@ -60,6 +71,33 @@ static func _een(uit: String, verhaal: String, k: Dictionary) -> void:
 		var pad := "%s/kaart_afl%s" % [uit, verhaal.trim_prefix("aflevering")]
 		if i == 0: Kaart.bewaar(pad, platen, plek, {"jaren": k["jaren"]})
 		else: Kaart.Teken.bewaar(Kaart.Teken.atlas(platen, 512)[0], "%s_%s.png" % [pad, k["jaren"][i]])
+		if i == 0 and k.get("nacht", false):
+			for n: String in platen: platen[n] = _nacht(platen[n], n, k.get("licht", {}))
+			Kaart.Teken.bewaar(Kaart.Teken.atlas(platen, 512)[0], pad + "_nacht.png")
+	Kaart.stippel = []
+
+## Hetzelfde plaatje in de nacht. Het land wordt nachtblauw, de paden blijven licht en rond elke plek brandt een lampje; de plaatjes zelf blijven bijna zoals ze zijn, zodat een kind ze op een telefoon in de zon ook ziet.
+static func _nacht(pl: Kaart.Art.Plaat, naam: String, licht: Dictionary) -> Kaart.Art.Plaat:
+	if naam.begins_with("hier") or naam == "gloed": return pl
+	var img: Image = pl.img.duplicate()
+	var land := naam == "dal"
+	var wegen: Array = Kaart.paden() if land else []
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a < 0.02 or c in Kaart.Palet.GLOEI: continue
+			var m := Vector3(0.86, 0.88, 0.99) if not naam.begins_with("wolk") else Vector3(0.74, 0.80, 0.98)
+			if land:
+				m = Vector3(0.37, 0.45, 0.74)
+				for i: int in wegen.size():
+					var smal := "%s-%s" % [Kaart.wegen[i][0], Kaart.wegen[i][1]] in Kaart.stippel and c.r < c.b + 0.12      # tussen de stippen ligt gewoon sneeuw
+					if not smal and absf(Kaart._ver_van(Vector2(x + 0.5, y + 0.5), wegen[i], false)) < 3.4: m = Vector3(0.88, 0.86, 0.94)
+				for id: String in licht:
+					if not Kaart.plekken.has(id): continue
+					var d := (Vector2(x, y) - Kaart.midden(id) - Vector2(0, 10)).length() / float(licht[id])
+					if d < 1.0: m = m.lerp(Vector3(1.0, 0.93, 0.72), [0.85, 0.66, 0.42, 0.2][mini(3, int(d * 4.0 + (0.5 if (x + y) % 2 else 0.0)))])
+			img.set_pixel(x, y, Color(c.r * m.x, c.g * m.y, c.b * m.z, c.a))
+	return Kaart.Art.Plaat.new(img, pl.dx, pl.dy)
 
 ## De tussenpunten van een weg; false = niet tekenen.
 static func _via(k: Dictionary, q: Array) -> Variant:

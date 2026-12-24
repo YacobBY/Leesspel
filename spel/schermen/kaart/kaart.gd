@@ -176,6 +176,8 @@ func _kies_beeld(afl: Aflevering, was: String) -> void:
 	var t: Dictionary = afl.tijd("") if afl != null else {}
 	var jaar := str(t.get("jaar", Platen.jaar))
 	var pad := "res://jaargetijden/%s/kaart/kaart.png" % jaar if not _los else "res://beeld/%s_%s.png" % [_vel_naam, jaar]
+	var nacht := "res://beeld/%s_nacht.png" % _vel_naam
+	if _los and str(t.get("licht", "dag")) in ["nacht", "avond"] and _er_is(nacht): pad = nacht      # een verhaal in de nacht heeft ook een kaart in de nacht
 	_beeld = Platen._textuur(pad if _er_is(pad) else "res://beeld/%s.png" % _vel_naam, true)      # precies dit: op de berg is het al winter, in het dal nog niet
 	var masker := "res://jaargetijden/blad%s/kaart/kaart.png" % ("_lente" if jaar == "lente" else "") if not _los else "res://beeld/%s.blad.png" % _vel_naam
 	if not jaar in ["herfst", "lente"] or str(t.get("kleur", "")) == "" or not _er_is(masker): return

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Keurt spel/pakketten.json: zit alles wat een aflevering noemt in het eerste pakket of in een van haar eigen pakketten, en zit niets dubbel?
+// De code van een speelvorm zit in het pakket onder "vormen": wijst er niets naar code die er dan nog niet is?
 //   node toets_pakketten.mjs [--spel MAP]             laatste regel: PAKKETTEN GOED of PAKKETTEN FOUT. export.sh en verhaal.sh kunnen hem draaien; hij duurt een tel
 //   node toets_pakketten.mjs --schrijf                zet wat in een pakket hoort in exclude_filter van export_presets.cfg (dat doet export.sh)
 //   node toets_pakketten.mjs --lijst p-afl2           de bestanden van een pakket, een per regel (daar maakt pakket.gd het van)
@@ -21,7 +22,18 @@ const vorm = (p) => new RegExp('^' + p.split('*').map((s) => s.replace(/[.+?^${}
 const open = (p) => { const m = p.match(/^(.*?)\{([^}]*)\}(.*)$/); return m ? m[2].split(',').flatMap((k) => open(m[1] + k + m[3])) : [p]; };
 /** Een lijst van het geluid staat voor zichzelf en voor wat erin staat; is hij er nog niet, dan voor niets. */
 const uit = (p) => { if (!p.startsWith('lijst:')) return [p]; const f = p.slice(6); return is(f) ? [f, ...(lees(f).bestanden || []).map((b) => path.posix.join(path.posix.dirname(f), b))] : []; };
-const patronen = Object.fromEntries(Object.entries(L.pakketten).map(([n, l]) => [n, l.flatMap(uit).flatMap(open)]));
+const patronen = Object.fromEntries(Object.entries(L.pakketten).map(([n, l]) => [n, l.flatMap(uit).flatMap(open)])), fouten = [], letOp = [], fout = (t) => fouten.push(t);
+
+// ---- De speelvormen: alles onder schermen/<vorm>/ gaat naar het pakket van die vorm, op los.json na: daaruit weet het eerste pakket welke losse spelletjes er zijn.
+const VORMEN = L.vormen || {}, vanVorm = (v) => alles.filter((f) => f.startsWith(`schermen/${v}/`) && !f.endsWith('/los.json'));
+/** De eigen vellen van een speelvorm: beeld/<vorm>*.png, en wat er onder `beeld` staat. */
+const VEL = {};
+for (const [v, q] of Object.entries(VORMEN)) {
+  if (!patronen[q.pakket]) { fout(`vormen: ${v} wil in ${q.pakket}, en dat pakket is er niet`); continue; }
+  const mijn = vanVorm(v); VEL[v] = [...alles.map((f) => new RegExp(`^beeld/(${v}\\w*)\\.png$`).exec(f)?.[1]).filter((f) => f), ...(q.beeld || [])];
+  if (!mijn.length) letOp.push(`vormen: ${v} heeft nog geen code in schermen/${v}/`);
+  patronen[q.pakket].push(...(is(`schermen/${v}/los.json`) ? mijn : [`schermen/${v}/*`]));
+}
 const STEM = /^verhaal\/([^/]+)\/stemmen\/([^/]+)\.ogg$/;
 const inhoud = Object.fromEntries(Object.entries(patronen).map(([n, l]) => { const v = l.map(vorm); return [n, alles.filter((f) => !STEM.test(f) && v.some((r) => r.test(f)))]; }));
 
@@ -78,36 +90,43 @@ const af = (id) => is(`verhaal/${id}/aflevering.json`) && lees(`verhaal/${id}/af
 const mee = (n) => { const van = [...Object.keys(L.afleveringen).filter((a) => L.afleveringen[a].includes(n)), ...(n.match(/^stem-(.+)-/)?.slice(1) || [])]; return !ALLEEN_AF || (van.length ? van.some(af) : n !== 'kaal'); };
 if (args.includes('--lijsten')) { for (const [n, l] of Object.entries(inhoud)) if (l.length && mee(n)) { fs.writeFileSync(path.join(opt('--lijsten'), n + '.lijst'), l.join('\n') + '\n'); console.log(n); } process.exit(0); }
 
-/** De eigen vellen van een speelvorm. */
-const VORM = { praatlijn: ['lijn'], slee: ['slee', 'slee_dal', 'slee_helling', 'slee_lucht'], slapers: ['slaap'], koor: ['koor', 'kikkers'], stenen: ['stenen'] };
-/** In het spel voor het kind gaat de code van een speelvorm pas mee als er een aflevering af is die hem gebruikt, en een proefscherm nooit; tenzij iets anders er een stuk van leent. */
-function nogNiet() {
-  if (!ALLEEN_AF) return [];
-  const nu = new Set(fs.readdirSync(path.join(SPEL, 'verhaal')).filter(af).flatMap((m) => Object.values(lees(`verhaal/${m}/aflevering.json`).spelen || {}).map((s) => s.vorm))), code = alles.filter((f) => f.endsWith('.gd') && !f.startsWith('tests/'));
-  return [...Object.keys(VORM), 'proefspel', 'letterproef'].filter((v) => !nu.has(v) && !code.some((f) => !f.startsWith(`schermen/${v}/`) && fs.readFileSync(path.join(SPEL, f), 'utf8').includes(`"res://schermen/${v}/`))).map((v) => `schermen/${v}/*`);
-}
-const fouten = [], letOp = [], fout = (t) => fouten.push(t);
 const CFG = path.join(SPEL, 'export_presets.cfg'), cfg = fs.readFileSync(CFG, 'utf8');
-const nieuw = cfg.replace(/^include_filter=.*$/m, 'include_filter="*.json,geluid/*.bin"').replace(/^exclude_filter=.*$/m, () => `exclude_filter="${[...NOOIT, ...nogNiet(), ...Object.values(patronen).flat()].join(',')}"`);
+const nieuw = cfg.replace(/^include_filter=.*$/m, 'include_filter="*.json,geluid/*.bin"').replace(/^exclude_filter=.*$/m, () => `exclude_filter="${[...NOOIT, ...Object.values(patronen).flat()].join(',')}"`);
 if (args.includes('--schrijf')) { if (nieuw !== cfg) { fs.writeFileSync(CFG + '.half', nieuw); fs.renameSync(CFG + '.half', CFG); console.log('export_presets.cfg bijgewerkt'); } }
 else if (nieuw !== cfg) letOp.push('exclude_filter in export_presets.cfg is van een oudere lijst; export.sh werkt hem bij');
 
 /** De losse spelletjes (kern/oefening.gd): hun beeld en code zitten in p-spelletjes. Dat haalt het spel zelf op als iemand er een wil spelen, dus ook aflevering 1 mag het noemen. */
-const LOS = 'p-spelletjes', losseCode = new Set(), waar = new Map();
-for (const [n, l] of Object.entries(inhoud)) for (const f of l) {
-  if (n !== 'stem-hallo' && waar.has(f)) fout(`${f} zit in ${waar.get(f)} en in ${n}`); else waar.set(f, n);
-  if (!/\.(gd|tscn|gdshader|tres)$/.test(f)) continue;
-  // De code van een los spelletje gaat met zijn beeld mee: die is er toch pas te spelen als het pakket open is. Niets in het eerste pakket mag er dan naar wijzen.
-  const m = n === LOS && f.match(/^(schermen\/\w+\/)/)?.[1];
-  if (!m || !is(m + 'los.json')) fout(`${f}: code hoort in het eerste pakket, niet in ${n}`); else losseCode.add(m);
-}
+const LOS = 'p-spelletjes', waar = new Map();
+for (const [n, l] of Object.entries(inhoud)) for (const f of l) if (n !== 'stem-hallo' && waar.has(f)) fout(`${f} zit in ${waar.get(f)} en in ${n}`); else waar.set(f, n);
 const nooit = NOOIT.map(vorm), eerste = new Set(alles.filter((f) => !waar.has(f) && !nooit.some((r) => r.test(f))));
 
-for (const f of eerste) if (f.endsWith('.gd')) for (const m of losseCode) if (fs.readFileSync(path.join(SPEL, f), 'utf8').includes(`"res://${m}`)) fout(`${f} zit in het eerste pakket en wijst naar ${m}, dat in ${LOS} zit`);
+// ---- Code in een pakket. Die is er pas als het pakket open is, dus wat er eerder is mag er niet naar wijzen: Godot leest zo'n script dan niet in, en in een gewone export blijft dat stil.
+const CODE = /\.(gd|tscn|gdshader|tres)$/, tekst = (f) => fs.readFileSync(path.join(SPEL, f), 'utf8');
+/** Een script zonder commentaar, en als `woorden` waar is ook zonder teksten: dan blijven alleen namen over. */
+const kaal = (s, woorden) => s.replace(/("""[\s\S]*?"""|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')|#[^\n]*/g, (_, t) => (t && !woorden ? t : ''));
+/** Welke pakketten zijn er zeker als er iets uit `n` draait? De losse spelletjes gaan ook open zonder verhaal; `kaal` (voor een proef) haalt hoofd.gd samen met de losse spelletjes op. */
+const naast = (n) => { const van = Object.values(L.afleveringen).filter((l) => l.includes(n)); return n === LOS || !van.length ? [n, ...(n === 'kaal' ? [LOS] : [])] : van.reduce((a, l) => a.filter((p) => l.includes(p))); };
+const klassen = new Map();                                                                             // naam -> bestand, van elk script in een pakket
+for (const [f, n] of waar) if (CODE.test(f)) {
+  const v = f.match(/^schermen\/(\w+)\//)?.[1], k = f.endsWith('.gd') && /^class_name\s+(\w+)/m.exec(kaal(tekst(f), true))?.[1];
+  if (VORMEN[v]?.pakket !== n) fout(`${f}: code hoort in het eerste pakket, niet in ${n}; is het een speelvorm, zet hem dan onder "vormen"`);
+  if (k) { klassen.set(k, f); fout(`${f} zit in ${n} en heeft een class_name (${k}): die kent het spel dan nergens, ook niet als het pakket open is. Haal hem weg, en gebruik preload binnen het pakket`); }
+}
+for (const f of alles) if (CODE.test(f) && !nooit.some((r) => r.test(f))) {
+  const n = waar.get(f), bron = f.endsWith('.gd') ? kaal(tekst(f)) : tekst(f), er = n ? naast(n) : [], hier = n || 'het eerste pakket';
+  const paden = new Set([...bron.matchAll(/res:\/\/([\w@./-]+)/g)].map((m) => m[1])), wijst = new Set([...paden].filter((g) => CODE.test(g)));
+  for (const g of paden) {                                                                             // een half pad ("res://schermen/slee/%s.gd") of gegevens uit de map van een vorm: dat moet er ook al zijn
+    const q = VORMEN[g.match(/^schermen\/(\w+)\//)?.[1]]?.pakket;
+    if (q && !CODE.test(g) && !g.endsWith('/los.json') && q !== n && !er.includes(q)) fout(`${f} zit in ${hier} en wijst naar ${g}, dat in ${q} zit: dan is het er nog niet`);
+  }
+  if (klassen.size && f.endsWith('.gd')) for (const w of new Set(kaal(bron, true).match(/\b[A-Z]\w+/g))) if (klassen.has(w)) wijst.add(klassen.get(w));
+  for (const g of wijst) if (!is(g)) fout(`${f} wijst naar ${g}, en dat is er niet`); else if (g !== f && waar.has(g) && waar.get(g) !== n && !er.includes(waar.get(g))) fout(`${f} zit in ${hier} en wijst naar ${g}, dat in ${waar.get(g)} zit: dan is het er nog niet`);
+  const v = f.match(/^schermen\/(\w+)\/\1\.gd$/)?.[1];
+  if (v && !VORMEN[v] && /^extends\s+Speelvorm\b/m.test(bron)) fout(`${v} is een speelvorm en staat niet onder "vormen" in pakketten.json: zo maakt hij het eerste bezoek groter`);
+}
 for (const v of fs.readdirSync(path.join(SPEL, 'schermen'))) if (is(`schermen/${v}/los.json`)) {
-  VORM[v] = (inhoud[LOS] || []).map((f) => new RegExp(`^beeld/(${v}\\w*)\\.png$`).exec(f)?.[1]).filter((f) => f);
-  if (!VORM[v].length) fout(`${v}: er zit geen beeld van in ${LOS}`);
-  if (!losseCode.has(`schermen/${v}/`)) fout(`${v}: zijn code zit niet in ${LOS}`);
+  if (VORMEN[v]?.pakket !== LOS) fout(`${v}: een los spelletje, en zijn code zit niet in ${LOS}`);
+  if (!VEL[v]?.some((b) => waar.get(`beeld/${b}.png`) === LOS)) fout(`${v}: er zit geen beeld van in ${LOS}`);
 }
 const G = lees('geluid/lijst.json');
 /** Alle bestanden die een aflevering nodig heeft, met waarom. */
@@ -126,7 +145,7 @@ function nodig(afl, geluid) {
     if (is(eigen + '.json')) for (const e of ['.json', '.png']) bij(eigen + e, `figuur ${f}`); else if (!is(`beeld/${soort}.json`) || !Object.keys(lees(`beeld/${soort}.json`).platen).some((k) => k.startsWith(plaat + '/'))) bij(eigen + '.png', `figuur ${f}`);
   }
   for (const w of afl.wonen) if (w.slaapt) bij('beeld/slaap.png', `${w.figuur} slaapt`);
-  for (const [s, q] of Object.entries(afl.spelen || {})) for (const v of VORM[q.vorm] || []) bij(`beeld/${v}.png`, `spel ${s}`);
+  for (const [s, q] of Object.entries(afl.spelen || {})) { for (const v of VEL[q.vorm] || []) bij(`beeld/${v}.png`, `spel ${s}`); for (const f of vanVorm(q.vorm)) bij(f, `spel ${s}, een ${q.vorm}`); }
   for (const t of afl.wereld.tijd || []) if (t.jaar && !['zomer', 'binnensneeuw'].includes(t.jaar)) bij(`jaargetijden/${t.jaar}/`, `jaargetijde ${t.jaar}`);      // binnensneeuw heeft geen eigen platen: dat is de gewone plaat van een plek waar het binnen sneeuwt
   for (const [p, q] of [...Object.entries(afl.wereld.erbij || {}), ...(afl.formaat > 1 ? Object.entries(lees('verhaal/dal.json').erbij || {}) : [])]) for (const d of q.dingen || []) if (d.atlas) for (const e of ['.json', '.png']) bij(`beeld/${d.atlas}${e}`, `${d.id} op ${p}`);
   (function loop(x) {

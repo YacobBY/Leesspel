@@ -87,7 +87,9 @@ export function ontleed(afl) {
   const alsen = [];                                         // elke `als` in een lijst gevolgen: doet hij iets, dan telt zijn voorwaarde mee
   if (twee) (function zoek(x) { if (Array.isArray(x)) { if (x[0] === 'als' && Array.isArray(x[2])) alsen.push(x); x.forEach(zoek); } else if (x && typeof x === 'object') Object.values(x).forEach(zoek); })(afl);
   const keuzeDoet = (c) => doet(c.dan) || (c.naar && c.naar !== 'einde');
-  const dingDoet = (d) => (d.doe || []).some((r) => doet(r.dan));
+  // Een tik die alleen een praatje begint dat zelf niets doet (je bezoek dat slaapt, het bord met een letter te weinig) is geen zet, net als een dier dat alleen vertelt. Een kring van gesprekken houdt hier op.
+  const bezig = new Set(), praatDoet = (id) => { if (bezig.has(id)) return false; bezig.add(id); const r = gesprekDoet(afl.gesprekken[id]); bezig.delete(id); return r; };
+  const dingDoet = (d) => (d.doe || []).some((r) => (twee ? doet((r.dan || []).filter((g) => g[0] !== 'gesprek' || praatDoet(g[1]))) : doet(r.dan)));
   neem(afl.einde.als);
   for (const l of afl.liggen) neem(l.als);
   if (!twee) for (const w of afl.wonen) if (w.gesprek) neem(w.als);
@@ -412,7 +414,7 @@ export function toets(afl, { stil = false, alles = false, deel = null } = {}) {
     const n = r.met ? `gebruik ${r.met} op ${sl}` : `tik ${sl}`;
     const praat = (g) => { const k = g[2] && afl.gesprekken[g[1]].knopen[g[2]]; return k ? !o.doet(k.dan) && !(k.kies || []).some(o.keuzeDoet) : !o.gesprekDoet(afl.gesprekken[g[1]]); };
     const praatje = (r.dan || []).every((g) => g[0] === 'ga' || g[0] === 'gesprek' && praat(g));      // na het slot: een tik op de stoel is een tik op wie erop zit; en `ga` alleen brengt je er: het raam van de trein
-    if (!gebruikt.has(n) && o.doet(r.dan) && !praatje) dood.push(n);
+    if (!gebruikt.has(n) && o.dingDoet({ doe: [r] }) && !praatje) dood.push(n);
   });
   for (const [id, g] of Object.entries(afl.gesprekken)) for (const [kn, k] of Object.entries(g.knopen)) for (const c of k.kies || []) {
     if (!gebruikt.has(`kies ${id}.${kn}.${c.id}`) && o.keuzeDoet(c) && o.gesprekDoet(g)) dood.push(`kies ${id}.${kn}.${c.id}`);

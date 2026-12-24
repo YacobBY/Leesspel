@@ -608,3 +608,135 @@ static func haven_kade(t: Penseel) -> void:
 	for x in [12.0, 32.0]:
 		t.ov(x, 41, 4.4, 3.4, HOUT, {"toon": 1})
 		t.ov(x, 41, 2.0, 1.6, [HOUT[4]], {"lijn": false})
+
+# ------------------------------------------------------------------ aflevering 4: de lange nacht (alleen op kaart_afl4; de kaart maakt er zelf nacht van, zie kaarten.gd)
+
+const NACHT := [Color("#4A5390"), Color("#3B4379"), Color("#2C3364"), Color("#232950")]
+
+static func _maantje(t: Penseel, x: float, y: float, r := 4.6) -> void:
+	t.ov(x, y, r, r, Palet.GEEL, {"toon": 0})
+	for q in [[-0.3, -0.3, 0.26], [0.36, 0.1, 0.32], [-0.2, 0.46, 0.22]]: t.ov(x + q[0] * r, y + q[1] * r, q[2] * r, q[2] * r, [Palet.GEEL[1]], {"lijn": false, "op": true})
+
+static func _sneeuwvoet(t: Penseel, rx := 21.0) -> void: t.ov(23, 41, rx, 3.6, Palet.SNEEUW, {"toon": 1})
+
+## Een berg met een hoge, scheve spleet; erin staat jouw bed op een kar.
+static func kristalgang(t: Penseel) -> void:
+	t.vh([[1, 42], [6, 25], [14, 12], [24, 4], [32, 9], [40, 23], [45, 42]], Palet.GROT, {"toon": 1})
+	t.vh([[6, 25], [14, 12], [24, 4], [32, 9], [37, 18], [32, 15.6], [28, 20], [23, 13], [17, 21], [12, 19]], Palet.SNEEUW, {"toon": 0})
+	t.vh([[8, 41.6], [13, 27], [24, 16.6], [33, 24], [39, 41.6]], NACHT, {"toon": 2})
+	t.st([[7, 41], [40, 41]], 1.4, Palet.STEEN, {"toon": 2, "lijn": false})
+	for q in [[12, 33], [35, 31], [27, 21]]: t.zet(q[0], q[1], [".l.", "lll", ".l."], {"l": Palet.LICHT_D})
+	for x in [15.0, 31.0]:
+		t.ov(x, 38.6, 3.2, 3.2, HOUT, {"toon": 4})
+		t.ov(x, 38.6, 1.2, 1.2, [Palet.GEEL[2]], {"lijn": false})
+	t.bk(11, 33.4, 35, 36.6, HOUT, {"toon": 2})
+	t.bk(12, 28, 34, 33.4, WIT, {"toon": 0, "rond": 1})
+	t.bk(19, 27, 34, 32.6, Palet.ROOD, {"toon": 2, "rond": 1})
+	for q in [[22.6, WIT[0]], [25.8, Palet.MINT[2]], [29.0, Palet.GEEL[2]], [32.0, Palet.BLAUW[2]]]: t.st([[q[0], 27.8], [q[0], 32.2]], 1.6, [q[1]], {"lijn": false, "op": true})
+	t.ov(15.4, 27.6, 3.4, 2.0, WIT, {"toon": 0})
+
+## Een rondje licht op de sneeuw met een lantaarn, en drie soorten sporen.
+static func sporenveld(t: Penseel) -> void:
+	t.ov(23, 32, 21.6, 10.6, Palet.SNEEUW, {"toon": 2})
+	t.ov(23, 32, 17.6, 8.2, [Palet.LICHT], {"lijn": false})
+	t.ov(23, 32, 12.4, 5.6, [Palet.GEEL[0]], {"lijn": false})
+	for q in [[37, 27.4], [33.6, 31.6], [38.6, 33.0]]:
+		t.ov(q[0], q[1], 1.9, 1.3, [Palet.BLAUW[4]], {"lijn": false})
+	t.slinger([[17, 34], [12, 36.6], [6, 34.6]], 1.6, [Palet.BLAUW[4]], {"lijn": false})
+	for q in [[24, 38], [27, 39], [30, 38], [33, 38.4]]: t.stip([[q[0], int(q[1])], [q[0] + 1, int(q[1]) + 1]], Palet.BLAUW[5])
+	t.st([[21, 33], [21, 14]], 2.4, Palet.GROT, {"toon": 3})
+	t.bk(17.6, 32, 24.4, 34.6, Palet.GROT, {"toon": 3, "rond": 1})
+	t.vh([[16, 13.4], [14.4, 5.4], [27.6, 5.4], [26, 13.4]], [Palet.LICHT, Palet.LICHT, Palet.LICHT_D], {"toon": 1})
+	t.bk(19.4, 7.6, 22.6, 12.6, [Palet.VUUR], {"lijn": false})
+	t.vh([[12.6, 5.8], [21, 0.6], [29.4, 5.8]], Palet.GROT, {"toon": 2})
+
+## De put met een bed ernaast, en de maan erboven.
+static func markt_zaal(t: Penseel) -> void:
+	_sneeuwvoet(t)
+	_maantje(t, 36, 8.6, 6.0)
+	t.bk(5, 16, 7, 32, HOUT, {"toon": 3})
+	t.bk(17, 16, 19, 32, HOUT, {"toon": 3})
+	t.vh([[1, 18], [12, 6], [23, 18]], Palet.ROOD, {"toon": 2})
+	t.vh([[5.4, 13.6], [12, 6], [18.6, 13.6], [12, 12]], Palet.SNEEUW, {"toon": 0})
+	t.bk(3, 29, 21, 40, Palet.STEEN, {"toon": 2, "rond": 2})
+	for q in [[6, 33], [13, 32], [9, 37], [16, 36]]: t.st([[q[0], q[1]], [q[0] + 3, q[1]]], 1.0, [Palet.STEEN[4]], {"op": true})
+	t.bk(20, 22, 22.4, 42, HOUT, {"toon": 3, "rond": 1})
+	t.bk(42.6, 29, 45, 42, HOUT, {"toon": 3, "rond": 1})
+	t.bk(22, 32, 43, 38, WIT, {"toon": 0})
+	t.ov(26.4, 29.8, 4.2, 2.8, WIT, {"toon": 0})
+	t.ov(36, 31.4, 7.4, 6.2, Palet.LILA, {"toon": 2, "bol": true})
+	t.bk(28.4, 31.4, 43.4, 38.4, Palet.LILA, {"toon": 2, "rond": 1.4})
+	for q in [[31, 34], [36, 30], [40, 35], [35, 36]]: t.ov(q[0], q[1], 1.2, 1.2, [Palet.GEEL[1]], {"lijn": false, "op": true})
+
+## De molen met een slaapmuts op, en een deken van lapjes om.
+static func molen_deken(t: Penseel) -> void:
+	_sneeuwvoet(t)
+	t.vh([[15.6, 18], [30.4, 18], [35, 42], [11, 42]], Palet.PLEISTER, {"toon": 1})
+	t.vh([[12.6, 29], [33.4, 29], [38.6, 42], [7.4, 42]], Palet.LILA, {"toon": 1})
+	var kl := [Palet.LILA[2], Palet.GEEL[2], Palet.GRAS[3], Palet.ROZE[2], Palet.BLAUW[2]]
+	t.verf(Rect2i(6, 30, 35, 13), func(x: int, y: int, k: Color): return kl[posmod(x / 6 + y / 5 * 2, 5)] if k in Palet.LILA else k)
+	t.slinger([[12, 29], [17, 31], [23, 29.4], [29, 31], [34, 29]], 3.0, WIT, {"toon": 0})
+	t.bk(20.6, 22, 25.4, 27, [Palet.LICHT_D], {"rond": 1})
+	for s: float in [-1.0, 1.0]:                                 # de wieken liggen slap op de deken, als twee armen
+		t.vh([[23 + s * 3, 29], [23 + s * 17, 35], [23 + s * 14.6, 40.4], [23 + s * 1.4, 34]], WIT, {"toon": 0})
+		for k: float in [6.0, 9.4, 12.8]: t.st([[23 + s * k, 30.4 + k * 0.42 - 0.6], [23 + s * (k - 1.8), 35.0 + k * 0.42 - 0.8]], 0.9, [HOUT[2]], {"lijn": false, "op": true})
+		t.st([[23, 27.8], [23 + s * 18, 35]], 2.0, HOUT, {"toon": 4})
+	t.ov(23, 28.4, 2.6, 2.6, Palet.GEEL, {"toon": 3})
+	t.vh([[12, 18], [15.4, 9], [22, 3.6], [31, 3.4], [39, 10], [36, 12], [31, 10], [33, 18]], Palet.ROOD, {"toon": 2})
+	for q in [[[17, 8.6], [31.6, 13]], [[23, 4.4], [34, 8.6]]]: t.st(q, 2.0, [WIT[0]], {"lijn": false, "op": true})
+	t.bk(10.6, 15.8, 34.6, 20, WIT, {"toon": 0, "rond": 1.8})
+	t.ov(38.6, 13, 3.8, 3.6, WIT, {"toon": 0, "bol": true})
+
+## Het oude kasteel met een rood doek ervoor, opzij gebonden, en een rijtje lichtjes.
+static func ruine_toneel(t: Penseel) -> void:
+	var r: Array = Palet.STEEN
+	_sneeuwvoet(t)
+	t.vh([[30, 40], [30, 6], [33, 6], [33, 9], [36, 9], [36, 6], [39, 6], [39, 9], [42, 9], [42, 40]], r, {"toon": 3})
+	t.vh([[4, 40], [4, 14], [8, 14], [8, 17], [12, 17], [12, 14], [16, 14], [16, 17], [20, 17], [20, 14], [24, 14], [24, 17], [31, 17], [31, 40]], r, {"toon": 2})
+	t.st([[36, 6], [36, 0.6]], 1.2, [HOUT[4]])
+	t.vh([[36.4, 0.4], [43, 2.4], [36.4, 4.4]], Palet.GEEL, {"toon": 2})
+	_raam(t, 34.4, 14, 3.4, 5, true)
+	t.bk(8, 21, 31, 40, NACHT, {"toon": 1})
+	t.bk(15.4, 27, 23.6, 38, Palet.GEEL, {"toon": 2, "rond": 2})
+	t.bk(17.6, 30, 21.4, 38, [Palet.ROOD[2]], {"lijn": false})
+	t.vh([[7, 20], [19.4, 20], [16, 26], [10.6, 31], [12, 40], [7, 40]], Palet.ROOD, {"toon": 2})
+	t.vh([[32, 20], [19.6, 20], [23, 26], [28.4, 31], [27, 40], [32, 40]], Palet.ROOD, {"toon": 2})
+	for q in [[[9.6, 22], [9, 39]], [[14, 22], [11.6, 28]], [[29.4, 22], [30, 39]], [[25, 22], [27.4, 28]]]: t.st(q, 1.1, [WIT[1]], {"lijn": false, "op": true})
+	t.bk(5.6, 18.4, 33.4, 21.4, HOUT, {"toon": 3, "rond": 1})
+	t.bk(3, 38.4, 36, 42, HOUT, {"toon": 2})
+	for x in [7, 13, 19, 25, 31]: t.zet(x, 37, ["ll", "vv"], {"l": Palet.LICHT, "v": Palet.VUUR})
+
+## Binnen in de koepel, dus in een rond lijstje: hout, een spleet met sterren, en de grote blauwe kijker.
+static func koepel(t: Penseel) -> void:
+	_lijst(t, HOUT[1], HOUT[3])
+	for x in [13.0, 20.0]: t.st([[x, 9], [x, 29]], 1.0, [HOUT[2]], {"lijn": false, "op": true})
+	t.vh([[24, 7.0], [38.4, 14.6], [35, 25], [22, 19]], [NACHT[2]], {"op": true})
+	t.stip([[27, 12], [33, 14], [35, 20], [30, 10]], Palet.LICHT)
+	t.st([[17.6, 38], [20, 28]], 2.6, HOUT, {"toon": 4})
+	t.st([[27, 38], [22, 28]], 2.6, HOUT, {"toon": 4})
+	t.st([[12.6, 32.6], [25.6, 20.6]], 8.0, Palet.BLAUW, {"toon": 2})
+	t.st([[13.0, 32.2], [13.4, 31.8]], 9.0, Palet.GEEL, {"toon": 3})
+	t.st([[25.8, 20.5], [26.6, 19.8]], 10.6, Palet.GEEL, {"toon": 2})
+	t.ov(28.6, 18.0, 2.6, 5.4, [Palet.WATER[1]], {"hoek": 47.0})
+
+## Een bank op de rand van de wereld: erachter alleen lucht in de kleur van de ochtend.
+static func zonhalte(t: Penseel) -> void:
+	t.ov(23, 23, 21, 20, [Palet.GEEL[1]])
+	t.verf(Rect2i(0, 0, 46, 46), func(_x: int, y: int, k: Color): return (Palet.LILA[1] if y < 9 else (Palet.ROZE[1] if y < 16 else (Palet.HERFST[1] if y < 24 else Palet.GEEL[1]))) if k == Palet.GEEL[1] else k)
+	t.vh([[1, 33], [9, 31.6], [23, 33], [37, 31.6], [45, 33], [42, 41], [30, 44], [16, 44], [4, 41]], Palet.SNEEUW, {"toon": 0})
+	t.bk(36.6, 14, 38.8, 39, HOUT, {"toon": 4})
+	t.bk(32.4, 20, 43, 27.6, WIT, {"toon": 0, "rond": 1})
+	t.st([[34.6, 22.6], [39, 22.6]], 1.0, [DONKER], {"lijn": false})
+	t.st([[34.6, 25], [40.6, 25]], 1.0, [DONKER], {"lijn": false})
+	t.ov(37.7, 13, 6.4, 6.4, WIT, {"toon": 0})
+	t.ov(37.7, 13, 4.8, 4.8, [Palet.BLAUW[2]], {"lijn": false})
+	t.ov(37.7, 13, 2.6, 2.6, [Palet.GEEL[1]], {"lijn": false})
+	var rug: Array = []                                          # de bank: een ronde rug met een zonnetje erop, zoals op de plek
+	for i in 13: rug.append([17.6 + cos(PI + PI * i / 12.0) * 14.6, 32 + sin(PI + PI * i / 12.0) * 13.6])
+	t.vh(rug, HOUT, {"toon": 3})
+	for i in 7:
+		var a := PI + PI * (i + 0.5) / 7.0
+		t.st([[17.6 + cos(a) * 6.0, 32 + sin(a) * 6.0], [17.6 + cos(a) * 12.4, 32 + sin(a) * 11.6]], 1.9, [Palet.GEEL[2]], {"lijn": false, "op": true})
+	t.ov(17.6, 32, 4.6, 4.6, [Palet.GEEL[1]], {"lijn": false})
+	t.bk(2.4, 31.4, 33, 34.8, HOUT, {"toon": 1, "rond": 1})
+	for x in [5.0, 28.0]: t.bk(x, 34.6, x + 2.4, 40, HOUT, {"toon": 4})

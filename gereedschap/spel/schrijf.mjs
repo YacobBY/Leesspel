@@ -9,12 +9,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { toetsZin } from './toets_e4.mjs';
+import { toetsZin, NIVEAUS, niveauVan } from './toets_e4.mjs';
 import { varianten, drachtstukken } from './invul.mjs';
 
 const HIER = path.dirname(fileURLToPath(import.meta.url)), SPEL = path.join(HIER, '../../spel');
 export const GEVOEL = ['neutraal', 'blij', 'sip', 'schrik', 'denkt', 'lacht', 'slaap'];
-export const SOORTEN = ['bord', 'brief', 'steen', 'koek', 'vlag', 'lied', 'korf', 'donker', 'rug', 'hoorn', 'rijm4', 'pot', 'brief_nat', 'steenrij', 'zak', 'maan'];     // zoals in schermen/leesding/leesbord.gd
+/** Leesdingen met een eigen plaat: in groep 5 mogen die meer dan drie regels hebben, en dan bladert het spel (BLADEREN in schermen/leesding/leesding.gd). */
+export const BLADEREN = ['bord', 'brief', 'brief_nat', 'steen', 'vlag', 'korf', 'pot', 'koek', 'hoorn'];
+export const SOORTEN = ['bord', 'brief', 'steen', 'koek', 'vlag', 'lied', 'korf', 'donker', 'rug', 'hoorn', 'rijm4', 'pot', 'brief_nat', 'steenrij', 'zak', 'maan', 'kijker'];     // zoals in schermen/leesding/leesbord.gd
 const gelijk = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const orde = (x) => (Array.isArray(x) ? x.map(orde) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, orde(x[k])])) : x);
 const zelfde = (a, b) => gelijk(orde(a), orde(b));                       // de volgorde van sleutels telt niet
@@ -33,7 +35,7 @@ const KOP = {
   woont: { bak: 'wonen', pos: ['figuur@figuur', 'plek@staplek'], v: { x: 'n', z: 'n', kijkt: 'n', gesprek: 'w@gesprek', als: 'V', slaapt: 'w', houding: 'w' } },
   ding: { bak: 'dingen', map: 1, tekst: 'naam', z: 'kijk', v: {} },
   toestand: { bak: 'toestanden', pos: ['ding@ding', 'beeld'], v: { lus: 'b', als: 'V' } },
-  gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b', helder: 'l', opzij: 'b', zien: 'l' } },
+  gesprek: { bak: 'gesprekken', map: 1, v: { dier: 'w@figuur', licht: 'b', helder: 'l', opzij: 'b', zien: 'l', bios: 'b' } },
   leesding: { bak: 'leesdingen', map: 1, pos: ['soort@soort'], tekst: 'titel', g: 'dan', v: { voor: 'Z', na: 'Z', steen: 'w', ijs: 'w', laag: 'b', leeg: 'w', nadert: 'w@figuur', blijft: 'n' } },
   hint: { bak: 'hints', pos: ['id'], z: 'zeg', v: { als: 'V', gebied: 'w', dringend: 'b', hier: 'V' } },
   doel: { bak: 'doelen', pos: ['id'], tekst: 'tekst', v: { als: 'V', klaar: 'V' } },
@@ -52,7 +54,7 @@ const KNOOP = { z: 'zeg', g: 'dan', v: { naar: 'w@knoop' } };
 const KAART = { z: 'zeg', g: 'dan', v: { als: 'V', eens: 'b', voorop: 'b', sluit: 'b', echo: 'b', naar: 'w@knoop' } };
 const START = { v: { als: 'V', eens: 'b', naar: 'w@knoop' } };
 const TIK = { g: 'dan', v: { met: 'w@voorwerp', als: 'V' } };
-const LOS = { formaat: 'n', id: 't', nummer: 'n', titel: 't', ondertitel: 't', motor: 'n', af: 'j' };
+const LOS = { formaat: 'n', id: 't', nummer: 'n', titel: 't', ondertitel: 't', motor: 'n', niveau: 'v', af: 'j' };
 const BOVEN = [...Object.keys(LOS), ...Object.values(KOP).map((k) => k.bak), 'wereld', 'afgeleid', 'lied', 'vast', 'verzamel', 'later', 'proef'];
 const KOPPEN = [...Object.keys(KOP), 'afgeleid', 'vast', 'lied', 'lintjes', 'grapje', 'bladzij', 'kort', 'json'];
 
@@ -63,7 +65,7 @@ const GEVOLG = {
   loop: ['wie', 'wj', 'w?'], opdracht: ['ieder', 'w'], draag: ['wie', 'dracht', 'vlag?'], weer: ['w', 'n?'], licht: ['w'], muziek: ['w'], wijsje: ['w'], foto: ['n', 'w?'], rust: [],
 };
 const BLOKKEN = ['zeg', 'kijk', 'als', 'anders'];                       // gevolgen met regels eronder
-const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], zit: ['zit'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], dwarrel: ['dwarrel'], mee: ['mee'] };
+const STAP = { beeld: ['beeld', 'ms'], geluid: ['geluid'], deeltjes: ['deeltjes', 'aantal'], wacht: ['wacht'], hop: ['hop'], schud: ['schud'], beef: ['beef'], zonder: ['zonder'], met: ['met'], zit: ['zit'], schuif: ['schuif', 'ms'], weg: ['weg'], terug: ['terug'], dwarrel: ['dwarrel'], mee: ['mee'], lampje: ['lampje'], dichtbij: ['dichtbij', 'wacht'] };
 // Voorwaarden met een woord ervoor.
 const WOORD = { heeft: ['voorwerp'], lot: ['lot', 'lotwaarde'], was: ['plek'], dal: ['dal', 'waarde?'], klaar: ['w'], draagt: ['w', 'stuk'], kleed: ['stuk'], grapjes: ['n'], grapje: ['w'], lintjes: ['n'], hier: ['plek'] };
 
@@ -420,7 +422,7 @@ export function schrijf(tekst, { oud = null, dal = null, kleren = null, plekken 
   for (const n of top) { const m = /^kort (\w+): (.*)$/.exec(n.t); if (m) probeer(n, () => { if (kort[m[1]] !== undefined || WOORD[m[1]]) mis(`"${m[1]}" bestaat al`); kort[m[1]] = V(m[2]); }); }
   for (const n of top) probeer(n, () => {
     const m = /^([\w]+)(:?)(?:\s+(.*))?$/s.exec(n.t) || mis(`dit snap ik niet: "${n.t}". Een blok begint met ${KOPPEN.join(', ')}`), k = m[1], rest = m[3] || '';
-    if (m[2] && LOS[k]) { leeg(n); if (a[k] !== undefined) mis(`"${k}" staat er al`); a[k] = LOS[k] === 'n' ? getal(rest) : LOS[k] === 'j' ? rest === 'ja' || mis(`${k}: ja (is ze nog niet af, laat de regel dan weg)`) : rest || mis(`achter "${k}:" mist iets`); return; }
+    if (m[2] && LOS[k]) { leeg(n); if (a[k] !== undefined) mis(`"${k}" staat er al`); a[k] = LOS[k] === 'n' ? getal(rest) : LOS[k] === 'j' ? rest === 'ja' || mis(`${k}: ja (is ze nog niet af, laat de regel dan weg)`) : LOS[k] === 'v' ? (NIVEAUS.includes(rest) ? rest : mis(`niveau "${rest}" ken ik niet${lijkt(rest, NIVEAUS)}; wel: ${NIVEAUS.join(', ')} (geen regel = E4)`)) : rest || mis(`achter "${k}:" mist iets`); return; }
     if (k === 'kort') return;
     if (k === 'json') {
       const j = /^(\w+)(?:\s+([^\s[{"]+))?(?:\s+(.*))?$/.exec(rest) || mis('schrijf: json <sleutel>, met de JSON eronder');
@@ -483,9 +485,10 @@ export function schrijf(tekst, { oud = null, dal = null, kleren = null, plekken 
   }
   if (bladzij.length) nummer(bladzij, `b${a.nummer}`, fout, nrVan);
   keurNamen(a, { namen, pers, fout, letop, dal, kleren, plekken, platen, dracht, bladzij });
-  for (const { arr } of zinnenVan(a)) if (nrVan.has(arr)) keurZin(nrVan.get(arr), tekstVan(arr), arr.length === 2 ? 'kind' : 'dier');
+  const vaste = new Set(zinnenVan({ vast: a.vast }).map((z) => z.arr));
+  for (const { arr } of zinnenVan(a)) if (nrVan.has(arr)) keurZin(nrVan.get(arr), tekstVan(arr), arr.length === 2 ? 'kind' : 'dier', vaste.has(arr) ? 'E4' : undefined);      // de vaste zinnen zijn van alle verhalen
   for (const [nr, t] of kinderzin) keurZin(nr, t, 'kind');
-  function keurZin(nr, t, rol) { for (const v of t.includes('{') ? (dal ? varianten(t, dal) : []) : [{ tekst: t }]) { const r = toetsZin(v.tekst, rol); if (!r.goed) letop.push([nr, `"${v.tekst}": ${r.fouten.join('; ')}`]); } }
+  function keurZin(nr, t, rol, niveau = niveauVan(a)) { for (const v of t.includes('{') ? (dal ? varianten(t, dal) : []) : [{ tekst: t }]) { const r = toetsZin(v.tekst, rol, niveau); if (!r.goed) letop.push([nr, `"${v.tekst}": ${r.fouten.join('; ')}`]); } }
   const rij = (l) => { const gezien = new Set(); return l.sort((x, y) => x[0] - y[0]).filter((x) => !gezien.has(x.join()) && gezien.add(x.join())); };
   return { json: a, fouten: rij(fouten), letop: rij(letop), bladzij };
 }

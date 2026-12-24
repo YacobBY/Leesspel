@@ -22,6 +22,14 @@ const GOUD := Color("ffd45e")
 
 const NAMEN := {"a": "aa", "b": "bee", "c": "see", "d": "dee", "e": "ee", "f": "ef", "g": "gee", "h": "haa", "i": "ie", "j": "jee", "k": "kaa", "l": "el", "m": "em",
 	"n": "en", "o": "oo", "p": "pee", "q": "kuu", "r": "er", "s": "es", "t": "tee", "u": "uu", "v": "vee", "w": "wee", "x": "iks", "y": "griekse ij", "z": "zet", "ij": "ij"}
+## Een letter met een teken erop, en de komma boven in "foto's" (groep 5): zo heten ze als er een opname van is; tot dan klinkt de letter zonder teken, en zegt niemand de komma.
+## opname in letter/ -> wat hij zegt. Welke er nog ontbreken: tmp/plan/niveau/LETTERS.md
+const MET_TEKEN := {"é": "e_streepje", "è": "e_streepje", "ê": "e_dakje", "ë": "e_puntjes", "ï": "i_puntjes", "ö": "o_puntjes", "ü": "u_puntjes", "'": "komma"}
+const ZEGT := {"e_streepje": "ee met een streepje", "e_dakje": "ee met een dakje", "e_puntjes": "ee met puntjes", "i_puntjes": "ie met puntjes", "o_puntjes": "oo met puntjes", "u_puntjes": "uu met puntjes", "komma": "hoge komma"}
+## In deze woorden is het teken alleen nadruk, of kent groep 4 ze al: daar klinkt de gewone letter.
+const GEWOON := ["één", "eén", "hé", "hè", "vóór"]
+## Hier staan een i en een j naast elkaar die geen ij zijn.
+const GEEN_IJ := ["minijurk", "minijurken", "kiwijam", "skijas", "skijack", "taxijuf"]
 const ZONDER_TEKEN := {"a": "áàâäãå", "c": "ç", "e": "éèêë", "i": "íìîï", "n": "ñ", "o": "óòôöõ", "u": "úùûü", "y": "ýÿ"}
 
 static var nu: Voorzeg:
@@ -32,7 +40,8 @@ var nr := -1
 var woord := ""
 var fase := "letters"               ## letters, rust, woord
 var bij_letter := -1                ## welke van `letters` nu klinkt
-var letters: Array = []             ## [["H", "h"], ["ij", "ij"], ["-", ""], ...]: wat er staat, en de naam van zijn opname ("" = dat zegt niemand)
+var letters: Array = []             ## [["H", "h", ""], ["ij", "ij", ""], ["é", "e", "e_streepje"], ["-", "", ""], ...]: wat er staat, de naam van zijn opname ("" = dat zegt niemand), en die van het teken erbij
+var _hele := ["", ""]                ## het hele woord: [opname, wat het toestel zegt]
 var _over := 0.0
 var _vlak := Rect2()
 var _tekst := ""
@@ -45,22 +54,39 @@ static func kaal(w: String) -> String:
 		if t.to_upper() != t.to_lower(): uit += t
 	return uit
 
-## De letters van een woord zoals ze in de zin staan; ij is er een. Leestekens aan de buitenkant vallen weg, die erin (foto's) staan er, maar niemand zegt ze.
-static func spel(w: String) -> Array:
+## Het hele woord: [naam van de opname, wat er te zeggen is]. Een komma boven telt mee, want "zo'n" is geen "zon": zo_n, foto_s. Een losse "'s" klinkt samen met het
+## woord erna: "'s avonds". Dezelfde namen maakt gereedschap/stemmen/regels.py.
+static func heel_woord(w: String, erna := "") -> Array:
+	var kern := _kern(w).to_lower().replace("’", "'")
+	if kern == "'s": return ["s_" + kaal(erna), "'s " + kaal(erna)] if erna != "" else ["s", "s"]
+	var naam := ""
+	for deel in kern.split("'"): naam += ("_" if naam != "" and kaal(deel) != "" else "") + kaal(deel)
+	return [naam, kern if naam.contains("_") else naam]
+
+## Zonder leestekens aan de buitenkant; alleen de komma van "'s" blijft staan.
+static func _kern(w: String) -> String:
 	var schoon := w
 	while schoon != "" and kaal(schoon[0]) == "": schoon = schoon.substr(1)
 	while schoon != "" and kaal(schoon[-1]) == "": schoon = schoon.left(-1)
+	return "'" + schoon if schoon == "s" and w.contains("'s") or schoon == "s" and w.contains("’s") else schoon
+
+## De letters van een woord zoals ze in de zin staan; ij is er een. Leestekens aan de buitenkant vallen weg, die erin (foto's) staan er.
+static func spel(w: String) -> Array:
+	var schoon := _kern(w)
+	var gewoon := schoon.to_lower() in GEWOON
+	var los := schoon.to_lower() in GEEN_IJ
 	var uit := []
 	var i := 0
 	while i < schoon.length():
 		var twee := schoon.substr(i, 2)
-		if twee.to_lower() == "ij":
-			uit.append([twee, "ij"])
+		if twee.to_lower() == "ij" and not los:
+			uit.append([twee, "ij", ""])
 			i += 2
 			continue
-		var t := schoon[i].to_lower()
+		var t := schoon[i].to_lower().replace("’", "'")
+		var teken: String = MET_TEKEN.get(t, "") if not gewoon else ""
 		for k: String in ZONDER_TEKEN: if ZONDER_TEKEN[k].contains(t): t = k
-		uit.append([schoon[i], t if NAMEN.has(t) else ""])
+		uit.append([schoon[i], t if NAMEN.has(t) else "", teken])
 		i += 1
 	return uit
 
@@ -75,11 +101,15 @@ static func bij(ouder: Control, zin_: LeesZin, nr_: int) -> Voorzeg:
 	v.zin = zin_
 	v.nr = nr_
 	v._tekst = zin_.zin
-	v._zet(zin_.zin.split(" ")[nr_])
+	var rij := zin_.zin.split(" ")
+	v._zet(rij[nr_], rij[nr_ + 1] if nr_ + 1 < rij.size() else "")
 	ouder.add_child(v)
 	v._volg()
 	zin_.gloei = nr_
-	v.tree_exiting.connect(func() -> void: if is_instance_valid(zin_) and zin_.gloei == nr_: zin_.gloei = -1)
+	var losjes: WeakRef = weakref(zin_)                          # een ballonnetje in de wereld kan intussen al weg zijn
+	v.tree_exiting.connect(func() -> void:
+		var z: LeesZin = losjes.get_ref()
+		if z != null and z.gloei == nr_: z.gloei = -1)
 	nu = v
 	v._volgende()
 	return v
@@ -95,12 +125,19 @@ func _init() -> void:
 	_beeld.van = self
 	add_child(_beeld)
 
-func _zet(w: String) -> void:
+func _zet(w: String, erna := "") -> void:
 	woord = kaal(w)
 	letters = spel(w)
+	_hele = heel_woord(w, erna)
 	if letters.is_empty():                   # een getal: dat zegt het toestel in een keer
-		letters = [[w, ""]]
+		letters = [[w, "", ""]]
 		woord = w
+		_hele = [w, w]
+	elif _is_snurk(): letters = [[letters.reduce(func(t: String, l: Array) -> String: return t + l[0], ""), "", ""]]
+
+## De opname van letter i: met zijn teken als die er is, anders de gewone letter; "" = dat zegt niemand.
+func _naam(i: int) -> String:
+	return letters[i][2] if letters[i][2] != "" and Geluid.heeft_woord("letter/" + letters[i][2]) else letters[i][1]
 
 ## Boven het woord, en binnen het scherm; is daar geen plaats (een ballon bovenin), dan eronder: het woord zelf blijft te zien. Staat er intussen een andere zin, dan is dit klaar.
 func _volg() -> void:
@@ -120,21 +157,29 @@ func _volg() -> void:
 
 func _volgende() -> void:
 	bij_letter += 1
-	while bij_letter < letters.size() and letters[bij_letter][1] == "": bij_letter += 1
+	while bij_letter < letters.size() and _naam(bij_letter) == "": bij_letter += 1
 	if bij_letter >= letters.size():
 		if fase == "letters" and letters.any(func(l: Array) -> bool: return l[1] != ""):
 			fase = "rust"
 			_over = RUST
 		else: _heel()
 	else:
-		var naam: String = letters[bij_letter][1]
-		_over = maxf(VLOT if letters.size() > LANG else PER_LETTER, Geluid.stem_duur()) if klink("letter/" + naam, NAMEN[naam]) else TOESTEL
+		var naam := _naam(bij_letter)
+		_over = maxf(VLOT if letters.size() > LANG else PER_LETTER, Geluid.stem_duur()) if klink("letter/" + naam, NAMEN.get(naam, ZEGT.get(naam, naam))) else TOESTEL
 	_beeld.queue_redraw()
+
+## "Zzz" spel je niet: dat is een snurkje.
+func _is_snurk() -> bool: return woord.length() > 1 and woord.replace("z", "") == ""
 
 func _heel() -> void:
 	fase = "woord"
 	bij_letter = letters.size()
-	_over = (Geluid.stem_duur() if klink("woord/" + woord, woord) else TOESTEL) + BLIJFT
+	if _is_snurk():
+		Geluid.speel("snurk")
+		_over = 0.8 + BLIJFT
+		_beeld.hup = 0.0
+		return
+	_over = (Geluid.stem_duur() if klink("woord/" + str(_hele[0]), _hele[1]) else TOESTEL) + BLIJFT
 	_beeld.hup = 0.0
 
 ## Nog een tik: niet verder spellen, meteen het hele woord.
@@ -166,7 +211,7 @@ func _process(delta: float) -> void:
 	_volg()
 
 func stand() -> Dictionary:
-	return {"woord": woord, "fase": fase, "letter": letters[bij_letter][1] if bij_letter < letters.size() else ""}
+	return {"woord": woord, "fase": fase, "letter": _naam(bij_letter) if bij_letter < letters.size() else ""}
 
 ## De letters naast elkaar. Wat geweest is blijft gekleurd; die nu klinkt staat groter op een gouden blokje.
 class _Letters extends Control:

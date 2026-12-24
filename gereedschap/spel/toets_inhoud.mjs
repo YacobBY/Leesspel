@@ -8,10 +8,11 @@
 // dubbel zin-id, een verwijzing naar iets dat niet bestaat. Met --plekken ook: plek, ding, staplek en uitgang bestaan in het
 // gebakken beeld (of in `erbij`). Met --beeld: de platen van figuren, spelers, portretten en voorwerpen staan in de gedeelde atlassen. Een melding, geen fout: wie heeft nog geen dierentaal (gereedschap/geluid/taal.py)?
 import fs from 'node:fs';
+// Het niveau staat in het verhaal zelf (`niveau: M5`, SCHRIJVEN.md "Groep 5"); staat er niets, dan is het E4. Wat meer verhalen gebruiken blijft E4: de vaste zinnen (`vast`), en de klikgrapjes uit plek.json als er ook een verhaal van groep 4 komt.
 // Formaat 2 (tmp/plan/seizoen/MOTOR.md 3): zinnen met een zelfgekozen naam gaan met ALLE waarden langs de toets; dalwaarden, kleren, speelvormen en de rest worden nagekeken.
 import path from 'node:path';
-import { toetsZin, toetsRonde, toetsTekst, kaal } from './toets_e4.mjs';
-import { GEVOEL, SOORTEN as ALLE_SOORTEN } from './schrijf.mjs';
+import { toetsZin, toetsRonde, toetsTekst, kaal, niveauVan, grenzen, NIVEAUS } from './toets_e4.mjs';
+import { GEVOEL, SOORTEN as ALLE_SOORTEN, BLADEREN } from './schrijf.mjs';
 import { leesDal, varianten, waarden, namenIn, vul, drachtstukken } from './invul.mjs';
 
 // Kunnen twee voorwaarden nooit tegelijk kloppen? Kijkt naar wat er in elk geval moet gelden: twee waarden van een loting, of een vlag en juist niet die vlag.
@@ -36,9 +37,13 @@ const JSON_ = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) 
 const los_ = (v) => fs.existsSync(`${SPEL}schermen/${v}/los.json`) || ['letterbord', 'wolken', 'mutsen', 'stokken', 'treinen', 'race'].includes(v);
 const fouten = [], letOp = [], dier = [], kind = [], kijk = [], hint = [], ids = new Map();
 const fout = (t) => fouten.push(t);
+const niveau = NIVEAUS.includes(niveauVan(afl)) ? niveauVan(afl) : (fout(`niveau ${afl.niveau} bestaat niet; wel: ${NIVEAUS.join(', ')}`), 'E4'), groep5 = niveau !== 'E4';
+if (afl.niveau !== undefined && !twee) fout('niveau is van formaat 2');
+/** Op welk niveau de zinnen van nu gekeurd worden: dat van het verhaal, of E4 bij wat alle verhalen delen. */
+let keurOp = niveau;
 const alle = new Set(afl.wereld.wegen.flat()), mee = new Set([...afl.wereld.plekken, ...afl.wereld.uitstapjes]);
 
-const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'zit', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'dwarrel', 'mee'], getoond = [];
+const LICHT = ['dag', 'avond', 'nacht', 'poollicht', 'gloed_1', 'gloed_2', 'gloed_3', 'gloed_4'], WEER = ['', 'motregen', 'regen', 'sneeuw', 'grijs', 'mist', 'blad', 'bui_ver', 'buien', 'sneeuw_stil', 'post'], STAPPEN = ['beeld', 'hop', 'schud', 'beef', 'zonder', 'met', 'zit', 'stoet', 'schuif', 'deeltjes', 'geluid', 'wacht', 'weg', 'terug', 'dwarrel', 'mee', 'lampje', 'dichtbij'], getoond = [];
 
 function id(i, tekst) { if (ids.has(i) && ids.get(i) !== tekst) fout(`dubbel zin-id ${i}`); ids.set(i, tekst); if (!/^[a-z0-9_]+$/.test(i)) fout(`zin-id met vreemde tekens: ${i}`); }
 /** Elke vorm van een zin: met alle waarden van de namen erin. */
@@ -50,7 +55,7 @@ function vormen(i, tekst) {
 }
 function keur(i, tekst, rol) {
   const letop = new Set();
-  for (const t of vormen(i, tekst)) { const r = toetsZin(t, rol); if (!r.goed) fout(`${i} "${t}": ${r.fouten.join('; ')}`); for (const o of r.letOp) letop.add(o); }
+  for (const t of vormen(i, tekst)) { const r = toetsZin(t, rol, keurOp); if (!r.goed) fout(`${i} "${t}": ${r.fouten.join('; ')}`); for (const o of r.letOp) letop.add(o); }
   return [...letop];
 }
 /** Een figuur zonder kop: hij praat vanuit een ding, "haven/laars". */
@@ -75,6 +80,8 @@ function vw(v, waar) {
   if (k === 'heeft') { if (!afl.voorwerpen[a]) fout(`${waar}: voorwerp ${a} bestaat niet`); } else if (k === 'lot') { if (!(afl.lotingen.find((l) => l.id === a)?.uit || []).includes(b)) fout(`${waar}: loting ${a} kent ${b} niet`); } else if (k === 'dal') { if (v.length > 2) dalwaarde(a, b, waar); else dalnaam(a, waar); } else if (k === 'draagt') { if (['speler', 'komma'].includes(a)) stuk(b, waar); else if (!afl.figuren[a]) fout(`${waar}: draagt: figuur ${a} bestaat niet`); else draagbaar(b, waar); } else if (k === 'kleed') stuk(a, waar);
   else if (k === 'klaar') { if (!/^aflevering[1-9]$/.test(a)) fout(`${waar}: klaar ${a}`); } else if (k === 'hier') plekOk(a, waar); else if (!['was', 'grapjes', 'grapje', 'lintjes'].includes(k)) fout(`${waar}: onbekende voorwaarde ${k}`);
 }
+let inVak = false;                                        // staat wat er nu gekeurd wordt in het tekstvak van het maatje?
+const vak = (f) => { const was = inVak; inVak = true; f(); inVak = was; };
 // een lijst dierzinnen; {per: naam, waarde: [...]} telt elke variant
 function dz(l, bak, waar) {
   for (const z of l || []) {
@@ -84,6 +91,7 @@ function dz(l, bak, waar) {
       if (!afl.figuren[wie]) fout(`${i}: figuur ${wie} bestaat niet`);
       if (!GEVOEL.includes(gevoel) || (!twee && gevoel === 'slaap')) fout(`${i}: gevoel ${gevoel} bestaat niet`);
       for (const o of keur(i, tekst, 'dier')) if (!o.startsWith('dit zijn twee zinnen')) letOp.push(`${i} "${tekst}": ${o}`);   // een ballon mag twee korte zinnen hebben
+      if (groep5 && inVak && vormen(i, tekst).some((t) => t.length > grenzen(niveau).dier.vakTekens)) letOp.push(`${i} "${tekst}": staat onder in beeld, in het smalle vak; daar is ${grenzen(niveau).dier.vakTekens} tekens (vier regels) genoeg`);
       if (!bak.some((z) => z.id === i)) bak.push({ id: i, wie, tekst });
     } else if (z.zeg && !z.per) dz(z.zeg, bak, waar);                 // een rij met een voorwaarde of een steenzin ervoor: {"zin", "zeg"}
     else {
@@ -116,12 +124,12 @@ const gevolgen = (l, waar, mag = null) => {
     if (g[0] === 'opdracht' && !['spring', 'buk', 'om', 'buig', 'zit', 'val', 'rol'].includes(g[2])) fout(`${waar}: opdracht ${g[2]}`);
     if (g[0] === 'weer' && !WEER.includes(g[1])) fout(`${waar}: weer ${g[1]}`);
     if (g[0] === 'licht' && !LICHT.includes(g[1])) fout(`${waar}: licht ${g[1]}`);
-    if (g[0] === 'doek' && !['wit', 'nacht', 'open'].includes(g[1])) fout(`${waar}: doek ${g[1]}; wel: wit, nacht, open`);
+    if (g[0] === 'doek' && !['wit', 'nacht', 'donker', 'open', 'bios', 'tas'].includes(g[1])) fout(`${waar}: doek ${g[1]}; wel: wit, nacht, donker, open, bios, tas`);
     if (g[0] === 'blad' && !['kleerkast', 'plakboek', 'spelletjes'].includes(g[1])) fout(`${waar}: blad ${g[1]}`);
     if (g[0] === 'foto' && g[2] && g[2] !== 'lucht') { if (String(g[2]).includes('/')) { const [plek, dingen] = String(g[2]).split('/'); for (const d of dingen.split('+')) getoond.push([`${plek}/${d}`, waar, []]); } else fout(`${waar}: ["foto", nr, "lucht"], of plek/ding in plaats van lucht`); }
     if (g[0] === 'wijsje' && !['put', 'trein', 'kikker', 'blad'].includes(g[1])) fout(`${waar}: wijsje ${g[1]}`);
     if (g[0] === 'toon') { if (!Array.isArray(g[2]) || g[2].some((x) => !Object.keys(x).some((k) => STAPPEN.includes(k)))) fout(`${waar}: toon ${g[1]}: stappen zijn ${STAPPEN.join(', ')}`); for (const x of Array.isArray(g[2]) ? g[2] : []) if (Math.abs(x.schud || 0) > 8 || Math.abs(x.hop || 0) > 40) fout(`${waar}: toon ${g[1]}: schud en hop zijn in kunstpixels (schud 2, hop 4), geen tijd`); getoond.push([g[1], waar, Array.isArray(g[2]) ? g[2] : []]); }
-    if (g[0] === 'zeg' || g[0] === 'kijk') dz(g.slice(1), kijk, waar);
+    if (g[0] === 'zeg') dz(g.slice(1), kijk, waar); else if (g[0] === 'kijk') vak(() => dz(g.slice(1), kijk, waar));
     if (g[0] === 'lees' && !afl.leesdingen[g[1]]) fout(`${waar}: leesding ${g[1]} bestaat niet`);
     if (g[0] === 'gesprek' && !afl.gesprekken[g[1]]) fout(`${waar}: gesprek ${g[1]} bestaat niet`);
     if (['geef', 'neem'].includes(g[0]) && !afl.voorwerpen[g[1]]) fout(`${waar}: voorwerp ${g[1]} bestaat niet`);
@@ -129,6 +137,13 @@ const gevolgen = (l, waar, mag = null) => {
     if (g[0] === 'ga' && !mee.has(g[1])) fout(`${waar}: ga naar ${g[1]}, die plek doet niet mee`);
   }
 };
+
+/** Drie kaartjes onder elkaar op de kleinste telefoon: is er meer dan een langer dan twee regels, dan is het dier dat iets vroeg niet meer te zien. */
+function lange(kies, waar) {
+  const twee_ = grenzen(niveau).tweeRegels, l = kies.filter((c) => varianten(c.zin[1], dal).some((v) => v.tekst.length > twee_));
+  const samen = (a, b) => a.zin[1] !== b.zin[1] && !nietSamen(a.als, b.als);
+  for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (samen(l[i], l[j]) && kies.some((c) => c !== l[i] && c !== l[j] && samen(c, l[i]) && samen(c, l[j]))) { letOp.push(`${waar}: "${l[i].zin[1]}" en "${l[j].zin[1]}" kunnen met een derde kaartje samen liggen; maak er een korter dan ${twee_} tekens (twee regels), anders is het dier niet te zien`); return; }
+}
 
 for (const [gid, g] of Object.entries(afl.gesprekken)) {
   if (!afl.figuren[g.met]) fout(`gesprek ${gid}: figuur ${g.met} bestaat niet`);
@@ -165,6 +180,7 @@ for (const [gid, g] of Object.entries(afl.gesprekken)) {
       // met een zelfgekozen naam erin: met elke naam uit elkaar te houden
       if (r.goed && namenIn(uniek[i] + uniek[j]).length) for (const v of varianten(`${uniek[i]}\n${uniek[j]}`, dal)) { const q = toetsRonde(v.tekst.split('\n')); if (!q.goed) fout(`${waar}: "${v.tekst.replace('\n', '" en "')}": ${q.fouten.join('; ')}`); }
     }
+    if (groep5) lange(k.kies || [], waar);
     if ((k.kies || []).length > 1 && !(k.kies || []).some((c) => c.sluit) && !(k.kies || []).some((c) => c.naar)) fout(`${waar}: geen keuze die het gesprek verder brengt of sluit`);
   }
 }
@@ -182,17 +198,19 @@ for (const [lid, l] of Object.entries(afl.leesdingen)) {
   if (l.nadert && !afl.figuren[n.figuur]) fout(`leesding ${lid}: figuur ${n.figuur}`);
   if (n.zin) dz([n.zin], kijk, lid);
   if (n.stappen && !(n.van >= 0 && n.van < n.tot && n.tot <= n.stappen)) fout(`leesding ${lid}: nadert: van ${n.van} tot ${n.tot} past niet in ${n.stappen} stappen`);
+  if (groep5 && l.soort !== 'steenrij' && (l.laag || !BLADEREN.includes(l.soort))) for (const [i, t] of l.regels) if (vormen(i, t).some((x) => x.length > grenzen(niveau).tweeRegels)) letOp.push(`${i} "${t}": op ${l.laag ? 'een laag blad' : `de soort ${l.soort}`} bladert het spel niet; houd een regel onder ${grenzen(niveau).tweeRegels} tekens (twee regels)`);
   if (l.soort === 'steenrij') for (const [, t] of l.regels) if (t.split(' ').length !== 3) fout(`leesding ${lid}: "${t}": op een steenrij staan drie woorden per regel`);
 }
 for (const [sl, d] of Object.entries(afl.dingen)) {
-  dz(d.kijk, kijk, sl);
+  vak(() => dz(d.kijk, kijk, sl));
   for (const r of d.doe || []) { gevolgen(r.dan, sl); if (r.met && !afl.voorwerpen[r.met]) fout(`${sl}: voorwerp ${r.met} bestaat niet`); }
   if (!d.kijk && !(d.doe || []).some((r) => !r.met && !r.als)) fout(`${sl}: een tik doet soms niets (geen kijk en geen regel zonder voorwaarde)`);
 }
-for (const [v, d] of Object.entries(afl.voorwerpen)) { dz(d.kijk, kijk, v); dz(d.pak, kijk, v); gevolgen(d.doe, v); if (!d.kijk && !d.doe) fout(`voorwerp ${v}: geen kijk en geen doe`); }
-for (const h of afl.hints) { dz(h.zeg, hint, 'hint ' + h.id); if (h.zeg.length !== 3) fout(`hint ${h.id}: drie treden`); }
+for (const [v, d] of Object.entries(afl.voorwerpen)) { vak(() => { dz(d.kijk, kijk, v); dz(d.pak, kijk, v); }); gevolgen(d.doe, v); if (!d.kijk && !d.doe) fout(`voorwerp ${v}: geen kijk en geen doe`); }
+for (const h of afl.hints) { vak(() => dz(h.zeg, hint, 'hint ' + h.id)); if (h.zeg.length !== 3) fout(`hint ${h.id}: drie treden`); }
 if (afl.hints[afl.hints.length - 1].als) fout('de laatste hint moet altijd kloppen');
-for (const [n, l] of Object.entries(afl.vast)) dz(l, kijk, 'vast ' + n);
+const vast = groep5 ? [] : kijk;                          // in groep 5 tellen de vaste zinnen niet mee voor het gemiddelde: die zijn van E4
+keurOp = 'E4'; for (const [n, l] of Object.entries(afl.vast)) dz(l, vast, 'vast ' + n); keurOp = niveau;
 const los = [];
 for (const d of afl.doelen) los.push(d.tekst);
 for (const s of afl.sporen) los.push(...Object.values(s.tekst));
@@ -207,7 +225,7 @@ for (const p of mee) if (!alle.has(p)) fout(`plek ${p} hangt nergens aan vast`);
 for (const sl of Object.keys(afl.dingen)) if (!mee.has(sl.split('/')[0])) fout(`ding ${sl}: de plek doet niet mee`);
 for (const w of afl.wonen) { for (const f of [w.figuur].flat()) if (!afl.figuren[f]) fout(`wonen: ${f}`); if (Array.isArray(w.figuur) && (!twee || w.gesprek)) fout(`wonen: ${w.figuur}: om de beurt kan alleen in formaat 2, en zonder gesprek`); if (!mee.has(w.plek)) fout(`wonen: plek ${w.plek}`); if (w.gesprek && !afl.gesprekken[w.gesprek]) fout(`wonen: gesprek ${w.gesprek}`); }
 for (const t of afl.toestanden) if (!mee.has(t.ding.split('/')[0])) fout(`toestand ${t.ding}: de plek doet niet mee`);
-for (const [i, l] of Object.entries(afl.leesdingen)) if (!SOORTEN.includes(l.soort)) fout(`leesding ${i}: soort ${l.soort} bestaat niet`); else if (l.regels.length > (l.soort === 'rijm4' ? 4 : 3)) fout(`leesding ${i}: hoogstens drie regels; vier kan met de soort rijm4`);
+for (const [i, l] of Object.entries(afl.leesdingen)) if (!SOORTEN.includes(l.soort)) fout(`leesding ${i}: soort ${l.soort} bestaat niet`); else if (groep5 && BLADEREN.includes(l.soort) && !l.laag) { if (l.regels.length > 8) fout(`leesding ${i}: hoogstens acht regels (het spel verdeelt ze zelf over bladen)`); } else if (l.regels.length > (l.soort === 'rijm4' ? 4 : 3)) fout(`leesding ${i}: hoogstens drie regels; vier kan met de soort rijm4`);
 
 // ---- formaat 2
 const OP_NAAM = ['knopen', 'gesprekken', 'leesdingen', 'voorwerpen', 'figuren', 'dingen', 'spelen'];                        // daar zijn de sleutels eigen namen: een knoop, of een waarde bij `per`, mag `vol` heten
@@ -227,6 +245,9 @@ for (const [n, s] of Object.entries(afl.spelen || {})) {
   dz(s.hints, hint, `spel ${n}`); if (s.hints && s.hints.length < 2) fout(`spel ${n}: twee of drie hints`);
   // wat er in `in` gezegd en gelezen wordt keurt de vorm zelf (teksten()); hier alleen of er geen onbekende naam in staat
   JSON.stringify(s.in || {}, (k, v) => { if (typeof v === 'string' && v.includes('{')) vormen(`spel ${n}`, v); return v; });
+  // in groep 5 ook of een zin daar niet boven het niveau uitkomt: [id, wie, gevoel, tekst] zegt een dier, [id, tekst] leest het kind
+  const keurIn = (i, t) => { for (const v of vormen(i, t)) for (const f of toetsZin(v, 'kind', niveau).fouten) (f.startsWith('dit zijn twee zinnen') ? letOp : fouten).push(`${i} "${v}": ${f}`); if (vormen(i, t).some((v) => v.length > grenzen(niveau).tweeRegels)) letOp.push(`${i} "${t}": meer dan twee regels (${grenzen(niveau).tweeRegels} tekens) dekt in een spel het toneel af`); };      // op een vel van een spel mogen er twee korte op een regel
+  if (groep5) (function in_(x) { if (Array.isArray(x)) { const t = x.at(-1); if (x.length === 4 && afl.figuren[x[1]] && typeof t === 'string') keur(`spel ${n} ${x[0]}`, t, 'dier'); else if (x.length === 2 && x.every((y) => typeof y === 'string') && /^\p{Lu}.*[.!?]$/u.test(t)) keurIn(`spel ${n} ${x[0]}`, t); else x.forEach(in_); } else if (x && typeof x === 'object') Object.values(x).forEach(in_); })(s.in || {});
 }
 if (twee) {
   const W = afl.wereld, KEUS = { jaar: ['zomer', 'herfst', 'winter', 'lente', 'binnensneeuw'], weer: WEER, licht: LICHT, wind: ['ja', 'nee'] };
@@ -340,32 +361,43 @@ if (beeldmap) {
     for (const s of afl.sporen) for (const n of Object.values(s.plaat || {})) if (!gemeen[n]) fout(`gemeen.json mist ${n}`);
   }
 }
+/** Op welk niveau de klikzinnen van een plek mogen staan: dat van het makkelijkste verhaal dat er komt. Een plek waar alleen aflevering 4 komt mag dus B5 zijn. */
+function laagsteOp(p) {
+  const map = bestand.replace(/[^/]*$/, '') + '../', uit = [niveau];
+  for (const v of plekmap && fs.existsSync(map) ? fs.readdirSync(map) : []) {
+    const a = JSON_(`${map}${v}/aflevering.json`);
+    if (a && a.id !== afl.id && [...(a.wereld?.plekken || []), ...(a.wereld?.uitstapjes || [])].includes(p)) uit.push(niveauVan(a));
+  }
+  return uit.sort((a, b) => NIVEAUS.indexOf(a) - NIVEAUS.indexOf(b))[0];
+}
 const maatje = (Object.entries(afl.figuren).find(([, f]) => f.volgt) || ['komma'])[0], grap = [];
 if (plekmap) for (const p of mee) {
   const f = `${plekmap}/${p}/plek.json`;
   if (!fs.existsSync(f)) continue;
-  const j = plekMet(p);
+  const j = plekMet(p), hier_ = laagsteOp(p);
   for (const g_ of j.grapjes || []) {
     const g = { ...g_, ...afl.wereld.grapjes?.[`${p}/${g_.id}`] };
     for (const [veld, staart] of [['zin', ''], ['derde_zin', '_derde']]) if (g[veld]) {
       let i = `${p}_${g.id}${staart}`; for (let n = 2; ids.has(i) && ids.get(i) !== g[veld]; n++) i = `${p}_${g.id}${staart}_${n}`;      // twee grapjes met een id: het eerste dat klopt
       grap.push({ id: i, wie: maatje, tekst: g[veld] });
       id(i, g[veld]);
-      keur(i, g[veld], 'dier');
+      keurOp = afl.wereld.grapjes?.[`${p}/${g_.id}`]?.[veld] || afl.wereld.erbij?.[p]?.grapjes?.includes(g_) ? niveau : hier_;      // wat al op de plek hing is van alle verhalen die daar komen
+      keur(i, g[veld], 'dier'); keurOp = niveau;
     }
   }
 }
 // de eigenaar wil geen varkens in het spel, en het maatje zegt nooit dat iets fout ging
 const VERBODEN = [[/varken|knor|\bspek\b|\bham\b|worst/i, 'geen varkens in dit spel'], [/\b(fout|probeer|helaas|mislukt)\b/i, 'het spel zegt nooit dat er iets fout ging']];
-const zinnen = [...dier, ...kijk, ...hint, ...kind, ...grap, ...los.map((tekst) => ({ id: 'los', tekst }))];
+const zinnen = [...dier, ...kijk, ...(groep5 ? vast : []), ...hint, ...kind, ...grap, ...los.map((tekst) => ({ id: 'los', tekst }))];
 for (const z of zinnen) for (const [re, waarom] of VERBODEN) if (re.test(z.tekst)) fout(`${z.id} "${z.tekst}": ${waarom}`);
 for (const f of [...Object.values(afl.figuren), ...afl.spelers]) if (/varken/.test(f.dier + f.plaat)) fout(`${f.naam}: geen varkens in dit spel`);
 const taal = { stem: {}, dier: {} };                      // ook die van de pakketten: taal_afl2.json
 for (const f of fs.readdirSync(`${SPEL}geluid`)) if (/^taal.*\.json$/.test(f)) for (const k of ['stem', 'dier']) Object.assign(taal[k], JSON_(`${SPEL}geluid/${f}`)[k]);
 for (const [f, wie] of [...Object.entries(afl.figuren), ...afl.spelers.map((v) => ['speler_' + v.id, v])]) if (!taal.stem[f] && !taal.dier[wie.dier]) letOp.push(`${wie.naam} heeft nog geen dierentaal`);
-if (lijst) for (const z of [...dier, ...kijk, ...hint, ...kind.map((k) => ({ ...k, wie: maatje })), ...grap]) console.log(`${z.id}\t${z.wie}\t${vul(z.tekst, dal)}`);
+if (lijst) for (const z of [...dier, ...kijk, ...(groep5 ? vast : []), ...hint, ...kind.map((k) => ({ ...k, wie: maatje })), ...grap]) console.log(`${z.id}\t${z.wie}\t${vul(z.tekst, dal)}`);
 
-const tk = toetsTekst(kind.map((z) => z.tekst)), td = toetsTekst([...dier, ...kijk, ...hint].map((z) => z.tekst));
+const tk = toetsTekst(kind.map((z) => z.tekst), niveau, 'kind'), td = toetsTekst([...dier, ...kijk, ...hint].map((z) => z.tekst), niveau, 'dier');
+if (groep5) for (const [wie, t] of [['wat het kind leest', tk], ['wat de dieren zeggen', td]]) if (t.woorden >= 100) for (const o of t.opmerkingen) letOp.push(`${wie}, over het hele verhaal: ${o}`);
 const perFiguur = {};
 for (const z of [...dier, ...kijk, ...hint]) perFiguur[z.wie] = (perFiguur[z.wie] || 0) + 1;
 if (!lijst) {
@@ -373,10 +405,10 @@ if (!lijst) {
   console.log(`kindzinnen: ${kind.length} (${Object.values(afl.gesprekken).reduce((n, g) => n + Object.values(g.knopen).reduce((m, k) => m + (k.kies || []).length, 0), 0)} in gesprekken, ${Object.values(afl.leesdingen).reduce((n, l) => n + l.regels.length, 0)} op leesdingen)`);
   console.log(`  ${tk.woorden} woorden, ${tk.woordenPerZin.toFixed(1)} per zin, ${tk.letters.toFixed(2)} letters en ${tk.lettergrepen.toFixed(2)} lettergrepen per woord, ${tk.langProcent.toFixed(1)} % lang ${tk.opmerkingen.join('; ')}`);
   console.log(`dierzinnen: ${dier.length} in gesprekken, ${kijk.length} kijk- en reactiezinnen, ${hint.length} hintzinnen`);
-  console.log(`  ${td.woorden} woorden, ${td.woordenPerZin.toFixed(1)} per zin, ${td.letters.toFixed(2)} letters en ${td.lettergrepen.toFixed(2)} lettergrepen per woord, ${td.langProcent.toFixed(1)} % lang ${td.opmerkingen.join('; ')}`);
+  console.log(`  ${td.woorden} woorden, ${td.woordenPerZin.toFixed(1)} per ${groep5 ? `ballon, ${td.woordenPerEchteZin.toFixed(1)} per echte zin` : 'zin'}, ${td.letters.toFixed(2)} letters en ${td.lettergrepen.toFixed(2)} lettergrepen per woord, ${td.langProcent.toFixed(1)} % lang ${td.opmerkingen.join('; ')}`);
   console.log('  per figuur: ' + Object.entries(perFiguur).map(([k, n]) => `${k} ${n}`).join(', '));
   for (const l of letOp) console.log('let op: ' + l);
   for (const f of fouten) console.log('FOUT: ' + f);
-  console.log(fouten.length ? `NIET GOED: ${fouten.length} fouten` : 'GOED: alle tekst is AVI E4 en alles verwijst naar iets dat bestaat');
+  console.log(fouten.length ? `NIET GOED: ${fouten.length} fouten` : `GOED: alle tekst is AVI ${niveau} en alles verwijst naar iets dat bestaat`);
 }
 process.exit(fouten.length ? 1 : 0);

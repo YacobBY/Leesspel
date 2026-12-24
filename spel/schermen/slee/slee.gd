@@ -448,7 +448,7 @@ func _roep_los(rij: Variant) -> void:
 
 ## Een zin over regels die ongeveer even lang zijn en nooit breder dan `ruim`.
 static func _over_regels(tekst: String, ruim: float) -> String:
-	var maat := func(t: String) -> float: return Stijl.LEES.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.MAAT_DIER).x
+	var maat := func(t: String) -> float: return Stijl.LEES.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.maat_dier()).x
 	var heel: float = maat.call(tekst)
 	if heel <= ruim * 0.75: return tekst
 	var beste := ""                                            # het liefst tussen twee zinnen

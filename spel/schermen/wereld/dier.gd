@@ -14,8 +14,8 @@ signal stapt()                    ## een voet komt neer
 signal _er(gelukt: bool)
 
 const Dracht := preload("res://schermen/wereld/dracht.gd")
-const Spul := preload("res://schermen/slapers/spul.gd")
-const Droom := preload("res://schermen/slapers/droom.gd")
+const Spul := preload("res://schermen/wereld/spul.gd")
+const Droom := preload("res://schermen/wereld/droom.gd")
 const VOOR := 4000
 ## voxels per tik (15 per s), staplengte, wip, voor de bekendste. Van een dier dat hier niet staat komt het uit zijn eigen vel (Platen.loop).
 const LOOP := {
@@ -48,6 +48,7 @@ var houding := "":
 	set(w):
 		if houding == w: return
 		houding = w
+		_pose = false
 		_rij.clear()
 		_toon_houding()
 var licht := 0.0:                  ## 0 tot 1: ingedrukt
@@ -62,6 +63,7 @@ var _schaduw := Sprite2D.new()
 var _wolk: Sprite2D
 var _dracht: Array[Dracht] = []
 var _druk := false                 ## hij voert een opdracht uit
+var _pose := false                 ## en een ander zegt hoe hij daarbij staat (toon): dan telt `houding` even niet
 var _wie := ""                     ## de naam in de atlas: `plaat`, of `soort` als dat pak er niet is
 var _naam := ""
 var _rij: Array = []               ## wat er nu even te zien is: [houding, ms, sprongetje]
@@ -133,13 +135,16 @@ func beeld() -> String: return _naam
 ## Even van een ander (een speelvorm): hij beweegt niet uit zichzelf, tot vast(false). Intussen zet toon() hem in een houding en schuif je zijn lijf().
 func vast(ja: bool) -> void:
 	_druk = ja
+	_pose = false
 	offset_lucht = Vector2.ZERO
 	_rij.clear()
 	if ja: return
 	_lijf.position = Vector2.ZERO
 	_toon_houding()
 
-func toon(naam: String) -> void: _beeld(naam)
+func toon(naam: String) -> void:
+	_pose = _druk
+	_beeld(naam)
 
 var _zat := []                     ## waar hij vandaan kwam toen hij ergens op ging zitten (zit_op)
 ## Hij rijdt mee op iets wat beweegt (een slee): zijn voetpunt in kunstpixels, zijn houding, zijn kant en de laag. Nog eens = een eindje verder.
@@ -239,7 +244,7 @@ func _leef(delta: float) -> void:
 		if not _rij.is_empty():
 			_beeld(_rij[0][0])
 			wip = sin(_rij_t / _rij[0][1] * PI) * _rij[0][2]
-	if _rij.is_empty():
+	if _rij.is_empty() and not _pose:
 		_beeld(_stil())
 		if houding == "" and _klok > _volgende:
 			_volgende = _klok + randf_range(1.6, 4.2)
@@ -310,7 +315,7 @@ func opdracht(naam: String, klein := false) -> void:
 	var om: float = o[1] if h != "" or o[1] > 0.0 else 8.0
 	_druk = true
 	_rij.clear()
-	_beeld(houding if klein and naam in ["buk", "buig"] else h + ("" if heeft(h) else "A") if h != "" else _stil())
+	toon(houding if klein and naam in ["buk", "buig"] and houding != "" else h + ("" if heeft(h) else "A") if h != "" else _stil())
 	var t := create_tween()
 	for i in int(o[4]):
 		if om > 0.0:
@@ -323,6 +328,7 @@ func opdracht(naam: String, klein := false) -> void:
 			t.tween_interval(0.14)
 	await t.finished
 	_druk = false
+	_pose = false
 	_lijf.position = Vector2.ZERO
 	_toon_houding()
 

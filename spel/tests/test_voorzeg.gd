@@ -34,7 +34,7 @@ func test_de_letters_van_een_woord() -> void:
 	gelijk(_namen("Het"), ["h", "e", "t"], "haa ee tee")
 	gelijk(Voorzeg.spel("Het")[0][0], "H", "de hoofdletter staat er zoals in de zin")
 	gelijk(_namen("ijsje!"), ["ij", "s", "j", "e"], "ij is een letter")
-	gelijk(Voorzeg.spel("IJs")[0], ["IJ", "ij"], "ook met hoofdletters")
+	gelijk(Voorzeg.spel("IJs")[0], ["IJ", "ij", ""], "ook met hoofdletters")
 	gelijk(_namen("\"bijen,"), ["b", "ij", "e", "n"], "leestekens vallen weg")
 	gelijk(_namen("één"), ["e", "e", "n"], "zonder het teken")
 	gelijk(_namen("zeeën"), ["z", "e", "e", "e", "n"], "ook de trema")
@@ -44,6 +44,35 @@ func test_de_letters_van_een_woord() -> void:
 	var alle := []
 	for i in 26: alle.append(Voorzeg.NAMEN[char(97 + i)])
 	gelijk(" ".join(alle), NAMEN, "de namen")
+
+## Groep 5: c, x, y en q, een letter met een teken erop, en de komma boven.
+func test_de_letters_van_groep_5() -> void:
+	gelijk(_namen("Circus,"), ["c", "i", "r", "c", "u", "s"], "c is altijd see")
+	gelijk(_namen("taxi"), ["t", "a", "x", "i"], "iks")
+	gelijk(_namen("baby"), ["b", "a", "b", "y"], "griekse ij")
+	gelijk(_namen("aquarium"), ["a", "q", "u", "a", "r", "i", "u", "m"], "kuu")
+	gelijk(_namen("schilder"), ["s", "c", "h", "i", "l", "d", "e", "r"], "sch letter voor letter")
+	gelijk(_namen("cadeau"), ["c", "a", "d", "e", "a", "u"], "eau ook")
+	gelijk(_namen("politie"), ["p", "o", "l", "i", "t", "i", "e"], "en tie")
+	gelijk(_namen("minijurk"), ["m", "i", "n", "i", "j", "u", "r", "k"], "hier is ij geen ij")
+	var teken := func(w: String) -> Array: return Voorzeg.spel(w).map(func(l: Array) -> String: return l[2]).filter(func(t: String) -> bool: return t != "")
+	gelijk(teken.call("café"), ["e_streepje"], "een teken heeft zijn eigen naam")
+	gelijk(teken.call("crème"), ["e_streepje"], "ook andersom")
+	gelijk(teken.call("ruïne"), ["i_puntjes"], "puntjes")
+	gelijk(teken.call("foto's"), ["komma"], "de komma boven")
+	gelijk([teken.call("één"), teken.call("Hé"), teken.call("hè")], [[], [], []], "wat groep 4 al kent blijft zoals het was")
+	for t: String in Voorzeg.MET_TEKEN.values(): waar(Voorzeg.ZEGT.has(t), "wat er te zeggen is bij " + t)
+
+## Het hele woord: "zo'n" is geen "zon", en "'s" hoort bij het woord erna.
+func test_het_hele_woord() -> void:
+	gelijk(Voorzeg.heel_woord("Vlieger!"), ["vlieger", "vlieger"], "gewoon")
+	gelijk(Voorzeg.heel_woord("\"foto's\","), ["foto_s", "foto's"], "foto's")
+	gelijk(Voorzeg.heel_woord("zo'n"), ["zo_n", "zo'n"], "zo'n")
+	gelijk(Voorzeg.heel_woord("zo’n"), ["zo_n", "zo'n"], "ook met de andere komma")
+	gelijk(Voorzeg.heel_woord("'s", "Avonds"), ["s_avonds", "'s avonds"], "'s avonds")
+	gelijk(Voorzeg.heel_woord("zee-egel."), ["zeeegel", "zeeegel"], "een streepje telt niet, zoals het was")
+	gelijk(Voorzeg.heel_woord("één"), ["één", "één"], "zoals het was")
+	gelijk(Voorzeg.spel("'s").map(func(l: Array) -> String: return l[0]), ["'", "s"], "de komma staat erbij")
 
 ## Een tik op een woord van een kaartje: haa, ee, tee, en dan het hele woord. Het oor is zolang dicht, en er telt niets.
 func test_een_tik_spelt_het_woord() -> void:
@@ -175,4 +204,13 @@ func test_een_getal() -> void:
 	await beelden(3)
 	Voorzeg.bij(b._alles, b.ronde.kaart(0).zin, 2)
 	gelijk([Voorzeg.nu.fase, Brug.verstuurd[-1].get("tekst")], ["woord", "12"], "twaalf")
+	ruim_op()
+
+func test_foto_s_loopt_af() -> void:
+	var h := await hoofd()
+	h.leg_op("lezen", {"zinnen": ["Zijn foto's zijn weg."]})
+	await beelden(3)
+	h.blad().ronde.help(h.blad().ronde.kaart(0).zin, 1)
+	var komma: Array = ["letter/komma"] if Geluid.heeft_woord("letter/komma") else []      # ingesproken? dan klinkt hij
+	gelijk(_loop(), ["letter/f", "letter/o", "letter/t", "letter/o"] + komma + ["letter/s", "woord/fotos"], "zonder opname slaat hij de komma over")
 	ruim_op()

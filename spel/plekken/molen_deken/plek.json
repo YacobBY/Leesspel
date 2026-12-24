@@ -1,0 +1,57 @@
+{
+ "id":"molen_deken",
+ "naam":"De molen",
+ "gebied":"heuvels",
+ "binnen":false,
+ "maat":[270,360],
+ "oorsprong":[135,110],
+ "geluid":"molen_snurkt",
+ "vloer":[[55.5,97.0],[70.5,74.0],[73.5,61.0],[85.0,49.5],[99.5,47.0],[119.5,53.0],[151.5,85.0],[124.0,116.5],[98.5,136.0],[83.0,125.5]],
+ "staan":{"speler":[81.5,97.0,0],"maatje":[101.0,89.5,1],"gast":[90.5,62.0,1],"hoop":[103.5,57.0,1],"bij_das":[121.0,87.5,1],"bij_plas":[109.0,103.5,1],"bij_steen":[85.5,115.0,1],"kijk":[87.0,79.5,0],"kijk_maatje":[72.0,86.5,0]},
+ "uitgangen":[
+  {"id":"veld","naar":"sporenveld","vlak":[226,300,44,50],"loop":[136.5,80.0],"richting":"rechts"}
+ ],
+ "blok":[[65,108,82,133],[66,43,74,62]],
+ "dingen":[
+  {"id":"deken","plaat":"deken#0","x":31.5,"z":84.5,"y":0,"d":0,"ver":false,"beeld":["deken#0"],"ms":120,"lus":false,"als":["niet","zon_op"]},
+  {"id":"molen","plaat":"linkerarm#0","x":61.0,"z":60.5,"y":72,"d":38,"ver":false,"beeld":["linkerarm#0","linkerarm#1"],"ms":1400,"lus":true,"als":["niet","zon_op"]},
+  {"id":"wieken","plaat":"rechterarm#0","x":61.0,"z":60.5,"y":72,"d":14,"ver":false,"beeld":["rechterarm#0","rechterarm#1"],"ms":1400,"lus":true,"als":["niet","zon_op"]},
+  {"id":"muts","plaat":"muts#0","x":44.0,"z":60.5,"y":0,"d":34,"ver":false,"beeld":["muts#0"],"ms":120,"lus":false,"als":["niet","zon_op"]},
+  {"id":"deur","plaat":"deur#0","x":52.0,"z":52.5,"y":0,"d":6,"ver":false,"beeld":["deur#0","deur#1","deur#2","deur#3","deur#4","deur#5"],"ms":480,"lus":true,"als":["niet","zon_op"]},
+  {"id":"wieken_dag","plaat":"wieken#0","x":61.0,"z":60.5,"y":72,"d":8,"ver":false,"beeld":["wieken#0","wieken#1","wieken#2","wieken#3","wieken#4","wieken#5","wieken#6","wieken#7"],"ms":150,"lus":true,"als":"zon_op"},
+  {"id":"muts_dag","plaat":"muts_nat#0","x":63.0,"z":33.7627620697021,"y":75.757673740387,"d":36.7372379302979,"ver":false,"beeld":["muts_nat#0","muts_draait#1","muts_draait#2","muts_draait#3","muts_draait#4","muts_draait#5","muts_draait#6","muts_draait#7","muts_draait#8","muts_draait#9","muts_draait#10","muts_draait#11","muts_draait#12","muts_draait#13","muts_draait#14","muts_draait#15","muts_draait#16","muts_draait#17","muts_draait#18","muts_draait#19","muts_draait#20","muts_draait#21","muts_draait#22","muts_draait#23","muts_draait#24","muts_draait#25","muts_draait#26","muts_draait#27","muts_draait#28","muts_draait#29","muts_draait#30","muts_draait#31"],"ms":150,"lus":true,"als":"zon_op"},
+  {"id":"slaapsteen","plaat":"slaapsteen#0","x":68.0,"z":118.5,"y":0,"d":0,"ver":false,"beeld":["slaapsteen#0"],"ms":120,"lus":false},
+  {"id":"hoopje","plaat":"hoopje#0","x":80.0,"z":112.5,"y":0,"d":0,"ver":false,"beeld":["hoopje#0"],"ms":140,"lus":false,"als":"klein_weg"},
+  {"id":"modder","plaat":"ijs#0","x":100.5,"z":112.0,"y":0,"d":0,"ver":true,"beeld":["ijs#0","ijs#1"],"ms":900,"lus":true},
+  {"id":"das","plaat":"das#0","x":113.5,"z":85.0,"y":0,"d":0,"ver":true,"beeld":["das#0"],"ms":120,"lus":false},
+  {"id":"hooiwagen","plaat":"hooiwagen#0","x":73.5,"z":29.0,"y":0,"d":0,"ver":false,"beeld":["hooiwagen#0"],"ms":120,"lus":false},
+  {"id":"wagendeken","plaat":"punt#0","x":73.5,"z":29.0,"y":0,"d":1,"ver":false,"beeld":["punt#0"],"ms":120,"lus":false,"als":["niet","zon_op"]},
+  {"id":"zakken","plaat":"zakken#0","x":70.0,"z":52.5,"y":0,"d":0,"ver":false,"beeld":["zakken#0"],"ms":120,"lus":false},
+  {"id":"molshoop","plaat":"molshoop#0","x":111.5,"z":61.0,"y":0,"d":-20,"ver":false,"beeld":["molshoop#0"],"ms":120,"lus":false},
+  {"id":"molspoor","plaat":"leeg#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["leeg#0"],"ms":120,"lus":false,"vlak":[206,286,60,40],"als":["niet","zon_op"]},
+  {"id":"vuurvlieg","plaat":"vlieg#0","x":78.5,"z":58.0,"y":0,"d":30,"ver":false,"beeld":["vlieg#0","vlieg#1","vlieg#2","vlieg#3","vlieg#4","vlieg#5"],"ms":170,"lus":true,"lampje":26,"als":["en",["lot","vos","molen_deken"],["niet","brom_in_bed"]]},
+  {"id":"sporen","plaat":"sporen","x":0,"z":0,"y":0,"d":0,"ver":true,"beeld":["sporen"],"ms":0,"lus":false,"vlak":[178,254,60,60],"als":["en",["lot","vos","molen_deken"],["niet","brom_in_bed"],["niet","zon_op"]]},
+  {"id":"vast_2","plaat":"lantaarn~2","x":116.0,"z":54.5,"y":0,"d":0,"ver":false,"beeld":["lantaarn~2"],"ms":0,"lus":false,"avond":"lantaarn~2@avond_2"},
+  {"id":"vast_3","plaat":"lantaarn~3","x":130.0,"z":112.5,"y":0,"d":0,"ver":false,"beeld":["lantaarn~3"],"ms":0,"lus":false,"avond":"lantaarn~3@avond_3"}
+ ],
+ "grapjes":[
+  {"id":"molen","ding":"molen","vlak":[76,96,46,44],"geluid":"snurk","zin":"Zzz. Ik maal niet. Ik droom van meel.","doet":[{"beeld":"linkerarm#1","ms":600},{"beeld":"linkerarm#0","ms":600},{"schud":1},{"beeld":"linkerarm#1","ms":700},{"beeld":"linkerarm#0","ms":100}],"derde_zin":"Mm. Wie kriebelt daar? Nog vijf nachtjes.","derde":[{"beeld":"linkerarm#2","ms":400},{"geluid":"ritsel"},{"beeld":"linkerarm#3","ms":180},{"beeld":"linkerarm#2","ms":180},{"beeld":"linkerarm#3","ms":180},{"beeld":"linkerarm#2","ms":180},{"beeld":"linkerarm#3","ms":180},{"beeld":"linkerarm#2","ms":700},{"beeld":"linkerarm#0","ms":100}]},
+  {"id":"muts","ding":"muts","geluid":"boing","zin":"Ik ben een slaapmuts voor een molen. Maat: tien paraplu's.","doet":[{"beeld":"muts#1","ms":320},{"beeld":"muts#0","ms":220},{"hop":2},{"beeld":"muts#1","ms":220},{"beeld":"muts#0","ms":100}],"derde_zin":"Plof. Nu ziet hij niets. Dat hoort zo.","derde":[{"beeld":"muts#1","ms":300},{"beeld":"muts#2","ms":120},{"geluid":"plof"},{"beeld":"muts#3","ms":160},{"beeld":"muts#2","ms":160},{"beeld":"muts#3","ms":1700},{"beeld":"muts#1","ms":260},{"beeld":"muts#0","ms":100}]},
+  {"id":"deken","ding":"deken","vlak":[0,186,82,66],"geluid":"ritsel","zin":"Overdag ben ik een akker. Vannacht ben ik een deken.","doet":[{"beeld":"deken#1","ms":300},{"beeld":"deken#0","ms":160},{"beeld":"deken#1","ms":500},{"beeld":"deken#0","ms":100}],"derde_zin":"Sst! Onder mij is het warm. Het is hier vol.","derde":[{"beeld":"deken#1","ms":260},{"beeld":"deken#2","ms":700},{"geluid":"plop"},{"beeld":"deken#3","ms":900},{"beeld":"deken#4","ms":160},{"beeld":"deken#3","ms":900},{"beeld":"deken#2","ms":260},{"beeld":"deken#1","ms":200},{"beeld":"deken#0","ms":100}]},
+  {"id":"wieken","ding":"wieken","vlak":[138,50,54,94],"geluid":"krak","zin":"Wij hangen. Net twee armen. Zwaai eens terug.","doet":[{"beeld":"rechterarm#1","ms":400},{"beeld":"rechterarm#0","ms":300},{"beeld":"rechterarm#1","ms":400},{"beeld":"rechterarm#0","ms":100}],"derde_zin":"Dag! Morgen draaien wij weer. Als er een morgen is.","derde":[{"beeld":"rechterarm#2","ms":300},{"beeld":"rechterarm#3","ms":240},{"beeld":"rechterarm#2","ms":240},{"beeld":"rechterarm#3","ms":240},{"beeld":"rechterarm#2","ms":240},{"beeld":"rechterarm#3","ms":500},{"beeld":"rechterarm#2","ms":240},{"beeld":"rechterarm#0","ms":100}]},
+  {"id":"deur","ding":"deur","vlak":[118,184,40,56],"geluid":"snurk","zin":"Zzz. Meel. Hatsjie. Zzz.","doet":[{"beeld":"deur#1","ms":240},{"geluid":"nies"},{"beeld":"deur#2","ms":160},{"deeltjes":"stof"},{"beeld":"deur#3","ms":500},{"beeld":"deur#4","ms":400},{"beeld":"deur#0","ms":100}]},
+  {"id":"hooiwagen","ding":"hooiwagen","geluid":"ritsel","zin":"Ik eet mijn bed op. In mijn slaap.","doet":[{"schud":1},{"beeld":"hooiwagen#1","ms":700},{"beeld":"hooiwagen#2","ms":380},{"beeld":"hooiwagen#3","ms":380},{"beeld":"hooiwagen#2","ms":380},{"beeld":"hooiwagen#3","ms":380},{"beeld":"hooiwagen#2","ms":380},{"beeld":"hooiwagen#1","ms":400},{"beeld":"hooiwagen#0","ms":100}]},
+  {"id":"molshoop","ding":"molshoop","geluid":"klop","zin":"Niemand thuis.","doet":[{"beeld":"molshoop#1","ms":400},{"beeld":"molshoop#2","ms":1100},{"beeld":"molshoop#1","ms":200},{"beeld":"molshoop#0","ms":100}],"derde_zin":"Zijn thee staat hier al drie dagen.","derde":[{"beeld":"molshoop#1","ms":300},{"beeld":"molshoop#2","ms":300},{"geluid":"glas"},{"beeld":"molshoop#3","ms":1900},{"beeld":"molshoop#2","ms":200},{"beeld":"molshoop#0","ms":100}]},
+  {"id":"wieken_dag","ding":"wieken_dag","vlak":[96,14,100,130],"geluid":"zwiep","zin":"Rond, rond, rond. Wij zijn weer wakker!","doet":[{"hop":2},{"deeltjes":"sneeuw"}],"derde_zin":"De muts draait mee. Zo droogt hij snel.","derde":[{"hop":3},{"deeltjes":"sneeuw"},{"hop":2}]}
+ ],
+ "verstop":[
+  {"id":"achter_steen","x":61.0,"z":99.5,"y":0,"achter":"slaapsteen"},
+  {"id":"bij_wagen","x":88.0,"z":48.5,"y":0,"achter":""},
+  {"id":"achter_molshoop","x":95.5,"z":57.0,"y":0,"achter":"molshoop"},
+  {"id":"bij_zakken","x":78.5,"z":58.0,"y":0,"achter":""},
+  {"id":"bij_deur","x":71.5,"z":71.0,"y":0,"achter":""},
+  {"id":"onder_deken","x":61.5,"z":87.0,"y":0,"achter":""}
+ ],
+ "eigen_zit":["hoop","bij_das","bij_plas","bij_steen","kijk","kijk_maatje"],
+ "avond":{"tint":[0.92,0.94,0.9],"lichtjes":[[150,223,66],[170,341,62],[246,263,46],[106,149,96,"#dde8ff"],[90,57,70,"#dde8ff"],[34,237,72,"#dde8ff"],[226,197,54,"#dde8ff"]]}
+}

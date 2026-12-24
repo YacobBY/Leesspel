@@ -48,6 +48,7 @@ const ZEE := [[290, 262], [236, 268], [204, 282], [192, 300], [198, 322], [194, 
 ## dus het spel zet het neer en laat het weg als de plek er niet (meer) is.
 static var plekken: Dictionary = PLEKKEN      ## {plek: [x, y]}
 static var wegen: Array = WEGEN
+static var stippel: Array = []                ## ["van-naar", ...]: die weg is alleen een rij stippen (hij gaat pas later open)
 static var los := false
 static var thuis := ""                        ## die plek heet op de kaart "Thuis", met een bordje eronder
 static var onder := {}                        ## {plek: plaatje uit tas/plekjes.gd}: wat er op het blad te zien is als die plek er niet meer staat
@@ -226,8 +227,23 @@ static func paden() -> Array:
 		uit.append(_lijn(l))
 	return uit
 
+static func _stippen(img: Image, l: PackedVector2Array) -> void:
+	var af := 0.0
+	for i in l.size() - 1:
+		var n := maxi(1, int(l[i].distance_to(l[i + 1]) * 2.0))
+		for j in n:
+			var q := l[i].lerp(l[i + 1], float(j) / n)
+			if fposmod(af, 9.0) < 0.5:
+				_streep(img, PackedVector2Array([q, q]), 4.8, Palet.HOUT[4])
+				_streep(img, PackedVector2Array([q, q]), 2.8, Palet.GEEL[1])
+			af += 0.5
+
 static func _paden(img: Image) -> void:
-	var p := paden()
+	var alles := paden()
+	var p: Array = []
+	for i in wegen.size():
+		if not "%s-%s" % [wegen[i][0], wegen[i][1]] in stippel: p.append(alles[i])
+		else: _stippen(img, alles[i])
 	for l in p: _streep(img, l, 6.4, Palet.ZAND[4])
 	for l in p: _streep(img, l, 4.6, Palet.ZAND[1])
 	for l in p:

@@ -24,6 +24,11 @@ extends "res://schermen/gesprek/gesprek.gd"
 ##   "per_regel": [G[], ...]   wat er gebeurt als een regel uit is; de regie doet het (Verhaal.regel_af)
 
 const PER_KEER := 4                 ## meer regels passen niet op een bord
+## In een verhaal van groep 5 (Stijl.niveau) mag een brief of bord tot acht regels hebben, en zijn de zinnen langer. Dan ligt hij op een paar bladen, elk een eigen beurt; is een blad
+## uit, dan slaat het om. Hoeveel er op een blad past rekent _verdeel() uit; het verhaal merkt er niets van, `hoe` en `per_regel` tellen gewoon door.
+const BLADEREN := ["bord", "brief", "brief_nat", "steen", "vlag", "korf", "pot", "koek", "hoorn"]
+const HOOGSTENS := 8
+const WOORDEN := 45                 ## meer woorden dan zoveel leest een langzaam kind niet in een beurt (LeesRonde.MAX_LANGST)
 
 var _na: Array = []
 var _blad: Control                  ## de regels, met wat eromheen hoort
@@ -38,16 +43,25 @@ var _snoer: Snoer
 var _rug: Rug
 var _nadert := {}
 var _ballon_hoog := 0.0
+var _g := {}
+var _stemmen := []
+var _bladen: Array[Vector2i] = []   ## per blad: de eerste regel, en de eerste van het volgende
+var _nr := 0
+var _schuif := 0.0                  ## zo ver ligt het nieuwe blad nog naast zijn plaats
 
 func _lees_in(g: Dictionary) -> void:
 	if g.has("figuren"): PratendPortret.figuren.merge(g["figuren"], true)
-	var stemmen := []
 	for r in g.get("regels", []):
-		stemmen.append(str(r[0]) if r is Array and r.size() > 1 else str(r.get("id", "")) if r is Dictionary else "")
+		_stemmen.append(str(r[0]) if r is Array and r.size() > 1 else str(r.get("id", "")) if r is Dictionary else "")
 		_teksten.append(str(r[1]) if r is Array and r.size() > 1 else str(r.get("tekst", "")) if r is Dictionary else str(r))
-	if _teksten.size() > PER_KEER:
-		push_warning("leesding: %d regels, er passen er %d" % [_teksten.size(), PER_KEER])
-		_teksten.resize(PER_KEER)
+	_g = g
+	_soort = str(g.get("soort", "bord"))
+	_waait = _soort == "lied" and (Verhaal.nu == null or Verhaal.nu.afl == null or Verhaal.nu.afl.formaat() == 1)
+	_lied = _soort == "lied" or bool(g.get("laag", false))
+	var hoogst := HOOGSTENS if _bladert() else PER_KEER
+	if _teksten.size() > hoogst:
+		push_warning("leesding: %d regels, er passen er %d" % [_teksten.size(), hoogst])
+		_teksten.resize(hoogst)
 	var wie := str(g.get("wie", ""))
 	if wie == "": for f: String in PratendPortret.figuren: if _is_maatje(f): wie = f
 	if wie == "": wie = "muis"
@@ -57,16 +71,29 @@ func _lees_in(g: Dictionary) -> void:
 		voor = [[z[0], z[1] if z[1] != "" else wie, z[2], z[3]]]
 	_na = g.get("na", [])
 	super._lees_in({"zeg": voor, "met": wie})
-	ronde = LeesRonde.new()
-	ronde.stemmen = stemmen
-	ronde.maak(_teksten, true)
-	_soort = str(g.get("soort", "bord"))
-	_waait = _soort == "lied" and (Verhaal.nu == null or Verhaal.nu.afl == null or Verhaal.nu.afl.formaat() == 1)
-	_lied = _soort == "lied" or bool(g.get("laag", false))
 	_per_regel = g.get("per_regel", [])
 	_blijft = float(g.get("blijft", 0.0)) / 1000.0
-	ronde.regel.connect(func(nr: int) -> void: if nr < _per_regel.size() and Verhaal.nu != null: Verhaal.nu.regel_af(_per_regel[nr]))
-	var laatste: LeesZin = ronde.kaarten.get_child(-1).zin if not _teksten.is_empty() else null
+	for r in _regels: _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(r["tekst"], _kolombreed()))
+	if _bladert() and _teksten.size() > 1:
+		for z: Array in LeesRonde.vast.get("verder", LeesRonde.VAST["verder"]): _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(str(z[3]), _kolombreed()))
+	_bladen = _verdeel()
+	_maak_blad(0)
+
+func _bladert() -> bool:
+	return Stijl.niveau != "E4" and not _lied and _soort in BLADEREN
+
+## De ronde en het bord voor een blad: bij een gewoon leesding is dat er een.
+func _maak_blad(nr: int) -> void:
+	var g := _g
+	var van := _bladen[nr].x
+	var laatst := nr == _bladen.size() - 1
+	var teksten := _teksten.slice(van, _bladen[nr].y)
+	_nr = nr
+	ronde = LeesRonde.new()
+	ronde.stemmen = _stemmen.slice(van, _bladen[nr].y)
+	ronde.maak(teksten, true)
+	ronde.regel.connect(func(n: int) -> void: if van + n < _per_regel.size() and Verhaal.nu != null: Verhaal.nu.regel_af(_per_regel[van + n]))
+	var laatste: LeesZin = ronde.kaarten.get_child(-1).zin if not teksten.is_empty() and laatst else null
 	if str(g.get("steen", "")) == "laatste" and laatste != null: laatste.steen = laatste.get_child_count() - 1
 	if str(g.get("ijs", "")) == "laatste" and laatste != null: laatste.ijs = true
 	_blad = ronde.kaarten
@@ -74,7 +101,7 @@ func _lees_in(g: Dictionary) -> void:
 		ronde.per_woord = true
 		for k: LeesKaart in ronde.kaarten.get_children(): k.zet_donker()
 		_snoer = Snoer.new()
-		_snoer.zet(_teksten)
+		_snoer.zet(teksten)
 		ronde.woord.connect(_snoer.aan)
 		_blad = VBoxContainer.new()
 		_blad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -84,15 +111,16 @@ func _lees_in(g: Dictionary) -> void:
 	if _soort == "rug":
 		_nadert = g.get("nadert", {})
 		_rug = Rug.new()
-		_rug.zet(_nadert, _teksten.size())
-		ronde.regel.connect(func(nr: int) -> void: _rug.stap(nr + 1))
-	if not _lied: _bord = LeesBord.maak(_soort, str(g.get("titel", "")), _blad, _teksten, Snoer.HOOG if _snoer != null else 0.0, str(g.get("leeg", "")) == "eerste")
-	if _bord != null and g.has("naam"): (_bord as LeesBord).zet_naam(str(g["naam"]))
+		_rug.zet(_nadert, teksten.size())
+		ronde.regel.connect(func(n: int) -> void: _rug.stap(n + 1))
+	if not _lied: _bord = LeesBord.maak(_soort, str(g.get("titel", "")), _blad, teksten, Snoer.HOOG if _snoer != null else 0.0, str(g.get("leeg", "")) == "eerste" and nr == 0)
+	if _bord != null and g.has("naam") and laatst: (_bord as LeesBord).zet_naam(str(g["naam"]))
 	if _bord != null:
-		for r in _regels: _ballon_hoog = maxf(_ballon_hoog, SpreekBallon.hoogte(r["tekst"], _kolombreed()))
+		(_bord as LeesBord).blad = nr
+		(_bord as LeesBord).bladen = _bladen.size()
 		_pas_bord()
 	elif _soort in ["zak", "hoorn"]:
-		_blad = LeesBord.maak(_soort, "", _blad, _teksten)
+		_blad = LeesBord.maak(_soort, "", _blad, teksten)
 		_blad.size_flags_horizontal = Control.SIZE_SHRINK_CENTER      # op een tablet is het vel breder dan de plaat
 		(_blad as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, veilig().size.y * 0.5)
 	elif _snoer != null:                 # laag en donker: een donker vlak in het vel
@@ -101,9 +129,58 @@ func _lees_in(g: Dictionary) -> void:
 		p.add_child(_blad)
 		_blad = p
 
+## Hoeveel hoogte is er voor het bord, met daaronder wie er praat en de knoppen?
+func _ruimte() -> float:
+	return veilig().size.y - LeesRonde.strook_hoogte() - 2.0 * MARGE - 30.0 - _ballon_hoog
+
+## Welke regels komen samen op een blad? Zo weinig bladen als kan, en dan zo gelijk mogelijk verdeeld: niet een los zinnetje op het laatste.
+func _verdeel() -> Array[Vector2i]:
+	var n := _teksten.size()
+	var heel_: Array[Vector2i] = [Vector2i(0, n)]
+	if not _bladert() or n < 2: return heel_
+	for aantal in range(1, n + 1):
+		var uit := _knip(0, aantal)
+		if not uit.is_empty():
+			var bladen: Array[Vector2i] = []
+			bladen.assign(uit[1])
+			return bladen
+	var los: Array[Vector2i] = []
+	for i in n: los.append(Vector2i(i, i + 1))
+	return los
+
+## De gelijkste verdeling van de regels vanaf `van` over `aantal` bladen: [hoe scheef (de som van de kwadraten van de hoogten), [Vector2i, ...]], of [] als het niet past.
+func _knip(van: int, aantal: int) -> Array:
+	var n := _teksten.size()
+	var beste := []
+	for tot in range(van + 1, n - aantal + 2):
+		if aantal == 1 and tot < n: continue
+		var h := _hoog(van, tot)
+		if h == INF: continue
+		var rest := [0.0, []] if aantal == 1 else _knip(tot, aantal - 1)
+		if rest.is_empty(): continue
+		if beste.is_empty() or h * h + rest[0] < beste[0]: beste = [h * h + rest[0], [Vector2i(van, tot)] + rest[1]]
+	return beste
+
+## Zo hoog is de tekst van deze regels; INF = dat past niet op een blad.
+func _hoog(van: int, tot: int) -> float:
+	var t := _teksten.slice(van, tot)
+	if t.size() > PER_KEER or t.size() > 1 and " ".join(t).split(" ").size() > WOORDEN: return INF
+	if LeesBord.hoogte_van(_soort, str(_g.get("titel", "")), t, Stijl.maat_kind()) > _ruimte(): return INF
+	var h := 0.0
+	for z: String in t: h += LeesKaart.hoogte(z, LeesBord.tekstbreed(_soort), true, Stijl.maat_kind())
+	return h
+
+## Tot hier komt het bord. Bij een paar bladen telt het volste: dan is er ook daar plaats voor wie er praat, en blijft hij bij het omslaan even groot.
+func _boven() -> float:
+	var y := super()
+	if _bord == null or _bladen.size() < 2: return y
+	var hoog := _bladen.map(func(b: Vector2i) -> float: return LeesBord.hoogte_van(_soort, str(_g.get("titel", "")), _teksten.slice(b.x, b.y), Stijl.maat_kind()))
+	if not is_finite(hoog.max()): return y                 # een regel die op geen enkel bord past: dat keurt toets_e4.mjs weg
+	return y + maxf(0.0, hoog.max() - hoog[_nr]) * (_bord as LeesBord).px / PixelVak.PX
+
 ## Zo groot als het bord hier mag zijn: op een tablet groter, op een laag scherm met kleinere letters.
 func _pas_bord() -> void:
-	var ruimte := veilig().size.y - LeesRonde.strook_hoogte() - 2.0 * MARGE - 30.0 - _ballon_hoog
+	var ruimte := _ruimte()
 	(_bord as LeesBord).groei(heel(_kolombreed() / SMAL) if ruim() else 1.0, ruimte - (90.0 if _rug == null else 150.0))
 	(_bord as LeesBord).krimp(ruimte)
 
@@ -114,9 +191,7 @@ func _op_maat() -> void:
 func _bouw() -> void:
 	super._bouw()
 	_weg.name = "dicht"
-	ronde.doek = _alles
-	ronde.af.connect(_op_af)
-	ronde.gebeurt.connect(_op_gebeurt)
+	_sluit_aan()
 	if _rug != null:
 		_alles.add_child(_rug)
 		_alles.move_child(_rug, _kolom.get_index())
@@ -128,6 +203,36 @@ func _bouw() -> void:
 		_inhoud.add_child(_blad)
 	_inhoud.add_child(ronde)
 
+func _sluit_aan() -> void:
+	ronde.doek = _alles
+	ronde.af.connect(_op_af)
+	ronde.gebeurt.connect(_op_gebeurt)
+
+## Dit blad is uit: het volgende schuift erover, en het kind leest meteen verder. Het maatje zegt dat het benieuwd is (de vaste zin `verder`).
+func _blader() -> void:
+	var oud := _bord
+	ronde.queue_free()
+	_inhoud.remove_child(ronde)
+	_maak_blad(_nr + 1)
+	_alles.add_child(_bord)
+	_alles.move_child(_bord, oud.get_index() + 1)
+	_sluit_aan()
+	_inhoud.add_child(ronde)
+	Geluid.speel("papier")
+	if Hoofd.rust: oud.queue_free()
+	else:
+		_schuif = size.x
+		var t := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(self, "_schuif", 0.0, 0.35)
+		t.tween_property(oud, "position:x", oud.position.x - size.x, 0.35)
+		t.chain().tween_callback(oud.queue_free)
+	var z := LeesRonde.vaste("verder")
+	_regels.assign([regel([z[0], z[1] if z[1] != "" else _met, z[2], z[3]])])
+	_i = 0
+	_plaats(0.0)
+	_spreek(_regels[0]["wie"], z[2], z[3], z[0], Callable())
+	ronde.begin()
+
 ## Tussendoor een zin, bijvoorbeeld van wie er nadert; het lezen gaat door.
 func _zeg_even(z: Variant) -> void:
 	var r := regel(z)
@@ -135,6 +240,7 @@ func _zeg_even(z: Variant) -> void:
 
 func _plaats(deel: float) -> void:
 	super(deel)
+	if _schuif > 0.0 and _bord != null: _bord.position.x += _schuif
 	if _rug == null: return
 	var y := _bord.position.y + _bord.size.y - 6.0
 	_rug.position = Vector2(0, y)
@@ -168,7 +274,10 @@ func _op_gebeurt(wat: String) -> void:
 	if wat == "regel" and _waait and Verhaal.nu != null: Verhaal.nu.wind(0.35 + 0.15 * ronde.begonnen_regels())      # wie tikt krijgt ook wind
 
 func _op_af(_keuze: int, hoe: String) -> void:
-	_hoe = ronde.hoe_per_regel(hoe)
+	_hoe += ronde.hoe_per_regel(hoe)
+	if _nr < _bladen.size() - 1:
+		_blader()
+		return
 	if _blijft > 0.0 and not Hoofd.rust:
 		_weg.hide()
 		await get_tree().create_timer(_blijft).timeout
@@ -185,7 +294,8 @@ func _op_af(_keuze: int, hoe: String) -> void:
 
 ## Weggaan na het lezen telt als gelezen.
 func _stop() -> void:
-	if _hoe.is_empty() and fase == "af": return
+	if _hoe.size() < _teksten.size() and fase == "af": return
+	if _hoe.size() < _teksten.size(): _hoe = []      # weg halverwege een lange brief: die is niet uit
 	Oor.stop()
 	_sluit({})
 

@@ -40,14 +40,14 @@ static func maak_wolk(tekst_: String, anders: Array[bool], weg: String, breed: f
 	b.boven = false
 	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(b.zin)
-	b.zin.zet(tekst_, Stijl.MAAT_DIER)
+	b.zin.zet(tekst_, Stijl.maat_dier())
 	b.zin.anders = anders
 	b.zin.tikbaar = true
 	var lang := 0.0
-	for w in tekst_.split(" "): lang += ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.MAAT_DIER).x) + LeesZin.tussen(Stijl.MAAT_DIER)
+	for w in tekst_.split(" "): lang += ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.maat_dier()).x) + LeesZin.tussen(Stijl.maat_dier())
 	var ruim := minf(breed, lang + RAND + 2.0)
 	b.custom_minimum_size.x = ruim
-	b.size = Vector2(ruim, LeesZin.hoogte(tekst_, Stijl.MAAT_DIER, ruim - RAND) + 21.4)
+	b.size = Vector2(ruim, LeesZin.hoogte(tekst_, Stijl.maat_dier(), ruim - RAND) + 21.4)
 	b.valt = weg
 	return b
 

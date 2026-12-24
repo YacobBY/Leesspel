@@ -1,17 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Proef
 ## Past elke zin van elke aflevering in beeld, op het smalste scherm (360 breed)? Gemeten met de echte letters: een zin die het
-## kind leest hoogstens twee regels (ook met grote letters), een ballon hoogstens drie. Of het goed Nederlands van AVI E4 is
-## kijkt toets_inhoud.mjs na; een zin met een zelfgekozen naam ("{wagon} rijdt.") wordt met elke waarde gemeten; of het verhaal uit te spelen is toets_puzzels.js.
+## kind leest hoogstens twee regels (ook met grote letters), een ballon hoogstens drie. In groep 5 (`niveau` in het verhaal) is dat meer, met kleinere letters: REGELS.
+## Of het goed Nederlands van dat niveau is kijkt toets_inhoud.mjs na; een zin met een zelfgekozen naam ("{wagon} rijdt.") wordt met elke waarde gemeten; of het verhaal uit te spelen is toets_puzzels.js.
 
+const LeesDing := preload("res://schermen/leesding/leesding.gd")
 const BREED := 360.0 - 24.0
+## Hoogstens zoveel regels: [een zin van het kind, dezelfde met grote letters, een ballon]. Zelfde getallen als maxRegels in toets_e4.mjs.
+const REGELS := {"E4": [2, 2, 3], "B5": [3, 3, 3], "M5": [3, 4, 4], "E5": [3, 4, 4]}
 
 func test_elke_zin_past() -> void:
 	var n := {"kind": 0, "dier": 0}
 	for a: Dictionary in _lees("res://verhaal/index.json")["afleveringen"]:
 		var afl := _lees("res://verhaal/%s/aflevering.json" % a["id"])
 		waar(not afl.is_empty(), "%s laadt" % a["id"])
+		Stijl.niveau = str(afl.get("niveau", "E4"))
 		_loop(afl, afl.get("figuren", {}), n)
+		Stijl.niveau = "E4"
 	waar(n["kind"] > 50 and n["dier"] > 100, "zinnen gevonden: %s" % [n])
 
 func test_elke_zin_van_een_grapje_past() -> void:
@@ -66,14 +71,24 @@ func _kind(id: String, tekst: String, n: Dictionary) -> void:
 		return
 	n["kind"] += 1
 	_letters(tekst, id)
-	for maat: int in [Stijl.MAAT_KIND, Stijl.MAAT_KIND_GROOT]:
+	for i in 2:
+		var maat := _maat(i)
 		var binnen := BREED - 2.0 * LeesKaart.marge(false).x
-		waar(LeesZin.hoogte(tekst, maat, binnen) <= 2.0 * ceilf(Stijl.LEES.get_height(maat)), "%s past op twee regels van %d px: %s" % [id, maat, tekst])
+		var regels: int = REGELS[Stijl.niveau][i]
+		waar(LeesZin.hoogte(tekst, maat, binnen) <= regels * ceilf(Stijl.LEES.get_height(maat)), "%s past op %d regels van %d px: %s" % [id, regels, maat, tekst])
+
+## De letters van een zin van het kind: 0 = gewoon, 1 = grote letters.
+func _maat(i: int) -> int:
+	return Stijl.MATEN[Stijl.niveau][i] if Stijl.niveau != "E4" else [Stijl.MAAT_KIND, Stijl.MAAT_KIND_GROOT][i]
 
 ## Op een bord is het vlak smaller; samen moeten de regels op de hoogste plaat passen, ook met grote letters.
 func _bord(d: Dictionary) -> void:
 	if d["soort"] == "lied" or not _lees("res://beeld/leesding.json")["vlak"].has(d["soort"] + "#3"): return      # dat krijgt de hele breedte, zonder plaat
-	for maat: int in [Stijl.MAAT_KIND, Stijl.MAAT_KIND_GROOT]:
+	if Stijl.niveau != "E4" and d["soort"] in LeesDing.BLADEREN and not d.get("laag", false):      # het spel verdeelt de regels over bladen; een regel alleen moet er altijd op passen
+		for z: Array in d["regels"]: for t in _vormen(z[1]): waar(LeesBord.hoogte_van(d["soort"], "", [t], _maat(1)) < INF, "%s: een regel past op een blad: %s" % [d["titel"], t])
+		return
+	for i in 2:
+		var maat := _maat(i) if Stijl.niveau == "E4" or i == 0 else Stijl.KLEINST      # in groep 5 worden grote letters op zo'n bord kleiner (LeesBord.krimp)
 		var hoog := 0.0
 		for z: Array in d["regels"]: hoog += LeesZin.hoogte(z[1], maat, LeesBord.tekstbreed(d["soort"]) - 2.0 * LeesKaart.marge(true).x) + 4.0
 		waar(hoog <= LeesBord._vlak(d["soort"] + "#3")[3] * LeesBord.PX, "%s past op een bord met letters van %d px: %d hoog" % [d["titel"], maat, hoog])
@@ -84,8 +99,9 @@ func _dier(id: String, tekst: String, n: Dictionary) -> void:
 		return
 	n["dier"] += 1
 	_letters(tekst, id)
-	var drie := Stijl.LEES.get_multiline_string_size("a\nb\nc", HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.MAAT_DIER).y
-	waar(Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, BREED - 28.0, Stijl.MAAT_DIER).y <= drie + 0.5, "%s past op drie regels: %s" % [id, tekst])
+	var regels: int = REGELS[Stijl.niveau][2]
+	var hoogst := Stijl.LEES.get_multiline_string_size("\n".join("abcd".left(regels).split("")), HORIZONTAL_ALIGNMENT_LEFT, -1, Stijl.maat_dier()).y
+	waar(Stijl.LEES.get_multiline_string_size(tekst, HORIZONTAL_ALIGNMENT_LEFT, BREED - 28.0, Stijl.maat_dier()).y <= hoogst + 0.5, "%s past op %d regels: %s" % [id, regels, tekst])
 
 func _letters(tekst: String, waar_: String) -> void:
 	for i in tekst.length(): waar(Stijl.LEES.has_char(tekst.unicode_at(i)), "%s: de letter '%s' bestaat niet in ons lettertype" % [waar_, tekst[i]])

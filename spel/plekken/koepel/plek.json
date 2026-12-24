@@ -1,0 +1,54 @@
+{
+ "id":"koepel",
+ "naam":"De koepel",
+ "gebied":"hoog",
+ "binnen":true,
+ "maat":[270,360],
+ "oorsprong":[135,96],
+ "geluid":"klok",
+ "vloer":[[24,84],[32,70],[48,70],[64,76],[78,66],[79,49],[82,36],[97,33],[133,67],[133,83],[129,101],[118,118],[101,129],[81,131],[64,128],[30,94]],
+ "staan":{"speler":[115,107,0],"maatje":[96,114,0],"gast":[121,73,3],"gast2":[34,83,0]},
+ "uitgangen":[
+  {"id":"deur","naar":"sterrenwacht","vlak":[8,118,36,70],"loop":[35,83],"richting":"deur"}
+ ],
+ "blok":[[44,44,75,75],[21,59,36,74],[48,72,73,87],[60,110,77,127],[95,38,112,55]],
+ "dingen":[
+  {"id":"spleet","plaat":"spleet_nacht#0","x":2.0,"z":-28.0,"y":0,"d":0,"ver":true,"beeld":["spleet_nacht#0","spleet_nacht#1","spleet_nacht#2"],"ms":620,"lus":true},
+  {"id":"ster","plaat":"ster#0","x":-6.5,"z":-37.5,"y":0,"d":0,"ver":true,"beeld":["ster#0"],"ms":120,"lus":false},
+  {"id":"lampjes","plaat":"lampjes#0","x":0.0,"z":0.0,"y":0,"d":0,"ver":true,"beeld":["lampjes#0","lampjes#1","lampjes#2","lampjes#3"],"ms":520,"lus":true},
+  {"id":"klokje","plaat":"klokje#0","x":41.25,"z":8.75,"y":0,"d":0,"ver":true,"beeld":["klokje#0","klokje#1","klokje#2","klokje#3"],"ms":420,"lus":true},
+  {"id":"katrol","plaat":"katrol#0","x":-41.75,"z":7.75,"y":0,"d":0,"ver":true,"beeld":["katrol#0"],"ms":120,"lus":false},
+  {"id":"kijker","plaat":"kijker_scheef#0","x":59.0,"z":59.0,"y":0,"d":18,"ver":false,"beeld":["kijker_scheef#0"],"ms":120,"lus":false,"loop":[109,93]},
+  {"id":"kijkerwiel","plaat":"leeg4#0","x":59.0,"z":59.0,"y":0,"d":19,"ver":false,"beeld":["leeg4#0"],"ms":120,"lus":false},
+  {"id":"kijkertouw","plaat":"leeg4#0","x":59.0,"z":59.0,"y":0,"d":19,"ver":false,"beeld":["leeg4#0"],"ms":120,"lus":false},
+  {"id":"kijkerglas","plaat":"leeg4#0","x":59.0,"z":59.0,"y":0,"d":19,"ver":false,"beeld":["leeg4#0"],"ms":120,"lus":false},
+  {"id":"zwengel","plaat":"zwengel#0","x":71.0,"z":55.0,"y":6,"d":24,"ver":false,"beeld":["zwengel#0"],"ms":120,"lus":false},
+  {"id":"kaartje","plaat":"kaartje#0","x":60.0,"z":59.0,"y":0,"d":60,"ver":false,"beeld":["kaartje#0"],"ms":120,"lus":false},
+  {"id":"spook","plaat":"spook#0","x":28.0,"z":66.0,"y":0,"d":0,"ver":false,"beeld":["spook#0"],"ms":120,"lus":false},
+  {"id":"boeken","plaat":"boeken#0","x":57.0,"z":79.0,"y":0,"d":0,"ver":false,"beeld":["boeken#0"],"ms":120,"lus":false},
+  {"id":"stoel","plaat":"stoel#0","x":68.0,"z":118.0,"y":0,"d":0,"ver":false,"beeld":["stoel#0"],"ms":120,"lus":false},
+  {"id":"telraam","plaat":"telraam#0","x":74.0,"z":22.0,"y":0,"d":0,"ver":false,"beeld":["telraam#0"],"ms":120,"lus":false},
+  {"id":"beker","plaat":"beker#0","x":103.0,"z":46.0,"y":13,"d":4,"ver":false,"beeld":["beker#0"],"ms":120,"lus":false},
+  {"id":"kijkrond","plaat":"sterren#0","x":-21.0,"z":-15.0,"y":0,"d":2000,"ver":false,"beeld":["sterren#0"],"ms":120,"lus":false,"atlas":"kijkrond"},
+  {"id":"kijkrand","plaat":"rand","x":-21.0,"z":-15.0,"y":0,"d":2001,"ver":false,"beeld":["rand"],"ms":120,"lus":false,"atlas":"kijkrond"},
+  {"id":"lantaarn","plaat":"lantaarn#0","x":150.0,"z":92.0,"y":0,"d":0,"ver":false,"beeld":["lantaarn#0","lantaarn#1","lantaarn#2","lantaarn#3"],"ms":260,"lus":true},
+  {"id":"vast_1","plaat":"tafeltje","x":103.0,"z":46.0,"y":0,"d":0,"ver":false,"beeld":["tafeltje"],"ms":0,"lus":false}
+ ],
+ "grapjes":[
+  {"id":"stoel","ding":"stoel","geluid":"knars","zin":"Ga zitten. Ik draai. Hou je vast!","doet":[{"beeld":"stoel#1","ms":160},{"beeld":"stoel#0","ms":160},{"beeld":"stoel#7","ms":160},{"beeld":"stoel#0","ms":500}],"derde_zin":"Wie! Nu is de lucht duizelig. Ik niet.","derde":[{"geluid":"zoef"},{"beeld":"stoel#1","ms":110},{"beeld":"stoel#2","ms":90},{"beeld":"stoel#3","ms":80},{"beeld":"stoel#4","ms":80},{"beeld":"stoel#5","ms":80},{"beeld":"stoel#6","ms":80},{"beeld":"stoel#7","ms":80},{"beeld":"stoel#0","ms":80},{"beeld":"stoel#1","ms":80},{"beeld":"stoel#2","ms":80},{"beeld":"stoel#3","ms":80},{"beeld":"stoel#4","ms":90},{"beeld":"stoel#5","ms":100},{"beeld":"stoel#6","ms":120},{"beeld":"stoel#7","ms":150},{"beeld":"stoel#0","ms":180},{"beeld":"stoel#8","ms":500},{"beeld":"stoel#0","ms":200},{"beeld":"stoel#8","ms":400},{"beeld":"stoel#0","ms":100}]},
+  {"id":"katrol","ding":"katrol","geluid":"piep","zin":"Piep. Wij tillen de lucht op. Elke nacht.","doet":[{"beeld":"katrol#1","ms":220},{"beeld":"katrol#2","ms":220},{"beeld":"katrol#1","ms":220},{"beeld":"katrol#2","ms":220},{"beeld":"katrol#0","ms":400}],"derde_zin":"Hijs! O nee. Zonder touw til ik niets.","derde":[{"geluid":"touw"},{"beeld":"katrol#2","ms":200},{"beeld":"katrol#3","ms":700},{"geluid":"plof"},{"beeld":"katrol#4","ms":900},{"beeld":"katrol#1","ms":200},{"beeld":"katrol#0","ms":100}]},
+  {"id":"spook","ding":"spook","vlak":[44,132,44,62],"geluid":"hee","zin":"Boe! Ik ben een spook, dus ik mag 's nachts opblijven.","doet":[{"beeld":"spook#1","ms":220},{"beeld":"spook#2","ms":260},{"beeld":"spook#3","ms":260},{"beeld":"spook#2","ms":260},{"beeld":"spook#3","ms":900},{"beeld":"spook#1","ms":160},{"beeld":"spook#0","ms":100}],"derde":[{"geluid":"gaap"},{"beeld":"spook#4","ms":1500},{"beeld":"spook#1","ms":180},{"beeld":"spook#2","ms":600},{"beeld":"spook#0","ms":100}]},
+  {"id":"beker","ding":"beker","geluid":"tinkel","zin":"Ik sta al drie nachten koud te worden. Blaas eens.","doet":[{"beeld":"beker#1","ms":110},{"beeld":"beker#2","ms":110},{"beeld":"beker#1","ms":110},{"beeld":"beker#2","ms":110},{"beeld":"beker#1","ms":110},{"beeld":"beker#2","ms":110},{"beeld":"beker#0","ms":500}],"derde_zin":"Dank je. Nu ben ik lauw. Dat is al wat.","derde":[{"geluid":"stoom"},{"beeld":"beker#3","ms":300},{"beeld":"beker#4","ms":300},{"beeld":"beker#5","ms":300},{"beeld":"beker#3","ms":300},{"beeld":"beker#4","ms":300},{"beeld":"beker#5","ms":900},{"beeld":"beker#0","ms":100}]},
+  {"id":"telraam","ding":"telraam","geluid":"tik","zin":"Elf kralen. Bij elf valt hij in slaap.","doet":[{"beeld":"telraam#1","ms":260},{"beeld":"telraam#2","ms":260},{"beeld":"telraam#1","ms":260},{"beeld":"telraam#0","ms":400}],"derde_zin":"Tik. Twaalf! Die haalde hij nog nooit.","derde":[{"beeld":"telraam#3","ms":500},{"geluid":"tik"},{"beeld":"telraam#4","ms":2000},{"beeld":"telraam#0","ms":100}]},
+  {"id":"boeken","ding":"boeken","geluid":"papier","zin":"Wij zijn een trap van boeken. Lees ons later maar.","doet":[{"beeld":"boeken#1","ms":400},{"beeld":"boeken#2","ms":1100},{"beeld":"boeken#1","ms":300},{"beeld":"boeken#0","ms":100}],"derde_zin":"Au. Niet op mijn rug staan. Daar staat het eind.","derde":[{"geluid":"oei"},{"beeld":"boeken#3","ms":260},{"beeld":"boeken#4","ms":260},{"beeld":"boeken#3","ms":260},{"beeld":"boeken#4","ms":1200},{"beeld":"boeken#0","ms":100}]},
+  {"id":"spleet","ding":"ster","vlak":[164,14,78,58],"geluid":"ster","zin":"Ik ben een kier in het dak. De lucht past er net door.","doet":[{"beeld":"ster#1","ms":260},{"beeld":"ster#0","ms":200},{"beeld":"ster#1","ms":260},{"beeld":"ster#2","ms":260},{"beeld":"ster#1","ms":200},{"beeld":"ster#0","ms":300}],"derde_zin":"Dag! Ik ben een ster. Mag ik ook kijken?","derde":[{"beeld":"ster#1","ms":260},{"beeld":"ster#2","ms":260},{"geluid":"giechel"},{"beeld":"ster#3","ms":1000},{"beeld":"ster#4","ms":260},{"beeld":"ster#3","ms":900},{"beeld":"ster#2","ms":220},{"beeld":"ster#1","ms":220},{"beeld":"ster#0","ms":100}]}
+ ],
+ "verstop":[
+  {"id":"achter_stoel","x":63,"z":99,"y":0,"achter":""},
+  {"id":"bij_boeken","x":64,"z":80,"y":0,"achter":""},
+  {"id":"bij_telraam","x":67,"z":31,"y":0,"achter":""},
+  {"id":"onder_kijker","x":81,"z":59,"y":0,"achter":""},
+  {"id":"bij_spook","x":34,"z":77,"y":0,"achter":""},
+  {"id":"bij_deur","x":28,"z":86,"y":0,"achter":""}
+ ]
+}

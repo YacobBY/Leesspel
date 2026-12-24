@@ -36,6 +36,11 @@ static func vlaggen_van(w: Variant) -> Array:
 	return uit_
 
 func open(id: String, o := {}) -> Speelvorm:
+	await begin_verhaal(id, o)
+	return await nog_eens(id, o)
+
+## Het verhaal loopt en het kind staat waar dit spel gespeeld wordt; het spel zelf begint nog niet.
+func begin_verhaal(id: String, o := {}) -> void:
 	var oor: String = o.get("oor", "klaar")
 	tikken_mag = oor == "geen"
 	h = await hoofd(o.get("maat", Vector2i(360, 780)), oor)
@@ -53,7 +58,6 @@ func open(id: String, o := {}) -> Speelvorm:
 	Verhaal.nu.afl.gegevens["aankomst"] = []                 # geen gesprek bij het binnenkomen
 	for i in 60: if h.scherm == null or h.naam != "wereld": await beelden()
 	await beelden(4)
-	return await nog_eens(id, o)
 
 ## Hetzelfde verhaal, het spel (weer) erop.
 func nog_eens(id: String, o := {}) -> Speelvorm:

@@ -147,11 +147,11 @@ static func _droom(n: String) -> Image:
 
 # ------------------------------------------------------------------ wat een slaper bij zich heeft
 # Voetpunt: van een hoed midden onder (op het punt `kop`); van wat hij vasthoudt het midden (bij zijn bek of zijn voorpoten); van wat om zijn lijf zit
-# het midden van dat lijf. Waar het hoort staat in spel/schermen/slapers/spul.gd.
+# het midden van dat lijf. Waar het hoort staat in spel/schermen/wereld/spul.gd.
 
 static func _dracht() -> Dictionary:
 	var uit := {}
-	uit["dracht/glas"] = _mid(glas(), 10, 10)
+	uit["dracht/glas"] = _mid(glas(), 15, 6)
 	uit["dracht/pan_maan"] = _mid(pan(), 13, 9)
 	uit["dracht/tak"] = _mid(tak(), 13, 6)
 	uit["dracht/tandwiel"] = _mid(tandwiel(), 9, 9)
@@ -182,15 +182,17 @@ static func _dracht() -> Dictionary:
 
 static func _mid(i: Image, x: int, y: int) -> Art.Plaat: return Art.Plaat.new(i, -x, -y)
 
-## Het glas van de kijker: een dikke koperen ring. Erin zit haar dichte oog, drie keer zo groot.
+## Het glas van de kijker, als een brilglas voor een oog: een koperen ring met haar witte veren erin en haar dichte oog, twee keer zo groot. Haar snavel, haar andere oog
+## en haar muts blijven te zien.
 static func glas() -> Image:
-	var t := Penseel.new(20, 20)
-	t.ov(10, 10, 9.0, 9.0, KOPER, {"toon": 2, "bol": true})
-	t.ov(10, 10, 6.8, 6.8, [Color("#E2F6F4"), Color("#D3EEF4"), Color("#BFE3EF")], {"toon": 1})
-	t.slinger([[5.4, 9.6], [7.6, 12.2], [10, 12.9], [12.4, 12.2], [14.6, 9.6]], 1.7, [Color("#4F3D37")], {"lijn": false, "glad": true})
-	for q: Array in [[[6.2, 11.6], [5.0, 13.2]], [[10, 13.2], [10, 15.2]], [[13.8, 11.6], [15.0, 13.2]]]: t.st(q, 1.0, [Color("#4F3D37")], {"lijn": false, "glad": true})
-	t.st([[6.2, 7.0], [8.6, 4.8]], 1.6, [Color("#FFFFFF")], {"lijn": false, "glad": true})
+	var t := Penseel.new(17, 17)
+	t.ov(8.5, 8.5, 7.5, 7.5, KOPER, {"toon": 2, "bol": true})
+	t.ov(8.5, 8.5, 5.6, 5.6, VEREN, {"toon": 1})
+	for q: Array in [[4, 8], [5, 9], [6, 10], [7, 10], [8, 10], [9, 10], [10, 10], [11, 9], [12, 8], [5, 11], [8, 12], [11, 11]]: t.stip([q], Color("#4F3D37"))
+	for q: Array in [[5, 6], [6, 5], [7, 4], [6, 4], [5, 5]]: t.stip([q], Color("#FFFFFF"))
 	return t.klaar()
+
+const VEREN := [Color("#FFFCF4"), Color("#FBF3E6"), Color("#EBDFDA")]
 
 ## Wie er na het slot onder het hoopje bij je wagon zit. 0: alleen het puntje van zijn muts, met sneeuw erop. 1: zijn poot komt op. 2 en 3: hij zwaait. Een graafpoot is
 ## plat en breed, met vijf korte nagels naast elkaar. Voetpunt = dat van het hoopje.
@@ -227,7 +229,7 @@ static func poot(k: int) -> Image:
 static func glas_groot() -> Image:
 	var t := Penseel.new(39, 39)
 	t.ov(19.5, 19.5, 18.0, 18.0, KOPER, {"toon": 2, "bol": true})
-	t.ov(19.5, 19.5, 14.2, 14.2, [Color("#EAF9F6"), Color("#DDF2F3"), Color("#C6E6EF")], {"toon": 1})
+	t.ov(19.5, 19.5, 14.2, 14.2, VEREN, {"toon": 1})
 	t.slinger([[9.0, 18.6], [13.4, 24.0], [19.5, 25.8], [25.6, 24.0], [30.0, 18.6]], 2.8, [Color("#4F3D37")], {"lijn": false, "glad": true})
 	for q: Array in [[[11.0, 21.8], [8.2, 25.0]], [[15.4, 25.0], [13.8, 29.0]], [[23.6, 25.0], [25.2, 29.0]], [[28.0, 21.8], [30.8, 25.0]]]: t.st(q, 1.8, [Color("#4F3D37")], {"lijn": false, "glad": true})
 	t.st([[11.4, 14.6], [16.0, 9.8]], 2.8, [Color("#FFFFFF")], {"lijn": false, "glad": true})
@@ -411,6 +413,10 @@ static func aarde(k: int) -> Art.Plaat:
 	t.ov(19, 13.6, 13.0 + k, 4.6, a, {"toon": 4})
 	t.ov(19, 13.4 - h * 0.42, 10.6 + k, 3.0 + h * 0.62, a, {"toon": 2, "bol": true, "lijn": false})
 	for q: Array in [[9, 14, 2.6], [29, 14.4, 2.4], [14, 16.4, 2.2], [24, 16.2, 2.6], [19, 12 - h * 0.6, 2.4], [25, 11, 2.0], [12.6, 10.6, 2.0]]: t.ov(q[0], q[1], q[2], q[2] * 0.8, a, {"toon": 1 if int(q[0]) % 2 else 3, "lijn": false})
+	if k == 3:                                               # hij is weg: er blijft een rond gat, met een licht randje
+		t.ov(19, 8.2, 6.6, 3.7, [a[0]], {"lijn": false})
+		t.ov(19, 8.7, 5.6, 3.0, [Color("#59413F")], {"lijn": false})
+		t.ov(19, 9.4, 4.4, 1.9, [Color("#3F2E33")], {"lijn": false})
 	return Art.Plaat.new(t.klaar(), -19, -14)
 
 ## De poot van Komma, die een kaartje aanwijst.

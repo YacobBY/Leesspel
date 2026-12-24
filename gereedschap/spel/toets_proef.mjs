@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Proeft de toetsen zelf: maakt telkens een ding stuk in een verhaal en kijkt of toets_inhoud.mjs of toets_puzzels.js dat ziet.   node gereedschap/spel/toets_proef.mjs
+// Proeft de toetsen zelf: maakt telkens een ding stuk in een verhaal en kijkt of toets_inhoud.mjs of toets_puzzels.js dat ziet, en in het spel of toets_pakketten.mjs dat ziet.
+//   node gereedschap/spel/toets_proef.mjs
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,6 +23,17 @@ function puzzel(wat, verander, hoort) {
   const a = lees('proef2'); verander(a); let r; try { r = toets(a, { stil: true, alles: true }); } catch (e) { r = { fouten: [e.message], dood: [] }; }
   klopt(hoort ? r.fouten.some((f) => f.includes(hoort)) : !r.fouten.length && !r.dood.length, `puzzel, ${wat}: ${r.fouten.slice(0, 2).join(' / ') || 'geen fout'}`);
 }
+// Het hele spel met harde koppelingen, zodat het niets kost; wat een proef verandert wordt eerst losgemaakt.
+const spel = path.join(werk, 'spel'), SPEL = path.join(HIER, '../../spel');
+execFileSync('cp', ['-rl', ...fs.readdirSync(SPEL).filter((f) => f !== '.godot').map((f) => path.join(SPEL, f)), (fs.mkdirSync(spel), spel)]);
+/** `anders` = {bestand: tekst => nieuwe tekst} (een bestand dat er niet is begint leeg). */
+function pakket(wat, anders, hoort) {
+  const was = Object.keys(anders).map((f) => { const p = path.join(spel, f), t = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; fs.rmSync(p, { force: true }); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, anders[f](t || '')); return [p, t]; });
+  let uit = ''; try { uit = execFileSync('node', [path.join(HIER, 'toets_pakketten.mjs'), '--spel', spel], { encoding: 'utf8', stdio: 'pipe' }); } catch (e) { uit = e.stdout; }
+  klopt(hoort ? uit.split('\n').some((r) => r.startsWith('FOUT') && r.includes(hoort)) : uit.includes('PAKKETTEN GOED'), `pakketten, ${wat}: ${uit.split('\n').filter((r) => /FOUT|GOED/.test(r)).slice(0, 3).join(' / ')}`);
+  for (const [p, t] of was) if (t === null) fs.rmSync(p); else fs.writeFileSync(p, t);
+}
+const erbij = (r) => (t) => `${t}\n${r}\n`, lijst = (f) => (t) => { const l = JSON.parse(t); f(l); return JSON.stringify(l); };
 const hub = (a) => a.gesprekken.bol.knopen.hub, zin = (t) => ['x_1', 'komma', 'neutraal', t];
 try {
   inhoud('aflevering1', 'zoals hij is', () => {});
@@ -61,6 +73,17 @@ try {
   inhoud('proef2', 'een loting in de gegevens van een speelvorm', (a) => { a.spelen.kar_los.in.doet = [{ mits: ['lot', 'kwijt', 'nu'] }]; }, 'loting kwijt');
   inhoud('proef2', 'schud in ms', (a) => a.na_lezen[0].dan = [['toon', 'markt/put', [{ schud: 300 }]]], 'kunstpixels');
   inhoud('proef2', 'motor 3', (a) => a.motor = 3, 'motor');
+  // het niveau van een verhaal
+  const lang_ = 'Weet jij waarom de bakker vandaag zo vroeg naar huis is?';
+  inhoud('proef2', 'een lange kindzin op E4', (a) => { hub(a).kies[0].zin[1] = lang_; }, '11 woorden');
+  inhoud('proef2', '... en op B5', (a) => { a.niveau = 'B5'; hub(a).kies[0].zin[1] = lang_; });
+  inhoud('proef2', 'een cadeau op M5', (a) => { a.niveau = 'M5'; hub(a).kies[0].zin[1] = 'Wat een mooi cadeau heb jij daar!'; }, 'eau (pas vanaf E5)');
+  inhoud('proef2', '... en op E5', (a) => { a.niveau = 'E5'; hub(a).kies[0].zin[1] = 'Wat een mooi cadeau heb jij daar!'; });
+  inhoud('proef2', 'een niveau dat er niet is', (a) => { a.niveau = 'M9'; }, 'niveau M9');
+  inhoud('aflevering1', 'een niveau in formaat 1', (a) => { a.niveau = 'M5'; }, 'niveau is van formaat 2');
+  inhoud('proef2', 'een vaste zin blijft E4', (a) => { a.niveau = 'E5'; a.vast.weiger = [['x_v', 'komma', 'neutraal', 'Dat is een cadeau voor de baby van de politie.']]; }, 'pas vanaf');
+  inhoud('proef2', 'een brief van zes regels op M5', (a) => { a.niveau = 'M5'; const l = a.leesdingen.natbord; l.regels = [1, 2, 3, 4, 5, 6].map((n) => [`x_r${n}`, `Dit is regel ${['een', 'twee', 'drie', 'vier', 'vijf', 'zes'][n - 1]} van de brief.`]); delete l.per_regel; delete a.lied; });
+  inhoud('proef2', '... en op E4', (a) => { const l = a.leesdingen.natbord; l.regels = [1, 2, 3, 4, 5, 6].map((n) => [`x_r${n}`, `Dit is regel ${['een', 'twee', 'drie', 'vier', 'vijf', 'zes'][n - 1]} van de brief.`]); delete l.per_regel; delete a.lied; }, 'hoogstens drie regels');
   puzzel('zoals hij is', () => {});
   klopt(lotingen(lees('proef2')).length === 8 && lotingen(lees('proef2')).every((l) => 'dal.dader' in l), 'een dalwaarde in een puzzel is een loting');
   puzzel('een dalwaarde van nu', (a) => a.wonen.find((w) => w.figuur === 'bol').als = ['en', ['niet', 'brood_op'], ['dal', 'kleur', 'goud']], 'dat verandert hier');
@@ -72,6 +95,24 @@ try {
   puzzel('een aankomst die maar eens komt en af te breken is', (a) => { a.aankomst.push({ plek: 'markt', eens: true, als: 'brood_op', dan: [['lees', 'brief'], ['zet', 'kar_los']] }); a.dingen['markt/kar'].doe[0].dan = [['hint']]; }, 'lopen vast');
   puzzel('als: een kant die niets geeft', (a) => { const k = a.gesprekken.bol.knopen.lepel; k.dan = [['neem', 'lepel'], ['zet', 'op'], ['als', 'rijm_goed', [['zet', 'bol_roert']]]]; for (const f of ['knol', 'flap']) { const c = a.gesprekken[f].knopen.hub.kies[0]; c.als = ['en', c.als, ['niet', 'op']]; } }, 'lopen vast');
   puzzel('weglopen uit een speelvorm voor de vlag', (a) => { a.dingen['markt/kar'].doe[0].dan = [['zet', 'duwde'], ['speel', 'kar_los']]; a.dingen['markt/kar'].doe[0].als = ['en', 'brood_op', ['niet', 'duwde']]; }, 'lopen vast');
+
+  pakket('zoals het is', {});
+  pakket('het eerste pakket leest een speelvorm in', { 'kern/verhaal.gd': erbij('const S := preload("res://schermen/slee/slee.gd")') }, 'kern/verhaal.gd zit in het eerste pakket en wijst naar schermen/slee/slee.gd');
+  pakket('in commentaar mag dat, en een # in een tekst is geen commentaar', { 'kern/verhaal.gd': erbij('const K := "#fff"   # zie res://schermen/slee/slee.gd') });
+  pakket('na een # in een tekst telt het weer', { 'kern/verhaal.gd': erbij('var k := ["#fff", load("res://schermen/slapers/slapers.tscn")]') }, 'wijst naar schermen/slapers/slapers.tscn');
+  pakket('een half pad telt ook', { 'kern/verhaal.gd': erbij('func x(n: String) -> Variant: return load("res://schermen/slee/%s.gd" % n)') }, 'kern/verhaal.gd zit in het eerste pakket en wijst naar schermen/slee/');
+  pakket('en gegevens uit die map', { 'kern/verhaal.gd': erbij('const Z := "res://schermen/race/zinnen.json"') }, 'wijst naar schermen/race/zinnen.json');
+  pakket('maar los.json zit in het eerste pakket', { 'kern/verhaal.gd': erbij('const Z := "res://schermen/race/los.json"') });
+  pakket('een class_name in een pakket', { 'schermen/slee/regels.gd': erbij('class_name SleeRegels') }, 'heeft een class_name (SleeRegels)');
+  pakket('en die naam als type', { 'schermen/slee/regels.gd': erbij('class_name SleeRegels'), 'kern/verhaal.gd': erbij('func x(s: SleeRegels) -> void: pass') }, 'wijst naar schermen/slee/regels.gd');
+  pakket('een script dat verhuisd is', { 'schermen/slapers/slapers.gd': erbij('const S := preload("res://schermen/slapers/spul.gd")') }, 'wijst naar schermen/slapers/spul.gd, en dat is er niet');
+  pakket('een vorm leent van een ander verhaal', { 'schermen/slapers/slapers.gd': erbij('const S := preload("res://schermen/slee/wagen.gd")') }, 'schermen/slapers/slapers.gd zit in p-afl4 en wijst naar schermen/slee/wagen.gd');
+  pakket('een vorm leent van een los spelletje: dat is er dan ook', { 'schermen/slapers/slapers.gd': erbij('const S := preload("res://schermen/letterbord/bord.gd")') });
+  pakket('andersom niet, want dat speelt ook zonder verhaal', { 'schermen/letterbord/bord.gd': erbij('const S := preload("res://schermen/slapers/zinbord.gd")') }, 'wijst naar schermen/slapers/zinbord.gd');
+  pakket('een speelvorm zonder regel', { 'pakketten.json': lijst((l) => { delete l.vormen.slee; }) }, 'slee is een speelvorm en staat niet onder "vormen"');
+  pakket('een vorm in een verkeerd pakket', { 'pakketten.json': lijst((l) => { l.vormen.slee.pakket = 'p-afl4'; }) }, 'een slee) zit in p-afl4');
+  pakket('een vorm die een verhaal leent', { 'verhaal/aflevering4/aflevering.json': lijst((a) => { a.spelen.x = { ...Object.values(a.spelen)[0], vorm: 'praatlijn' }; }) }, 'een praatlijn) zit in p-afl2');
+  pakket('een nieuwe speelvorm is een regel', { 'schermen/nieuw/nieuw.gd': () => 'extends Speelvorm\nconst R := preload("res://schermen/nieuw/regels.gd")\n', 'schermen/nieuw/regels.gd': () => 'extends RefCounted\n', 'pakketten.json': lijst((l) => { l.vormen.nieuw = { pakket: 'p-afl6' }; }) });
 } finally { fs.rmSync(werk, { recursive: true, force: true }); }
 console.log(`toetsen: ${n - mis} van ${n} goed`);
 process.exit(mis ? 1 : 0);

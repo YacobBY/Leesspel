@@ -84,9 +84,26 @@ func test_kijkrichting() -> void:
 
 # ------------------------------------------------------------------ tikken
 
+## Een plek met een nacht en een dag in dezelfde plaat (de molen van aflevering 4) heeft dingen die er nooit samen zijn: per stand een lijst met wat er dan niet is.
+func _standen(id: String) -> Array:
+	var d: Array = Platen.plek(id).get("dingen", [])
+	var van := func(als: Variant) -> Array: return d.filter(func(x: Dictionary) -> bool: return str(x.get("als")) == str(als)).map(func(x: Dictionary) -> String: return x["id"])
+	return [van.call("zon_op"), van.call(["niet", "zon_op"])] if d.any(func(x: Dictionary) -> bool: return x.get("als") is String and x["als"] == "zon_op") else [[]]
+
+func _elke_stand() -> Array:
+	var uit := []
+	for id: String in Platen.plekken(): for weg: Array in _standen(id): uit.append([id, weg])
+	return uit
+
+func _zet_stand(q: Array) -> void:
+	Platen.leg_erbij()
+	if not q[1].is_empty(): Platen.leg_erbij(q[0], {"weg": q[1]})
+
 func test_alles_is_te_tikken_en_ruim_genoeg() -> void:
 	var h := await hoofd()
-	for id: String in Platen.plekken():
+	for q: Array in _elke_stand():
+		var id: String = q[0]
+		_zet_stand(q)
 		var g := MET.duplicate()
 		g["plek"] = id
 		var w := await h.ga("wereld", g)                   # ook een half afgemaakte plek moet openen
@@ -99,6 +116,7 @@ func test_alles_is_te_tikken_en_ruim_genoeg() -> void:
 			var r: Rect2 = v[k]
 			var los := r.position.x > 1.0 and r.end.x < 359.0 and r.end.y < 479.0
 			if los: waar(minf(r.size.x, r.size.y) >= 44.0, "%s: %s is te klein: %s" % [id, k, r.size])
+	Platen.leg_erbij()
 	ruim_op()
 
 func test_tik_op_de_grond_en_een_uitgang() -> void:
@@ -434,7 +452,9 @@ func _schuif_naar(w: Scherm, px: float) -> void:
 ## Een tik op wat je ziet geeft dat ding, ook waar tikvlakken over elkaar liggen.
 func test_je_krijgt_wat_je_aantikt() -> void:
 	var h := await hoofd()
-	for id: String in Platen.plekken():
+	for q: Array in _elke_stand():
+		var id: String = q[0]
+		_zet_stand(q)
 		var w := await h.ga("wereld", {"plek": id, "speler": "", "maatje": ""})
 		for g: Dictionary in Platen.plek(id)["grapjes"]:
 			if not g.has("ding"): continue                    # iets dat in de achtergrond zit (de achterdeur van de kas): daar is alleen een vlak van
@@ -464,6 +484,7 @@ func test_je_krijgt_wat_je_aantikt() -> void:
 			var goed := 0
 			for i in 100: if w.call("_wat", r.position + r.size * Vector2((i % 10 + 0.5) / 10.0, (i / 10 + 0.5) / 10.0)) == "uitgang:" + u["id"]: goed += 1
 			waar(goed >= 40, "%s: uitgang %s krijg je maar op %d %% van zijn vlak" % [id, u["id"], goed])
+	Platen.leg_erbij()
 	ruim_op()
 
 func test_vlak_naast_iets_kleins_is_ook_raak() -> void:

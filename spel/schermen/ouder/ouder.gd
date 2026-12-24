@@ -85,7 +85,9 @@ func _vul() -> void:
 		for r: String in geoefend: _tekst(q, r)
 		_tekst(q, "Dit is geen toets. Het spel kiest hiermee wat er de volgende keer komt.")
 	var w := _vak("Wat is dit voor spel?")
-	_tekst(w, "Een verhaal om hardop voor te lezen, voor kinderen van eind groep 4 (AVI E4) en iedereen die dat ongeveer leest.")
+	_tekst(w, "Verhalen om hardop voor te lezen, voor kinderen van eind groep 4 en groep 5, en iedereen die dat ongeveer leest.")
+	var hoger := voor_wie(Hoofd.verhalen())
+	if hoger != "": _tekst(w, hoger)
 	_tekst(w, "Een verhaal duurt ongeveer een half uur tot een uur. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")
 	_vak("Spellen").add_child(VakSpellen.new(self))
 	var e := _vak("Instellingen")
@@ -246,6 +248,15 @@ func _toon_stem() -> void:
 	_toon_keus(_kolom.find_child("praat_stem", true, false), gewoon)
 	_praat_tekst.text = stem_uitleg(Pakket.alle, Hoofd.verhalen().map(func(a: Dictionary) -> String: return a["id"])) if gewoon \
 		else "Je hoort wie er praat en hoe hij zich voelt. Wat hij zegt leest je kind zelf."
+
+## De verhalen worden langzaam moeilijker. Alleen wat er te spelen is staat erbij; "" = er is nog niets van groep 5.
+const MOMENT := {4: "begin groep 5", 5: "midden groep 5", 6: "eind groep 5"}
+static func voor_wie(verhalen: Array) -> String:
+	var hoger: Array = verhalen.map(func(a: Dictionary) -> int: return int(a.get("nummer", 0))).filter(func(n: int) -> bool: return MOMENT.has(n))
+	hoger.sort()
+	if hoger.is_empty(): return ""
+	var rij := hoger.map(func(n: int) -> String: return ("%d is voor %s" if n == hoger[0] else "%d voor %s") % [n, MOMENT[n]])
+	return "De verhalen worden langzaam moeilijker. Verhaal 1 tot en met 3 zijn voor eind groep 4, verhaal %s. Je kind mag met elk verhaal beginnen." % ", ".join(rij)
 
 ## In welke verhalen de gewone stem klinkt: die waar een pakket met opnames van is (`alle`: elk pakket van deze uitgave).
 static func stem_uitleg(alle: Array, verhalen: Array) -> String:

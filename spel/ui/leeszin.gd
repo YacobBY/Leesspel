@@ -8,6 +8,8 @@ extends HFlowContainer
 
 const WIJS := 3                 ## over zoveel woorden loopt de gloed van wijs()
 const WIJS_S := 0.45            ## ... zo lang per woord
+const STEEN_AF := 5.0           ## zo ver na het woord ervoor begint de steen
+const STEEN_IN := 13.0          ## en zo ver daarna het woord dat erop staat
 const STREEP_S := 0.14          ## zo lang groeit de streep onder een gehoord woord
 
 class Woord extends Label:
@@ -30,7 +32,14 @@ var gloei := -1:
 		_tijd = 0.0
 		set_process(w >= 0 or _beweegt())
 		queue_redraw()
-var steen := -1                 ## dit woord staat op een losse steen (-1 = geen)
+var steen := -1:                ## dit woord staat op een losse steen (-1 = geen), met wat lucht voor de steen en voor het woord
+	set(w):
+		steen = w
+		for i in get_child_count():
+			var leeg := StyleBoxEmpty.new()
+			if i == w: leeg.content_margin_left = STEEN_IN
+			get_child(i).add_theme_stylebox_override("normal", leeg)
+		queue_redraw()
 var ijs := false                ## na het laatste woord staat er nog een, onder een bobbel ijs: het kind leest het niet
 var _midden := []               ## elk woord op zijn eigen steen: waar de stenen zijn (alleen op de mat, LeesBord)
 var _tijd := 0.0
@@ -70,6 +79,7 @@ func zet(tekst: String, maat: int) -> void:
 	for k in get_children():
 		remove_child(k)
 		k.queue_free()
+	custom_minimum_size.y = 0.0
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST        # de losse steen onder een woord; de letters zelf glad
 	add_theme_constant_override("h_separation", tussen(maat))
@@ -91,15 +101,42 @@ static func tussen(maat: int) -> int:
 
 ## Hoe hoog wordt een zin bij deze breedte? Zonder te wachten op de opmaak.
 static func hoogte(tekst: String, maat: int, breed: float) -> float:
+	var w := tekst.split(" ")
+	var breedtes := []
+	for x in w: breedtes.append(ceilf(Stijl.LEES.get_string_size(x, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x))
+	return (rijen(w, breedtes, breed, tussen(maat))[-1] + 1) * ceilf(Stijl.LEES.get_height(maat))
+
+## Op welke regel staat elk woord? Een los "'s" hoort bij het woord erna: "'s nachts" breekt niet af.
+static func rijen(w: PackedStringArray, breedtes: Array, breed: float, sprong: int) -> Array[int]:
+	var uit: Array[int] = []
 	var x := 0.0
-	var regels := 1
-	for w in tekst.split(" "):
-		var b := ceilf(Stijl.LEES.get_string_size(w, HORIZONTAL_ALIGNMENT_LEFT, -1, maat).x)
-		if x > 0.0 and x + b > breed:
-			regels += 1
+	var rij := 0
+	for i in w.size():
+		var b: float = breedtes[i]
+		var met := b + sprong + float(breedtes[i + 1]) if hoort_bij(w[i]) and i + 1 < w.size() else b
+		if x > 0.0 and x + met > breed:
+			rij += 1
 			x = 0.0
-		x += b + tussen(maat)
-	return regels * ceilf(Stijl.LEES.get_height(maat))
+		uit.append(rij)
+		x += b + sprong
+	return uit
+
+static func hoort_bij(w: String) -> bool: return w.to_lower() in ["'s", "’s"]
+
+## De doos legt de woorden zelf op regels; alleen waar een "'s" onderaan bleef staan schuift het door naar zijn woord.
+func _plak() -> void:
+	var k := get_children()
+	if k.is_empty() or steen >= 0 or ijs or alignment != FlowContainer.ALIGNMENT_BEGIN or not k.any(func(w: Woord) -> bool: return hoort_bij(w.text)): return
+	var sprong := get_theme_constant("h_separation")
+	var breedtes := k.map(func(w: Woord) -> float: return w.get_combined_minimum_size().x)
+	var rij := rijen(PackedStringArray(k.map(func(w: Woord) -> String: return w.text)), breedtes, size.x, sprong)
+	var hoog: float = k[0].size.y
+	var x := 0.0
+	for i in k.size():
+		if i > 0 and rij[i] != rij[i - 1]: x = 0.0
+		k[i].position = Vector2(x, rij[i] * hoog)
+		x += breedtes[i] + sprong
+	custom_minimum_size.y = (rij[-1] + 1) * hoog
 
 ## Hoe breed wordt een zin op een regel?
 static func breedte(tekst: String, maat: int) -> float:
@@ -112,7 +149,9 @@ func zet_op_stenen(midden: Array) -> void:
 	alignment = FlowContainer.ALIGNMENT_BEGIN
 
 func _notification(wat: int) -> void:
-	if wat == NOTIFICATION_SORT_CHILDREN: for i in mini(_midden.size(), get_child_count()): get_child(i).position = Vector2(roundf(_midden[i] - get_child(i).size.x * 0.5), 0.0)
+	if wat == NOTIFICATION_SORT_CHILDREN:
+		for i in mini(_midden.size(), get_child_count()): get_child(i).position = Vector2(roundf(_midden[i] - get_child(i).size.x * 0.5), 0.0)
+		if _midden.is_empty(): _plak()
 
 func raak() -> Array[bool]:
 	var uit: Array[bool] = []
@@ -232,8 +271,8 @@ func _draw() -> void:
 		if get_child(i).gelezen: _leg("steen_licht#%d" % i, Vector2(_midden[i], size.y * 0.5))
 	if steen >= 0 and steen < get_child_count():
 		var s: Woord = get_child(steen)
-		var k := _breedte(s.size.x)
-		_leg("woordsteen#%d" % k, s.position + Vector2((22.0 + 8.0 * k) * PixelVak.PX - 2.0, s.size.y * 0.5))
+		var k := _breedte(s.size.x - STEEN_IN + 5.0)
+		_leg("woordsteen#%d" % k, s.position + Vector2((22.0 + 8.0 * k) * PixelVak.PX + STEEN_AF, s.size.y * 0.5))
 	if ijs and get_child_count() > 0:
 		var s: Woord = get_child(-1)
 		var naast := size.x - s.position.x - s.size.x - 6.0

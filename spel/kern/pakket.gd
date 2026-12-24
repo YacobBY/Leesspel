@@ -6,6 +6,7 @@ extends HTTPRequest
 ##
 ##   if await Pakket.zorg(Pakket.van("aflevering2")): ...              true = alles is open. Is het dat al, dan duurt dit niets
 ##   await Pakket.zorg(["p-dal"], func(deel: float): ...)              0 tot 1, elk beeld
+##   Pakket.van_vorm("slee")                                          ["p-afl3"]: daar zit de code van die speelvorm in. Oefening.haal() wacht erop
 ##   Pakket.vraag_kas()        en daarna  Pakket.op_toestel("aflevering3")      ook zonder internet te spelen?
 ##
 ## Zo gaat het: de pagina (web/waker.js) geeft het pakket uit haar kas, of haalt het van het net, kijkt of de inhoud bij deze versie hoort, en bewaart
@@ -37,9 +38,16 @@ var naam := ""
 var stil := false
 
 ## Wat een aflevering nodig heeft; [] = alles zit al in het eerste pakket.
-static func van(aflevering: String) -> Array:
+static func van(aflevering: String) -> Array: return _uit_lijst("afleveringen").get(aflevering, [])
+
+## Waar de code van een speelvorm zit (schermen/<vorm>/); [] = in het eerste pakket. Tot dat open is bestaat de vorm niet: noem hem dus alleen als naam.
+static func van_vorm(vorm: String) -> Array:
+	var v: Dictionary = _uit_lijst("vormen").get(vorm, {})
+	return [v["pakket"]] if v.has("pakket") else []
+
+static func _uit_lijst(deel: String) -> Dictionary:
 	if _lijst.is_empty() and FileAccess.file_exists(LIJST): _lijst = JSON.parse_string(FileAccess.get_file_as_string(LIJST))
-	return _lijst.get("afleveringen", {}).get(aflevering, [])
+	return _lijst.get(deel, {})
 
 static func open(naam_: String) -> bool:
 	return _open.has(naam_) or not OS.has_feature("web") and not naam_ in mist

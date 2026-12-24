@@ -56,9 +56,9 @@ static func van(vorm: String, in_ := {}) -> Dictionary:
 static func hints(vorm: String, in_ := {}) -> Array:
 	return van(vorm, in_).get("hints", []).map(func(z: Array) -> Dictionary: return {"id": z[0], "wie": z[1], "gevoel": z[2], "tekst": z[3]})
 
-## Haalt op wat het spel nodig heeft; is het er nog niet, dan pakt Komma zijn tas in. false = het lukt nu niet.
+## Haalt op wat een speelvorm nodig heeft, ook een die niet los te spelen is; is het er nog niet, dan pakt Komma zijn tas in. false = het lukt nu niet.
 static func haal(vorm: String, in_ := {}) -> bool:
-	var nodig: Array = [PAKKET] + van(vorm, in_).get("pakketten", [])
+	var nodig: Array = Pakket.van_vorm(vorm) + van(vorm, in_).get("pakketten", [])
 	return nodig.all(Pakket.open) or bool((await Hoofd.nu.vraag("ophalen", {"pakketten": nodig, "mis": NOG_NIET})).get("goed", false))
 
 # ------------------------------------------------------------------ onthouden

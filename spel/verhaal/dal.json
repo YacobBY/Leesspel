@@ -22,6 +22,7 @@
     "draak": {"van": 3, "uit": ["lauw", "sis", "smeul"], "gewoon": "lauw", "tekst": {"lauw": "Lauw", "sis": "Sis", "smeul": "Smeul"}},
     "bezoek": {"van": 3, "uit": ["schaap", "dommel", "wasbeer", "kluit"], "gewoon": "schaap", "tekst": {"schaap": "Wolle", "dommel": "Soes", "wasbeer": "Tinus", "kluit": "Kluit"}},
     "ster": {"van": 4, "uit": ["sok", "pan", "oma"], "gewoon": "sok"},
+    "boot": {"van": 4, "uit": ["bot", "boot"], "gewoon": "bot"},
     "geheim": {"van": 4, "uit": ["zwijg", "kopje", "licht"], "gewoon": "zwijg"},
     "koning": {"van": 4, "uit": ["leeuw", "olifant", "tjilp"], "gewoon": "leeuw", "tekst": {"leeuw": "Krul", "olifant": "Ebbe", "tjilp": "Tjilp"}},
     "eind": {"van": 4, "uit": ["licht", "brood", "borden"], "gewoon": "licht"},
@@ -301,7 +302,8 @@
         {"id": "bladkring", "van": 3, "als": ["dal", "bord2", "blad"], "x": 92, "z": 96, "d": 24, "beeld": ["bladkring#0", "bladkring#1", "bladkring#2", "bladkring#3"], "ms": 230, "lus": true},
         {"id": "bord_b", "van": 4, "atlas": "dal3", "x": 130, "z": 99, "beeld": ["bord_b#0", "bord_b#1", "bord_b#2"], "ms": 520, "lus": true, "vlak": [180, 287, 28, 44]},
         {"id": "scherf", "van": 4, "atlas": "dal3", "x": 35, "z": 65, "y": 27, "d": 3, "beeld": ["plank_scherf"], "vlak": [68, 130, 14, 17]},
-        {"id": "bed_uit", "van": 4, "als": ["dal", "bord3", "bed"], "atlas": "dal3", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit"], "vlak": [36, 148, 104, 81]},
+        {"id": "bed_uit", "van": 4, "als": ["dal", "bord3", "bed"], "atlas": "dal4", "x": 42, "z": 56, "y": 8, "d": 14, "beeld": ["bed_uit_kras"], "avond": "bed_uit_kras@avond", "vlak": [36, 148, 104, 81]},
+        {"id": "bed", "van": 5, "atlas": "dal4", "x": 42, "z": 56, "y": 8, "d": 8, "beeld": ["bed_kras#0"], "avond": "bed_kras#0@avond"},
         {
           "id": "theepot",
           "van": 4,
@@ -335,11 +337,11 @@
           "van": 5,
           "als": ["dal", "geheim", "licht"],
           "atlas": "dal4",
-          "x": 111,
-          "z": 74,
+          "x": 108,
+          "z": 78,
           "beeld": ["lantaarntje"],
           "avond": "lantaarntje@avond",
-          "vlak": [200, 258, 18, 29],
+          "vlak": [171, 259, 49, 35],
           "tot": 5
         },
         {"id": "tekening_steen", "van": 6, "atlas": "dal5", "x": 32, "z": 58, "y": 26, "d": 2, "beeld": ["tekening_heel"], "vlak": [66, 106, 34, 34]},
@@ -352,6 +354,7 @@
         {"id": "pan", "van": 6, "als": ["dal", "bord2", "soep"], "atlas": "dal4", "x": 66, "z": 82, "beeld": ["pan#0", "pan#1", "pan#2"], "ms": 380, "lus": true, "vlak": [86, 216, 34, 38]}
       ],
       "grapjes": [
+        {"id": "bed", "van": 5, "ding": "bed", "geluid": "boing", "zin": "Boing! Ik ben een bed, geen trein.", "doet": [{"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 140}, {"geluid": "boing"}, {"beeld": "bed_kras#2", "ms": 160}, {"beeld": "bed_kras#1", "ms": 120}, {"beeld": "bed_kras#0", "ms": 100}], "derde": [{"beeld": "bed_kras#1", "ms": 300}, {"geluid": "boing"}, {"beeld": "bed_kras#3", "ms": 700}, {"schud": 3}, {"beeld": "bed_kras#3", "ms": 1200}, {"geluid": "schuiffluit_neer"}, {"beeld": "bed_kras#1", "ms": 200}, {"beeld": "bed_kras#0", "ms": 100}]},
         {
           "id": "klusser",
           "van": 3,
@@ -396,7 +399,7 @@
           "doet": [{"hop": 5}, {"hop": 3}, {"deeltjes": "druppel"}],
           "vlak": [212, 190, 40, 44]
         },
-        {"id": "lantaarntje", "van": 5, "ding": "lantaarntje", "geluid": "tinkel", "doet": [{"schud": 1}, {"deeltjes": "ster"}], "vlak": [240, 264, 18, 29], "tot": 5},
+        {"id": "lantaarntje", "van": 5, "ding": "lantaarntje", "geluid": "tinkel", "doet": [{"schud": 1}, {"deeltjes": "ster"}], "vlak": [171, 259, 49, 35], "tot": 5},
         {
           "id": "waskom",
           "van": 6,

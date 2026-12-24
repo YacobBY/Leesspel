@@ -386,7 +386,7 @@ func tik(plek: String, ding: String, met := "") -> Array:
 func uitgang(van: String, naar: String) -> Dictionary:
 	if _open(van, naar): return {"open": true, "dan": []}
 	for d: Dictionary in gegevens["wereld"].get("dicht", []):
-		if d["van"] == van and d["naar"] == naar and (formaat() > 1 or _doet_mee(naar)): return {"open": false, "dan": plat(d["dan"])}
+		if d["van"] == van and d["naar"] == naar and (formaat() > 1 or _doet_mee(naar)) and not (d.has("tenzij") and klopt(d["tenzij"])): return {"open": false, "dan": plat(d["dan"])}
 	return {"open": false, "dan": [["zeg", vaste_zin("dicht")]]}
 
 ## De uitgangen van een plek (id's uit plek.json) waar je nu niet door kunt, voor "dicht" van wereld.begin.
@@ -561,6 +561,9 @@ func _is_open(gesprek: String, knoop_: String) -> bool:
 # ------------------------------------------------------------------ formaat 2: het dal, het jaar en wie er wat van vindt
 
 func formaat() -> int: return int(gegevens.get("formaat", 1))
+
+## Het leesniveau: E4 (eind groep 4), B5, M5 of E5 (begin, midden en eind groep 5).
+func niveau() -> String: return str(gegevens.get("niveau", "E4"))
 
 ## {jaar, weer, licht, kleur, wind}. Per eigenschap telt de eerste regel van `wereld.tijd` die klopt en die eigenschap noemt.
 ## jaar "" = zomer; licht = dag, avond of nacht; kleur = "", "dof", "goud", "rood" of "roze"; wind = ja of nee.

@@ -14,7 +14,7 @@ extends Speelvorm
 
 const Regels := preload("res://schermen/koor/regels.gd")
 const Zanger := preload("res://schermen/koor/zanger.gd")
-const Spul := preload("res://schermen/koor/spul.gd")
+const Spul := preload("res://schermen/wereld/koorspul.gd")
 const Dichtbij := preload("res://schermen/koor/dichtbij.gd")
 const Liedregel := preload("res://schermen/koor/liedregel.gd")
 const Notenrij := preload("res://schermen/koor/notenrij.gd")

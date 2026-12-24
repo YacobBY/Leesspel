@@ -28,7 +28,8 @@
    "jaar": "winter",
    "nacht": true,
    "titel": "De zon komt later",
-   "motor": 2
+   "motor": 2,
+   "af": true
   },
   {
    "id": "aflevering5",

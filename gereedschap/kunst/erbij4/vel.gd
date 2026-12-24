@@ -27,7 +27,7 @@ func _initialize() -> void:
 	bij = _json(a[1] + "/alles.json").get(a[0], {})
 	for b: Array in bron:
 		var st: Dictionary = _json(b[0]).get(b[1], {}).get(a[0], {})
-		eerder = eerder.filter(func(d): return not d.id in st.get("weg", [])) + st.get("dingen", [])
+		eerder = eerder.filter(func(d): return not d.id in st.get("weg", [])) + st.get("dingen", []).filter(func(d): return not "{" in str(d.beeld))      # wat van de keuze van het kind afhangt (het sneeuwdier) staat hier niet
 	if a.size() > 3 and a[3] == "--samen": _samen(a[0], a[1], a[2])
 	else: _maak(a[0], a[2], a[3] if a.size() > 3 else "")
 	print("KLAAR")

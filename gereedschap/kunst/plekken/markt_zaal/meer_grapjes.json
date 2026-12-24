@@ -1,0 +1,14 @@
+{"uitleg": "Een plek mag tien grapjes hebben; dit zijn de andere. Voor wereld.erbij.markt_zaal.grapjes in het script.",
+ "grapjes": [
+  {"id": "bed_tinus", "ding": "bed_tinus", "geluid": "rinkel", "zin": "Zo! Nu is het weer vier uur. In de nacht.", "doet": [{"beeld": "bed_tinus_rinkel", "ms": 160}, {"beeld": "bed_tinus#0", "ms": 120}, {"beeld": "bed_tinus_rinkel", "ms": 160}, {"beeld": "bed_tinus#0", "ms": 120}, {"beeld": "bed_tinus_rinkel", "ms": 400}, {"beeld": "bed_tinus#0", "ms": 100}]},
+  {"id": "bed_brom", "ding": "bed_brom", "geluid": "krak", "zin": "Mijn deken is te kort. En er loopt een beer.", "doet": [{"schud": 2}, {"wacht": 300}, {"hop": 2}]},
+  {"id": "bed_wol", "ding": "bed_wol", "geluid": "snurk", "doet": [{"beeld": "bed_wol#1", "ms": 400}, {"beeld": "bed_wol#0", "ms": 400}, {"beeld": "bed_wol#1", "ms": 400}, {"beeld": "bed_wol#0", "ms": 100}]},
+  {"id": "bed_soes", "ding": "bed_soes", "geluid": "snurk", "doet": [{"beeld": "bed_soes#1", "ms": 500}, {"beeld": "bed_soes#0", "ms": 100}]},
+  {"id": "bed_kluit", "ding": "bed_kluit", "geluid": "snurk", "doet": [{"beeld": "bed_kluit#1", "ms": 500}, {"beeld": "bed_kluit#0", "ms": 100}]},
+  {"id": "ebbe", "ding": "ebbe", "geluid": "snurk", "doet": [{"beeld": "ebbe#1", "ms": 600}, {"beeld": "ebbe#0", "ms": 300}, {"beeld": "ebbe#1", "ms": 600}, {"beeld": "ebbe#0", "ms": 100}]},
+  {"id": "sneeuwdier", "ding": "sneeuwdier", "geluid": "knisper", "zin": "Ik sta heel stil. Dat kan ik goed.", "doet": [{"wacht": 900}, {"deeltjes": "sneeuw"}]},
+  {"id": "botbord", "ding": "botbord", "geluid": "tinkel", "doet": [{"schud": 1}, {"beeld": "botbord#1", "ms": 260}, {"beeld": "botbord#2", "ms": 260}, {"beeld": "botbord", "ms": 100}]},
+  {"id": "brilbord", "ding": "brilbord", "geluid": "tinkel", "doet": [{"beeld": "brilbord#1", "ms": 260}, {"beeld": "brilbord#2", "ms": 260}, {"beeld": "brilbord", "ms": 100}]},
+  {"id": "zaalbord", "ding": "zaalbord", "geluid": "krak", "doet": [{"beeld": "zaalbord#1", "ms": 200}, {"beeld": "zaalbord", "ms": 200}, {"beeld": "zaalbord#1", "ms": 200}, {"beeld": "zaalbord", "ms": 100}]},
+  {"id": "hoopje", "ding": "hoopje", "geluid": "poef", "doet": [{"beeld": "hoopje_slaap", "ms": 900}, {"beeld": "hoopje", "ms": 100}]},
+  {"id": "sla", "ding": "sla", "geluid": "ritsel", "doet": [{"beeld": "sla#1", "ms": 400}, {"beeld": "sla#2", "ms": 400}, {"beeld": "sla#3", "ms": 500}, {"beeld": "sla#0", "ms": 100}]}]}

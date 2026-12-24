@@ -13,19 +13,26 @@ const VLEUGEL := Color(1.0, 0.76, 0.84, 0.62)
 const STER := Color("fff6d8")
 const GLOED := Color(1.0, 0.93, 0.72, 0.62)
 ## Dezelfde beelden als door de kijker (gereedschap/kunst/onderdelen/kijkrond.gd: verander ze samen), op een veld van 48 x 40. `stippen` zijn de sterren, `lijnen`
-## lopen van ster naar ster, `strepen` en `vleugels` zijn lijnen zonder ster: de hiel en de teen van de sok, zijn veren, haar stok.
+## lopen van ster naar ster, `strepen` en `vleugels` zijn lijnen zonder ster: de hiel en de teen van de sok, zijn veren, haar hoed en snavel. `vlakken` = [kleur uit VERF, veelhoek].
 const BEELD := {
-	"sok": {"stippen": [[17, 2], [31, 2], [31, 17], [38, 21], [45, 27], [42, 35], [33, 37], [22, 36], [16, 28], [5, 3], [1, 11], [3, 19], [43, 2], [47, 9], [43, 15]],
-		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]], "strepen": [[17, 8, 31, 8], [16, 24, 25, 36], [38, 22, 35, 36]],
-		"vleugels": [[16, 13, 5, 3], [5, 3, 7, 9], [7, 9, 1, 11], [1, 11, 7, 15], [7, 15, 3, 19], [3, 19, 16, 20], [32, 12, 43, 2], [43, 2, 41, 7], [41, 7, 47, 9], [47, 9, 41, 12], [41, 12, 43, 15], [43, 15, 32, 17]]},
+	"sok": {"stippen": [[17, 2], [30, 2], [30, 20], [38, 23], [45, 29], [42, 36], [32, 38], [21, 37], [15, 29], [6, 2], [0, 9], [4, 17], [42, 2], [47, 8], [43, 15]],
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 0]], "strepen": [[17, 8, 30, 8], [16, 23, 26, 37], [38, 23, 35, 37]],
+		"vleugels": [[17, 12, 6, 2], [6, 2, 6, 8], [6, 8, 0, 9], [0, 9, 6, 14], [6, 14, 4, 17], [4, 17, 16, 21], [30, 11, 42, 2], [42, 2, 41, 7], [41, 7, 47, 8], [47, 8, 41, 12], [41, 12, 43, 15], [43, 15, 30, 18]],
+		"vlakken": [["rood", [[17, 2], [30, 2], [30, 20], [38, 23], [45, 29], [42, 36], [32, 38], [21, 37], [15, 29]]], ["wit", [[17, 2], [30, 2], [30, 8], [17, 8]]], ["wit", [[16, 23], [26, 37], [21, 37], [15, 29]]], ["wit", [[38, 23], [45, 29], [42, 36], [35, 37]]],
+			["roze", [[17, 12], [6, 2], [6, 8], [0, 9], [6, 14], [4, 17], [16, 21]]], ["roze", [[30, 11], [42, 2], [41, 7], [47, 8], [41, 12], [43, 15], [30, 18]]]]},
 	"pan": {"stippen": [[6, 15], [32, 15], [29, 27], [9, 27], [46, 9], [10, 34], [4, 37], [26, 33], [33, 36], [19, 9], [19, 4]],
-		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]], "strepen": [], "vleugels": []},
-	"oma": {"stippen": [[6, 12], [34, 12], [13, 11], [14, 3], [26, 3], [27, 11], [20, 22], [8, 37], [32, 37], [39, 25], [40, 38], [45, 21]],
-		"lijnen": [[0, 1], [2, 3], [3, 4], [4, 5], [6, 7], [7, 8], [8, 6], [6, 9], [10, 11]], "strepen": [[13, 13, 13, 18], [13, 18, 20, 22], [20, 22, 27, 18], [27, 18, 27, 13], [45, 21, 42, 19], [42, 19, 39, 22]], "vleugels": []},
+		"lijnen": [[0, 1], [1, 2], [2, 3], [3, 0], [1, 4], [3, 5], [5, 6], [2, 7], [7, 8], [0, 9], [9, 1], [9, 10]], "strepen": [], "vleugels": [],
+		"vlakken": [["blauw", [[6, 15], [32, 15], [29, 27], [9, 27]]], ["wit", [[6, 15], [19, 9], [32, 15]]]]},
+	"oma": {"stippen": [[2, 13], [38, 13], [12, 1], [28, 1], [20, 24], [5, 38], [34, 38], [37, 19], [41, 27], [43, 38], [47, 23]],
+		"lijnen": [[0, 1], [2, 3], [4, 5], [5, 6], [6, 4], [4, 8], [9, 10]], "strepen": [[10, 13, 12, 1], [30, 13, 28, 1], [11, 8, 29, 8], [11, 14, 13, 20], [13, 20, 20, 24], [20, 24, 28, 21], [29, 15, 37, 19], [37, 19, 28, 21], [47, 23, 44, 20], [44, 20, 41, 23]], "vleugels": [],
+		"vlakken": [["paars", [[10, 13], [12, 1], [28, 1], [30, 13]]], ["paars", [[2, 13], [38, 13], [33, 15], [7, 15]]], ["roze", [[10, 13], [11, 8], [29, 8], [30, 13]]], ["wit", [[11, 15], [13, 20], [20, 24], [28, 21], [29, 15]]], ["oranje", [[29, 15], [37, 19], [28, 21]]], ["blauw", [[20, 24], [5, 38], [34, 38]]]]},
 }
+## Zachte kleur in de vakken: zo zie je dat het een sok is, en geen kluwen lijnen.
+const VERF := {"rood": Color("#E8857C"), "wit": Color("#E6E9FF"), "roze": Color("#F6B9C9"), "blauw": Color("#8FA8F2"), "paars": Color("#B48FE6"), "oranje": Color("#F5B067")}
 ## Linksboven van het beeld: naast de maan, waar genoeg lucht is, en tussen de knoppen (die staan links van 66 en rechts van 187). Een plek die hier niet staat zoekt het zelf uit.
 const WAAR := {"bijenwei": [70, 4], "bosrand": [176, 2], "haven": [70, 4], "markt": [92, 2], "moeras": [134, 2], "moestuin": [112, 3], "molen": [94, 2], "ruine": [122, 4],
-	"sneeuwtop": [104, 3], "station": [96, 3], "sterrenwacht": [138, 6], "strand": [118, 3], "vijver": [130, 3]}
+	"sneeuwtop": [104, 3], "station": [96, 3], "sterrenwacht": [138, 6], "strand": [118, 3], "vijver": [130, 3],
+	"sporenveld": [96, 4], "markt_zaal": [88, 2], "molen_deken": [122, 2], "ruine_toneel": [160, 4]}
 const KLEIN := 0.32                    ## zo groot is het in een raam
 const GENOEG := 0.7                    ## zoveel van het beeld moet in de lucht passen
 const TWINKEL_HZ := 3.0
@@ -89,6 +96,9 @@ static func _teken(naam: String, helder := false) -> Image:
 	var b: Dictionary = BEELD.get(naam, {"stippen": [], "lijnen": [], "strepen": [], "vleugels": []})
 	var lijnen: Array = b["lijnen"].map(func(l: Array) -> Array: return b["stippen"][l[0]] + b["stippen"][l[1]] + [LIJN])
 	lijnen += b["strepen"].map(func(l: Array) -> Array: return l + [LIJN]) + b["vleugels"].map(func(l: Array) -> Array: return l + [VLEUGEL])
+	for v: Array in b.get("vlakken", []):
+		var veelhoek := PackedVector2Array(v[1].map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]) + Vector2.ONE))
+		for y in MAAT.y: for x in MAAT.x: if Geometry2D.is_point_in_polygon(Vector2(x + 0.01, y + 0.01), veelhoek): img.set_pixel(x, y, Color(VERF[v[0]], 0.42 if helder else 0.2))
 	for l: Array in lijnen:
 		var van := Vector2(l[0], l[1]) + Vector2.ONE
 		var naar := Vector2(l[2], l[3]) + Vector2.ONE

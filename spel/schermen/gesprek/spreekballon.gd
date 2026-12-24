@@ -11,18 +11,26 @@ signal uitgesproken()
 const KORTST := 0.4                        ## s: ook zonder geluid is een dier even aan het woord
 
 var _zin := LeesZin.new()
+var maat := 0:                              ## van de letters; 0 = de gewone (Stijl.maat_dier)
+	set(w):
+		if w == maat: return
+		maat = w
+		_zin.zet_maat(_letter())
 var _tijd := 0.0
 var _klinkt := ""                          ## wat er van dit dier klinkt (Geluid.stem_id); een woord dat intussen gespeld wordt is niet van hem
 
 static func nieuw() -> SpreekBallon:
 	var b := SpreekBallon.new()
 	b.add_child(b._zin)
-	b._zin.zet("", Stijl.MAAT_DIER)
+	b._zin.zet("", Stijl.maat_dier())
 	b.set_process(false)
 	return b
 
-static func hoogte(tekst_: String, breed: float) -> float:
-	return LeesZin.hoogte(tekst_, Stijl.MAAT_DIER, breed - 28.0) + 21.4
+static func hoogte(tekst_: String, breed: float, maat_ := 0) -> float:
+	return LeesZin.hoogte(tekst_, maat_ if maat_ > 0 else Stijl.maat_dier(), breed - 28.0) + 21.4
+
+func _letter() -> int:
+	return maat if maat > 0 else Stijl.maat_dier()
 
 func zin() -> LeesZin:
 	return _zin
@@ -32,7 +40,7 @@ func tekst() -> String:
 
 ## Alleen de tekst, zonder geluid. Wat al gekleurd was blijft dat zolang de tekst dezelfde is.
 func zeg(tekst_: String) -> void:
-	if tekst_ != _zin.zin: _zin.zet(tekst_, Stijl.MAAT_DIER)
+	if tekst_ != _zin.zin: _zin.zet(tekst_, _letter())
 
 ## `stem` = het id van de zin; zonder id, of als hij in geen verhaal staat (een los spelletje), klinkt het geluid van `wie`.
 func spreek(tekst_: String, stem := "", wie := "", gevoel := "neutraal") -> void:

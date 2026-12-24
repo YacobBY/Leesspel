@@ -41,6 +41,7 @@ func begin(g: Dictionary) -> void:
 	lijst.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lijst.position = Vector2(0.0, onder)
 	lijst.size = Vector2(size.x, 2.0 * PixelVak.PX)
+	lijst.visible = not _blad.los
 	add_child(lijst)
 	_val.zet(Vector2(size.x, onder), _blad._pixel)
 	add_child(_val)
