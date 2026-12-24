@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<!-- leesspel-schil: de pagina om de Godot-export heen. gereedschap/spel/export.sh kijkt naar dit merk. GPL-3.0-or-later. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFF7EC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Lees hardop, en het verhaal gaat verder. Voor kinderen van eind groep 4 en groep 5.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icoon.svg">
+<link rel="apple-touch-icon" href="icoon-192.png">
+<title>Leesspel</title>
+<style>
+@font-face { font-family: Leesletter; src: url(Leesletter.ttf); font-display: swap; }
+@font-face { font-family: Knopletter; src: url(Knopletter.ttf); font-display: swap; }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+/* Een vast vel: niet scrollen, dus niet verversen door te trekken; 100dvh volgt de adresbalk. */
+html { height: 100%; background: #fff7ec; overscroll-behavior: none; text-size-adjust: 100%; }
+body { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  color: #4b3f52; font: 22px/1.4 Leesletter, system-ui, sans-serif; }
+#canvas { display: block; position: absolute; touch-action: none; outline: none; }
+/* Tablet en laptop: het spel is een staande kolom, met papier ernaast. */
+.kolom { background: #f3e8da; }
+/* Liggend: een opengeslagen boek over het hele venster. Dezelfde kleur als de tafel eronder (spel/ui/boek.gd). */
+.boek { background: var(--tafel, #d9b48c); }
+.kolom #canvas { box-shadow: 0 0 0 4px #fff7ec, 0 0 0 7px #d9c9b8, 0 0 36px 8px #d9c9b8aa; }
+.vel { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px;
+  background: #fff7ec; text-align: center; padding: 28px; box-sizing: border-box; }
+.vel[hidden] { display: none; }
+.vel img { width: 128px; height: 128px; image-rendering: pixelated; }
+.vel p { margin: 0; max-width: 300px; }
+.vel button { font: 24px Knopletter, system-ui, sans-serif; padding: 12px 30px; min-height: 60px; color: inherit; border: 0; border-radius: 0; margin: 3px;
+  background: #cbb9e6; box-shadow: 0 -3px #6b5876, 0 3px #6b5876, -3px 0 #6b5876, 3px 0 #6b5876, inset 0 -5px #b19fcb, inset 0 3px #e2d8f2; }      /* een rand met trapjes, zoals in het spel */
+.vel button.zacht { background: #fffaf0; box-shadow: 0 -3px #6b5876, 0 3px #6b5876, -3px 0 #6b5876, 3px 0 #6b5876, inset 0 -5px #e4d8cc; }
+/* Het wachtvel: de heuvel, de molen en de lucht van de titel, op dezelfde plek en in dezelfde pixels, met mist waar het dal nog moet komen. Hoe meer
+   er binnen is, hoe hoger de vlieger (--v, 0 tot 1) en hoe voller de klavertjes. In kunstpixels: --a = css-pixels per kunstpixel, --y = de rij van het
+   dal die bovenaan staat, onder nul (leesSchil.leg). --vel komt uit gereedschap/kunst/titel/bak.sh; de plekken erin staan in wacht.gd. */
+#wacht { --a: 1.3333; --x: 0px; --b: 100%; --y: -72; --v: 0; --vel: url(data:image/webp;base64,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); display: block; padding: 0; overflow: hidden; background: inherit; transition: opacity .3s; }
+#wacht.weg { opacity: 0; pointer-events: none; }
+#wacht[hidden] { display: none; }
+#boekvel { position: absolute; top: 0; left: var(--x0); width: var(--b0); height: 100%; display: none; image-rendering: pixelated; }
+.boek #boekvel { display: block; }
+#raam { position: absolute; top: 0; bottom: 0; left: var(--x); width: var(--b); overflow: hidden; background: #abd48c; }
+#dal { position: absolute; left: 0; top: 0; width: 270px; height: 530px; transform-origin: 0 0; transform: scale(var(--a)) translateY(calc(var(--y) * 1px));
+  background: linear-gradient(#8cc6ee 48px, #9fd1f1 0 96px, #b4ddf4 0 143px, #cae8f4 0 191px, #dff0ee 0 239px, #f1f3e2 0 287px, #fcf0d8 0 334px, #eaf1ec 0); }
+:where(#dal *) { position: absolute; left: 0; top: 0; }
+#dal > :not(.heuvel, .vlieger) { margin-top: clamp(0px, -180px - var(--y) * 1px, 34px); }
+:where(.balk s) { position: absolute; top: 0; }
+#wacht s { background-image: var(--vel); background-repeat: no-repeat; image-rendering: pixelated; }
+.zon { left: 125px; top: 243px; width: 51px; height: 51px; background-position: -522px -106px; }
+.wolk { width: 70px; height: 31px; background-position: -100px -106px; animation: drijf 90s linear infinite; }
+.klein { width: 40px; height: 16px; background-position: -172px -106px; animation-duration: 130s; }
+.vlieger { left: 178px; top: calc(34px - var(--y) * 1px); width: 27px; height: 440px; transform: translateY(calc((1 - var(--v)) * (400px + var(--y) * 1px))); transition: transform 1.2s ease-out; }
+.vlieger div { width: 27px; height: 440px; animation: deint 3.1s ease-in-out infinite alternate; }
+.vlieger s { width: 27px; height: 80px; background-position: -70px -106px; animation: deint 1.9s ease-in-out infinite alternate; }
+.vlieger i { left: 13px; top: 30px; width: 1px; height: 410px; background: #fff6e6; }
+.molen { left: 17px; top: 291px; width: 70px; height: 98px; background-position: 0 -106px; }
+.wieken { left: 24px; top: 264px; width: 96px; height: 106px; overflow: hidden; }
+.wieken s { width: 768px; height: 106px; animation: draai 1.04s steps(8) infinite; }
+.mist { width: 540px; height: 160px; background: linear-gradient(transparent 39px, #eaf1ec 0); animation: trek 70s linear infinite; }
+.mist s { width: 270px; height: 40px; background-position: -250px -106px; }
+.mist s + s { left: 270px; }
+.heuvel { top: 460px; width: 270px; height: 70px; background-position: 0 -204px; box-shadow: 0 70px #abd48c, 0 140px #abd48c, 0 210px #abd48c, 0 280px #abd48c; }
+@keyframes drijf { from { transform: translateX(-90px); } to { transform: translateX(290px); } }
+@keyframes deint { from { transform: translate(-3px, 2px); } to { transform: translate(3px, -2px); } }
+@keyframes draai { to { transform: translateX(-768px); } }
+@keyframes trek { to { transform: translateX(-270px); } }
+.bord { position: absolute; left: 8.3%; right: 8.3%; bottom: 20px; padding: 12px 8px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: calc(16.5px * var(--a)); border: 3px solid #6b5876; border-radius: 6px; background: #fffaf0; box-shadow: inset 0 -5px #e4d8cc; }
+/* In het boek is het dal de linkerbladzij, en staat het bord op de rechter (leesSchil.leg hangt het daar); --c = css-pixels per kunstpixel van een knop. */
+.boek .bord { --a: var(--c); left: calc(var(--rx) + var(--rb) * .1); right: auto; width: calc(var(--rb) * .84); bottom: 56%; box-sizing: border-box; }
+#wachtzin { max-width: none; }
+.balk { position: relative; width: calc(127px * var(--a)); height: calc(16px * var(--a)); }
+.balk s { width: 15px; height: 16px; left: calc(var(--n) * 16px * var(--a)); transform: scale(var(--a)); transform-origin: 0 0; background-position: -216px -106px; }
+/* Twee vakken die tegen elkaar in schuiven: zo loopt de balk door, ook als de pagina zelf even bezet is (Godot start). --p van 0 tot 1, --zo = hoe vlug (leesSchil.laad). */
+#balk, #balk b { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition: transform var(--zo, .2s) var(--hoe, linear); will-change: transform; }
+#balk { overflow: hidden; transform: translateX(calc((var(--p, 0) - 1) * 100%)); }
+#balk b { transform: translateX(calc((1 - var(--p, 0)) * 100%)); }
+#balk s { background-position-x: -232px; }
+/* Letters in de wind (letterwind.js). De letters schuiven met de grafische kaart: dat blijft lopen als de pagina zelf bezig is. */
+.lw-lucht { position: fixed; overflow: hidden; pointer-events: none; z-index: 1; }
+.lw-letter { position: absolute; left: -58px; width: 58px; height: 58px; padding: 0; margin: 0; border: 0; background: none; pointer-events: auto; touch-action: none; cursor: pointer; animation: lwwaai var(--duur) linear forwards; }
+.lw-letter b { animation: lwdein 2s var(--dein) ease-in-out infinite alternate; }
+.lw-letter b, .lw-vlieg { display: block; width: 46px; height: 46px; margin: 6px; box-sizing: border-box; border: 3px solid #6b5876; border-radius: 6px; box-shadow: inset 0 -5px #6b587633, inset 0 3px #ffffff88;
+  font: 32px/36px Leesletter, system-ui, sans-serif; text-align: center; color: #4b3f52; }
+.lw-vlieg { position: fixed; z-index: 3; pointer-events: none; margin: 0; }
+@keyframes lwwaai { to { transform: translateX(var(--weg)); } }
+@keyframes lwdein { from { transform: translateY(-5px) rotate(-7deg); } to { transform: translateY(5px) rotate(7deg); } }
+/* Over het spel heen: dan heeft het zijn eigen bord, boven aan de plaat. */
+.lw-los { position: fixed; z-index: 2; padding: 8px 8px 10px; box-sizing: border-box; border: 3px solid #6b5876; border-radius: 6px; background: #fffaf0; box-shadow: inset 0 -5px #e4d8cc; }
+.lw-los .lw-bord { gap: 6px; }
+.lw-bord { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 9px; color: #4b3f52; }
+.lw-bord p { margin: 0; font: 20px/1.2 Leesletter, system-ui, sans-serif; }
+.lw-rij { display: flex; gap: 4px; }
+.lw-vak { width: min(38px, calc((100vw - 90px) / var(--n) - 4px)); height: 44px; box-sizing: border-box; border: 3px solid #d9c9b8; border-radius: 6px; background: #fff7ec; font: normal 28px/36px Leesletter, system-ui, sans-serif;
+  text-align: center; color: #c9bba9; }
+.boek .lw-vak { width: min(38px, calc((var(--rb) * .84 - 26px) / var(--n) - 4px)); }
+.lw-los .lw-vak { width: min(38px, calc((var(--ruim, 280px) - 26px) / var(--n) - 4px)); }
+.lw-vak.nu { border-color: #6b5876; background: #ffe9a8; color: #8b7a63; }
+.lw-vak.vol { border-color: #6b5876; background: #fffaf0; color: #1d5fae; }
+.lw-slinger { min-height: 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.lw-slinger b { font: 15px/20px Leesletter, system-ui, sans-serif; padding: 1px 8px 3px; border: 2px solid #6b5876; border-radius: 5px; }
+#door { display: none; font-size: 22px; min-height: 52px; padding: 8px 26px; }
+.rond #door { display: block; }
+@media (prefers-reduced-motion: reduce) { #wacht, #wacht * { animation: none !important; transition: none !important; } .vlieger { transform: translateY(100px); } }
+/* Een liggende telefoon met Komma erin; hij draait zichzelf overeind en laat zo zien wat de bedoeling is. */
+#draai { display: none; font-size: 24px; gap: 10px; }
+#draai div { width: 108px; height: 184px; margin: 8px 48px; box-sizing: border-box; border: 6px solid #6b5876; border-radius: 16px; background: #cfe3f2;
+  overflow: hidden; display: flex; align-items: flex-end; justify-content: center; transform: rotate(-90deg); animation: overeind 5s infinite; }
+#draai img { width: 92px; height: auto; display: block; }
+@keyframes overeind { 0%, 45% { transform: rotate(-90deg); } 57%, 90% { transform: none; } 100% { transform: rotate(-90deg); } }
+.dwars #draai { display: flex; }
+/* Een melding ligt in het boek als een los vel op tafel. */
+.boek #melding { background: linear-gradient(#fff7ec, #fff7ec) center / var(--plaat) 100% no-repeat, linear-gradient(#6b5876, #6b5876) center / calc(var(--plaat) + 8px) 100% no-repeat, var(--tafel, #d9b48c); }
+.vel small { font-size: 14px; color: #6b5876; }
+/* Volledig scherm. Op tablet en laptop staat de knop op het papier naast de kolom; op een telefoon is er alleen bij de titel plaats (toestel.js). */
+#vol { position: fixed; z-index: 2; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(var(--opzij, 8px) + env(safe-area-inset-right, 0px)); padding: 0; margin: 0;
+  width: clamp(32px, calc(var(--rand, 60px) - 16px), 52px); aspect-ratio: 1; border: 3px solid #6b5876; border-radius: 6px; background: #fffaf0; box-shadow: inset 0 -5px #e4d8cc;
+  cursor: pointer; touch-action: manipulation; }
+#vol:active { box-shadow: inset 0 4px #e4d8cc; }
+#vol[hidden], #vol .uit, #vol.aan .in { display: none; }
+#vol.aan .uit { display: inline; }
+#vol svg { display: block; width: 74%; margin: auto; fill: #4b3f52; shape-rendering: crispEdges; transform: translateY(-2px); }
+html:not(.naast):not([data-scherm="titel"]) #vol { display: none; }
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<button type="button" id="vol" title="Volledig scherm" aria-label="Volledig scherm" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="in" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"/><path class="uit" d="M5 2h2v5H2V5h3zM9 2h2v3h3v2H9zM2 9h5v5H5v-3H2zM9 9h5v2h-3v3H9z"/></svg></button>
+<div class="vel" id="wacht"><canvas id="boekvel"></canvas><div id="raam"><div id="dal" aria-hidden="true">
+<s class="zon"></s><s class="wolk" style="top:180px;animation-delay:-52s"></s><s class="wolk klein" style="top:236px;animation-delay:-58s"></s><s class="wolk klein" style="top:128px;animation-delay:-20s"></s>
+<div class="mist" style="top:318px;opacity:.7;animation-duration:110s"><s></s><s></s></div><s class="molen"></s><div class="wieken"><s></s></div>
+<div class="mist" style="top:366px"><s></s><s></s></div><div class="vlieger"><div><i></i><s></s></div></div><div class="mist" style="top:428px;height:100px;animation-duration:45s"><s></s><s></s></div>
+<s class="heuvel"></s></div>
+<div class="bord"><p id="wachtzin">Het verhaal komt eraan.</p><div class="balk"><s style="--n:0"></s><s style="--n:1"></s><s style="--n:2"></s><s style="--n:3"></s><s style="--n:4"></s><s style="--n:5"></s><s style="--n:6"></s><s style="--n:7"></s><i id="balk"><b><s style="--n:0"></s><s style="--n:1"></s><s style="--n:2"></s><s style="--n:3"></s><s style="--n:4"></s><s style="--n:5"></s><s style="--n:6"></s><s style="--n:7"></s></b></i></div><button type="button" id="door">Verder</button></div></div></div>
+<div class="vel" id="melding" role="alert" hidden><img src="icoon-128.png" alt=""><p id="meldzin"></p><button type="button" onclick="location.reload()">Nog een keer</button><small id="meldklein"></small></div>
+<div class="vel" id="draai"><div><img src="icoon-komma.png" alt=""></div><p>Draai je telefoon.</p></div>
+<noscript><div class="vel"><p>Vraag een groot mens om JavaScript aan te zetten.</p></div></noscript>
+<script>
+// Voor alles, in oud JavaScript: ook een oude browser krijgt een melding en geen leeg scherm.
+window.leesSchil = { audio: [], tijden: {}, fout: function (zin, klein) {
+  document.getElementById('meldzin').textContent = zin;
+  document.getElementById('meldklein').textContent = klein || '';
+  document.getElementById('melding').hidden = false;
+  console.log('[proef] melding=' + zin + ' ' + (klein || ''));
+} };
+// Hoe ver het laden is. Elke stap (een nieuwe versie, de grote bestanden, het starten) zegt tot waar de balk mag lopen, hoe lang dat ongeveer duurt, en meldt wat er echt
+// binnen is. De balk loopt daar rustig naartoe, kruipt door als er even niets te melden valt, en gaat nooit terug, ook niet als de pagina zichzelf herlaadt.
+(function () {
+  var was = null; try { was = JSON.parse(sessionStorage.getItem('laad')); sessionStorage.removeItem('laad'); } catch (e) { /* geen opslag */ }
+  var nul = was && Date.now() - was.t < 60000 ? was.p : 0, van = nul, tot = nul, doel = nul, toon = nul, echt = 0, kort = 1, meet = false, t0 = 0, vorig = 0, stil = false;
+  var zet = function (x, zo) {
+    var b = document.getElementById('balk'), w = document.getElementById('wacht'); if (!b) return;
+    b.style.setProperty('--zo', zo || '.2s'); b.style.setProperty('--p', x.toFixed(4)); w.style.setProperty('--v', x.toFixed(4));
+  };
+  var beeld = function () {
+    var nu = performance.now(), dt = Math.min(0.1, (nu - vorig) / 1000), k = 0.85 * (1 - Math.exp(-(nu - t0) / 1000 / kort));      // vorig = het beeld hiervoor
+    vorig = nu;
+    if (stil) return;
+    doel = Math.max(doel, van + (tot - van) * Math.max(echt, meet ? Math.min(k, echt + 0.05) : k));
+    toon += Math.min((doel - toon) * (1 - Math.exp(-dt * 6)), dt * 0.7);
+    zet(toon); requestAnimationFrame(beeld);
+  };
+  leesSchil.laad = {
+    /** Een volgende stap, tot `x` (0 tot 1) van de hele balk, in ongeveer `s` tellen; `meetbaar`: deel() zegt hoe ver hij is, dan loopt de balk daar niet ver op vooruit. */
+    stap: function (x, s, meetbaar) { van = doel; tot = Math.max(van, nul + (1 - nul) * x); echt = 0; kort = s; meet = !!meetbaar; t0 = performance.now(); },
+    deel: function (d) { echt = Math.max(echt, Math.min(1, d)); },
+    /** Alles is binnen en Godot gaat starten: dan staat de pagina soms even stil, dus de rest loopt hij in een keer. */
+    laatste: function (s) { if (stil) return; stil = true; document.getElementById('balk').style.setProperty('--hoe', 'cubic-bezier(.3, .6, .4, 1)'); zet(0.985, s + 's'); },
+    /** Klaar. Startte Godot vlug, dan is er nog een heel stuk te gaan: dat loopt hij in een halve tel. */
+    af: function () {
+      var b = document.getElementById('balk'), rest = 0; stil = true;
+      try { rest = Math.min(1, -new DOMMatrix(getComputedStyle(b).transform).m41 / b.offsetWidth); } catch (e) { /* dan gewoon kort */ }
+      var s = 0.2 + 0.8 * rest; b.style.setProperty('--hoe', 'linear'); zet(1, s.toFixed(2) + 's');
+      return new Promise(function (ok) { setTimeout(ok, s * 1000); });
+    },
+    ver: function () { return doel; },
+    bewaar: function () { try { sessionStorage.setItem('laad', JSON.stringify({ p: Math.round(doel * 1000) / 1000, t: Date.now() })); } catch (e) { /* dan begint hij opnieuw */ } }
+  };
+  leesSchil.laad.stap(0.04, 1.5); zet(toon, '0s'); vorig = performance.now(); requestAnimationFrame(beeld);      // meteen waar hij was, voor het eerste beeld
+}());
+// Geheugen op of lang weg: Godot toont zelf een Engelse alert() en blijft zwart. Het verhaal staat na elke stap in de opslag.
+window.addEventListener('webglcontextlost', function (e) {
+  e.stopImmediatePropagation();
+  leesSchil.fout('Het spel viel even in slaap. Je verhaal is bewaard.', '');
+}, true);
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+// Elke AudioContext (van Godot en van de microfoon) gaat slapen als de pagina weg is.
+(function () {
+  var Echt = window.AudioContext, sliep = [];                 // Safari kent hem zonder webkit- ervoor sinds 14.1
+  if (!Echt) return;
+  window.AudioContext = function (o) { var c = arguments.length ? new Echt(o) : new Echt(); leesSchil.audio.push(c); return c; };
+  window.AudioContext.prototype = Echt.prototype;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') {
+      sliep = leesSchil.audio.filter(function (c) { return c.state === 'running'; });
+      sliep.forEach(function (c) { c.suspend().catch(function () {}); });
+    } else sliep.forEach(function (c) { if (c.state !== 'closed') c.resume().catch(function () {}); });
+  });
+}());
+// Waar het spel staat, hoe breed het is in eenheden (Hoofd neemt `eenheden` over) en hoe scherp. Godot volgt de maat van het canvas (canvasResizePolicy 0).
+//  - Rechtop: het hele venster. Een telefoon is 360 eenheden breed, een tablet (vanaf 560 css-pixels) 480, 540 of 600: dan past er meer naast elkaar.
+//  - Liggend (een tablet op zijn kant, een laptop): een opengeslagen boek over het hele venster, 640 of 720 eenheden hoog; zie leesSchil.boek en hoofd.gd.
+//  - Bijna vierkant: een staande kolom van 360 x 780 eenheden; is het venster laag, dan liever 360 x 640 en grotere letters.
+//  - Het canvas is `keer` x 270 kunstpixels breed, en ook een kunstpixel van een knop (4/3 eenheid) is een heel aantal: elke pixel is even groot.
+//  - Hoogstens 3 pixels per css-pixel en 3,6 miljoen in totaal (een heel breed boek: 3,9). ?scherp=2 is minder werk voor het toestel.
+//  - Een liggende telefoon: de kaart "Draai je telefoon"; het spel houdt zijn maat.
+(function () {
+  var c = document.getElementById('canvas'), wortel = document.documentElement;
+  var grens = Math.max(1, Math.min(4, +new URLSearchParams(location.search).get('scherp') || 3));
+  var ligt = window.matchMedia('(orientation: landscape) and (max-height: 499px) and (pointer: coarse)');
+  // Een plaat is 270 bij 360 kunstpixels en vult de hoogte; de rechterbladzij wordt zo minstens 360 eenheden breed. `per` = pixels van het canvas per eenheid:
+  // zo is een kunstpixel van de plaat (hoog / 360 eenheden) en een van een knop (4/3) allebei een heel aantal. Breder dan 1,9 keer de hoogte is alleen nog tafel.
+  leesSchil.boek = function (w, h) {
+    var r = Math.min(w / h, 1.9), grof = h * Math.min(grens, window.devicePixelRatio || 1) <= 1100 || r < 1.32;
+    if (r < 1.25) return null;
+    var hoog = grof ? 720 : 640, per = grof ? 1.5 : 2.25, breed = Math.floor(hoog * r / 4) * 4, over = breed - hoog * 0.75, rb = Math.max(Math.min(352, over), Math.min(456, over - 16));
+    if (rb > 352) rb -= (over - rb) % 8;                    // hoofd.gd, _leg_boek
+    var bladen = hoog * 0.75 + rb;
+    return { rb: rb, breed: breed, hoog: hoog, pb: breed * per, ph: hoog * per, b: h * breed / hoog, plaat: h * 0.75, eenheden: hoog * 0.75, bladen: h * bladen / hoog };
+  };
+  // De tafel, de kaft en de twee bladzijden, precies zoals spel/ui/boek.gd ze straks tekent (overdag, in de zomer). Geeft hoe ver de linkerbladzij van de rand ligt, in css-pixels.
+  leesSchil.tekenBoek = function (k) {
+    var P = 4 / 3, plaat = k.eenheden, rb = k.rb, x0 = Math.round((k.breed - plaat - rb) / 2), rx = x0 + plaat, eind = rx + rb, H = k.hoog, s = k.pb / k.breed, vel = document.getElementById('boekvel');
+    if (!vel || vel.dataset.maat === k.pb + 'x' + k.ph) return x0 * k.b / k.breed;
+    vel.dataset.maat = k.pb + 'x' + k.ph; vel.width = k.pb; vel.height = k.ph;
+    var g = vel.getContext('2d'), i, x, y, n, op = function (v) { return Math.round(v / P) * P; };
+    var r = function (kleur, a, b, c, d) { var l = Math.round(a * s), t = Math.round(b * s); g.fillStyle = kleur; g.fillRect(l, t, Math.round((a + c) * s) - l, Math.round((b + d) * s) - t); };
+    var om = function (kleur, uit) { r(kleur, x0 - uit * P, 0, eind - x0 + 2 * uit * P, H); };
+    r('#d9b48c', 0, 0, k.breed, H);
+    for (y = 0, n = 0; y < H; y += 104, n++) {
+      r('#c79f75', 0, y, k.breed, P);
+      for (x = (n * 217) % 340 - 60; x < k.breed; x += 340) {
+        r('#c79f75', op(x), y, P, 104);
+        for (i = 0; i < 5; i++) r('#d0a97f', op(x + 24 + i * 61), op(y + 17 + (i * 37 + n * 23) % 72), (16 + i % 3 * 9) * P, P);
+      }
+    }
+    for (i = 0; i < 6; i++) om('rgba(107,88,118,.045)', 8 + (6 - i) * 2);
+    om('#6b5876', 8); om('#8f7bb0', 7); r('#ae9fc6', x0 - 7 * P, 0, P, H); r('#786794', eind + 6 * P, 0, P, H); om('#6b5876', 3); om('#e4d8cc', 2); om('#fffaf0', 1);
+    if (k.breed - eind >= 40) {                                        // het leeslint, als er tafel is
+      var lx = Math.round((eind + P) / P), ly = Math.round((H - 150) / P), golf = [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0];
+      for (i = 0; i < 24; i++) {
+        for (var d = 0; d < 9; d++) {
+          var ver = Math.abs(d - 4);
+          if (i > 19 && ver < i - 19) continue;
+          r(d === 0 || d === 8 || i > 18 && ver < i - 17 || i === 23 ? '#6b5876' : i < 3 ? '#bb934c' : d === 1 ? '#f5d191' : '#f0bd62', (lx + i) * P, (ly + golf[i] + d) * P, P, P);
+        }
+        if (i < 20) r('rgba(107,88,118,.18)', (lx + i) * P, (ly + golf[i] + 9) * P, P, 2 * P);
+      }
+    }
+    r('#fff7ec', x0, 0, eind - x0, H);
+    for (var rij = 0; rij < Math.floor(H / 44) + 1; rij++) for (i = 0; i < Math.floor(rb / 64) + 1; i++) {
+      x = op(40 + i * 64 + (rij % 2 ? 32 : 0)) + rx; y = op(26 + rij * 44);
+      if (x > eind - 12) continue;
+      [[-3, -3], [1, -3], [-3, 1], [1, 1]].forEach(function (b) { r('#f8ecdc', x + b[0] * P, y + b[1] * P, 3 * P, 3 * P); });
+      r('#f8ecdc', x, y + 4 * P, P, 3 * P);
+    }
+    r('#6b5876', rx, 0, 2 * P, H);
+    for (i = 0; i < 11; i++) r('rgba(107,88,118,' + 0.2 * Math.pow(1 - i / 11, 1.6) + ')', rx + (2 + i) * P, 0, P, H);
+    return x0 * k.b / k.breed;
+  };
+  leesSchil.leg = function () {
+    var w = window.innerWidth || 360, h = window.innerHeight || 780, dwars = ligt.matches;
+    if (dwars !== wortel.classList.contains('dwars')) {
+      wortel.classList.toggle('dwars', dwars);
+      if (dwars && window.LeesBrug) LeesBrug.evenWeg();
+    }
+    if (dwars) { if (c.style.width) return; var t = w; w = h; h = t; }
+    var boek = leesSchil.boek(w, h);
+    var staand = w <= h, b = staand ? Math.min(w, Math.floor(h * 0.84)) : Math.floor(Math.max(h * 360 / 780, Math.min(360, h * 360 / 640)));
+    var kolom = b < w, echt = b * Math.min(grens, window.devicePixelRatio || 1), keer, breed = 360;
+    if (staand && b >= 560) {
+      keer = echt <= 900 ? 3 : echt <= 1300 && h * 480 / b >= 640 ? 4 : 1620 * 1620 * h / b <= 3.6e6 && echt > 1300 ? 6 : 5;
+      breed = { 3: 540, 4: 480, 5: 600, 6: 540 }[keer];
+    } else keer = Math.min(4, Math.max(1, Math.ceil(echt / 270 - 0.05)));
+    var pb = 270 * keer, ph = Math.round(h * pb / b), rand = kolom ? Math.floor((w - b) / 2) : 60;
+    if (boek) { kolom = false; b = boek.b; breed = boek.breed; pb = boek.pb; ph = boek.ph; rand = (w - boek.bladen) / 2 - 12 * h / boek.hoog; if (rand < 38) rand = 0; }      // zoveel tafel is er opzij, naast de kaft
+    wortel.classList.toggle('kolom', kolom); wortel.classList.toggle('boek', !!boek);
+    wortel.classList.toggle('naast', kolom || !!boek && rand > 0);          // is er naast het spel plaats voor de knop "volledig scherm"?
+    c.style.left = Math.floor((w - b) / 2) + 'px'; c.style.top = '0px';
+    c.style.width = b + 'px'; c.style.height = h + 'px';
+    if (c.width !== pb || c.height !== ph) { c.width = pb; c.height = ph; }
+    leesSchil.kolom = { x: Math.floor((w - b) / 2), b: b, h: h, w: w };
+    leesSchil.eenheden = breed;
+    var knop = Math.max(32, Math.min(52, (rand || 60) - 16));
+    wortel.style.setProperty('--rand', (rand || 60) + 'px'); wortel.style.setProperty('--opzij', (boek && rand ? Math.min(8, (rand - knop) / 2) : 8) + 'px');
+    // het wachtvel: de heuvelrand waar titel.gd hem zet (strook.gd: fotomaat)
+    // In het boek staat altijd dezelfde rij boven in de plaat (titel.gd: RIJ_BOEK), en ligt het bord op de andere bladzij.
+    var vel = document.getElementById('wacht'), bord = document.querySelector('.bord'), raam = document.getElementById('raam');
+    if (boek) {
+      var links = leesSchil.kolom.x + leesSchil.tekenBoek(boek), e = h / boek.hoog, om = { x0: leesSchil.kolom.x + 'px', b0: b + 'px', c: e * 4 / 3, rx: links + boek.plaat + 'px', rb: (boek.bladen - boek.plaat) + 'px' };
+      for (var q in om) vel.style.setProperty('--' + q, om[q]);
+      wortel.style.setProperty('--plaat', boek.plaat + 'px');
+      b = boek.plaat; breed = boek.eenheden;
+    }
+    if (bord && bord.parentNode !== (boek ? vel : raam)) (boek ? vel : raam).appendChild(bord);
+    var hoog = h * 270 / b, W = Math.max(breed, 640 * b / h), H = h * W / b, n = 6, tab = W >= 470 ? (n < 6 || W > 490 ? 209 : 187) : n > 4 ? 165 : H < 700 ? 175 : 197;
+    var y = Math.min(0, Math.max(hoog - 760, Math.round(hoog - ((H < 760 ? 132 : 152) + tab) * 270 / W) - 494)), v = { a: b / 270, x: (boek ? links : leesSchil.kolom.x) + 'px', b: b + 'px', y: boek ? -188 : y };
+    for (var k in v) vel.style.setProperty('--' + k, v[k]);
+  };
+  leesSchil.leg();
+  window.addEventListener('resize', function () { leesSchil.leg(); setTimeout(leesSchil.leg, 300); });       // iOS weet de nieuwe maat pas later
+  if (ligt.addEventListener) ligt.addEventListener('change', leesSchil.leg);
+}());
+</script>
+<script src="index.js"></script>
+<script type="module">
+import { waker, grootUitKas } from './waker.js';
+import './brug.js';                        // zet window.LeesBrug neer; moet er zijn voor Godot start
+import './toestel.js';
+import * as letters from './letterwind.js';
+
+const schil = window.leesSchil, wachtvel = document.getElementById('wacht'), laad = schil.laad;
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":8532576,"index.wasm":18239908},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+CONFIG.canvasResizePolicy = 0;             // leesSchil.leg() bepaalt de maat
+const klaar = (naam) => { schil.tijden[naam.split(' ')[0]] = Math.round(performance.now()); console.log(`[proef] ${naam} ms=${Math.round(performance.now())}`); };
+const GEEN_NET = 'Het spel komt niet binnen. Is er internet?';
+schil.lang = () => letters.opWachtvel();     // de grote bestanden komen van het net: dan is er een spelletje (waker.js)
+await waker();                             // kan de pagina een keer herladen (koppen, nieuwe versie)
+klaar('waker geisoleerd=' + self.crossOriginIsolated);
+grootUitKas();
+const mist = window.Engine ? Engine.getMissingFeatures({ threads: false }) : ['Engine'];
+if (mist.length) schil.fout(window.Engine ? 'Dit toestel kan het spel niet laten zien.' : GEEN_NET, mist.join(', '));
+else {
+  let laatst = performance.now();
+  const hond = setInterval(() => { if (performance.now() - laatst > 60000) { clearInterval(hond); schil.fout(GEEN_NET, 'een minuut niets binnen'); } }, 5000);
+  try {
+    const motor = new Engine(CONFIG), begin = motor.start;
+    motor.start = async (...wat) => {                    // alles is binnen. Tijdens het starten tekent de pagina een paar tellen niets nieuws: eerst krijgt de browser dus het laatste stuk van de balk
+      laad.laatste(4);
+      await Promise.race([new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 0)))), new Promise((ok) => setTimeout(ok, 250))]);
+      return begin.apply(motor, wat);
+    };
+    await motor.startGame({ onProgress(nu, totaal) {
+      laatst = performance.now();
+      if (totaal > 0) laad.deel(nu / totaal);
+    } });
+    klaar('godot gestart');
+    await Promise.race([window.LeesBrug.staat, new Promise((ok) => setTimeout(ok, 8000))]);     // tot de titel er echt staat
+    await laad.af();
+    if (letters.bezig()) {                                // het kind is letters aan het vangen: zijn woord mag af, of het tikt op Verder
+      document.getElementById('wachtzin').textContent = 'Het verhaal is er!';
+      wachtvel.classList.add('rond');
+      document.getElementById('door').addEventListener('click', () => letters.stop());
+    }
+    await letters.rond();
+    wachtvel.classList.add('weg');                       // de titel schijnt erdoorheen; de molen staat al op zijn plek
+    setTimeout(() => { wachtvel.hidden = true; wachtvel.replaceChildren(); }, 320);      // weg is weg: ook uit het geheugen
+    klaar('begonnen');
+  } catch (e) { schil.fout(GEEN_NET, String(e && e.message || e)); }
+  clearInterval(hond);
+}
+</script>
+</body>
+</html>
+
