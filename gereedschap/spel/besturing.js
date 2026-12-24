@@ -21,6 +21,28 @@ function toestelmaat(naam) {
 const wacht = (ms) => new Promise((ok) => setTimeout(ok, ms));
 for (const sein of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.once(sein, () => process.exit(143));      // Playwright ruimt bij `exit` zijn browsers op
 
+/** Hoe verschillend de punten van een schermfoto zijn: 0 = een egaal vlak. Leest een PNG zoals Playwright hem maakt (8 bits, niet verweven). */
+function spreiding(png) {
+  let p = 8, b = 0, h = 0, soort = 0; const delen = [];
+  while (p < png.length) {
+    const n = png.readUInt32BE(p), t = png.toString('latin1', p + 4, p + 8);
+    if (t === 'IHDR') { b = png.readUInt32BE(p + 8); h = png.readUInt32BE(p + 12); soort = png[p + 17]; } else if (t === 'IDAT') delen.push(png.subarray(p + 8, p + 8 + n));
+    p += n + 12;
+  }
+  const c = { 2: 3, 6: 4 }[soort], rij = b * c; if (!c) return 255;      // een ander soort PNG: dan weten we het niet
+  const ruw = zlib.inflateSync(Buffer.concat(delen)); let boven = Buffer.alloc(rij), som = 0, kwadraat = 0, n = 0;
+  for (let y = 0; y < h; y++) {
+    const f = ruw[y * (rij + 1)], r = Buffer.from(ruw.subarray(y * (rij + 1) + 1, (y + 1) * (rij + 1)));
+    for (let i = 0; i < rij; i++) {
+      const l = i < c ? 0 : r[i - c], o = boven[i], lo = i < c ? 0 : boven[i - c], pl = Math.abs(o - lo), po = Math.abs(l - lo), plo = Math.abs(l + o - 2 * lo);
+      r[i] += [0, l, o, (l + o) >> 1, pl <= po && pl <= plo ? l : po <= plo ? o : lo][f];
+    }
+    for (let x = 0; x < b; x += 5) { const g = (r[x * c] * 3 + r[x * c + 1] * 6 + r[x * c + 2]) / 10; som += g; kwadraat += g * g; n++; }
+    boven = r;
+  }
+  return Math.sqrt(Math.max(0, kwadraat / n - (som / n) ** 2));
+}
+
 /** Wie tekent: `soft` = de processor (overal gelijk, traag), `gpu` = de grafische kaart, `auto` = de kaart als die er is. SPEEL_GL zet het voor alles. */
 function tekenaar(gl) {
   const wil = gl || process.env.SPEEL_GL || 'auto', mac = process.platform === 'darwin';
@@ -139,6 +161,8 @@ async function start(o = {}) {
       zet('hidden'); await new Promise((ok) => setTimeout(ok, duur)); zet('visible');
     }, ms),
     foto: (bestand) => page.screenshot({ path: bestand, ...(bestand.endsWith('.jpg') ? { type: 'jpeg', quality: 78 } : {}) }),
+    /** Is het beeld een egaal vlak: een doek dat dicht bleef, een plek die niet tekent? De stand van het spel weet dat niet; daar gaat alles gewoon door. */
+    leeg: async () => spreiding(await page.screenshot()) < 3,
     /** De server weg: zo ziet het spel eruit zonder internet. */
     async netWeg() { server.srv.closeAllConnections(); await new Promise((ok) => server.srv.close(ok)); },
     /** Voorlezen met het nep-oor. */

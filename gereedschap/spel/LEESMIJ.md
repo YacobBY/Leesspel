@@ -36,7 +36,7 @@ kaart los en meldt hij dat; op de andere machine: `ver.sh doe bash -c 'gereedsch
 **De automatische speler** speelt een hele aflevering uit; hij tikt in de wereld en leest de zinnen voor met het nep-oor, en vergelijkt na elke zet de vlaggen en de tas met het
 puzzelscript. Alle opties staan boven in elk script; `--mac` rekent op de MacBook (echte grafische kaart), `--gl gpu` op de kaart van deze pc.
 
-    node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # elke dader, geenmic (het verhaal moet blijven wachten), doof, storen ... Met de schakelaar aan: `--runs tikken`, alleen met een debug-export
+    node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/speler --runs alles --weinig      # elke dader, geenmic (het verhaal moet blijven wachten), doof, storen (herladen, app weg, terug: het gaat verder en het scherm blijft niet leeg) ... Met de schakelaar aan: `--runs tikken`, alleen met een debug-export
     node gereedschap/spel/speler.js --map tmp/x/web --uit tmp/x/ronde --echt --mooi               # een ronde op gewone snelheid, met nette foto's
     node gereedschap/spel/speler.js ... --verhaal proef2 --runs alles --weinig                   # een latere aflevering: 19 runs, met omweg, speelweg, leeg, vol en opnieuw erbij
     node gereedschap/spel/speler.js ... --seizoen aflevering1,proef2 --weinig                    # achter elkaar in een browser; kijkt of het dal alles onthoudt

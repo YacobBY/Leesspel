@@ -20,9 +20,11 @@ const zeg = (goed, wat, bij = '') => { console.log(`${goed ? 'goed ' : 'FOUT '} 
   if (uit) fs.mkdirSync(uit, { recursive: true });
   const P = await puzzels(), was = gegevens(OUD, false, verhaal), nu = gegevens(NIEUW, false, verhaal), wil = Object.fromEntries(opt('lot', verhaal === 'aflevering1' ? 'dader:bol' : '').split(',').filter((p) => p).map((p) => p.split(':')));
   const lot = P.lotingen(was.afl).find((l) => Object.entries(wil).every(([k, w]) => l[k] === w));
+  // een loting kan ook gaan over wat er in een eerder verhaal gebeurde ("dal.dader" in 6): dat vraag je met `dal`, zoals speler.js
+  const gekozen = (dal) => Object.entries(lot).filter(([k, w]) => w && k.startsWith('dal.') === dal).map(([k, w]) => `${dal ? k.slice(4) : k}:${w}`).join(',');
   let log = [];
   const spel = await start({ map: OUD, oor: 'nep', gzip: true, kas: 600, serverlog: (r) => log.push(r),
-    vraag: { proef: 1, stil: 1, rust: 1, lot: Object.entries(lot).filter(([, w]) => w).map(([k, w]) => `${k}:${w}`).join(','), ...(verhaal === 'aflevering1' ? {} : { verhaal, klaar: 'aflevering1' }), ...(vlag('mic') ? { mic: 'ja' } : {}) } }), { page, server } = spel;
+    vraag: { proef: 1, stil: 1, rust: 1, lot: gekozen(false), ...(gekozen(true) && { dal: gekozen(true) }), ...(verhaal === 'aflevering1' ? {} : { verhaal, klaar: 'aflevering1' }), ...(vlag('mic') ? { mic: 'ja' } : {}) } }), { page, server } = spel;
   /** Welke uitgave draait hier? De lijst met grote bestanden komt uit de opslag van de versie die aan de beurt is. */
   const lijst = (map) => fs.readFileSync(path.join(map, 'bestanden.js'), 'utf8');
   const welke = async () => { const t = await page.evaluate(async () => (await fetch('bestanden.js')).text()); return t === lijst(NIEUW) ? 'nieuw' : t === lijst(OUD) ? 'oud' : '?'; };

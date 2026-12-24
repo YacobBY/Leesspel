@@ -596,6 +596,7 @@ class Speler {
       const kwijt = [...v.vlaggen.filter((x) => !na.verhaal.vlaggen.includes(x)), ...v.tas.filter((x) => !na.verhaal.tas.includes(x))];
       if (kwijt.length) await this.meld('fout', `na herladen kwijt: ${kwijt}`, na);
       if (na.plek !== s.plek && s.plek && na.plek) await this.meld('fout', `na herladen op ${na.plek} in plaats van ${s.plek}`, na);
+      if (!this.spel.droog) { let leeg = true; for (let k = 0; k < 10 && (leeg = await this.spel.leeg()); k++) await wacht(500); if (leeg) await this.meld('fout', 'na herladen blijft het scherm een egaal vlak, terwijl het spel erachter doorgaat', na); }
     } else throw new Error('onbekende storing: ' + wat);
     return true;
   }
