@@ -35,6 +35,7 @@ static var licht: Array = DAG           ## zo licht is het nu
 static var doek: Array = []             ## hangt er een donker doek voor de plaat (Verhaal.Vlak), dan is het zo donker; [] = er hangt niets
 static var vellen: Array[WeakRef] = []  ## elk vel van een gesprek (Gesprek.Vel), dat dan opnieuw getekend moet worden
 
+var vol := false                        ## er ligt een plaat over de hele linkerbladzij: dan is daar niets van te zien
 var _l := false
 var _r := false
 var _op := true
@@ -42,6 +43,7 @@ var _was: Array = []
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	hide()
 
 func zet(links: bool, rechts: bool, tafel := true) -> void:
@@ -85,38 +87,81 @@ func _draw() -> void:
 		_teken_tafel()
 		if not _l and not _r: _teken_los(Hoofd.vlak_van("midden"))
 		else: _teken_kaft(Rect2(l.position, Vector2(r.end.x - l.position.x, l.size.y)))
-	if _l: teken_bladzij(self, l, true)
-	if _r: teken_bladzij(self, r)
+	if _l and vol: draw_rect(l, papier())
+	elif _l: _teken_leeg(l, true)
+	if _r: _teken_leeg(r)
 
-func _teken_tafel() -> void:
-	var t: Color = licht[1]
-	draw_rect(Rect2(Vector2.ZERO, size), TAFEL * t)
-	var n := 0
-	var y := 0.0
-	while y < size.y:
-		draw_rect(Rect2(0, y, size.x, PX), NAAD * t)
+# Dit staat er elk beeld, ook op een laptop zonder grafische kaart. Daarom zijn de tafel en de klavertjes elk een plaatje dat naast zichzelf past, en is van de kaft
+# alleen getekend wat er te zien is: smalle strookjes, geen vlakken onder het hele boek.
+
+static var _plaat_tafel: ImageTexture
+static var _plaat_klaver: ImageTexture
+
+## Zeven planken van 78 hoog; elke 255 kunstpixels komt hetzelfde terug.
+static func _maak_tafel() -> ImageTexture:
+	var b := 255
+	var h := int(PLANK / PX)
+	var img := Image.create_empty(b, h * 7, false, Image.FORMAT_RGB8)
+	img.fill(TAFEL)
+	var streep := func(x: int, y: int, lang: int, hoog: int, kleur: Color) -> void:
+		for i in lang: img.fill_rect(Rect2i(posmod(x + i, b), y, 1, hoog), kleur)
+	for n in 7:
+		var y := n * h
+		streep.call(0, y, b, 1, NAAD)
 		var x := fposmod(n * 217.0, 340.0) - 60.0
-		while x < size.x:                                       # de naad tussen twee planken, en wat nerf
-			draw_rect(Rect2(roundf(x / PX) * PX, y, PX, PLANK), NAAD * t)
-			for i in 5: draw_rect(Rect2(roundf((x + 24.0 + i * 61.0) / PX) * PX, roundf((y + 17.0 + fposmod(i * 37.0 + n * 23.0, 72.0)) / PX) * PX, (16 + i % 3 * 9) * PX, PX), NERF * t)
-			x += 340.0
-		y += PLANK
-		n += 1
+		streep.call(int(roundf(x / PX)), y, 1, h, NAAD)         # de naad tussen twee planken, en wat nerf
+		for i in 5: streep.call(int(roundf((x + 24.0 + i * 61.0) / PX)), y + int(roundf((17.0 + fposmod(i * 37.0 + n * 23.0, 72.0)) / PX)), 16 + i % 3 * 9, 1, NERF)
+	return ImageTexture.create_from_image(img)
 
-func _schaduw(r: Rect2) -> void:
-	for i in 6: draw_rect(r.grow_individual((6 - i) * 2.0 * PX, 0, (6 - i) * 2.0 * PX, 0), Color(Stijl.RAND, 0.045))
+## Twee klavertjes, schuin onder elkaar.
+static func _maak_klaver() -> ImageTexture:
+	var img := Image.create_empty(48, 66, false, Image.FORMAT_RGBA8)
+	for m: Vector2i in [Vector2i(12, 20), Vector2i(36, 53)]:
+		for b: Vector2i in [Vector2i(-3, -3), Vector2i(1, -3), Vector2i(-3, 1), Vector2i(1, 1)]: img.fill_rect(Rect2i(m + b, Vector2i(3, 3)), KLAVER)
+		img.fill_rect(Rect2i(m + Vector2i(0, 4), Vector2i(1, 3)), KLAVER)
+	return ImageTexture.create_from_image(img)
+
+## Alleen naast het boek; rechts begint het plaatje op een naad waar het past, en wat daarvan onder het boek komt ligt er straks onder.
+func _teken_tafel() -> void:
+	if _plaat_tafel == null: _plaat_tafel = _maak_tafel()
+	var midden := Hoofd.vlak_van("midden") if not _l and not _r else Hoofd.links.merge(Hoofd.rechts)
+	var stap := _plaat_tafel.get_width() * PX
+	var rechts := floorf(midden.end.x / stap) * stap
+	for r: Rect2 in [Rect2(0.0, 0.0, midden.position.x, size.y), Rect2(rechts, 0.0, size.x - rechts, size.y)]:
+		if r.size.x <= 0.0: continue
+		draw_set_transform(r.position, 0.0, Vector2(PX, PX))
+		draw_texture_rect(_plaat_tafel, Rect2(Vector2.ZERO, r.size / PX), true, licht[1])
+	draw_set_transform(Vector2.ZERO)
+
+## Een lege bladzij van het boek zelf; voor een ander doek is er teken_bladzij().
+func _teken_leeg(r: Rect2, linker := false) -> void:
+	if _plaat_klaver == null: _plaat_klaver = _maak_klaver()
+	draw_rect(r, papier())
+	draw_set_transform(r.position + Vector2(24.0, 0.0), 0.0, Vector2(PX, PX))
+	draw_texture_rect(_plaat_klaver, Rect2(0.0, 0.0, floorf((r.size.x - 28.0) / 64.0) * 48.0, r.size.y / PX), true, licht[0])
+	draw_set_transform(Vector2.ZERO)
+	if linker: _vouw_links(self, r, 0.13)
+	else: vouw(self, r)
+
+## Naast r, links en rechts, een strookje van `van` tot `tot` kunstpixels buiten de rand.
+func _strookjes(r: Rect2, van: float, tot: float, kleur: Color) -> void:
+	draw_rect(Rect2(r.position.x - tot * PX, r.position.y, (tot - van) * PX, r.size.y), kleur)
+	draw_rect(Rect2(r.end.x + van * PX, r.position.y, (tot - van) * PX, r.size.y), kleur)
+
+func _schaduw(r: Rect2, naast := 0.0) -> void:
+	for i in 6: _strookjes(r, naast + i * 2.0, naast + i * 2.0 + 2.0, Color(Stijl.RAND, 1.0 - pow(1.0 - 0.045, 6 - i)))
 
 func _teken_kaft(r: Rect2) -> void:
 	var t: Color = (licht[0] as Color).lerp(licht[1], 0.5)
 	var kaft: Color = KAFT.get(Platen.jaar, KAFT[""]) * t
-	_schaduw(r.grow_individual(8.0 * PX, 0, 8.0 * PX, 0))
-	draw_rect(r.grow_individual(8.0 * PX, 0, 8.0 * PX, 0), Stijl.RAND)
-	draw_rect(r.grow_individual(7.0 * PX, 0, 7.0 * PX, 0), kaft)
+	_schaduw(r, 8.0)
+	_strookjes(r, 7.0, 8.0, Stijl.RAND)
+	_strookjes(r, 3.0, 7.0, kaft)
 	draw_rect(Rect2(r.position.x - 7.0 * PX, 0, PX, r.size.y), kaft.lightened(0.28))
 	draw_rect(Rect2(r.end.x + 6.0 * PX, 0, PX, r.size.y), kaft.darkened(0.16))
-	draw_rect(r.grow_individual(3.0 * PX, 0, 3.0 * PX, 0), Stijl.RAND)
-	draw_rect(r.grow_individual(2.0 * PX, 0, 2.0 * PX, 0), Color("e4d8cc") * t)      # de randen van de bladzijden eronder
-	draw_rect(r.grow_individual(PX, 0, PX, 0), papier(Stijl.PAPIER))
+	_strookjes(r, 2.0, 3.0, Stijl.RAND)
+	_strookjes(r, 1.0, 2.0, Color("e4d8cc") * t)              # de randen van de bladzijden eronder
+	_strookjes(r, 0.0, 1.0, papier(Stijl.PAPIER))
 	_lint(r, t)
 
 ## Het leeslint: het steekt rechts onder tussen de bladzijden uit, over de kaft heen, en ligt met zijn punt op tafel. Alleen als er tafel is.
@@ -133,9 +178,9 @@ func _lint(r: Rect2, t: Color) -> void:
 		if i < 20: draw_rect(Rect2(Vector2(o.x + i, y + 9) * PX, Vector2(1, 2) * PX), Color(Stijl.RAND, 0.18))
 
 func _teken_los(r: Rect2) -> void:
-	_schaduw(r)
-	draw_rect(r.grow_individual(3.0 * PX, 0, 3.0 * PX, 0), Stijl.RAND)
-	draw_rect(r.grow_individual(PX, 0, PX, 0), papier(Stijl.PAPIER))
+	_schaduw(r, 3.0)
+	_strookjes(r, 1.0, 3.0, Stijl.RAND)
+	_strookjes(r, 0.0, 1.0, papier(Stijl.PAPIER))
 	draw_rect(r, papier())
 
 ## Een lege bladzij, met de vouw aan haar linkerkant (de linkerbladzij: rechts).
@@ -149,7 +194,21 @@ static func teken_bladzij(doek: CanvasItem, r: Rect2, linker := false) -> void:
 			for b: Vector2 in [Vector2(-3, -3), Vector2(1, -3), Vector2(-3, 1), Vector2(1, 1)]: doek.draw_rect(Rect2(m + b * PX, Vector2(3, 3) * PX), klaver)
 			doek.draw_rect(Rect2(m + Vector2(0, 4) * PX, Vector2(1, 3) * PX), klaver)
 	if not linker: vouw(doek, r)
-	else: for i in VOUW: doek.draw_rect(Rect2(r.end.x - (1 + i) * PX, r.position.y, PX, r.size.y), Color(Stijl.RAND, 0.13 * pow(1.0 - i / float(VOUW), 1.6)))
+	else: _vouw_links(doek, r, 0.13)
+
+## Aan de andere kant van de vouw.
+static func _vouw_links(doek_: CanvasItem, r: Rect2, sterk: float) -> void:
+	for i in VOUW: doek_.draw_rect(Rect2(r.end.x - (1 + i) * PX, r.position.y, PX, r.size.y), Color(Stijl.RAND, sterk * pow(1.0 - i / float(VOUW), 1.6)))
+
+## Een plaat ligt ook in dit boek: ze loopt net zo de vouw in. Hangt boven alles, en vangt niets.
+class Vouw extends Control:
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hide()
+	func zet(ja: bool) -> void:
+		visible = ja
+		queue_redraw()
+	func _draw() -> void: if Hoofd.boek: Boek._vouw_links(self, Hoofd.links, 0.30)
 
 static func vouw(doek: CanvasItem, r: Rect2) -> void:
 	doek.draw_rect(Rect2(r.position, Vector2(2.0 * PX, r.size.y)), Stijl.RAND)

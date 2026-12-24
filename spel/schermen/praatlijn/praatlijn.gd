@@ -83,6 +83,9 @@ func _leg() -> void:
 	strook.toneel = bank.bovenkant() * 270.0 / size.x          # de twee vellen beginnen op dezelfde hoogte
 	toneel.leg(size.x, bank.bovenkant() + 4.0, s)
 
+## In het boek hangt daar de ballon met wat een dier ervan maakt: zolang zakken de koppen weg.
+func kop_vrij() -> bool: return _wolk == null and not deel in ["reis", "wolk"]
+
 func gedraaid() -> void: _leg()
 
 ## Waar een kop ligt, in de maat van de vorm.

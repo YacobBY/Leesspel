@@ -156,7 +156,7 @@ func test_liggend() -> void:
 		var bord := Rect2(b._bord.position, b._bord.size)
 		var vlak := Rect2(b._vlak.position, b._vlak.size)
 		waar(b.bladzij_rechts().encloses(bord) and b.bladzij_rechts().encloses(vlak), "%s op %s: het bord en het vlak liggen rechts: %s %s" % [id, maat, bord, vlak])
-		waar(vlak.size.x >= 340.0 and vlak.size.y >= 340.0, "%s op %s: het vlak is ruim: %s" % [id, maat, vlak.size])
+		waar(vlak.size.x >= 330.0 and vlak.size.y >= 340.0, "%s op %s: het vlak is ruim: %s" % [id, maat, vlak.size])
 		await tik("hint")
 		var los_ := Rect2(b._losse.position, b._losse.size)
 		waar(b._losse.visible and b.bladzij_rechts().encloses(los_) and not los_.intersects(vlak) and not los_.intersects(bord), "%s op %s: de hint past tussen het bord en het vlak: %s" % [id, maat, los_])

@@ -31,6 +31,9 @@ const TUSSEN := 6.0
 const PLAAT := 3.0                 ## eenheden per kunstpixel van zo'n plaatje, ongeveer
 const DIEP_STIL := 1.1             ## s: roept het kind in een gat, dan is het eerst zo lang stil
 const VEL_BOEK := 0.52             ## ligt het spel als een boek open, dan is het vel minstens dit deel van de bladzij; erboven staat het dier
+const KRAP := 215.0                 ## in het boek: is er boven het vel minder dan dit, dan staat alleen wie praat er, kleiner
+const DONKERE_KOP := Color(0.77, 0.71, 0.82)      ## in het aardedonker (de tunnel) is een kop gedempt, met een kringetje licht erachter
+const DONKER_PAPIER := Color(0.91, 0.88, 0.94)    ## en zijn de ballon en de kaartjes dat ook een beetje
 const SLUIT_AAN_MS := 120          ## een gesprek dat meteen op een ander volgt begint zonder overgang
 
 class Vel extends StyleBox:
@@ -70,6 +73,39 @@ class Helder extends Control:
 		return Rect2((Hoofd.nu.scherm.call("in_beeld", s.position + s.offset) as Vector2) - global_position, s.texture.get_size() * float(Hoofd.nu.scherm.call("maat")))
 	func _process(_delta: float) -> void: queue_redraw()
 	func _draw() -> void: for d: Dictionary in _dingen(): draw_texture_rect(d["s"].texture, _op(d), false)
+
+## Een zacht kringetje licht achter wie er praat in het donker. In ringen van hele kunstpixels.
+class Kring extends Control:
+	var donker := 0.0
+	var _m := Vector2.ZERO
+	var _straal := 0.0
+	var _was: Array = []
+	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func zet(m: Vector2, straal: float, sterk := 1.0) -> void:
+		visible = donker > 0.0 and sterk > 0.0
+		modulate.a = donker * sterk
+		if _was == [m.round(), straal]: return
+		_was = [m.round(), straal]
+		_m = m
+		_straal = straal
+		queue_redraw()
+	func _draw() -> void:
+		var p := 2.0 * PixelVak.PX
+		for ring in 4:
+			var r := _straal * (1.0 - ring * 0.17)
+			for i in range(-int(r / p), int(r / p) + 1):
+				var half := roundf(sqrt(maxf(0.0, r * r - i * i * p * p)) / p) * p
+				draw_rect(Rect2((_m / p).round() * p + Vector2(-half, i * p), Vector2(2.0 * half, p)), Color(1.0, 0.89, 0.62, 0.13))
+
+## Hoe donker het nu op de plaat is zonder dat het avond is: 0 tot 1 (wereld.gd). Alleen het boek kijkt ernaar.
+static func donkerte() -> float:
+	var w: Scherm = Hoofd.nu.scherm if Hoofd.boek and Hoofd.nu != null else null
+	return w.call("aardedonker") if w != null and w.has_method("aardedonker") else 0.0
+
+## Zo groot kan een kop zijn in deze ruimte, in hele pixels van het scherm; 0 = hij past er niet.
+static func kop_pixel(ruimte: float, s: float, hoogst: float) -> float:
+	var n := floorf(minf(hoogst + 0.001, ruimte / (PratendPortret.HOOG - 8.0)) * s)
+	return n / s if n / s >= 1.0 else 0.0
 
 static var _vorig_eind := -100000
 static var _laatste: Scherm        ## het gesprek van nu; een vorig blad dat aan het eind van het beeld weggaat laat zijn stem met rust
@@ -122,6 +158,8 @@ var _stil := -1.0                  ## s tot dat ballonnetje komt; onder nul: er 
 var _kant := 0.0                   ## waar het portret dan staat (deel van de breedte): aan de andere kant dan het gat. 0 = gewoon
 var _top := INF                    ## waar het vel de vorige keer begon
 var _pixel := 2.0
+var _kring := Kring.new()
+var _op_plaat: Scherm             ## de wereld waar wie praat meedoet (het boek)
 var _letters := Vector2i.ZERO      ## in groep 5: de letters van [de kaartjes, de ballon] in dit gesprek (_pas_letters); 0 = de gewone
 var _s := 1.0
 
@@ -196,6 +234,8 @@ func _bouw() -> void:
 		_helder.visible = not _licht and not Hoofd.boek                            # er ligt geen schaduw: dan hoeft er niets bovenuit te komen (de stenen in de beek), en lopen jullie er gewoon overheen
 		_helder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if _bord != null: _alles.add_child(_bord)
+	_kring.hide()
+	_alles.add_child(_kring)
 	if _met != "": _portret(_met, _gewoon(_met))
 	for r in _regels: _portret(r["wie"], r["gevoel"])
 
@@ -391,6 +431,7 @@ func _op_maat() -> void:
 	if _kant > 0.0: _vel.custom_minimum_size.y = maxf(_vel.custom_minimum_size.y, BOVEN_VEL + SpreekBallon.hoogte("Nat.", _kolombreed()) + LeesRonde.KNOP_HOOG + 2.0 * MARGE + size.y - veilig().end.y)      # hangt de ballon los bij het gat, dan zakt het vel niet weg, en het portret blijft heel
 	if _gat != "" and (_kant > 0.0) == Hoofd.boek: _kies_kant()             # er is gedraaid
 	if _helder != null: _helder.visible = not _licht and not Hoofd.boek
+	for k: Button in [_knop, _weg]: k.focus_mode = Control.FOCUS_NONE if Hoofd.boek else Control.FOCUS_ALL      # een toets doet Verder, nooit de knop die het laatst is aangetikt
 	_pas_letters()
 	_kies_pixel()
 
@@ -409,6 +450,7 @@ func _pas_letters() -> void:
 func _kies_pixel() -> void:
 	_s = maxf(0.01, get_viewport().get_final_transform().get_scale().x)        # schermpixels per eenheid: een kunstpixel is er een heel aantal
 	var ruimte := size.y - _hoogste_ballon() - _boven()
+	if Hoofd.boek and _bord == null: ruimte = maxf(ruimte, minf(KRAP, size.y - _vel.custom_minimum_size.y - _boven()))      # komen er straks veel kaartjes, dan wordt hij dan pas kleiner (_plaats)
 	_pixel = 0.0
 	for n in range(1, 40):
 		if n / _s <= (2.7 if not ruim() and not (Hoofd.boek and _portretten.size() < 2) else 3.4) and n / _s * PratendPortret.GEZICHT <= ruimte: _pixel = n / _s
@@ -467,6 +509,13 @@ func _links() -> String:
 	for w: String in wie: if _is_maatje(w): return w
 	return wie[0] if wie[1] == _met else wie[1]
 
+## Hoe hoog het vel in deze beurt hoogstens komt. Dat wordt elk beeld gevraagd, en alle zinnen meten kost tijd: het blijft staan tot er iets verandert.
+var _plan: Array = []
+func ronde_top() -> float:
+	var nu_ := [size, _ballon.custom_minimum_size.y, _vel.custom_minimum_size.y, _letters, _regels.size()]
+	if _plan.is_empty() or _plan[0] != nu_: _plan = [nu_, size.y - _hoogste_ballon()]
+	return _plan[1]
+
 func _plaats(deel: float) -> void:
 	if _alles.size != size: _alles.size = size
 	if _alles.top_level: _alles.position.x = global_position.x      # in het boek begint dit blad pas bij de rechterbladzij
@@ -487,11 +536,22 @@ func _plaats(deel: float) -> void:
 		boven += hoog + 8.0
 	var twee := _portretten.size() > 1
 	var links := _links()
+	var basis := _pixel
+	var alleen := ""                                               # in het boek, met een ballon en veel kaartjes: alleen wie praat, kleiner
+	if Hoofd.boek and _bord == null and not _portretten.is_empty():
+		var vrij := minf(top, ronde_top()) if _in_ronde else top
+		vrij -= boven
+		if twee and vrij < KRAP:
+			alleen = _spreker if _portretten.has(_spreker) and _ballonrand.visible else vooraan if _portretten.has(vooraan) else _portretten.keys()[0]
+			twee = false
+		if vrij < KRAP: basis = minf(_pixel, kop_pixel(vrij, _s, _pixel))
+	_kring.donker = donkerte()
+	_kring.visible = false
 	for wie: String in _portretten:
 		var p: PratendPortret = _portretten[wie]
-		var maatje := wie == links
-		var px := maxf(1.0 / _s, roundf(_pixel * 0.72 * _s) / _s) if maatje or _kant > 0.0 else _pixel
-		p.visible = _pixel >= 1.0 and (deel < 1.0 or top > 0.0) and _plaat == "" and not _geen_dier()
+		var maatje := wie == links and alleen == ""
+		var px := maxf(1.0 / _s, roundf(basis * 0.72 * _s) / _s) if maatje or _kant > 0.0 else maxf(1.0 / _s, basis)
+		p.visible = basis >= 1.0 and (deel < 1.0 or top > 0.0) and _plaat == "" and not _geen_dier() and alleen in ["", wie]
 		p.maat(px)
 		var x := size.x * 0.5
 		if twee: x = size.x * 0.21 if maatje else size.x * 0.62
@@ -504,7 +564,14 @@ func _plaats(deel: float) -> void:
 		var doel := Vector2(x - PratendPortret.BREED * px * 0.5, y)
 		p.position = ((doel if deel >= 1.0 else p.position.lerp(doel, deel)) * _s).round() / _s
 		if _helder != null and not Hoofd.boek and p.visible and Rect2(doel, Vector2(PratendPortret.BREED * px, top - doel.y)).grow(-6.0 * px).intersects(_helder.vlak()): p.visible = false
-		p.modulate = p.modulate.lerp(Color.WHITE if not twee or wie == vooraan or vooraan == "" else Color(0.86, 0.83, 0.9), deel)
+		var tint := Color.WHITE if not twee or wie == vooraan or vooraan == "" else Color(0.86, 0.83, 0.9)
+		if _kring.donker > 0.0:
+			tint *= Color.WHITE.lerp(DONKERE_KOP, _kring.donker)
+			if p.visible and (not twee or wie == vooraan): _kring.zet(p.position + Vector2(PratendPortret.BREED * 0.5, 44.0) * px, 62.0 * px)
+		p.modulate = p.modulate.lerp(tint, deel)
+	if Hoofd.boek or _ballonrand.modulate != Color.WHITE:
+		_ballonrand.modulate = Color.WHITE.lerp(DONKER_PAPIER, _kring.donker)
+		if ronde != null: ronde.kaarten.modulate = _ballonrand.modulate
 	if _plaat != "":
 		_kaartje.position = Vector2((size.x - _kaartje.size.x) * 0.5, maxf(boven, top - _kaartje.size.y - 40.0)).round()
 	if _ver != "": _hang_ballon()
@@ -560,11 +627,33 @@ func _process(delta: float) -> void:
 	if _terug_s > 0.0 and Voorzeg.nu == null and not (fase == "luistert" and ronde.begon()):          # niet terwijl het kind leest
 		_terug_s -= delta
 		if _terug_s <= 0.0: _vraag_terug()
+	_doe_mee()
 	var luistert := fase == "luistert" and Oor.nu == "luistert"
 	var bij := _vooraan if _vooraan != "" else _spreker
 	for wie: String in _portretten:
 		_portretten[wie].praat = wie == _spreker and _ballon.praat()
 		_portretten[wie].luistert = luistert and wie == bij
+
+## Het boek: wie hier praat doet links op de plaat mee, met zijn mond en een praatwolkje.
+func _doe_mee() -> void:
+	var w: Scherm = Hoofd.nu.scherm if Hoofd.boek and Hoofd.nu != null and _doet_mee() else null
+	if w != null and not w.has_method("laat_spreken"): w = null
+	if _op_plaat != null and is_instance_valid(_op_plaat) and _op_plaat != w: _op_plaat.call("laat_spreken")
+	_op_plaat = w
+	if w == null: return
+	var aan := _ver == "" and _stil < 0.0 and _ballonrand.visible and _spreker != "" and (not _in_ronde or _ballon.praat())
+	w.call("laat_spreken", _spreker if aan else "", _ballon.praat(), _ballon.slaapt)
+
+## Een speelvorm in de wereld doet dat zelf (Speelvorm._laat_praten).
+func _doet_mee() -> bool: return true
+
+## Enter en spatie doen Verder, maar alleen als die knop er staat: lezen is er nooit mee over te slaan, en de knop van hiervoor krijgt ze ook niet.
+func _input(e: InputEvent) -> void:
+	if not is_toets(e) or not is_visible_in_tree(): return
+	get_viewport().set_input_as_handled()
+	if e.pressed and not e.echo and _stil < 0.0 and _knop.is_visible_in_tree() and not _knop.disabled: _op_verder()
+
+static func is_toets(e: InputEvent) -> bool: return e is InputEventKey and e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
 
 # ------------------------------------------------------------------ verloop
 
@@ -783,6 +872,7 @@ func _exit_tree() -> void:
 	if _laatste == self:                 # anders praat het volgende blad al
 		_laatste = null
 		Geluid.zwijg()
+	if _op_plaat != null and is_instance_valid(_op_plaat): _op_plaat.call("laat_spreken")
 	if not _grond.is_inside_tree(): _grond.queue_free()
 
 func terug() -> bool:

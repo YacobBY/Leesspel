@@ -132,7 +132,8 @@ func _leg_boek() -> void:
 	_zinnen.toon = _nr
 	_zinnen.size = Vector2(r.size.x - 44.0, onder - 80.0)
 	_zinnen.position = Vector2(r.position.x + 24.0, 0.0)
-	_zinnen.top = roundf(maxf(84.0, (onder - 80.0 - _zinnen.hoogte()) * 0.38))
+	_zinnen.top = roundf(maxf(84.0, (onder - 100.0 - _zinnen.hoogte()) * 0.44))
+	_verder.position.y = minf(_verder.position.y, _zinnen.top + _zinnen.hoogte() + 26.0)      # vlak onder de regels, ook als er nog een bij moet komen
 	_zinnen.visible = not af
 	_zinnen.queue_redraw()
 

@@ -114,6 +114,9 @@ func _leg_uit() -> void:
 	_knop.size = k.size
 	if toneel.klein: wereld.van_dichtbij(2.0, toneel.plaats_los()[0].x)
 
+## In het boek ligt daar de la: het maatje blijft klein in de hoek.
+func kop_vrij() -> bool: return false
+
 func bovenkant() -> float: return la.position.y if not Hoofd.boek else size.y
 
 ## Zegt iemand iets van drie regels, dan is het vel hoger dan er plaats is: de plank schuift zolang mee omhoog (en de wereld daarboven ook), zodat je blijft zien wat er ligt.

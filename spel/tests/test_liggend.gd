@@ -221,3 +221,48 @@ func test_de_nacht_ligt_op_de_plaat() -> void:
 	gelijk([_vlak(v), blad.visible], [Rect2(0, 0, 480, 640), false], "rechtop over alles")
 	v.free()
 	ruim_op()
+
+## Wat zich niet zelf opnieuw legt komt na het draaien opnieuw, met dezelfde gegevens, hoe vaak het toestel ook draait. Wie op het eerste blad wacht krijgt antwoord.
+func test_een_paar_keer_draaien_bij_het_kiezen_van_een_dier() -> void:
+	var h := await hoofd(Vector2i(480, 640))
+	var b := h.leg_op("kiesdier", {"spelers": Aflevering.laad("aflevering1").gegevens["spelers"]})
+	var kreeg := []
+	b.klaar.connect(func(u: Dictionary) -> void: kreeg.append(u))
+	for m: Vector2i in [Vector2i(852, 640), Vector2i(480, 640), Vector2i(852, 640)]:
+		await draai(m)
+		h.call("_na_draaien")
+		await beelden(3)
+		for d: String in ["hond", "poes", "konijn", "vos"]: waar(h.blad().find_child("dier_" + d, true, false) != null, "%s staat er op %s" % [d, m])
+		h.call("_na_draaien")
+	gelijk(h.get("_boven").get_child_count(), 2, "er blijft er maar een onder liggen, en bij dezelfde maat komt er geen nieuw")
+	h.blad().klaar.emit({"speler": "vos"})
+	await beelden(3)
+	gelijk([kreeg, h.blad()], [[{"speler": "vos"}], null], "het antwoord komt aan, en alles is weg")
+	ruim_op()
+
+## Een laptop: Escape sluit het blad dat open ligt, en doet zonder blad niets.
+func test_escape_sluit_een_blad() -> void:
+	var h := await hoofd(Vector2i(852, 640))
+	await h.ga("wereld", {"plek": "haven"})
+	h.leg_op("kaart", {})
+	await beelden(3)
+	var e := InputEventKey.new()
+	e.keycode = KEY_ESCAPE
+	e.pressed = true
+	h.call("_unhandled_key_input", e)
+	await beelden(3)
+	gelijk([h.blad(), h.naam], [null, "wereld"], "de kaart is dicht")
+	h.call("_unhandled_key_input", e)
+	await beelden(3)
+	gelijk(h.naam, "wereld", "zonder blad blijft het kind waar het is")
+	ruim_op()
+
+## Ook op de smalste tablet zie je aan elke kant een randje kaft, en begint de plaat op een hele pixel van het canvas (2,25 of 1,5 per eenheid).
+func test_er_is_altijd_kaft_te_zien() -> void:
+	for q: Array in [[Vector2i(852, 640), 2.25], [Vector2i(920, 640), 2.25], [Vector2i(948, 640), 2.25], [Vector2i(1024, 640), 2.25], [Vector2i(1280, 720), 1.5], [Vector2i(1368, 720), 1.5]]:
+		var h := await hoofd(q[0])
+		var x := Hoofd.links.position.x
+		waar(x >= 8.0 and q[0].x - Hoofd.rechts.end.x >= 8.0, "%s: kaft links %s en rechts %s" % [q[0], x, q[0].x - Hoofd.rechts.end.x])
+		gelijk(fmod(x * q[1], 1.0), 0.0, "%s: de plaat begint op %s" % [q[0], x])
+		waar(Hoofd.rechts.size.x >= 352.0 and Hoofd.rechts.size.x <= 456.0, "%s: de bladzij is %s breed" % [q[0], Hoofd.rechts.size.x])
+		ruim_op()

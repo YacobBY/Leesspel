@@ -252,7 +252,7 @@ func test_liggend() -> void:
 			if not is_instance_valid(b) or h.blad() != b: return true
 			op_zijn_bladzij(h, _links(), wat)
 			waar(absf(b.lucht.diep - b.lucht.heel) < 0.1, "%s: het duin blijft onderaan" % wat)
-			if b.ballon.visible: waar(Hoofd.rechts.encloses(b.ballon.get_global_rect()) and b.ballon.links, wat + ": de wens staat rechts en wijst naar Soes")
+			if b.ballon.visible: waar(Hoofd.rechts.encloses(b.ballon.get_global_rect()) and (b.ballon.links if b.strook.koppen.midden("dommel") < 0.0 else b.ballon.boven and not b.ballon.links), wat + ": de wens staat rechts, en wijst naar de kop van Soes, of naar de plaat")
 			if b.vlak.visible: waar(Hoofd.rechts.encloses(b.vlak.get_global_rect()) and minf(b.vlak.size.x, b.vlak.size.y) >= 300.0, "%s: het tekenvlak ligt rechts: %s" % [wat, b.vlak.get_global_rect()])
 			return false, 1)
 		gelijk(uit.size() and uit[0]["uit"] == "goed", true, wat)

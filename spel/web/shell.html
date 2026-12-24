@@ -144,7 +144,7 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 //  - Liggend (een tablet op zijn kant, een laptop): een opengeslagen boek over het hele venster, 640 of 720 eenheden hoog; zie leesSchil.boek en hoofd.gd.
 //  - Bijna vierkant: een staande kolom van 360 x 780 eenheden; is het venster laag, dan liever 360 x 640 en grotere letters.
 //  - Het canvas is `keer` x 270 kunstpixels breed, en ook een kunstpixel van een knop (4/3 eenheid) is een heel aantal: elke pixel is even groot.
-//  - Hoogstens 3 pixels per css-pixel en 3,6 miljoen in totaal. ?scherp=2 is minder werk voor het toestel.
+//  - Hoogstens 3 pixels per css-pixel en 3,6 miljoen in totaal (een heel breed boek: 3,9). ?scherp=2 is minder werk voor het toestel.
 //  - Een liggende telefoon: de kaart "Draai je telefoon"; het spel houdt zijn maat.
 (function () {
   var c = document.getElementById('canvas'), wortel = document.documentElement;
@@ -155,12 +155,14 @@ document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   leesSchil.boek = function (w, h) {
     var r = Math.min(w / h, 1.9), grof = h * Math.min(grens, window.devicePixelRatio || 1) <= 1100 || r < 1.32;
     if (r < 1.25) return null;
-    var hoog = grof ? 720 : 640, per = grof ? 1.5 : 2.25, breed = Math.floor(hoog * r / 4) * 4, bladen = hoog * 0.75 + Math.min(breed - hoog * 0.75, 456);
-    return { breed: breed, hoog: hoog, pb: breed * per, ph: hoog * per, b: h * breed / hoog, plaat: h * 0.75, eenheden: hoog * 0.75, bladen: h * bladen / hoog };
+    var hoog = grof ? 720 : 640, per = grof ? 1.5 : 2.25, breed = Math.floor(hoog * r / 4) * 4, over = breed - hoog * 0.75, rb = Math.max(Math.min(352, over), Math.min(456, over - 16));
+    if (rb > 352) rb -= (over - rb) % 8;                    // hoofd.gd, _leg_boek
+    var bladen = hoog * 0.75 + rb;
+    return { rb: rb, breed: breed, hoog: hoog, pb: breed * per, ph: hoog * per, b: h * breed / hoog, plaat: h * 0.75, eenheden: hoog * 0.75, bladen: h * bladen / hoog };
   };
   // De tafel, de kaft en de twee bladzijden, precies zoals spel/ui/boek.gd ze straks tekent (overdag, in de zomer). Geeft hoe ver de linkerbladzij van de rand ligt, in css-pixels.
   leesSchil.tekenBoek = function (k) {
-    var P = 4 / 3, plaat = k.eenheden, rb = Math.min(k.breed - plaat, 456), x0 = Math.round((k.breed - plaat - rb) / 2), rx = x0 + plaat, eind = rx + rb, H = k.hoog, s = k.pb / k.breed, vel = document.getElementById('boekvel');
+    var P = 4 / 3, plaat = k.eenheden, rb = k.rb, x0 = Math.round((k.breed - plaat - rb) / 2), rx = x0 + plaat, eind = rx + rb, H = k.hoog, s = k.pb / k.breed, vel = document.getElementById('boekvel');
     if (!vel || vel.dataset.maat === k.pb + 'x' + k.ph) return x0 * k.b / k.breed;
     vel.dataset.maat = k.pb + 'x' + k.ph; vel.width = k.pb; vel.height = k.ph;
     var g = vel.getContext('2d'), i, x, y, n, op = function (v) { return Math.round(v / P) * P; };

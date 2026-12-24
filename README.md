@@ -511,18 +511,21 @@ houten tafel.
   liggend anders is geldt alleen als het boek open ligt, en de foto's van voor en na
   de verbouwing zijn punt voor punt vergeleken.
 - **Draaien mag altijd**, midden in een zin of een spelletje. Er gaat niets verloren.
-- **Een muis kan alles wat een vinger kan.**
+- **Een muis kan alles wat een vinger kan.** Op een laptop zijn Enter en spatie de knop
+  Verder (voorlezen sla je er niet mee over), en sluit Escape een blad.
+- **Wie praat zie je twee keer:** groot op de bladzij, en links op de plaat, met een
+  hupje en een wolkje. Is het in de plaat avond, nacht of donker, dan is de bladzij dat ook.
 - Een liggende telefoon is te laag voor een boek en vraagt om hem te draaien. Een
   scherm dat bijna vierkant is houdt de staande kolom.
 
 | scherm | plaat | bladzij | tafel aan elke kant |
 |---|---|---|---|
-| iPad, 1024 x 768 | 480 x 640 | 372 | 0 |
-| iPad Air, 1180 x 820 | 480 x 640 | 440 | 0 |
+| iPad, 1024 x 768 | 480 x 640 | 356 | 8 |
+| iPad Air, 1180 x 820 | 480 x 640 | 424 | 8 |
 | Android-tablet, 1280 x 800 | 480 x 640 | 456 | 44 |
-| Chromebook of laptop, 1366 x 768 | 540 x 720 | 456 | 142 |
+| Chromebook of laptop, 1366 x 768 | 540 x 720 | 452 | 144 |
 
-De maten zijn eenheden van het spel: op een telefoon is het scherm er 360 breed.
+Aan elke kant is dus altijd minstens een randje kaft te zien. De maten zijn eenheden van het spel: op een telefoon is het scherm er 360 breed.
 
 ## Visuele richtingen (2026-12-20): gekozen is 5, pastel pixels
 

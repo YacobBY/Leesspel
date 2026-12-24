@@ -398,13 +398,26 @@ func _op_draaien() -> void:
 	_kader.clip_contents = Hoofd.boek
 	_leg()
 
+## In de tunnel zonder licht is de plaat bijna zwart, ook al is het dag. Zo donker is dan ook de bladzij; de letters zijn er nog 4,9 keer zo donker als het papier.
+const AARDEDONKER := [Color(0.745, 0.73, 0.86), Color(0.31, 0.29, 0.43)]
+const DIEP := {"hol": 0.5, "zolder": 0.4}      ## en hier is de avond zo donker als elders de nacht
+const SCHEMER: Array[String] = ["kristalgang", "koepel"]      ## en hier schemert het altijd: er is geen aparte avondplaat
+var _aarde := 0.0
+func _aarde_doel() -> float:
+	var d := ding("donker")
+	if not d.is_empty() and not d.get("weg", false) and (d["s"] as Sprite2D).visible and not str(d.get("naam", "donker#0")) in ["", "leeg", "donker#0"]: return 1.0
+	return DIEP.get(plek.get("id", ""), 0.0) if avond and gloed <= 0.0 else 0.0
+## 0 = gewoon, 1 = je ziet geen poot voor ogen. Voor wie er op de bladzij praat (Gesprek.donkerte).
+func aardedonker() -> float: return _aarde
+
 ## Hoe licht het boek om de plaat heen is (Boek): mee avond en nacht, donkerder in een groot moment, en warm als de zon opkomt.
 func boeklicht() -> Array:
-	var uit: Array = Boek.DAG
+	var uit: Array = Boek.DAG if not plek.get("id", "") in SCHEMER else Boek.AVOND
 	if avond:
-		uit = Boek.NACHT if donkerte() == "nacht" else Boek.AVOND
+		uit = Boek.NACHT if donkerte() == "nacht" or DIEP.has(plek["id"]) else Boek.AVOND
 		var op := maxf(gloed * 0.8, _rolt if _rol != null else 0.0)
 		uit = [uit[0].lerp(Color.WHITE, op), uit[1].lerp(Color.WHITE, op)]
+	if _aarde_doel() >= 1.0: uit = AARDEDONKER
 	if _bios.x > 0.0: uit = [uit[0].lerp(Boek.GROOT[0], _bios.x) if uit[0].r > Boek.GROOT[0].r else uit[0], uit[1].lerp(Boek.GROOT[1], _bios.x) if uit[1].r > Boek.GROOT[1].r else uit[1]]
 	return uit
 
@@ -430,10 +443,21 @@ func _leg() -> void:
 			_over.add_child(t)
 			_schuif[k] = t
 		var h: TextureRect = _schuif[k]
-		h.size = h.texture.get_size() * _f
+		h.size = h.texture.get_size() * _f * (2.0 if Hoofd.boek else 1.0)
 		h.position = Vector2(_raam.position.x, 0.0) + Vector2(5.0 * _f if k == "links" else _raam.size.x - h.size.x - 5.0 * _f, minf(HOOG * _f, _vrij_tot) * 0.40)
+		if Hoofd.boek: h.position.y = _haak_y(h)
 	_zet_camera()
 	Sterrenbeeld.schuif(self)
+
+## In het boek zijn de haakjes zo groot als de gele pijlen, en liggen ze er niet overheen: dan schuift het naar beneden of naar boven.
+func _haak_y(h: Control) -> float:
+	for q: float in [0.40, 0.55, 0.27, 0.70, 0.14]:
+		var y := HOOG * _f * q
+		var vlak := Rect2(0.0, y / _f, 1.0, h.size.y / _f).grow(16.0)
+		var vrij_ := true
+		for p: Node2D in _pijlen.values(): if p.get_meta("px").y > vlak.position.y and p.get_meta("px").y < vlak.end.y: vrij_ = false
+		if vrij_: return y
+	return HOOG * _f * 0.40
 
 func _zicht() -> float:
 	return _raam.size.x / _f
@@ -822,6 +846,8 @@ func _process(delta: float) -> void:
 		_fond.queue_redraw()
 		if _bios.x == 0.0: _lijst.color = Stijl.RAND
 	_zet_wolkjes()
+	_aarde = _aarde_doel() if Hoofd.rust or _tijd < 100.0 else move_toward(_aarde, _aarde_doel(), delta * 1.5)
+	_leg_spreekwolk()
 	for id: String in _dingen:
 		var d: Dictionary = _dingen[id]
 		if not d["bezig"] and d["lus"].size() > 1: _beeld_nu(d)
@@ -2429,6 +2455,52 @@ func _zet_wolkjes() -> void:
 		var w: Variant = n.get("_wolk")
 		if w != null and is_instance_valid(w): (w as Node2D).visible = not stil
 	if _praatwolk != null and is_instance_valid(_praatwolk): _praatwolk.visible = not stil
+	if Hoofd.boek or _schuif_weg:                       # ook de haakjes om te schuiven
+		_schuif_weg = _ligt_ernaast()
+		for h: Control in _schuif.values(): h.modulate.a = float(not _schuif_weg)
+
+var _schuif_weg := false
+## Het boek: op de andere bladzij is deze figuur aan het woord (gesprek, speelvorm). Hier beweegt hij dan zijn mond, maakt een hupje als hij begint, en heeft hij een
+## praatwolkje. Zonder figuur is er niemand. `n`: wie het hier is, als de speelvorm dat weet; die beweegt dan zelf zijn mond.
+var _aan_woord := ""
+var _spreekt: Node2D
+var _spreekwolk: Sprite2D
+func laat_spreken(figuur := "", praat := false, slaapt := false, n: Node2D = null) -> void:
+	var zelf := n == null
+	if zelf and figuur != "": n = wie(figuur)
+	if n != null and (not n.is_visible_in_tree() or not n.has_method("vlak")): n = null
+	if is_instance_valid(_spreekt) and (n != _spreekt or not praat) and _spreekt.get("houding") == "praat" and (zelf or n != _spreekt): _spreekt.set("houding", "")
+	var nieuw := figuur != _aan_woord or n != _spreekt
+	_aan_woord = figuur
+	_spreekt = n
+	if figuur == "" or slaapt or n == null and not _spreekding().has_area():
+		if _spreekwolk != null: _spreekwolk.hide()
+		return
+	if n is Dier and zelf:
+		if nieuw and not n.slaapt(): n.doe("hup", 260)
+		if praat and n.houding == "" and n.heeft("praatA") and not n.slaapt(): n.houding = "praat"
+	if _spreekwolk == null:
+		_spreekwolk = Sprite2D.new()
+		_spreekwolk.texture = Dier._maak_wolk()
+		_spreekwolk.z_index = VOOR + 5
+		_toneel.add_child(_spreekwolk)
+	_spreekwolk.show()
+	_leg_spreekwolk()
+
+## Praat er iemand vanuit een ding (de laars), dan is dat het.
+func _spreekding() -> Rect2:
+	var p := str(PratendPortret.figuren.get(_aan_woord, {}).get("portret", ""))
+	return _vlak_ding(p.get_slice("/", 1), false) if p.contains("/") and _dingen.has(p.get_slice("/", 1)) else Rect2()
+
+func _leg_spreekwolk() -> void:
+	if _spreekwolk == null or not _spreekwolk.visible: return
+	if not Hoofd.boek or _spreekt != null and not is_instance_valid(_spreekt):
+		_spreekwolk.hide()
+		return
+	var r: Rect2 = _spreekt.vlak() if _spreekt != null else _spreekding()
+	var x: float = _spreekt.position.x if _spreekt != null else r.get_center().x
+	var y := r.position.y - 7.0 + (1.0 if fmod(_tijd, 900.0) < 450.0 and not Hoofd.rust else 0.0)
+	_spreekwolk.position = Vector2(clampf(x, _cam + 12.0, _cam + _zicht() - 12.0), maxf(y, 12.0)).round()
 
 ## Ligt er in het boek een blad op de andere bladzij, dan is een tik op de plaat "verder" of "dicht": er staan dan geen pijlen en wolkjes die iets anders beloven.
 func _ligt_ernaast() -> bool: return Hoofd.boek and Hoofd.nu != null and Hoofd.nu.blad() != null

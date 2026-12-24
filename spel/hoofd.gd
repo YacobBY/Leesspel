@@ -31,6 +31,7 @@ static var links := Rect2()
 static var rechts := Rect2()
 const LIGT := 1.25              ## zoveel breder dan hoog: dan ligt het (web/shell.html rekent met hetzelfde getal)
 const SMALST := 352.0           ## en smaller ook niet: dan passen de zinnen er niet op
+const KIER := 8.0               ## zoveel is er aan elke kant minstens van de kaft te zien, als het kan: anders is het geen boek maar een scherm in tweeen
 const BLADZIJ := 456.0          ## breder wordt de rechterbladzij niet; dat blijft onder Scherm.TABLET, dus een blad legt zich daar als op een telefoon
 ## Zoveel eenheden is een css-pixel van de pagina (haar knop "volledig scherm" is in css-pixels).
 static var css := 1.0
@@ -57,6 +58,7 @@ var _beelden: Array[float] = []
 var _tafel := Boek.new()        ## het boek zelf, onder het scherm; staat het toestel rechtop, dan is het er niet
 var _papier := Boek.new()       ## de bladzijde onder een blad: wat eronder ligt (de tas) schijnt er niet doorheen
 var _naast := Control.new()     ## vangt een tik naast het blad
+var _vouw := Boek.Vouw.new()    ## de schaduw van de vouw, over de plaat heen
 var _ruw: Array[float] = [0.0, 0.0, 0.0, 0.0]      ## de randen zoals de pagina ze meldt
 
 func _init() -> void:
@@ -81,6 +83,7 @@ func _ready() -> void:
 			add_child(l)
 			if c == _boven: for b: Control in [_naast, _papier]: l.add_child(b)
 			l.add_child(c)
+			if c == _boven: l.add_child(_vouw)
 		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_naast.gui_input.connect(func(e: InputEvent) -> void: if blad() != null: blad().naast(e))
 	_leg_boek()
@@ -214,6 +217,7 @@ func _hang(onder: Control, s: Scherm) -> void:
 	s.mouse_filter = Control.MOUSE_FILTER_STOP
 	onder.add_child(s)
 	_leg(s)
+	s.set_meta("maat", s.size)
 	_leg_papier()
 
 # ------------------------------------------------------------------ het opengeslagen boek
@@ -223,13 +227,15 @@ func _leg_boek() -> void:
 	boek = m.x >= m.y * LIGT - 4.0 and m.y > 0.0 and m.x - roundf(m.y * 0.75) >= SMALST
 	links = Rect2()
 	rechts = Rect2()
-	if boek:
+	if boek:                                                    # web/shell.html (leesSchil.boek) rekent net zo
 		var plaat := roundf(m.y * 0.75)
-		var breed := minf(m.x - plaat, BLADZIJ)
-		links = Rect2(roundf((m.x - plaat - breed) * 0.5), 0.0, plaat, m.y)
+		var over := m.x - plaat
+		var breed := maxf(minf(SMALST, over), minf(BLADZIJ, over - 2.0 * KIER))
+		if breed > SMALST: breed -= fposmod(over - breed, 8.0)      # zo begint de plaat op een hele pixel van het canvas
+		links = Rect2(roundf((over - breed) * 0.5), 0.0, plaat, m.y)
 		rechts = Rect2(links.end.x, 0.0, breed, m.y)
 	_zet_randen()
-	for b: Control in [_tafel, _papier, _naast]:
+	for b: Control in [_tafel, _papier, _naast, _vouw]:
 		b.position = Vector2.ZERO
 		b.size = m
 	var open := links.merge(rechts) if boek else Rect2(Vector2.ZERO, m)      # bij een ander scherm worden de bladzijden wit, en de tafel blijft liggen
@@ -276,10 +282,12 @@ static func vlak_van(waar_: String) -> Rect2:
 func _leg_papier() -> void:
 	var b := blad()
 	var onder_ := waar(scherm) if scherm != null and boek else ""
+	_tafel.vol = onder_ == "links"
 	_tafel.zet(onder_ != "midden", onder_ != "midden")
 	var hier := waar(b) if b != null and boek else ""
 	_papier.zet(hier == "links" and bool(b.get("dekt")), hier in ["links", "rechts"], false)
 	_naast.visible = hier in ["links", "rechts", "midden"]
+	_vouw.zet(boek and onder_ != "midden")
 
 func _weg(s: Node) -> void:
 	s.process_mode = Node.PROCESS_MODE_DISABLED
@@ -447,14 +455,18 @@ func _zet_breed(b: int) -> void:
 const LIGT_VAST: Array[String] = ["kiesdier", "ouder", "bestand"]
 func _na_draaien() -> void:
 	var oud := blad()
-	if oud == null or not oud.get_meta("naam") in LIGT_VAST: return
+	if oud == null or not oud.get_meta("naam") in LIGT_VAST or oud.get_meta("maat", Vector2.ZERO) == oud.size: return
+	var eerst: Scherm = oud.get_meta("voor", oud)               # het blad waar iemand op wacht; dat blijft verborgen liggen
 	var b := _maak(oud.get_meta("naam"))
+	b.set_meta("gegevens", oud.get_meta("gegevens", {}))
+	b.set_meta("voor", eerst)
 	oud.hide()
+	if oud != eerst: _weg(oud)
 	_hang(_boven, b)
 	b.klaar.connect(func(u: Dictionary) -> void:                 # wie op het oude blad wacht krijgt het antwoord van het nieuwe
 		_weg(b)
-		oud.klaar.emit(u), CONNECT_ONE_SHOT)
-	b.begin(oud.get_meta("gegevens", {}))
+		eerst.klaar.emit(u), CONNECT_ONE_SHOT)
+	b.begin(b.get_meta("gegevens"))
 
 ## De terugknop: eerst het blad, dan het scherm, en anders naar de titel. Het spel sluit nooit.
 func terug() -> void:
@@ -466,6 +478,12 @@ func terug() -> void:
 		var hier := {"gekozen": scherm.van_wie()} if naam == "vorige" and verhaal == null else {}      # nog niet begonnen: dan staat het op de titel weer klaar
 		stop_verhaal()
 		ga("titel", hier)
+
+## Escape op een laptop: het blad dat open ligt gaat dicht. Zonder blad gebeurt er niets, anders is het kind zijn plek kwijt.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if not (e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE) or blad() == null: return
+	get_viewport().set_input_as_handled()
+	terug()
 
 func _process(delta: float) -> void:
 	_beelden.append(delta * 1000.0)

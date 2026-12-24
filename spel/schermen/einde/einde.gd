@@ -301,6 +301,8 @@ func _leg() -> void:
 	_f = size.x / BREED
 	_kader.clip_contents = Hoofd.boek
 	_ruimte.visible = Hoofd.boek
+	_ruimte.size_flags_vertical = Control.SIZE_FILL
+	_ruimte.custom_minimum_size.y = 34.0
 	for q: Control in [_vel, _streep]: q.visible = not Hoofd.boek
 	if Hoofd.boek:
 		_leg_boek()
@@ -333,8 +335,9 @@ func _leg_boek() -> void:
 	_f = l.size.x / BREED
 	_toneel.scale = Vector2.ONE * _f
 	_toneel.position = Vector2(-LINKS * _f, 0.0)
-	_paneel.position = r.position + Vector2(18.0, 26.0)
-	_paneel.size = Vector2(r.size.x - 34.0, r.size.y - 40.0)
+	var hoog := _paneel.get_combined_minimum_size().y              # de regels en de knoppen horen bij elkaar, net boven het midden van de bladzij
+	_paneel.size = Vector2(r.size.x - 34.0, hoog)
+	_paneel.position = r.position + Vector2(18.0, roundf(maxf(26.0, (r.size.y - hoog) * 0.44)))
 	if _vlieger.is_inside_tree() and not _stuurt: _vlieger.doel = _thuis()
 	if _mag_plak: _plak_in.call_deferred(false)
 

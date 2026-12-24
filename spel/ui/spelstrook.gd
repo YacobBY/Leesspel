@@ -10,6 +10,8 @@ extends Control
 ##   strook.woord.connect(func(zin, nr, gehoord): ...)      elk woord een keer, met de stem en met tikken
 ## Praat er niemand, dan is het vel weg en is die ruimte van de vorm; `vel = true` laat een leeg vel liggen. Heeft de vorm de sprekers zelf in beeld, zet dan
 ## `wijs` (wie -> x): dan komt er geen portret, en wijst de punt van de ballon daarheen.
+## Ligt het spel als een boek open, dan staat wie er praat altijd groot boven het vel, net als in een gewoon gesprek (`koppen`), met het maatje ernaast. Hij is dan ook de knop
+## `hint`. Heeft een vorm daar zelf iets liggen, dan zegt Speelvorm.kop_vrij() nee, en staat het maatje klein in de hoek, zoals rechtop.
 ## Gaat het kind weg (knop `weg`, terugknop), dan komt een `await` hierop niet meer terug: het blad is dan weg.
 ## `hard` is alleen voor de kleur van een grap: nooit voor goed of mis.
 
@@ -41,6 +43,7 @@ var _weg := Button.new()
 var _hint := Paneel.Kop.new()
 var _hintvak := Panel.new()
 var _blad: Blad
+var koppen := Koppen.new()
 var _wip := false
 var _tijd := 0.0
 var _knik := 0.0
@@ -59,13 +62,20 @@ func _ready() -> void:
 	_weg.pressed.connect(func() -> void:
 		Geluid.speel("terug")
 		weg.emit())
+	_weg.focus_mode = Control.FOCUS_NONE if Hoofd.boek else Control.FOCUS_ALL
 	_hint.name = "hint"
 	_hint.pressed.connect(func() -> void:
+		if koppen.staan and zegt():                          # wie op de grote kop van het maatje tikt terwijl er iemand praat, tikt op de bladzij: verder
+			koppen.hop()
+			tik()
+			return
 		wip(false)
+		koppen.hop()
 		_knik = 0.5
 		hint.emit())
 	_grond.visible = vel
-	for c: Control in [_grond, _hintvak, _weg, _hint]: add_child(c)
+	koppen.strook = self
+	for c: Control in [_grond, koppen, _hintvak, _weg, _hint]: add_child(c)
 	resized.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	Hoofd.nu.gedraaid.connect(leg_neer)
@@ -94,6 +104,19 @@ func _leg() -> void:
 	_hint.position = Vector2(r[0] + 6.0, r[1] + 4.0)
 	_hintvak.position = _hint.position + Vector2(0, 14)
 	_hintvak.size = Vector2(72, 54)
+	_leg_hint()
+
+## Staat het maatje groot op de bladzij, dan is hij zelf de knop.
+func _leg_hint() -> void:
+	var k := koppen.maatje_vlak()
+	_hint.modulate.a = 0.0 if k.has_area() else 1.0
+	_hintvak.visible = _hint.visible and not k.has_area()
+	if k.has_area():
+		_hint.position = k.position
+		_hint.size = k.size
+	elif _hint.size != Vector2(72, 64):
+		_hint.size = Vector2(72, 64)
+		_hint.position = _hintvak.position - Vector2(0, 14)
 
 ## De bovenrand van het vel als er niemand praat: de knoppen van een vorm mogen daaronder staan zolang bezig() niet waar is.
 func top() -> float:
@@ -107,7 +130,7 @@ func ruimte() -> Rect2:
 
 func zet_hint(ja: bool) -> void:
 	_hint.visible = ja
-	_hintvak.visible = ja
+	_hintvak.visible = ja and not koppen.maatje_vlak().has_area()
 
 func wip(aan: bool) -> void:
 	_wip = aan
@@ -188,6 +211,7 @@ func _open(g: Dictionary) -> Dictionary:
 	for k: Control in [_hintvak, _weg, _hint]: move_child(k, -1)
 	var b := _blad
 	b.begin(g)
+	koppen.nieuw_blad(b)
 	var eerste := [0]                                       # toen het eerste woord klonk: nadenken telt niet mee als lezen
 	if b.ronde != null:
 		b.ronde.woord.connect(func(z: int, n: int, ja: bool) -> void:
@@ -213,6 +237,8 @@ func _process(delta: float) -> void:
 	_tijd += delta
 	_knik = maxf(0.0, _knik - delta)
 	_hint.zet_stand(_tijd, _wip, _knik)
+	koppen.leg(delta)
+	_leg_hint()
 
 func stand() -> Dictionary:
 	return _blad.stand() if _blad != null else {}
@@ -231,6 +257,8 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 
 	func is_beurt() -> bool:
 		return _in_ronde
+
+	func _doet_mee() -> bool: return false
 
 	func _lees_in(g: Dictionary) -> void:
 		_samen = bool(g.get("samen", false))
@@ -264,7 +292,14 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 		if strook.wijs.is_valid() and _spreker != "":
 			_ballon.punt = clampf((float(strook.wijs.call(_spreker)) - strook.position.x - _zij()) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
 		super(deel_)
-		if _spreker == "" or _ver != "" or not _portretten.is_empty(): return
+		if Hoofd.boek: for wie: String in _portretten: _portretten[wie].visible = false      # daar staan de koppen van de strook, ook tussen twee ballonnen door
+		var kop := strook.koppen.midden(_spreker)
+		if kop >= 0.0 and _ver == "":
+			_ballon.links = false
+			_ballon.punt = clampf((kop - _zij()) / maxf(1.0, _ballon.size.x), 0.08, 0.92)
+			_naam.position.x = minf(_zij() + _ballon.punt * _ballon.size.x + 16.0, size.x - _zij() - 6.0 - _naam.size.x)
+			return
+		if _spreker == "" or _ver != "" or not _portretten.is_empty() and not Hoofd.boek: return
 		_ballon.links = Hoofd.boek and strook.wijs.is_valid() and float(strook.wijs.call(_spreker)) <= strook.position.x      # het toneel ligt links: daar wijst hij heen (en naar wie op de rechterbladzij zit gewoon omhoog)
 		if not _ballon.links: return
 		_ballon.punt = 0.5
@@ -274,6 +309,14 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 		super()
 		_vel.custom_minimum_size.y = size.y - strook.top()
 		_kies_pixel()
+
+	func _spreek(wie: String, gevoel: String, tekst: String, stem: String, daarna: Callable, met_geluid := true) -> void:
+		strook.koppen.zegt(wie, gevoel)
+		super(wie, gevoel, tekst, stem, daarna, met_geluid)
+
+	func _op_gebeurt(wat: String) -> void:
+		super(wat)
+		strook.koppen.gebeurt(wat)
 
 	## Vanaf het wachtblad: uit het hele spelletje, net als met het kruisje.
 	func _loop_weg() -> void: strook.weg.emit()
@@ -288,3 +331,153 @@ class Blad extends "res://schermen/gesprek/gesprek.gd":
 	func _sluit(uitkomst: Dictionary) -> void:
 		super(uitkomst)
 		_vorig_eind = -100000
+
+## De koppen boven het vel, alleen in het boek: het maatje, en links van hem wie er iets zegt als dat een ander is. Ze horen bij de strook en niet bij een ballon: tussen twee
+## ballonnen, en als het kind aan de beurt is, blijven ze staan. Is er weinig plaats, dan staat alleen wie praat er, kleiner.
+class Koppen extends Control:
+	const GROOTST := 2.9                  ## eenheden per kunstpixel
+	var strook: SpelStrook
+	var vrij := true                      ## de vorm heeft hier zelf niets liggen
+	var onder := 0.0                      ## hier begint iets van de vorm zelf dat hoger is dan het vel; 0 = nee
+	var boven := 0.0                      ## tot hier hangt er een losse ballon
+	var los := false                      ## die ballon klinkt nu
+	var staan := false                    ## ze staan er
+	var _maatje: PratendPortret
+	var _ander: PratendPortret            ## of null
+	var _ander_weg := false
+	var _nu := ""                         ## wie er het laatst iets zei; "" = iemand zonder kop: hij staat op de plaat
+	var _hoog := {}                       ## portret -> 0 (achter het vel) tot 1
+	var _kring := SpelStrook.Gesprek.Kring.new()
+
+	func _init() -> void:
+		clip_contents = true
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_kring)
+
+	static func maatje() -> String:
+		for f: String in PratendPortret.figuren: if PratendPortret.figuren[f].get("volgt", false): return f
+		return "komma"
+
+	func _maak(wie: String, gevoel: String) -> PratendPortret:
+		var p := PratendPortret.new()
+		p.zet(wie, gevoel)
+		if not p.heeft():
+			p.free()
+			return null
+		add_child(p)
+		p.hide()
+		_hoog[p] = 0.0
+		return p
+
+	func _haal_weg(p: PratendPortret) -> void:
+		_hoog.erase(p)
+		p.queue_free()
+
+	func zegt(wie: String, gevoel: String) -> void:
+		_nu = ""
+		if wie == maatje():
+			_nu = wie
+			if _maatje != null: _maatje.zet(wie, gevoel)
+		elif PratendPortret.ver(wie) == "" and PratendPortret.plaat_van(wie) != "":
+			_nu = wie
+			if _ander != null and _ander.wie != wie:
+				_haal_weg(_ander)
+				_ander = null
+			if _ander == null: _ander = _maak(wie, gevoel)
+			else: _ander.zet(wie, gevoel)
+			_ander_weg = false
+		else:
+			_ander_weg = true
+			if _maatje != null: _maatje.zet(_maatje.wie, "neutraal")      # hij luistert
+		hop(4.0)
+
+	## Iets nieuws met een ander dier: wie er stond gaat weg.
+	func ruim_op() -> void:
+		_ander_weg = true
+		_nu = maatje()
+
+	## Een nieuw blad: zegt de ander daar niets, dan gaat hij weg. Zegt er niemand iets, dan is het kind aan de beurt en blijft wie luistert.
+	func nieuw_blad(b: Blad) -> void:
+		if _ander == null or b._regels.is_empty(): return
+		if not b._regels.any(func(r: Dictionary) -> bool: return r["wie"] == _ander.wie): _ander_weg = true
+
+	func gebeurt(wat: String) -> void:
+		var p := _voor()
+		if p == null: return
+		match wat:
+			"woord", "meegelezen": p.hop(2.0)
+			"begint": p.hop(4.0)
+			"luistert": if p.gevoel in ["denkt", "sip", "schrik"]: p.zet(p.wie, "neutraal")
+			"goed":
+				if p.gevoel != "slaap": p.zet(p.wie, "lacht")
+				p.hop(8.0)
+
+	## Zei iemand anders dan het maatje er het laatst iets, en heeft hij een kop?
+	func van_ander() -> bool: return _ander != null and _ander.wie == _nu
+
+	func hop(hoog := 4.0) -> void: if _voor() != null: _voor().hop(hoog)
+
+	## Tegen wie het kind praat: wie er het laatst iets zei.
+	func _voor() -> PratendPortret: return _ander if _ander != null and _ander.wie == _nu else _maatje
+
+	func _staat(p: PratendPortret) -> bool: return p != null and staan and not p.is_queued_for_deletion() and p.visible and not (p == _ander and _ander_weg)
+
+	## Het midden van zijn kop, op de bladzij; -1 = hij staat er niet.
+	func midden(wie: String) -> float:
+		for p: PratendPortret in [_maatje, _ander]: if _staat(p) and p.wie == wie: return p.get_meta("x")
+		return -1.0
+
+	func maatje_vlak() -> Rect2:
+		if not _staat(_maatje): return Rect2()
+		var px := _maatje.size.x / PratendPortret.BREED
+		return Rect2(_maatje.position + Vector2(6, 8) * px, Vector2(76, 80) * px).intersection(Rect2(Vector2.ZERO, size))
+
+	func leg(delta: float) -> void:
+		visible = Hoofd.boek
+		if not Hoofd.boek or not strook.is_inside_tree():
+			staan = false
+			return
+		var b := strook._blad
+		var top := strook.top()
+		if b != null and is_instance_valid(b) and b.is_inside_tree(): top = minf(top, b._vel.global_position.y - strook.global_position.y)
+		if onder > 0.0: top = minf(top, onder)
+		size = Vector2(strook.size.x, top + 1.0)
+		var plan := top
+		if b != null and b._in_ronde: plan = minf(top, b.ronde_top())
+		var ruimte := plan - maxf(boven, Hoofd.randen[1] + 6.0)
+		var s := maxf(0.01, get_viewport().get_final_transform().get_scale().x)
+		if _maatje == null: _maatje = _maak(maatje(), "neutraal")
+		var met := _ander != null and not _ander_weg
+		var twee := met and ruimte >= SpelStrook.Gesprek.KRAP
+		var px := SpelStrook.Gesprek.kop_pixel(ruimte, s, GROOTST)
+		staan = vrij and px > 0.0
+		var voor := _voor()
+		_kring.donker = SpelStrook.Gesprek.donkerte()
+		_kring.visible = false
+		for p: PratendPortret in [_maatje, _ander]:
+			if p == null: continue
+			var hier: bool = staan and not (p == _ander and _ander_weg) and (twee or not met or p == voor)
+			_hoog[p] = float(hier) if Hoofd.rust else move_toward(_hoog[p], float(hier), delta * 6.0)
+			if p == _ander and _ander_weg and _hoog[p] <= 0.0:
+				_haal_weg(p)
+				_ander = null
+				continue
+			var k := px if px > 0.0 else 1.0
+			if twee and p == _maatje: k = maxf(1.0 / s, roundf(px * 0.72 * s) / s)
+			var x := size.x * (0.5 if not twee else 0.21 if p == _maatje else 0.62)
+			if p == _ander and _ander_weg: x = p.get_meta("x", x)                  # wie weggaat zakt weg waar hij staat
+			var luistert_maar := p != voor or _nu == "" and strook.zegt()
+			var y := top - (PratendPortret.HOOG - 8.0) * k + (9.0 * k if luistert_maar else 0.0)
+			y = maxf(y, minf(p.hoed_boven(), y + 10.0 * k))
+			var deel := 1.0 if Hoofd.rust or not p.visible else 1.0 - exp(-delta * 14.0)
+			var nu_ := lerpf(p.get_meta("nu", x), x, deel)
+			p.set_meta("nu", nu_)
+			p.set_meta("x", x)
+			p.visible = _hoog[p] > 0.0
+			p.maat(k)
+			p.position = (Vector2(nu_ - PratendPortret.BREED * k * 0.5, y + (1.0 - ease(_hoog[p], 0.4)) * PratendPortret.HOOG * k) * s).round() / s
+			p.modulate = p.modulate.lerp((Color(0.86, 0.83, 0.9) if luistert_maar else Color.WHITE) * Color.WHITE.lerp(SpelStrook.Gesprek.DONKERE_KOP, _kring.donker), deel)
+			p.praat = p.wie == _nu and (strook.praat() or los)
+			p.luistert = p == voor and b != null and b.fase == "luistert" and Oor.nu == "luistert"
+			if p == voor: _kring.zet(Vector2(nu_, top - 46.0 * k), 62.0 * k, _hoog[p])
+		if strook._wip and not Hoofd.rust and _staat(_maatje) and fmod(strook._tijd, 2.4) < delta: _maatje.hop(7.0)

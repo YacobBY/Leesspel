@@ -62,6 +62,9 @@ func _exit_tree() -> void: Hoofd.nu.randen_veranderd.disconnect(_leg)
 
 func gedraaid() -> void: _leg()
 
+## In de tuin is het nacht, ook als je het overdag speelt.
+func boeklicht() -> Array: return Boek.NACHT if str(invoer.get("toneel", "tuin")) != "kas" else []
+
 func _leg() -> void:
 	var p := size.x / 270.0
 	if Hoofd.boek:                         # de tuin is de linkerbladzij, het schrijfvlak ligt onder op de rechter; erboven past een hint
@@ -84,6 +87,7 @@ func _zak() -> void: tuin.position.y = size.y if Hoofd.boek else roundf(size.y -
 
 func _process(delta: float) -> void:
 	super(delta)
+	strook.koppen.onder = vlak.position.y if Hoofd.boek and vlak.visible else 0.0
 	tuin.praat = wie_praat()
 	tuin.zak = float(_zakt) if Hoofd.rust else move_toward(tuin.zak, float(_zakt), delta * 2.4)
 	_zak()

@@ -116,6 +116,8 @@ func _kaart(waar: Control, s: Dictionary, hoog: float) -> void:
 	for q: Array in [[s["naam"], Stijl.KNOP, 20 if not ruim() else 22], [s["regel"], Stijl.LEES, 16 if not ruim() else 18]]:
 		var l := Label.new()
 		l.text = str(q[0])
+		if q[1] == Stijl.KNOP and Boek.op_papier(self):            # de smalste bladzij: de naam loopt niet onder het pakje door
+			while q[2] > 16 and Stijl.KNOP.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, q[2]).x > _breed - KOP - 56.0: q[2] -= 1
 		l.add_theme_font_override("font", q[1])
 		l.add_theme_font_size_override("font_size", q[2])
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

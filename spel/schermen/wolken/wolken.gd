@@ -81,6 +81,9 @@ func bouw() -> void:
 ## draaien nog weet hoe het hoort.
 func _toneel() -> float: return (size.y - Hoofd.randen[3] - WERK) / lucht.maat if not Hoofd.boek else size.y * 270.0 / size.x - 0.01
 
+## De wolken van dons hangen in de avond, ook als je het overdag speelt.
+func boeklicht() -> Array: return Boek.AVOND if lucht.stof == "wolk" else []
+
 func gedraaid() -> void:
 	_schik()
 
@@ -99,11 +102,14 @@ func _schik() -> void:
 
 func _zet_ballon() -> void:
 	ballon.links = Hoofd.boek
+	ballon.boven = false
 	if Hoofd.boek:                                             # op het vel, waar anders zijn ballon staat als hij praat
 		var r := bladzij_rechts(true)
 		ballon.size = Vector2(r.size.x - 24.0, SpreekBallon.hoogte(ballon.tekst(), r.size.x - 24.0))
 		ballon.position = r.position + Vector2(12.0, 25.0)
-		ballon.punt = 0.5
+		ballon.links = strook.koppen.midden("dommel") < 0.0      # staat hij groot op de bladzij, dan wijst de punt naar zijn kop
+		ballon.boven = not ballon.links
+		ballon.punt = 0.5 if ballon.links else clampf((strook.koppen.midden("dommel") - 12.0) / ballon.size.x, 0.08, 0.92)
 		lucht.ballon = 0.0
 		return
 	var breed := vel()
@@ -172,6 +178,7 @@ func _kies(o: Array) -> void:
 	ballon.zeg(wens[3])
 	_zet_ballon()
 	ballon.show()
+	if Hoofd.boek: strook.koppen.zegt("dommel", wens[2])
 	Geluid.speel("windvlaag", -8.0)
 	await lucht.drijf_in(o[1])
 	ballon.spreek(wens[3], wens[0])
@@ -319,6 +326,9 @@ func _process(delta: float) -> void:
 	if wat != _zei: doet = {"dommelblij": "wuif", "dommelslaap": "slaaptA", "kommablij": "blij", "kommadenkt": "kijk"}.get(wat, "")
 	_zei = wat
 	var praat := wie_praat()
+	if Hoofd.boek:
+		if ballon.visible: _zet_ballon()
+		strook.koppen.los = strook.koppen.los or ballon.visible and ballon.praat()
 	lucht.zegt(praat if praat != "" else "dommel" if ballon.visible and ballon.praat() else "")
 	lucht.boven = (_losse.position.y + _losse.size.y) / lucht.maat if _losse.visible and deel == "kies" and not Hoofd.boek else 0.0
 	if deel == "schrijf" and vlak.visible and vlak.stil() > SPIEK_NA: lucht.spiek()

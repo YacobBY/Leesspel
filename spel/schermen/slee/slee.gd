@@ -127,6 +127,12 @@ func _leg_briefje() -> void:
 	_brief.position = bladzij_rechts().position
 	_brief.call("leg", size if not Hoofd.boek else bladzij_rechts().size)
 
+## De lange slee rijdt in de avond, ook als het in de wereld eronder nog dag is.
+func boeklicht() -> Array: return Boek.AVOND if einde == null and berg.licht == "avond" else []
+
+## In het boek komt het briefje daar te liggen.
+func kop_vrij() -> bool: return _brief == null or not _brief.get("ligt")
+
 func gedraaid() -> void:
 	_leg()
 	if _riep != null and is_instance_valid(_riep): _riep.queue_free()      # een kreet over de verkeerde bladzij
@@ -453,6 +459,7 @@ func _roep_los(rij: Variant) -> void:
 	var onder := _riep_wie != "speler" and not Hoofd.boek      # wie op de lange slee roept heeft zijn ballon onder de baan: daar zit niemand
 	_riep = Ballon.maak(_over_regels(str(z["tekst"]), minf(250.0, size.x - 80.0)), 0.25, onder)
 	_riep.links = Hoofd.boek
+	if Hoofd.boek: strook.koppen.zegt(_riep_wie, str(z.get("gevoel", "blij")))
 	_riep.mouse_filter = MOUSE_FILTER_IGNORE
 	(_riep.get_child(0) as Label).autowrap_mode = TextServer.AUTOWRAP_OFF
 	add_child(_riep)
@@ -684,6 +691,14 @@ func _process(delta: float) -> void:
 			var top := Hoofd.randen[1] + 84.0
 			_riep.position = Vector2(bladzij_rechts().position.x + 14.0, clampf(y - _riep.size.y * 0.5, top, maxf(top, bladzij_rechts(true).position.y - _riep.size.y - 14.0))).round()
 			_riep.punt = clampf((y - _riep.position.y) / maxf(1.0, _riep.size.y), 0.3, 0.7)
+			var kop := strook.koppen.midden(_riep_wie)
+			if strook.koppen.staan:                              # staat hij groot op de bladzij, dan hangt zijn ballon boven zijn kop
+				_riep.links = kop < 0.0
+				_riep.position = Vector2(bladzij_rechts().position.x + 14.0, Hoofd.randen[1] + 78.0)
+				if kop >= 0.0:
+					_riep.position.x = bladzij_rechts().position.x + clampf(kop - _riep.size.x * 0.5, 14.0, maxf(14.0, bladzij_rechts().size.x - _riep.size.x - 14.0))
+					_riep.punt = clampf((bladzij_rechts().position.x + kop - _riep.position.x) / _riep.size.x, 0.08, 0.92)
+			if _riep.visible: strook.koppen.boven = _riep.position.y + _riep.size.y + 14.0
 		elif r != berg.wagen.speler:
 			var bij := berg.plek(berg.s + r.a * 2.0, 26.0) * _p           # net onder de slee, met de punt naar wie het roept
 			_riep.position = Vector2(clampf(bij.x - 0.25 * _riep.size.x, 16.0, maxf(16.0, size.x - _riep.size.x - 16.0)), bij.y + 14.0)

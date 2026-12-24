@@ -88,6 +88,9 @@ func _q(i := nr) -> Dictionary: return Regels.BORDEN[borden[i]["id"]]
 ## Zo hoog is het toneel. Ligt het spel als een boek open, dan is dat de hele linkerbladzij; het bord en het tekenvlak hangen dan op de rechter.
 func _hoog() -> float: return size.y if Hoofd.boek else size.y - Hoofd.randen[3] - WERK
 
+## In het boek hangt daar het bord, met Komma erop. Praat er een ander en ligt het tekenvlak er niet, dan past zijn kop er nog onder.
+func kop_vrij() -> bool: return not _vlak.visible and strook.koppen.van_ander()
+
 func gedraaid() -> void: _leg()
 
 func _leg() -> void:
@@ -149,6 +152,7 @@ func speel() -> void:
 		await _een_bord()
 		_hulp = false
 		nieuwe_opgave()
+		strook.koppen.ruim_op()
 		if i + 1 < borden.size():
 			nr = i + 1
 			_naar("lees")
@@ -316,6 +320,7 @@ func _gui_input(e: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	if Hoofd.boek: strook.koppen.boven = maxf(strook.koppen.boven, _bord.position.y + _bord.size.y + 14.0)
 	_sterren.stap(delta)
 	_raam.clip_contents = _komma.get_parent() == _bord       # springt hij van het bord op het toneel, dan mag hij over de vouw
 	var zoom := float(_dichtbij) if Hoofd.rust else move_toward(_zoom, float(_dichtbij), delta * 2.4)

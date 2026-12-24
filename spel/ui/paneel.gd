@@ -231,6 +231,7 @@ func _ready() -> void:
 		kast.emit(_kast_van[0], _kast_van[1]))
 	_kast.hide()
 	add_child(_kast)
+	for k: Button in [_kijk, _kast] + _boven: k.focus_mode = Control.FOCUS_NONE      # een toets op een laptop is voor het blad dat erboven ligt, niet voor het huisje eronder
 	Staat.tas_veranderd.connect(_ververs)
 	Hoofd.nu.randen_veranderd.connect(_leg)
 	Hoofd.nu.gedraaid.connect(_op_draaien)
@@ -351,7 +352,7 @@ func _leg_boek(eind: float) -> void:
 	_boven[0].position = Vector2(16.0, 8.0)                          # links ligt de vouw
 	_boven[1].position = Vector2(size.x - 112.0, 8.0)
 	_boven[2].position = Vector2(size.x - 56.0, 8.0)
-	_kast.position = Vector2(size.x - 64.0, 64.0)
+	_kast.position = Vector2(size.x - 72.0, _rand_y - 68.0)         # naast de kop: boven ligt de naam van de plek
 	_hoofdstuk.position = Vector2(12.0, 16.0)
 	_hoofdstuk.size = Vector2(size.x - 24.0, 104.0)
 	_hoofdstuk.tussen = Vector2(_lampje.position.x + 38.0, _boven[1].position.x - 4.0) - Vector2(12.0, 12.0)

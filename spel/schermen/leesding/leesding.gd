@@ -439,14 +439,14 @@ class Rug extends Control:
 		queue_redraw()
 
 	func _vak() -> Rect2:
-		var m := Vector2(lerpf(size.x - 26.0, size.x * 0.68, _nu), _grond() - 2.0)
-		if Hoofd.boek: return Rect2(m - Vector2(54, 126), Vector2(108, 135))
+		var m := Vector2(lerpf(size.x - (26.0 if not Hoofd.boek else 78.0), size.x * 0.68, _nu), _grond() - 2.0)
+		if Hoofd.boek: return Rect2(m - Vector2(42, 86), Vector2(84, 94))      # hij staat van het begin af heel in beeld
 		return Rect2(m - Vector2(36, 84), Vector2(72, 90))
 
 	func _draw() -> void:
 		var ruim := size.y - boven
-		if _groot in [0, 3] or _groot == 1 and ruim >= 168.0 or _groot == 2 and ruim < 104.0: _groot = 2 if ruim >= 168.0 else 1      # komt er een ballon bij, dan krimpen jullie niet zolang het nog past
-		if Hoofd.boek: _groot = 3
+		if _groot == 0 or _groot == 1 and ruim >= 168.0 or _groot == 2 and ruim < 104.0: _groot = 2 if ruim >= 168.0 else 1      # komt er een ballon bij, dan krimpen jullie niet zolang het nog past
+		if Hoofd.boek: _groot = 2
 		var s := _groot * PixelVak.PX       # groter past Stoer er niet meer achter
 		draw_rect(Rect2(Vector2.ZERO, size), Color("2b2547").lerp(Color("a98a6e"), _nu * 0.75))
 		draw_rect(Rect2(0, size.y - 16.0, size.x, 16.0), Color("231d3b").lerp(Color("8a6d54"), _nu * 0.75))

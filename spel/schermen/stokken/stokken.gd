@@ -179,6 +179,9 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ hints, bewaren, de volgende stap
 
 ## Komma praat vanaf zijn knop; Flap waar hij staat.
+## In het boek ligt daar de werkplank: het maatje blijft klein in de hoek.
+func kop_vrij() -> bool: return false
+
 func leg_los(b: SpreekBallon) -> void:
 	super(b)
 	if _losse_wie != "flap": return

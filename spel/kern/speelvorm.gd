@@ -89,6 +89,13 @@ func maak_raam(vel := true) -> Control:
 	_leg_rechts()
 	return r
 
+## In het boek: mag wie er praat groot boven het vel staan (SpelStrook.koppen)? Nee als daar iets van de vorm zelf ligt.
+func kop_vrij() -> bool: return true
+
+## Is het op het toneel van deze vorm donkerder dan in de wereld eronder, dan zegt hij hier het licht van het papier: [papier, tafel] (Boek.NACHT). [] = dat van de wereld.
+func boeklicht() -> Array: return []
+var _mijn_licht := false
+
 ## Het toestel is gedraaid: leg alles opnieuw neer. (`resized` komt niet altijd: staand en liggend kan het toneel even groot zijn.)
 func gedraaid() -> void: pass
 
@@ -230,6 +237,7 @@ func geef_hint() -> void:
 ## Een zin van het maatje op het toneel, `rek` keer zo lang als lezen duurt: een woord per tel.
 func zeg_los(z: Dictionary, rek := 1.0) -> void:
 	_losse_wie = str(z["wie"])
+	if Hoofd.boek: strook.koppen.zegt(_losse_wie, str(z["gevoel"]))
 	_losse.zeg(str(z["tekst"]))
 	leg_los(_losse)
 	_losse.show()
@@ -250,6 +258,13 @@ func leg_los(b: SpreekBallon) -> void:
 	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
 	b.links = true
 	b.punt = 28.0 / b.size.y
+	if not strook.koppen.staan: return
+	breed = strook.size.x - 12.0 - 66.0                       # boven de koppen, naast de knop om weg te gaan, met de punt omlaag naar wie het zegt
+	b.position = strook.position + Vector2(12.0, r[1] + 8.0)
+	b.size = Vector2(breed, SpreekBallon.hoogte(b.tekst(), breed))
+	b.links = false
+	b.boven = false
+	b.punt = clampf((maxf(0.0, strook.koppen.midden(_losse_wie)) - 12.0) / breed, 0.08, 0.92)
 
 ## Wie er nu praat, op het vel of los; "" = niemand.
 func wie_praat() -> String: return strook.wie() if strook.praat() else _losse_wie if _losse.visible and _losse.praat() else ""
@@ -335,6 +350,13 @@ func _laat_praten() -> void:
 	_praat = n
 	if n != null and strook.praat(): n.houding = "praat"
 
+## Een toets doet nooit de knop die het laatst is aangetikt. Heeft de vorm zelf een knop Verder staan, dan is die het (praat er iemand, dan regelt het gesprek het).
+func _op_toets(e: InputEventKey) -> void:
+	if not is_visible_in_tree() or Hoofd.nu.blad() != self: return
+	get_viewport().set_input_as_handled()
+	if not e.pressed or e.echo or strook.bezig(): return
+	for k: BaseButton in find_children("verder", "BaseButton", true, false): if k.is_visible_in_tree() and not k.disabled: k.pressed.emit()
+
 func stand() -> Dictionary:
 	var praat := strook.zegt()
 	var rust_ := bezig or _toont and not praat
@@ -344,6 +366,7 @@ func stand() -> Dictionary:
 
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and _losse.is_visible_in_tree() and not strook.bezig() and _losse.woord_op(e.position) >= 0: get_viewport().set_input_as_handled()      # een Button erachter luistert ook naar de aanraking zelf
+	if SpelStrook.Gesprek.is_toets(e): _op_toets(e)
 	if not e is InputEventMouseButton: return
 	_stil = 0.0
 	strook.wip(false)
@@ -358,8 +381,22 @@ func _input(e: InputEvent) -> void:
 		LeesRonde.zeg_woord(self, _losse.zin(), n)
 	_losse_woord = -1
 
+func _notification(wat: int) -> void:
+	if wat != NOTIFICATION_EXIT_TREE: return
+	if _mijn_licht: Boek.doek = []
+	if wereld != null and is_instance_valid(wereld) and not dekt: wereld.call("laat_spreken")
+
 func _process(delta: float) -> void:
-	if wereld != null and not dekt: _laat_praten()
+	if wereld != null and not dekt:
+		_laat_praten()
+		if Hoofd.boek: wereld.call("laat_spreken", strook.wie() if strook.zegt() else "", strook.praat(), strook.gevoel() == "slaap", _praat)
+	if Hoofd.boek:
+		strook.koppen.vrij = kop_vrij()
+		strook.koppen.los = _losse.visible and _losse.praat()
+		if _losse.visible: leg_los(_losse)
+		strook.koppen.boven = _losse.position.y + _losse.size.y + 14.0 if _losse.visible else 0.0
+		if _mijn_licht or not boeklicht().is_empty(): Boek.doek = boeklicht()
+		_mijn_licht = not boeklicht().is_empty()
 	if not Hoofd.rust and Voorzeg.nu == null: _losse_s -= delta
 	if _losse.visible and (_losse_s <= 0.0 or strook.bezig()): zwijg_los()
 	if Hoofd.boek and _losse.visible and _losse.size.y > SpreekBallon.hoogte(_losse.tekst(), _losse.size.x) + 0.5: leg_los(_losse)      # had de vorige zin meer regels, dan houdt hij die hoogte een beeld lang vast
