@@ -2,23 +2,23 @@
 export const BESTANDEN = {
  "tinyasr.wasm": {
   "naam": "tinyasr.wasm",
-  "bytes": 902357,
-  "sha": "60f284c5715d175c2e04f9dd14ac6f494ea964efe6d1be66b34a2801c0031de6"
+  "bytes": 902645,
+  "sha": "958c45bc02f56cff329d8020573229f7a6addd788d3f2e2f4b1f6f84611b3f2c"
  },
  "tinyasr-relaxed.wasm": {
   "naam": "tinyasr-relaxed.wasm",
-  "bytes": 897581,
-  "sha": "f1b7d69779041142492cce63d65038ec1c9d221031c2f6b9852926d847782c61"
+  "bytes": 897869,
+  "sha": "6c8dd3b11e72d668084043ef7b3ac32192c5c762e783a9e8334c778139e92c1c"
  },
  "tinyasr-mt.wasm": {
   "naam": "tinyasr-mt.wasm",
-  "bytes": 956273,
-  "sha": "d6770a6deef3ce28cf78d5b42a0675fc626d31f970d95e01f710e55479b9801d"
+  "bytes": 956561,
+  "sha": "43aac2bc6ed42c6129c01158178f548cedaefed3af0ada8501080ed4c60db811"
  },
  "tinyasr-mt-relaxed.wasm": {
   "naam": "tinyasr-mt-relaxed.wasm",
-  "bytes": 951345,
-  "sha": "0c980282054cd24143d88b4db5eb82ecd77028a71d5ad32e0656209c78491afa"
+  "bytes": 951633,
+  "sha": "eeadc1cd2ed2fd07d1682000c0b6d76aaa91962226c064cab54928a87016c7b8"
  },
  "model": {
   "naam": "nl-sv-no-da-is-af.tzf.gz",

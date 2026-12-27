@@ -78,6 +78,7 @@ Een kind leest op volgorde, en een tekst van een paar regels heeft bijna altijd 
 | iets anders heeft de microfoon | na 0,4 s nog een keer; dan pas `bezet` |
 | de browser opent hem niet zonder tik, of blijft hangen | dat zegt `open()` of dat duurt; het spel zet dan de knop "Lees voor" neer, en die tik vraagt het opnieuw |
 | geen COOP/COEP-koppen | rekent met een draad in plaats van vier: het werkt, maar kleurt later |
+| het toestel is te traag voor de stroompas van tinyasr | de eerste beurt merkt de herkenner dat zelf, na een tel; de volgende beginnen zonder, en elke zesde kijkt of het nu wel gaat (`STROOM_DUUR` in `tinyasr-werker.js`) |
 | de lijn valt weg tijdens het ophalen | probeert het nog drie keer en gaat verder waar hij was |
 | een bestand komt beschadigd of oud binnen | controleert sha256, haalt het nog een keer op, en meldt het anders |
 
@@ -152,6 +153,40 @@ Snelheid, een korte zin in Chromium, rekendraad nagebootst trager dan de ontwikk
 Een gewone Firefox 162 rekent met vier draden 0,4 keer de tijd van het geluid (stroompas), WebKit op een M1 0,13, Chromium 0,12 tot 0,3.
 Niet gemeten: een echte telefoon. Zwak punt: drie heel korte zinnen (2 tot 4 woorden) bij elkaar; zet die niet samen
 op het scherm. Zinnen die maar een woord schelen zijn ook niet te kiezen.
+
+## Gemeten (27 december 2026): kan het sneller?
+
+De vraag van de eigenaar: sneller, maar niet slechter verstaan. tinyasr luistert op twee manieren tegelijk: een stroompas die elk stukje geluid meteen verstaat,
+en om de 0,32 s een volledige pas over alles. De stroompas kost vijf keer zoveel (in Chromium op de ontwikkelcomputer 0,21 s per seconde geluid tegen 0,04).
+Gemeten is wat het kind ziet (deze code, deze rekenkern, de regels van `ronde.gd` erachter, een nagebootste klok) op de keuringsopnames van echte kinderen
+(596 beurten van 149 opnames, niet gebruikt bij het afstellen); "telefoon" en "traag" zijn een toestel dat 2,3 en 4 keer zo traag rekent als de
+ontwikkelcomputer. Twee keer dezelfde meting scheelt hooguit 0,3 punt in de woorden en een zin in de keuze.
+
+| altijd zonder stroompas, tegen nu | vlug toestel | telefoon | traag (hij valt nu na een tel vanzelf weg) |
+|---|---|---|---|
+| gelezen woorden die kleuren | 95,0 -> 94,8 % | 94,9 -> 94,5 % | 94,4 -> 94,5 % |
+| goede zin gekozen | 97,0 -> 97,0 % | 96,7 -> 97,0 % | 97,0 -> 97,0 % |
+| woorden die kleuren terwijl het kind iets anders leest | 5,3 -> 4,9 % | 5,0 -> 4,3 % | 4,9 -> 4,7 % |
+| een woord kleurt na (midden) | 0,45 -> 0,44 s | 0,65 -> 0,58 s | 1,05 -> 0,86 s |
+| uitslag na het laatste woord (midden) | 0,81 -> 0,79 s | 1,15 -> 1,06 s | 1,71 -> 1,40 s |
+| rekenwerk per seconde geluid | 0,35 -> 0,18 s | 0,72 -> 0,35 s | 0,72 -> 0,48 s |
+
+Zonder stroompas is de herkenner dus iets voorzichtiger: er kleurt een half punt minder van wat het kind las, en iets minder van wat het niet las. Bij een heel
+zachte stem (het geluid 28 dB zachter) scheelt het een punt (92,3 -> 91,3 %), en bij denkpauzes kiest hij een tot twee op de honderd zinnen minder. De stroompas hoort
+ook wat de spraakmelder mist, en is een tweede gok naast de volledige pas. Op een vlug toestel levert weglaten niets op, op een telefoon 0,07 s per woord.
+**Dat is het niet waard: de stroompas blijft, zolang het toestel hem bijhoudt.**
+
+Wat wel veranderd is: een toestel dat hem niet bijhoudt (hij kost meer dan 0,55 s per seconde geluid) liet hem al vallen, maar pas na een tel geluid en bij elke
+beurt opnieuw. Het oor onthoudt dat nu, en de volgende beurt begint zonder. In een echte Chromium met een zes keer tragere rekendraad, vier opnames, twee keer:
+woorden kleuren gemiddeld 0,17 s eerder, de uitslag komt 0,18 s eerder, 48 van de 48 woorden tegen 47. Op de meetbank, bijna zes keer trager: 0,3 s eerder per woord,
+en een opname die net niet meer verstaan werd (94,7 -> 94,3 % van de woorden; twee keer gemeten; het is een zachte zin van vier woorden die de volledige pas net wel of net niet verstaat). Met een draad (geen
+COOP/COEP-koppen) scheelt het niets. Elke zesde beurt loopt weer met de stroompas, om te zien of het toestel het intussen wel bijhoudt.
+
+Ook geprobeerd, en niet gedaan: de volledige pas vaker (om de 0,16 s in plaats van 0,32). Woorden kleuren dan 0,1 s eerder, maar er kleurt een punt meer
+van wat het kind niet las (4,9 -> 5,8 %). Wat er nog aan wachten over is zit in de regels hierboven: een lidwoord wacht 0,6 s, het laatste woord 0,4 s. Die
+tijden zijn op 22 december juist langer gemaakt, omdat er anders woorden kleurden die het kind nog niet gezegd had.
+
+De meetbank en alle uitvoer: `tmp/snel/` (alleen op de machine van de eigenaar: het zijn opnames van kinderen).
 
 ## Licentie
 

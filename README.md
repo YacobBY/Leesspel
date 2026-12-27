@@ -512,9 +512,22 @@ goed op large snelheid. En voeg een minigame bij het laadscherm toe."
   klok. De woorden komen uit Klaverdal en worden langzaam langer.
 - **Je woord mag altijd af.** Is alles binnen terwijl het kind bezig is, dan wacht het verhaal
   op dat ene woord, of op de knop Verder. Speelt er niemand, dan wacht er ook niets.
-- Het spelletje zit in de pagina en niet in Godot (`spel/web/letterwind.js`, 8 kB): het
+- Het spelletje zit in de pagina en niet in Godot (`spel/web/letterwind.js`, 10 kB): het
   eerste wachten is juist voordat Godot er is. Op een vlugge lijn komt het niet, want dan
   is het laden zo voorbij.
+
+## Kan het luisteren sneller? (eigenaar, 27 december 2026)
+
+De vraag: sneller, maar niet slechter verstaan. Gemeten op 1280 beurten van echte kinderen (alleen op de machine van de eigenaar), met de regels van het spel
+erachter. De uitkomst, kort; de getallen staan in `oor/LEESMIJ.md`.
+
+- De herkenner luistert op twee manieren tegelijk: een snelle eerste gok per stukje geluid, en om de drie tienden van een seconde alles opnieuw. De eerste
+  gok kost het meeste rekenwerk. Hem weglaten halveert het rekenwerk, maar levert op een telefoon maar 0,07 s per woord op en er kleurt dan een half punt
+  minder van wat het kind las (bij een heel zachte stem een punt). Dat is niet gedaan.
+- Vaker alles opnieuw doen maakt het 0,1 s sneller, maar dan kleurt er vaker een woord dat het kind niet las. Ook niet gedaan.
+- Wel gedaan: een toestel dat de eerste gok niet bijhoudt liet hem al vallen, maar pas na een seconde en bij elke zin opnieuw. Het oor onthoudt dat nu. Op
+  zo'n traag toestel kleuren woorden 0,2 tot 0,3 s eerder. Op een toestel dat het bijhoudt verandert er niets.
+- Wat er verder aan wachten is, is met opzet: een lidwoord wacht 0,6 s en het laatste woord 0,4 s, omdat de herkenner die het vaakst te vroeg opschrijft.
 
 ## Liggend: een opengeslagen boek (24 december 2026)
 

@@ -4,6 +4,7 @@ De spraakherkenning van het leesspel is tinyasr, met een wijziging.
                Copyright van de makers van tinyasr. GNU General Public License, versie 3 of later (GPL-3.0-or-later).
                Bestanden: lib/tinyasr*.wasm (door ons gebouwd, gewijzigd december 2026), modellen/nl-sv-no-da-is-af.tzf.gz (ongewijzigd).
   wijziging    De zinnen op het scherm wegen mee bij het zoeken (tinyasr_session_set_expected). Zelfde licentie.
+               Een sessie kan zonder haar stroompas beginnen (tinyasr_session_no_stream, tinyasr_session_stream_load).
                De wijziging (verwacht.patch) en het bouwscript: https://github.com/YacobBY/Leesspel, map oor/tinyasr/
   model        Getraind door de makers van tinyasr, vooral op YODAS v3 (ESPnet, CC BY 3.0, https://huggingface.co/datasets/espnet/yodas3).
   Silero VAD   https://github.com/snakers4/silero-vad   MIT-licentie, Copyright (c) 2020-present Silero Team.

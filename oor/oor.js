@@ -85,7 +85,7 @@ function stukje(pcm) {
 
 function hoor(m) {
   const n = beurt, reden = n.b.hoor(m.gebeurd);
-  n.meting = { rekenMs: Math.round(m.rekenMs), audioS: m.audioS, ...(n.af && { slotMs: Math.round(performance.now() - n.afMs) }) };
+  n.meting = { rekenMs: Math.round(m.rekenMs), audioS: m.audioS, stroom: m.stroom, ...(n.af && { slotMs: Math.round(performance.now() - n.afMs) }) };
   if (m.soort === 'klaar') { rond(n.reden); return; }
   if (n.af) {                                    // een traag toestel is nog aan het inhalen; staat de zin er al helemaal, dan is het goed
     if (n.b.vol !== null) rond(n.reden === 'stilte' ? 'alles' : n.reden);

@@ -3,13 +3,24 @@
 // Naar de werker van de demopagina van tinyasr (github.com/dkaraush/tinyasr, web/index.html; GPL-3.0-or-later).
 //
 // Berichten naar hier:   laad {lib, modellen, bestanden}   begin {nr, zinnen}   geluid {nr, pcm}   einde {nr}   stop   meet
-// Berichten terug:       voortgang {binnen, totaal}   geladen {draden, uitOpslag}   gebeurd {nr, gebeurd, rekenMs, audioS}
-//                        klaar {nr, gebeurd, rekenMs, audioS}   gemeten {...}   fout {fout}
+// Berichten terug:       voortgang {binnen, totaal}   geladen {draden, uitOpslag}   gebeurd {nr, gebeurd, rekenMs, audioS, stroom}
+//                        klaar {nr, gebeurd, rekenMs, audioS, stroom}   gemeten {...}   fout {fout}      stroom = deze beurt loopt met de stroompas
 const HZ = 16000, STUKJE = 640;                  // tinyasr werkt per 40 ms
 /** Zo breed zoekt de volledige pas. Hiermee is de steun afgesteld en gemeten. */
 const BEAM = 2;
+/**
+ * tinyasr luistert op twee manieren tegelijk: een stroompas die elk stukje geluid meteen verstaat, en om de 0,32 s een volledige pas over alles. De stroompas
+ * kost vijf keer zoveel als een volledige pas. Houdt een toestel ze niet allebei bij (de stroompas kost meer dan dit deel van de tijd; het is de grens van
+ * tinyasr zelf), dan laat de sessie de stroompas vallen. Maar dat weet ze pas na een tel geluid, en bij elke beurt opnieuw: tot dan loopt alles achter. Hier
+ * onthouden we het dus: wie de vorige beurt te traag was begint de volgende zonder. Wat dat doet staat in LEESMIJ.md onder "Gemeten (27 december 2026)".
+ * Op een toestel dat het wel bijhoudt blijft alles zoals het was: daar kleuren er met de stroompas net iets meer gelezen woorden.
+ */
+const STROOM_DUUR = 0.55;
+/** ... en zo vaak loopt er dan toch een beurt met de stroompas, om te zien of het toestel het nu wel bijhoudt (het was even druk, of warm). */
+const PEIL_NA = 6;
 
 let MEM, H = 0, ctl, runTask, x = null, M = 0, S = 0, nr = 0, rekenMs = 0, monsters = 0, nl = 0;
+let zonder = false, sinds = 0, stroom = true, last = -1;      // zonder: dit toestel is te traag voor de stroompas; sinds: beurten sinds de laatste peiling; last: wat hij deze beurt kostte
 function echteKlok() { return performance.now() / 1000; }
 let klok = echteKlok;                            // de meting en het inhalen zetten er even een andere klok in
 const now = () => klok();
@@ -280,12 +291,19 @@ function meet() {
 }
 
 // ------------------------------------------------------------------ luisteren
-function weg() { if (S) { x.tinyasr_session_free(S); S = 0; } klok = echteKlok; }
+/** Wat kostte de stroompas deze beurt? Alleen te vragen zolang de echte klok loopt. -1 = niet te zeggen (de beurt was korter dan een tel, of liep zonder). */
+function peil() { if (S && klok === echteKlok && x.tinyasr_session_stream_load) last = x.tinyasr_session_stream_load(S); }
+function weg() {
+  peil();
+  if (S) { x.tinyasr_session_free(S); S = 0; }
+  if (last >= 0) zonder = last > STROOM_DUUR;
+  last = -1; klok = echteKlok;
+}
 /**
  * Het kind is klaar, maar op een traag toestel ligt er nog geluid te wachten. Een klok die bij elke blik tien tellen verder is, zegt
  * tegen de sessie dat elke pas eeuwen duurt: ze slaat de tussenpassen over. Het slot doet daarna toch alles nog een keer in het geheel.
  */
-function haalIn() { let t = echteKlok(); klok = () => (t += 10); }
+function haalIn() { peil(); let t = echteKlok(); klok = () => (t += 10); }
 
 const doe = {
   laad,
@@ -294,6 +312,8 @@ const doe = {
     weg();
     nr = m.nr; rekenMs = 0; monsters = 0;
     S = x.tinyasr_session_new(M, nl, nl, x.tinyasr_clock(), BEAM, 0);
+    stroom = !zonder || ++sinds >= PEIL_NA || !x.tinyasr_session_no_stream;
+    if (stroom) sinds = 0; else x.tinyasr_session_no_stream(S);
     const c = cstr(m.zinnen.map((z) => z.replace(/\s+/g, ' ')).join('\n'));
     x.tinyasr_session_set_expected(S, c[0], 0);              // 0 = de vaste, afgestelde sterkte
     vrij(c);
@@ -302,14 +322,14 @@ const doe = {
     if (!S || m.nr !== nr) return;
     const t = performance.now(), gebeurd = JSON.parse(duw(S, m.pcm));
     rekenMs += performance.now() - t; monsters += m.pcm.length;
-    if (gebeurd.length) postMessage({ soort: 'gebeurd', nr, gebeurd, rekenMs, audioS: monsters / HZ });
+    if (gebeurd.length) postMessage({ soort: 'gebeurd', nr, gebeurd, rekenMs, audioS: monsters / HZ, stroom });
   },
   einde(m) {
     if (!S || m.nr !== nr) return;
     const t = performance.now(), gebeurd = JSON.parse(str(x.tinyasr_session_finish(S)));
     rekenMs += performance.now() - t;
     weg();
-    postMessage({ soort: 'klaar', nr, gebeurd, rekenMs, audioS: monsters / HZ });
+    postMessage({ soort: 'klaar', nr, gebeurd, rekenMs, audioS: monsters / HZ, stroom });
   },
   stop() { weg(); },
 };

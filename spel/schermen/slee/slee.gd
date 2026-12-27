@@ -72,7 +72,7 @@ func bouw() -> void:
 	berg.wagen.zet(speler, maatje, invoer.get("lang", []).map(func(f: String) -> Array: return [f, plaat_van(f)]))
 	if invoer.has("achteraan"): berg.wagen.op_het_blik()
 	berg.licht = _licht()
-	berg.lichtjes = berg.wagen.lang
+	berg.feest = berg.wagen.lang
 	berg.kijkers = invoer.get("kijkers", []).map(func(f: String) -> Array: return [f, plaat_van(f)])
 	for k: Array in berg.kijkers: Platen.dier(str(k[1]).get_slice("@", 0), "wuifA", 0, str(k[1]).get_slice("@", 1) if "@" in k[1] else "")      # nu inlezen, niet onder het rijden
 	berg.riep.connect(_op_roep)
@@ -329,7 +329,7 @@ func _spring(hard: float) -> void:
 	berg.wagen.allen("juich", 0.75 + 0.35 * hard)
 	if berg.wagen.lang: _feest()
 
-## Elke hop van de lange slee: slingers, en een van de acht roept iets. Wie er niets te lezen heeft piept gewoon mee.
+## Elke hop van de lange slee: snippers, en een van de acht roept iets. Wie er niets te lezen heeft piept gewoon mee.
 func _feest() -> void:
 	berg.confetti(berg.s - 40.0, 26)
 	var zinnen: Array = invoer.get("onderweg", [])

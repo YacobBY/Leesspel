@@ -30,7 +30,7 @@ static func leg(b: Berg, bord: String, bobbels: int, volgend: Array, mee := "", 
 		uit["eind"] = b.vork(volgend)
 	else: uit["eind"] = _sprong(b, bord)
 	var tot: float = uit["eind"] - 30.0 if not volgend.is_empty() else b.einde()      # bij een splitsing blijft het leeg: daar gaan twee wegen uit elkaar
-	if b.lichtjes: _publiek(b, van - (70.0 if bord != "" else 60.0), uit["eind"] + (170.0 if not volgend.is_empty() else 0.0), uit["bobbels"])
+	if b.feest: _publiek(b, van - (70.0 if bord != "" else 60.0), uit["eind"] + (170.0 if not volgend.is_empty() else 0.0), uit["bobbels"])
 	_vul(b, van - (70.0 if bord != "" else 0.0), tot)
 	return uit
 
@@ -62,7 +62,7 @@ static func _vul(b: Berg, van: float, tot: float) -> void:
 
 # ------------------------------------------------------------------ het feest langs de lange slee
 
-## Wie niet op de slee zit staat onder de baan te zwaaien, bij elke bobbel een ander; daartussen lampions, mussen op een hek en een pop van sneeuw. Zo is de
+## Wie niet op de slee zit staat onder de baan te zwaaien, bij elke bobbel een ander; daartussen hoopjes sneeuw, mussen op een hek en een pop van sneeuw. Zo is de
 ## helling ook op een lang scherm tot beneden toe vol. r = zoveel lager dan de baan.
 static func _publiek(b: Berg, van: float, tot: float, bobbels: Array) -> void:
 	var r := RandomNumberGenerator.new()
@@ -70,7 +70,7 @@ static func _publiek(b: Berg, van: float, tot: float, bobbels: Array) -> void:
 	for x: float in bobbels:
 		var wie := b.volgende_kijker()
 		if wie != "": b.zet({"rijder": b.maak_kijker(wie), "s": x + 34.0, "r": 158.0, "kijkt": true})
-		b.zet({"beeld": "lampion/%d" % (int(x) % 3), "s": x + 78.0, "r": 150.0, "gloed": true})
+		b.zet({"beeld": "hoop/%d" % (int(x) % 2), "s": x + 78.0, "r": 150.0})
 		b.zet({"rij": ["hekmus/0", "hekmus/0", "hekmus/0", "hekmus/1"], "beeld": "hekmus/0", "ms": 230.0, "s": x - 62.0, "r": 208.0, "kijkt": true})
 	var x := van + 20.0
 	var i := 0
@@ -79,7 +79,7 @@ static func _publiek(b: Berg, van: float, tot: float, bobbels: Array) -> void:
 		var vrij := not b.dingen.any(func(d: Dictionary) -> bool: return d["r"] > 100.0 and absf(d["s"] - x) < 46.0 and absf(d["r"] - laag) < 56.0)
 		if vrij:
 			match i % 5:
-				0, 2, 3: b.zet({"beeld": "lampion/%d" % ((i / 2) % 3), "s": x, "r": laag, "gloed": true})
+				0, 2, 3: b.zet({"beeld": ["hoop/0", "hek", "hoop/1"][(i / 2) % 3], "s": x, "r": laag})
 				1: b.zet({"rij": ["pop/0", "pop/1"], "beeld": "pop/0", "ms": 420.0, "s": x, "r": laag, "kijkt": true})
 				4: b.zet({"beeld": "spar/2", "s": x, "r": laag + 26.0, "boom": true})
 		x += r.randf_range(46.0, 74.0)

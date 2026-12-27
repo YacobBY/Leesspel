@@ -27,6 +27,18 @@ het niets. Voor een leesspel moeten juist alle woorden van de zinnen op het sche
 
 Dat was nog zonder de gelijke lidwoorden; wat die doen staat in `../LEESMIJ.md` onder Gemeten.
 
+## Een beurt zonder stroompas
+
+Een sessie van tinyasr luistert op twee manieren tegelijk: een stroompas die elk stukje geluid meteen verstaat, en om de 0,32 s een volledige pas over
+alles. Houdt een toestel ze niet allebei bij, dan laat de sessie de stroompas zelf vallen, maar pas na een tel geluid. Een leesbeurt is een paar tellen en
+elke beurt is een nieuwe sessie: zo'n toestel liep dus bij elke zin eerst achter. De patch voegt daarom twee functies toe (27 december 2026):
+
+    void  tinyasr_session_no_stream(tinyasr_session *s);      // voor het eerste geluid: deze sessie begint zonder stroompas
+    float tinyasr_session_stream_load(tinyasr_session *s);    // wat de stroompas hier kost: 0,3 = 30 % van de tijd; oneindig = de sessie liet hem vallen; -1 = onbekend
+
+Zonder `tinyasr_session_no_stream` doet een sessie precies wat ze deed (nagegaan op 12 opnames, 814 stukjes geluid, met verwachte tekst: elke gebeurtenis
+gelijk, gewone en relaxed bouw). Wanneer het oor hem gebruikt staat in `../tinyasr-werker.js` (`STROOM_DUUR`), wat het doet in `../LEESMIJ.md`.
+
 ## Opnieuw bouwen
 
 Alleen nodig als de patch verandert; de gebouwde bestanden staan in `oor/lib/`.

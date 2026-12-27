@@ -193,8 +193,17 @@ try {
         const pagina = await page.evaluate(PAGINA) / los, m = await page.evaluate(() => Oor.meet()), r = await beurt(OREN);
         gelezen(r, 2, 0.6);
         if (praat) console.log('        ' + JSON.stringify(r));
-        const eerste = r.kleur[2].find((k) => k !== null);
-        return `pagina ${pagina.toFixed(1)}x trager; stroompas ${m.stroomMsPerS}, volledige pas ${m.volMsPerS} ms per s; eerste kleur ${((eerste - 1000 * (VOOR + 0.48)) / 1000).toFixed(1)} s na het eerste woord, uitslag ${((r.ms - 1000 * (VOOR + EIND.oren)) / 1000).toFixed(1)} s na het laatste (${r.zinnen[2].aantal}/5, ${r.reden})`;
+        // De tweede beurt: het oor weet nu wat de stroompas hier kost. Is dat te veel, dan begint het zonder (tinyasr-werker.js, STROOM_DUUR).
+        await page.evaluate(() => Oor.sluit());
+        const r2 = await beurt(OREN);
+        gelezen(r2, 2, 0.6);
+        if (praat) console.log('        ' + JSON.stringify(r2));
+        eis(r.meting.stroom === true, 'de eerste beurt hoort met de stroompas te beginnen');
+        // De meting hierboven geeft wat de stroompas na vier tellen kost; in een korte beurt is dat minder. Vandaar de ruime grenzen.
+        if (m.stroomMsPerS > 1100) eis(r2.meting.stroom === false, `de stroompas kost ${m.stroomMsPerS} ms per s, en de tweede beurt begon er toch mee`);
+        if (m.stroomMsPerS < 400) eis(r2.meting.stroom === true, `de stroompas kost maar ${m.stroomMsPerS} ms per s, en de tweede beurt begon zonder`);
+        const na = (q) => `eerste kleur ${((q.kleur[2].find((k) => k !== null) - 1000 * (VOOR + 0.48)) / 1000).toFixed(1)} s na het eerste woord, uitslag ${((q.ms - 1000 * (VOOR + EIND.oren)) / 1000).toFixed(1)} s na het laatste (${q.zinnen[2].aantal}/5, ${q.reden})`;
+        return `pagina ${pagina.toFixed(1)}x trager; stroompas ${m.stroomMsPerS}, volledige pas ${m.volMsPerS} ms per s; ${na(r)}; tweede beurt ${r2.meting.stroom ? 'met' : 'zonder'} stroompas: ${na(r2)}`;
       } finally { server.o.rem = 0; }
     });
   }
