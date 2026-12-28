@@ -158,6 +158,7 @@ export class Beurt {
       nr: this.nr,
       zinnen: this.raak.map((raak, i) => ({
         raak: [...raak], anders: raak.map((r, j) => !r && this.anders[i][j]), doorgelezen: this.doorgelezen(i),
+        komt: raak.map((r, j) => !r && this._mag[i][j] !== null),          // gehoord, maar het kleurt nog niet: het spel laat zien dat het eraan komt
         aantal: raak.filter(Boolean).length, totaal: raak.length,
       })),
       praat: this.praat, sterkte: this.sterkte, gehoord: this.gehoord,

@@ -4,6 +4,7 @@ extends HFlowContainer
 ## Een zin waarvan de woorden mee kleuren. Elk woord is een eigen Label, gelijk aan `zin.split(" ")` en dus aan `raak` van het oor.
 ## Een gekleurd woord blijft gekleurd. Er is geen kleur voor "fout", en die komt er ook niet.
 ##   z.kleur([true, false, ...])   z.gloei = 2 (dat woord gloeit zacht; -1 = geen)   z.woord_op(punt) -> int   z.golf()
+##   z.wacht([false, false, true])  die woorden zijn gehoord en worden nog goedgekeurd: er loopt een gele veeg achter. Daarna kleur(), of wacht([])
 ##   z.tikbaar = true              een tik op een woord spelt het (voorzeg.gd), en niets erachter merkt er iets van; een tik ernaast is voor wat erachter ligt
 
 const WIJS := 3                 ## over zoveel woorden loopt de gloed van wijs()
@@ -11,6 +12,9 @@ const WIJS_S := 0.45            ## ... zo lang per woord
 const STEEN_AF := 5.0           ## zo ver na het woord ervoor begint de steen
 const STEEN_IN := 13.0          ## en zo ver daarna het woord dat erop staat
 const STREEP_S := 0.14          ## zo lang groeit de streep onder een gehoord woord
+const VEEG_S := 0.3             ## zo lang loopt de gele veeg achter een woord dat gehoord is en nog niet vastligt
+const VEEG_WEG := 0.22          ## ... en zo lang doet hij erover om weer te verdwijnen
+const VEEG := Color("ffc23d")   ## dieper dan het geel van het kaartje dat voor ligt (Stijl.GEEL); de letters blijven er ruim leesbaar op
 
 class Woord extends Label:
 	var gelezen := false
@@ -19,6 +23,33 @@ class Woord extends Label:
 		set(w):
 			streep = w
 			queue_redraw()
+	var wacht := false          ## gehoord, nog niet goedgekeurd
+	var veeg := 0.0:            ## zo ver is de gele veeg (0 tot 1); de zin tekent hem, achter de letters
+		set(w):
+			veeg = w
+			if get_parent() != null: get_parent().queue_redraw()
+	var veeg_zicht := 1.0:
+		set(w):
+			veeg_zicht = w
+			if get_parent() != null: get_parent().queue_redraw()
+	var _veegt: Tween
+	func zet_wacht(aan: bool, stil: bool, duur := VEEG_S) -> void:
+		if aan == wacht: return
+		wacht = aan
+		if _veegt != null: _veegt.kill()
+		if stil:
+			veeg = 1.0 if aan else 0.0
+			veeg_zicht = 1.0
+			return
+		_veegt = create_tween()
+		if aan:
+			veeg_zicht = 1.0
+			_veegt.tween_property(self, "veeg", 1.0, duur * (1.0 - veeg)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		else:
+			_veegt.tween_property(self, "veeg_zicht", 0.0, VEEG_WEG * veeg_zicht)
+			_veegt.tween_callback(func() -> void:
+				veeg = 0.0
+				veeg_zicht = 1.0)
 	func _draw() -> void:
 		if not gelezen: return
 		var y := get_theme_font("font").get_ascent(get_theme_font_size("font_size")) + 3.0
@@ -52,6 +83,8 @@ var tikbaar := false:
 		if w: add_to_group("woorden")                       # Hoofd.stand() zegt waar ze staan
 		elif is_in_group("woorden"): remove_from_group("woorden")
 var _vinger := -1               ## de vinger ligt op dit woord
+var kleur_veeg := VEEG
+var veeg_onder := false         ## op een donker blad: geen vlak achter het woord (lichte letters op geel lees je niet), maar een streep eronder
 
 static func maak(tekst: String, maat := 0) -> LeesZin:
 	var z := LeesZin.new()
@@ -64,6 +97,8 @@ func zet_donker() -> void:
 		if w.get_index() == steen: continue
 		w.kleur_af = Color("ffd76a")
 		w.add_theme_color_override("font_color", Color("f3ecff"))
+	kleur_veeg = Color("ffd76a", 0.8)        # gelezen is daar geel met een streep: eerst komt de streep, dan worden de letters geel
+	veeg_onder = true
 
 func _ready() -> void:
 	set_process(gloei >= 0 or _beweegt())
@@ -165,6 +200,7 @@ func kleur(nieuw: Array) -> int:
 		var w: Woord = get_child(i)
 		if bool(nieuw[i]) and not w.gelezen:
 			w.gelezen = true
+			w.zet_wacht(false, not is_inside_tree() or Hoofd.rust)
 			w.add_theme_color_override("font_color", w.kleur_af)
 			if is_inside_tree() and not Hoofd.rust: w.create_tween().tween_property(w, "streep", 1.0, STREEP_S)
 			else: w.streep = 1.0
@@ -174,6 +210,22 @@ func kleur(nieuw: Array) -> int:
 		if _wijst != null: _wijst.kill()
 		if not _midden.is_empty(): queue_redraw()
 	return erbij
+
+## Deze woorden zijn gehoord, maar het oor wacht nog even of ze blijven staan: er loopt een gele veeg achter. Komt daarna kleur(), dan zijn ze
+## goedgekeurd; komt er wacht() zonder, dan gaat de veeg stil weer weg. Geen kleur voor "fout": er verdwijnt alleen iets dat er net stond.
+## `duur` = zo lang doet de veeg over een woord: kort als het oor het woord al heeft, langer als het spel wacht tot het kind echt klaar is.
+func wacht(rij: Array, duur := VEEG_S) -> void:
+	var stil := not is_inside_tree() or Hoofd.rust
+	for i in get_child_count():
+		var w: Woord = get_child(i)
+		var aan := i < rij.size() and bool(rij[i]) and not w.gelezen
+		if aan and gloei == i: gloei = -1
+		w.zet_wacht(aan, stil, duur)
+
+func wachtend() -> Array[bool]:
+	var uit: Array[bool] = []
+	for w: Woord in get_children(): uit.append(w.wacht)
+	return uit
 
 func kleur_alles() -> void:
 	var a := []
@@ -286,6 +338,15 @@ func _draw() -> void:
 		_leg("woordijs#%d" % k, m)
 		var af := (s.size.y - Stijl.LEES_VET.get_height(maat)) * 0.5 + Stijl.LEES_VET.get_ascent(maat)      # de eerste letter schemert erdoor: daar heeft het maatje het over
 		draw_string(Stijl.LEES_VET, Vector2(m.x - (22.0 + 8.0 * k) * PixelVak.PX + 12.0, m.y - s.size.y * 0.5 + af), "b", HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("3f6f9f", 0.78))
+	for i in get_child_count():
+		var v: Woord = get_child(i)
+		if v.veeg <= 0.0 or v.veeg_zicht <= 0.0: continue
+		var vlak := Rect2(v.position, v.size).grow_individual(-STEEN_IN if i == steen else 4.0, -1.0, 4.0, -1.0)
+		if veeg_onder:
+			var maat := v.get_theme_font_size("font_size")
+			vlak = Rect2(v.position.x, v.position.y + v.get_theme_font("font").get_ascent(maat) + 3.0, v.size.x, 3.0 * PixelVak.PX)
+		vlak.size.x = maxf(8.0 * PixelVak.PX, roundf(vlak.size.x * v.veeg / PixelVak.PX) * PixelVak.PX)
+		PixelVak._vorm(get_canvas_item(), vlak, Color(kleur_veeg, kleur_veeg.a * v.veeg_zicht), 0 if veeg_onder else 3)
 	if gloei < 0 or gloei >= get_child_count(): return
 	var w: Woord = get_child(gloei)
 	var sterk := roundf((0.5 - 0.5 * cos(_tijd * TAU / 1.6)) * 3.0) / 3.0

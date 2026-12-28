@@ -18,12 +18,15 @@ proefpagina (`proef/`).
     Oor.stop();                                             // breek af, zonder uitslag
     Oor.sluit();                                            // laat de microfoon los
 
-    stand   = { nr, zinnen: [{ raak: boolean[], anders: boolean[], doorgelezen, aantal, totaal }], praat, sterkte: 0..1, gehoord }
+    stand   = { nr, zinnen: [{ raak: boolean[], anders: boolean[], komt: boolean[], doorgelezen, aantal, totaal }], praat, sterkte: 0..1, gehoord }
     uitslag = stand + { keuze: index | -1, zeker: 0..1, reden, meting }
 
 - `raak` loopt gelijk met `zin.split(' ')`. Een woord dat eenmaal `true` is blijft dat, de hele beurt.
 - `anders` loopt ook gelijk: daar klonk een ander lidwoord dan er staat ("het" voor "de"). Zo'n woord kleurt niet, en kleur het dan ook niet vanzelf bij.
   De zin is gewoon goed. Leest het kind het nog eens, dan kleurt het alsnog. Zeg er nooit iets van.
+- `komt` loopt ook gelijk: dat woord is gehoord, maar het oor wacht nog even of het blijft staan (een lidwoord 0,6 s, het laatste woord 0,4 s, een woord
+  na een sprong 0,8 s). Daarna staat het in `raak`, of het is weer weg. Het spel laat het bij het laatste woord zien met een gele veeg, zodat een kind
+  dat uitgelezen is niet naar een zin kijkt waar niets gebeurt. Het telt nergens voor mee.
 - `doorgelezen`: klonk er na het laatst gehoorde woord nog genoeg om de rest van de zin te zijn, of schreef de herkenner daar een ander woord ("wat" voor
   "wel")? `false` = het is daarna stil gebleven: het kind denkt na.
 - `vanaf` = per zin hoeveel woorden het kind al las voor deze beurt. Zo hoort het laatste woord van een zin er ook bij als het alleen dat nog leest.
@@ -187,6 +190,30 @@ van wat het kind niet las (4,9 -> 5,8 %). Wat er nog aan wachten over is zit in 
 tijden zijn op 22 december juist langer gemaakt, omdat er anders woorden kleurden die het kind nog niet gezegd had.
 
 De meetbank en alle uitvoer: `tmp/snel/` (alleen op de machine van de eigenaar: het zijn opnames van kinderen).
+
+## Gemeten (28 december 2026): het laatste woord
+
+De vraag van de eigenaar: het laatste woord blijft lang staan. Gemeten met de herkenner zelf en de regels van het spel erachter, op de keuringsset
+(596 beurten van kinderen; 149 daarvan zijn een kind dat een zin leest en ook echt met het laatste woord eindigt). Tijden in s na het eind van het
+laatste woord, mediaan / 90 %.
+
+| wat er gebeurt | deel | eerste teken, was | eerste teken, nu | beurt af |
+|---|---|---|---|---|
+| het oor hoort het laatste woord | 77 % | 0,58 / 0,94 (blauw) | 0,24 / 0,55 (geel) | 0,6 / 1,2 |
+| ... op een telefoon (2,3 keer zo traag) | 76 % | 0,94 / 1,55 | 0,59 / 1,19 | 1,0 / 1,4 |
+| niet verstaan, het kind las wel door | 11 % | niets | 0,30 / 1,20 (geel) | 1,6 / 2,1 |
+| niet verstaan, het oor denkt: het kind denkt na | 12 % | roze gloed na 2 s | roze gloed na 2 s | 5,0 / 5,7 |
+
+- Het eerste geel is `komt` uit de stand: het woord is gehoord en wacht nog (VAST_S). Het tweede geel maakt het spel zelf (`_kleur_rest` in
+  `spel/schermen/lezen/ronde.gd`): er mist alleen nog het eind, `doorgelezen` is waar, de zin is genoeg gelezen, en het is 0,4 s stil.
+- Fout geel. Het eerste geel kwam bij 1,3 % van de beurten voor het woord begon, en ging bij 1 % weer weg na een derde tel. Las het kind een heel
+  andere zin, dan kwam het bij 0,3 %. Het tweede geel kwam bij 3 % voor het laatste woord gezegd was. Dat zijn beurten die het spel dan toch al
+  afrondt: het geel laat alleen zien wat er gebeurt. Op de set met een lange pauze voor het laatste woord (`denk_k`, 745 beurten) is dat 14 %; die
+  beurt was daar ook zonder geel al bij 11 tot 20 % te vroeg uit.
+- Het verstaan is niet veranderd: op de keuringsset en op `denk_k` zijn alle maten gelijk aan die van 27 december, op het verschil tussen twee
+  runs na.
+- De laatste rij is niet aangepakt. Daar zegt het kind het laatste woord kort en vlak achter het vorige, de herkenner schrijft niets, en wat er klonk
+  valt binnen de naklank van het vorige woord (NAKLANK_S). Korter wachten kost daar een kind dat echt nadenkt zijn beurt.
 
 ## Licentie
 

@@ -6,6 +6,7 @@ extends Node
 ##   if Oor.kan(): nr = Oor.luister(["Ik wil koek.", "Ik ga naar huis."])      # vanuit een tik
 ##   Oor.tussenstand.connect(func(s): kleur(s.zinnen[0].raak))                # raak: Array[bool], per woord
 ##       `anders` (per woord) = daar klonk een ander lidwoord dan er staat; `doorgelezen` = na het laatst gehoorde woord klonk nog genoeg voor de rest
+##       `komt` (per woord) = gehoord, maar het oor wacht nog even of het blijft staan: het kleurt zo, of het verdwijnt weer
 ##   Oor.uitslag.connect(func(u): ...)                                       # met keuze: int (-1 = niet duidelijk)
 ##   Oor.klaar()   het kind tikt op Klaar      Oor.stop()   breek af, er komt geen uitslag
 ##
@@ -247,6 +248,9 @@ func _net(b: Dictionary) -> Dictionary:
 		var anders: Array[bool] = []
 		for r in z.get("anders", []): anders.append(bool(r))
 		anders.resize(raak.size())
-		zinnen.append({"raak": raak, "anders": anders, "doorgelezen": bool(z.get("doorgelezen", true)), "aantal": raak.count(true), "totaal": raak.size()})
+		var komt: Array[bool] = []
+		for r in z.get("komt", []): komt.append(bool(r))
+		komt.resize(raak.size())
+		zinnen.append({"raak": raak, "anders": anders, "komt": komt, "doorgelezen": bool(z.get("doorgelezen", true)), "aantal": raak.count(true), "totaal": raak.size()})
 	return {"nr": int(b.get("nr", 0)), "zinnen": zinnen, "praat": bool(b.get("praat", false)), "sterkte": float(b.get("sterkte", 0.0)),
 		"keuze": int(b.get("keuze", -1)), "zeker": float(b.get("zeker", 0.0)), "reden": str(b.get("reden", ""))}

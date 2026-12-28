@@ -166,6 +166,19 @@ const proeven = {
     for (let i = 0; i < 9; i++) assert.equal(b.geluid(PRAAT), null);
     assert.deepEqual(b.stand().zinnen[0].raak, [true, true, true, false]);
   },
+  'beurt: het laatste woord komt eraan voor het kleurt'() {
+    const b = new Beurt({ zinnen: ['De hond rent hard.'] }), zeg = (t) => b.hoor([{ type: 'partial', open: t.split(' ').map((text) => ({ text, start: 0, end: 0 })), tail: [] }]);
+    const z = () => { const s = b.stand().zinnen[0]; return [s.raak.map(Number).join(''), s.komt.map(Number).join('')]; };
+    b.geluid(PRAAT); zeg('de hond rent');
+    assert.deepEqual(z(), ['0110', '1000']);                             // een lidwoord wacht ook even
+    zeg('de hond rent hard');
+    assert.deepEqual(z(), ['0110', '1001']);                             // gehoord, nog niet gekleurd: het spel laat zien dat het eraan komt
+    zeg('de hond rent'); assert.deepEqual(z(), ['0110', '1000']);        // het stond er maar even
+    zeg('de hond rent hard'); for (let i = 0; i < 3; i++) b.geluid(PRAAT);
+    assert.deepEqual(z(), ['0110', '1001']);
+    b.geluid(PRAAT); assert.deepEqual(z(), ['0111', '1000']);            // na VAST_S kleurt het
+    assert.deepEqual(b.uitslag().zinnen[0].komt, [false, false, false, false]);
+  },
   'beurt: drie zinnen die bijna gelijk zijn'() {
     const b = new Beurt({ zinnen: ['Ik ga naar huis.', 'Ik ga naar huis met jou.'] });
     b.geluid(PRAAT);

@@ -529,6 +529,28 @@ erachter. De uitkomst, kort; de getallen staan in `oor/LEESMIJ.md`.
   zo'n traag toestel kleuren woorden 0,2 tot 0,3 s eerder. Op een toestel dat het bijhoudt verandert er niets.
 - Wat er verder aan wachten is, is met opzet: een lidwoord wacht 0,6 s en het laatste woord 0,4 s, omdat de herkenner die het vaakst te vroeg opschrijft.
 
+## Het laatste woord: geel tot het is goedgekeurd (eigenaar, 28 december 2026)
+
+De eigenaar, na het spelen: het luisteren is vlot, maar het laatste woord blijft vaak lang staan, en dan voelt het alsof het spel is vastgelopen. Zijn
+voorstel: laat het woord alvast zien als gelezen, in het geel, zolang het nog wordt goedgekeurd.
+
+Gemeten op de opnames van echte kinderen (alleen op de machine van de eigenaar) zijn er drie soorten beurten. De getallen staan in `oor/LEESMIJ.md`.
+
+- **Het oor hoort het laatste woord** (ruim drie van de vier beurten). Het wacht dan nog 0,4 s of het woord blijft staan, en pas daarna kleurde het,
+  tegelijk met het feestje. Tot dan zag het kind niets: een halve tel op een snelle pc, een hele tel op een telefoon. Nu loopt er meteen een gele veeg
+  achter het woord, en wordt het daarna blauw. Dat scheelt 0,36 s wachten zonder beeld.
+- **Het oor verstaat het laatste woord niet, maar hoort wel dat het kind doorlas** (een op de negen). De zin is dan uit na 1,7 s stilte. Ook daar
+  loopt nu de gele veeg, vanaf 0,4 s stilte tot de zin is goedgekeurd.
+- **Het oor hoort na het voorlaatste woord niets meer dat op lezen lijkt** (een op de acht). Dan denkt het dat het kind nadenkt, en wacht het
+  vijf tellen; na twee tellen gloeit het woord roze. Dit is niet veranderd. Het is een afweging: korter wachten breekt een kind af dat echt nog nadenkt
+  over het laatste woord. De knop Klaar is er voor wie niet wil wachten.
+
+Het geel is alleen beeld. Welke woorden tellen en wanneer een zin af is, is precies zoals het was; op de opnames is het verstaan gelijk gebleven. Op een
+donker blad is gelezen al geel: daar komt eerst de gele streep onder het woord, en worden de letters geel als het is goedgekeurd.
+
+Wat het geel soms doet: bij een op de honderd beurten komt het voor het woord gezegd is en gaat het weer weg (een derde tel), omdat de herkenner het
+woord al opschreef. Er is geen kleur voor fout; er verdwijnt alleen iets dat er net stond.
+
 ## Liggend: een opengeslagen boek (24 december 2026)
 
 Een tablet op zijn kant en een laptop lieten eerst een smalle staande kolom zien, met

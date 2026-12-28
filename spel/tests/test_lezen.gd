@@ -302,6 +302,87 @@ func test_een_gemist_woord_kleurt_mee() -> void:
 	gelijk(_uit, [], "maar het telt niet als gehoord")
 	ruim_op()
 
+## Het oor wacht even met het laatste woord (VAST_S in oor/beurt.js). Zolang ziet het kind een gele veeg: gehoord, het wordt nog goedgekeurd.
+func test_het_laatste_woord_is_eerst_geel() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, ["Kom maar bij de grote boot."]))
+	oor_zegt("tussen", [[true, true, true, false, false, false]])
+	gelijk(r.stand()["komt"], [[false, false, false, false, false, false]], "er wordt nog niets gekeurd")
+	oor_zegt("tussen", [[true, true, true, false, false, false]], -1, "", [{"komt": [false, false, false, true, false, true]}])
+	gelijk(r.stand()["komt"], [[false, false, false, true, true, true]], "het laatste woord is gehoord: geel, met wat er dan vanzelf bij kleurt")
+	gelijk(r.stand()["raak"], [[true, true, true, false, false, false]], "blauw is het nog niet")
+	r._process(1.0)
+	gelijk(_gevraagd("klaar"), 0, "en de zin is er niet eerder door uit")
+	oor_zegt("tussen", [[true, true, true, false, false, true]])
+	gelijk([r.stand()["raak"], r.stand()["komt"]], [[[true, true, true, true, true, true]], [[false, false, false, false, false, false]]], "goedgekeurd: blauw")
+	ruim_op()
+
+func test_geel_dat_niet_blijft_staan_gaat_stil_weg() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, EEN))
+	oor_zegt("tussen", [[true, true, true, false, false]], -1, "", [{"komt": [false, false, false, false, true]}])
+	gelijk(r.stand()["komt"], [[false, false, false, true, true]], "geel")
+	oor_zegt("tussen", [[true, true, true, false, false]])
+	gelijk([r.stand()["raak"], r.stand()["komt"]], [[[true, true, true, false, false]], [[false, false, false, false, false]]], "het oor hoorde het toch niet: het woord is weer gewoon")
+	oor_zegt("tussen", [[true, true, true, false, false]], -1, "", [{"komt": [false, false, false, true, false]}])
+	gelijk(r.stand()["komt"], [[false, false, false, false, false]], "alleen het laatste woord: een woord middenin kleurt toch al snel")
+	oor_zegt("tussen", [[true, true, true, false, false]], -1, "", [{"komt": [false, false, false, false, true]}])
+	r.pauze()
+	gelijk(r.stand()["komt"], [[false, false, false, false, false]], "het oor gaat dicht: er blijft geen geel staan")
+	ruim_op()
+
+func test_geel_alleen_bij_de_zin_die_je_leest() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, DRIE))
+	oor_zegt("tussen", [[false, false, false, false, false], [false, false, false, false, false], [false, false]], -1, "", [{}, {}, {"komt": [false, true]}])
+	gelijk(r.stand()["komt"][2], [false, false], "nog niets gekozen: dan ook geen geel")
+	oor_zegt("tussen", [[false, false, false, false, false], [true, true, true, true, false], [false, false]], -1, "", [{}, {"komt": [false, false, false, false, true]}, {"komt": [false, true]}])
+	gelijk(r.stand()["komt"], [[false, false, false, false, false], [false, false, false, false, true], [false, false]], "alleen de zin die voor ligt")
+	ruim_op()
+
+## Het oor verstond het laatste woord niet, maar het kind las wel door en is nu stil. De zin is dan dadelijk af; tot die tijd loopt de gele veeg.
+func test_het_eind_gelezen_en_niet_verstaan_is_ook_geel() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, EEN))
+	oor_zegt("tussen", [[true, true, true, true, false]])
+	r._process(0.3)
+	gelijk(r.stand()["komt"], [[false, false, false, false, false]], "nog maar net stil")
+	r._process(0.15)
+	gelijk(r.stand()["komt"], [[false, false, false, false, true]], "stil na het doorlezen: het laatste woord wordt gekeurd")
+	oor_zegt("tussen", [[true, true, true, true, false]])
+	gelijk([r.stand()["komt"], r.stand()["raak"]], [[[false, false, false, false, true]], [[true, true, true, true, false]]], "het oor meldt zich weer, zonder nieuws: het geel knippert niet")
+	r._process(1.2)
+	gelijk(_gevraagd("klaar"), 0, "de zin is er niet eerder door uit")
+	r._process(0.1)
+	gelijk(_gevraagd("klaar"), 1, "na dezelfde stilte als altijd")
+	oor_zegt("uitslag", [[true, true, true, true, false]])
+	gelijk([_uit, r.stand()["raak"], r.stand()["komt"]], [[{"keuze": 0, "hoe": "gelezen"}], [[true, true, true, true, true]], [[false, false, false, false, false]]], "goedgekeurd: blauw")
+	ruim_op()
+
+func test_wie_nadenkt_krijgt_geen_geel() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, EEN))
+	oor_zegt("tussen", [[true, true, true, true, false]], -1, "", [{"doorgelezen": false}])
+	r._process(1.5)
+	gelijk(r.stand()["komt"], [[false, false, false, false, false]], "het kind is nog niet bij het laatste woord")
+	oor_zegt("tussen", [[true, true, true, true, false]])
+	r._process(0.5)
+	gelijk(r.stand()["komt"], [[false, false, false, false, true]], "nu las het door")
+	oor_zegt("tussen", [[true, true, true, true, false]], -1, "", [{"doorgelezen": false}])
+	r._process(0.1)
+	gelijk(r.stand()["komt"], [[false, false, false, false, false]], "het oor denkt er anders over: het geel gaat stil weg")
+	ruim_op()
+
+func test_geen_geel_als_er_meer_mist_dan_het_eind() -> void:
+	var h := await hoofd()
+	var r := _luister(_lees(h, ["Kom maar bij de grote boot op het stille water."]))
+	oor_zegt("tussen", [[true, true, true, true, true, true, false, false, false, false]])
+	r._process(1.0)
+	gelijk(r.stand()["komt"][0].has(true), false, "vier woorden niet gehoord: dat is niet alleen het eind")
+	r._process(0.8)
+	gelijk(_gevraagd("klaar"), 1, "de zin gaat wel gewoon door")
+	ruim_op()
+
 func test_twee_halve_keren_zijn_samen_genoeg() -> void:
 	var h := await hoofd()
 	var b := _lees(h, EEN)

@@ -45,7 +45,7 @@ func test_een_hele_beurt() -> void:
 	Oor.tussenstand.connect(a)
 	Oor.uitslag.connect(b)
 	_zegt("tussen", {"nr": nr, "zinnen": [{"raak": [true, false, false]}], "praat": true, "sterkte": 0.3})
-	gelijk(tussen[0]["zinnen"], [{"raak": [true, false, false], "anders": [false, false, false], "doorgelezen": true, "aantal": 1, "totaal": 3}], "tussenstand")
+	gelijk(tussen[0]["zinnen"], [{"raak": [true, false, false], "anders": [false, false, false], "komt": [false, false, false], "doorgelezen": true, "aantal": 1, "totaal": 3}], "tussenstand")
 	_zegt("tussen", {"nr": nr, "zinnen": [{"raak": [false, true, false], "anders": [true, false, false], "doorgelezen": false}]})
 	gelijk([tussen[1]["zinnen"][0]["anders"], tussen[1]["zinnen"][0]["doorgelezen"]], [[true, false, false], false], "een ander lidwoord, en het kind denkt na")
 	Oor.klaar()

@@ -54,6 +54,7 @@ const NAGALM_ZACHT := 0.35       ## ... en zoveel als alleen het oor het hoorde:
 const VERGEET := 5.0             ## een kuch van zo lang geleden hoort niet bij wat het kind nu zegt
 const ALLES_NA := 0.25           ## alle woorden gehoord: bijna meteen door
 const EIND_NA := 0.7             ## genoeg gehoord en ook het laatste woord
+const REST_NA := 0.4            ## het kind las door tot het eind, het oor verstond het laatste woord niet, en het is zo lang stil: dat woord krijgt de gele veeg
 const GENOEG_NA := 1.7           ## genoeg gehoord, het kind las door tot het eind (maar dat was niet te verstaan), en is stil
 const DENK_NA := 4.5             ## ... of het las niet door: het denkt na over het volgende woord. Zo lang krijgt het daarvoor
 const DENK_BORD := 5.5           ## ... en bij een tekst van een paar regels iets langer: het zoekt ook de volgende regel
@@ -172,6 +173,7 @@ var _gemeten := 0                    ## deze beurt: 0 = nog niets gemeten, -1 = 
 var _anders: Array[Array] = []       ## per zin waar nu een ander lidwoord klonk dan er staat ("de" voor "het"): dat kleurt niet vanzelf mee
 var _doorgelezen: Array = []         ## per zin: klonk er na het laatst gehoorde woord nog genoeg voor de rest? Zo niet, dan denkt het kind na
 var _voor := -1                      ## de zin die het kind nu leest
+var _rest_bij := -1                  ## bij deze zin loopt de gele veeg over het eind dat niet verstaan is (_kleur_rest)
 var _mis := 0                        ## beurten achter elkaar die niets opleverden
 var _van := 0                        ## van een tekst: zoveel regels waren er al gehoord toen deze beurt begon
 var _stil := 0.0                     ## s zonder geluid
@@ -316,6 +318,7 @@ func pauze() -> void:
 	fase = "wacht"
 	Voorzeg.stop_nu()
 	Oor.stop()
+	_komt_weg()
 
 func opnieuw() -> void:
 	if fase != "wacht" or not visible: return
@@ -399,6 +402,7 @@ func luister(verder := false, tik := false) -> void:
 	_opent = 0.0
 	_met_tik = tik
 	Oor.met_tik = tik
+	_komt_weg()
 	_vinger = -1
 	fase = "luistert"
 	if Oor.luister(teksten, opties) > 0: _zet("luistert")
@@ -477,15 +481,18 @@ func _hoort_kaartje() -> bool:
 func _neem(zinnen: Array) -> void:
 	var per := zinnen.map(func(z: Dictionary) -> Array: return z["raak"])
 	var anders := zinnen.map(func(z: Dictionary) -> Array: return z.get("anders", []))
+	var komt := zinnen.map(func(z: Dictionary) -> Array: return z.get("komt", []))
 	var dacht := _denkt()
 	_doorgelezen = zinnen.map(func(z: Dictionary) -> bool: return z.get("doorgelezen", true))
 	if dacht and not _denkt(): _stil = 0.0   # het dacht na en las toen verder, misschien te zacht voor de meter: de stilte begint opnieuw
 	if per.size() > _aantal():
 		var ballon: Array = per.pop_back()
+		komt.pop_back()
 		if _mee.aan: _neem_mee(ballon)
 	if samen and per.size() == 1:            # een lange zin terug naar regels
 		per = _regels_van(per[0])
 		anders = _regels_van(anders[0])
+		komt = _regels_van(komt[0])
 	for i in mini(per.size(), _anders.size()): if anders[i].size() == _anders[i].size(): _anders[i] = anders[i]
 	var nieuw := false
 	for i in mini(per.size(), _nu.size()):
@@ -495,7 +502,9 @@ func _neem(zinnen: Array) -> void:
 				_nu[i][j] = true
 				_gehoord[i][j] = true
 				nieuw = true
-	if not nieuw: return
+	if not nieuw:
+		_kleur_komt(per, komt)
+		return
 	_stil = 0.0
 	_zonder = 0.0
 	_lees_over = 0.0                         # het kind is bij zijn eigen zin
@@ -503,6 +512,7 @@ func _neem(zinnen: Array) -> void:
 	_sprak = true
 	_kies_voor()
 	_kleur()
+	_kleur_komt(per, komt)
 	for i: int in (range(_kaarten.size()) if samen else [_voor] if _voor >= 0 else []): _meld(i, _gehoord[i], true)
 	while samen and _regel_uit < _kaarten.size() - 1 and _regel_af(_regel_uit): _meld_regel()
 
@@ -585,6 +595,44 @@ func _kleur() -> void:
 			for j in beeld.size(): if not _anders[i][j]: beeld[j] = true
 		if _kaarten[i].zin.kleur(beeld) > 0: _kaarten[i].zin.gloei = -1
 	if _voor >= 0: for i in _kaarten.size(): if i != _voor: _kaarten[i].zin.gloei = -1
+
+## Het laatste woord is gehoord, maar het oor wacht nog even of het blijft staan (VAST_S in oor/beurt.js): een kind dat uitgelezen is ziet anders
+## een halve tel niets gebeuren. Het woord krijgt alvast een gele veeg, met de woorden die er dan vanzelf bij kleuren. Blijft het staan, dan wordt
+## het blauw; zo niet, dan gaat de veeg stil weer weg. Dit is alleen om te zien: wat er telt, en wanneer de zin af is, verandert er niet door.
+## Alleen bij de zin die het kind leest (van een tekst: de laatste regel), en niet bij wat het oor van de ballon hoorde.
+func _kleur_komt(per: Array, komt: Array) -> void:
+	for i in _kaarten.size():
+		if i == _rest_bij: continue
+		var rij := []
+		var hier := i == _kaarten.size() - 1 if samen else i == _voor or _kaarten.size() == 1
+		if hier and i < komt.size() and i < per.size() and komt[i].size() == _gehoord[i].size() and komt[i][-1] and _mee.telt(i, per[i]):
+			var straks: Array = _gehoord[i].duplicate()
+			straks[-1] = true
+			rij = _dicht(straks, i == _voor, _anders[i])
+			if OS.is_debug_build() and not _kaarten[i].zin.wachtend().has(true): print("[proef] geel: het laatste woord van zin %d wordt gekeurd" % (i + 1))
+		_kaarten[i].zin.wacht(rij)
+
+## Het kind las door na het laatste woord dat het oor verstond, genoeg voor de rest, en nu is het stil. De zin is dan dadelijk uit (GENOEG_NA), ook
+## zonder dat laatste woord. Tot nu toe zag het kind in die tijd niets gebeuren, en dat voelt alsof het spel hangt. Nu loopt de gele veeg over het
+## eind: gehoord, het wordt gekeurd. Alleen als er verder niets mist. `mag` = de ronde wacht nu op die stilte; is dat niet meer zo (het oor denkt
+## toch dat het kind nadenkt), dan gaat de veeg weer weg. Ook dit is alleen om te zien.
+func _kleur_rest(mag: bool) -> void:
+	var i := _kaarten.size() - 1 if samen else _voor
+	if _rest_bij >= 0 and (not mag or _rest_bij != i):       # ook als het kind intussen een andere zin leest
+		_kaarten[_rest_bij].zin.wacht([])
+		_rest_bij = -1
+	if not mag or _rest_bij >= 0 or _stil < REST_NA: return
+	var straks: Array = _gehoord[i].duplicate()
+	straks[-1] = true
+	var rij := _dicht(straks, i == _voor, _anders[i])
+	if rij.has(false): return
+	_rest_bij = i
+	if OS.is_debug_build(): print("[proef] geel: het eind van zin %d is gelezen en niet verstaan" % (i + 1))
+	_kaarten[i].zin.wacht(rij, GENOEG_NA - REST_NA)
+
+func _komt_weg() -> void:
+	_rest_bij = -1
+	for k in _kaarten: k.zin.wacht([])
 
 ## Een gemist woord tussen twee gehoorde kleurt gewoon mee; met `begin` ook voor het eerste. Behalve waar een ander lidwoord klonk (`anders`): dat
 ## kleurt pas als het kind het nog eens leest, of als de zin af is. Er gebeurt verder niets.
@@ -831,6 +879,7 @@ func _process(delta: float) -> void:
 		for j in raak.size(): if anders[j]: raak[j] = true
 		if raak.count(false) == 0: klaar_na = ALLES_NA
 		elif _gelezen() >= 0: klaar_na = EIND_NA if raak[-1] else denk_na if denkt else GENOEG_NA
+		_kleur_rest(woord and not raak[-1] and not denkt and _gelezen() >= 0)
 	# Er klonk iets dat bij geen kaartje hoort, en nu is het stil. Zolang het kind de ballon nog in stilte leest wachten we daarmee.
 	var niets := not woord and _stil >= NIETS_NA and (_zei_iets() or _stil_stem >= NIETS_NA and _zei_iets(FLUISTER)) and (_lees_over <= 0.0 or _mee.leest())
 	if _stil >= klaar_na or (klaar_na < INF and _lawaai >= (maxf(klaar_na, LAWAAI_NA) if denkt else LAWAAI_NA)):
@@ -982,6 +1031,7 @@ func help(zin: LeesZin, woord: int) -> void:
 		_hulp_bij = true
 		_na_hulp = [true, false]
 		Oor.stop()
+		_komt_weg()
 		_toon()
 	for k in _kaarten: if k.zin != zin: k.zin.gloei = -1             # alleen het woord dat gespeld wordt licht op
 	var v := zeg_woord(doek, zin, woord)
@@ -1007,6 +1057,8 @@ func _af(i: int, hoe: String) -> void:
 	if fase == "af": return
 	fase = "af"
 	Oor.stop()
+	_rest_bij = -1
+	for z in _kaarten.size(): if not samen and z != i: _kaarten[z].zin.wacht([])       # de zin die af is veegt zelf blauw, over het geel heen
 	Voorzeg.stop_nu()
 	_voor = i
 	_toon()
@@ -1046,6 +1098,7 @@ func hoe_per_regel(hoe: String) -> Array:
 func _zet(naam: String) -> void:
 	fase = naam
 	if naam != "luistert":
+		_komt_weg()
 		_voor = -1
 		for k in _kaarten: k.zin.gloei = -1
 		if naam == "tikken" and _mis < 2 or naam == "slaapt": gebeurt.emit(naam)
@@ -1092,7 +1145,8 @@ func teksten() -> Array:
 
 func stand() -> Dictionary:
 	return {"fase": fase, "waarom": waarom if fase in ["tikken", "wacht"] else "", "pogingen": pogingen, "zinnen": teksten(), "raak": _kaarten.map(func(k: LeesKaart) -> Array: return k.zin.raak()),
-		"voor": _voor, "gloei": _kaarten.map(func(k: LeesKaart) -> int: return k.zin.gloei), "kop": _kop.text, "per_woord": per_woord, "samen": samen, "mee": _ballon.raak() if is_instance_valid(_ballon) else []}
+		"voor": _voor, "gloei": _kaarten.map(func(k: LeesKaart) -> int: return k.zin.gloei),
+		"komt": _kaarten.map(func(k: LeesKaart) -> Array: return k.zin.wachtend()), "kop": _kop.text, "per_woord": per_woord, "samen": samen, "mee": _ballon.raak() if is_instance_valid(_ballon) else []}
 
 ## zin1, zin2, zin3: waar nu een zin aan te tikken is. woord<zin>_<nr>, vanaf 1: een tik spelt het woord.
 func vlakken(van: Control) -> Dictionary:
