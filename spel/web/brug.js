@@ -40,6 +40,17 @@ if (!['nep', 'geen'].includes(kies)) navigator.permissions?.query({ name: 'micro
 }).catch(() => {});
 const net = (s, nr) => { const { gehoord, meting, ...rest } = s; return { ...rest, nr }; };
 
+// Als app op het toestel (het beginscherm). Alleen Chromium zegt wanneer het kan (beforeinstallprompt) en laat de pagina het zelf vragen; in Safari
+// en Firefox doet een groot mens het in het menu van de browser. Wij houden de vraag van de browser niet tegen: wie hem ziet mag er gewoon op tikken.
+// De kans zelf bewaart de pagina (shell.html, window.leesKans): die komt soms voor dit bestand er is.
+function hoeThuis() {
+  const u = navigator.userAgent, los = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;      // niet "fullscreen": dat is ook de knop voor volledig scherm
+  const hoe = los ? 'thuis' : /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Firefox\//.test(u) ? (/Android/.test(u) ? 'firefox' : '') : 'onbeforeinstallprompt' in window ? 'chromium' : '';
+  return { hoe, kan: !!window.leesKans };
+}
+for (const wat of ['beforeinstallprompt', 'appinstalled']) addEventListener(wat, () => setTimeout(() => meld('thuis', hoeThuis()), 0));      // na de pagina zelf
+
 const doe = {
   staat() { klaarmelden(); },
   async laad() {
@@ -146,6 +157,14 @@ const doe = {
     for (const k of await kas.keys()) if (new URL(k.url).pathname.split('/').pop().startsWith(b.begin)) await kas.delete(k);
   },
   herlaad() { location.reload(); },
+  /** Kan het spel als app op dit toestel, en hoe? Antwoord: thuis {hoe: "thuis" | "chromium" | "ios" | "firefox" | "", kan: de browser laat het ons vragen}. */
+  thuis() { meld('thuis', hoeThuis()); },
+  /** De vraag van de browser zelf. Mag alleen vanuit een tik, en een keer per kans. */
+  async zet_thuis() {
+    const k = window.leesKans; window.leesKans = null;
+    try { await k?.prompt(); console.log('[proef] beginscherm=' + (await k?.userChoice)?.outcome); } catch (e) { console.info('[proef] beginscherm lukt niet:', String(e)); }
+    meld('thuis', hoeThuis());
+  },
 };
 
 // Een woord voorzeggen als er geen opname van is. Alleen met een Nederlandse stem die OP het toestel staat; anders blijft het stil.

@@ -14,11 +14,17 @@ const MAAT := 16
 ## Wie een dier opnam en vraagt om genoemd te worden (gereedschap/geluid/opname/HERKOMST.md, onderaan de tabel).
 const OPNAMES := "18hiltc, arundasstp, be-steele, Benchill, blimp66, CGEffex, ConnorM94, dobroide, InspectorJ, Kyster, Piink_Aces, rubekolo, soundbytez, SquaredGlasses, tberger2168"
 const VakSpellen := preload("res://schermen/spellen/voor_ouder.gd")
+## Als app op het toestel: hoe dat gaat verschilt per browser (zie hoeThuis in web/brug.js). Staat het er al, of kan het hier niet, dan staat het vak er niet.
+const THUIS := {"chromium": "Zet het spel als app op dit toestel. Het opent dan in zijn eigen venster, en het toestel gooit het niet zomaar weg.",
+	"menu": "Zet het spel als app op dit toestel: kies in het menu van de browser \"App installeren\" of \"Toevoegen aan startscherm\". Het opent dan in zijn eigen venster.",
+	"ios": "Zet het spel op het beginscherm: tik op het deel-knopje en kies \"Zet op beginscherm\". Anders kan een iPhone of iPad het na een paar weken wissen.",
+	"firefox": "Zet het spel op het beginscherm: open het menu met de drie puntjes en kies \"Toevoegen aan startscherm\"."}
 
 var _kolom := VBoxContainer.new()
 var _wis: Button
 var _mic_tekst: Label
 var _praat_tekst: Label
+var _thuis: VBoxContainer               ## het vak "Als app op dit toestel"; pas te zien als de pagina zegt hoe het hier kan
 
 func begin(_gegevens: Dictionary) -> void:
 	if OS.has_feature("web") and Pakket.alle.is_empty(): Pakket.vraag_kas()      # welke stemmen er zijn, voor stem_uitleg()
@@ -91,6 +97,10 @@ func _vul() -> void:
 	if hoger != "": _tekst(w, hoger)
 	_tekst(w, "Een verhaal duurt ongeveer een half uur tot een uur. Stoppen mag altijd: het spel bewaart vanzelf en gaat verder waar je was.")
 	_vak("Spellen").add_child(VakSpellen.new(self))
+	_thuis = _vak("Als app op dit toestel")
+	_thuis.get_parent().hide()
+	if not Brug.bericht.is_connected(_op_bericht): Brug.bericht.connect(_op_bericht)
+	Brug.stuur("thuis")
 	var e := _vak("Instellingen")
 	_praten(e)
 	for s: Array in SCHAKELS: _schakel(e, s[0], s[1], s[2])
@@ -182,6 +192,22 @@ static func mic_uitleg() -> String:
 	if Oor.nu == "geen" and not Oor.tikken_mag: return "Luisteren lukt nu niet. Het verhaal wacht, en het spel probeert het zelf steeds opnieuw. Blijft het zo, probeer dan Chrome."
 	if Oor.nu == "geen": return "Luisteren lukt nu niet. Tot het weer gaat tikt je kind de zinnen aan; bij elk verhaal probeert het spel het opnieuw."
 	return "Het spel luistert alleen als er een zin om voor te lezen in beeld is. Een halve minuut na de laatste zin gaat de microfoon vanzelf uit."
+
+## De pagina zegt of het spel als app op dit toestel kan, en hoe. Alleen in Chromium kan het met een knop; anders staat er hoe het in het menu gaat.
+func _op_bericht(soort: String, b: Dictionary) -> void:
+	if soort != "thuis" or not is_instance_valid(_thuis): return
+	for k in _thuis.get_children().slice(1):
+		_thuis.remove_child(k)
+		k.queue_free()
+	var hoe := str(b.get("hoe", ""))
+	var kan := hoe == "chromium" and bool(b.get("kan", false))
+	_thuis.get_parent().visible = hoe in THUIS
+	if not hoe in THUIS: return
+	_tekst(_thuis, THUIS[hoe if kan or hoe != "chromium" else "menu"])
+	if kan: _knop(_thuis, "zet_thuis", "Zet op dit toestel", func() -> void: Brug.stuur("zet_thuis"))
+
+func _exit_tree() -> void:
+	if Brug.bericht.is_connected(_op_bericht): Brug.bericht.disconnect(_op_bericht)
 
 # ------------------------------------------------------------------ onderdelen
 

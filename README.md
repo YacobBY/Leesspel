@@ -53,8 +53,17 @@ met een knop voor volledig scherm (een iPhone laat dat niet toe).
 
 Er passen acht spellen naast elkaar op een toestel, elk met een eigen naam, dier en
 verhaal ("Mijn spellen"). Alles wordt vanzelf bewaard. Bij "Voor grote mensen"
-gaan ze naar een bestand en op een ander toestel weer terug; daar wordt nooit iets
-mee overschreven, en er gaat niets naar internet.
+gaan ze naar een bestand en op een ander toestel of in een andere browser weer
+terug; daar wordt nooit iets mee overschreven, en er gaat niets naar internet.
+Een spel kan ook vanaf zijn eigen blad naar een bestand: "Mijn spellen", de drie
+puntjes naast het spel, "Zet in een bestand" (eigenaar, 28 december 2026: hij
+zocht het bij het profiel, om van Firefox naar Chrome te gaan).
+
+Het spel kan als app op het toestel (het beginscherm): het opent dan in zijn eigen
+venster. Bij "Voor grote mensen" staat hoe, per browser: in Chrome en Edge met de
+knop "Zet op dit toestel", in Safari en Firefox via het menu. De voorpagina van de
+site heeft dezelfde knop (eigenaar, 28 december 2026: Baab kon hij installeren en
+Leesspel niet; de voorpagina had geen manifest, alleen het spel zelf).
 
 | map | wat |
 |---|---|

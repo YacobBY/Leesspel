@@ -172,6 +172,7 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'nep', vraag: { pr
   if (uit) await spel.page.screenshot({ path: path.join(uit, `${browser}-raam.png`) });
   await twee.lijst(); await twee.tik('nieuw_spel'); await twee.typ('bo'); await twee.tot((q) => q.blad === 'kiesdier'); await wacht(800);
   await spel.page.evaluate(() => window.LeesBrug.meld('ga', { naam: 'titel' })); await wacht(500);
+  await spel.page.bringToFront().catch(() => {});      // een echte Firefox klikt niet in een raam dat achter ligt
   await spel.page.locator('#melding button').click(); await wacht(500); await r.klaar();
   l = await r.lijst(); zeg(l.some((x) => x.naam === 'Bo') && l.length === 5, 'terug in het eerste raam: wat het tweede maakte is er', JSON.stringify(l));
   await twee.page.close();
@@ -184,6 +185,14 @@ const begin = (o = {}) => start({ map, browser, toestel, oor: 'nep', vraag: { pr
   await dl.saveAs(bestand); await wacht(400); await r.foto('gedownload');
   const inhoud = JSON.parse(fs.readFileSync(bestand, 'utf8'));
   zeg(/^leesspel-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()) && inhoud.spellen.length === 4, `gedownload: ${dl.suggestedFilename()}, ${inhoud.spellen.length} spellen, ${(fs.statSync(bestand).size / 1024).toFixed(1)} kB`);
+  // ---- een spel vanaf zijn eigen blad: Mijn spellen, de drie puntjes. Daar zoekt een groot mens het het eerst.
+  const los = path.join(klad, 'een-spel.json');
+  l = await r.lijst(); await r.tik('meer_' + vos);
+  const [dl1] = await Promise.all([spel.page.waitForEvent('download', { timeout: 15000 }), r.tik('in_bestand')]);
+  await dl1.saveAs(los); s = await r.tot((q) => /downloads/.test(q.tekst || ''), 8000, 'het blad zegt waar het bestand is'); await r.foto('een-spel-in-bestand');
+  const alleen = JSON.parse(fs.readFileSync(los, 'utf8'));
+  zeg(/^leesspel-\d{4}-\d\d-\d\d\.json$/.test(dl1.suggestedFilename()) && alleen.soort === 'leesspel' && alleen.spellen.length === 1 && s.spellen.length === l.length, `een spel vanaf zijn eigen blad: ${dl1.suggestedFilename()}, ${alleen.spellen.length} spel, en er is niets veranderd`);
+  await r.titel(); await r.tik('ouder'); await r.tik('naar_bestand'); await r.tot((q) => q.blad === 'bestand');
   const deel = (hoe) => spel.page.evaluate((h) => {
     window.gedeeld = null; const m = window.matchMedia; window.matchMedia = (q) => (/coarse/.test(q) ? { matches: true } : m.call(window, q));
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });

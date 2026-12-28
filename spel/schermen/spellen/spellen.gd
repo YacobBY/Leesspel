@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## Mijn spellen: van elk spel een kaart met het dier, de naam, waar het verhaal is en wanneer het gespeeld is. Een tik = verder in dat spel.
-## De drie puntjes geven meer: een andere naam, een kopie, weggooien. Er gaat niets per ongeluk weg: weggooien is twee keer tikken, en een groot
+## De drie puntjes geven meer: een andere naam, een kopie, naar een bestand (om mee te nemen naar een andere browser of een ander toestel), weggooien. Er gaat niets per ongeluk weg: weggooien is twee keer tikken, en een groot
 ## mens kan het nog terughalen (Spellen.bak).
 ##   begin({"zeg": "" | een sleutel van TEKST})      klaar({"speel": true}) = begin nu (Spellen.nu is al gewisseld), anders {}
-## Knoppen: spel_<id>, meer_<id>, nieuw_spel, dicht; van een spel: verder_spel, andere_naam, ander_dier (alleen het spel van nu), kopie, weg_spel (de tweede keer heet hij weg_ja), lijst.
+## Knoppen: spel_<id>, meer_<id>, nieuw_spel, dicht; van een spel: verder_spel, andere_naam, ander_dier (alleen het spel van nu), kopie, in_bestand, weg_spel (de tweede keer heet hij weg_ja), lijst.
 
 const Gesprek := preload("res://schermen/gesprek/gesprek.gd")
 const KiesDier := preload("res://schermen/kiesdier/kiesdier.gd")
 const Speldier := preload("res://schermen/spellen/speldier.gd")
 const TEKST := {"vanzelf": "Alles wordt vanzelf bewaard.", "acht": "Er zijn al acht spellen. Gooi er eerst een weg.", "toestel": "Dat past niet meer op dit toestel. Vraag een groot mens.",
 	"kopie": "De kopie staat erbij.", "weg": "Weg. Een groot mens kan het nog halen.", "leeg": "Er is nog geen spel.", "stuk": "Dit spel kan ik niet lezen.", "niet_hier": "Dat verhaal is hier nog niet.", "even": "Even wachten.",
-	"is_kopie": "Dit is een kopie. Speel je hier verder, dan gaat de kopie mee."}
+	"is_kopie": "Dit is een kopie. Speel je hier verder, dan gaat de kopie mee.",
+	"gedeeld": "Klaar. Het bestand is doorgegeven.", "gedownload": "Klaar. Het bestand staat bij de downloads.", "fout": "Een bestand maken lukt hier niet."}
 
 var _lijst := ScrollContainer.new()
 var _kolom := VBoxContainer.new()
@@ -23,6 +24,7 @@ var _zegt := Label.new()
 var _id := ""                           ## het spel waar `_een` over gaat
 var _weg: Button
 var _bezig := false
+var _vroeg_bestand := false             ## dit blad vroeg de pagina om een bestand: het antwoord is voor ons
 
 ## Vraag een naam en begin een nieuw spel ernaast. Geeft "ja" (erin gewisseld), "" (toch niet), of "acht" of "toestel" (waarom het niet kan).
 static func maak_nieuw() -> String:
@@ -80,7 +82,11 @@ func begin(g: Dictionary) -> void:
 	add_child(_zegt)
 	resized.connect(_leg)
 	Hoofd.nu.randen_veranderd.connect(_leg)
+	Brug.bericht.connect(_op_bericht)
 	_toon_lijst(str(g.get("zeg", "")))
+
+func _exit_tree() -> void:
+	if Brug.bericht.is_connected(_op_bericht): Brug.bericht.disconnect(_op_bericht)
 
 func _leg() -> void:
 	_breed = Boek.breed(self, 324.0)
@@ -239,6 +245,7 @@ func _toon_een(id: String, zeg := "") -> void:
 		_knop("andere_naam", "Andere naam", "Zacht", 52.0, _op_naam)
 		if r["nu"] and not r["leeg"]: _knop("ander_dier", "Ander dier", "Zacht", 52.0, _op_dier)
 		if not r["leeg"]: _knop("kopie", "Maak een kopie", "Zacht", 52.0, _op_kopie)
+		if not r["leeg"]: _knop("in_bestand", "Zet in een bestand", "Zacht", 52.0, _op_bestand)
 	_weg = _knop("weg_spel", "Gooi weg", "Zacht", 52.0, _op_weg)
 	_knop("lijst", "Terug", "Zacht", 52.0, func() -> void: _toon_lijst())
 	_zeg(zeg)
@@ -279,6 +286,16 @@ func _op_kopie() -> void:
 	_bezig = false
 	if id != "" and not goed: Spellen.maak_ongedaan(id)
 	_toon_lijst("kopie" if goed else "toestel", id)
+
+## Dit ene spel naar een bestand, hetzelfde bestand als bij "Voor grote mensen". De pagina deelt het of zet het bij de downloads (bewaar.js).
+func _op_bestand() -> void:
+	_vroeg_bestand = true
+	Brug.stuur("naar_bestand", {"naam": Spellen.bestandsnaam(), "tekst": Spellen.als_bestand([_id])})
+
+func _op_bericht(soort: String, b: Dictionary) -> void:
+	if soort != "naar_bestand" or not _vroeg_bestand: return
+	_vroeg_bestand = false
+	if _id != "" and is_inside_tree(): _zeg(str(b.get("hoe", "fout")))
 
 func _op_weg() -> void:
 	if not NogEens.mag(_weg, "weg_ja", "Echt weg? Tik nog eens."): return

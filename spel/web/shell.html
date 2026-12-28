@@ -141,6 +141,9 @@ $GODOT_HEAD_INCLUDE
 <div class="vel" id="draai"><div><img src="icoon-komma.png" alt=""></div><p>Draai je telefoon.</p></div>
 <noscript><div class="vel"><p>Vraag een groot mens om JavaScript aan te zetten.</p></div></noscript>
 <script>
+// De browser kan al heel vroeg zeggen dat het spel als app op het toestel mag, voor de brug er is: bewaar dat (zie hoeThuis in brug.js).
+addEventListener('beforeinstallprompt', function (e) { window.leesKans = e; });
+addEventListener('appinstalled', function () { window.leesKans = null; });
 // Voor alles, in oud JavaScript: ook een oude browser krijgt een melding en geen leeg scherm.
 window.leesSchil = { audio: [], tijden: {}, fout: function (zin, klein) {
   document.getElementById('meldzin').textContent = zin;
