@@ -4,7 +4,7 @@ extends HFlowContainer
 ## Een zin waarvan de woorden mee kleuren. Elk woord is een eigen Label, gelijk aan `zin.split(" ")` en dus aan `raak` van het oor.
 ## Een gekleurd woord blijft gekleurd. Er is geen kleur voor "fout", en die komt er ook niet.
 ##   z.kleur([true, false, ...])   z.gloei = 2 (dat woord gloeit zacht; -1 = geen)   z.woord_op(punt) -> int   z.golf()
-##   z.wacht([false, false, true])  die woorden zijn gehoord en worden nog goedgekeurd: er loopt een gele veeg achter. Daarna kleur(), of wacht([])
+##   z.wacht([false, false, true])  die woorden zijn gehoord en worden nog goedgekeurd: er loopt een gele laadbalk over. Daarna kleur(), of wacht([])
 ##   z.tikbaar = true              een tik op een woord spelt het (voorzeg.gd), en niets erachter merkt er iets van; een tik ernaast is voor wat erachter ligt
 
 const WIJS := 3                 ## over zoveel woorden loopt de gloed van wijs()
@@ -12,9 +12,13 @@ const WIJS_S := 0.45            ## ... zo lang per woord
 const STEEN_AF := 5.0           ## zo ver na het woord ervoor begint de steen
 const STEEN_IN := 13.0          ## en zo ver daarna het woord dat erop staat
 const STREEP_S := 0.14          ## zo lang groeit de streep onder een gehoord woord
-const VEEG_S := 0.3             ## zo lang loopt de gele veeg achter een woord dat gehoord is en nog niet vastligt
+const VEEG_S := 0.36            ## zo lang loopt de gele balk over een woord dat gehoord is en nog niet vastligt: gemeten duurt het goedkeuren 0,31 tot 0,40 s
+const VEEG_VOL := 0.08          ## goedgekeurd: zo snel loopt de balk dan vol
 const VEEG_WEG := 0.22          ## ... en zo lang doet hij erover om weer te verdwijnen
 const VEEG := Color("ffc23d")   ## dieper dan het geel van het kaartje dat voor ligt (Stijl.GEEL); de letters blijven er ruim leesbaar op
+const BAAN := 0.3               ## de baan waar de balk overheen loopt: zo dun staat hij er meteen, over het hele woord
+const GLANS_S := 0.9            ## om de zoveel tellen loopt er een glans over de balk: ook een volle balk staat niet stil
+const GLANS := 5.0              ## zo breed is die glans (pixels van het spel), en hij staat schuin
 
 class Woord extends Label:
 	var gelezen := false
@@ -24,7 +28,7 @@ class Woord extends Label:
 			streep = w
 			queue_redraw()
 	var wacht := false          ## gehoord, nog niet goedgekeurd
-	var veeg := 0.0:            ## zo ver is de gele veeg (0 tot 1); de zin tekent hem, achter de letters
+	var veeg := 0.0:            ## zo vol is de gele balk (0 tot 1); de zin tekent hem, achter de letters
 		set(w):
 			veeg = w
 			if get_parent() != null: get_parent().queue_redraw()
@@ -44,10 +48,12 @@ class Woord extends Label:
 		_veegt = create_tween()
 		if aan:
 			veeg_zicht = 1.0
-			_veegt.tween_property(self, "veeg", 1.0, duur * (1.0 - veeg)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_veegt.tween_property(self, "veeg", 1.0, duur * (1.0 - veeg))        # gelijkmatig, als een laadbalk
 		else:
+			_veegt.set_parallel()
+			if gelezen: _veegt.tween_property(self, "veeg", 1.0, VEEG_VOL)
 			_veegt.tween_property(self, "veeg_zicht", 0.0, VEEG_WEG * veeg_zicht)
-			_veegt.tween_callback(func() -> void:
+			_veegt.chain().tween_callback(func() -> void:
 				veeg = 0.0
 				veeg_zicht = 1.0)
 	func _draw() -> void:
@@ -61,7 +67,7 @@ var gloei := -1:
 		if w == gloei: return
 		gloei = w
 		_tijd = 0.0
-		set_process(w >= 0 or _beweegt())
+		_loop()
 		queue_redraw()
 var steen := -1:                ## dit woord staat op een losse steen (-1 = geen), met wat lucht voor de steen en voor het woord
 	set(w):
@@ -74,6 +80,7 @@ var steen := -1:                ## dit woord staat op een losse steen (-1 = geen
 var ijs := false                ## na het laatste woord staat er nog een, onder een bobbel ijs: het kind leest het niet
 var _midden := []               ## elk woord op zijn eigen steen: waar de stenen zijn (alleen op de mat, LeesBord)
 var _tijd := 0.0
+var _glans := 0.0               ## zo lang loopt de glans al over de gele balk
 var _wijst: Tween
 ## Voor een zin die los in beeld staat. Een kaartje, een gesprek en een bord regelen hun tikken zelf: daar moet eerst het oor dicht.
 var tikbaar := false:
@@ -101,8 +108,12 @@ func zet_donker() -> void:
 	veeg_onder = true
 
 func _ready() -> void:
-	set_process(gloei >= 0 or _beweegt())
+	_loop()
 	set_process_input(tikbaar)
+
+## Elk beeld opnieuw tekenen hoeft alleen als er iets gloeit, beweegt of geladen wordt.
+func _loop() -> void:
+	set_process(gloei >= 0 or _beweegt() or not Hoofd.rust and wachtend().has(true))
 
 ## Beweegt er iets aan deze zin, ook als er niets gloeit?
 func _beweegt() -> bool:
@@ -200,7 +211,9 @@ func kleur(nieuw: Array) -> int:
 		var w: Woord = get_child(i)
 		if bool(nieuw[i]) and not w.gelezen:
 			w.gelezen = true
-			w.zet_wacht(false, not is_inside_tree() or Hoofd.rust)
+			if w.wacht:
+				w.zet_wacht(false, not is_inside_tree() or Hoofd.rust)
+				_loop()
 			w.add_theme_color_override("font_color", w.kleur_af)
 			if is_inside_tree() and not Hoofd.rust: w.create_tween().tween_property(w, "streep", 1.0, STREEP_S)
 			else: w.streep = 1.0
@@ -211,16 +224,20 @@ func kleur(nieuw: Array) -> int:
 		if not _midden.is_empty(): queue_redraw()
 	return erbij
 
-## Deze woorden zijn gehoord, maar het oor wacht nog even of ze blijven staan: er loopt een gele veeg achter. Komt daarna kleur(), dan zijn ze
-## goedgekeurd; komt er wacht() zonder, dan gaat de veeg stil weer weg. Geen kleur voor "fout": er verdwijnt alleen iets dat er net stond.
-## `duur` = zo lang doet de veeg over een woord: kort als het oor het woord al heeft, langer als het spel wacht tot het kind echt klaar is.
+## Deze woorden zijn gehoord, maar het oor wacht nog even of ze blijven staan: er loopt een gele laadbalk over, van links naar rechts, en die is
+## vol als het woord wordt goedgekeurd (`duur`: kort als het oor het woord al heeft, langer als het spel wacht tot het kind echt klaar is). Duurt
+## het langer, dan blijft er een glans over lopen: het staat nooit stil. Komt daarna kleur(), dan zijn ze goedgekeurd; komt er wacht() zonder, dan
+## gaat de balk stil weer weg. Geen kleur voor "fout": er verdwijnt alleen iets dat er net stond.
 func wacht(rij: Array, duur := VEEG_S) -> void:
 	var stil := not is_inside_tree() or Hoofd.rust
+	var liep := wachtend().has(true)
 	for i in get_child_count():
 		var w: Woord = get_child(i)
 		var aan := i < rij.size() and bool(rij[i]) and not w.gelezen
 		if aan and gloei == i: gloei = -1
 		w.zet_wacht(aan, stil, duur)
+	if not liep: _glans = 0.0
+	_loop()
 
 func wachtend() -> Array[bool]:
 	var uit: Array[bool] = []
@@ -315,6 +332,7 @@ func wordt_gespeld() -> bool:
 
 func _process(delta: float) -> void:
 	_tijd += delta
+	_glans += delta
 	queue_redraw()
 
 ## De gloed ligt achter de letters, in vier rustige treden. Het contrast van de letters blijft ruim genoeg.
@@ -340,17 +358,41 @@ func _draw() -> void:
 		draw_string(Stijl.LEES_VET, Vector2(m.x - (22.0 + 8.0 * k) * PixelVak.PX + 12.0, m.y - s.size.y * 0.5 + af), "b", HORIZONTAL_ALIGNMENT_LEFT, -1, maat, Color("3f6f9f", 0.78))
 	for i in get_child_count():
 		var v: Woord = get_child(i)
-		if v.veeg <= 0.0 or v.veeg_zicht <= 0.0: continue
+		if not v.wacht and v.veeg <= 0.0 or v.veeg_zicht <= 0.0: continue
 		var vlak := Rect2(v.position, v.size).grow_individual(-STEEN_IN if i == steen else 4.0, -1.0, 4.0, -1.0)
 		if veeg_onder:
 			var maat := v.get_theme_font_size("font_size")
 			vlak = Rect2(v.position.x, v.position.y + v.get_theme_font("font").get_ascent(maat) + 3.0, v.size.x, 3.0 * PixelVak.PX)
-		vlak.size.x = maxf(8.0 * PixelVak.PX, roundf(vlak.size.x * v.veeg / PixelVak.PX) * PixelVak.PX)
-		PixelVak._vorm(get_canvas_item(), vlak, Color(kleur_veeg, kleur_veeg.a * v.veeg_zicht), 0 if veeg_onder else 3)
+		var hoek := 0 if veeg_onder else 3
+		var vol := vlak.position.x + roundf(vlak.size.x * v.veeg / PixelVak.PX) * PixelVak.PX
+		_stuk(vlak, vlak.position.x, vlak.end.x, Color(kleur_veeg, kleur_veeg.a * BAAN * v.veeg_zicht), hoek)
+		_stuk(vlak, vlak.position.x, vol, Color(kleur_veeg, kleur_veeg.a * v.veeg_zicht), hoek)
+		if not v.wacht or Hoofd.rust: continue
+		var ver := fposmod(_glans, GLANS_S) / GLANS_S * (vlak.size.x + vlak.size.y * 0.5 + GLANS * PixelVak.PX)
+		var x := vlak.position.x - vlak.size.y * 0.5 - GLANS * PixelVak.PX + roundf(ver / PixelVak.PX) * PixelVak.PX
+		_stuk(vlak, x, x + GLANS * PixelVak.PX, Color(1, 1, 1, 0.5), hoek, 0.5, vol)
 	if gloei < 0 or gloei >= get_child_count(): return
 	var w: Woord = get_child(gloei)
 	var sterk := roundf((0.5 - 0.5 * cos(_tijd * TAU / 1.6)) * 3.0) / 3.0
 	PixelVak._vorm(get_canvas_item(), Rect2(w.position, w.size).grow_individual(5, 0, 5, 0), Color(Stijl.ROZE, 0.35 + 0.65 * sterk), 3)
+
+## Een stuk van een pixelvak met ronde hoeken: wat er van `r` tussen x0 en x1 ligt (en voor `tot`). `schuin` = zoveel pixels schuift elke rij
+## op ten opzichte van de rij eronder: zo staat de glans schuin op de balk.
+func _stuk(r: Rect2, x0: float, x1: float, kleur: Color, hoek: int, schuin := 0.0, tot := INF) -> void:
+	var trap: Array = PixelVak.TRAP[hoek]
+	var y := r.position.y
+	var boven := 0
+	while y < r.end.y - 0.01:
+		var h := minf(PixelVak.PX, r.end.y - y)
+		var onder := floori((r.end.y - y - h) / PixelVak.PX + 0.01)
+		var k := mini(boven, onder)
+		var in_: float = trap[k] * PixelVak.PX if k < trap.size() else 0.0
+		var s := roundf(onder * schuin) * PixelVak.PX
+		var a := maxf(r.position.x + in_, x0 + s)
+		var b := minf(minf(r.end.x - in_, x1 + s), tot)
+		if b > a: draw_rect(Rect2(a, y, b - a, h), kleur)
+		y += h
+		boven += 1
 
 ## De smalste losse steen (0 tot 4, van 44 tot 108 breed) waar een woord van deze breedte op past; hij begint vlak voor het woord.
 static func _breedte(b: float) -> int:

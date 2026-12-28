@@ -25,7 +25,7 @@ proefpagina (`proef/`).
 - `anders` loopt ook gelijk: daar klonk een ander lidwoord dan er staat ("het" voor "de"). Zo'n woord kleurt niet, en kleur het dan ook niet vanzelf bij.
   De zin is gewoon goed. Leest het kind het nog eens, dan kleurt het alsnog. Zeg er nooit iets van.
 - `komt` loopt ook gelijk: dat woord is gehoord, maar het oor wacht nog even of het blijft staan (een lidwoord 0,6 s, het laatste woord 0,4 s, een woord
-  na een sprong 0,8 s). Daarna staat het in `raak`, of het is weer weg. Het spel laat het bij het laatste woord zien met een gele veeg, zodat een kind
+  na een sprong 0,8 s). Daarna staat het in `raak`, of het is weer weg. Het spel laat het bij het laatste woord zien met een gele laadbalk, zodat een kind
   dat uitgelezen is niet naar een zin kijkt waar niets gebeurt. Het telt nergens voor mee.
 - `doorgelezen`: klonk er na het laatst gehoorde woord nog genoeg om de rest van de zin te zijn, of schreef de herkenner daar een ander woord ("wat" voor
   "wel")? `false` = het is daarna stil gebleven: het kind denkt na.

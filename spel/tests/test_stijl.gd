@@ -23,6 +23,30 @@ func _contrast(a: Color, b: Color) -> float:
 	var y := b.srgb_to_linear().get_luminance()
 	return (maxf(x, y) + 0.05) / (minf(x, y) + 0.05)
 
+## Gehoord en nog niet goedgekeurd: een laadbalk. Hij begint leeg, loopt gelijkmatig vol, en zolang hij wacht blijft de zin tekenen (de glans).
+func test_de_gele_balk_loopt_vol() -> void:
+	var z := LeesZin.maak("De hond rent snel weg.")
+	boom().root.add_child(z)
+	z.wacht([false, false, false, false, true], 2.0)
+	var w: LeesZin.Woord = z.get_child(4)
+	gelijk([w.wacht, w.veeg, z.is_processing()], [true, 0.0, true], "de balk begint leeg en de zin tekent mee")
+	await boom().create_timer(0.3).timeout
+	waar(w.veeg > 0.0 and w.veeg < 0.9, "onderweg is hij voor een deel vol (%.2f)" % w.veeg)
+	for i in 600:
+		if w.veeg >= 1.0: break
+		await boom().process_frame
+	gelijk([w.veeg, w.wacht, z.is_processing()], [1.0, true, true], "vol, en de glans loopt door tot het woord is goedgekeurd")
+	z.kleur([false, false, false, false, true])
+	gelijk([w.wacht, w.gelezen, z.is_processing()], [false, true, false], "goedgekeurd: blauw, en de zin hoeft niet meer te tekenen")
+	for i in 600:
+		if w.veeg <= 0.0: break
+		await boom().process_frame
+	gelijk(w.veeg, 0.0, "de balk is weg")
+	z.wacht([true, false, false, false, false])
+	z.wacht([])
+	gelijk([z.wachtend().has(true), z.is_processing()], [false, false], "het oor hoorde het toch niet: de balk gaat stil weg")
+	z.free()
+
 func test_een_gekleurd_woord_blijft_gekleurd() -> void:
 	var z := LeesZin.maak("De hond rent snel weg.")
 	z.kleur([true, true, false, false, false])

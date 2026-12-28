@@ -54,7 +54,7 @@ const NAGALM_ZACHT := 0.35       ## ... en zoveel als alleen het oor het hoorde:
 const VERGEET := 5.0             ## een kuch van zo lang geleden hoort niet bij wat het kind nu zegt
 const ALLES_NA := 0.25           ## alle woorden gehoord: bijna meteen door
 const EIND_NA := 0.7             ## genoeg gehoord en ook het laatste woord
-const REST_NA := 0.4            ## het kind las door tot het eind, het oor verstond het laatste woord niet, en het is zo lang stil: dat woord krijgt de gele veeg
+const REST_NA := 0.4            ## het kind las door tot het eind, het oor verstond het laatste woord niet, en het is zo lang stil: dat woord krijgt de gele laadbalk
 const GENOEG_NA := 1.7           ## genoeg gehoord, het kind las door tot het eind (maar dat was niet te verstaan), en is stil
 const DENK_NA := 4.5             ## ... of het las niet door: het denkt na over het volgende woord. Zo lang krijgt het daarvoor
 const DENK_BORD := 5.5           ## ... en bij een tekst van een paar regels iets langer: het zoekt ook de volgende regel
@@ -173,7 +173,7 @@ var _gemeten := 0                    ## deze beurt: 0 = nog niets gemeten, -1 = 
 var _anders: Array[Array] = []       ## per zin waar nu een ander lidwoord klonk dan er staat ("de" voor "het"): dat kleurt niet vanzelf mee
 var _doorgelezen: Array = []         ## per zin: klonk er na het laatst gehoorde woord nog genoeg voor de rest? Zo niet, dan denkt het kind na
 var _voor := -1                      ## de zin die het kind nu leest
-var _rest_bij := -1                  ## bij deze zin loopt de gele veeg over het eind dat niet verstaan is (_kleur_rest)
+var _rest_bij := -1                  ## bij deze zin loopt de gele laadbalk over het eind dat niet verstaan is (_kleur_rest)
 var _mis := 0                        ## beurten achter elkaar die niets opleverden
 var _van := 0                        ## van een tekst: zoveel regels waren er al gehoord toen deze beurt begon
 var _stil := 0.0                     ## s zonder geluid
@@ -597,8 +597,8 @@ func _kleur() -> void:
 	if _voor >= 0: for i in _kaarten.size(): if i != _voor: _kaarten[i].zin.gloei = -1
 
 ## Het laatste woord is gehoord, maar het oor wacht nog even of het blijft staan (VAST_S in oor/beurt.js): een kind dat uitgelezen is ziet anders
-## een halve tel niets gebeuren. Het woord krijgt alvast een gele veeg, met de woorden die er dan vanzelf bij kleuren. Blijft het staan, dan wordt
-## het blauw; zo niet, dan gaat de veeg stil weer weg. Dit is alleen om te zien: wat er telt, en wanneer de zin af is, verandert er niet door.
+## een halve tel niets gebeuren. Het woord krijgt alvast een gele laadbalk, met de woorden die er dan vanzelf bij kleuren. Blijft het staan, dan wordt
+## het blauw; zo niet, dan gaat de balk stil weer weg. Dit is alleen om te zien: wat er telt, en wanneer de zin af is, verandert er niet door.
 ## Alleen bij de zin die het kind leest (van een tekst: de laatste regel), en niet bij wat het oor van de ballon hoorde.
 func _kleur_komt(per: Array, komt: Array) -> void:
 	for i in _kaarten.size():
@@ -613,9 +613,9 @@ func _kleur_komt(per: Array, komt: Array) -> void:
 		_kaarten[i].zin.wacht(rij)
 
 ## Het kind las door na het laatste woord dat het oor verstond, genoeg voor de rest, en nu is het stil. De zin is dan dadelijk uit (GENOEG_NA), ook
-## zonder dat laatste woord. Tot nu toe zag het kind in die tijd niets gebeuren, en dat voelt alsof het spel hangt. Nu loopt de gele veeg over het
+## zonder dat laatste woord. Tot nu toe zag het kind in die tijd niets gebeuren, en dat voelt alsof het spel hangt. Nu loopt de gele laadbalk over het
 ## eind: gehoord, het wordt gekeurd. Alleen als er verder niets mist. `mag` = de ronde wacht nu op die stilte; is dat niet meer zo (het oor denkt
-## toch dat het kind nadenkt), dan gaat de veeg weer weg. Ook dit is alleen om te zien.
+## toch dat het kind nadenkt), dan gaat de balk weer weg. Ook dit is alleen om te zien.
 func _kleur_rest(mag: bool) -> void:
 	var i := _kaarten.size() - 1 if samen else _voor
 	if _rest_bij >= 0 and (not mag or _rest_bij != i):       # ook als het kind intussen een andere zin leest

@@ -302,7 +302,7 @@ func test_een_gemist_woord_kleurt_mee() -> void:
 	gelijk(_uit, [], "maar het telt niet als gehoord")
 	ruim_op()
 
-## Het oor wacht even met het laatste woord (VAST_S in oor/beurt.js). Zolang ziet het kind een gele veeg: gehoord, het wordt nog goedgekeurd.
+## Het oor wacht even met het laatste woord (VAST_S in oor/beurt.js). Zolang ziet het kind een gele laadbalk: gehoord, het wordt nog goedgekeurd.
 func test_het_laatste_woord_is_eerst_geel() -> void:
 	var h := await hoofd()
 	var r := _luister(_lees(h, ["Kom maar bij de grote boot."]))
@@ -340,7 +340,7 @@ func test_geel_alleen_bij_de_zin_die_je_leest() -> void:
 	gelijk(r.stand()["komt"], [[false, false, false, false, false], [false, false, false, false, true], [false, false]], "alleen de zin die voor ligt")
 	ruim_op()
 
-## Het oor verstond het laatste woord niet, maar het kind las wel door en is nu stil. De zin is dan dadelijk af; tot die tijd loopt de gele veeg.
+## Het oor verstond het laatste woord niet, maar het kind las wel door en is nu stil. De zin is dan dadelijk af; tot die tijd loopt de gele laadbalk.
 func test_het_eind_gelezen_en_niet_verstaan_is_ook_geel() -> void:
 	var h := await hoofd()
 	var r := _luister(_lees(h, EEN))
