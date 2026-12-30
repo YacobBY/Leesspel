@@ -493,13 +493,13 @@ gesprek dons
     ? stenen_bij ja
       komma: Een deurmat zonder woorden, en wij hebben toevallig drie woordstenen gevonden.
     ? stenen_bij nee
-      komma: Een deurmat zonder woorden. Op onze landingsplek lag trouwens ook iets.
+      komma: Een deurmat zonder woorden. Vooraan op het plein lag trouwens ook iets.
   knoop groet2 | -> vragen
     dons denkt: Hallo? Hoi? Ahoi? Nee. Dat is van Roest.
     ? stenen_bij ja
       komma [a6_kijk_tas]: Kijk eens in onze tas. Daar rammelen nog drie woordstenen in.
     ? stenen_bij nee
-      komma [a6_bij_borden]: Op onze landingsplek ligt nog iets. Daar zou ik eens rondkijken.
+      komma [a6_bij_borden]: Vooraan op het plein ligt nog iets. Daar zou ik eens rondkijken.
   knoop vragen
     > [mat] Oma, wat stond er vroeger eigenlijk op jouw deurmat? | eens
       dons: Iets liefs, met het woordje dag erin. Meer kan ik mij niet herinneren.
@@ -573,7 +573,7 @@ ding markt_wit/mat: de mat
     ? stenen_bij ja
       komma [a6_kijk_tas]: Kijk eens in onze tas. Daar rammelen nog drie woordstenen in.
     ? stenen_bij nee
-      komma [a6_bij_borden]: Op onze landingsplek ligt nog iets. Daar zou ik eens rondkijken.
+      komma [a6_bij_borden]: Vooraan op het plein ligt nog iets. Daar zou ik eens rondkijken.
 
 ding markt_wit/putstenen: de stenen bij de put
   tik als niet gegroet
@@ -581,7 +581,7 @@ ding markt_wit/putstenen: de stenen bij de put
     ? stenen_bij ja
       komma [a6_kijk_tas]: Kijk eens in onze tas. Daar rammelen nog drie woordstenen in.
     ? stenen_bij nee
-      komma [a6_bij_borden]: Op onze landingsplek ligt nog iets. Daar zou ik eens rondkijken.
+      komma [a6_bij_borden]: Vooraan op het plein ligt nog iets. Daar zou ik eens rondkijken.
   tik
     speel stenen_markt
 
@@ -1001,7 +1001,7 @@ gesprek bol
     > [zag] Heb jij vannacht iemand zien rondsluipen, Bol? | als niet zag_bol; -> gebaar
       zet zag_bol
       bol: Jazeker! Maar hoe beschrijf je zo'n bezoeker? Wacht, ik bak het gewoon voor.
-    > [feest] Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is? | eens
+    > [feest] Kom jij straks ook naar het grote vliegerfeest bij de korenmolen? | eens
       bol blij: Bij de korenmolen! Daar woont het meel, en waar meel woont, logeert de koek.
     > [koek] Hoe noem jij zo'n chocolakoek zonder naamkaartje? | eens
       bol: Hij heet niets en smaakt gewoon naar koek. Zo'n eenvoudig recept lukte mij nog nooit.
@@ -1044,7 +1044,7 @@ gesprek knol
       zet zag_knol
       knol: Sst! Mijn bord is half leeg, en wat ik nu roep, blijft er misschien voorgoed op staan.
       knol: Dat risico neem ik mooi niet. Ik tel het precies voor, dus let goed op.
-    > [feest] Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is? | eens
+    > [feest] Kom jij straks ook naar het grote vliegerfeest bij de korenmolen? | eens
       knol: Bij de molen? Dat is precies honderdtwintig stappen lopen. Ik tel ze onderweg wel na.
     > [woorden] Hoeveel woorden staan er eigenlijk nog op jouw bord? | eens
       knol: Ik heb ze vanmorgen geteld en kwam op nul. Dat ging verbazend snel.
@@ -1089,7 +1089,7 @@ gesprek olifant
     > [zag] Heb jij vannacht iemand zien rondsluipen, Ebbe? | als niet zag_ebbe; -> gebaar
       zet zag_ebbe
       olifant: Ja, maar sorry, ik durf het bijna niet hardop te vertellen. Ik doe het liever voor.
-    > [feest] Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is? | eens
+    > [feest] Kom jij straks ook naar het grote vliegerfeest bij de korenmolen? | eens
       olifant blij: Bij de molen, wat fijn! Dan wandel ik er heel voorzichtig tussen het koren door.
     > [stoot] Stoot jij per ongeluk nog wel eens een piano om? | eens
       olifant: Al drie weken geen enkele piano! Dat schrijf ik in mijn agenda, heel zachtjes.
@@ -1144,7 +1144,7 @@ gesprek pinguin
     > [zag] Heb jij vannacht iemand zien rondsluipen, Vries? | als niet zag_vries; -> gebaar
       zet zag_vries
       pinguin: Een echte heer wijst niemand aan. Een heer geeft liever een demonstratie.
-    > [feest] Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is? | eens
+    > [feest] Kom jij straks ook naar het grote vliegerfeest bij de korenmolen? | eens
       pinguin: Bij de molen waait het tenminste. Dat is uitstekend nieuws voor een heer met een das.
     > [koelte] Mag ik ook één seconde koelte van je huren? | eens
       pinguin: Voor jou is het vandaag gratis: één seconde koelte. Zo, dat was hem alweer.
@@ -1185,7 +1185,7 @@ gesprek roest
     > [zag] Heb jij vannacht iemand zien rondsluipen, Roest? | als niet zag_roest; -> gebaar
       zet zag_roest
       roest: Iedereen noemt mijn verhalen fantasie. Nu vertel ik het expres zonder woorden.
-    > [feest] Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is? | eens
+    > [feest] Kom jij straks ook naar het grote vliegerfeest bij de korenmolen? | eens
       roest: Een feest op het droge! Geen nood, een echte kapitein vaart er desnoods te voet heen.
     > [ving] Zat er wel eens een verdwaald woord in jouw visnet? | eens
       roest: Eén keer ving ik een reusachtig woord, zo lang als mijn hele boot. Echt waar. Bijna.
@@ -1283,7 +1283,7 @@ gesprek kluit
   knoop weer | -> hub
     kluit: Halt! Verslag van vandaag: drie vierkante kuilen, nul schatten en nul centimeter goud.
   knoop hub
-    > [houweel] Is dat roestige houweel in de tunnel toevallig van jou? | eens
+    > [houweel] Is dat roestige houweel in de tunnel toevallig van jou? | als kar_weg of licht_aan; eens
       kluit: Jawel! Daar ontdekte ik een graat, maar mijn houweel zit muurvast. Ik noteer: bijna.
     > [rond] Graaf jij voor de afwisseling wel eens een cirkel? | eens
       kluit schrik: Nooit! Een cirkel graven is slordig. Rond is van iemand anders.
@@ -1770,7 +1770,7 @@ gesprek lamp | dier lamp
       als niet lamp_herkend
         zet lamp_herkend
         komma [a6_lamp_hoor]: Hoor je dat? Net als een papegaai herhaalt hij alleen ons allerlaatste woord.
-    > [slot] Zit die doos daar in de hoek eigenlijk op slot? | als weet_zak en niet doos_gezien; echo; sluit; -> einde
+    > [slot] Zit die houten doos op de grond eigenlijk op slot? | als weet_zak en niet doos_gezien; echo; sluit; -> einde
       lamp: Slot.
       zet doos_gezien
       doe mol knikt 1200                                      # regie: hij knikt, heel langzaam
@@ -1913,7 +1913,7 @@ gesprek mol
   knoop naam                                                  # regie: naast de tafel ligt een plankje met vijf losse letters. Het kind leest de naam, en het kind zegt wie het is
     mol sip: Ik zei altijd dat ik het kon. Dat was niet waar.
     mol: Deze krullen staan op mijn brieven. Ik leg ze na.
-    komma: Vijf letters, elk van een ander bord. Zo verdwenen ze het hele jaar, één voor één.
+    komma: Vijf letters, elk van een andere plek. Zo verdwenen ze het hele jaar, één voor één.
     speel stenen_naam
     mol denkt: Staat dat op al mijn brieven?
     > [jij] Ja, want dat ben jij! | -> stoer
@@ -1932,7 +1932,7 @@ gesprek mol
     als kleed toverhoed of kleed oren_mol of kleed hogehoed of kleed hoed_kijker of kleed hoed_imker
       komma: Wij hebben ze van je gekregen, één voor één. Ik hang ze even terug aan hun haakjes.
     anders                                                    # wie geen enkele hoed kreeg
-      komma: Vijf borden, vijf hoeden. Ze liggen al een jaar onderin mijn tas, als betaling.
+      komma: Vijf letters, vijf hoeden. Ze liggen al een jaar onderin mijn tas, als betaling.
   knoop mist | -> kies                                        # en dan de vraag: welke hoed?
     als niet (kleed toverhoed en kleed oren_mol en kleed hogehoed en kleed hoed_kijker en kleed hoed_imker)      # wie er een miste krijgt hem hier: er hangen er altijd vijf
       als kleed toverhoed of kleed oren_mol of kleed hogehoed of kleed hoed_kijker of kleed hoed_imker
@@ -3360,13 +3360,13 @@ hint h_groet | als heeft groetstenen; dringend; hier hier markt_wit
   komma: Laat Oma Dons eens zien wat er in je tas rammelt.
 
 hint h_begin | als altijd; dringend; hier hier markt_wit
-  komma denkt: Op onze landingsplek ligt nog iets te wachten.
-  komma [a6_hint_markt]: Dat is op het marktplein, in de buurt van de put.
-  komma: Loop naar de put en bekijk wat daar op de grond ligt.
+  komma denkt: Ergens op het plein ligt nog iets te wachten.
+  komma: Dat is op het marktplein, niet ver van de schildpad.
+  komma: Kijk eens vooraan op het plein, een eindje voor de put.
 
 # ------------------------------------------------------------------ DEEL BOEKJE. doelen, sporen, lintjes, het eind en de laatste bladzij
 
-doel begin: Ga omlaag en onderzoek wat er naast de put ligt. | als altijd; klaar heeft groetstenen of gegroet
+doel begin: Ga omlaag en onderzoek wat er vooraan op het plein ligt. | als altijd; klaar heeft groetstenen of gegroet
 doel groet: Bezorg de drie woordstenen bij Oma Dons en haar deurmat. | als heeft groetstenen of gegroet; klaar gegroet
 doel la: Verzamel de woordstenen die rond de put liggen. | als gegroet; klaar lade_er
 doel spoor: Volg het spoor van kiezelsteentjes tot het allerlaatste. | als lade_er; klaar st_a en st_b en st_p

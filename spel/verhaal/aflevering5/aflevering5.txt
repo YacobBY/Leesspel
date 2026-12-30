@@ -2036,7 +2036,10 @@ ding wolk/tulp_los: de tulp                                # voor Komma: een tul
 
 aankomst moeras | als niet rijm_goed; eens                     # het bord bij het pad zei het al sinds aflevering 2
   komma: Op een bord stond ooit: niet storen, de thee trekt nog. Dit is dus die thee.
-  komma: Maar door de droogte staat de thee laag, en het koor is verdwenen.
+  als emmer_vol                                               # Boem of Hik zit al in je emmer
+    komma [a5_moeras_emmer]: Maar door de droogte staat de thee laag. Gelukkig hoor ik gekwaak in onze emmer.
+  anders
+    komma: Maar door de droogte staat de thee laag, en het koor is verdwenen.
 
 ding moeras/piep: Piep
   tik als rijm_goed en niet klik_klaar

@@ -413,7 +413,7 @@ func speel_los(s: Dictionary) -> void:
 	stop_verhaal()
 	await get_tree().process_frame                          # dan is het verhaal echt weg
 	await ga("titel")
-	leg_op("spelletjes")
+	leg_op("spelletjes", {"bij": s["id"]})
 
 ## Het zaadgetal voor een nieuw verhaal: willekeurig, of ?zaad=<getal> (alleen in een proef).
 static func zaad() -> int:

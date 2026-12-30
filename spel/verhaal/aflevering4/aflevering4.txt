@@ -181,7 +181,7 @@ json wereld erbij                                             # wat er alleen nu
         {"id": "gloed", "atlas": "afl4", "x": 0, "z": 0, "ver": true, "beeld": ["leeg_gloed"], "vlak": [0, 60, 90, 70]}
       ],
       "uitgangen": [
-        {"id": "ruine", "naar": "ruine_toneel", "vlak": [0, 264, 44, 54], "loop": [38, 98], "richting": "links"},
+        {"id": "ruine", "naar": "ruine_toneel", "vlak": [0, 296, 40, 44], "loop": [38, 98], "richting": "links"},
         {"id": "koepel", "naar": "koepel", "vlak": [126, 168, 34, 62], "loop": [37, 47], "richting": "deur"},
         {"id": "halte", "naar": "zonhalte", "vlak": [226, 218, 44, 40], "loop": [77, 27], "richting": "rechts"}
       ],

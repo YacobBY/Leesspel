@@ -670,6 +670,8 @@ func _process(delta: float) -> void:
 	var schemer := Color.WHITE if not Hoofd.boek else (Boek.licht[0] as Color).lerp(Color.WHITE, 0.15)      # de tas ligt bij hetzelfde licht als de bladzij
 	if _tas.modulate != schemer: for c: Control in [_tas, _voorkant, _strook, _molen]: c.modulate = schemer
 	_tijd += delta
+	var dek := _balk and _zeg_boven and Hoofd.nu.blad() != null       # praat er iemand, dan komt zijn kop tot boven aan het beeld: niet half over de naam van de plek
+	if dek == (_zeg.modulate.a > 0.0): _zeg.modulate.a = 0.0 if dek else 1.0
 	_knik = maxf(0.0, _knik - delta)
 	if _tijd > _tekst_tot and not Hoofd.rust: _rust_tekst()
 	_kop.zet_stand(_tijd, _wip, _knik)

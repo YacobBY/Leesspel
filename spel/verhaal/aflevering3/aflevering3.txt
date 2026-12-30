@@ -658,7 +658,7 @@ aankomst ruine | eens
 gesprek leeuw
   start als borden_veilig en niet ijs_weg -> brul
   start als sleep_klaar; eens -> rollen
-  start eens -> hallo
+  start als niet weg_vrij; eens -> hallo                      # kreeg hij zijn doek al, dan heet hij je niet daarna nog welkom
   start -> weer
   met doek -> was
   met borden -> hard

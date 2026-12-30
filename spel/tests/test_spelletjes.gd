@@ -336,6 +336,7 @@ func test_elk_spel_uit_een_verhaal() -> void:
 			gelijk([h.naam, h.stand()["blad"]], ["titel", "spelletjes"], wat + ": het kruisje brengt je terug op het blad")
 			gelijk([Staat.plek, Staat.tas, Staat.vlaggen, Staat.verhaal], echt, wat + ": en alles is weer van het kind")
 			gelijk(Verhaal.nu, null, wat + ": het verhaal is weg")
+			waar(h.stand()["knoppen"].has("spel_" + s["id"]), wat + ": en je ziet de kaart van dat spel")
 			k = h.blad().find_child("spel_" + s["id"], true, false)
 			k.pressed.emit()
 			for i in 200: if not h.blad() is Speelvorm: await beelden()

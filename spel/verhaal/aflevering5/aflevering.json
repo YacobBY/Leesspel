@@ -18933,12 +18933,46 @@
       "komma",
       "neutraal",
       "Op een bord stond ooit: niet storen, de thee trekt nog. Dit is dus die thee."
+     ]
+    ],
+    [
+     "als",
+     [
+      "of",
+      [
+       "heeft",
+       "emmer_boem"
+      ],
+      [
+       "heeft",
+       "emmer_hik"
+      ],
+      [
+       "heeft",
+       "emmer_koor"
+      ]
      ],
      [
-      "a5_aankomst_moeras_2",
-      "komma",
-      "neutraal",
-      "Maar door de droogte staat de thee laag, en het koor is verdwenen."
+      [
+       "zeg",
+       [
+        "a5_moeras_emmer",
+        "komma",
+        "neutraal",
+        "Maar door de droogte staat de thee laag. Gelukkig hoor ik gekwaak in onze emmer."
+       ]
+      ]
+     ],
+     [
+      [
+       "zeg",
+       [
+        "a5_aankomst_moeras_2",
+        "komma",
+        "neutraal",
+        "Maar door de droogte staat de thee laag, en het koor is verdwenen."
+       ]
+      ]
      ]
     ]
    ]

@@ -3415,6 +3415,10 @@
      "naar": "rollen"
     },
     {
+     "als": [
+      "niet",
+      "weg_vrij"
+     ],
      "eens": true,
      "naar": "hallo"
     },

@@ -3699,6 +3699,18 @@
         "a1_bol_hub_k_taart",
         "Bak jij ook taart voor het feest?"
        ],
+       "als": [
+        "of",
+        [
+         "niet",
+         "koek_klaar"
+        ],
+        [
+         "lot",
+         "dader",
+         "bol"
+        ]
+       ],
        "eens": true,
        "zeg": [
         {
@@ -3726,6 +3738,34 @@
           ]
          ]
         }
+       ]
+      },
+      {
+       "id": "taart2",
+       "zin": [
+        "a1_bol_hub_k_taart2",
+        "Bak jij ook taart voor het feest?"
+       ],
+       "als": [
+        "en",
+        "koek_klaar",
+        [
+         "niet",
+         [
+          "lot",
+          "dader",
+          "bol"
+         ]
+        ]
+       ],
+       "eens": true,
+       "zeg": [
+        [
+         "a1_bol_hub_taart2_1",
+         "bol",
+         "blij",
+         "Ja! Er is nog meel over, dankzij jou."
+        ]
        ]
       },
       {
@@ -7153,7 +7193,7 @@
          "a1_wekken_b_knol_1",
          "knol",
          "blij",
-         "De wieken draaien! En daar gaat mijn hoed. Geeft niet!"
+         "De wieken draaien! En mijn hoed danst mee. Geeft niet!"
         ]
        ],
        "dommel": [

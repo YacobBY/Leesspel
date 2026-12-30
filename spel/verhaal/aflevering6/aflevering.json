@@ -3811,7 +3811,7 @@
          "a6_dons_groet_nee_1",
          "komma",
          "neutraal",
-         "Een deurmat zonder woorden. Op onze landingsplek lag trouwens ook iets."
+         "Een deurmat zonder woorden. Vooraan op het plein lag trouwens ook iets."
         ]
        ]
       }
@@ -3841,7 +3841,7 @@
          "a6_bij_borden",
          "komma",
          "neutraal",
-         "Op onze landingsplek ligt nog iets. Daar zou ik eens rondkijken."
+         "Vooraan op het plein ligt nog iets. Daar zou ik eens rondkijken."
         ]
        ]
       }
@@ -5731,7 +5731,7 @@
        "id": "feest",
        "zin": [
         "a6_bol_hub_k_feest",
-        "Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is?"
+        "Kom jij straks ook naar het grote vliegerfeest bij de korenmolen?"
        ],
        "eens": true,
        "zeg": [
@@ -6085,7 +6085,7 @@
        "id": "feest",
        "zin": [
         "a6_knol_hub_k_feest",
-        "Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is?"
+        "Kom jij straks ook naar het grote vliegerfeest bij de korenmolen?"
        ],
        "eens": true,
        "zeg": [
@@ -6464,7 +6464,7 @@
        "id": "feest",
        "zin": [
         "a6_olifant_hub_k_feest",
-        "Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is?"
+        "Kom jij straks ook naar het grote vliegerfeest bij de korenmolen?"
        ],
        "eens": true,
        "zeg": [
@@ -6911,7 +6911,7 @@
        "id": "feest",
        "zin": [
         "a6_pinguin_hub_k_feest",
-        "Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is?"
+        "Kom jij straks ook naar het grote vliegerfeest bij de korenmolen?"
        ],
        "eens": true,
        "zeg": [
@@ -7219,7 +7219,7 @@
        "id": "feest",
        "zin": [
         "a6_roest_hub_k_feest",
-        "Wist je al dat het hele vliegerfeest dit jaar naar de korenmolen verhuisd is?"
+        "Kom jij straks ook naar het grote vliegerfeest bij de korenmolen?"
        ],
        "eens": true,
        "zeg": [
@@ -7800,6 +7800,11 @@
        "zin": [
         "a6_kluit_hub_k_houweel",
         "Is dat roestige houweel in de tunnel toevallig van jou?"
+       ],
+       "als": [
+        "of",
+        "kar_weg",
+        "licht_aan"
        ],
        "eens": true,
        "zeg": [
@@ -8445,7 +8450,7 @@
        "id": "slot",
        "zin": [
         "a6_lamp_hub_k_slot",
-        "Zit die doos daar in de hoek eigenlijk op slot?"
+        "Zit die houten doos op de grond eigenlijk op slot?"
        ],
        "als": [
         "en",
@@ -8831,7 +8836,7 @@
        "a6_mol_naam_4",
        "komma",
        "neutraal",
-       "Vijf letters, elk van een ander bord. Zo verdwenen ze het hele jaar, één voor één."
+       "Vijf letters, elk van een andere plek. Zo verdwenen ze het hele jaar, één voor één."
       ]
      ],
      "dan": [
@@ -8969,7 +8974,7 @@
           "a6_mol_hang_2",
           "komma",
           "neutraal",
-          "Vijf borden, vijf hoeden. Ze liggen al een jaar onderin mijn tas, als betaling."
+          "Vijf letters, vijf hoeden. Ze liggen al een jaar onderin mijn tas, als betaling."
          ]
         ]
        ]
@@ -13787,7 +13792,7 @@
           "a6_bij_borden",
           "komma",
           "neutraal",
-          "Op onze landingsplek ligt nog iets. Daar zou ik eens rondkijken."
+          "Vooraan op het plein ligt nog iets. Daar zou ik eens rondkijken."
          ]
         ]
        }
@@ -13828,7 +13833,7 @@
           "a6_bij_borden",
           "komma",
           "neutraal",
-          "Op onze landingsplek ligt nog iets. Daar zou ik eens rondkijken."
+          "Vooraan op het plein ligt nog iets. Daar zou ik eens rondkijken."
          ]
         ]
        }
@@ -25218,19 +25223,19 @@
      "a6_hint_h_begin_1",
      "komma",
      "denkt",
-     "Op onze landingsplek ligt nog iets te wachten."
+     "Ergens op het plein ligt nog iets te wachten."
     ],
     [
-     "a6_hint_markt",
+     "a6_hint_h_begin_2",
      "komma",
      "neutraal",
-     "Dat is op het marktplein, in de buurt van de put."
+     "Dat is op het marktplein, niet ver van de schildpad."
     ],
     [
      "a6_hint_h_begin_3",
      "komma",
      "neutraal",
-     "Loop naar de put en bekijk wat daar op de grond ligt."
+     "Kijk eens vooraan op het plein, een eindje voor de put."
     ]
    ]
   }
@@ -25238,7 +25243,7 @@
  "doelen": [
   {
    "id": "begin",
-   "tekst": "Ga omlaag en onderzoek wat er naast de put ligt.",
+   "tekst": "Ga omlaag en onderzoek wat er vooraan op het plein ligt.",
    "als": null,
    "klaar": [
     "of",

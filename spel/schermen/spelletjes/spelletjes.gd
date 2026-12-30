@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 extends Scherm
 ## Het blad "Spelletjes": alle losse spelletjes, zo vaak je wilt. Vanaf de titel, en met de speelkist bij je wagon.
-##   begin({})   klaar({})
+##   begin({})   klaar({})        "bij": dit spel is net gespeeld, dus het blad schuift tot het in beeld is
 ## Elk spel met een schermen/<vorm>/los.json staat hier vanzelf tussen (Oefening.lijst); wat nog niet mag of er nog niet is staat er niet. In de lucht drijven de
 ## laatste drie wolken die dit kind schreef, en bij wat het nog niet uitspeelde ligt een pakje. Een half spel blijft liggen in Staat.boek["spelletje"] = {"id", "in", "stand", "hint"} en gaat de volgende keer verder.
 ## Onder het kopje "Uit de verhalen" staan de spellen die in een verhaal wonen (Regels.UIT_VERHAAL). Wie daar nog niet was ziet ze wel, met erbij welk verhaal eerst komt.
@@ -26,7 +26,7 @@ var _lucht := Control.new()
 var _bezig := false
 var _onder := {}                       ## scherm -> process_mode, zolang een spel het bedekt
 
-func begin(_g: Dictionary) -> void:
+func begin(g: Dictionary) -> void:
 	add_child(_dal)
 	_dal.begin(true)
 	_waas.color = Color(Stijl.ROOM, 0.42)
@@ -52,6 +52,10 @@ func begin(_g: Dictionary) -> void:
 	_rol.add_child(_kolom)
 	Hoofd.nu.gedraaid.connect(_leg)
 	_leg()
+	if _kaarten.has(g.get("bij", "")):
+		await get_tree().process_frame                      # dan pas liggen de kaarten
+		await get_tree().process_frame
+		if _kaarten.has(g["bij"]): _rol.ensure_control_visible(_kaarten[g["bij"]])
 	Pakket.zorg(["woorden-aflevering1"], Callable(), true)      # de hulp bij een woord
 	if not Pakket.open(Oefening.PAKKET) and await Pakket.zorg([Oefening.PAKKET], Callable(), true) and is_inside_tree(): _toon()
 
