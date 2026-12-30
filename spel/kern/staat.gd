@@ -52,6 +52,7 @@ var boek := {}:
 var instellingen := {}
 
 var _wacht := false
+var _geleend := {}                      ## het echte lopende verhaal, zolang er een spel uit een verhaal los gespeeld wordt
 var _staat_er := ""                     ## wat er in het bestand staat
 
 func _ready() -> void:
@@ -64,6 +65,7 @@ func map() -> String:
 ## Een ander spel. Alleen Spellen roept dit: die schreef eerst op wat hier liep.
 func open_spel(naar: String) -> void:
 	bestand = naar
+	_geleend = {}
 	wie = {}
 	instellingen = {}
 	wis_alles()
@@ -241,8 +243,33 @@ func begin_opnieuw() -> void:
 	_straks()
 	tas_veranderd.emit()
 
+## Leg het lopende verhaal opzij en begin met een lege stand, om een spel uit een verhaal los te spelen (Verhaal.speel_los). Opgeschreven wordt steeds het
+## echte verhaal: ook wie midden in zo'n spel de pagina sluit is niets kwijt. Het boek loopt gewoon door.
+func leen() -> void:
+	if _geleend.is_empty(): _geleend = {"plek": plek, "tas": tas.duplicate(), "vlaggen": vlaggen.duplicate(true), "verhaal": verhaal.duplicate(true)}
+	begin_opnieuw()
+
+func geef_terug() -> void:
+	if _geleend.is_empty(): return
+	var g := _geleend
+	_geleend = {}
+	vlaggen = g["vlaggen"]
+	tas = g["tas"]
+	verhaal = g["verhaal"]
+	plek = g["plek"]
+	_straks()
+	tas_veranderd.emit()
+
+## Zette dit kind `vlag` al in dat verhaal? Ook als het uit is, of aan de kant staat.
+func kwam_tot(id: String, vlag: String) -> bool:
+	if not klaar_met(id).is_empty(): return true
+	if verhaal.get("aflevering", "") == id: return heeft(vlag)
+	var v = _ligt_er(id).get("vlaggen")
+	return v is Dictionary and v.get(vlag) is bool and v[vlag]
+
 func als_tekst() -> String:
-	return JSON.stringify({"versie": VERSIE, "voorlezen": true, "wie": wie, "plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal, "boek": boek,
+	var nu := _geleend if not _geleend.is_empty() else {"plek": plek, "tas": tas, "vlaggen": vlaggen, "verhaal": verhaal}
+	return JSON.stringify({"versie": VERSIE, "voorlezen": true, "wie": wie, "plek": nu["plek"], "tas": nu["tas"], "vlaggen": nu["vlaggen"], "verhaal": nu["verhaal"], "boek": boek,
 		"instellingen": instellingen})
 
 ## Neemt over wat leesbaar is en laat de rest zoals het was. Onleesbaar: false. Versie 1 had nog geen `verhaal` en `boek`.

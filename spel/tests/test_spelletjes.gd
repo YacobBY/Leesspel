@@ -267,3 +267,106 @@ func _kaartje(id: String) -> void:
 		if s["knoppen"].has("verder"): await tik("verder")
 		else: await beelden()
 	fout("kaartje %s komt niet: %s" % [id, Verhaal.nu._kaartjes])
+
+# ------------------------------------------------------------------ de spellen uit de verhalen
+
+const UitVerhaal := preload("res://schermen/spelletjes/regels.gd")
+
+const ALLES: Array[String] = ["aflevering1", "aflevering2", "aflevering3", "aflevering4", "aflevering5", "aflevering6"]
+
+func test_een_spel_uit_een_verhaal_gaat_open() -> void:
+	h = await hoofd(KLEIN)
+	Hoofd.dwing = PackedStringArray(ALLES)
+	Staat.boek = {"speler": "vos"}
+	var open := func() -> Array: return UitVerhaal.UIT_VERHAAL.filter(UitVerhaal.mag).map(func(s: Dictionary) -> String: return s["id"])
+	gelijk(open.call(), [], "eerst het verhaal")
+	Staat.verhaal = {"aflevering": "aflevering4", "speler": "vos", "intro": true}
+	Staat.plek = "markt_zaal"
+	Staat.zet("droom_klaar")
+	gelijk(open.call(), ["droom"], "het kind kwam er al")
+	Staat.wissel("aflevering1")
+	gelijk(open.call(), ["droom"], "ook als dat verhaal aan de kant staat")
+	Staat.boek = Staat.boek.merged({"klaar": {"aflevering3": {"keer": 1}}})
+	gelijk(open.call(), ["slee", "droom"], "of als het uit is")
+	await h.ga("titel")
+	h.leg_op("spelletjes")
+	await beelden(4)
+	var k: Button = h.blad().find_child("spel_koor", true, false)
+	waar(k != null and k.disabled, "wat nog dicht is staat er wel, maar doet niets")
+	waar(k.get_parent().get_parent() is ScrollContainer, "het blad schuift")
+	DirAccess.remove_absolute(Staat.map() + "verhaal_aflevering4.json")
+	Hoofd.dwing = PackedStringArray()
+	ruim_op()
+
+## Elk spel echt gestart vanaf het blad, uitgespeeld, en terug. Wat het kind aan het spelen was verandert intussen niet, ook niet in het bestand.
+func test_elk_spel_uit_een_verhaal() -> void:
+	for s: Dictionary in UitVerhaal.UIT_VERHAAL:
+		for maat: Vector2i in [KLEIN, Vector2i(1138, 640)]:
+			var wat := "%s op %s" % [s["id"], maat]
+			h = await hoofd(maat)
+			Hoofd.dwing = PackedStringArray(ALLES)
+			var klaar := {}
+			for a: Dictionary in Hoofd.verhalen(): klaar[a["id"]] = {"keer": 1}
+			Staat.boek = {"speler": "vos", "klaar": klaar}
+			Staat.verhaal = {"aflevering": s["verhaal"], "begonnen": true, "intro": true, "speler": "vos", "zaad": 3}
+			Staat.vlaggen = {"eigen": true, "lot:droom": "knol"}
+			Staat.tas = ["sleutel"] as Array[String]
+			Staat.plek = "wagon"
+			var echt := [Staat.plek, Staat.tas.duplicate(), Staat.vlaggen.duplicate(true), Staat.verhaal.duplicate(true)]
+			await h.ga("titel")
+			h.leg_op("spelletjes")
+			await beelden(4)
+			var k: Button = h.blad().find_child("spel_" + s["id"], true, false)
+			k.pressed.emit()
+			for i in 200: if not h.blad() is Speelvorm: await beelden()
+			var b := h.blad() as Speelvorm
+			if b == null:
+				fout(wat + ": het spel komt niet")
+				ruim_op()
+				continue
+			gelijk(b.id, s["spel"], wat)
+			await beelden(5)
+			past(h, wat)
+			waar(Staat.verhaal != echt[3], wat + ": een geleende stand")
+			var d: Dictionary = Staat._heel(JSON.parse_string(Staat.als_tekst()))
+			gelijk([d["plek"], d["tas"], d["vlaggen"], d["verhaal"]], echt, wat + ": in het bestand staat het echte verhaal")
+			uit = []
+			await tik("weg")
+			await _op_het_blad()
+			gelijk([h.naam, h.stand()["blad"]], ["titel", "spelletjes"], wat + ": het kruisje brengt je terug op het blad")
+			gelijk([Staat.plek, Staat.tas, Staat.vlaggen, Staat.verhaal], echt, wat + ": en alles is weer van het kind")
+			gelijk(Verhaal.nu, null, wat + ": het verhaal is weg")
+			k = h.blad().find_child("spel_" + s["id"], true, false)
+			k.pressed.emit()
+			for i in 200: if not h.blad() is Speelvorm: await beelden()
+			var eind := Time.get_ticks_msec() + MAX_MS
+			while h.blad() is Speelvorm and Time.get_ticks_msec() < eind:       # de droom gaat op een tweede plek verder
+				uit = []
+				b = h.blad()
+				b.klaar.connect(func(u: Dictionary) -> void: uit.append(u))
+				await speel_uit(b, 1, 0, func() -> bool: return Time.get_ticks_msec() > eind)
+				for i in 200: if h.blad() == null or h.blad() == b: await beelden()
+			if h.stand()["blad"] == "gesprek": lees_zin(h.blad().ronde, 1)
+			await _op_het_blad()
+			gelijk([h.stand()["blad"], Staat.verhaal], ["spelletjes", echt[3]], wat + ": uit, en terug op het blad")
+			ruim_op()
+	Hoofd.dwing = PackedStringArray()
+
+func _op_het_blad() -> void:
+	for i in 200: if h.blad() == null or h.stand()["blad"] != "spelletjes": await beelden()
+	await beelden(3)
+
+## De terugknop midden in zo'n spel, en dan nog eens op de plek zelf: op de titel, met het echte verhaal.
+func test_weg_uit_een_spel_uit_een_verhaal() -> void:
+	h = await hoofd(KLEIN)
+	Staat.boek = {"speler": "vos", "klaar": {"aflevering4": {"keer": 1}}}
+	Staat.verhaal = {"aflevering": "aflevering1", "speler": "vos", "intro": true}
+	Staat.plek = "markt"
+	await h.ga("titel")
+	h.speel_los(UitVerhaal.UIT_VERHAAL.filter(func(s: Dictionary) -> bool: return s["id"] == "droom")[0])
+	for i in 200: if h.naam != "wereld": await beelden()
+	h.stop_verhaal()
+	await h.ga("titel")
+	await beelden(4)
+	gelijk([h.naam, h.blad() == null, Staat.plek, Staat.verhaal["aflevering"]], ["titel", true, "markt", "aflevering1"], "op de titel met het echte verhaal")
+	ruim_op()

@@ -4,6 +4,7 @@ extends Scherm
 ##   begin({})   klaar({})
 ## Elk spel met een schermen/<vorm>/los.json staat hier vanzelf tussen (Oefening.lijst); wat nog niet mag of er nog niet is staat er niet. In de lucht drijven de
 ## laatste drie wolken die dit kind schreef, en bij wat het nog niet uitspeelde ligt een pakje. Een half spel blijft liggen in Staat.boek["spelletje"] = {"id", "in", "stand", "hint"} en gaat de volgende keer verder.
+## Onder het kopje "Uit de verhalen" staan de spellen die in een verhaal wonen (Regels.UIT_VERHAAL). Wie daar nog niet was ziet ze wel, met erbij welk verhaal eerst komt.
 ## Knoppen: spel_<id>, dicht.
 
 const DalBeeld := preload("res://schermen/titel/dal.gd")
@@ -78,6 +79,9 @@ func _leg() -> void:
 	var spellen := Oefening.te_spelen()
 	var hoog := clampf(floorf(_rol.size.y / maxi(7, spellen.size()) - TUSSEN), 74.0, 92.0)
 	for s: Dictionary in spellen: _kaart(_kolom, s, hoog)
+	var uit_verhalen := Regels.uit_verhalen()
+	if not uit_verhalen.is_empty(): _tussenkop("Uit de verhalen")
+	for s: Dictionary in uit_verhalen: _kaart(_kolom, s, hoog)
 	_toon()
 
 func _knop(waar: Control, id: String, soort: String, maat: Vector2, doe: Callable) -> Button:
@@ -92,8 +96,22 @@ func _knop(waar: Control, id: String, soort: String, maat: Vector2, doe: Callabl
 	waar.add_child(k)
 	return k
 
+func _tussenkop(tekst: String) -> void:
+	var l := Label.new()
+	l.text = tekst
+	l.theme_type_variation = "Kop"
+	l.add_theme_font_size_override("font_size", 20)
+	l.custom_minimum_size = Vector2(0.0, 34.0)
+	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if not Boek.op_papier(self): l.add_theme_stylebox_override("normal", PixelVak.maak(Color(Stijl.PAPIER, 0.88), Color(Stijl.PAPIER, 0.0), Vector2(14, 2), 0))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kolom.add_child(l)
+
 func _kaart(waar: Control, s: Dictionary, hoog: float) -> void:
+	var dicht := s.has("verhaal") and not Regels.mag(s)
 	var k := _knop(waar, "spel_" + str(s["id"]), "Zacht", Vector2(_breed, hoog), _start.bind(s))
+	k.disabled = dicht
 	k.mouse_filter = Control.MOUSE_FILTER_PASS                 # anders kun je niet schuiven als je vinger op een kaart begint
 	_kaarten[s["id"]] = k
 	var kop := _Kop.new()
@@ -113,7 +131,8 @@ func _kaart(waar: Control, s: Dictionary, hoog: float) -> void:
 	t.position = Vector2(KOP + 14.0, 2.0)
 	t.size = Vector2(_breed - KOP - 22.0, hoog - 10.0)
 	k.add_child(t)
-	for q: Array in [[s["naam"], Stijl.KNOP, 20 if not ruim() else 22], [s["regel"], Stijl.LEES, 16 if not ruim() else 18]]:
+	if dicht: for c: Control in [kop, t]: c.modulate.a = 0.55
+	for q: Array in [[s["naam"], Stijl.KNOP, 20 if not ruim() else 22], [Regels.EERST % s["nr"] if dicht else s["regel"], Stijl.LEES, 16 if not ruim() else 18]]:
 		var l := Label.new()
 		l.text = str(q[0])
 		if q[1] == Stijl.KNOP and Boek.op_papier(self):            # de smalste bladzij: de naam loopt niet onder het pakje door
@@ -126,7 +145,7 @@ func _kaart(waar: Control, s: Dictionary, hoog: float) -> void:
 
 ## De koppen, en de wolken aan de lucht. Is het pakket net binnen, dan komt er nog wat bij.
 func _toon() -> void:
-	for s: Dictionary in Oefening.te_spelen():
+	for s: Dictionary in Oefening.te_spelen() + Regels.uit_verhalen():
 		if not _kaarten.has(s["id"]): continue
 		var k: _Kop = _kaarten[s["id"]].get_node("kop")
 		k.plaat = Regels.kop(str(s.get("kop", "")))
@@ -166,7 +185,8 @@ func _start(s: Dictionary) -> void:
 	if Oor.moet_vragen() and not (await Hoofd.nu.vraag("luister")).has("hoort"):
 		_bezig = false
 		return
-	if await Oefening.haal(s["vorm"], s["in"]):
+	if s.has("verhaal"): await Hoofd.nu.speel_los(s)          # het verhaal neemt het over: dit blad gaat dan weg, en ligt er daarna weer
+	elif await Oefening.haal(s["vorm"], s["in"]):
 		var was := _kleed_aan()
 		await _speel(s)
 		_kleed_uit(was)

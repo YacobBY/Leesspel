@@ -214,6 +214,12 @@ laatste woord, mediaan / 90 %.
   runs na.
 - De laatste rij is niet aangepakt. Daar zegt het kind het laatste woord kort en vlak achter het vorige, de herkenner schrijft niets, en wat er klonk
   valt binnen de naklank van het vorige woord (NAKLANK_S). Korter wachten kost daar een kind dat echt nadenkt zijn beurt.
+- Nog eens nagezocht op 30 december 2026: is te horen of het kind het laatste woord al zei, of nog nadenkt? Gemeten op het moment dat het 1,5 s stil is:
+  28 keer het eerste, 166 keer het tweede (dezelfde kinderen en zinnen, met een pauze van 2 of 3 s voor het laatste woord). Hoeveel stem er na het
+  begin van het laatst gehoorde woord nog klonk, per letter, is het beste kenmerk (AUC 0,72). Wie daarmee 5 % van de nadenkers afkapt, haalt 18 % van
+  de lange wachttijden weg. Dat is de ruil niet waard: niets veranderd. Ook niet door minder klank te vragen bij een laatste woord dat er wel staat
+  (KLONK_NA): "vroeger opstaan" (echt gezegd) en "onze knecht" (door de herkenner verzonnen) klinken even lang. Een deel van die 28 is bovendien een
+  opname die midden in de volgende zin is afgeknipt; in het spel komt dat minder vaak voor.
 
 ## Licentie
 

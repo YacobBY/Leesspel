@@ -1,5 +1,5 @@
 [
-	{"id": "stokken", "vorm": "stokken", "naam": "De stokken van Flap", "regel": "Breng de post naar het goede hol.", "kop": "hond@postbode",
+	{"id": "stokken", "vorm": "stokken", "naam": "De stokken van Flap", "regel": "Breng de post naar elk hol.", "kop": "hond@postbode",
 		"in": {"kies": 3,
 			"begin": [
 				["sp_stokken_begin", "flap", "blij", "Post, post! En stokken! Wat een dag!"],

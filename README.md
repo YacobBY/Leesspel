@@ -11,7 +11,8 @@ https://yacobby.github.io/Leesspel/spel/ .** "De wind is weg" (zomer), "Wat zei 
 "Het regent post" (lente) en "De woorden zijn weg" (nazomer). Een kind doet rechtdoor
 20 tot 35 minuten over een verhaal, en het dubbele als het alles leest. Zes kleine spelletjes (schrijven, tafels, de
 getallenlijn, klokkijken en juichen) zitten in de verhalen en achter de knop
-"Spelletjes".
+"Spelletjes". Sinds 31 december 2026 staan daar ook vijf spellen die in een verhaal wonen: de
+praatlijn, de slee, de droom van de bakker, het koor en de stenen.
 
 **De verhalen worden langzaam moeilijker** (eigenaar, 23 december 2026: "Kan je deel 4
 5 en 6 op groep 5 niveau doen? Begin midden en eind groep 5"). Aflevering 1 tot en met
@@ -469,6 +470,14 @@ herfst, de naam van zijn wagon, zijn dier van sneeuw.
   tafels, sprongen tot 100, klokkijken, en een race die sneller gaat als je de goede
   tip voorleest. Alles op het niveau van eind groep 4; een spelletje is nooit nodig om
   verder te komen, en een fout antwoord is een grap.
+- **Een spel uit een verhaal kun je ook los spelen.** ("Kan ik de Bakers minigame ergens
+  spelen op het menu of alleen in het spel?") Onder "Uit de verhalen" op het blad
+  Spelletjes. Het spel gaat open zodra het kind er in het verhaal was, of als dat verhaal
+  uit is; tot dan staat er welk verhaal eerst komt. Het echte verhaal draait er even
+  omheen met een geleende stand (`Staat.leen`, `Verhaal.speel_los`): aan wat het kind aan
+  het spelen was verandert niets, ook niet als de pagina midden in zo'n spel dichtgaat.
+  Welke spellen het zijn staat in `spel/schermen/spelletjes/regels.gd`. Alleen vanaf de
+  titel, niet uit de speelkist in de wagon.
 - **Eerst de staande telefoon en de staande tablet.** Een staande tablet wordt van
   rand tot rand gevuld. Liggend kwam daarna; zie "Liggend: een opengeslagen boek".
 

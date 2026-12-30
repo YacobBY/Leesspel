@@ -402,6 +402,18 @@ func begin_verhaal(pad := VERHAAL) -> void:
 func stop_verhaal() -> void:
 	if verhaal != null: verhaal.queue_free()
 	verhaal = null
+	Staat.geef_terug()
+
+## Een spel uit een verhaal, vanaf het blad Spelletjes op de titel. Daarna ligt dat blad er weer. Wie met de terugknop weggaat staat op de titel.
+func speel_los(s: Dictionary) -> void:
+	if verhaal != null or not await _haal(s["verhaal"]): return
+	verhaal = (load(VERHAAL) as GDScript).new()
+	add_child(verhaal)
+	await verhaal.call("speel_los", s)
+	stop_verhaal()
+	await get_tree().process_frame                          # dan is het verhaal echt weg
+	await ga("titel")
+	leg_op("spelletjes")
 
 ## Het zaadgetal voor een nieuw verhaal: willekeurig, of ?zaad=<getal> (alleen in een proef).
 static func zaad() -> int:

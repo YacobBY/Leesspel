@@ -29,6 +29,8 @@ const RONDKIJKEN := 3500          ## ms: zo lang schuift een brede plek langs al
 ## Hoe het maatje kijkt bij een zin.
 const HOUDING := {"blij": "blij", "lacht": "juich", "schrik": "schrik", "sip": "sip", "denkt": "kijk", "neutraal": "praat"}
 
+const Schermregels := preload("res://schermen/spelletjes/regels.gd")
+
 static var nu: Verhaal
 
 var afl: Aflevering
@@ -67,6 +69,8 @@ var _speelt := false               ## er loopt een speelvorm
 var _bios := false                 ## een groot moment (gesprek met `bios`): geen tas en geen knoppen, alleen het toneel
 var _spaar: Array[String] = []     ## dingen die het verhaal zo pas laat veranderen (de kikker springt eerst in de emmer): die blijven tot dan zoals ze waren
 const SPEELT_VOOR: Array[String] = ["emmer", "vloei", "stijgt", "onthul", "drijft", "landt", "valt"]
+var _los := {}                     ## er wordt maar een spel uit dit verhaal gespeeld (speel_los)
+var _liep_weg := false             ## uit dat spel, met het kruisje
 var _terug := false                ## net weggegaan uit een spelletje: het gesprek gaat verder met dezelfde kaartjes
 
 func _enter_tree() -> void:
@@ -143,6 +147,32 @@ func speel() -> void:
 		_zeg_vast("welkomterug")
 		await _kom_aan()
 
+## Alleen een spel uit dit verhaal, vanaf het blad Spelletjes: {"verhaal", "spel", "plek", "staplek", "vlaggen", "lot"} (schermen/spelletjes/regels.gd). Het verhaal
+## draait met een geleende stand (Staat.leen), dus van wat het kind echt aan het spelen was verandert niets. Klaar als het kind er genoeg van heeft.
+func speel_los(s: Dictionary) -> void:
+	_los = s
+	while true:
+		Staat.leen()
+		afl = Aflevering.laad(s["verhaal"])
+		if afl == null: return
+		_zet_klaar()
+		var was := Aflevering.dwing
+		Aflevering.dwing = was.merged(s.get("lot", {}), true)
+		afl.begin(Schermregels.dier(), Hoofd.zaad())
+		Aflevering.dwing = was
+		for v: String in s.get("vlaggen", []): Staat.zet(v)
+		Staat.verhaal = Staat.verhaal.merged({"begonnen": true, "intro": true, "opnieuw": true}, true)      # opnieuw: wat er blijft in het dal gaat naar het klad
+		Kleren.alvast(str(Staat.verhaal["speler"]))
+		LeesRonde.gezegd = {}
+		_diep += 1                                          # het kind loopt hier niet rond
+		await naar(str(s["plek"]), str(s.get("staplek", "speler")))
+		_liep_weg = false
+		await doe([["speel", s["spel"]]])
+		if _liep_weg or bool(afl.spel(s["spel"])["vrij"]): return
+		var u: Dictionary = await Hoofd.nu.vraag("gesprek", {"zeg": Schermregels.UIT, "kies": Schermregels.NOG_EENS, "licht": true})
+		_diep -= 1
+		if int(u.get("keuze", -1)) != 0: return
+
 ## Loopt er een aflevering van de eerste soort? Die speelt precies zoals hij was.
 func _oud() -> bool:
 	return afl.formaat() == 1
@@ -209,6 +239,7 @@ func _onthoud(naam: String, w: Variant) -> void:
 	Staat.verhaal = v                                       # alleen een toewijzing bewaart
 
 func _naar_titel() -> void:
+	Staat.geef_terug()
 	Hoofd.nu.ga("titel")
 	Hoofd.nu.stop_verhaal()
 
@@ -251,6 +282,7 @@ func naar(plek: String, staplek := "", van := "") -> void:
 
 ## Na de eerste stappen op een plek: wat het verhaal daar laat gebeuren.
 func _kom_aan() -> void:
+	if not _los.is_empty(): return
 	var a := afl.aankomst(Staat.plek)
 	if a.is_empty(): return
 	var g := _gesprek                                       # we kunnen hier midden in een gesprek zijn: `ga`
@@ -569,7 +601,9 @@ func _speel(id: String) -> bool:
 	if paneel != null and is_instance_valid(paneel) and not _bios: paneel.show()
 	Oefening.tel(u.get("gevonden", []))
 	for f: String in u.get("draagt", {}): afl.houdt(f, u["draagt"][f], d["draagt"])
-	if u.get("weg", false): return bool(d["vrij"])
+	if u.get("weg", false):
+		_liep_weg = true
+		return bool(d["vrij"])
 	_terug = false
 	if los:
 		var stuk := await Oefening.uit(d["vorm"], d["in"])

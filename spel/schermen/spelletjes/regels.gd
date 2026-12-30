@@ -5,9 +5,31 @@ extends RefCounted
 const UIT := [["sp_blad_uit", "komma", "blij", "Dat was het. Nog een keer, of iets anders?"]]
 const NOG_EENS := [{"id": "nog", "zin": ["sp_blad_nog", "Ja, wij doen het nog een keer!"]}, {"id": "ander", "zin": ["sp_blad_ander", "Nee, ik kies een ander spel."]}]
 
+## De spelletjes die in een verhaal wonen. Los gespeeld draait dat verhaal er even omheen (Verhaal.speel_los): `spel` staat in zijn aflevering.json onder "spelen",
+## `plek`, `vlaggen` en `lot` zeggen hoe het dal er dan bij staat. Ze gaan open zodra het kind in het verhaal zover kwam (`als`), of als het uit is.
+const UIT_VERHAAL: Array[Dictionary] = [
+	{"id": "lijn", "verhaal": "aflevering2", "nr": "twee", "spel": "lijn_vrij", "plek": "boomhut_lijn", "als": "lijn_geleerd", "vlaggen": ["lijn_geleerd"],
+		"naam": "De praatlijn", "regel": "Stuur Tjilp een gekke zin.", "kop": "vogel"},
+	{"id": "slee", "verhaal": "aflevering3", "nr": "drie", "spel": "slee_vrij", "plek": "sneeuwtop", "als": "slee_geleerd", "vlaggen": ["slee_geleerd"],
+		"naam": "De slee van Dot", "regel": "Kies een bord en glij omlaag.", "kop": "dot"},
+	{"id": "droom", "verhaal": "aflevering4", "nr": "vier", "spel": "droom_bol", "plek": "sporenveld", "als": "droom_klaar", "vlaggen": ["begin_klaar"], "lot": {"droom": "bol"},
+		"naam": "De droom van de bakker", "regel": "Breng hem slapend naar bed.", "kop": "kangoeroe@bakker"},
+	{"id": "koor", "verhaal": "aflevering5", "nr": "vijf", "spel": "koor_vrij", "plek": "moeras", "als": "proef_klaar", "vlaggen": ["boem_thuis", "hik_thuis", "vraag_klaar", "piep_geland", "wijsje_klaar", "proef_klaar"],
+		"naam": "Het koor", "regel": "Kies wat de kikkers zingen.", "kop": "kikker"},
+	{"id": "stenen", "verhaal": "aflevering6", "nr": "zes", "spel": "stenen_markt_vrij", "plek": "markt_wit", "als": "gelegd", "vlaggen": ["st_a", "beek_door", "beek_val", "st_p", "gelegd", "lade_er"],
+		"naam": "De stenen", "regel": "Leg een zin. Dan gebeurt het.", "kop": "muis@komma"}]
+const EERST := "Speel eerst verhaal %s."
+
+static func mag(s: Dictionary) -> bool: return Staat.kwam_tot(s["verhaal"], s["als"])
+
+## De spelletjes uit de verhalen die er zijn. Alleen vanaf de titel: loopt er een verhaal, dan staat dat in de weg.
+static func uit_verhalen() -> Array[Dictionary]:
+	if Verhaal.nu != null: return []
+	return UIT_VERHAAL.filter(func(s: Dictionary) -> bool: return Hoofd.verhalen().any(func(a: Dictionary) -> bool: return a["id"] == s["verhaal"]))
+
 ## Voor de E4-toets, zoals Speelvorm.teksten().
 static func teksten() -> Array:
-	return UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
+	return UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
 
 static func dier() -> String:
 	var d := str(Staat.boek.get("speler", Staat.verhaal.get("speler", "")))
@@ -21,7 +43,7 @@ static func kop(naam: String) -> Platen.Plaat:
 
 ## Ligt er nog een cadeau klaar voor wie dit spel uitspeelt?
 static func pakje(s: Dictionary) -> Platen.Plaat:
-	var stuk := str(s["cadeau"].get("kleed", ""))
+	var stuk := str(s.get("cadeau", {}).get("kleed", ""))
 	return Platen.plaat("spelletjes", "pakje") if stuk != "" and not Kleren.heeft(stuk) and Platen.heeft("spelletjes", "pakje") else null
 
 ## Een woord dat het kind op een wolk schreef; null als die plaat er (nog) niet is.
