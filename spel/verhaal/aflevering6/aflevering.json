@@ -3667,12 +3667,36 @@
         "Hoe ben jij ooit op die wolk terechtgekomen, zo hoog boven het dal?"
        ],
        "eens": true,
-       "zeg": [
+       "dan": [
         [
-         "a6_dommel_hub_wolk_1",
-         "dommel",
-         "neutraal",
-         "Ik lag er al sinds de lente op. Toen de wolk opsteeg, bleef ik natuurlijk liggen."
+         "als",
+         [
+          "dal",
+          "bord5",
+          "mat"
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a6_dommel_wolk_mat",
+            "dommel",
+            "neutraal",
+            "Jouw mat ligt goed, maar een wolk is zachter. Toen hij opsteeg, bleef ik natuurlijk liggen."
+           ]
+          ]
+         ],
+         [
+          [
+           "zeg",
+           [
+            "a6_dommel_hub_wolk_1",
+            "dommel",
+            "neutraal",
+            "Ik lag er al sinds de lente op. Toen de wolk opsteeg, bleef ik natuurlijk liggen."
+           ]
+          ]
+         ]
         ]
        ]
       },
@@ -12947,6 +12971,19 @@
    "als": "wind_slaapt"
   },
   {
+   "ding": "wagon/kuilen",
+   "beeld": "",
+   "als": [
+    "en",
+    "wind_slaapt",
+    [
+     "dal",
+     "bord5",
+     "schat"
+    ]
+   ]
+  },
+  {
    "ding": "wagon/deurbord",
    "beeld": "deurbord_thuis",
    "als": [
@@ -16658,6 +16695,21 @@
    "doe": [
     {
      "als": [
+      "niet",
+      [
+       "klaar",
+       "aflevering5"
+      ]
+     ],
+     "dan": [
+      [
+       "lees",
+       "maanbrief_nieuw"
+      ]
+     ]
+    },
+    {
+     "als": [
       "dal",
       "maan",
       "touw"
@@ -18409,6 +18461,28 @@
     [
      "a6_lees_maanbrief_licht_2",
      "Ik doe het iedere nacht opnieuw, ook 's winters."
+    ]
+   ],
+   "na": [
+    [
+     "a6_maan_na",
+     "komma",
+     "neutraal",
+     "Deze woorden nam hij niet mee. Ze hingen eenvoudig veel te hoog."
+    ]
+   ]
+  },
+  "maanbrief_nieuw": {
+   "soort": "maan",
+   "titel": "Op de maan",
+   "regels": [
+    [
+     "a6_lees_maanbrief_nieuw_1",
+     "Dag daar beneden!"
+    ],
+    [
+     "a6_lees_maanbrief_nieuw_2",
+     "Ik schijn iedere nacht opnieuw, ook 's winters."
     ]
    ],
    "na": [

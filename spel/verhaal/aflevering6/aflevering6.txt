@@ -454,7 +454,10 @@ gesprek dommel                                                # Soes ligt sinds 
     dommel: Ik lig op een wolk, want hierboven is het nog stiller.
   knoop hub
     > [wolk] Hoe ben jij ooit op die wolk terechtgekomen, zo hoog boven het dal? | eens
-      dommel: Ik lag er al sinds de lente op. Toen de wolk opsteeg, bleef ik natuurlijk liggen.
+      als dal bord5 mat                                       # in de lente sliep zij op jouw mat
+        dommel [a6_dommel_wolk_mat]: Jouw mat ligt goed, maar een wolk is zachter. Toen hij opsteeg, bleef ik natuurlijk liggen.
+      anders
+        dommel: Ik lag er al sinds de lente op. Toen de wolk opsteeg, bleef ik natuurlijk liggen.
     > [mis] Mis jij al die verdwenen woorden helemaal niet? | eens
       dommel: Nee. Woorden maken lawaai, zelfs als ze doodstil op een bord staan.
     > [dag] Dag Soes, slaap maar lekker verder op je wolkenbed! | sluit; -> einde
@@ -2580,6 +2583,8 @@ leesding sokbrief brief: Aan de sok
     komma: Eén is ook warm. Vraag de duizendpoot maar.
 
 ding molen_feest/maan: de maan                           # vondst 6: het antwoord van de maan op jouw brief uit de lente
+  tik als niet klaar aflevering5                              # zonder de lente kreeg zij nooit een brief
+    lees maanbrief_nieuw
   tik als dal maan touw
     lees maanbrief_touw
   tik als dal maan kaas
@@ -2590,6 +2595,11 @@ ding molen_feest/maan: de maan                           # vondst 6: het antwoor
 leesding maanbrief_licht maan: Op de maan                     # een gele maan in het ronde beeld van de kijker, met de regels erop
   - Heel graag gedaan, hoor.
   - Ik doe het iedere nacht opnieuw, ook 's winters.
+  na
+    komma [a6_maan_na]: Deze woorden nam hij niet mee. Ze hingen eenvoudig veel te hoog.
+leesding maanbrief_nieuw maan: Op de maan
+  - Dag daar beneden!
+  - Ik schijn iedere nacht opnieuw, ook 's winters.
   na
     komma [a6_maan_na]: Deze woorden nam hij niet mee. Ze hingen eenvoudig veel te hoog.
 leesding maanbrief_touw maan: Op de maan
@@ -2847,6 +2857,7 @@ spel stenen_vrij stenen | vrij
       {"zin": ["hoed", "slaapt"], "zeg": [["a6_vast_steen_hoed_slaapt", "komma", "neutraal", "Een hoed met een slaapmuts op. Zoiets zie je werkelijk zelden."]]},
       {"zin": ["hoed", "zingt"], "zeg": [["a6_vast_steen_hoed_zingt", "komma", "neutraal", "Hij zingt bijzonder deftig. Dat is typisch iets voor hoge hoeden."]]},
       {"zin": ["hoed", "loopt_weg"], "zeg": [["a6_vast_steen_hoed_loopt_weg", "komma", "neutraal", "Daar wandelt hij weg, waarschijnlijk op zoek naar een passend hoofd."]]}]}
+toestand wagon/kuilen "" | als wind_slaapt en dal bord5 schat           # daar staat dan de ronde deur van Stoer; de twee andere kuilen blijven
 toestand wagon/deurbord deurbord_thuis | als deur_geschreven en dal deur thuis       # het woord staat er zodra Komma het schrijft, nog voor het ja
 toestand wagon/deurbord deurbord_vriend | als deur_geschreven en dal deur vriend
 toestand wagon/deurbord deurbord_welkom | als deur_geschreven en dal deur welkom

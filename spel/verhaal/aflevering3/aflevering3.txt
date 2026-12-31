@@ -495,7 +495,7 @@ ding wagon/brievenbus: de brievenbus
   komma [a2_ding_wagon_brievenbus_kijk_1]: Leeg. Maar het klepje wuift. Dat is ook post.
 
 ding wagon/deur: de deur
-  komma [a2_ding_wagon_deur_kijk_1]: Onze deur. Hij is {kleur}. Net als het hele dal.
+  komma [a3_deur_sneeuw]: Onze deur. Hij is {kleur}. De sneeuw krijgt hem niet wit.
 
 ding wagon/naambord: het naambord
   tik

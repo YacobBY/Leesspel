@@ -1108,12 +1108,18 @@ ding markt_papier/kopje: het kopje                                   # bij dal.g
   komma: In dit lege kopje op de put zat gisteravond nog thee.
 
 ding markt_papier/dierhoed: de hoed op de stok
-  komma: Dit droeg ons sneeuwdier op zijn kop. Nu wacht het geduldig op de winter.
+  tik als niet klaar aflevering3                              # wie de winter oversloeg bouwde geen sneeuwdier
+    komma [a5_dierhoed_muts]: Een muts op een stok. Die wacht geduldig op de winter.
+  tik
+    komma: Dit droeg ons sneeuwdier op zijn kop. Nu wacht het geduldig op de winter.
 
 ding markt_papier/uit_buik: wat er uit de buik kwam
   tik als niet buik_gezien
     zet buik_gezien
-    dons: Je sneeuwdier is gesmolten, kuiken. En kijk eens wat eronder lag!
+    als klaar aflevering3
+      dons: Je sneeuwdier is gesmolten, kuiken. En kijk eens wat eronder lag!
+    anders
+      dons [a5_buik_sneeuw]: De laatste sneeuw is gesmolten, kuiken. En kijk eens wat eronder lag!
   tik als dal buik bel
     grapje markt_papier/uit_bel
   tik als dal buik koek

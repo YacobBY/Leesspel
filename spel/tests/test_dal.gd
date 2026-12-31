@@ -226,3 +226,25 @@ func test_parkeren() -> void:
 	gelijk(Staat.geparkeerd(), [], "alles vergeten")
 	Staat.bestand = was
 	_schoon()
+
+## Een verhaal nog eens, en anders gekozen: blijft het oude, dan gaan de vlaggen die ernaast staan mee terug. En er wordt alleen iets gevraagd als het kind het verschil op de bladzij ziet.
+func test_blijft_het_oude_dan_ook_de_vlaggen() -> void:
+	var boek := Staat.boek
+	var verhaal := Staat.verhaal
+	var vlaggen := Staat.vlaggen
+	for blijft: String in ["oud", "nieuw"]:
+		Staat.boek = {"klaar": {"aflevering5": {"keer": 1}}, "dal": {"bord5": "bad"}}
+		Staat.vlaggen = {"regel_mat": true}
+		Staat.verhaal = {"aflevering": "aflevering5", "opnieuw": true, "dal": {"bord5": "mat"}}
+		Dal.rond_af(blijft)
+		var wil := "bad" if blijft == "oud" else "mat"
+		gelijk([Dal.waarde("bord5"), Staat.heeft("regel_bad"), Staat.heeft("regel_mat")], [wil, blijft == "oud", blijft == "nieuw"], blijft)
+	Staat.boek = {"klaar": {"aflevering2": {"keer": 1}}, "dal": {"kleur": "goud", "bril": "bil"}}
+	Staat.verhaal = {"aflevering": "aflevering2", "opnieuw": true, "dal": {"bril": "bril"}}
+	waar(not Dal.verschil().is_empty() and not Dal.anders_op_de_bladzij("aflevering2"), "de bril staat niet op de bladzij: niets te vragen")
+	Staat.verhaal["dal"] = {"kleur": "roze"}
+	waar(Dal.anders_op_de_bladzij("aflevering2"), "de kleur wel")
+	gelijk(Staat.verhaal["dal"], {"kleur": "roze"}, "en het klad is nog heel")
+	Staat.vlaggen = vlaggen
+	Staat.boek = boek
+	Staat.verhaal = verhaal

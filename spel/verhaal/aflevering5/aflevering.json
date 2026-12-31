@@ -15845,13 +15845,40 @@
   },
   "markt_papier/dierhoed": {
    "naam": "de hoed op de stok",
-   "kijk": [
-    [
-     "a5_ding_markt_papier_dierhoed_kijk_1",
-     "komma",
-     "neutraal",
-     "Dit droeg ons sneeuwdier op zijn kop. Nu wacht het geduldig op de winter."
-    ]
+   "doe": [
+    {
+     "als": [
+      "niet",
+      [
+       "klaar",
+       "aflevering3"
+      ]
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_dierhoed_muts",
+        "komma",
+        "neutraal",
+        "Een muts op een stok. Die wacht geduldig op de winter."
+       ]
+      ]
+     ]
+    },
+    {
+     "dan": [
+      [
+       "zeg",
+       [
+        "a5_ding_markt_papier_dierhoed_kijk_1",
+        "komma",
+        "neutraal",
+        "Dit droeg ons sneeuwdier op zijn kop. Nu wacht het geduldig op de winter."
+       ]
+      ]
+     ]
+    }
    ]
   },
   "markt_papier/uit_buik": {
@@ -15868,12 +15895,32 @@
        "buik_gezien"
       ],
       [
-       "zeg",
+       "als",
        [
-        "a5_ding_markt_papier_uit_buik_doe1_1",
-        "dons",
-        "neutraal",
-        "Je sneeuwdier is gesmolten, kuiken. En kijk eens wat eronder lag!"
+        "klaar",
+        "aflevering3"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_ding_markt_papier_uit_buik_doe1_1",
+          "dons",
+          "neutraal",
+          "Je sneeuwdier is gesmolten, kuiken. En kijk eens wat eronder lag!"
+         ]
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a5_buik_sneeuw",
+          "dons",
+          "neutraal",
+          "De laatste sneeuw is gesmolten, kuiken. En kijk eens wat eronder lag!"
+         ]
+        ]
        ]
       ]
      ]

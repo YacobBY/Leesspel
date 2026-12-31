@@ -9395,10 +9395,10 @@
    "naam": "de deur",
    "kijk": [
     [
-     "a2_ding_wagon_deur_kijk_1",
+     "a3_deur_sneeuw",
      "komma",
      "neutraal",
-     "Onze deur. Hij is {kleur}. Net als het hele dal."
+     "Onze deur. Hij is {kleur}. De sneeuw krijgt hem niet wit."
     ]
    ]
   },

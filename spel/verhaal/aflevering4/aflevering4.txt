@@ -1468,7 +1468,10 @@ gesprek kijken | dier uil; helder kijkrond, kijkrand; bios      # het rond blijf
   knoop vraag                                                 # het kind breekt de rij ballonnen: het vraagt zelf naar de steen
     > [steen] Komma, waar bewaar jij eigenlijk de steen met dat woord? | -> leeg
   knoop leeg | -> einde                                       # hier, en nergens eerder, blijkt dat de steen weg is
-    komma: Veilig in mijn tas! Hij komt van de berg en slaapt naast mij.
+    als klaar aflevering3                                     # daar ging hij op de plank
+      komma [a4_steen_plank]: Veilig in mijn tas! Op de plank vond ik hem zo alleen.
+    anders
+      komma: Veilig in mijn tas! Hij komt van de berg en slaapt naast mij.
     geluid tas_open
     komma schrik: Leeg! En van ons bed liepen kleine sporen weg, naar de molen.
     zet zon_gezien

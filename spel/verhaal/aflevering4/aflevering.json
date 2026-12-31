@@ -6438,15 +6438,36 @@
     },
     "leeg": {
      "naar": "einde",
-     "zeg": [
-      [
-       "a4_kijken_leeg_1",
-       "komma",
-       "neutraal",
-       "Veilig in mijn tas! Hij komt van de berg en slaapt naast mij."
-      ]
-     ],
      "dan": [
+      [
+       "als",
+       [
+        "klaar",
+        "aflevering3"
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_steen_plank",
+          "komma",
+          "neutraal",
+          "Veilig in mijn tas! Op de plank vond ik hem zo alleen."
+         ]
+        ]
+       ],
+       [
+        [
+         "zeg",
+         [
+          "a4_kijken_leeg_1",
+          "komma",
+          "neutraal",
+          "Veilig in mijn tas! Hij komt van de berg en slaapt naast mij."
+         ]
+        ]
+       ]
+      ],
       [
        "geluid",
        "tas_open"

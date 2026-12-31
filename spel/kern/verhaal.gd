@@ -907,7 +907,7 @@ func _einde() -> void:
 	_diep += 1                                              # vanaf hier telt geen tik meer
 	if _wereld() != null: await _wacht(1200)                # nog even naar het feest kijken
 	var blijft := "nieuw"
-	if not Dal.verschil().is_empty(): blijft = str((await _blad("blijft", {"aflevering": afl.id})).get("blijft", "oud"))      # dit speelde je al eens, en nu ging het anders
+	if not Dal.verschil().is_empty() and Dal.anders_op_de_bladzij(afl.id): blijft = str((await _blad("blijft", {"aflevering": afl.id})).get("blijft", "oud"))      # dit speelde je al eens, en nu ging het anders
 	Staat.rond_af()                                         # in het boek, een keer. Pas hier: wie tot nu toe herlaadt of weggaat, krijgt het slot daarna gewoon nog
 	Staat.zet("zag:einde")
 	_nieuws("einde", afl.id)

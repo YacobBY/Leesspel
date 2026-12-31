@@ -82,7 +82,7 @@ static func bladzij(aflevering: String) -> Array[Dictionary]:
 	for b: Dictionary in lijst().get("bladen", []): if b["afl"] == aflevering: _regels(b["zinnen"], _nummer_van(aflevering), uit)
 	return uit
 
-## De allerlaatste bladzij ("laatste"): de borden van het jaar, en wat het kind niet kan. [] zolang dat verhaal niet uit is.
+## De allerlaatste bladzij ("laatste"): de borden van het jaar. [] zolang dat verhaal niet uit is.
 static func laatste() -> Array[Dictionary]:
 	var uit: Array[Dictionary] = []
 	var l: Dictionary = lijst().get("laatste", {})
@@ -133,6 +133,19 @@ static func verschil() -> Array[Dictionary]:
 		if oud != nieuw: uit.append({"naam": naam, "oud": oud, "nieuw": nieuw})
 	return uit
 
+## Ziet het kind op de bladzij van dit verhaal dat het anders ging? Zo niet, dan valt er niets te kiezen en telt de laatste keer.
+static func anders_op_de_bladzij(afl: String) -> bool:
+	if verschil().any(func(v: Dictionary) -> bool: return v["naam"] == "vlok"): return true      # die staat er getekend
+	var klad := _rij(Staat.verhaal, "dal")
+	var nieuw := str(bladzij(afl))
+	Staat.verhaal["dal"] = {}
+	var oud := str(bladzij(afl))
+	Staat.verhaal["dal"] = klad
+	return oud != nieuw
+
+## Vlaggen die naast een dalwaarde staan (een puzzel mag niet naar het dal kijken): blijft het oude, dan gaan ze mee terug.
+const VLAGGEN := {"bord5": "regel_", "sneeuw": "kies_"}
+
 ## Het verhaal is uit: het klad gaat in het boek, of weg. Wat "de laatste keer telt" is gaat er altijd in.
 static func rond_af(blijft := "nieuw") -> void:
 	var klad := _rij(Staat.verhaal, "dal")
@@ -141,6 +154,9 @@ static func rond_af(blijft := "nieuw") -> void:
 		if not d.is_empty() and (blijft != "oud" or d.get("opnieuw", "") == "laatste"): _rij(Staat.boek, "dal")[naam] = "_".join(_gelezen(naam, d))
 	Staat.verhaal["dal"] = {}
 	Staat.verhaal["opnieuw"] = false
+	if blijft == "oud":
+		for naam: String in VLAGGEN:
+			if klad.has(naam): for w: String in _van(naam)["uit"]: Staat.zet(VLAGGEN[naam] + w, w == waarde(naam))
 	_een_blad()
 	_bewaar()
 
