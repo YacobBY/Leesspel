@@ -231,3 +231,17 @@ func test_wie_wacht_mag_door_en_wijsje() -> void:
 	Geluid.stem_klaar.disconnect(hoor)
 	Geluid.stemmap = "res://stemmen/"
 	await _rust()
+
+## Wat een dier zegt te horen klinkt ook echt: de zin staat in dat verhaal, en het geluid is er.
+func test_wat_je_moet_horen_klinkt() -> void:
+	for id: String in Geluid.HOOR:
+		var tekst := FileAccess.get_file_as_string("res://verhaal/aflevering%s/aflevering.json" % id[1])
+		waar(tekst.contains('"%s"' % id), "die zin is er: " + id)
+		waar(Geluid.bestaat(Geluid.HOOR[id][0]), "dat geluid is er: %s" % [Geluid.HOOR[id]])
+	Geluid._laatst_ms = 0
+	Geluid.stem("a3_ding_kas_tent_snurkt_kijk_1")
+	waar(Geluid._laatst_ms > 0, "er snurkt iemand, en dat hoor je")
+	Geluid._laatst_ms = 0
+	Geluid.stem("a3_draak_sst_1")
+	gelijk(Geluid._laatst_ms, 0, "bij een andere zin niet")
+	Geluid.zwijg()

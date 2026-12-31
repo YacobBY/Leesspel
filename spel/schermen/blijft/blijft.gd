@@ -24,7 +24,7 @@ func _bouw() -> void:
 	var v := veilig()
 	var afl := _afl
 	var kop := Label.new()
-	kop.text = "Welke plak ik in ons boek?"
+	kop.text = "Welke wil jij in ons boek?"
 	kop.theme_type_variation = "Kop"
 	kop.add_theme_font_size_override("font_size", 22)
 	kop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -5,9 +5,9 @@
 //
 // Stappen, gescheiden door ;
 //   <naam>  of  tik <naam>   tik op een knop of ding (de namen staan achter "knoppen" in de uitvoer). Wacht tot 5 s tot hij er is
-//   lees 2 0.3               het kind leest zin 2 voor en het oor verstaat 30 % (standaard: zin 1, alles). Tikt zelf eerst op "Lees voor"
+//   lees 2 0.3               het kind leest zin 2 voor en het oor verstaat 30 % (standaard: zin 1, alles). Tikt zelf eerst op "Ik lees voor"
 //   mee 0.6                  het kind leest de ballon van het dier hardop mee; het oor verstaat 60 %
-//   stil                     het kind zegt niets (tikt ook zelf eerst op "Lees voor")
+//   stil                     het kind zegt niets (tikt ook zelf eerst op "Ik lees voor")
 //   woord1_2                 een tik op het tweede woord van kaartje 1: het wordt gespeld (woord0_<nr> = in de ballon)
 //   houd <naam>              een vinger die blijft liggen
 //   beurt                    tikt op Verder tot het kind aan de beurt is
@@ -95,10 +95,10 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
       const s = await spel.stand();
       if (!s?.spel || s.spel.id !== id || (tot && String(s.spel[tot[0]]) === tot[1])) return;
       let z = s.spel.zet || {};
-      if (omwegen > 0 && Object.keys(s.spel.omweg || {}).length) { z = s.spel.omweg; omwegen--; }
+      const om = omwegen > 0 && Object.keys(s.spel.omweg || {}).length > 0; if (om) z = s.spel.omweg;
       if (!Object.keys(z).length || (z.lees && s.oor.nu === 'vraagt')) { stil++; i--; await wacht(100); continue; }
       if (z.lees && !(s.fase === 'tikken' || s.oor.nu === 'luistert')) { stil++; i--; await wacht(100); continue; }
-      stil = 0;
+      stil = 0; if (om) omwegen--;                      // pas als hij echt gezet wordt
       if (meer.includes('foto')) await foto(`${id}-${z.tik || (z.lees ? 'lees' + z.lees : 'sleep')}`);
       if (z.tik) { if (z.tik === 'verder' && s.praat) await wacht(500); await spel.tik(z.tik).catch(() => {}); }
       else if (z.lees && s.fase === 'tikken') await spel.tik('zin' + z.lees).catch(() => {});

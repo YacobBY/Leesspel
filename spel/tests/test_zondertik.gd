@@ -210,7 +210,7 @@ func test_aangezet_terwijl_de_knop_er_staat() -> void:
 	_pagina(true)
 	var b := _lees(h, DRIE)
 	_stuur("oorfout", {"nr": Oor._nr, "fout": "microfoon", "waarom": "NotAllowedError: needs a user gesture"})
-	gelijk([b.get("fase"), b.stand()["kop"]], ["klaar", "Tik eerst op Lees voor."], "de knop")
+	gelijk([b.get("fase"), b.stand()["kop"]], ["klaar", "Tik eerst op de knop."], "de knop")
 	_stuur("mic", {"stand": "mag"})
 	gelijk([b.get("fase"), Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "zonder tik")
 	_pagina(false)

@@ -18,7 +18,7 @@ const TEKST := {"vraag": "Mag ik luisteren als jij voorleest?", "toestaan": "Je 
 const JA := ["Ja, dat mag!", "Het geluid blijft in dit toestel."]
 const NOG_EENS := ["Hoor je mij?", "Voor grote mensen: zet bij het slotje naast het adres de microfoon aan."]
 ## Mag er niet getikt worden (Oor.tikken_mag), dan staat wat een groot mens moet doen niet op de knop maar eronder.
-const PROBEER := ["Hoor je mij?", "Tik, dan luister ik nog eens."]
+const PROBEER := ["Hoor je mij?", "Ik probeer het nog een keer."]            ## op een knop praat het kind, ook in de kleine letters
 const GROOT := "Voor grote mensen: zet de microfoon aan bij het slotje naast het adres. Lukt luisteren hier niet? Probeer dan Chrome."
 const HERPROBEER_S := 6.0               ## zo vaak probeert het spel het zelf nog eens
 const BREED := 312.0

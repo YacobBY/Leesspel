@@ -173,7 +173,7 @@ func test_de_browser_wil_een_tik() -> void:
 	_fout("NotAllowedError: needs a user gesture")
 	await beelden(2)
 	var kn: Dictionary = h.stand()["knoppen"]
-	gelijk([b.stand()["fase"], kn.has("lees"), b.stand()["kop"]], ["klaar", true, "Tik eerst op Lees voor."], "de knop")
+	gelijk([b.stand()["fase"], kn.has("lees"), b.stand()["kop"]], ["klaar", true, "Tik eerst op de knop."], "de knop")
 	past(h, "tik eerst")
 	b.ronde._tik_lees()
 	gelijk([b.stand()["fase"], Brug.verstuurd[-1]["soort"]], ["luistert", "luister"], "nu met een tik")

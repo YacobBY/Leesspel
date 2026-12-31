@@ -79,7 +79,7 @@ Een kind leest op volgorde, en een tekst van een paar regels heeft bijna altijd 
 | de app gaat naar de achtergrond | laat de microfoon los, de beurt staat stil; komt de app terug, dan gaat hij verder |
 | de AudioContext is opgeschort, of er komt geen geluid | na 2 s wekken, na 4 s de microfoon opnieuw openen, na 8 s `fout` |
 | iets anders heeft de microfoon | na 0,4 s nog een keer; dan pas `bezet` |
-| de browser opent hem niet zonder tik, of blijft hangen | dat zegt `open()` of dat duurt; het spel zet dan de knop "Lees voor" neer, en die tik vraagt het opnieuw |
+| de browser opent hem niet zonder tik, of blijft hangen | dat zegt `open()` of dat duurt; het spel zet dan de knop "Ik lees voor" neer, en die tik vraagt het opnieuw |
 | geen COOP/COEP-koppen | rekent met een draad in plaats van vier: het werkt, maar kleurt later |
 | het toestel is te traag voor de stroompas van tinyasr | de eerste beurt merkt de herkenner dat zelf, na een tel; de volgende beginnen zonder, en elke zesde kijkt of het nu wel gaat (`STROOM_DUUR` in `tinyasr-werker.js`) |
 | de lijn valt weg tijdens het ophalen | probeert het nog drie keer en gaat verder waar hij was |

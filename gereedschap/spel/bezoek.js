@@ -76,7 +76,7 @@ const opname = (m, tekst) => (tekst === afl.titel + '!' ? path.join(__dirname, '
     const q = await tot((x) => x.oor.nu === 'luistert' || x.fase === 'klaar', 15000, 'luisteren');
     r.begon = q.fase === 'luistert' ? 'luistert vanzelf' : q.fase; r.na = t();
     await foto(wat);
-    if (q.fase === 'klaar') { await spel.tik('lees'); await tot((x) => x.oor.nu === 'luistert', 10000, 'na een tik op Lees voor'); }
+    if (q.fase === 'klaar') { await spel.tik('lees'); await tot((x) => x.oor.nu === 'luistert', 10000, 'na een tik op Ik lees voor'); }
     await wacht(400);
     if (hoe === 'tik') {
       await spel.tik('woord1_1'); await wacht(600); await foto(wat + '-gespeld');

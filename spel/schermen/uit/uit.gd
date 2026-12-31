@@ -166,7 +166,7 @@ func _maak_knoppen(afl: String, waar: Rect2) -> void:
 	_onder.alignment = BoxContainer.ALIGNMENT_END
 	add_child(_onder)
 	var meer: bool = Dal.lijst().get("laatste", {}).get("afl", "") == afl and not Dal.laatste().is_empty()
-	for rij: Array in [[["omslaan", "Nog een bladzij", ""] if meer else ["volgende", "Andere verhalen", ""]], [["lees", "Lees voor", "Zacht"], ["rond", "Rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]:
+	for rij: Array in [[["omslaan", "Nog een bladzij", ""] if meer else ["volgende", "Andere verhalen", ""]], [["lees", "Ik lees voor", "Zacht"], ["rond", "Rondlopen", "Zacht"], ["titel", "Klaar", "Zacht"]]]:
 		var h := HBoxContainer.new()
 		h.add_theme_constant_override("separation", 8)
 		_onder.add_child(h)
@@ -232,7 +232,7 @@ func _sla_om() -> void:
 		_regel.hide()
 	_kop.hide()
 	_streep.hide()
-	_blad.zinnen = s.zinnen                                 # `Lees voor` leest nu dit blad
+	_blad.zinnen = s.zinnen                                 # `Ik lees voor` leest nu dit blad
 	var k: Button = find_child("omslaan", true, false)
 	k.name = "volgende"
 	k.text = "Andere verhalen"

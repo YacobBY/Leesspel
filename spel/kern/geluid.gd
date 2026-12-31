@@ -84,6 +84,12 @@ const OOK := {"kwek": "kwak", "kikker": "kwaak", "eend": "kwak", "muis": "piepmu
 	"trippel": "hoeven", "tok": "specht", "haan": "kukeleku", "schaap": "bee", "ezel": "ia", "schep": "graaf", "muziek": "draaiorgel",
 	"motor": "pruttel", "snurkt": "snurk", "gong": "klok", "sis": "stoom", "scheur": "papier", "schrik": "oei", "hoi": "hee"}
 
+## Zegt een dier dat er iets te horen is, dan hoort het kind dat ook: zin -> [geluid, dB]. Zonder dat zoekt een kind naar iets wat er niet is.
+const HOOR := {"a1_lees_flesbrief_na_2": ["snurk", -8.0], "a1_schildpad_wind_1": ["windvlaag", 0.0], "a3_ding_kas_tent_snurkt_kijk_1": ["snurk", 0.0],
+	"a3_draak_sst_2": ["snurk", 0.0], "a3_ding_drakentoren_draak_kijk_slaapt_1": ["snurk", 0.0], "a3_ding_drakentoren_draak_kijk_naam_1": ["snurk", 0.0],
+	"a3_ding_ruine_draak_kijk_slaapt_1": ["snurk", -4.0], "a3_ding_ruine_draak_kijk_naam_1": ["snurk", -4.0], "a5_ding_emmer_boem_1": ["plonsje", 0.0],
+	"a5_ding_emmer_koor_1": ["plonsje", 0.0], "a6_aankomst_station_tijd_1": ["tiktak", 0.0]}
+
 ## Muziek of sfeer die eindeloos doorgaat: deel na deel, waarbij het vorige deel nog uitklinkt onder het begin van het volgende.
 class Band extends Node:
 	var wat := ""                    ## wat er nu op staat, "" = niets
@@ -507,6 +513,7 @@ func _ver(naam: String, lufs: float) -> void:
 func stem(zin_id: String) -> bool:
 	if zin_id.begins_with("woord/") or zin_id.begins_with("letter/"): return _woord(zin_id)
 	var z := _zin(zin_id)
+	if HOOR.has(zin_id): speel(HOOR[zin_id][0], HOOR[zin_id][1])
 	if gewone_stem() and zin_id != "":
 		var namen: String = "+".join(z[4].map(func(n: String) -> String: return Dal.waarde(n))) if not z.is_empty() else ""      # in "Dit is {wagon}." klinkt de naam die het kind koos
 		var is_er := opname(zin_id, stemmap + zin_id + ("." + namen if namen != "" else "") + ".ogg")

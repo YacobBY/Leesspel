@@ -14,7 +14,7 @@ const LANG := 30.0                     ## s: dan mag het kind ook vast beginnen
 const NA_KLAAR := 5.5                  ## s: even juichen, tijd om te lezen dat zijn oren wakker zijn, en dan door; de knop gaat meteen door
 const ZIN := {"wacht": "Mijn oren worden wakker. Tik maar wat aan!", "klaar": "Mijn oren zijn wakker!", "lang": "Mijn oren zijn traag vandaag. Begin maar vast!", "geen": "Mijn oren doen het nu niet. Tikken mag ook!",
 	"nog": "Mijn oren zijn traag vandaag. Nog even!", "doof": "Mijn oren doen het nu niet. Vraag een groot mens!"}      ## deze twee als er niet getikt mag worden: dan heeft vast beginnen geen zin
-const KNOP := "Begin maar"
+const KNOP := "Ik begin vast"
 const DOOR := "Verder"
 const KLAVERS := 8
 const ONDER := 561.0                   ## rij van het dal waar de ballon begint: onder de vliegers in het gras

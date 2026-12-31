@@ -158,7 +158,7 @@ Verwijst een stuk uitleg naar `tmp/plan/...`, `PLAN.md`, `MOTOR.md` of `STAAND.m
 - **Een knop** krijgt een `name`; zo heet hij ook in speel.js. Andere tikvlakken geef je in `vlakken()` of zet je in de groep `tikbaar`, eigen toestand in `stand()`.
 - **De weg van een nieuw verhaal** staat in `Verhaal.speel()`: het blad `luister` (alleen als de microfoon nog niet mocht), `kiesdier`, het scherm `intro` (de film), het blad `lezen` met de naam van het
   verhaal, en dan de markt. `Staat.verhaal["intro"]` is pas waar als die naam gelezen is; wie eerder weggaat ziet de film nog eens.
-- **Een ronde begint vanzelf** (`lezen/ronde.gd`), en altijd met voorlezen. Fase `slaapt` = het oor laadt nog. De knop "Lees voor" is er alleen nog als de app weg was, na lang zwijgen, en als de
+- **Een ronde begint vanzelf** (`lezen/ronde.gd`), en altijd met voorlezen. Fase `slaapt` = het oor laadt nog. De knop "Ik lees voor" is er alleen nog als de app weg was, na lang zwijgen, en als de
   browser de microfoon niet zonder tik opent (na 3 s). Een tik op een kaartje kiest niets (`wijs_aan`).
 - **Een tik op een woord spelt het** (`lezen/voorzeg.gd`; eigenaar, 23 december 2026). `Voorzeg.bij(doek, zin, nr)` zet het groot boven de zin, speelt `letter/h`, `letter/e`, `letter/t` en dan
   `woord/het` (`Geluid.stem`, uit de map van de aflevering of die van aflevering 1; een é of de komma in "foto's" heeft een eigen naam zodra die is ingesproken, en `heel_woord()` houdt "zo'n" en "zon" uit elkaar; is er geen opname, dan zegt het toestel het), en ruimt zichzelf op. Er is er hoogstens een: `Voorzeg.nu`. `LeesRonde.help()` doet
@@ -173,7 +173,7 @@ Verwijst een stuk uitleg naar `tmp/plan/...`, `PLAN.md`, `MOTOR.md` of `STAAND.m
   zelf weer af, en beslist dan ook zelf wanneer het kind klaar is.
 - **Wat telt als een poging** staat in `_wat_was_dat()` in `lezen/ronde.gd`: de ballon voorlezen nooit, een kuch of een los woord niet, en verder alles wat lang genoeg klonk om een kaartje te
   zijn. Een keer niet verstaan is een vraag, twee keer is door. Zegt het kind niets, dan luistert het oor een paar minuten door. Een microfoon die een tik wil (`Oor.mic_mis`)
-  krijgt de knop "Lees voor".
+  krijgt de knop "Ik lees voor".
 - **Wat een dier zegt staat er meteen helemaal**, en niets gaat vanzelf verder. Losse tekst blijft lang genoeg staan om te lezen: een woord per tel.
 - **De film** kijk je na met `film.zet_tijd(s)` in een proef; `Hoofd.rust` slaat hem over. Een zin veranderen: `ZINNEN` in `intro.gd`; reken een woord per seconde en anderhalve tel (`DUUR` in `film.gd`,
   bewaakt door `test_intro.gd`). Tikken op een ding doet iets leuks; alleen de strook met de zin (`door`) gaat verder.

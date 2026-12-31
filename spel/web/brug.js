@@ -198,7 +198,7 @@ window.LeesBrug = {
   },
   meld,
 };
-/** De app gaat weg, of de telefoon ligt dwars: de microfoon los. Het kind tikt straks op "Lees voor". */
+/** De app gaat weg, of de telefoon ligt dwars: de microfoon los. Het kind tikt straks op "Ik lees voor". */
 let wegNr = 0;                                 // hoe vaak de app al weg was
 const terugInBeeld = () => new Promise((ok) => {
   const kijk = () => { if (document.visibilityState === 'hidden') return; document.removeEventListener('visibilitychange', kijk); ok(); };

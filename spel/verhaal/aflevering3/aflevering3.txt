@@ -362,7 +362,7 @@ spel mutsen_bed mutsen                                         # over de kou is 
 ding kas/sla: de sla
   tik                                                        # zonder mutsen doet zij alleen haar grapje
     als mutsen_uit
-      toon kas/sla: beeld sla_mutsen#1 300, beeld sla_mutsen#0 300, beeld sla_mutsen#1 300, geluid ritsel, terug
+      toon kas/sla: beeld sla_mutsen#1 300, beeld sla_mutsen#0 300, beeld sla_mutsen#1 300, geluid snurk, terug
       komma: Hoor je dat? De sla snurkt. Heel groen.
 
 toestand kas/sla sla_mutsen#0 | als mutsen_uit

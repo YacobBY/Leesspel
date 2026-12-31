@@ -385,7 +385,7 @@ class Speler {
     if (s.knoppen.lees) {
       await this.tik('lees');
       const voor = this.merk(s);
-      if (!await this.totAnders(voor, 2500)) { await this.meld('let op', `een tik op "Lees voor" ging verloren: ${kort(zin)}`, s); await this.tik('lees'); }
+      if (!await this.totAnders(voor, 2500)) { await this.meld('let op', `een tik op "Ik lees voor" ging verloren: ${kort(zin)}`, s); await this.tik('lees'); }
     }
     const t = await this.spel.tot((q) => q.oor.nu === 'luistert' || q.fase === 'tikken' || !q.blad || q.blad === 'luister', (this.run.oor === 'echt' ? 20000 : 8000) * this.run.traag, 'het oor luistert').catch((e) => { throw new Vast(e.message); });
     if (t.oor.nu !== 'luistert') { if (!pogingen) { this.lezen.zinnen -= bord ? s.zinnen.length : 1; this.lezen.woorden -= zin.split(/[\s/]+/).length; } return; }      // eerst nog een vraag; zo telt de zin niet dubbel

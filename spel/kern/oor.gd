@@ -51,7 +51,7 @@ var reden := ""
 var mic_nee := ""
 ## Mocht de microfoon al, sinds de pagina openging? Dan hoeft niemand het te vragen, ook niet in een ander spel op dit toestel.
 var mag := false
-## Begon de beurt met een tik op "Lees voor"? Zegt de browser dan nog nee, dan mag het echt niet.
+## Begon de beurt met een tik op "Ik lees voor"? Zegt de browser dan nog nee, dan mag het echt niet.
 var met_tik := false
 ## Is er een pagina om het aan te vragen? Een proef zet hier zijn eigen antwoord neer.
 var met_pagina := func() -> bool: return Brug.aan()

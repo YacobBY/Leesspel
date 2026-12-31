@@ -66,10 +66,10 @@ const RUST := 1.0                ## ... stilte van meer dan zoveel s telt daar n
 const WOORD_S := 2.5             ## luistertijd per woord, boven op MAX_VAST; wie langzaam leest krijgt ruim de tijd
 const MAX_VAST := 14.0
 const MAX_LANGST := 75.0
-const STIL_KEER := 4             ## zegt het kind een hele beurt niets, dan luistert het oor gewoon verder, zo vaak achter elkaar; daarna staat er de knop "Lees voor"
+const STIL_KEER := 4             ## zegt het kind een hele beurt niets, dan luistert het oor gewoon verder, zo vaak achter elkaar; daarna staat er de knop "Ik lees voor"
 const OPEN_S := 8.0              ## de microfoon gaat niet open: dan doet hij het niet
 const VRAAGT_S := 20.0           ## de browser vraagt iets en niemand zegt ja of nee: het wachtblad (of tikken). Komt het antwoord later, dan is het weer voorlezen
-const OPEN_KNOP := 3.0           ## ... en ging hij vanzelf open, zonder tik, dan zo lang: sommige browsers willen een tik. Dan komt de knop "Lees voor"
+const OPEN_KNOP := 3.0           ## ... en ging hij vanzelf open, zonder tik, dan zo lang: sommige browsers willen een tik. Dan komt de knop "Ik lees voor"
 const OPEN_KOP := 1.2            ## zo lang mag het openen duren voor er "Even wachten" boven staat
 const SLAAPT_S := 5.0            ## het oor laadt nog: mag er getikt worden, dan na zo lang de zin ook, tot het oor er is
 const LEES_S := 1.0              ## s per woord van de ballon: zo lang leest het kind die eerst, en is er nog niets aan de hand
@@ -205,11 +205,11 @@ var _geholpen := false
 var _geveegd := 0
 var _hulp_bij := false               ## het oor is even dicht voor de hulp bij een woord; daarna luistert het vanzelf verder
 var _na_hulp := [true, false]        ## ... met deze twee van luister(): verder, tik
-var _met_tik := false                ## deze beurt begon met een tik op "Lees voor"
+var _met_tik := false                ## deze beurt begon met een tik op "Ik lees voor"
 var _zelf_klaar := false             ## het kind tikte op Klaar
 var _leeg_klaar := 0                 ## ... zo vaak al, terwijl er niets te horen was
 var _stil_keer := 0                  ## beurten achter elkaar zonder een woord
-var _wil_tik := false                ## het luisteren begint niet meer vanzelf: eerst een tik op "Lees voor"
+var _wil_tik := false                ## het luisteren begint niet meer vanzelf: eerst een tik op "Ik lees voor"
 var _herstart := false               ## het oor ging stuk en is in deze ronde al eens opnieuw geladen
 var _sliep := 0.0                    ## s dat de ronde op het oor wacht
 var _mee := Meelezer.new()           ## wat het oor van de ballon hoort
@@ -245,7 +245,7 @@ func _init() -> void:
 	_meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_knoppen.add_child(_meter)
-	for r: Array in [[_lees, "lees", "Lees voor", "mic", _tik_lees], [_klaar, "klaar", "Klaar", "vink", _tik_klaar],
+	for r: Array in [[_lees, "lees", "Ik lees voor", "mic", _tik_lees], [_klaar, "klaar", "Klaar", "vink", _tik_klaar],
 			[_hoorniet, "hoorniet", "Hoor je mij?", "mic", _vraagt_hoorniet]]:
 		var k: Button = r[0]
 		k.name = r[1]
@@ -352,7 +352,7 @@ func _tik_lees() -> void:
 	Geluid.speel("tik")
 	luister(false, true)
 
-## Begin te luisteren. `verder` = na de hulp bij een woord: wat in deze beurt al gehoord was telt nog. `tik` = het kind tikte op "Lees voor".
+## Begin te luisteren. `verder` = na de hulp bij een woord: wat in deze beurt al gehoord was telt nog. `tik` = het kind tikte op "Ik lees voor".
 func luister(verder := false, tik := false) -> void:
 	if fase not in ["klaar", "tikken"]: return
 	_hulp_bij = Voorzeg.nu != null
@@ -766,12 +766,12 @@ func _gok() -> int:
 			beste = i
 	return beste
 
-## De microfoon ging niet open, en het model staat er nog. Wilde de browser niet zonder tik, dan komt de knop "Lees voor". Is hij bezet of is er geen, dan
+## De microfoon ging niet open, en het model staat er nog. Wilde de browser niet zonder tik, dan komt de knop "Ik lees voor". Is hij bezet of is er geen, dan
 ## komt het wachtblad (of gaat deze zin met tikken); een volgende ronde probeert het vanzelf weer.
 func _op_mic_mis(geweigerd: bool) -> void:
 	if fase == "luistert": _vraag_tik() if geweigerd else _tikken("bezet")
 
-## Iemand zette de microfoon aan bij het slotje van de browser: dan hoeft de tik op "Lees voor" niet meer.
+## Iemand zette de microfoon aan bij het slotje van de browser: dan hoeft de tik op "Ik lees voor" niet meer.
 func _op_microfoon(stand_: String) -> void:
 	if stand_ == "mag" and fase == "klaar" and _wil_tik and Oor.kan(): luister()
 
@@ -1112,13 +1112,13 @@ func _toon() -> void:
 	match fase:
 		"slaapt": _kop.text = "Even wachten. Komma wordt wakker."
 		"klaar":
-			if _wil_tik: _kop.text = "Tik eerst op Lees voor."
+			if _wil_tik: _kop.text = "Tik eerst op de knop."
 			else: _kop.text = KOPPEN[kop][0] if kop != "" else ("Lees het hardop voor." if samen else "Lees de zin hardop voor.") if een else "Kies een zin en lees hem voor."
 		"luistert":
 			if _hulp_bij: _kop.text = "Luister maar."
 			elif not hoort and (Oor.nu == "vraagt" or _opent > OPEN_KOP): _kop.text = "Even wachten."
-			elif woord and (een or _voor >= 0): _kop.text = "Ik luister naar je."
-			else: _kop.text = KOPPEN[kop][0] if kop != "" else ("Nu jouw zin. Ik luister." if _geknikt and not samen else "Lees maar. Ik luister.") if een else "Kies een zin en lees hem voor."
+			elif woord and (een or _voor >= 0): _kop.text = "Komma luistert naar jou."
+			else: _kop.text = KOPPEN[kop][0] if kop != "" else ("Nu jouw zin. Komma luistert." if _geknikt and not samen else "Lees maar. Komma luistert.") if een else "Kies een zin en lees hem voor."
 		"tikken":
 			if waarom == "wijs": _kop.text = "Welke zin las je? Tik erop."
 			elif kop != "": _kop.text = KOPPEN[kop][1]

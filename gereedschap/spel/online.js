@@ -5,7 +5,7 @@
 //   node gereedschap/spel/online.js [adres] [--webkit|--firefox] [--foto MAP]        laatste regel: ONLINE GOED of ONLINE FOUT
 //   node gereedschap/spel/online.js [adres] --verhaal aflevering2                   een later verhaal, kort: staan zijn pakketten er, is het te kiezen, komt het binnen, en staat de eerste zin er?
 // De weg: Speel, "Ja, dat mag!" (als de browser de microfoon nog niet gaf), een dier, de film overslaan, en dan leest een opname (proefzin.flac, een computerstem) de naam van het verhaal
-// voor. Het oor moet dat horen zonder dat er iemand op "Lees voor" tikt. In WebKit en Firefox kan Playwright geen geluid in de microfoon stoppen, of
+// voor. Het oor moet dat horen zonder dat er iemand op "Ik lees voor" tikt. In WebKit en Firefox kan Playwright geen geluid in de microfoon stoppen, of
 // rekent het oor te traag: daar mag de microfoon niet, en moet het verhaal wachten; daarna gaat de proef met het nep-oor verder. Een adres op deze pc mag ook (serveer.js).
 'use strict';
 const fs = require('fs'), path = require('path');

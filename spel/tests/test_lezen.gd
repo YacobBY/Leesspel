@@ -412,7 +412,7 @@ func test_niets_gezegd_is_geen_poging() -> void:
 		oor_zegt("uitslag", [[false], [false], [false]], -1, "te lang")
 		gelijk([b.get("pogingen"), b.get("fase"), Brug.verstuurd[-1]["soort"]], [0, "luistert", "luister"], "geen poging, en het oor luistert gewoon verder")
 	oor_zegt("uitslag", [[false], [false], [false]], -1, "te lang")
-	gelijk([b.get("pogingen"), b.get("fase"), b.stand()["kop"]], [0, "klaar", "Tik eerst op Lees voor."], "pas na een paar minuten gaat het oor dicht, en dan staat dat er ook")
+	gelijk([b.get("pogingen"), b.get("fase"), b.stand()["kop"]], [0, "klaar", "Tik eerst op de knop."], "pas na een paar minuten gaat het oor dicht, en dan staat dat er ook")
 	ruim_op()
 
 ## Wie leest en niet gehoord wordt, hoeft nergens te blijven hangen: na een tijdje is er de knop Klaar, en die telt.

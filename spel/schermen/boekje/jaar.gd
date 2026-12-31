@@ -124,7 +124,7 @@ func _verhaal(b: Dictionary) -> void:
 	_inhoud.add_child(_bladzij)
 	var k := Button.new()
 	k.name = "lees_blad"
-	k.text = "Lees voor"
+	k.text = "Ik lees voor"
 	k.theme_type_variation = "Zacht"
 	k.position = Vector2(112.0 if _bladen.size() > 1 else size.x * 0.5 - 66.0, size.y + 4.0)      # in de rij van de pijlen: onder een lange bladzij is geen plaats
 	k.size = Vector2(132, 48)
