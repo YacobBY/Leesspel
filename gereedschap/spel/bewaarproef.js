@@ -44,7 +44,7 @@ class Raam {
         await wacht(120);
         const t = (await this.stand())?.knoppen[id];
         if (t && Math.abs(t[1] - r[1]) < 1) { const [x, y] = raakpunt({ knoppen: { [id]: t } }, id); await this.page.touchscreen.tap(x, y); await wacht(200); return; }
-      } else if (i > 2) { await this.page.mouse.move(this.page.viewportSize().width / 2, hoog / 2); await this.page.mouse.wheel(0, 90); }
+      } else if (i > 2) { const breed = this.page.viewportSize().width; await this.page.mouse.move(breed * (breed > hoog ? 0.72 : 0.5), hoog / 2); await this.page.mouse.wheel(0, 90); }
       await wacht(120);
     }
     throw new Error(`"${id}" is niet te tikken; wel: ${Object.keys((await this.stand())?.knoppen || {})}`);
@@ -102,8 +102,8 @@ const geenMenu = (page) => page.evaluate(() => {
   return was;
 });
 
-const toestel = browser === 'webkit' ? 'laptop' : 'telefoon';          // de WebKit van een telefoon kent geen rolwiel, en daar schuift deze proef mee
-const begin = (o = {}) => start({ map, browser, toestel, oor: 'nep', vraag: { proef: 1, rust: 1, stil: 1 }, ...o });
+const toestel = opt('toestel', browser === 'webkit' ? 'chromebook' : 'telefoon');          // de WebKit van een telefoon kent geen rolwiel, en daar schuift deze proef mee
+const begin = (o = {}) => start({ map, browser, toestel, ...(browser === 'webkit' && { mobiel: false }), oor: 'nep', vraag: { proef: 1, rust: 1, stil: 1 }, ...o });
 
 (async () => {
   fs.mkdirSync(klad, { recursive: true }); process.on('exit', () => fs.rmSync(klad, { recursive: true, force: true })); if (uit) fs.mkdirSync(uit, { recursive: true });

@@ -158,7 +158,9 @@ func speel_los(s: Dictionary) -> void:
 		_zet_klaar()
 		for id: String in s.get("anders", {}): (afl.gegevens["spelen"][id]["in"] as Dictionary).merge(s["anders"][id], true)
 		var was := Aflevering.dwing
-		Aflevering.dwing = was.merged(s.get("lot", {}), true)
+		var lot: Dictionary = s.get("lot", {}).duplicate()
+		for naam: String in s.get("rij", {}): lot[naam] = s["rij"][naam][Oefening.keer(s["id"]) % s["rij"][naam].size()]
+		Aflevering.dwing = was.merged(lot, true)
 		afl.begin(Schermregels.dier(), Hoofd.zaad())
 		Aflevering.dwing = was
 		for v: String in s.get("vlaggen", []): Staat.zet(v)
@@ -169,8 +171,9 @@ func speel_los(s: Dictionary) -> void:
 		await naar(str(s["plek"]), str(s.get("staplek", "speler")))
 		_liep_weg = false
 		var las := Oefening.gelezen_vandaag()
-		await doe([["speel", s["spel"]]])
-		var vrij := bool(afl.spel(s["spel"])["vrij"])          # dat gaat door tot het kind stopt: met Klaar of met het kruisje, dat maakt niet uit
+		var spel := str(s["spel"]).format(lot)
+		await doe([["speel", spel]])
+		var vrij := bool(afl.spel(spel)["vrij"])          # dat gaat door tot het kind stopt: met Klaar of met het kruisje, dat maakt niet uit
 		if (vrij or not _liep_weg) and Oefening.gelezen_vandaag() != las: await Oefening.beloon(s["id"])      # wie meteen stopt speelde nog niet
 		if _liep_weg or vrij: return
 		var u: Dictionary = await Hoofd.nu.vraag("gesprek", {"zeg": Schermregels.UIT, "kies": Schermregels.NOG_EENS, "licht": true})

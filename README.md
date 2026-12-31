@@ -11,8 +11,9 @@ https://yacobby.github.io/Leesspel/spel/ .** "De wind is weg" (zomer), "Wat zei 
 "Het regent post" (lente) en "De woorden zijn weg" (nazomer). Een kind doet rechtdoor
 20 tot 35 minuten over een verhaal, en het dubbele als het alles leest. Zes kleine spelletjes (schrijven, tafels, de
 getallenlijn, klokkijken en juichen) zitten in de verhalen en achter de knop
-"Spelletjes". Sinds 31 december 2026 staan daar ook vijf spellen die in een verhaal wonen: de
-praatlijn, de slee, de droom van de bakker, het koor en de stenen.
+"Spelletjes". Sinds 31 december 2026 staan daar ook zeven spellen die in een verhaal wonen: de
+praatlijn, de slee, de droom van de bakker, de droom van Knol, de slapers op de markt, het koor
+en de stenen.
 
 **De verhalen worden langzaam moeilijker** (eigenaar, 23 december 2026: "Kan je deel 4
 5 en 6 op groep 5 niveau doen? Begin midden en eind groep 5"). Aflevering 1 tot en met
@@ -479,8 +480,8 @@ herfst, de naam van zijn wagon, zijn dier van sneeuw.
   Welke spellen het zijn staat in `spel/schermen/spelletjes/regels.gd`. Alleen vanaf de
   titel, niet uit de speelkist in de wagon.
 - **Vaker spelen levert iets op.** De eerste keer dat een los spelletje uit is krijgt je dier
-  iets om aan te trekken, en de derde en vijfde keer nog iets; bij de spellen uit de
-  verhalen de eerste en de derde keer. Zo is alles wat in de kleerkast als schaduw hangt
+  iets om aan te trekken, en de derde keer nog iets, en bij een paar ook de vijfde; bij de
+  spellen uit de verhalen de eerste en meestal ook de derde keer. Zo is alles wat in de kleerkast als schaduw hangt
   ook echt te krijgen: tot 31 december 2026 hingen er 22 stukken die niemand gaf. Wat
   waarbij hoort staat in `Oefening.MEER` (`spel/kern/oefening.gd`), en een proef kijkt na
   dat er geen stuk overblijft. Aan het kaartje van een spel zie je of er nog een pakje ligt.

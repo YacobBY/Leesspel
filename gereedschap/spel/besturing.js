@@ -64,7 +64,7 @@ async function start(o = {}) {
   // %noloop: anders begint de opname telkens opnieuw en wordt het nooit stil
   if (o.wav) args.push('--use-file-for-fake-audio-capture=' + path.resolve(o.wav) + '%noloop');
   const [b, h, dpr] = toestelmaat(o.toestel || 'telefoon'), muis = o.muis ?? MUIS.includes(o.toestel);
-  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: !muis, ...(o.browser === 'firefox' ? {} : { isMobile: !muis }),
+  const opties = { viewport: { width: b, height: h }, screen: { width: b, height: h }, deviceScaleFactor: o.dpr || dpr, hasTouch: !muis, ...(o.browser === 'firefox' ? {} : { isMobile: o.mobiel ?? !muis }),
     ...(muis || !chroom ? {} : { userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Mobile Safari/537.36' }),
     permissions: o.mic === false || o.vraagt || !chroom ? [] : ['microphone'], ...(o.sw === false ? { serviceWorkers: 'block' } : {}) };
   let browser = null, ctx;
@@ -76,7 +76,7 @@ async function start(o = {}) {
   const noteer = (r) => { regels.push({ t: Date.now() - t0, r }); if (o.praat) console.log(`${((Date.now() - t0) / 1000).toFixed(2).padStart(6)}s ${r}`); };
   page.on('console', (m) => {
     const r = /^Failed to load/.test(m.text()) ? `${m.text()} ${m.location()?.url || ''}` : m.text();          // dan staat erbij welk bestand
-    noteer(r); if (m.type() === 'error') fouten.push(r);
+    noteer(r); if (m.type() === 'error' && !(o.browser === 'webkit' && /glBlitFramebuffer: Read and write color/.test(r))) fouten.push(r);      // dat zegt alleen de WebKit van Linux, en het beeld klopt
   });
   page.on('pageerror', (e) => { noteer('PAGINAFOUT ' + e.message); fouten.push(e.message); });
   page.on('crash', () => fouten.push('de pagina is gecrasht'));
@@ -147,7 +147,16 @@ async function start(o = {}) {
     /** Een vinger die schuift, van [x, y] naar [x, y], in css-pixels. */
     async veeg([x0, y0], [x1, y1], stappen = 8) {
       const punt = (d) => [{ x: x0 + (x1 - x0) * d, y: y0 + (y1 - y0) * d }];
-      if (!cdp || muis) {                                         // een laptop; en Firefox en WebKit: een vinger laten schuiven kan Playwright daar niet
+      if (o.browser === 'webkit' && !muis) {                      // Playwright kan daar geen vinger laten schuiven: dan stuurt de pagina zelf dezelfde aanraakberichten als een iPad
+        const raak = (soort, q) => page.evaluate(([s, x, y]) => {
+          const doel = document.querySelector('canvas'), t = { identifier: 1, target: doel, clientX: x, clientY: y, pageX: x, pageY: y }, op = s === 'touchend' ? [] : [t];
+          doel.dispatchEvent(Object.assign(new Event(s, { bubbles: true, cancelable: true }), { touches: op, targetTouches: op, changedTouches: [t] }));      // `new Touch` mag daar niet
+        }, [soort, q.x, q.y]);
+        await raak('touchstart', punt(0)[0]);
+        for (let i = 1; i <= stappen; i++) { await raak('touchmove', punt(i / stappen)[0]); await wacht(16); }
+        return raak('touchend', punt(1)[0]);
+      }
+      if (!cdp || muis) {                                         // een laptop; en Firefox
         await page.mouse.move(x0, y0); await page.mouse.down();
         for (let i = 1; i <= stappen; i++) { const [q] = punt(i / stappen); await page.mouse.move(q.x, q.y); await wacht(16); }
         return page.mouse.up();

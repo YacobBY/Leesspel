@@ -6,7 +6,7 @@ const UIT := [["sp_blad_uit", "komma", "blij", "Dat was het. Nog een keer, of ie
 const NOG_EENS := [{"id": "nog", "zin": ["sp_blad_nog", "Ja, wij doen het nog een keer!"]}, {"id": "ander", "zin": ["sp_blad_ander", "Nee, ik kies een ander spel."]}]
 
 ## De spelletjes die in een verhaal wonen. Los gespeeld draait dat verhaal er even omheen (Verhaal.speel_los): `spel` staat in zijn aflevering.json onder "spelen",
-## `plek`, `vlaggen` en `lot` zeggen hoe het dal er dan bij staat. Ze gaan open zodra het kind in het verhaal zover kwam (`als`), of als het uit is.
+## `plek`, `vlaggen` en `lot` zeggen hoe het dal er dan bij staat; `rij` = een loting die elke keer een verder gaat, zodat je eerst alles ziet voor er iets terugkomt. Ze gaan open zodra het kind in het verhaal zover kwam (`als`), of als het uit is.
 const UIT_VERHAAL: Array[Dictionary] = [
 	{"id": "lijn", "verhaal": "aflevering2", "nr": "twee", "spel": "lijn_vrij", "plek": "boomhut_lijn", "als": "lijn_geleerd", "vlaggen": ["lijn_geleerd"],
 		"naam": "De praatlijn", "regel": "Stuur Tjilp een gekke zin.", "kop": "vogel"},
@@ -15,6 +15,12 @@ const UIT_VERHAAL: Array[Dictionary] = [
 	{"id": "droom", "verhaal": "aflevering4", "nr": "vier", "spel": "droom_bol", "plek": "sporenveld", "als": "droom_klaar", "vlaggen": ["begin_klaar"], "lot": {"droom": "bol"},
 		"anders": {"thuis_bol": {"slot": [["a4_slaap_bol_los", "komma", "blij", "Hij ligt erin. Slaap lekker, Bol!"]]}},      # in het verhaal gaat het daarna over een touw
 		"naam": "De droom van de bakker", "regel": "Breng hem slapend naar bed.", "kop": "kangoeroe@bakker"},
+	{"id": "schaap", "verhaal": "aflevering4", "nr": "vier", "spel": "droom_knol", "plek": "sporenveld", "als": "droom_klaar", "vlaggen": ["begin_klaar"], "lot": {"droom": "knol"},
+		"anders": {"thuis_knol": {"slot": [["a4_slaap_knol_los", "komma", "blij", "Zij ligt erin. Slaap lekker, Knol!"]]}},
+		"naam": "De droom van Knol", "regel": "Zij droomt dat zij een schaap is.", "kop": "konijn@knol"},
+	{"id": "kring", "verhaal": "aflevering4", "nr": "vier", "spel": "kring_{tweede}_{loop}", "plek": "markt_zaal", "als": "kring_klaar", "vlaggen": ["begin_klaar", "droom_klaar", "touw_los"],
+		"rij": {"tweede": ["flap", "roest"], "loop": ["bank", "waslijn", "plas"]},
+		"naam": "Slapers op de markt", "regel": "Breng er twee tegelijk naar bed.", "kop": "gans@dons"},
 	{"id": "koor", "verhaal": "aflevering5", "nr": "vijf", "spel": "koor_vrij", "plek": "moeras", "als": "proef_klaar", "vlaggen": ["boem_thuis", "hik_thuis", "vraag_klaar", "piep_geland", "wijsje_klaar", "proef_klaar"],
 		"naam": "Het koor", "regel": "Kies wat de kikkers zingen.", "kop": "kikker"},
 	{"id": "stenen", "verhaal": "aflevering6", "nr": "zes", "spel": "stenen_markt_vrij", "plek": "markt_wit", "als": "gelegd", "vlaggen": ["st_a", "beek_door", "beek_val", "st_p", "gelegd", "lade_er"],
@@ -32,7 +38,7 @@ static func uit_verhalen() -> Array[Dictionary]:
 static func teksten() -> Array:
 	var meer := []
 	for id: String in Oefening.MEER: for c: Array in Oefening.MEER[id]: meer.append(["dier", c[2][3]])
-	return meer + UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", "Hij ligt erin. Slaap lekker, Bol!"]] + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
+	return meer + UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", "Hij ligt erin. Slaap lekker, Bol!"], ["dier", "Zij ligt erin. Slaap lekker, Knol!"]] + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
 
 ## Er is meer dan er past: dan steekt er onderaan een halve kaart uit, zodat je ziet dat je kunt schuiven. `los` = zoveel kaarten komen er voor het tussenkopje.
 const KOPJE := 34.0

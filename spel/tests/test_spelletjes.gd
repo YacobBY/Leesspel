@@ -283,11 +283,11 @@ func test_een_spel_uit_een_verhaal_gaat_open() -> void:
 	Staat.verhaal = {"aflevering": "aflevering4", "speler": "vos", "intro": true}
 	Staat.plek = "markt_zaal"
 	Staat.zet("droom_klaar")
-	gelijk(open.call(), ["droom"], "het kind kwam er al")
+	gelijk(open.call(), ["droom", "schaap"], "het kind kwam er al")
 	Staat.wissel("aflevering1")
-	gelijk(open.call(), ["droom"], "ook als dat verhaal aan de kant staat")
+	gelijk(open.call(), ["droom", "schaap"], "ook als dat verhaal aan de kant staat")
 	Staat.boek = Staat.boek.merged({"klaar": {"aflevering3": {"keer": 1}}})
-	gelijk(open.call(), ["slee", "droom"], "of als het uit is")
+	gelijk(open.call(), ["slee", "droom", "schaap"], "of als het uit is")
 	await h.ga("titel")
 	h.leg_op("spelletjes")
 	await beelden(4)
@@ -342,7 +342,7 @@ func test_elk_spel_uit_een_verhaal() -> void:
 				fout(wat + ": het spel komt niet")
 				ruim_op()
 				continue
-			gelijk(b.id, s["spel"], wat)
+			gelijk(b.id, s["spel"] if s["id"] != "kring" else "kring_flap_bank", wat)
 			await beelden(5)
 			past(h, wat)
 			waar(Staat.verhaal != echt[3], wat + ": een geleende stand")
@@ -415,3 +415,18 @@ func test_stoppen_met_het_kruisje_telt() -> void:
 	gelijk([h.stand()["blad"], Staat.boek["geoefend"]["keer"]["koor"]], ["spelletjes", 1], "een keer gespeeld")
 	Hoofd.dwing = PackedStringArray()
 	ruim_op()
+
+## De slapers op de markt: zes puzzels, en je ziet ze alle zes voor er een terugkomt.
+func test_de_markt_is_elke_keer_anders() -> void:
+	var s: Dictionary = UitVerhaal.UIT_VERHAAL.filter(func(x: Dictionary) -> bool: return x["id"] == "kring")[0]
+	var was := {}
+	verhaal = "aflevering4"
+	for i in 6:
+		Staat.boek = {"geoefend": {"keer": {"kring": i}}}
+		var lot := {}
+		for naam: String in s["rij"]: lot[naam] = s["rij"][naam][Oefening.keer("kring") % s["rij"][naam].size()]
+		var spel := str(s["spel"]).format(lot)
+		waar(spelen("slapers").has(spel), spel + " bestaat")
+		was[spel] = true
+	gelijk(was.size(), 6, "zes verschillende")
+	Staat.boek = {}
