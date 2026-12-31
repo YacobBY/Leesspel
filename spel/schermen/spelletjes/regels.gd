@@ -13,6 +13,7 @@ const UIT_VERHAAL: Array[Dictionary] = [
 	{"id": "slee", "verhaal": "aflevering3", "nr": "drie", "spel": "slee_vrij", "plek": "sneeuwtop", "als": "slee_geleerd", "vlaggen": ["slee_geleerd"],
 		"naam": "De slee van Dot", "regel": "Kies een bord en glij omlaag.", "kop": "dot"},
 	{"id": "droom", "verhaal": "aflevering4", "nr": "vier", "spel": "droom_bol", "plek": "sporenveld", "als": "droom_klaar", "vlaggen": ["begin_klaar"], "lot": {"droom": "bol"},
+		"anders": {"thuis_bol": {"slot": [["a4_slaap_bol_los", "komma", "blij", "Hij ligt erin. Slaap lekker, Bol!"]]}},      # in het verhaal gaat het daarna over een touw
 		"naam": "De droom van de bakker", "regel": "Breng hem slapend naar bed.", "kop": "kangoeroe@bakker"},
 	{"id": "koor", "verhaal": "aflevering5", "nr": "vijf", "spel": "koor_vrij", "plek": "moeras", "als": "proef_klaar", "vlaggen": ["boem_thuis", "hik_thuis", "vraag_klaar", "piep_geland", "wijsje_klaar", "proef_klaar"],
 		"naam": "Het koor", "regel": "Kies wat de kikkers zingen.", "kop": "kikker"},
@@ -29,7 +30,16 @@ static func uit_verhalen() -> Array[Dictionary]:
 
 ## Voor de E4-toets, zoals Speelvorm.teksten().
 static func teksten() -> Array:
-	return UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
+	return UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", "Hij ligt erin. Slaap lekker, Bol!"]] + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
+
+## Er is meer dan er past: dan steekt er onderaan een halve kaart uit, zodat je ziet dat je kunt schuiven. `los` = zoveel kaarten komen er voor het tussenkopje.
+const KOPJE := 34.0
+static func kaarthoogte(ruimte: float, tussen: float, los: int) -> float:
+	var heel := floorf(ruimte / (76.0 + tussen) - 0.5)
+	if heel >= los:                                         # het kopje staat dan ook in beeld
+		ruimte -= KOPJE + tussen
+		heel = maxf(los, floorf(ruimte / (76.0 + tussen) - 0.5))
+	return clampf(floorf(ruimte / (heel + 0.5) - tussen), 74.0, 100.0)
 
 static func dier() -> String:
 	var d := str(Staat.boek.get("speler", Staat.verhaal.get("speler", "")))

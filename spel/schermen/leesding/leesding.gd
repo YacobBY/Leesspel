@@ -257,7 +257,11 @@ func _blader() -> void:
 	_i = 0
 	if Hoofd.boek: _kies_pixel()             # het maatje staat onder het blad, er nooit voor
 	_plaats(0.0)
+	if _in_ronde: _ballon.custom_minimum_size.y = 0.0      # de ballon van het vorige blad was misschien hoger
 	_spreek(_regels[0]["wie"], z[2], z[3], z[0], Callable())
+	if Hoofd.boek:                           # nu pas is bekend hoeveel plaats de ballon laat
+		_kies_pixel()
+		_plaats(0.0)
 	ronde.begin()
 
 ## Tussendoor een zin, bijvoorbeeld van wie er nadert; het lezen gaat door.

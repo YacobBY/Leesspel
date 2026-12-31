@@ -784,7 +784,7 @@ func tik_tegen(id: String) -> void:
 	var voor := steen + HAP - HELM + Vector2(12, 13)                 # hij komt ervoor staan
 	if droom != null: droom.weg()
 	if not Hoofd.rust:
-		w.van_dichtbij(2.0, steen.x + 44.0)
+		w.van_dichtbij(2.0, steen.x + 44.0, steen.y - 20.0 if Hoofd.boek else -1.0)      # liggend is de bladzij laag: dan hoort hij in het midden, anders zie je alleen de wieken
 		await pauze(0.5)
 		await glij(voxel(voor), 0.5)
 	else: n.zet_neer(voxel(voor))

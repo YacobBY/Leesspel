@@ -23,6 +23,8 @@ var _over := Button.new()
 var _tot := 0
 var _fond := ColorRect.new()
 var _vorige := ""
+var _kijkers: Array[Node2D] = []        ## Komma en jouw dier
+var _jij := ""                          ## welk dier daar staat
 var _links := Control.new()              ## alleen in het boek: het gras, wie er kijken en de foto
 var _groot: Bladzij
 var _zinnen := _Zinnen.new()             ## en de zinnen rechts
@@ -114,7 +116,7 @@ func _leg_boek() -> void:
 	_links.size = l.size
 	_links.queue_redraw()
 	if _links.get_child_count() == 0: _zet_kijkers()
-	for i in _links.get_child_count(): _links.get_child(i).position = Vector2(l.size.x * [0.36, 0.62][i], _gras_top() + 62.0 + 6.0 * i)
+	_leg_kijkers()
 	_kop.position = Vector2(r.position.x + 22.0, Hoofd.randen[1] + 18.0)
 	_over.position = Vector2(r.end.x - 58.0, Hoofd.randen[1] + 10.0)
 	_verder.size = Vector2(r.size.x - 36.0, 54.0)
@@ -175,12 +177,19 @@ func _teken_gras() -> void:
 ## Komma en je dier staan op het gras naar de foto te kijken.
 func _zet_kijkers() -> void:
 	var jij := str(Staat.boek.get("speler", ""))
+	for n: Node2D in _kijkers: n.free()
+	_kijkers.clear()
+	_jij = jij
 	for w: Array in [["komma", "muis@komma", 0], ["held", (jij if jij != "" else "hond") + "@speler", 3]]:
 		var n := Node2D.new()
 		n.scale = Vector2.ONE * PixelVak.PX * 1.5
 		n.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_links.add_child(n)
+		_kijkers.append(n)
 		n.add_child(Dier.maak({"oorsprong": [0, 0]}, w[0], w[1], Vector2.ZERO, w[2]))
+
+func _leg_kijkers() -> void:
+	for i in _kijkers.size(): _kijkers[i].position = Vector2(_links.size.x * [0.36, 0.62][i], _gras_top() + 62.0 + 6.0 * i)
 
 ## De zinnen onder elkaar, zoals in een leesboek.
 class _Zinnen extends Control:
@@ -202,6 +211,9 @@ func van_wie() -> String: return _id
 func nu() -> void:
 	for c: Control in [_blad, _groot, _zinnen]: if c != null: c.hide()
 	_kop.text = NU
+	if not _kijkers.is_empty() and _jij != str(Staat.boek.get("speler", "")):      # een nieuw kind koos zijn dier pas na deze bladzij
+		_zet_kijkers()
+		_leg_kijkers()
 	if has_node("plaat"): return
 	var nodig := Pakket.van(_id)
 	if not nodig.all(Pakket.open): _leg_vast()

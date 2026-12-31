@@ -2624,6 +2624,20 @@
    ]
   },
   {
+   "figuur": "schaap",
+   "plek": "sneeuwtop",
+   "staplek": "gast2",
+   "gesprek": "slot",
+   "als": [
+    "en",
+    "sneeuw_buiten",
+    [
+     "niet",
+     "sleep_klaar"
+    ]
+   ]
+  },
+  {
    "figuur": "leeuw",
    "plek": "ruine",
    "staplek": "gast",
@@ -5256,10 +5270,10 @@
         "Het ijs is weg! Het brood is nu wel nat."
        ],
        [
-        "a3_ding_sneeuwtop_topbord_doe6_2",
+        "a3_dot_gesmolten_2",
         "dot",
         "neutraal",
-        "Leg de muts maar terug. Dan is mijn schoorsteen weer warm."
+        "De muts zit weer op zijn plek. Dat is lekker warm."
        ],
        [
         "a3_ding_sneeuwtop_topbord_doe6_3",

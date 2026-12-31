@@ -156,6 +156,7 @@ func speel_los(s: Dictionary) -> void:
 		afl = Aflevering.laad(s["verhaal"])
 		if afl == null: return
 		_zet_klaar()
+		for id: String in s.get("anders", {}): (afl.gegevens["spelen"][id]["in"] as Dictionary).merge(s["anders"][id], true)
 		var was := Aflevering.dwing
 		Aflevering.dwing = was.merged(s.get("lot", {}), true)
 		afl.begin(Schermregels.dier(), Hoofd.zaad())

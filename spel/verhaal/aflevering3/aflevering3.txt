@@ -278,6 +278,7 @@ woont pinguin bakkerij_winter/bij_kast | gesprek pinguin; als sleep_klaar en kie
 woont pinguin zolder_helling/gast2 | gesprek pinguin; als sleep_klaar en kies_kist
 woont schaap zolder_helling/gast | gesprek schaap; als niet wolle_vrij
 woont schaap sneeuwtop/gast2 | gesprek schaap; als slot_klaar of niet slot_begonnen
+woont schaap sneeuwtop/gast2 | gesprek slot; als sneeuw_buiten en niet sleep_klaar          # S4, het poollicht: Wolle vertelt van het touw
 woont leeuw ruine/gast | gesprek leeuw
 woont dommel markt_kamer/bank | houding lig; gesprek dommel; als rijm_goed en niet sleep_klaar      # alleen in het slot: het hele dal is er, het is feest
 
@@ -1013,7 +1014,7 @@ gesprek dot
   knoop gesmolten                                             # een eigen knoop: tot hier zit het ijs er nog op
     neem brood_warm; zet ijs_weg; toon sneeuwtop/topbord: terug
     komma blij: Het ijs is weg! Het brood is nu wel nat.
-    dot: Leg de muts maar terug. Dan is mijn schoorsteen weer warm.
+    dot: De muts zit weer op zijn plek. Dat is lekker warm.
     komma: En het brood? Dat ruim ik op. Het was een ongelukje.
     komma blij [a3_ijs_weg]: Daar staat het. Binnen. Onze steen duwt als een gek.
     -> einde

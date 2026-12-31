@@ -1270,7 +1270,7 @@ spel treinen_vroeg treinen                                    # de treinen van R
 spel treinen_vrij treinen | vrij                              # nog een keer
   json uit {}
   json in
-    {"perron": "tijd", "kies": 1}
+    {"perron": "tijd", "kies": 1, "begin": [["a6_trein_weer", "das", "neutraal", "Nog één trein dan. Ik sta klaar. Op de rem."]], "weer": [["a6_trein_weer", "das", "neutraal", "Nog één trein dan. Ik sta klaar. Op de rem."]]}
 
 gesprek kluit
   start als slot_klaar -> na
@@ -2913,7 +2913,7 @@ ding markt_wit/brilbord: het bord van Oma Dons
 leesding brilbord bord: Het bord van Oma Dons | leeg eerste
   - [a2_lees_brilbord_r_1] Wie heeft mijn bril gezien?
   na
-    komma [a6_niets_kras]: Alweer helemaal niets, met alleen een krasje ervoor.
+    komma [a6_niets_kras]: Helemaal niets, met alleen een krasje ervoor.
   zet kras_gezien
 leesding brilbord_heel bord: Het bord van Oma Dons
   - [a2_lees_brilbord_r_1] Wie heeft mijn bril gezien?
@@ -2947,7 +2947,7 @@ ding markt_wit/botbord: het bord van Roest
 leesding botbord bord: Het bord van Roest | leeg eerste
   - [a6_lees_bootbord_1] Dit is mijn boot.
   na
-    komma [a6_niets_kras]: Alweer helemaal niets, met alleen een krasje ervoor.
+    komma [a6_niets_kras]: Helemaal niets, met alleen een krasje ervoor.
   zet kras_gezien
 leesding bootbord_heel bord: Het bord van Roest
   - [a6_lees_bootbord_1] Dit is mijn boot.
@@ -2962,7 +2962,7 @@ ding markt_wit/soepbord: het bord van Knol
 leesding soepbord bord: Het bord van Knol | leeg eerste
   - [a6_lees_soepbord_1] Vandaag is er soep.
   na
-    komma [a6_niets_kras]: Alweer helemaal niets, met alleen een krasje ervoor.
+    komma [a6_niets_kras]: Helemaal niets, met alleen een krasje ervoor.
   zet kras_gezien
 leesding soepbord_heel bord: Het bord van Knol
   - [a6_lees_soepbord_1] Vandaag is er soep.
@@ -3366,7 +3366,7 @@ hint h_begin | als altijd; dringend; hier hier markt_wit
 
 # ------------------------------------------------------------------ DEEL BOEKJE. doelen, sporen, lintjes, het eind en de laatste bladzij
 
-doel begin: Ga omlaag en onderzoek wat er vooraan op het plein ligt. | als altijd; klaar heeft groetstenen of gegroet
+doel begin: Onderzoek beneden op het marktplein wat er vooraan ligt. | als altijd; klaar heeft groetstenen of gegroet
 doel groet: Bezorg de drie woordstenen bij Oma Dons en haar deurmat. | als heeft groetstenen of gegroet; klaar gegroet
 doel la: Verzamel de woordstenen die rond de put liggen. | als gegroet; klaar lade_er
 doel spoor: Volg het spoor van kiezelsteentjes tot het allerlaatste. | als lade_er; klaar st_a en st_b en st_p

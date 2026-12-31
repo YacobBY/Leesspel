@@ -298,6 +298,24 @@ func test_een_spel_uit_een_verhaal_gaat_open() -> void:
 	Hoofd.dwing = PackedStringArray()
 	ruim_op()
 
+## Er liggen altijd meer spellen dan er passen: onderaan steekt er dan een halve kaart uit, of je ziet het kopje al. Anders weet een kind niet dat er nog meer is.
+func test_je_ziet_dat_er_meer_is() -> void:
+	for maat: Vector2i in [KLEIN, Vector2i(360, 660), Vector2i(360, 780), Vector2i(390, 844), TABLET, Vector2i(853, 640), Vector2i(1138, 640)]:
+		h = await hoofd(maat)
+		Hoofd.dwing = PackedStringArray(ALLES)
+		var klaar := {}
+		for a: String in ALLES: klaar[a] = {"keer": 1}
+		Staat.boek = {"speler": "vos", "klaar": klaar}
+		await h.ga("titel")
+		h.leg_op("spelletjes")
+		await beelden(4)
+		var b := h.blad()
+		var onder: float = b._rol.size.y
+		var half: Array = b._kolom.get_children().filter(func(k: Control) -> bool: return k.position.y < onder - 14.0 and k.position.y + k.size.y > onder + 14.0)
+		waar(half.size() == 1, "op %s steekt er een kaart half uit" % maat)
+		ruim_op()
+	Hoofd.dwing = PackedStringArray()
+
 ## Elk spel echt gestart vanaf het blad, uitgespeeld, en terug. Wat het kind aan het spelen was verandert intussen niet, ook niet in het bestand.
 func test_elk_spel_uit_een_verhaal() -> void:
 	for s: Dictionary in UitVerhaal.UIT_VERHAAL:

@@ -81,9 +81,10 @@ func _leg() -> void:
 		k.queue_free()
 	_kaarten.clear()
 	var spellen := Oefening.te_spelen()
-	var hoog := clampf(floorf(_rol.size.y / maxi(7, spellen.size()) - TUSSEN), 74.0, 92.0)
-	for s: Dictionary in spellen: _kaart(_kolom, s, hoog)
 	var uit_verhalen := Regels.uit_verhalen()
+	var hoog := clampf(floorf(_rol.size.y / maxi(7, spellen.size()) - TUSSEN), 74.0, 92.0)
+	if not uit_verhalen.is_empty(): hoog = Regels.kaarthoogte(_rol.size.y, TUSSEN, spellen.size())
+	for s: Dictionary in spellen: _kaart(_kolom, s, hoog)
 	if not uit_verhalen.is_empty(): _tussenkop("Uit de verhalen")
 	for s: Dictionary in uit_verhalen: _kaart(_kolom, s, hoog)
 	_toon()
@@ -105,7 +106,7 @@ func _tussenkop(tekst: String) -> void:
 	l.text = tekst
 	l.theme_type_variation = "Kop"
 	l.add_theme_font_size_override("font_size", 20)
-	l.custom_minimum_size = Vector2(0.0, 34.0)
+	l.custom_minimum_size = Vector2(0.0, Regels.KOPJE)
 	l.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	if not Boek.op_papier(self): l.add_theme_stylebox_override("normal", PixelVak.maak(Color(Stijl.PAPIER, 0.88), Color(Stijl.PAPIER, 0.0), Vector2(14, 2), 0))
