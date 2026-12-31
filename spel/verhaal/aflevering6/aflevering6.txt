@@ -97,7 +97,8 @@ json wereld
       {"van": "markt_wit", "naar": "vliegers", "tenzij": "niet boven", "weg": true, "dan": []},
       {"van": "beek", "naar": "station_tijd", "tenzij": "beek_over", "dan": "gesprek beek"},
       {"van": "station_tijd", "naar": "tunnel", "tenzij": "tunnel_open", "dan": "lees tunnelbord"},
-      {"van": "station_tijd", "naar": "wagon", "tenzij": "wind_slaapt", "leeg": true, "dan": [["zeg", "komma: Daar staat onze wagon, maar eerst volgen wij het spoor. Daarna gaan wij naar huis."]]},
+      {"van": "station_tijd", "naar": "wagon", "tenzij": "boven", "leeg": true, "dan": [["zeg", "komma: Daar staat onze wagon, maar eerst volgen wij het spoor. Daarna gaan wij naar huis."]]},
+      {"van": "station_tijd", "naar": "wagon", "tenzij": "wind_slaapt", "leeg": true, "dan": [["zeg", "komma: Onze wagon staat er nog. Maar wij gaan pas naar huis als het feest voorbij is."]]},
       {"van": "tunnel", "naar": "hol", "tenzij": "gat_groot", "zolang": "niet donker_nu", "dan": [["als", ["en", "kar_weg", "licht_aan"], [["speel", "stenen_gat"]], [["als", "donker_nu", [["zeg", "komma [a6_stem_licht]: Lees jij misschien iets voor? Jouw stem maakt hier namelijk licht."]], [["zeg", "komma [a6_eerst_kar]: De slapende kar blokkeert de doorgang, dus die moet eerst opzij."]]]]]]}
     ],
     "tijd": [
@@ -3314,6 +3315,11 @@ hint h_doos | als doos_gezien; dringend
   komma denkt: In het hol staat nog iets op slot, vlak voor onze neus.
   komma: Misschien zit de oplossing al een heel jaar onderin onze eigen tas.
   komma: Iets uit onze tas hoort al een jaar nergens bij. Houd het eens bij de doos.
+
+hint h_deur | als gat_groot en niet hier hol; dringend; hier hier tunnel       # het gat is een deur, en je was er nog niet door. De lamp verklapt hij niet
+  komma denkt: Er zit een splinternieuwe ronde deur in de wand. Waar komt die uit?
+  komma [a6_hint_tunnel]: Dat is in de oude tunnel, achter het perron.
+  komma: Loop maar door de ronde deur. Ik blijf heel dicht bij je.
 
 hint h_lamp | als gat_groot; dringend
   komma denkt: In het hol staat een schemerlamp die ademhaalt.

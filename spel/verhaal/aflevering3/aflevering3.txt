@@ -1053,6 +1053,10 @@ ding sneeuwtop/topbord: het bord bij de hut                   # de eerste regel 
     komma [a3_ijs_tas]: Kijk eens in de tas! Daar dampt iets.
   met steen_buiten; als lot ijs brul
     komma [a3_ijs_brul]: In het kasteel klinkt alles hard. Kijk daar eens rond.
+  met steen_buiten; als heeft schoormuts
+    komma [a3_ijs_muts]: Kijk eens in de tas. Daar zit iets voor Bol in.
+  met steen_buiten; als weet_muts                             # Bol vroeg al om iets warms: dat is hier
+    komma [a3_ijs_dak]: Om het brood moet iets warms. Kijk hier eens rond.
   met steen_buiten
     komma [a3_ijs_brood]: Op de markt is het warm. Kijk daar eens rond.
   met brood_warm                                              # I5 bij ijs = brood
@@ -1135,8 +1139,12 @@ leesding sneeuwrijm_ijs bord: Het bord bij de hut | ijs laatste        # tot het
     komma [a3_ijs_vraag]: Het ijs moet er eerst af. Vraag Dot maar hoe.
   als weet_ijs en lot ijs brul
     komma [a3_ijs_brul]: In het kasteel klinkt alles hard. Kijk daar eens rond.
-  als weet_ijs en lot ijs brood en niet heeft brood_warm
+  als weet_ijs en lot ijs brood en niet weet_muts
     komma [a3_ijs_brood]: Op de markt is het warm. Kijk daar eens rond.
+  als weet_muts en heeft schoormuts
+    komma [a3_ijs_muts]: Kijk eens in de tas. Daar zit iets voor Bol in.
+  als weet_muts en niet heeft schoormuts en niet heeft brood_warm
+    komma [a3_ijs_dak]: Om het brood moet iets warms. Kijk hier eens rond.
   als heeft brood_warm
     komma [a3_ijs_tas]: Kijk eens in de tas! Daar dampt iets.
   zet ijs_gezien
@@ -2376,9 +2384,14 @@ hint h_brood_3 | als heeft schoormuts
   komma [a3_hint_bol]: Bol staat bij zijn vuur, op de markt.
   komma: Geef de muts uit je tas aan Bol.
 
+hint h_brood_2b | als weet_muts en muts_gezien en niet ijs_weg
+  komma denkt [a3_hint_h_brood_2_1]: Het brood mag niet koud worden. Er moet iets om.
+  komma [a3_hint_h_brood_2_2]: Kijk eens rond bij de hut van Dot.
+  komma: Die muts is van Dot. Vraag haar of het mag.
+
 hint h_brood_2 | als weet_muts en niet ijs_weg
-  komma denkt: Het brood mag niet koud worden. Er moet iets om.
-  komma: Kijk eens rond bij de hut van Dot.
+  komma denkt [a3_hint_h_brood_2_1]: Het brood mag niet koud worden. Er moet iets om.
+  komma [a3_hint_h_brood_2_2]: Kijk eens rond bij de hut van Dot.
   komma: Kijk eens omhoog bij de hut van Dot. Tik op het dak.
 
 hint h_brood_1 | als weet_ijs en lot ijs brood en niet ijs_weg
@@ -2450,6 +2463,8 @@ doel pakjes: Breng twee pakjes rond. | als slee_geleerd; klaar pakjes_klaar
 doel wolle: Haal Wolle van haar zolder. | als pakjes_klaar; klaar wolle_vrij
 doel ijs: Haal het ijs van het bord. | als ijs_gezien; klaar ijs_weg
 doel rijm: Zet het goede woord in het rijm. | als ijs_weg; klaar rijm_goed
+doel buiten: Ga naar Oma Dons, op de markt. | als rijm_goed; klaar sneeuw_buiten
+doel lang: Ga terug naar Dot, boven op de berg. | als sneeuw_buiten; klaar sleep_klaar
 doel dier: Bouw mee op de markt. | als sleep_klaar; klaar slot_klaar
 
 json sporen []

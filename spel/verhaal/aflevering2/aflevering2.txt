@@ -2215,6 +2215,7 @@ doel bord_haven_kade: Zoek voor Tinus, in de haven. | als weet_bord en lot bord 
 doel bord_boomhut_lijn: Zoek voor Tinus, in de boomhut. | als weet_bord en lot bord boomhut_lijn; klaar heeft stopbord of steen_los
 doel steen: Zoek wie maar niet ophoudt. | als weet_bord; klaar steen_los
 doel blik: Ga eens kijken in de boomhut. | als rem_gezien; klaar lijn_geleerd
+doel opdracht: Ga nog eens naar Tinus, op het perron. | als ebbe_blij en steen_los en lijn_geleerd; klaar opdracht_gehoord
 doel trein: Zeg Rem wat de trein moet doen. | als opdracht_gehoord; klaar trein_goed
 doel hoorn: Kijk eens bij de grote hoorn. | als hoorn_recht; klaar rijm_goed
 doel tafel: Ga aan tafel op de markt. | als trein_weg; klaar gegeten of tafel_klaar

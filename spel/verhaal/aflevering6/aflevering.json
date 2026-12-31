@@ -368,7 +368,7 @@
    {
     "van": "station_tijd",
     "naar": "wagon",
-    "tenzij": "wind_slaapt",
+    "tenzij": "boven",
     "leeg": true,
     "dan": [
      [
@@ -378,6 +378,23 @@
        "komma",
        "neutraal",
        "Daar staat onze wagon, maar eerst volgen wij het spoor. Daarna gaan wij naar huis."
+      ]
+     ]
+    ]
+   },
+   {
+    "van": "station_tijd",
+    "naar": "wagon",
+    "tenzij": "wind_slaapt",
+    "leeg": true,
+    "dan": [
+     [
+      "zeg",
+      [
+       "a6_wereld_dicht_dan_2",
+       "komma",
+       "neutraal",
+       "Onze wagon staat er nog. Maar wij gaan pas naar huis als het feest voorbij is."
       ]
      ]
     ]
@@ -24915,6 +24932,45 @@
      "komma",
      "neutraal",
      "Iets uit onze tas hoort al een jaar nergens bij. Houd het eens bij de doos."
+    ]
+   ]
+  },
+  {
+   "id": "h_deur",
+   "als": [
+    "en",
+    "gat_groot",
+    [
+     "niet",
+     [
+      "hier",
+      "hol"
+     ]
+    ]
+   ],
+   "dringend": true,
+   "hier": [
+    "hier",
+    "tunnel"
+   ],
+   "zeg": [
+    [
+     "a6_hint_h_deur_1",
+     "komma",
+     "denkt",
+     "Er zit een splinternieuwe ronde deur in de wand. Waar komt die uit?"
+    ],
+    [
+     "a6_hint_tunnel",
+     "komma",
+     "neutraal",
+     "Dat is in de oude tunnel, achter het perron."
+    ],
+    [
+     "a6_hint_h_deur_3",
+     "komma",
+     "neutraal",
+     "Loop maar door de ronde deur. Ik blijf heel dicht bij je."
     ]
    ]
   },

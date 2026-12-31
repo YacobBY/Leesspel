@@ -3041,14 +3041,24 @@ hint h_pot | als maan_klaar en niet slot_klaar; dringend; hier hier markt_papier
   komma: Wandel nog eenmaal terug naar de markt.
   komma [a5_hint_dons]: Tik op Oma Dons.
 
+hint h_bundel_mat | als slot_klaar en post_gehad en niet drie_bezorgd en regel_mat en niet regel_schat; dringend      # Soes ligt nu bij jou op de mat
+  komma denkt [a5_hint_bundel_1]: Geen adres en geen postcode, maar in elke brief zit een aanwijzing.
+  komma [a5_hint_bundel_2]: Knol telt. Roest vertelt. Oma zegt kuiken.
+  komma: Flap verstopt graag een stok. Soes ligt nu bij onze wagon, op de mat.
+
 hint h_bundel | als slot_klaar en post_gehad en niet drie_bezorgd; dringend
-  komma denkt: Geen adres en geen postcode, maar in elke brief zit een aanwijzing.
-  komma: Knol telt. Roest vertelt. Oma zegt kuiken.
+  komma denkt [a5_hint_bundel_1]: Geen adres en geen postcode, maar in elke brief zit een aanwijzing.
+  komma [a5_hint_bundel_2]: Knol telt. Roest vertelt. Oma zegt kuiken.
   komma: Flap verstopt graag een stok. Soes ligt het liefst op de wolk.
+
+hint h_na_pot | als slot_klaar en pot_gepakt; dringend                      # de bloempot heb je al op
+  komma blij [a2_hint_h_na_1]: Alles is klaar. Loop maar lekker rond.
+  komma [a5_hint_na_2]: Heb je alle lintjes al verzameld, en sprong je in alle plassen?
+  komma: Kijk eens in het boekje. Daar staat wat je al gevonden hebt.
 
 hint h_na | als slot_klaar; dringend
   komma blij [a2_hint_h_na_1]: Alles is klaar. Loop maar lekker rond.
-  komma: Heb je alle lintjes al verzameld, en sprong je in alle plassen?
+  komma [a5_hint_na_2]: Heb je alle lintjes al verzameld, en sprong je in alle plassen?
   komma: Op de markt staat een bloempot te veel. Bekijk hem nog eens.
 
 hint h_thuis | als emmer_vol; hier hier moeras
@@ -3178,6 +3188,11 @@ hint h_muts_veer | als niet muts_af en heeft veer; hier hier moeras
   komma [a5_hint_pot]: Wandel naar de theepot, midden in het moeras.
   komma: Bij een theepot is de tuit de neus, dus daar moet het kriebelen.
 
+hint h_muts_raap | als niet muts_af en veer_ligt; hier hier moeras           # de reiger verloor hem al
+  komma denkt: Er dwarrelde net iets zachts omlaag. Zag jij waar het bleef?
+  komma: Kijk eens op het houten pad, in het moeras.
+  komma: Op het pad ligt een veer. Raap hem maar gauw op.
+
 hint h_muts_reiger | als niet muts_af; hier hier moeras
   komma denkt: Het rijm zit onder de muts, maar gelukkig heeft een theepot een neus.
   komma: Kijk eens rond bij het ondiepe water, in het moeras.
@@ -3199,6 +3214,11 @@ doel oefen: Oefen jouw melodie met het complete koor. | als wijsje_klaar; klaar 
 doel muts: Haal de enorme muts van de theepot. | als piep_gezien; klaar muts_af
 doel s: Bezorg de natte envelop bij S, wie dat ook is. | als bus_leeg; klaar eind_gehoord
 doel rijm: Zet het goede woord terug in het regenrijm. | als muts_af; klaar rijm_goed
+doel regen: Kijk in het moeras hoe het met Piep gaat. | als rijm_goed; klaar klik_klaar
+doel dans: Zoek op de markt wie er nog niet danst. | als klik_klaar; klaar dag_klaar
+doel plan: Vraag Flap wat hij vandaag van plan is. | als dag_klaar; klaar maan_gekozen
+doel raket: Bekijk de raket naast de wolk eens goed. | als maan_gekozen; klaar maan_klaar
+doel gat: Ga nog een keer kijken bij de put op de markt. | als maan_klaar; klaar slot_klaar
 doel post: Bezorg drie brieven zonder adres bij de juiste bewoner. | als post_gehad; klaar drie_bezorgd
 
 spoor boem | als las_boem; per water

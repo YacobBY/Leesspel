@@ -20520,6 +20520,52 @@
    ]
   },
   {
+   "id": "h_bundel_mat",
+   "als": [
+    "en",
+    "slot_klaar",
+    "post_gehad",
+    [
+     "niet",
+     [
+      "min",
+      3,
+      "gaf_knol",
+      "gaf_roest",
+      "gaf_dons",
+      "gaf_flap",
+      "gaf_dommel"
+     ]
+    ],
+    "regel_mat",
+    [
+     "niet",
+     "regel_schat"
+    ]
+   ],
+   "dringend": true,
+   "zeg": [
+    [
+     "a5_hint_bundel_1",
+     "komma",
+     "denkt",
+     "Geen adres en geen postcode, maar in elke brief zit een aanwijzing."
+    ],
+    [
+     "a5_hint_bundel_2",
+     "komma",
+     "neutraal",
+     "Knol telt. Roest vertelt. Oma zegt kuiken."
+    ],
+    [
+     "a5_hint_h_bundel_mat_3",
+     "komma",
+     "neutraal",
+     "Flap verstopt graag een stok. Soes ligt nu bij onze wagon, op de mat."
+    ]
+   ]
+  },
+  {
    "id": "h_bundel",
    "als": [
     "en",
@@ -20541,13 +20587,13 @@
    "dringend": true,
    "zeg": [
     [
-     "a5_hint_h_bundel_1",
+     "a5_hint_bundel_1",
      "komma",
      "denkt",
      "Geen adres en geen postcode, maar in elke brief zit een aanwijzing."
     ],
     [
-     "a5_hint_h_bundel_2",
+     "a5_hint_bundel_2",
      "komma",
      "neutraal",
      "Knol telt. Roest vertelt. Oma zegt kuiken."
@@ -20557,6 +20603,35 @@
      "komma",
      "neutraal",
      "Flap verstopt graag een stok. Soes ligt het liefst op de wolk."
+    ]
+   ]
+  },
+  {
+   "id": "h_na_pot",
+   "als": [
+    "en",
+    "slot_klaar",
+    "pot_gepakt"
+   ],
+   "dringend": true,
+   "zeg": [
+    [
+     "a2_hint_h_na_1",
+     "komma",
+     "blij",
+     "Alles is klaar. Loop maar lekker rond."
+    ],
+    [
+     "a5_hint_na_2",
+     "komma",
+     "neutraal",
+     "Heb je alle lintjes al verzameld, en sprong je in alle plassen?"
+    ],
+    [
+     "a5_hint_h_na_pot_3",
+     "komma",
+     "neutraal",
+     "Kijk eens in het boekje. Daar staat wat je al gevonden hebt."
     ]
    ]
   },
@@ -20572,7 +20647,7 @@
      "Alles is klaar. Loop maar lekker rond."
     ],
     [
-     "a5_hint_h_na_2",
+     "a5_hint_na_2",
      "komma",
      "neutraal",
      "Heb je alle lintjes al verzameld, en sprong je in alle plassen?"
@@ -21568,6 +21643,41 @@
    ]
   },
   {
+   "id": "h_muts_raap",
+   "als": [
+    "en",
+    [
+     "niet",
+     "muts_af"
+    ],
+    "veer_ligt"
+   ],
+   "hier": [
+    "hier",
+    "moeras"
+   ],
+   "zeg": [
+    [
+     "a5_hint_h_muts_raap_1",
+     "komma",
+     "denkt",
+     "Er dwarrelde net iets zachts omlaag. Zag jij waar het bleef?"
+    ],
+    [
+     "a5_hint_h_muts_raap_2",
+     "komma",
+     "neutraal",
+     "Kijk eens op het houten pad, in het moeras."
+    ],
+    [
+     "a5_hint_h_muts_raap_3",
+     "komma",
+     "neutraal",
+     "Op het pad ligt een veer. Raap hem maar gauw op."
+    ]
+   ]
+  },
+  {
    "id": "h_muts_reiger",
    "als": [
     "niet",
@@ -21701,6 +21811,36 @@
    "tekst": "Zet het goede woord terug in het regenrijm.",
    "als": "muts_af",
    "klaar": "rijm_goed"
+  },
+  {
+   "id": "regen",
+   "tekst": "Kijk in het moeras hoe het met Piep gaat.",
+   "als": "rijm_goed",
+   "klaar": "klik_klaar"
+  },
+  {
+   "id": "dans",
+   "tekst": "Zoek op de markt wie er nog niet danst.",
+   "als": "klik_klaar",
+   "klaar": "dag_klaar"
+  },
+  {
+   "id": "plan",
+   "tekst": "Vraag Flap wat hij vandaag van plan is.",
+   "als": "dag_klaar",
+   "klaar": "maan_gekozen"
+  },
+  {
+   "id": "raket",
+   "tekst": "Bekijk de raket naast de wolk eens goed.",
+   "als": "maan_gekozen",
+   "klaar": "maan_klaar"
+  },
+  {
+   "id": "gat",
+   "tekst": "Ga nog een keer kijken bij de put op de markt.",
+   "als": "maan_klaar",
+   "klaar": "slot_klaar"
   },
   {
    "id": "post",

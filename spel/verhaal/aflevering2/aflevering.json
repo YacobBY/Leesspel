@@ -14526,6 +14526,17 @@
    "klaar": "lijn_geleerd"
   },
   {
+   "id": "opdracht",
+   "tekst": "Ga nog eens naar Tinus, op het perron.",
+   "als": [
+    "en",
+    "ebbe_blij",
+    "steen_los",
+    "lijn_geleerd"
+   ],
+   "klaar": "opdracht_gehoord"
+  },
+  {
    "id": "trein",
    "tekst": "Zeg Rem wat de trein moet doen.",
    "als": "opdracht_gehoord",

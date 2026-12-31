@@ -10085,6 +10085,39 @@
     },
     {
      "met": "steen_buiten",
+     "als": [
+      "heeft",
+      "schoormuts"
+     ],
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ijs_muts",
+        "komma",
+        "neutraal",
+        "Kijk eens in de tas. Daar zit iets voor Bol in."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "steen_buiten",
+     "als": "weet_muts",
+     "dan": [
+      [
+       "zeg",
+       [
+        "a3_ijs_dak",
+        "komma",
+        "neutraal",
+        "Om het brood moet iets warms. Kijk hier eens rond."
+       ]
+      ]
+     ]
+    },
+    {
+     "met": "steen_buiten",
      "dan": [
       [
        "zeg",
@@ -11492,10 +11525,7 @@
       ],
       [
        "niet",
-       [
-        "heeft",
-        "brood_warm"
-       ]
+       "weet_muts"
       ]
      ],
      [
@@ -11506,6 +11536,60 @@
         "komma",
         "neutraal",
         "Op de markt is het warm. Kijk daar eens rond."
+       ]
+      ]
+     ]
+    ],
+    [
+     "als",
+     [
+      "en",
+      "weet_muts",
+      [
+       "heeft",
+       "schoormuts"
+      ]
+     ],
+     [
+      [
+       "zeg",
+       [
+        "a3_ijs_muts",
+        "komma",
+        "neutraal",
+        "Kijk eens in de tas. Daar zit iets voor Bol in."
+       ]
+      ]
+     ]
+    ],
+    [
+     "als",
+     [
+      "en",
+      "weet_muts",
+      [
+       "niet",
+       [
+        "heeft",
+        "schoormuts"
+       ]
+      ],
+      [
+       "niet",
+       [
+        "heeft",
+        "brood_warm"
+       ]
+      ]
+     ],
+     [
+      [
+       "zeg",
+       [
+        "a3_ijs_dak",
+        "komma",
+        "neutraal",
+        "Om het brood moet iets warms. Kijk hier eens rond."
        ]
       ]
      ]
@@ -16628,6 +16712,38 @@
    ]
   },
   {
+   "id": "h_brood_2b",
+   "als": [
+    "en",
+    "weet_muts",
+    "muts_gezien",
+    [
+     "niet",
+     "ijs_weg"
+    ]
+   ],
+   "zeg": [
+    [
+     "a3_hint_h_brood_2_1",
+     "komma",
+     "denkt",
+     "Het brood mag niet koud worden. Er moet iets om."
+    ],
+    [
+     "a3_hint_h_brood_2_2",
+     "komma",
+     "neutraal",
+     "Kijk eens rond bij de hut van Dot."
+    ],
+    [
+     "a3_hint_h_brood_2b_3",
+     "komma",
+     "neutraal",
+     "Die muts is van Dot. Vraag haar of het mag."
+    ]
+   ]
+  },
+  {
    "id": "h_brood_2",
    "als": [
     "en",
@@ -17055,6 +17171,18 @@
    "tekst": "Zet het goede woord in het rijm.",
    "als": "ijs_weg",
    "klaar": "rijm_goed"
+  },
+  {
+   "id": "buiten",
+   "tekst": "Ga naar Oma Dons, op de markt.",
+   "als": "rijm_goed",
+   "klaar": "sneeuw_buiten"
+  },
+  {
+   "id": "lang",
+   "tekst": "Ga terug naar Dot, boven op de berg.",
+   "als": "sneeuw_buiten",
+   "klaar": "sleep_klaar"
   },
   {
    "id": "dier",
