@@ -65,8 +65,9 @@ static func _want(d, k: Array, m: Dictionary) -> void:
 
 ## De sjaal van de twee zussen: aan een kant een kort eind, en aan de andere kant een hele mouw, met een elleboog en een boordje. k: wol, streep, schaduw.
 static func _sjaal_mouw(d, k: Array, m: Dictionary) -> void:
-	d._bol(Vector3(0.3, 0.2, 0), Vector3(5.9, 2.2, 5.9), k[0], "sjaal")
-	for i in 5: d._kleur(Vector3.ZERO, Vector3(9, 9, 0.72), k[1], "sjaal", Vector3(0, i * PI / 5.0 + 0.2, 0))
+	var om := 6.7 if m.get("R", 9.0) < 3.5 else 5.9       # de wangen van Komma hangen over een dunne sjaal heen
+	d._bol(Vector3(0.3, 0.2 if om < 6.0 else -0.5, 0), Vector3(om, 2.2 if om < 6.0 else 2.5, om), k[0], "sjaalband")
+	for i in 5: d._kleur(Vector3.ZERO, Vector3(9, 9, 0.72), k[1], "sjaalband", Vector3(0, i * PI / 5.0 + 0.2, 0))
 	if m["lig"]: return
 	var a := Vector3(2.6, -0.6, 5.0)
 	var h: Vector3 = m["hang"]

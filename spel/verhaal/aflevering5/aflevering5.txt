@@ -3000,7 +3000,7 @@ kleedpraat dons | als draagt speler bloempot
   dons: Dag plantje. Wat wandel jij een eind voor een bloempot.
 
 kleedpraat flap | als draagt speler reistas/rood
-  flap: Een echte postbodetas! Zit er toevallig ook een stok in? Nee?
+  flap: Die postbodetas staat jou geweldig! Zit er toevallig ook een stok in? Nee?
 
 # ------------------------------------------------------------------ DEEL HINTS. drie treden (waar, waar precies, hoe); de eerste die klopt telt. Eerst het slot, dan de drie draden
 

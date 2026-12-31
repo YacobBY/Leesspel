@@ -273,7 +273,7 @@ func _flap() -> void:
 	if nat: kant.y += 12.0
 	var muis := "schrik" if _rent or nat else "praat" if spreker == "komma" and int(_t * 7.0) % 2 else "zit"
 	_plaat(Platen.dier("hond", h, _kant, "postbode"), kant.x, kant.y)
-	_plaat(Platen.dier("muis", muis, _kant, "komma"), kant.x - 13.0 * naar, kant.y - 20.0 - (2.0 if _rent and int(_t * 13.0) % 2 else 0.0))      # voor zijn staart, anders zie je hem niet
+	_plaat(Kleren.of_gewoon("komma", "muis", muis, _kant), kant.x - 13.0 * naar, kant.y - 20.0 - (2.0 if _rent and int(_t * 13.0) % 2 else 0.0))      # voor zijn staart, anders zie je hem niet
 	if nat:                              # tot zijn buik in de beek
 		draw_rect(Rect2(kant.x - 34.0, kant.y - 10.0, 68.0, 26.0), Color("a4dae8"))
 		draw_rect(Rect2(kant.x - 30.0, kant.y - 11.0, 60.0, 2.0), Color("e2f6f4"))

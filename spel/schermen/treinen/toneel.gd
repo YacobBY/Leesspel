@@ -369,7 +369,7 @@ func dans(om: bool) -> void:
 		t.tween_property(q[0], "position:y", q[1], 0.12).set_ease(Tween.EASE_IN)
 
 func _dier(s: Sprite2D, soort: String, houding: String, kijkt: int, pak := "") -> void:
-	var q := Platen.dier(soort, houding, kijkt, pak)
+	var q := Platen.dier(soort, houding, kijkt, pak) if pak != "komma" else Kleren.of_gewoon("komma", soort, houding, kijkt)
 	if q == null: return
 	s.texture = q.tex
 	s.offset = q.schuif

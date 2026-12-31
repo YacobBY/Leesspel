@@ -339,7 +339,7 @@ func _pose(w: String) -> void:
 	if s.get_meta("nu", "") != h:
 		s.set_meta("nu", h)
 		var delen: PackedStringArray = str(s.get_meta("vel")).split("@")
-		Vel.zet(s, Platen.dier(delen[0], h, 0 if w == "dommel" else 3, delen[1] if delen.size() > 1 else ""))
+		Vel.zet(s, Kleren.of_gewoon("komma", delen[0], h, 3) if w == "komma" else Platen.dier(delen[0], h, 0, delen[1] if delen.size() > 1 else ""))
 	s.position.y = STAAT + 28.0 - (2.0 if _spreekt == w and not soes_ligt and fmod(_wip, 0.36) < 0.18 and _wip < 1.6 else 0.0)
 
 # ------------------------------------------------------------------ kiezen

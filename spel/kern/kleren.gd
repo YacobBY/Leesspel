@@ -135,6 +135,11 @@ static func plaat(drager: String, dier: String, houding := "rust", kijkt := 0) -
 		_klaar[sl] = _stapel("bloot/" + dier, dier, houding, kijkt, _volgorde(d, kijkt in [1, 2]))
 	return _klaar[sl]
 
+## Hetzelfde, en zolang zijn kleren nog van internet komen het dier zoals het er altijd uitziet. Voor wie hem alleen maar tekent.
+static func of_gewoon(drager: String, dier: String, houding := "rust", kijkt := 0) -> Platen.Plaat:
+	var q := plaat(drager, dier, houding, kijkt)
+	return q if q != null else Platen.dier(dier, houding, kijkt, AL_AAN[drager])
+
 static func portret(gevoel := "neutraal", mond: Variant = 0) -> Platen.Plaat:
 	var m := 3 if mond is String else int(mond)
 	var d := draagt("komma")

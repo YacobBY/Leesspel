@@ -735,7 +735,9 @@ func _in_de_bult(naam: String) -> void:
 
 ## Het bed met hem erin. Staat het uit twee lagen, dan ligt de bult in de achterste.
 func bult(naam: String) -> void:
-	wissel(naam if ding(naam + "_achter").is_empty() else naam + "_achter", naam + "_bult")
+	var id := naam if ding(naam + "_achter").is_empty() else naam + "_achter"
+	if not ding(id).is_empty() and w.plaat_van(ding(id), naam + "_bult#0") != null: w.zet_beeld(id, naam + "_bult", true)      # hij ademt
+	else: wissel(id, naam + "_bult")
 
 ## Hij gaapt en zakt een beetje in: nu is het zover.
 func _dut() -> void:

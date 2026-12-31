@@ -225,13 +225,13 @@
       {"van": 5, "als": ["draagt", "speler", "lantaarn"], "zeg": [["a4_kleed_flap_1", "flap", "blij", "Een stok met een lamp! Mag ik hem dragen? Nee?"]]},
       {"van": 6, "als": ["draagt", "speler", "reistas/rood"], "zeg": [["a5_kleed_flap_1", "flap", "neutraal", "Een tas voor post! Zit er een stok in? Nee?"]]}
     ],
-    "pinguin": [{"van": 4, "soort": "hoofd", "zeg": [["a3_kleed_pinguin_1", "pinguin", "neutraal", "Een heer met een muts. Eindelijk nog één."]]}],
+    "pinguin": [{"van": 4, "soort": "hoofd", "zeg": [["a3_kleed_pinguin_1", "pinguin", "neutraal", "Een heer met iets op zijn hoofd. Eindelijk."]]}],
     "leeuw": [
       {"van": 4, "als": ["draagt", "speler", "broek_kop"], "zeg": [["a3_kleed_leeuw_1", "leeuw", "neutraal", "Een broek op je hoofd! Is hij vuil? Geef maar hier."]]},
       {"van": 5, "als": ["draagt", "speler", "kroon_papier"], "zeg": [["a4_kleed_leeuw_1", "leeuw", "blij", "Twee koningen. Dan wast er één af."]]}
     ],
     "dot": [{"van": 4, "als": ["draagt", "speler", "oorwarmers"], "zeg": [["a3_kleed_dot_1", "dot", "neutraal", "Die breide ik voor de pop. Jou passen ze ook."]]}],
-    "beer": [{"van": 5, "als": ["draagt", "speler", "sloffen"], "zeg": [["a4_kleed_beer_1", "beer", "neutraal", "Sloffen aan je tas. Dan slaapt je tas lekker."]]}],
+    "beer": [{"van": 5, "als": ["draagt", "speler", "sloffen"], "zeg": [["a4_kleed_beer_1", "beer", "neutraal", "Sloffen op je rug. Dan slaapt je rug lekker."]]}],
     "uil": [{"van": 5, "als": ["draagt", "speler", "hoed_kijker"], "zeg": [["a4_kleed_uil_1", "uil", "neutraal", "Een kijker op je hoed. De mijne past niet op mijn kop."]]}],
     "dommel": [{"van": 6, "als": ["draagt", "speler", "laarzen"], "zeg": [["a5_kleed_dommel_1", "dommel", "neutraal", "Je draagt ze verkeerd. Zo blijven ze wel droog."]]}],
     "imker": [{"van": 6, "als": ["draagt", "speler", "hoed_imker"], "zeg": [["a5_kleed_imker_1", "imker", "neutraal", "Twee imkers. Dan zoemt het hier dubbel."]]}]

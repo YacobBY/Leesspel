@@ -2033,7 +2033,7 @@ leesding bord_c_was bord: Jouw derde bord
 # ------------------------------------------------------------------ wie iets zegt over wat je draagt
 
 kleedpraat beer | als draagt speler sloffen en wakker_gezien
-  beer: Er hangen sloffen aan je tas, dus die slaapt vast lekker.
+  beer: Er hangen sloffen op je rug, dus die slaapt vast lekker.
 
 kleedpraat leeuw | als draagt speler kroon_papier
   leeuw blij: Twee koningen. Dan wast er één af.
@@ -2499,7 +2499,7 @@ spel droom_knol slapers | vrij nee                            # vorm 1: Knol dro
                                 "onder": {"doet": "buk", "zeg": [["a4_slaap_knol_onder", "knol", "slaap", "Onderdoor telt niet. Ik sta er weer."]]},
                                 "wol": {"doet": "val",
                                         "houdt": "wol",
-                                        "zeg": [["a4_slaap_knol_wol", "knol", "slaap", "Wol! Wit en koud. Nu ben ik echt."], ["a4_slaap_knol_wol2", "komma", "neutraal", "Een sneeuwschaap met een strohoed op."]]}}}},
+                                        "zeg": [["a4_slaap_knol_wol", "knol", "slaap", "Wol! Wit en koud. Nu ben ik echt."], ["a4_slaap_knol_wol2", "komma", "neutraal", "Een sneeuwschaap met een bontmuts op."]]}}}},
      "weer": {"knol": [["a4_slaap_weer_knol1", "knol", "slaap", "Nog een keer? Dan tel ik dat ook."], ["a4_slaap_weer_knol2", "knol", "slaap", "Twee keer. Ik houd het bij."]]},
      "begin": [["a4_slaap_knol_b1", "knol", "slaap", "Ik ben schaap tien. Ik wacht op mijn beurt."],
                ["a4_slaap_knol_b2", "komma", "neutraal", "Zij doet wat jij voorleest, woord voor woord. Maar zij droomt."],

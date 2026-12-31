@@ -339,9 +339,11 @@ static func _past(d, m: Dictionary, p: Vector3, lang: float) -> float:
 	return clampf((GROND - a.y) / maxf(b.y - a.y, 0.1), 0.25, 1.0)
 const GROND := 3.0                 ## zover onder het voetpunt mag iets hangen, in pixels; daar zijn zijn voorpoten
 
+## De band heet niet "sjaal": zo heet Kommas eigen gele sjaaltje, en dat slaat dieren/muis.gd over.
 static func _sjaal(d, k: Array, m: Dictionary) -> void:
-	d._bol(Vector3(0.3, 0.2, 0), Vector3(5.9, 2.2, 5.9), k[0], "sjaal")
-	for i in 5: d._kleur(Vector3.ZERO, Vector3(9, 9, 0.72), k[1], "sjaal", Vector3(0, i * PI / 5.0 + 0.2, 0))
+	var om := 6.7 if m.get("R", 9.0) < 3.5 else 5.9       # de wangen van Komma hangen over een dunne sjaal heen
+	d._bol(Vector3(0.3, 0.2 if om < 6.0 else -0.5, 0), Vector3(om, 2.2 if om < 6.0 else 2.5, om), k[0], "sjaalband")
+	for i in 5: d._kleur(Vector3.ZERO, Vector3(9, 9, 0.72), k[1], "sjaalband", Vector3(0, i * PI / 5.0 + 0.2, 0))
 	if m["lig"]: return
 	var a := Vector3(3.6, -0.6, 4.2)
 	var h: Vector3 = m["hang"]

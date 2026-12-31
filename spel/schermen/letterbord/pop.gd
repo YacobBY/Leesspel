@@ -40,6 +40,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	_even_s -= delta
 	var naam := ""
+	var aan: Platen.Plaat                    # Komma heeft hier ook aan wat het kind hem aantrok
 	if not beelden.is_empty(): naam = beelden[0 if ms <= 0.0 else int(_t * 1000.0 / ms) % beelden.size()]
 	else:
 		var h := _even if _even_s > 0.0 else "praat" if praat and houding != "slaapt" else houding
@@ -49,9 +50,10 @@ func _process(delta: float) -> void:
 		elif Platen.heeft("dieren", "%s/%sA/%d" % [plaat, h, kijkt]): h += "AB"[int(_t * 3.4) % 2]
 		naam = "%s/%s/%d" % [plaat, h, kijkt]
 		if not Platen.heeft("dieren", naam): naam = "%s/rust/%d" % [plaat, kijkt]
+		if naam != _nu and Kleren.drager_van(plaat) != "": aan = Kleren.plaat(Kleren.drager_van(plaat), plaat.get_slice("@", 0), h, kijkt)
 	if naam == _nu: return
 	_nu = naam
-	var q := Platen.plaat("dieren" if beelden.is_empty() else "letterbord", naam)
+	var q := aan if aan != null else Platen.plaat("dieren" if beelden.is_empty() else "letterbord", naam)
 	if q == null: return
 	texture = q.tex
 	offset = q.schuif
