@@ -1,0 +1,5 @@
+{"name": "Leesspel", "short_name": "Leesspel", "description": "Lees hardop, en het verhaal gaat verder.", "lang": "nl",
+ "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait",
+ "background_color": "#fff7ec", "theme_color": "#fff7ec", "categories": ["education", "games", "kids"],
+ "icons": [{"src": "icoon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icoon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icoon-rond-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
