@@ -393,3 +393,25 @@ func test_weg_uit_een_spel_uit_een_verhaal() -> void:
 	await beelden(4)
 	gelijk([h.naam, h.blad() == null, Staat.plek, Staat.verhaal["aflevering"]], ["titel", true, "markt", "aflevering1"], "op de titel met het echte verhaal")
 	ruim_op()
+
+## Een spel dat doorgaat tot je stopt: ook wie met het kruisje stopt speelde het, als er maar iets gelezen is. En in een geleend verhaal ligt er niets om op te rapen.
+func test_stoppen_met_het_kruisje_telt() -> void:
+	h = await hoofd(KLEIN)
+	Hoofd.dwing = PackedStringArray(ALLES)
+	Staat.boek = {"speler": "vos", "klaar": {"aflevering4": {"keer": 1}, "aflevering5": {"keer": 1}}}
+	await h.ga("titel")
+	h.speel_los(UitVerhaal.UIT_VERHAAL.filter(func(s: Dictionary) -> bool: return s["id"] == "koor")[0])
+	for i in 200: if not h.blad() is Speelvorm: await beelden()
+	gelijk(h.scherm.gegevens["voorwerpen"], [], "er liggen geen lintjes")
+	uit = []
+	var las := Oefening.gelezen_vandaag()
+	await speel_uit(h.blad(), 0, 0, func() -> bool: return Oefening.gelezen_vandaag() > las)
+	for i in 60: if not h.stand()["knoppen"].has("weg"): await beelden()
+	await tik("weg")
+	for i in 60: if h.blad() == null or h.stand()["blad"] != "cadeau": await beelden()
+	gelijk([h.stand()["blad"], h.stand().get("kleed")], ["cadeau", "vlinderdas"], "gelezen en dan gestopt")
+	await tik("straks")
+	await _op_het_blad()
+	gelijk([h.stand()["blad"], Staat.boek["geoefend"]["keer"]["koor"]], ["spelletjes", 1], "een keer gespeeld")
+	Hoofd.dwing = PackedStringArray()
+	ruim_op()

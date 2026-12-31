@@ -170,8 +170,9 @@ func speel_los(s: Dictionary) -> void:
 		_liep_weg = false
 		var las := Oefening.gelezen_vandaag()
 		await doe([["speel", s["spel"]]])
-		if not _liep_weg and Oefening.gelezen_vandaag() > las: await Oefening.beloon(s["id"])      # wie meteen op Klaar tikt speelde nog niet
-		if _liep_weg or bool(afl.spel(s["spel"])["vrij"]): return
+		var vrij := bool(afl.spel(s["spel"])["vrij"])          # dat gaat door tot het kind stopt: met Klaar of met het kruisje, dat maakt niet uit
+		if (vrij or not _liep_weg) and Oefening.gelezen_vandaag() != las: await Oefening.beloon(s["id"])      # wie meteen stopt speelde nog niet
+		if _liep_weg or vrij: return
 		var u: Dictionary = await Hoofd.nu.vraag("gesprek", {"zeg": Schermregels.UIT, "kies": Schermregels.NOG_EENS, "licht": true})
 		_diep -= 1
 		if int(u.get("keuze", -1)) != 0: return
@@ -262,7 +263,7 @@ func naar(plek: String, staplek := "", van := "") -> void:
 	Staat.zet("was:" + plek)
 	Stemmen.haal()
 	_onthoud("staplek", staplek)
-	var g := {"plek": plek, "dieren": afl.dieren(plek), "voorwerpen": afl.voorwerpen(plek), "toestanden": afl.toestanden(plek),
+	var g := {"plek": plek, "dieren": afl.dieren(plek), "voorwerpen": afl.voorwerpen(plek) if _los.is_empty() else [], "toestanden": afl.toestanden(plek),
 		"tikbaar": afl.tikbaar(plek), "namen": afl.namen(plek), "dicht": afl.dicht(plek), "geen_pijl": afl.geen_pijl(plek), "maatje": _plaat_van(_maatje),
 		"avond": afl.is_avond(), "ongelezen": _ongelezen(plek)}
 	for s: Dictionary in afl.gegevens["spelers"]:
@@ -329,7 +330,7 @@ func _op_opgebouwd(s: Scherm) -> void:
 	paneel.hint.connect(_op_hint)
 	paneel.kaart.connect(_op_kaart)
 	paneel.boekje.connect(_op_boekje)
-	paneel.menu.connect(_naar_titel)
+	paneel.menu.connect(func() -> void: if not Hoofd.nu._wisselt: _naar_titel())
 	paneel.oor.connect(_op_lampje)
 	paneel.vast.connect(func(soort: String) -> void:
 		_tik_nr += 1

@@ -1527,6 +1527,7 @@ func _ga_weg(u: Dictionary) -> void:
 			n.ga(PackedVector2Array([_buiten(u)]))
 			create_tween().tween_property(n, "modulate:a", 0.0, 0.35).set_delay(0.15)
 	if uitgang.get_connections().is_empty():
+		if Hoofd.nu._wisselt: return
 		var g := {"plek": u["naar"], "van": plek["id"]}
 		for k: String in ["speler", "maatje", "avond"]: if gegevens.has(k): g[k] = gegevens[k]
 		Hoofd.nu.ga("wereld", g)
