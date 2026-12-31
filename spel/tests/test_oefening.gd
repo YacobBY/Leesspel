@@ -109,3 +109,75 @@ func test_het_cadeau_komt_een_keer() -> void:
 	gelijk([kreeg, h.blad() == null, Oefening.invoer("mutsen")["keer"]], [["vergiet", ""], true, 2], "de tweede keer niet meer")
 	ruim_op()
 	_klaar()
+
+## Vaker spelen geeft meer, nooit twee dingen tegelijk; en wie al vaker speelde krijgt het de volgende keer.
+func test_vaker_spelen_geeft_meer() -> void:
+	_begin()
+	var h := await hoofd()
+	Staat.boek = {"speler": "poes"}
+	var kreeg := []
+	for i in 6:
+		var klaar := func() -> void: kreeg.append(await Oefening.beloon("lijst_bestaat_niet" if i == 5 else "slee"))
+		klaar.call()
+		await beelden(3)
+		if h.blad() != null:
+			waar(str(h.stand()["tekst"]).length() > 5, "er zegt iemand iets bij")
+			(h.blad().find_child("straks", true, false) as Button).pressed.emit()
+			await beelden(3)
+	gelijk(kreeg, ["sjaal", "", "kraag", "", "", ""], "de eerste en de derde keer")
+	Staat.boek = {"speler": "poes", "geoefend": {"keer": {"stenen": 9}}}
+	var nog := []
+	for i in 3:
+		var klaar := func() -> void: nog.append(await Oefening.beloon("stenen"))
+		klaar.call()
+		await beelden(3)
+		if h.blad() != null:
+			(h.blad().find_child("straks", true, false) as Button).pressed.emit()
+			await beelden(3)
+	gelijk(nog, ["sleutel", "paddenstoel", ""], "een voor een")
+	ruim_op()
+	_klaar()
+
+## Wat als schaduw in de kast van je eigen dier hangt is ook echt te krijgen: van een verhaal of van een spelletje, en van maar een spelletje.
+func test_alles_in_de_kast_is_te_krijgen() -> void:
+	var was := Oefening._lijst
+	Oefening._lijst = []
+	var uit_verhaal := {}
+	for n in range(1, 7):
+		var zoek := func(w: Variant, zelf: Callable) -> void:
+			if w is Array and w.size() > 1 and w[0] is String and w[0] == "kleed" and w[1] is String: uit_verhaal[w[1].get_slice("/", 0)] = true
+			for x: Variant in (w if w is Array else w.values() if w is Dictionary else []): zelf.call(x, zelf)
+		zoek.call(JSON.parse_string(FileAccess.get_file_as_string("res://verhaal/aflevering%d/aflevering.json" % n)), zoek)
+	var van := {}
+	var ids: Array = Oefening.lijst().map(func(s: Dictionary) -> String: return s["id"]) + Oefening.MEER.keys()
+	for id: String in ids: for c: Dictionary in Oefening.cadeaus(id):
+		waar(not Kleren.stuk(c["kleed"]).is_empty() and "speler" in Kleren.stuk(c["kleed"])["voor"], "%s: %s past je" % [id, c["kleed"]])
+		waar(van.get(c["kleed"], id) == id, "%s: %s geeft %s al" % [id, c["kleed"], van.get(c["kleed"])])
+		van[c["kleed"]] = id
+	for kleed: String in Kleren.alles():
+		if not "speler" in Kleren.stuk(kleed).get("voor", []) or kleed in Kleren.VAST: continue
+		waar(uit_verhaal.has(kleed) or van.has(kleed), "%s hangt in de kast, maar niemand geeft het" % kleed)
+		if van.has(kleed): waar(Oefening.geeft(kleed), kleed + ": de kast zegt waar het te krijgen is")
+	Oefening._lijst = was
+
+## Waar een ouder naar kan vragen: het verhaal waar het kind in zit, en anders het laatste dat uit is.
+func test_praat_er_eens_over() -> void:
+	_begin()
+	var o: GDScript = load("res://schermen/ouder/ouder.gd")
+	var over := func(klaar: Array, nu: String, uit: bool, las: bool) -> String:
+		Staat.begin_opnieuw()
+		if nu != "":
+			Staat.verhaal = {"aflevering": nu, "klaar": uit}
+			Staat.plek = "markt"
+		var k := {}
+		for id: String in klaar: k[id] = {"keer": 1}
+		return o.call("_vraag_over", k, las)
+	var v: Dictionary = o.get_script_constant_map()["VRAGEN"]
+	gelijk(v.size(), 6, "elk verhaal heeft zijn vragen")
+	gelijk(over.call([], "", false, false), "Vraag straks eens wat Komma allemaal in zijn tas bewaart.", "nog niets gelezen")
+	gelijk(over.call([], "aflevering4", false, true), v["aflevering4"][0], "midden in verhaal vier")
+	gelijk(over.call(["aflevering1"], "aflevering2", false, true), v["aflevering2"][0], "niet meer over het eerste")
+	gelijk(over.call(["aflevering1", "aflevering3"], "", false, true), v["aflevering3"][1], "het laatste dat uit is")
+	gelijk(over.call(["aflevering6"], "aflevering6", true, true), v["aflevering6"][1], "net uit")
+	Staat.begin_opnieuw()
+	_klaar()

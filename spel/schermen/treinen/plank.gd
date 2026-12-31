@@ -62,5 +62,7 @@ func _draw() -> void:
 	draw_style_box(_vak, r)
 	for x: float in [10.0, size.x - 10.0 - PixelVak.PX * 2]: draw_rect(Rect2(x, 8, PixelVak.PX * 2, PixelVak.PX * 2), Color("a9764a"))
 	var f := Stijl.LEES
+	var letter := self.letter
+	while letter > 16 and f.get_string_size(woord, HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x > size.x - 20.0: letter -= 1      # "twaalf" op het smalste plankje
 	var hoog := f.get_ascent(letter) + f.get_descent(letter)
 	draw_string(f, Vector2(0, (size.y - 4.0 - hoog) * 0.5 + f.get_ascent(letter)), woord, HORIZONTAL_ALIGNMENT_CENTER, size.x, letter, Stijl.INKT)

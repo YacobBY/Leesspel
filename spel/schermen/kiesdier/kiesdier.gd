@@ -82,6 +82,7 @@ func begin(g: Dictionary) -> void:
 		terug())
 	PixelIcoon.op(weg, "weg")
 	hoog.add_child(weg)
+	weg.z_index = 60                             # de staart van de poes komt er niet overheen
 	for i in spelers.size():
 		var s: Dictionary = spelers[i]
 		var k := Button.new()

@@ -30,7 +30,9 @@ static func uit_verhalen() -> Array[Dictionary]:
 
 ## Voor de E4-toets, zoals Speelvorm.teksten().
 static func teksten() -> Array:
-	return UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", "Hij ligt erin. Slaap lekker, Bol!"]] + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
+	var meer := []
+	for id: String in Oefening.MEER: for c: Array in Oefening.MEER[id]: meer.append(["dier", c[2][3]])
+	return meer + UIT_VERHAAL.map(func(s: Dictionary) -> Array: return ["dier", s["regel"]]) + [["dier", "Hij ligt erin. Slaap lekker, Bol!"]] + [["dier", EERST % "vier"]] + UIT.map(func(z: Array) -> Array: return ["dier", z[3]]) + [["dier", Oefening.NOG_NIET]] + NOG_EENS.map(func(k: Dictionary) -> Array: return ["kind", k["zin"][1]])
 
 ## Er is meer dan er past: dan steekt er onderaan een halve kaart uit, zodat je ziet dat je kunt schuiven. `los` = zoveel kaarten komen er voor het tussenkopje.
 const KOPJE := 34.0
@@ -51,10 +53,10 @@ static func kop(naam: String) -> Platen.Plaat:
 	if Platen.heeft("spelletjes", "kop/" + naam): return Platen.plaat("spelletjes", "kop/" + naam)
 	return Platen.dier(naam.get_slice("@", 0), "rust", 0, naam.get_slice("@", 1) if naam.contains("@") else "")
 
-## Ligt er nog een cadeau klaar voor wie dit spel uitspeelt?
+## Ligt er nog een cadeau klaar voor wie dit spel (nog eens) uitspeelt?
 static func pakje(s: Dictionary) -> Platen.Plaat:
-	var stuk := str(s.get("cadeau", {}).get("kleed", ""))
-	return Platen.plaat("spelletjes", "pakje") if stuk != "" and not Kleren.heeft(stuk) and Platen.heeft("spelletjes", "pakje") else null
+	if s.has("verhaal") and not mag(s) or not Platen.heeft("spelletjes", "pakje"): return null
+	return Platen.plaat("spelletjes", "pakje") if Oefening.cadeaus(s["id"]).any(func(c: Dictionary) -> bool: return not Kleren.heeft(c["kleed"])) else null
 
 ## Een woord dat het kind op een wolk schreef; null als die plaat er (nog) niet is.
 static func wolk(woord: String) -> Platen.Plaat: return Platen.plaat("wolken", "wolk/klein/" + woord) if Platen.heeft("wolken", "wolk/klein/" + woord) else null

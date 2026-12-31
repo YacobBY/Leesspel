@@ -4,7 +4,7 @@
     ["sp_race_h3", "komma", "blij", "Ik zou dit kaartje nemen. Kijk, het gloeit."]],
   "cadeau": {"kleed": "opwinder", "zeg": ["sp_race_slak_cadeau", "komma", "neutraal", "Een sleutel voor op je rug. Zo ga jij ook harder."]}, "na": "", "pakketten": []},
 {"id": "draf", "vorm": "race", "naam": "Rennen met Draf", "regel": "Juich voor het snelste paard.", "kop": "race:draf/kop", "in": {"loop": "paard"},
-  "hints": [["sp_race_h1", "komma", "denkt", "Kijk eens goed wat er op de weg ligt."],
-    ["sp_race_h2", "komma", "neutraal", "Lees elk kaartje nog eens. Kijk dan weer naar de weg."],
+  "hints": [["sp_race_d1", "komma", "denkt", "Kijk eens goed naar het zand voor ons."],
+    ["sp_race_d2", "komma", "neutraal", "Lees elk kaartje nog eens. Kijk dan weer naar het strand."],
     ["sp_race_h3", "komma", "blij", "Ik zou dit kaartje nemen. Kijk, het gloeit."]],
   "cadeau": {"kleed": "slinger", "zeg": ["sp_race_paard_cadeau", "draf", "blij", "Voor jou. Wie juicht, wint ook."]}, "na": "aflevering1", "pakketten": []}]

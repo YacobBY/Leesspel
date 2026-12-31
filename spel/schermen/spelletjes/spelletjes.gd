@@ -165,15 +165,20 @@ func _toon() -> void:
 	_papier.size = Vector2(breed, 42.0)
 	_papier.position = Vector2(_titel.position.x - 14.0 if not wolken.is_empty() else _titel.position.x + (_titel.size.x - breed) * 0.5, _titel.position.y + 3.0)
 	var p := heel(PixelVak.PX, 1.0) if ruim() else 1.0
-	var stap := 40.0 if not ruim() else 80.0
-	for i in wolken.size():
+	var eind := _titel.position.x + _titel.size.x + 58.0       # de nieuwste rechts, en zoveel als er naast elkaar passen
+	for i in range(wolken.size() - 1, -1, -1):
 		var q: Platen.Plaat = wolken[i]
 		var r := TextureRect.new()
 		r.texture = q.tex
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.size = q.maat() * p
-		r.position = Vector2(_titel.position.x + _titel.size.x + 34.0 - stap * (wolken.size() - 1 - i) - r.size.x * 0.5, _titel.position.y + 24.0 - r.size.y * 0.5 + 5.0 * (i % 2)).round()
+		if eind - r.size.x < _papier.position.x + _papier.size.x + 8.0:
+			r.free()
+			break
+		eind -= r.size.x
+		r.position = Vector2(eind, _titel.position.y + 24.0 - r.size.y * 0.5 + 5.0 * (i % 2)).round()
+		eind -= 14.0                                         # ze drijven elk zes heen en weer
 		_lucht.add_child(r)
 		if Hoofd.rust: continue
 		var t := r.create_tween().set_loops()

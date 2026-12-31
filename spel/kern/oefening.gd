@@ -22,6 +22,21 @@ const VOLGORDE := ["letterbord", "race", "stokken", "mutsen", "wolken", "treinen
 const HOE_LETTER := ["hoofd", "stip", "over"]
 const HOE := ["zelf", "hulp"]
 const MET_LETTERS := ["letterbord"]          # die kiest de letter die het kind het minst schreef
+## Wat je nog krijgt als je een spel vaker speelt: [vanaf zoveel keer, stuk, zin]. Het eerste cadeau van een los spelletje staat in zijn los.json; de spellen uit de verhalen
+## (schermen/spelletjes/regels.gd) hebben alleen dit. Zo is alles wat er in de kleerkast als schaduw hangt ook echt te krijgen (test_oefening.gd kijkt dat na).
+const MEER := {
+	"letterbord": [[3, "bril", ["sp_meer_bril", "komma", "blij", "Een ronde bril. Nu zie jij elke letter."]], [5, "wenkbrauwen", ["sp_meer_wenkbrauwen", "komma", "neutraal", "Dikke wenkbrauwen. Zo kijkt een echte meester."]]],
+	"slakken": [[3, "stippenschild", ["sp_meer_stippenschild", "komma", "blij", "Een schild met stippen. Dat kroop achter ons aan."]], [5, "strik", ["sp_meer_strik", "komma", "blij", "Een strik! Die is voor wie het langst wacht."]]],
+	"stokken": [[3, "das", ["sp_meer_das", "flap", "blij", "Een das met strepen. Zo ziet post er netjes uit."]], [5, "rugzak", ["sp_meer_rugzak", "flap", "lacht", "Een rugzak! Er past net een stok in."]]],
+	"mutsen": [[3, "strohoed", ["sp_meer_strohoed", "knol", "blij", "Een strohoed. Ik heb er één. Nu zijn het er twee."]], [5, "vlindervleugels", ["sp_meer_vlindervleugels", "knol", "neutraal", "Die lagen op de sla. Ik telde er twee."]]],
+	"wolken": [[3, "cape", ["sp_meer_cape", "dommel", "neutraal", "Een mantel. Zo loop je als in een droom."]], [5, "kroon", ["sp_meer_kroon", "dommel", "blij", "Een kroon met sterren. Die viel zo naar beneden."]]],
+	"draf": [[3, "ooglapje", ["sp_meer_ooglapje", "draf", "blij", "Een lapje voor je oog. Ik ren er zo mee!"]], [5, "piraat", ["sp_meer_piraat", "draf", "blij", "Die hoed lag op het strand. De piraat niet."]]],
+	"treinen": [[3, "rodeneus", ["sp_meer_rodeneus", "das", "blij", "Een rode neus. Net de lamp van mijn trein."]]],
+	"lijn": [[1, "raket", ["sp_meer_raket", "tjilp", "blij", "Van karton. Zelf gemaakt. Hij vliegt bijna. Ja ja."]]],
+	"slee": [[1, "sjaal", ["sp_meer_sjaal", "dot", "neutraal", "Een sjaal. Van de berg af waait het."]], [3, "kraag", ["sp_meer_kraag", "dot", "neutraal", "Ik knipte een vlok. Hij is te groot. Dus een kraag."]]],
+	"droom": [[1, "theemuts", ["sp_meer_theemuts", "komma", "lacht", "De theemuts van Bol. Hij slaapt, dus het mag."]], [3, "eierschaal", ["sp_meer_eierschaal", "komma", "neutraal", "Een halve schaal. De rest zit in het brood."]]],
+	"koor": [[1, "vlinderdas", ["sp_meer_vlinderdas", "boem", "blij", "Wie met ons zingt, draagt een strik."]], [3, "kralen", ["sp_meer_kralen", "boem", "blij", "Een ketting. Net een rij druppels."]]],
+	"stenen": [[1, "sleutel", ["sp_meer_sleutel", "komma", "denkt", "Een sleutel aan een touw. Waar past hij op?"]], [3, "paddenstoel", ["sp_meer_paddenstoel", "komma", "blij", "Hij groeide naast de put. Nu groeit hij op jou."]]]}
 const UREN := {"heel": "hele uren", "half": "halve uren", "over": "kwart over", "voor": "kwart voor", "later": "een paar uur later"}
 
 static var _lijst: Array[Dictionary] = []
@@ -97,16 +112,36 @@ static func tel(gevonden: Array) -> void:
 
 static func uit(vorm: String, in_ := {}) -> String:
 	var s := van(vorm, in_)
-	if s.is_empty(): return ""
+	return "" if s.is_empty() else await beloon(s["id"])
+
+## Dit spel is weer een keer uit: tellen, en als er iets te krijgen valt een cadeau. Nooit twee tegelijk.
+static func beloon(id: String) -> String:
 	var b := _boek()
 	var keer: Dictionary = b["keer"] if b.get("keer") is Dictionary else {}
-	keer[s["id"]] = _aantal(keer, s["id"]) + 1
+	keer[id] = _aantal(keer, id) + 1
 	b["keer"] = keer
 	_bewaar(b)
-	var stuk := str(s["cadeau"].get("kleed", ""))
-	if stuk == "" or not Kleren.geef(stuk): return ""
-	await Hoofd.nu.vraag("cadeau", s["cadeau"])
-	return stuk
+	for c: Dictionary in cadeaus(id):
+		if keer[id] < int(c["vanaf"]) or not Kleren.geef(c["kleed"]): continue
+		await Hoofd.nu.vraag("cadeau", c)
+		return c["kleed"]
+	return ""
+
+## Alles wat dit spel te geven heeft: [{"vanaf", "kleed", "zeg"}].
+static func cadeaus(id: String) -> Array[Dictionary]:
+	var uit_: Array[Dictionary] = []
+	for s: Dictionary in lijst(): if s["id"] == id and str(s["cadeau"].get("kleed", "")) != "": uit_.append({"vanaf": 1}.merged(s["cadeau"]))
+	for c: Array in MEER.get(id, []): uit_.append({"vanaf": c[0], "kleed": c[1], "zeg": c[2]})
+	return uit_
+
+## Is dit stuk bij een van de spelletjes te krijgen?
+static func geeft(kleed: String) -> bool:
+	return MEER.keys().any(func(id: String) -> bool: return cadeaus(id).any(func(c: Dictionary) -> bool: return c["kleed"] == kleed)) or lijst().any(func(s: Dictionary) -> bool: return s["cadeau"].get("kleed", "") == kleed)
+
+## Zoveel zinnen las dit kind vandaag (Staat.tel_zin).
+static func gelezen_vandaag() -> int:
+	var d = Staat.boek.get("dagen", {}).get(Time.get_date_string_from_system(), {})
+	return ["gelezen", "getikt", "vanzelf"].reduce(func(n: int, k: String) -> int: return n + _aantal(d, k), 0)
 
 ## De laatste drie wolken die dit kind schreef, de nieuwste achteraan.
 static func lucht(b := _boek()) -> Array:

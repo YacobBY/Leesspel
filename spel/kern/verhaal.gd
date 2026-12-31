@@ -168,7 +168,9 @@ func speel_los(s: Dictionary) -> void:
 		_diep += 1                                          # het kind loopt hier niet rond
 		await naar(str(s["plek"]), str(s.get("staplek", "speler")))
 		_liep_weg = false
+		var las := Oefening.gelezen_vandaag()
 		await doe([["speel", s["spel"]]])
+		if not _liep_weg and Oefening.gelezen_vandaag() > las: await Oefening.beloon(s["id"])      # wie meteen op Klaar tikt speelde nog niet
 		if _liep_weg or bool(afl.spel(s["spel"])["vrij"]): return
 		var u: Dictionary = await Hoofd.nu.vraag("gesprek", {"zeg": Schermregels.UIT, "kies": Schermregels.NOG_EENS, "licht": true})
 		_diep -= 1

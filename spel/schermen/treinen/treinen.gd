@@ -136,7 +136,7 @@ func _leg_boek() -> void:
 		for q: Array in [["deel_" + Regels.DELEN[i], _deel, (i % 2 - 0.5) * (_deel.x + 12.0), i / 2], ["uur%d" % (i + 1), _uur, (i - 1.5) * (_uur.x + 6.0), 2]]:
 			var k: Plank = _planken[q[0]]
 			k.size = q[1]
-			k.letter = 24
+			k.letter = 24 if q[1].x >= 96.0 else 19             # vier uren naast elkaar op een smalle bladzij: allemaal even groot, ook "twaalf"
 			k.thuis = Vector2(m + q[2] - q[1].x * 0.5, _werk.position.y + 16.0 + q[3] * stap).round()
 			k.modulate.a = 1.0
 			k.queue_redraw()

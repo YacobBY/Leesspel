@@ -159,8 +159,21 @@ static func overzicht(boek: Dictionary, vandaag := Time.get_date_string_from_sys
 	var woorden: Array = hulp.keys()
 	woorden.sort_custom(func(a: String, b: String) -> bool: return int(hulp[a]) > int(hulp[b]) if int(hulp[a]) != int(hulp[b]) else a < b)
 	return {"ooit": som["gelezen"] + som["getikt"] + som["vanzelf"], "week": week, "regels": regels, "woorden": woorden.slice(0, 8), "tempo": _tempo(dagen),
-		"vraag": "Vraag eens wie de wind liet slapen, en waarom." if not klaar.is_empty() else "Vraag eens waarom de molen stilstaat." if som["gelezen"] + som["getikt"] > 0
-			else "Vraag straks eens wat Komma allemaal in zijn tas bewaart."}
+		"vraag": _vraag_over(klaar, som["gelezen"] + som["getikt"] > 0)}
+
+## Over het verhaal waar het kind in zit, en anders over het laatste dat uit is: [halverwege, als het uit is].
+const VRAGEN := {"aflevering1": ["Vraag eens waarom de molen stilstaat.", "Vraag eens wie de wind liet slapen, en waarom."],
+	"aflevering2": ["Vraag eens waarom er uit elke zin een woord valt.", "Vraag eens hoe de grote hoorn weer beter werd."],
+	"aflevering3": ["Vraag eens waarom het binnen sneeuwt en buiten niet.", "Vraag eens hoe de sneeuw weer buiten kwam."],
+	"aflevering4": ["Vraag eens waarom de zon niet opkomt.", "Vraag eens hoe het dal de zon weer wakker kreeg."],
+	"aflevering5": ["Vraag eens waarom er post uit de lucht valt.", "Vraag eens hoe het dal weer regen kreeg."],
+	"aflevering6": ["Vraag eens wat er met alle woorden gebeurd is.", "Vraag eens wie Stoer is, en wat hij met de letters deed."]}
+static func _vraag_over(klaar: Dictionary, las: bool) -> String:
+	var nu := str(Staat.verhaal.get("aflevering", ""))
+	if las and VRAGEN.has(nu) and Staat.bezig(): return VRAGEN[nu][1 if Staat.is_uit() else 0]
+	var uit := klaar.keys().filter(func(id: String) -> bool: return VRAGEN.has(id) and int(klaar[id].get("keer", 0)) > 0)
+	uit.sort()
+	return VRAGEN[uit[-1]][1] if not uit.is_empty() else VRAGEN["aflevering1"][0] if las else "Vraag straks eens wat Komma allemaal in zijn tas bewaart."
 
 static func _zinnen(n: int) -> String:
 	return "1 zin" if n == 1 else "%d zinnen" % n

@@ -478,6 +478,12 @@ herfst, de naam van zijn wagon, zijn dier van sneeuw.
   het spelen was verandert niets, ook niet als de pagina midden in zo'n spel dichtgaat.
   Welke spellen het zijn staat in `spel/schermen/spelletjes/regels.gd`. Alleen vanaf de
   titel, niet uit de speelkist in de wagon.
+- **Vaker spelen levert iets op.** De eerste keer dat een los spelletje uit is krijgt je dier
+  iets om aan te trekken, en de derde en vijfde keer nog iets; bij de spellen uit de
+  verhalen de eerste en de derde keer. Zo is alles wat in de kleerkast als schaduw hangt
+  ook echt te krijgen: tot 31 december 2026 hingen er 22 stukken die niemand gaf. Wat
+  waarbij hoort staat in `Oefening.MEER` (`spel/kern/oefening.gd`), en een proef kijkt na
+  dat er geen stuk overblijft. Aan het kaartje van een spel zie je of er nog een pakje ligt.
 - **Eerst de staande telefoon en de staande tablet.** Een staande tablet wordt van
   rand tot rand gevuld. Liggend kwam daarna; zie "Liggend: een opengeslagen boek".
 

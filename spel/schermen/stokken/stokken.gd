@@ -184,7 +184,15 @@ func kop_vrij() -> bool: return false
 
 func leg_los(b: SpreekBallon) -> void:
 	super(b)
-	if _losse_wie != "flap": return
+	if _losse_wie != "flap":
+		if not Hoofd.boek: return
+		var br := minf(320.0, size.x - 40.0)               # op de werkbank ligt hij over de stokjes heen: dus in de lucht boven Flap, waar Komma achterop zit
+		b.size = Vector2(br, SpreekBallon.hoogte(b.tekst(), br))
+		b.position = Vector2(roundf((size.x - br) * 0.5), Hoofd.randen[1] + 16.0)
+		b.links = false
+		b.boven = false
+		b.punt = clampf((toneel.waar("flap") - b.position.x) / br, 0.08, 0.92)
+		return
 	if Hoofd.boek:                        # over de stapels: daar ligt nu niets meer
 		var r := bladzij_rechts()
 		b.size = Vector2(r.size.x - 48.0, SpreekBallon.hoogte(b.tekst(), r.size.x - 48.0))

@@ -20,7 +20,7 @@ const MATEN := [4.5, 4.0, 3.5, 3.0, 2.5, 2.0, 1.5, 1.0]      ## zo groot kan een
 const GROOT := [6.0, 5.5, 5.0]          ## op een hele bladzij mag het nog groter
 const KRUK := 26.0
 const DRAAI_S := 2.2
-const ZEG := {"kies": "Tik op een vak.", "leeg": "Die is nog ergens in het dal.", "grap": "Die ligt op een gekke plek.", "kleur": "Kies een kleur.", "uit": "Weer in de kast.", "komma": "Nu is Komma aan de beurt.", "speler": "Nu ben jij aan de beurt."}
+const ZEG := {"kies": "Tik op een vak.", "leeg": "Die is nog ergens in het dal.", "spel": "Die krijg je bij de spelletjes.", "grap": "Die ligt op een gekke plek.", "kleur": "Kies een kleur.", "uit": "Weer in de kast.", "komma": "Nu is Komma aan de beurt.", "speler": "Nu ben jij aan de beurt."}
 ## Zo veel kleuren, zo veel knopen: de knoop heeft de kleur van de stof.
 const KNOOP := {"rood": Color("db6a62"), "blauw": Color("6e9bdc"), "groen": Color("74ae76"), "geel": Color("f4cb58"), "paars": Color("a98ccb"), "roze": Color("f29ab2"), "zwart": Color("5a5470"),
 	"goud": Color("f0c04a"), "zilver": Color("c2c8da"), "wit": Color("fbf4e6"), "bruin": Color("a9744c"), "grijs": Color("bbc3d4"), "hout": Color("e2b878"), "bont": Color("ee8f98"), "schelp": Color("f6cdbe")}
@@ -148,7 +148,7 @@ func _draagt_nu() -> Array:
 
 func _kies(id: String, vak: Control) -> void:
 	if not Kleren.heeft(id):
-		_tekst = [_naam(id) + "?", str(Kleren.stuk(id).get("wenk", ZEG["grap"] if Kleren.stuk(id).get("grap", false) else ZEG["leeg"]))]
+		_tekst = [_naam(id) + "?", str(Kleren.stuk(id).get("wenk", ZEG["spel"] if Oefening.geeft(id) else ZEG["grap"] if Kleren.stuk(id).get("grap", false) else ZEG["leeg"]))]
 		_schrijf()
 		Geluid.speel("klop")
 		_wiebel(vak)

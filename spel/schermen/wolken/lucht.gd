@@ -303,6 +303,11 @@ func _process(delta: float) -> void:
 	for i in wolken.size():
 		var w := wolken[i]
 		w.position = Vector2([82, 184, 90][i] + w.uit + sin(_t * 0.5 + i * 2.0) * 5.0, rij(i) - w.hoger + sin(_t * 0.8 + i) * 2.0).round()
+	if is_instance_valid(_wijst) and _wijst in wolken and _wijst.visible and not Hoofd.rust:
+		_wijst_t += delta
+		_wijst.position.y -= roundf(absf(sin(_wijst_t * 3.0)) * 7.0)
+		_wijst.modulate = Color.WHITE.lerp(Color(1.0, 0.84, 0.4), 0.55 + 0.35 * sin(_wijst_t * 4.0))      # warm, zoals het goede kaartje bij de race gloeit
+		if fmod(_wijst_t, 1.2) < delta: _vonken.spat(_wijst.position, 8, 70.0)
 	for i in dingen.size():
 		var d := dingen[i]
 		if d.has_meta("los"): continue
@@ -375,9 +380,13 @@ func kies(i: int, naar: float) -> void:
 	for q in wolken: q.queue_free()
 	wolken.clear()
 
-## De derde hint: deze wolk drijft zachtjes hoger en twinkelt.
+## De derde hint: deze wolk drijft hoger, en blijft wippen, gloeien en twinkelen tot het kind kiest.
+var _wijst: Node2D
+var _wijst_t := 0.0
 func wijs(i: int) -> void:
 	var w := wolken[i]
+	_wijst = w
+	_wijst_t = 0.0
 	_vonken.spat(w.position, 16, 90.0)
 	if Hoofd.rust: w.hoger = 14.0
 	else: w.create_tween().tween_property(w, "hoger", 14.0, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
