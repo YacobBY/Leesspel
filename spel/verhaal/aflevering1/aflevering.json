@@ -1588,7 +1588,7 @@
      "a1_ding_strand_stoeltje_s_kijk_1",
      "dons",
      "neutraal",
-     "Die is voor S. Die komt nooit. Je weet maar nooit."
+     "Dat is voor S. Die komt nooit. Je weet maar nooit."
     ]
    ]
   },
@@ -5169,7 +5169,7 @@
          "a1_roest_hub_zag_1",
          "roest",
          "neutraal",
-         "Ja! Ik viste bij de maan, en toen zag ik iemand."
+         "Ja! Ik viste bij volle maan, en toen zag ik iets."
         ],
         {
          "per": "dader",
@@ -8047,7 +8047,7 @@
        "a1_schaap_bloemen_1",
        "schaap",
        "blij",
-       "Mooi! Zo een kleur wol zoek ik nou al een jaar."
+       "Mooi! Die kleur wol zoek ik nou al een jaar."
       ]
      ],
      "naar": "einde"
@@ -9077,7 +9077,7 @@
        "a1_leeuw_hallo_3",
        "komma",
        "neutraal",
-       "Een koning met een theedoek. Zo een wil ik er ook."
+       "Een koning met een theedoek. Zo een wil ik ook."
       ]
      ],
      "naar": "hub"

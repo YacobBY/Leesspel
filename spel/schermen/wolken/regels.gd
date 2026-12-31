@@ -8,7 +8,7 @@ const FIGUUR := "dommel"
 ## Per woord: de toverzin die het kind leest, en wat iemand zegt als de wolk het geworden is: [wie, gevoel, tekst].
 const WOORDEN := {
 	"vis": ["Kom wolk, word maar een dikke vis!", ["dommel", "neutraal", "Dag vis. Kom eens wat lager."]],
-	"sok": ["Kom wolk, word maar een oude sok!", ["dommel", "neutraal", "Eén sok. De ander ligt vast in zee."]],
+	"sok": ["Kom wolk, word maar een oude sok!", ["dommel", "neutraal", "Eén sok. De andere ligt vast in zee."]],
 	"pan": ["Kom wolk, word maar een grote pan!", ["dommel", "neutraal", "Een pan vol lucht. Dat is licht eten."]],
 	"jas": ["Kom wolk, word maar een warme jas!", ["dommel", "neutraal", "Een lege jas. Wie loopt er nu in zijn hemd?"]],
 	"hoed": ["Kom wolk, word maar een hoge hoed!", ["dommel", "neutraal", "Een hoed zonder hoofd. Die denkt vast ook na."]],

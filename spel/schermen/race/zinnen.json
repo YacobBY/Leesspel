@@ -38,7 +38,7 @@
 	"vlag": {
 		"jij": ["knol", "blij", "Haast is er! Zij wint! En zij slaapt al."],
 		"samen": ["knol", "blij", "Samen! Oog aan oog! Ik telde het na."],
-		"ander": ["vlug", "blij", "Ik was er eerst. Het blad is groot. Eet mee!"]},
+		"ander": ["vlug", "blij", "Ik was er het eerst. Het blad is groot. Eet mee!"]},
 	"slot": [
 		["knol", "blij", "En de rest van mijn sla is nog heel!"]],
 	"lees": "Eet maar lekker, jullie waren zo snel!",
@@ -82,7 +82,7 @@
 	"vlag": {
 		"jij": ["flap", "blij", "Jij wint! Ik had ook vier stokken bij me. Dat telt zwaar."],
 		"samen": ["draf", "blij", "Samen! Dan is de prijs dubbel zo leuk."],
-		"ander": ["flap", "blij", "Ik was er eerst! Hier, de halve stok is voor jou."]},
+		"ander": ["flap", "blij", "Ik was er het eerst! Hier, de halve stok is voor jou."]},
 	"slot": [],
 	"lees": "Dat was de mooiste race van het hele strand!",
 	"na_lees": [

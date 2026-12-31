@@ -24,6 +24,7 @@
 //   js <code>                voer JavaScript uit in de pagina
 // Opties:  --toestel telefoon|tabblad|smal|pixel7|tablet|ipad|ipadliggend|ipadair|androidliggend|chromebook|laptop|pc (met een muis)|liggend (een telefoon) of 1024x768@1.5    --gl auto|soft|gpu (wie tekent)    --oor nep|echt|geen (geen: alles met tikken, alleen in een debug-export)    --wav BESTAND (bij --oor echt)
 //          --map EXPORTMAP   --url URL   --uit FOTOMAP   --vraag "rust=1&stil=1"   --opslag BESTAND.json (begin midden in het verhaal)
+//          --browser firefox|webkit (nodig: Playwright met die browser)
 //          --cpu 4 (trager)  --rem 1100000 (een lijn van 9 Mbit/s)  --geenmic (de browser weigert de microfoon)   --alleen-eind (een foto)   --praat (alle consoleregels)
 // Laatste regel: SPEEL GOED of SPEEL FOUT: <reden>. Ook een fout in de console is fout.
 'use strict';
@@ -39,7 +40,7 @@ const pak = (s, pad) => pad.split('.').reduce((o, k) => o?.[k], s);
   if (opt('opslag')) vraag.opslag = Buffer.from(fs.readFileSync(opt('opslag'))).toString('base64url');
   const oor = opt('oor', 'nep');
   const spel = await start({ oor, wav: opt('wav'), toestel, map: opt('map'), url: opt('url'), cpu: +opt('cpu', 1), vraag, mic: !vlag('geenmic'),
-    rem: +opt('rem', 0), gzip: !!opt('rem'), praat: vlag('praat'), gl: opt('gl') });
+    rem: +opt('rem', 0), gzip: !!opt('rem'), praat: vlag('praat'), gl: opt('gl'), ...(opt('browser') && { browser: opt('browser') }) });
   let nr = 0, merk = 0, reden = null;
   const foto = async (naam, plaatje = true) => {
     const f = path.join(uit, `${toestel}-${String(++nr).padStart(2, '0')}-${naam.replace(/[^\w.-]+/g, '_').slice(0, 40)}.png`);

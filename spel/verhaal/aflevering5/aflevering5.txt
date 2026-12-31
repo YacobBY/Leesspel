@@ -2,7 +2,7 @@
 # Na elke verandering: node gereedschap/spel/schrijf.mjs spel/verhaal/aflevering5/aflevering5.txt. Bouwtekening: tmp/plan/seizoen/aflevering5.md (H = hoofdstuk daar) en verbouwing5.md (V = hoofdstuk daar: de nieuwe plekken).
 # De markt, de kas en de haven zijn in deze aflevering eigen plekken: markt_papier, kas_oerwoud en haven_leeg; wie praat zegt gewoon markt, kas en haven.
 # Een regel met "# regie:" zegt wat er te zien moet zijn; een zin met een a1- tot a4-id staat woordelijk zo in die aflevering.
-# Zo ging de nacht (V1), voor elke zin die erover gaat: het koor zong het regenrijm zoals het er stond, met bericht waar later hoort, en alle post die ooit zoek raakte viel uit de lucht. Jouw bed lag eronder.
+# Zo ging de nacht (V1), voor elke zin die erover gaat: het koor zong het regenrijm zoals het er stond, met bericht waar later hoort, en alle post die ooit zoekraakte viel uit de lucht. Jouw bed lag eronder.
 # Flap deed de hele hoop op de bus, en jou erbij. "Draad" is in dit verhaal alleen de grijze draad van de put naar het gat; wat van de muts komt heet wol.
 formaat: 2
 motor: 2
@@ -525,7 +525,7 @@ gesprek begin | dier flap                                     # vanzelf na de ti
       flap schrik: Jou erbij! Dat ontdekte ik pas bij de gleuf. Sorry!
     > [post a5_k_post] Waar komt al die post ineens vandaan? | als niet post_gevraagd
       zet post_gevraagd
-      flap blij [a5_post_1]: Alle post die ooit zoek raakte, valt vandaag tegelijk terug!
+      flap blij [a5_post_1]: Alle post die ooit zoekraakte, valt vandaag tegelijk terug!
       flap sip [a5_post_2]: Ik bezorg alles opnieuw, maar het valt direct weer omlaag. Plof.
       komma [a5_post_3]: Een postbode in een papieren regenbui. Dat verzint niemand.
     > [koor] Flap, wie zingen er eigenlijk in dat koor? | eens
@@ -1227,7 +1227,7 @@ gesprek flap
       flap: Morgen gaat hij mee, nu echt. Hij ligt al in de raket bij de wolk.
     > [post a5_k_post] Waar komt al die post ineens vandaan? | als niet post_gevraagd en niet rijm_goed
       zet post_gevraagd
-      flap blij [a5_post_1]: Alle post die ooit zoek raakte, valt vandaag tegelijk terug!
+      flap blij [a5_post_1]: Alle post die ooit zoekraakte, valt vandaag tegelijk terug!
       flap sip [a5_post_2]: Ik bezorg alles opnieuw, maar het valt direct weer omlaag. Plof.
       komma [a5_post_3]: Een postbode in een papieren regenbui. Dat verzint niemand.
     > [dag] Dag Flap, graaf maar lekker verder! | sluit
@@ -1542,7 +1542,7 @@ gesprek knol
       knol sip: Intussen is zij groter dan ik en kijkt zij op mij neer.
     > [nies a5_molenaar_hub_k_nies] Knol, heb jij ook een recept om te niezen? | als nies_bijna en niet peper_gehad; voorop; -> les
     > [dag] Dag Knol, doe de hartelijke groeten aan de sla! | sluit
-      knol: Die doe ik straks, want zij zit middenin een spannende zin.
+      knol: Die doe ik straks, want zij zit midden in een spannende zin.
       -> einde
   knoop les                                                   # M2 bij muts kriebel: hij doet het voor
     knol: Met peper! Die groeit hier tegenwoordig tussen de sla. Kijk goed. Ha… ha…
@@ -2225,7 +2225,7 @@ gesprek koor | dier boem
     -> einde
   knoop twee                                                  # vorm 2: Hik zingt de vraag, Boem zingt wat jij leest
     zet piep_gezien
-    boem: Wij zijn weer met twee, alleen Piep hangt daarboven nog.
+    boem: Wij zijn weer samen, alleen Piep hangt daarboven nog.
     > [omlaag] Kom omlaag, Piep, wij zijn er allemaal! | -> roept      # het kind roept haar zelf: anders lagen hier elf ballonnen achter elkaar
   knoop roept
     piep: Van roepen alleen kom ik niet omlaag, dus zing dan samen!
@@ -2893,7 +2893,7 @@ spel koor_vraag koor | vrij nee                               # vorm 2, vraag en
       {"id": "hoed", "zin": ["a5_koor_hoed", "Ik, met een hoge hoed."], "doet": "staar",
        "na": [["a5_koor_hoed_n1", "hik", "denkt", "Een hoge hoed? In de put? Past dat?"], ["a5_koor_hoed_n2", "boem", "neutraal", "Het is gezongen. Dus het past."]]},
       {"id": "hut", "zin": ["a5_koor_hut", "Twaalf olifanten en een hut."], "doet": "staar", "na": [["a5_koor_hut_na", "boem", "neutraal", "Het rijmt keurig. Alleen is de put nu vol."]]}],
-     "slot": [["a5_koor_vraag_s1", "boem", "neutraal", "Wij zijn met twee. Een koor is drie."]]}
+     "slot": [["a5_koor_vraag_s1", "boem", "neutraal", "Nu zijn wij samen. Een koor is drie."]]}
   uit dut
     zet vraag_klaar
   uit hoed
@@ -3067,7 +3067,7 @@ hint h_thuis | als emmer_vol; hier hier moeras
   komma: Bij de theepot drijven lege bladeren, en daar hoort hij thuis.
 
 hint h_koor | als twee_thuis en niet wijsje_klaar; hier hier moeras
-  komma denkt: Het koor is weer met twee, maar pas met drie is het compleet.
+  komma denkt: Het koor heeft er nu twee, maar pas met drie is het compleet.
   komma [a5_hint_moeras]: Wandel naar het moeras, achter de kas.
   komma: Praat met de grootste kikker, en zing daarna mee.
 

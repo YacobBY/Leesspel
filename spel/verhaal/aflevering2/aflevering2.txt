@@ -302,7 +302,7 @@ gesprek kluit
     > [schat] Welke schat zoek jij dan? | eens
       kluit: De schat. Niet helpen, hoor. Ik vind hem zelf.
     > [heg] Van wie is deze grote heg? | eens
-      kluit: Van niemand. Dus van mij. Ik vond hem eerst.
+      kluit: Van niemand. Dus van mij. Ik vond hem het eerst.
       komma: Een heg zo recht als een brood. Wie knipt die?
     > [rond] Is dat ronde hoopje van jou? | eens
       kluit schrik: Nee! Ik graaf vierkant. Met een vlag. Rond is slordig.
@@ -506,7 +506,7 @@ gesprek dommel
   knoop hoed
     dommel: Ik hoorde: kom. Waarheen? Toen was het woord op.
     dommel: Dus sliep ik door. In een hoed. Het ligt goed.
-    dommel: Jij sliep ook door. Dan zijn wij met twee.
+    dommel: Jij sliep ook door. Dan ben ik niet de enige.
     -> hub
   knoop nog
     dommel: Ik lig hier nog. Het ligt nog steeds goed.
@@ -824,7 +824,7 @@ gesprek wasbeer
     -> einde
 
 aankomst loc | eens
-  komma: Zo ziet een trein er van binnen uit. Warm!
+  komma: Zo ziet een trein er vanbinnen uit. Warm!
 
 gesprek das                                                   # in de trein; hij hoort niets, alleen de lijn
   start als slot_klaar -> rond
@@ -1770,7 +1770,7 @@ gesprek ochtend | dier wasbeer
     -> plank
   knoop plank
     neem steen_buiten; neem blikje; zet op_plank; geluid steen
-    komma [a2_steen_plank]: De steen met buiten ligt op de plank. Je weet nooit.
+    komma [a2_steen_plank]: De steen met buiten ligt op de plank. Je weet maar nooit.
     -> bord
   knoop bord
     komma: Ons bord. Ik schreef: hier woon ik nu, met muis en al.
@@ -1824,7 +1824,7 @@ ding wagon/bord_a: jouw bord
     lees bord_a_soep
 
 ding wagon/steen: de steen
-  komma [a2_steen_plank]: De steen met buiten ligt op de plank. Je weet nooit.
+  komma [a2_steen_plank]: De steen met buiten ligt op de plank. Je weet maar nooit.
 
 ding wagon/blikje_plank: het blikje
   tik
@@ -2320,7 +2320,7 @@ grapje heg/hoeden: Staat deze hoed mij goed?
 grapje heg/was: Ik hing bij Roest. Nu hang ik hier.
   derde: Mijn linker sok hangt nog bij Roest.
 grapje heg/egel: Ik ben ook een heg.
-  derde: Goed. Ik ben een egel. Niet verder zeggen.
+  derde: Goed. Ik ben een egel. Niet verder vertellen.
 grapje markt_tafel/haan: Ik wijs waar de wind was. Dat weet ik zeker.
   derde: Draai mij niet om! Zo klopt het.
 grapje markt_tafel/put: Blub! Ik ben nu een pan. Wie roert er?
@@ -2376,7 +2376,7 @@ grapje boomhut_lijn/maanbal: Daar gaat hij. Dag bal!
 grapje tent/beesten: Sst! Wij slapen tot de lente.
   derde: Nog een rondje dan. In mijn droom.
 grapje tent/ballonnen: Wij willen omhoog. De tent zit in de weg.
-  derde: Plop! Nu zijn wij met vier.
+  derde: Plop! Nu zijn er vier.
 grapje tent/spiegel: Kijk! Zo lang ben jij echt.
   derde: Nu kijk ik eens naar jou. Dag!
 grapje tent/kanon: Boem! Pardon. Dat was maar blad.

@@ -119,7 +119,7 @@ json wereld
       "sporenveld/lantaarn": {"als": "zon_op", "zin": "Ik ben uit, want overdag neemt de zon het over.", "derde_zin": "Klik. Zie je mij? Nee? Dat komt door de zon."},
       "sporenveld/eend": {"als": "zon_op", "zin": "Kwak! Ik ben op. Ik sta nu op twee poten.", "derde_zin": "Kwak! Mijn ene poot sliep. De andere niet."},
       "sporenveld/hoop": {"als": "niet droom_klaar", "zin": "Pff. Het rijst hier goed."},
-      "markt_zaal/put": {"als": "zon_op", "zin": "Plons! Goede morgen. Ik heb diep geslapen.", "derde_zin": "Er viel een droom in mij. Hij was nat."},
+      "markt_zaal/put": {"als": "zon_op", "zin": "Plons! Goedemorgen. Ik heb diep geslapen.", "derde_zin": "Er viel een droom in mij. Hij was nat."},
       "markt_zaal/haan": {"als": "zon_op", "zin": "Kuk! De zon is er, en dat regelde ik helemaal zelf!", "derde_zin": "Kuk… Nu ben ik schor. Maar wel trots."},
       "markt_zaal/kar": {"als": "zon_op", "zin": "'s Nachts was ik een bed. Nu ben ik weer een hoedenkar.", "derde_zin": "Er ligt nog een droom in. Hij ruikt naar hond."},
       "markt_zaal/boot": {"als": "zon_op", "zin": "Ik sta op wielen. Vertel het maar niet verder.", "derde_zin": "Ahoi! Rijd mij maar naar het water."},
@@ -131,11 +131,11 @@ json wereld
       "molen_deken/molen": {"als": "zon_op", "zin": "Ik droomde nachtenlang van meel. Nu maal ik het echt.", "derde_zin": "Brom, brom. Dat ben ik. Niet de beer."},
       "molen_deken/muts": {"als": "zon_op", "zin": "Ik hang te drogen. Zo'n molen zweet als hij slaapt.", "derde_zin": "Rondje! En nog een rondje! Hou mij vast!"},
       "molen_deken/wieken": {"als": "zon_op", "zin": "Wij draaien eindelijk weer! Zwaai maar vrolijk terug.", "derde_zin": "Dag! Dag! Dag! Wij zwaaien de hele dag."},
-      "molen_deken/deur": {"als": "zon_op", "zin": "Hatsjie! Goede morgen. Hatsjie!"},
+      "molen_deken/deur": {"als": "zon_op", "zin": "Hatsjie! Goedemorgen. Hatsjie!"},
       "molen_deken/hooiwagen": {"als": "zon_op", "zin": "Ik at 's nachts mijn bed op. Nu moet ik staan."},
       "ruine_toneel/troon": {"als": "nacht", "zin": "Snurk. Nu jij, berg.", "derde_zin": "Sst! De berg is aan de beurt."},
       "ruine_toneel/draak": {"als": "niet draak_los", "zin": "Zzz. Boe. Zzz.", "derde_zin": "Die staart is over. Neem maar."},
-      "ruine_toneel/doek": {"als": "zon_op", "zin": "Ik ben de was van Krul. Vandaag speel ik gordijn.", "derde_zin": "Zag je mij open gaan? Dat deed ik goed."},
+      "ruine_toneel/doek": {"als": "zon_op", "zin": "Ik ben de was van Krul. Vandaag speel ik gordijn.", "derde_zin": "Zag je mij opengaan? Dat deed ik goed."},
       "ruine_toneel/stoelen": {"als": "zon_op", "zin": "Zit je goed? Wij staan de hele dag.", "derde_zin": "Niet wiebelen, graag. Wij kijken ook."},
       "ruine_toneel/voetlicht": {"als": "zon_op", "zin": "Nu branden wij allemaal, zeven lantaarns op een rij.", "derde_zin": "Tel ons maar. Ik ben nummer drie."},
       "ruine_toneel/harnas": {"als": "nacht", "zin": "Kwaak. Een ridder waakt. Ik slaap dus niet."},
@@ -1101,7 +1101,7 @@ ding sterrenwacht/kijker: de kijker                           # buiten is hij al
       komma [a4_kijker_alles]: De kijker mist drie onderdelen, dus kijk eens in onze tas!
     ? in_tas deel
       komma: De kijker mist nog een onderdeel, dus kijk eens in onze tas!
-    komma: Het moet er van binnen in. De deur staat op een kier.
+    komma: Het moet er vanbinnen in. De deur staat op een kier.
   komma: De verrekijker hangt omlaag, als een paraplu na de regen.
 
 gesprek pad | dier komma                                      # de dichte weg naar de halte van de zon
@@ -2202,7 +2202,7 @@ hint h_bank | als stuk_klaar en niet halte_gezien; dringend; hier hier zonhalte 
 
 hint h_huis | als halte_gezien en niet slot_klaar; dringend; hier hier wagon
   komma denkt: Wij gaan eindelijk naar huis, en de weg loopt over de markt.
-  komma: Je wagon ligt achter de markt.
+  komma: Je wagon staat achter de markt.
   komma: Loop naar je wagon.
 
 hint h_na | als slot_klaar; dringend
@@ -2493,7 +2493,7 @@ spel droom_knol slapers | vrij nee                            # vorm 1: Knol dro
                         "hint": [["a4_slaap_knol_hh1", "komma", "denkt", "Kijk, een hek. Wat doet een schaap bij een hek?"],
                                  ["a4_slaap_knol_hh2", "komma", "neutraal", "Schapen tel je als ze springen."]],
                         "bij": {"spring": {"past": true, "doet": "spring", "zeg": [["a4_slaap_knol_spring", "knol", "slaap", "Hup. Tien! Dat was ik zelf."]]},
-                                "onder": {"doet": "buk", "zeg": [["a4_slaap_knol_onder", "knol", "slaap", "Onder door telt niet. Ik sta er weer."]]},
+                                "onder": {"doet": "buk", "zeg": [["a4_slaap_knol_onder", "knol", "slaap", "Onderdoor telt niet. Ik sta er weer."]]},
                                 "wol": {"doet": "val",
                                         "houdt": "wol",
                                         "zeg": [["a4_slaap_knol_wol", "knol", "slaap", "Wol! Wit en koud. Nu ben ik echt."], ["a4_slaap_knol_wol2", "komma", "neutraal", "Een sneeuwschaap met een strohoed op."]]}}}},

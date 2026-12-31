@@ -528,7 +528,7 @@
    },
    "markt_zaal/put": {
     "als": "zon_op",
-    "zin": "Plons! Goede morgen. Ik heb diep geslapen.",
+    "zin": "Plons! Goedemorgen. Ik heb diep geslapen.",
     "derde_zin": "Er viel een droom in mij. Hij was nat."
    },
    "markt_zaal/haan": {
@@ -593,7 +593,7 @@
    },
    "molen_deken/deur": {
     "als": "zon_op",
-    "zin": "Hatsjie! Goede morgen. Hatsjie!"
+    "zin": "Hatsjie! Goedemorgen. Hatsjie!"
    },
    "molen_deken/hooiwagen": {
     "als": "zon_op",
@@ -618,7 +618,7 @@
    "ruine_toneel/doek": {
     "als": "zon_op",
     "zin": "Ik ben de was van Krul. Vandaag speel ik gordijn.",
-    "derde_zin": "Zag je mij open gaan? Dat deed ik goed."
+    "derde_zin": "Zag je mij opengaan? Dat deed ik goed."
    },
    "ruine_toneel/stoelen": {
     "als": "zon_op",
@@ -11213,7 +11213,7 @@
         "a4_ding_sterrenwacht_kijker_doe3_2",
         "komma",
         "neutraal",
-        "Het moet er van binnen in. De deur staat op een kier."
+        "Het moet er vanbinnen in. De deur staat op een kier."
        ]
       ]
      ]
@@ -14079,7 +14079,7 @@
           "a4_slaap_knol_onder",
           "knol",
           "slaap",
-          "Onder door telt niet. Ik sta er weer."
+          "Onderdoor telt niet. Ik sta er weer."
          ]
         ]
        },
@@ -18869,7 +18869,7 @@
      "a4_hint_h_huis_2",
      "komma",
      "neutraal",
-     "Je wagon ligt achter de markt."
+     "Je wagon staat achter de markt."
     ],
     [
      "a4_hint_h_huis_3",

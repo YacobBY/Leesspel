@@ -1349,8 +1349,8 @@ gesprek slot | dier dot                                       # hervatten: tik o
     als vlok_gemaakt                                          # wie midden in het slot wegliep
       zet vlok_gevallen
     geluid poollicht
-    komma: Het licht danst. Dat schrijf ik niet op. Dat kijk ik.
-    dot: Het hele dal komt naar boven. Dat was er nog nooit.
+    komma: Het licht danst. Dat schrijf ik niet op. Daar kijk ik naar.
+    dot: Het hele dal komt naar boven. Dat gebeurde nog nooit.
     dot: Ik heb een lange slee. Er past een dal op.
     > [mee] Kom maar, wij glijden met het hele dal! | -> touw     # het laatste woord voor de lange slee is aan het kind
   knoop touw
@@ -1530,7 +1530,7 @@ gesprek bol
       bol blij [a1_bol_hub_dag_aan_1]: Dag! En veeg die kruimels van je snuit.
       -> einde
   knoop korst
-    bol blij: Kies maar. Zwart van buiten, of rauw van binnen.
+    bol blij: Kies maar. Zwart vanbuiten, of rauw vanbinnen.
     > [zwart] Zwart is ook goed, hoor.
       zet korst_op; geluid hap
       bol: Die kraakt lekker, hè? Nee, dat was je tand.
@@ -1580,7 +1580,7 @@ ding markt_kamer/kampvuur: het vuur van Bol
     lees vuurbord
 
 ding markt_kamer/stoeltje: het stoeltje
-  komma: Het stoeltje van S staat op een kleed. Voor koude poten.
+  komma: Het stoeltje van S staat op een kleed. Tegen koude poten.
 
 ding markt_kamer/hoopje: het hoopje
   komma [a2_ding_markt_hoopje_kijk_1]: Een hoopje. Rond. Met een gat erin.
@@ -1902,7 +1902,7 @@ spel slee_beer slee | vrij nee                                 # vorm 2: het pak
      "zeg":[["a3_slee_e_bed_1","beer","neutraal","Sst! Ik sliep bijna. Er past nog één teen bij."],["a3_slee_e_bed_2","komma","neutraal","En een slee. En wij. Het is een groot bed."]],
      "bij":[["a3_slee_bij_bed_1","beer","neutraal","Sst! Ik sliep bijna. Een pakje? Wat spannend!"],["a3_slee_bij_bed_2","beer","blij","Sloffen! Elk een andere maat. Net als mijn poten."]]}},"doel":"bed","last":"pakje",
      "briefje":[["a3_lees_brief_beer_1","Brom woont bij de den."],["a3_lees_brief_beer_2","Hij houdt van bomen."],["a3_lees_brief_beer_3","Maak hem niet wakker."]],
-     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje zegt de weg."]],
+     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje wijst de weg."]],
      "terug":[["a3_slee_pak_t1","dot","neutraal","Terug? Het pakje is er nog. De berg ook."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]],
      "terug_kort":[["a3_slee_pak_t3","dot","neutraal","Het begin was goed. Ik duw je tot daar."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]]}
   uit goed
@@ -1950,7 +1950,7 @@ spel slee_pinguin slee | vrij nee                                 # vorm 2: het 
      "zeg":[["a3_slee_e_bed_1","beer","neutraal","Sst! Ik sliep bijna. Er past nog één teen bij."],["a3_slee_e_bed_2","komma","neutraal","En een slee. En wij. Het is een groot bed."]],
      "bij":[["a3_slee_bij_bed_1","beer","neutraal","Sst! Ik sliep bijna. Een pakje? Wat spannend!"],["a3_slee_bij_bed_2","beer","blij","Sloffen! Elk een andere maat. Net als mijn poten."]]}},"doel":"oven","last":"pakje",
      "briefje":[["a3_lees_brief_pinguin_1","Vries groet altijd de pop."],["a3_lees_brief_pinguin_2","Hij is dol op ijs."],["a3_lees_brief_pinguin_3","Hij slaapt in een oven."]],
-     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje zegt de weg."]],
+     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje wijst de weg."]],
      "terug":[["a3_slee_pak_t1","dot","neutraal","Terug? Het pakje is er nog. De berg ook."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]],
      "terug_kort":[["a3_slee_pak_t3","dot","neutraal","Het begin was goed. Ik duw je tot daar."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]]}
   uit goed
@@ -1998,7 +1998,7 @@ spel slee_knol slee | vrij nee                                 # vorm 2: het pak
      "zeg":[["a3_slee_e_bed_1","beer","neutraal","Sst! Ik sliep bijna. Er past nog één teen bij."],["a3_slee_e_bed_2","komma","neutraal","En een slee. En wij. Het is een groot bed."]],
      "bij":[["a3_slee_bij_bed_1","beer","neutraal","Sst! Ik sliep bijna. Een pakje? Wat spannend!"],["a3_slee_bij_bed_2","beer","blij","Sloffen! Elk een andere maat. Net als mijn poten."]]}},"doel":"tent","last":"pakje",
      "briefje":[["a3_lees_brief_knol_1","Knol woont achter de den."],["a3_lees_brief_knol_2","Zij is niet bang in het bos."],["a3_lees_brief_knol_3","Je hoort haar al van ver."]],
-     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje zegt de weg."]],
+     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje wijst de weg."]],
      "terug":[["a3_slee_pak_t1","dot","neutraal","Terug? Het pakje is er nog. De berg ook."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]],
      "terug_kort":[["a3_slee_pak_t3","dot","neutraal","Het begin was goed. Ik duw je tot daar."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]]}
   uit goed
@@ -2046,7 +2046,7 @@ spel slee_schaap slee | vrij nee                                 # vorm 2: het p
      "zeg":[["a3_slee_e_bed_1","beer","neutraal","Sst! Ik sliep bijna. Er past nog één teen bij."],["a3_slee_e_bed_2","komma","neutraal","En een slee. En wij. Het is een groot bed."]],
      "bij":[["a3_slee_bij_bed_1","beer","neutraal","Sst! Ik sliep bijna. Een pakje? Wat spannend!"],["a3_slee_bij_bed_2","beer","blij","Sloffen! Elk een andere maat. Net als mijn poten."]]}},"doel":"zolder","last":"pakje",
      "briefje":[["a3_lees_brief_schaap_1","Wolle is zo wit als de pop."],["a3_lees_brief_schaap_2","Op het ijs glijdt wol het best."],["a3_lees_brief_schaap_3","Volg dan de rode draad."]],
-     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje zegt de weg."]],
+     "begin":[["a3_slee_pak_b1","komma","neutraal","Het pakje ligt achterop. Het briefje wijst de weg."]],
      "terug":[["a3_slee_pak_t1","dot","neutraal","Terug? Het pakje is er nog. De berg ook."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]],
      "terug_kort":[["a3_slee_pak_t3","dot","neutraal","Het begin was goed. Ik duw je tot daar."],["a3_slee_pak_t2","komma","denkt","Het briefje. Daar stond de weg toch op?"]]}
   uit goed

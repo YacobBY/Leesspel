@@ -819,7 +819,7 @@ ding viersprong/paal: de hoogste paal
 leesding wijzer bord: De hoogste paal
   - Naar de korenmolen is het precies honderdtwintig stappen linksaf.
   - Rechtsaf kabbelt de beek helemaal tot het perron.
-  - Wie verdwaalt, vraagt de richting aan een kraai.
+  - Wie verdwaalt, vraagt de weg aan een kraai.
   na
     komma: Het klopt helemaal! Ik wees de hele dag de goede richting aan. Op één keertje na.
 
@@ -831,7 +831,7 @@ ding viersprong/spoorstenen: de twee stenen                   # liggen er pas al
     als lade_er
       komma [a6_stenen_la]: Ik bewaar ze voorlopig in onze la.
     anders
-      komma [a6_stenen_tas]: Woorden zonder la! Dan stop ik ze voorlopig onderin de tas.
+      komma [a6_stenen_tas]: Woorden zonder la! Dan stop ik ze voorlopig onder in de tas.
 
 ding viersprong/hoopje: het ronde hoopje
   komma: Een hoopje aarde, zo rond als een cirkel, midden tussen de korenhalmen.                # dat rond niet van Kluit is, zegt Kluit zelf op het perron
@@ -906,7 +906,7 @@ gesprek beek | dier komma; licht; helder rij_over, rij_door, rij_val, woorden   
       als lade_er
         komma [a6_stenen_la]: Ik bewaar ze voorlopig in onze la.
       anders
-        komma [a6_stenen_tas]: Woorden zonder la! Dan stop ik ze voorlopig onderin de tas.
+        komma [a6_stenen_tas]: Woorden zonder la! Dan stop ik ze voorlopig onder in de tas.
     als niet beek_vorm
       zet beek_vorm
       komma [a6_beek_vorm]: Iemand sorteerde deze stenen op vorm, plat bij plat. De zinnen ontstonden per ongeluk.
@@ -938,7 +938,7 @@ gesprek beek | dier komma; licht; helder rij_over, rij_door, rij_val, woorden   
       als lade_er
         komma [a6_stenen_la]: Ik bewaar ze voorlopig in onze la.
       anders
-        komma [a6_stenen_tas]: Woorden zonder la! Dan stop ik ze voorlopig onderin de tas.
+        komma [a6_stenen_tas]: Woorden zonder la! Dan stop ik ze voorlopig onder in de tas.
     als niet beek_vorm
       zet beek_vorm
       komma [a6_beek_vorm]: Iemand sorteerde deze stenen op vorm, plat bij plat. De zinnen ontstonden per ongeluk.
@@ -1739,7 +1739,7 @@ gesprek lamp | dier lamp
     > [muts] Wie liep er te slaapwandelen met een muts? | als klaar aflevering4 en (niet lamp_herkend of weet_zak); eens; echo
       lamp: Muts.
       doe mol voelt 700                                       # regie: hij trekt de kap wat lager
-      komma: Hij trekt zijn lampenkap omlaag. Zo lijkt het sprekend een slaapmuts.
+      komma: Hij trekt zijn lampenkap omlaag. Zo lijkt het sprekend op een slaapmuts.
       als niet lamp_herkend
         zet lamp_herkend
         komma [a6_lamp_hoor]: Hoor je dat? Net als een papegaai herhaalt hij alleen ons allerlaatste woord.
@@ -1775,10 +1775,10 @@ gesprek lamp | dier lamp
       lamp: Slot.
       zet doos_gezien
       doe mol knikt 1200                                      # regie: hij knikt, heel langzaam
-      komma: Op slot dus. En onderin onze tas rammelt ineens iets.
+      komma: Op slot dus. En onder in onze tas rammelt ineens iets.
   knoop wacht | -> einde
     lamp [a6_ik_ben_lamp]: Ik ben een lamp.
-    komma: De doos zit op slot. En onderin onze tas rammelt toevallig iets.
+    komma: De doos zit op slot. En onder in onze tas rammelt toevallig iets.
   knoop sleutel | -> einde
     lamp [a6_ik_ben_lamp]: Ik ben een lamp.
     komma: Hij heeft geen slot. Alleen franje.
@@ -1822,7 +1822,7 @@ ding hol/doos: de doos
   tik als doos_open
     gesprek lamp
   tik als doos_gezien
-    komma [a6_lamp_wacht_2]: De doos zit op slot. En onderin onze tas rammelt toevallig iets.
+    komma [a6_lamp_wacht_2]: De doos zit op slot. En onder in onze tas rammelt toevallig iets.
   tik
     komma: Een doos met een stevig slotje. Vraag die ademende lamp er eens naar.
 
@@ -1933,7 +1933,7 @@ gesprek mol
     als kleed toverhoed of kleed oren_mol of kleed hogehoed of kleed hoed_kijker of kleed hoed_imker
       komma: Wij hebben ze van je gekregen, één voor één. Ik hang ze even terug aan hun haakjes.
     anders                                                    # wie geen enkele hoed kreeg
-      komma: Vijf letters, vijf hoeden. Ze liggen al een jaar onderin mijn tas, als betaling.
+      komma: Vijf letters, vijf hoeden. Ze liggen al een jaar onder in mijn tas, als betaling.
   knoop mist | -> kies                                        # en dan de vraag: welke hoed?
     als niet (kleed toverhoed en kleed oren_mol en kleed hogehoed en kleed hoed_kijker en kleed hoed_imker)      # wie er een miste krijgt hem hier: er hangen er altijd vijf
       als kleed toverhoed of kleed oren_mol of kleed hogehoed of kleed hoed_kijker of kleed hoed_imker
@@ -3313,7 +3313,7 @@ hint h_brieven | als doos_open; dringend; hier hier hol
 
 hint h_doos | als doos_gezien; dringend
   komma denkt: In het hol staat nog iets op slot, vlak voor onze neus.
-  komma: Misschien zit de oplossing al een heel jaar onderin onze eigen tas.
+  komma: Misschien zit de oplossing al een heel jaar onder in onze eigen tas.
   komma: Iets uit onze tas hoort al een jaar nergens bij. Houd het eens bij de doos.
 
 hint h_deur | als gat_groot en niet hier hol; dringend; hier hier tunnel       # het gat is een deur, en je was er nog niet door. De lamp verklapt hij niet
@@ -3480,7 +3480,7 @@ grapje viersprong/mijlpaal: Op mij stond de afstand in kilometers. Nu is alles l
 grapje beek/wilg: Ik hang de hele dag boven het water en bewonder mijn eigen haar.
   derde: Plons! Ik ving per ongeluk een woordsteen. Die lust ik absoluut niet.
 grapje beek/eend: Kwak! Dat is eigenlijk geen woord. Daarom heeft niemand het meegenomen.
-  derde: Kwak! Ik lees niet. Ik zwem er omheen.
+  derde: Kwak! Ik lees niet. Ik zwem eromheen.
 grapje beek/vis: Hop! Ik lees stiekem ook mee, maar dan van de onderkant.
   derde: Van onderen gelezen staat er: retaw. Wat een merkwaardig woord.
 grapje beek/riet: Sst. Wij ruisen. Dat mag zonder woorden.
@@ -3507,7 +3507,7 @@ grapje molen_feest/wieken: Wij draaien maar door. De feestlampjes worden er beho
 grapje molen_feest/tafel: Ik ben feestelijk gedekt voor twintig gasten. Het kleinste bordje is voor de muis.
   derde: Proeven mag. Ik controleer of het feest lekker genoeg is.
 grapje molen_feest/pan: Blub. Ik ben soep. Dat weet ik zonder bord.
-  derde: Kwak. Ik proef alleen. Niet verder zeggen.
+  derde: Kwak. Ik proef alleen. Niet verder vertellen.
 grapje molen_feest/teil: Ik ben sop. Echt sop. Geen soep.
   derde: Plop! Dat was ik. Kort, maar heel mooi.
   uit feest_nu

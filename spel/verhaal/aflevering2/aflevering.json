@@ -378,7 +378,7 @@
    },
    "heg/egel": {
     "zin": "Ik ben ook een heg.",
-    "derde_zin": "Goed. Ik ben een egel. Niet verder zeggen."
+    "derde_zin": "Goed. Ik ben een egel. Niet verder vertellen."
    },
    "markt_tafel/haan": {
     "zin": "Ik wijs waar de wind was. Dat weet ik zeker.",
@@ -496,7 +496,7 @@
    },
    "tent/ballonnen": {
     "zin": "Wij willen omhoog. De tent zit in de weg.",
-    "derde_zin": "Plop! Nu zijn wij met vier."
+    "derde_zin": "Plop! Nu zijn er vier."
    },
    "tent/spiegel": {
     "zin": "Kijk! Zo lang ben jij echt.",
@@ -2249,7 +2249,7 @@
          "a2_kluit_hub_heg_1",
          "kluit",
          "neutraal",
-         "Van niemand. Dus van mij. Ik vond hem eerst."
+         "Van niemand. Dus van mij. Ik vond hem het eerst."
         ],
         [
          "a2_kluit_hub_heg_2",
@@ -2928,7 +2928,7 @@
        "a2_dommel_hoed_3",
        "dommel",
        "neutraal",
-       "Jij sliep ook door. Dan zijn wij met twee."
+       "Jij sliep ook door. Dan ben ik niet de enige."
       ]
      ],
      "naar": "hub"
@@ -8843,7 +8843,7 @@
         "a2_steen_plank",
         "komma",
         "neutraal",
-        "De steen met buiten ligt op de plank. Je weet nooit."
+        "De steen met buiten ligt op de plank. Je weet maar nooit."
        ]
       ]
      ],
@@ -10394,7 +10394,7 @@
      "a2_steen_plank",
      "komma",
      "neutraal",
-     "De steen met buiten ligt op de plank. Je weet nooit."
+     "De steen met buiten ligt op de plank. Je weet maar nooit."
     ]
    ]
   },
@@ -11222,7 +11222,7 @@
       "a2_aankomst_loc_1",
       "komma",
       "neutraal",
-      "Zo ziet een trein er van binnen uit. Warm!"
+      "Zo ziet een trein er vanbinnen uit. Warm!"
      ]
     ]
    ]

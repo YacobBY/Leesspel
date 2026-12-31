@@ -1742,7 +1742,7 @@
    },
    "beek/eend": {
     "zin": "Kwak! Dat is eigenlijk geen woord. Daarom heeft niemand het meegenomen.",
-    "derde_zin": "Kwak! Ik lees niet. Ik zwem er omheen."
+    "derde_zin": "Kwak! Ik lees niet. Ik zwem eromheen."
    },
    "beek/vis": {
     "zin": "Hop! Ik lees stiekem ook mee, maar dan van de onderkant.",
@@ -1793,7 +1793,7 @@
    },
    "molen_feest/pan": {
     "zin": "Blub. Ik ben soep. Dat weet ik zonder bord.",
-    "derde_zin": "Kwak. Ik proef alleen. Niet verder zeggen."
+    "derde_zin": "Kwak. Ik proef alleen. Niet verder vertellen."
    },
    "molen_feest/teil": {
     "zin": "Ik ben sop. Echt sop. Geen soep.",
@@ -5096,7 +5096,7 @@
             "a6_stenen_tas",
             "komma",
             "neutraal",
-            "Woorden zonder la! Dan stop ik ze voorlopig onderin de tas."
+            "Woorden zonder la! Dan stop ik ze voorlopig onder in de tas."
            ]
           ]
          ]
@@ -5604,7 +5604,7 @@
             "a6_stenen_tas",
             "komma",
             "neutraal",
-            "Woorden zonder la! Dan stop ik ze voorlopig onderin de tas."
+            "Woorden zonder la! Dan stop ik ze voorlopig onder in de tas."
            ]
           ]
          ]
@@ -8188,7 +8188,7 @@
           "a6_lamp_hub_muts_2",
           "komma",
           "neutraal",
-          "Hij trekt zijn lampenkap omlaag. Zo lijkt het sprekend een slaapmuts."
+          "Hij trekt zijn lampenkap omlaag. Zo lijkt het sprekend op een slaapmuts."
          ]
         ],
         [
@@ -8505,7 +8505,7 @@
           "a6_lamp_hub_slot_2",
           "komma",
           "neutraal",
-          "Op slot dus. En onderin onze tas rammelt ineens iets."
+          "Op slot dus. En onder in onze tas rammelt ineens iets."
          ]
         ]
        ]
@@ -8525,7 +8525,7 @@
        "a6_lamp_wacht_3",
        "komma",
        "neutraal",
-       "De doos zit op slot. En onderin onze tas rammelt toevallig iets."
+       "De doos zit op slot. En onder in onze tas rammelt toevallig iets."
       ]
      ]
     },
@@ -8991,7 +8991,7 @@
           "a6_mol_hang_2",
           "komma",
           "neutraal",
-          "Vijf letters, vijf hoeden. Ze liggen al een jaar onderin mijn tas, als betaling."
+          "Vijf letters, vijf hoeden. Ze liggen al een jaar onder in mijn tas, als betaling."
          ]
         ]
        ]
@@ -14540,7 +14540,7 @@
           "a6_stenen_tas",
           "komma",
           "neutraal",
-          "Woorden zonder la! Dan stop ik ze voorlopig onderin de tas."
+          "Woorden zonder la! Dan stop ik ze voorlopig onder in de tas."
          ]
         ]
        ]
@@ -15705,7 +15705,7 @@
         "a6_lamp_wacht_2",
         "komma",
         "neutraal",
-        "De doos zit op slot. En onderin onze tas rammelt toevallig iets."
+        "De doos zit op slot. En onder in onze tas rammelt toevallig iets."
        ]
       ]
      ]
@@ -17503,7 +17503,7 @@
     ],
     [
      "a6_lees_wijzer_3",
-     "Wie verdwaalt, vraagt de richting aan een kraai."
+     "Wie verdwaalt, vraagt de weg aan een kraai."
     ]
    ],
    "na": [
@@ -24925,7 +24925,7 @@
      "a6_hint_h_doos_2",
      "komma",
      "neutraal",
-     "Misschien zit de oplossing al een heel jaar onderin onze eigen tas."
+     "Misschien zit de oplossing al een heel jaar onder in onze eigen tas."
     ],
     [
      "a6_hint_h_doos_3",

@@ -5954,7 +5954,7 @@
           "a5_post_1",
           "flap",
           "blij",
-          "Alle post die ooit zoek raakte, valt vandaag tegelijk terug!"
+          "Alle post die ooit zoekraakte, valt vandaag tegelijk terug!"
          ],
          [
           "a5_post_2",
@@ -7773,7 +7773,7 @@
           "a5_post_1",
           "flap",
           "blij",
-          "Alle post die ooit zoek raakte, valt vandaag tegelijk terug!"
+          "Alle post die ooit zoekraakte, valt vandaag tegelijk terug!"
          ],
          [
           "a5_post_2",
@@ -9135,7 +9135,7 @@
          "a5_knol_hub_dag_1",
          "knol",
          "neutraal",
-         "Die doe ik straks, want zij zit middenin een spannende zin."
+         "Die doe ik straks, want zij zit midden in een spannende zin."
         ]
        ],
        "naar": "einde"
@@ -12064,7 +12064,7 @@
         "a5_koor_twee_1",
         "boem",
         "neutraal",
-        "Wij zijn weer met twee, alleen Piep hangt daarboven nog."
+        "Wij zijn weer samen, alleen Piep hangt daarboven nog."
        ]
       ]
      ],
@@ -19583,7 +19583,7 @@
       "a5_koor_vraag_s1",
       "boem",
       "neutraal",
-      "Wij zijn met twee. Een koor is drie."
+      "Nu zijn wij samen. Een koor is drie."
      ]
     ]
    },
@@ -20725,7 +20725,7 @@
      "a5_hint_h_koor_1",
      "komma",
      "denkt",
-     "Het koor is weer met twee, maar pas met drie is het compleet."
+     "Het koor heeft er nu twee, maar pas met drie is het compleet."
     ],
     [
      "a5_hint_moeras",

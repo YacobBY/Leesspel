@@ -6361,13 +6361,13 @@
         "a3_slot_licht_1",
         "komma",
         "neutraal",
-        "Het licht danst. Dat schrijf ik niet op. Dat kijk ik."
+        "Het licht danst. Dat schrijf ik niet op. Daar kijk ik naar."
        ],
        [
         "a3_slot_licht_2",
         "dot",
         "neutraal",
-        "Het hele dal komt naar boven. Dat was er nog nooit."
+        "Het hele dal komt naar boven. Dat gebeurde nog nooit."
        ],
        [
         "a3_slot_licht_3",
@@ -7521,10 +7521,10 @@
     "korst": {
      "zeg": [
       [
-       "a3_bol_hub_korst_1",
+       "a3_bol_korst_1",
        "bol",
        "blij",
-       "Kies maar. Zwart van buiten, of rauw van binnen."
+       "Kies maar. Zwart vanbuiten, of rauw vanbinnen."
       ]
      ],
      "kies": [
@@ -10755,10 +10755,10 @@
    "naam": "het stoeltje",
    "kijk": [
     [
-     "a3_ding_markt_stoeltje_kijk_1",
+     "a3_ding_markt_kamer_stoeltje_kijk_1",
      "komma",
      "neutraal",
-     "Het stoeltje van S staat op een kleed. Voor koude poten."
+     "Het stoeltje van S staat op een kleed. Tegen koude poten."
     ]
    ]
   },
@@ -12527,7 +12527,7 @@
       "a3_slee_pak_b1",
       "komma",
       "neutraal",
-      "Het pakje ligt achterop. Het briefje zegt de weg."
+      "Het pakje ligt achterop. Het briefje wijst de weg."
      ]
     ],
     "terug": [
@@ -13014,7 +13014,7 @@
       "a3_slee_pak_b1",
       "komma",
       "neutraal",
-      "Het pakje ligt achterop. Het briefje zegt de weg."
+      "Het pakje ligt achterop. Het briefje wijst de weg."
      ]
     ],
     "terug": [
@@ -13501,7 +13501,7 @@
       "a3_slee_pak_b1",
       "komma",
       "neutraal",
-      "Het pakje ligt achterop. Het briefje zegt de weg."
+      "Het pakje ligt achterop. Het briefje wijst de weg."
      ]
     ],
     "terug": [
@@ -13988,7 +13988,7 @@
       "a3_slee_pak_b1",
       "komma",
       "neutraal",
-      "Het pakje ligt achterop. Het briefje zegt de weg."
+      "Het pakje ligt achterop. Het briefje wijst de weg."
      ]
     ],
     "terug": [
